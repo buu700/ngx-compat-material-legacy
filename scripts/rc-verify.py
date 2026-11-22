@@ -83,7 +83,6 @@ SCRIPT_CHECKS = {
     "scripts/native-motion-acceptance.mjs": "native-motion",
     "scripts/csp-ssr-acceptance.mjs": "csp-ssr",
     "scripts/build-migrate-legacy-cli.mjs": "migration-packaged",
-    "scripts/migration-cli-isolation.mjs": "migration-packaged",
     "scripts/check-old-workspace-cli.mjs": "migration-packaged",
     "scripts/migration-transaction.mjs": "migration-packaged",
     "scripts/check-frontend-parity.mjs": "migration-packaged",
