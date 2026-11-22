@@ -1471,10 +1471,48 @@ class CurrentSassToolReferences:
             assert [x['path'] for x in live_tests['updates']] == ['tests/test_current_sass_tool_reference_v5.py','tests/test_current_tool_planner_successor.py']
             hint_tests=json.loads(self._member(dict(path='compatibility/rc/current-tool-matrix-hint-id-test-successor-v1.json',sha256='e9840c20968c9e1a405c228c04ab51371e1a8162907a32e60178b443dd893dfc',bytes=4608)))
             assert hint_tests['schema_version']==1 and hint_tests['role']=='hint-id-current-matrix-test-source-successor' and hint_tests['source_only'] is True and hint_tests['historical_programs_executed'] is False and hint_tests['artifact_or_audit_admission_granted'] is False and hint_tests['g11_claim']=='not-passed' and hint_tests['source_base']=='7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad' and [x['path'] for x in hint_tests['transitions']]==[x['path'] for x in live_tests['updates']]
+            v5_fixtures = json.loads(self._member(dict(path='compatibility/rc/current-tool-v5-maintained-fixtures-v1.json',
+                sha256='e04c8fc713e5d26209eb501bb1b4a90e9f7670a36bf7bae7757e92693c61475a', bytes=2686)))
+            assert v5_fixtures['schema_version'] == 1
+            assert v5_fixtures['role'] == 'current-tool-v5-maintained-fixture-sources'
+            assert v5_fixtures['source_only'] is True
+            assert v5_fixtures['historical_programs_executed'] is False
+            assert v5_fixtures['artifact_or_audit_admission_granted'] is False
+            assert v5_fixtures['g11_claim'] == 'not-passed'
+            assert [ref['path'] for ref in v5_fixtures['previous']] == [
+                'compatibility/rc/current-tool-maintained-v5-tests-source-successor-v1.json',
+                'compatibility/rc/current-tool-matrix-hint-id-test-successor-v1.json']
+            for ref in v5_fixtures['previous']:
+                self._member(ref)
+            assert [row['path'] for row in v5_fixtures['updates']] == [
+                'tests/test_current_sass_tool_reference_v5.py', 'tests/current_sass_tool_reference_v5_probe.mjs']
+            assert [len(row['transitions']) for row in v5_fixtures['updates']] == [2, 1]
+
+            def register_test(path, ref, raw):
+                fixture = next((row for row in v5_fixtures['updates'] if row['path'] == path), None)
+                if fixture is not None:
+                    transitions = fixture['transitions']
+                    options = dict(cwd=self.root, env=env, text=True)
+                    history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--reverse',
+                        '--format=%H', transitions[0]['source_parent'] + '..HEAD', '--', path], **options)
+                    assert history.splitlines() == [step['source_commit'] for step in transitions]
+                    for step in transitions:
+                        parent, commit = step['source_parent'], step['source_commit']
+                        assert step['before'] == ref and step['after']['path'] == path
+                        actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list',
+                            '--parents', '-n', '1', commit], **options).strip()
+                        assert actual_parent == commit + ' ' + parent
+                        images = _git_images(self.root, [dict(commit=revision, path=path)
+                            for revision in (parent, commit)])
+                        assert images[parent, path] == raw
+                        raw, ref = images[commit, path], step['after']
+                        _matches(raw, ref)
+                assert self._member(ref) == raw
+
             def test_member(update, next_image):
                 live = next((x for x in live_tests['updates'] if x['path'] == update['path']),None)
                 if live is None:
-                    assert self._member(update['after']) == next_image
+                    register_test(update['path'], update['after'], next_image)
                     return
                 assert live['before'] == update['after']
                 final = _edited(next_image, live['edits'])
@@ -1483,24 +1521,7 @@ class CurrentSassToolReferences:
                 assert current['before'] == live['after']
                 latest = _edited(final, current['edits'])
                 _matches(latest, current['after'])
-                if update['path'] == 'tests/test_current_sass_tool_reference_v5.py':
-                    path = update['path']
-                    parent = '626c84218867a6ee26bad830241441251d172ea5'
-                    commit = 'fd17e899601da8ce030b0d8e6ae444583ab8ff23'
-                    ref = dict(path=path, sha256='a1e7080a596b89d8aa3ae4e260c1dfdb90e291c93daa011afec92f9a603fcaf2',
-                               bytes=5475)
-                    options = dict(cwd=self.root, env=env, text=True)
-                    actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list',
-                        '--parents', '-n', '1', commit], **options).strip()
-                    assert actual_parent == commit + ' ' + parent
-                    history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                        parent + '..HEAD', '--', path], **options).strip()
-                    assert history == commit
-                    images = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
-                    assert images[parent, path] == latest
-                    assert self._member(ref) == images[commit, path]
-                else:
-                    assert self._member(current['after']) == latest
+                register_test(update['path'], current['after'], latest)
             v5_tests = json.loads(self._member(dict(path='compatibility/rc/current-tool-maintained-v5-tests-source-successor-v1.json', sha256='61b144081fd0aa72065962b283110951c4f9af54a359c4887191938b4513d444', bytes=6833)))
             assert v5_tests['schema_version'] == 1 and v5_tests['role'] == 'current-tool-maintained-v5-tests-source-successor' and v5_tests['source_parent'] == test_packet['source_parent'] and v5_tests['historical_programs_executed'] is False and v5_tests['artifact_or_audit_admission_granted'] is False
             assert [update['path'] for update in v5_tests['updates']] == ['tests/test_current_sass_tool_reference_v5.py','tests/current_sass_tool_reference_v5_probe.mjs']
