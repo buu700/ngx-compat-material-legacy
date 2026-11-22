@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "role": "retained-sass-notice-title-reader-source-continuation",
+  "source_parent": "313ea8ea8ad8bdce4c6f1efc1f456aa7e204d34c",
+  "source_commit": "3bdccfa656931bb3d54692890b9a01df27d1d2e2",
+  "before": {
+    "path": "scripts/dialog-title-source-context.mjs",
+    "sha256": "5586ab7c886f8a4ff91c1788144e6f8c099f587cc2586bc53855b2dee7328439",
+    "bytes": 11415
+  },
+  "after": {
+    "path": "scripts/dialog-title-source-context.mjs",
+    "sha256": "d0c39a9f0cfe9c44397eaf965a9ac7e53a809976c011d5ed22967089d7c6bbd7",
+    "bytes": 11770
+  },
+  "edits": [
+    {
+      "offset": 10412,
+      "before": " const currentReference=(member,side)=>{\n  const product=side==='after'?repairSources.qualify(member):repairSources.historicalReference(member);if(product)return product;\n  const tool=side==='after'?repairTools.qualify(member):repairTools.predecessorReference(member);if(tool)member=tool;\n  const image=images.find(row=>row.path===member.path);\n  if(image&&member.sha256===image.middle.sha256){if(member.bytes!==undefined)assert.equal(member.bytes,image.middle.bytes);member={...member,sha256:image.after,...(member.bytes===undefined?{}:{bytes:image.after_bytes})};}\n  return qualify(images,member,side)??tool;\n };",
+      "after": " const titleReference=(member,side)=>{\n  const image=images.find(row=>row.path===member.path);\n  if(image&&member.sha256===image.middle.sha256){if(member.bytes!==undefined)assert.equal(member.bytes,image.middle.bytes);member={...member,sha256:image.after,...(member.bytes===undefined?{}:{bytes:image.after_bytes})};}\n  return qualify(images,member,side);\n };\n const currentReference=(member,side)=>{\n  // Notice attestations can predate the narrower shared inventory route.\n  const titleImage=images.find(row=>row.path===member.path);\n  if(titleImage&&[titleImage.before,titleImage.middle.sha256,titleImage.after].includes(member.sha256))return titleReference(member,side);\n  const product=side==='after'?repairSources.qualify(member):repairSources.historicalReference(member);if(product)return product;\n  const tool=side==='after'?repairTools.qualify(member):repairTools.predecessorReference(member);if(tool)member=tool;\n  return titleReference(member,side)??tool;\n };"
+    }
+  ],
+  "source_only": true,
+  "historical_programs_executed": false,
+  "artifact_or_audit_admission_granted": false
+}

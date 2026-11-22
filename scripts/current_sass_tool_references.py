@@ -2377,6 +2377,37 @@ class CurrentSassToolReferences:
                 live = transition['after']
                 self._add(row, live, latest)
             row['after'] = dict(sha256=live['sha256'], bytes=live['bytes'])
+        if self.line == 'main':
+            path = 'scripts/dialog-title-source-context.mjs'
+            continuation = json.loads(self._member(dict(
+                path='compatibility/rc/main-sass-notice-title-reader-source-v1.json',
+                sha256='728065a96b317dbda89a30ae08f023c87929bb1fc6e72a07b6bc39c9624a3954', bytes=2372)))
+            assert continuation['schema_version'] == 1
+            assert continuation['role'] == 'retained-sass-notice-title-reader-source-continuation'
+            assert continuation['source_only'] is True
+            assert continuation['historical_programs_executed'] is False
+            assert continuation['artifact_or_audit_admission_granted'] is False
+            before, after = continuation['before'], continuation['after']
+            parent, commit = continuation['source_parent'], continuation['source_commit']
+            assert before['path'] == after['path'] == path
+            row = self._rows[path]
+            assert before == dict(path=path, **row['after'])
+            env = dict(PATH=os.environ['PATH'], GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null',
+                       GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1', GIT_TERMINAL_PROMPT='0')
+
+            def git(*args):
+                return subprocess.check_output(
+                    ['git', '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0', *args],
+                    cwd=self.root, env=env, text=True).strip()
+
+            assert git('rev-list', '--parents', '-n', '1', commit) == commit + ' ' + parent
+            assert git('log', '--format=%H', parent + '..HEAD', '--', path) == commit
+            history = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
+            old, current = history[(parent, path)], history[(commit, path)]
+            assert len(continuation['edits']) == 1 and _edited(old, continuation['edits']) == current
+            self._add(row, before, old)
+            self._add(row, after, current)
+            row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 7 if self.line == 'main' else 3
