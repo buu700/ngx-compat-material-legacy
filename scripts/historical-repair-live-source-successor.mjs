@@ -65,7 +65,14 @@ export function historicalRepairLiveSourceSuccessor({root}){
  }
  const currentGroups = continuation.groups.map(group => {
   const step = checksByPath.get(group.path);
-  return step ? {...group, steps: [...group.steps, step]} : group;
+  if (!step) return group;
+  const steps = [...group.steps, step];
+  const retirement = authoredTab.retirementCheckTransition;
+  if (retirement.path === group.path) {
+   assert.deepEqual(retirement.before, step.after);
+   steps.push(retirement);
+  }
+  return {...group, steps};
  });
  const histories = new Map();
  for (const group of currentGroups){let previous,previousCommit;const images=new Map();for(const step of group.steps){assert.equal(step.path,group.path);assert.equal(step.before.path,group.path);assert.equal(step.after.path,group.path);assert.equal(git(['rev-list','--parents','-n','1',step.commit]).toString().trim(),step.commit+' '+step.parent);if(previousCommit)git(['merge-base','--is-ancestor',previousCommit,step.parent]);git(['merge-base','--is-ancestor',step.commit,'HEAD']);const before=git(['show',step.parent+':'+step.path]),after=git(['show',step.commit+':'+step.path]);exact(before,step.before);exact(after,step.after);if(previous)assert.ok(same(before,previous));assert.ok(same(replay(before,step.edits),after));images.set(step.before.sha256,before);images.set(step.after.sha256,after);previous=after;previousCommit=step.commit;}assert.ok(same(physical(group.path),previous));histories.set(group.path,{group,images});}
