@@ -14,6 +14,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
 import {exactApiPackage} from './api-exact-package.mjs';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
+import {captureTrailingNodeInjector, verifyManualConstructorWithoutInjector, verifyTrailingInjectorScope} from './api-trailing-node-injector.mjs';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -116,27 +117,13 @@ export function partitionFormInjector({symbol, Type, core, fixture, captured, re
   assert.deepEqual(compiled.parameters.at(-1), evidence.qualifiedExtra);
   assert.equal(metadata.at(-1).type, core.Injector);
   assert.ok(!metadata.at(-1).decorators?.length);
-  assert.equal(captured.constructor_calls, 1);
-  assert.equal(captured.inputs.length, originalArity + 1);
-  const input = captured.inputs[originalArity], node = fixture.element;
-  assert.ok(captured.value._injector === input, 'form field did not retain the injected node provider');
-  assert.ok(input.get(core.ElementRef).nativeElement === node.element.nativeElement, 'form field Injector resolved a different element');
-  assert.ok(input.get(core.ApplicationRef) === node.injector.get(core.ApplicationRef), 'form field Injector resolved a different application');
-  assert.ok(input.get(fixture.scopeToken) === fixture.childValue, 'form field Injector resolved the wrong scope');
-  assert.ok(node.injector.get(fixture.scopeToken) === fixture.childValue, 'form field fixture child scope differs');
-  assert.ok(fixture.parentNode.injector.get(fixture.scopeToken) === fixture.parentValue, 'form field fixture parent scope differs');
-  assert.ok(fixture.childValue !== fixture.parentValue, 'form field fixture scopes must be distinct');
+  const {input, originalInputs} = captureTrailingNodeInjector(captured, core, fixture.element, originalArity);
+  verifyTrailingInjectorScope(input, fixture);
+  verifyManualConstructorWithoutInjector(Type, originalInputs);
   const request = requests[originalArity];
   assert.equal(request?.token, core.Injector);
   assert.equal(requests.filter(item => item.token === core.Injector).length, 1);
   assert.ok(!request.unresolved && flags.every(flag => !request[flag]));
-  const originalInputs = captured.inputs.slice(0, originalArity);
-  const manual = new Type(...originalInputs);
-  try {
-    assert.ok(manual._injector === undefined, 'historical manual form-field constructor acquired a node injector');
-  } finally {
-    manual.ngOnDestroy();
-  }
   return {requests: requests.filter(item => item !== request),
     originalCapture: {...captured, inputs: originalInputs}, observation: expectedObservation(evidence)};
 }

@@ -38,6 +38,7 @@ import {TAB_PORTAL_SYMBOL,tabPortalObservationProblems} from './api-tab-portal-c
 import {tabBodyObservationProblems} from './api-tab-body-context.mjs';
 import {ownedMotionProfile,ownedSelectMotionProblems} from './api-owned-motion-context.mjs';
 import {formInjectorObservationProblems} from './api-form-injector-21x.mjs';
+import {selectInjectorObservationProblems} from './api-select-injector-21x.mjs';
 import {MENU_ITEM_SYMBOL, approvedMenuItemContract} from './menu-item-construction-contract.mjs';
 import {TABLE_SYMBOL, approvedTableContract, tableConstructionObservationComplete} from './table-construction-contract.mjs';
 import {RIPPLE_SYMBOL,approvedRippleContract} from './ripple-construction-contract.mjs';
@@ -527,7 +528,8 @@ export function settleDi(row, records, context) {
 
   if(ownedMotionProfile(row.symbol.symbol_id))
     row={...row,problems:[...row.problems,...ownedSelectMotionProblems(row.factory_owned_motion_context,row.symbol.symbol_id)]};
-  row = {...row, problems: [...row.problems, ...formInjectorObservationProblems(row, context)]};
+  row = {...row, problems: [...row.problems, ...formInjectorObservationProblems(row, context),
+    ...selectInjectorObservationProblems(row, context)]};
   if(['legacy-tabs/primary/MatLegacyTabLink','legacy-tabs/primary/_MatLegacyTabLinkBase'].includes(row.symbol.symbol_id)){
     const parent=row.factory_parent_construction;
     const original=originalFactoryContract('/original/src/material/legacy-tabs/tab-nav-bar/tab-nav-bar.ts','MatLegacyTabNav');
@@ -540,7 +542,7 @@ export function settleDi(row, records, context) {
     row={...row,problems:[...row.problems,...problems]};
   }
   if (!approvedMenuItemContract(row.symbol) && row.symbol.symbol_id!==TABLE_SYMBOL)
-    row={...row,problems:[...row.problems,...attributeConstructorObservationProblems(row)]};
+    row={...row,problems:[...row.problems,...attributeConstructorObservationProblems(row,{ownedTrailingInjector:row.factory_select_injector_context?.extra})]};
   if(!approvedMenuItemContract(row.symbol)&&row.symbol.symbol_id!==TABLE_SYMBOL
     &&row.factory_context?.startsWith('actual Angular')&&row.factory_outcome==='returned')
     row={...row,problems:[...row.problems,...publicConstructorPartitionProblems(row.factory_peer_constructor_partition)]};

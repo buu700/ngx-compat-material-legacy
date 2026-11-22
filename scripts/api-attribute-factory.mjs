@@ -9,11 +9,13 @@
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
 import {captureFactoryConstructorInputs} from './api-factory-constructor-inputs.mjs';
 import {partitionPublicConstructorRequests,publicConstructorPartitionProblems} from './api-public-constructor-internals.mjs';
+import {qualifySelectNodeInjector} from './api-select-injector-21x.mjs';
+import {captureTrailingNodeInjector} from './api-trailing-node-injector.mjs';
 
 const flags=['optional','self','skipSelf','host'];
 
 /** Candidate compiler observations must agree with original expectations and actual token objects. */
-export async function attributeFactoryContract(Type,core,source,originalParameters,matchToken){
+export async function attributeFactoryContract(Type,core,source,originalParameters,matchToken,ownedContext){
  const compiler=compilerConstructorContract(source,Type.name,{resolveInherited:true});
  let parameterType=Type;
  for(const [index,name]of compiler.inheritance.entries()){
@@ -27,10 +29,12 @@ export async function attributeFactoryContract(Type,core,source,originalParamete
  if(!Object.hasOwn(parameterType,'ctorParameters')||typeof parameterType.ctorParameters!=='function')
   throw Error('explicit owned constructor reflection metadata required');
  const metadata=parameterType.ctorParameters();
- if(!Array.isArray(metadata)||metadata.length!==originalParameters.length||compiler.parameters.length!==metadata.length)
+ const ownedInjector = Array.isArray(metadata) && metadata.length === originalParameters.length+1 && ownedContext ?
+  qualifySelectNodeInjector({...ownedContext,Type,parameterType,core,source,compiler,metadata,originalParameters}) : null;
+ if(!Array.isArray(metadata)||metadata.length!==originalParameters.length+(ownedInjector?1:0)||compiler.parameters.length!==metadata.length)
   throw Error('original/compiler/runtime constructor parameter counts differ');
  const parameters=[];
- for(let index=0;index<metadata.length;index++){
+ for(let index=0;index<originalParameters.length;index++){
   const reflected=metadata[index],original=originalParameters[index],declared=compiler.parameters[index];
   let token=reflected.type,attribute=null;
   const options=Object.fromEntries(flags.map(flag=>[flag,false])),seen=new Set();
@@ -53,7 +57,7 @@ export async function attributeFactoryContract(Type,core,source,originalParamete
   if(attribute===null&&!(await matchToken(original,token)))throw Error('actual constructor token identity differs at parameter '+index);
   parameters.push({index,token,attribute,...options});
  }
- return {compiler,parameters};
+ return {compiler,parameters,...(ownedInjector ? {ownedInjector} : {})};
 }
 
 /** Run unchanged factory in an active public node; capture inputs through its compiler type override. */
@@ -64,7 +68,8 @@ export function executeAttributeFactory(Type,core,contract,node,runFactory,attri
    captureStack:true,onRequest:request=>{request.constructor_phase=entered?'body':'parameters';}});
  if(factory.outcome!=='returned')return {...factory,constructorEvidence:[],detectors:[]};
  const captured=factory.value;
- if(captured.inputs.length!==contract.parameters.length)throw Error('actual constructor input count differs');
+ if(captured.inputs.length!==contract.compiler.parameters.length)throw Error('actual constructor input count differs');
+ const owned = contract.ownedInjector ? captureTrailingNodeInjector(captured,core,node,contract.parameters.length) : null;
  // Directive factories resolve parameters through the active node, outside the
  // tracing Injector. A pre-constructor traced request is unsupported; do not
  // silently discard it or infer identity from a name/count list.
@@ -98,6 +103,7 @@ export function executeAttributeFactory(Type,core,contract,node,runFactory,attri
    scope_challenge:parameter.token===core.ChangeDetectorRef?'pending-public-view-destruction':null});
  }
  return {...factory,value:captured.value,capturedInputs:captured.inputs,requests:[...requests,...partition.requests],constructorEvidence,detectors,
+  ...(owned ? {selectInjectorInputs: owned, selectInjectorContext: contract.ownedInjector} : {}),
   peerConstructorPartition:partition.observation,
   compilerObservation:{...contract.compiler,runtime_inheritance_verified:true}};
 }
@@ -114,13 +120,16 @@ export function challengeAttributeDetectorScopes(factory,fixture){
 }
 
 /** Serialized execution evidence is required by settlement, as well as producer success. */
-export function attributeConstructorObservationProblems(row,{force=false}={}){
+export function attributeConstructorObservationProblems(row,{force=false,ownedTrailingInjector}={}){
  const parameters=row.symbol.shape.originalFactoryContext?.factory_parameters||row.symbol.shape.diParams||[];
  if(!force&&!parameters.some(p=>p.attribute))return [];
  const evidence=row.factory_constructor_evidence,compiler=row.factory_compiler_observation;
  if(!Array.isArray(evidence)||evidence.length!==parameters.length||!compiler
-  ||!Array.isArray(compiler.parameters)||compiler.parameters.length!==parameters.length)
+  ||!Array.isArray(compiler.parameters)||compiler.parameters.length!==parameters.length+(ownedTrailingInjector?1:0))
   return ['attribute constructor execution/correlation evidence incomplete'];
+ if(ownedTrailingInjector && (compiler.parameters.at(-1).index!==parameters.length ||
+   !['index','token_expression','attribute',...flags].every(field=>compiler.parameters.at(-1)[field]===ownedTrailingInjector[field])))
+  return ['attribute constructor trailing Injector compiler evidence differs'];
  if(compiler.runtime_inheritance_verified!==true||!Array.isArray(compiler.inheritance)||!compiler.inheritance.length
   ||compiler.inheritance.some(name=>typeof name!=='string'||!name)
   ||new Set(compiler.inheritance).size!==compiler.inheritance.length
