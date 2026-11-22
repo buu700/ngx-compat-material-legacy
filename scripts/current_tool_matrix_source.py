@@ -98,24 +98,107 @@ class CurrentToolMatrixSource:
         hint_env=dict(PATH=_GIT_PATH,LANG='C',LC_ALL='C',GIT_CONFIG_GLOBAL='/dev/null',GIT_CONFIG_SYSTEM='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1',GIT_NO_LAZY_FETCH='1')
         def hint_git(*args): return subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',*args],cwd=self.root,env=hint_env)
         _require(hint_git('rev-list','--parents','-n','1',hint['source_commit']).decode().strip()==hint['source_commit']+' '+hint['source_parent']);hint_git('merge-base','--is-ancestor',hint['source_commit'],'HEAD')
+        def packet(path, sha, size, role):
+            ref=dict(path='compatibility/rc/'+path,sha256=sha,bytes=size);raw=_physical(self.root,ref['path']);_match(raw,ref);obj=json.loads(raw)
+            _require(obj['schema_version']==1 and obj['role']==role and obj['source_only'] is True and obj['historical_programs_executed'] is False and obj['artifact_or_audit_admission_granted'] is False and obj['g11_claim']=='not-passed');return ref,obj
+        motion_ref,motion=packet('current-tool-matrix-form-motion-source-v1.json','cf82163179414117d45c6dba00af96e3af97dd872860af66ee8d3b64c4430cd1',1471,'finite-current-matrix-form-motion-source')
+        window_ref,window=packet('current-tool-matrix-window-ssr-source-v1.json','ede7efed7973d80638f81d5cb31d65079b39be4f193fa90f9fb381c179db5a2b',1230,'finite-current-matrix-window-ssr-source')
+        auto_ref,auto_packet=packet('current-tool-matrix-autocomplete-motion-source-v1.json','0299613337744bcba2a97bf8d523f0fb68acf9e2e42b9ccfa0941b3000e719a2',1033,'finite-current-matrix-autocomplete-motion-source')
+        inv_ref,inv=packet('current-tool-matrix-inventory-ce9-source-v1.json','7407ffed2590613bc9ac4c0883eaf37540bab4e0040d2c5004f70ec9d152f26d',10253,'finite-current-matrix-inventory-ce9-source')
+        follow_ref,follow=packet('current-tool-matrix-roster-current-v1.json','14a0621c52e0c7479f03f7de0a0ddcd9ecd688407d566a2e3c8655214d029440',16224,'finite-current-tool-matrix-roster-continuation')
+        _require(follow['review_test_commit']=='105e605b5af64f1226202b6e0c9c08d3757cfe5b' and [r['path'] for r in follow['review_tests']]==['tests/input_firstcheck_inventory_matrix_probe.mjs', 'tests/test_input_firstcheck_inventory_matrix.py', 'tests/historical_eight_matrix_roster_probe.mjs', 'tests/test_historical_eight_matrix_roster.py', 'tests/option_plain_input_inventory_matrix_probe.mjs', 'tests/test_option_plain_input_inventory_matrix.py'])
+        for ref in follow['review_tests']:_match(hint_git('show',follow['review_test_commit']+':'+ref['path']),ref);_match(_physical(self.root,ref['path']),ref)
+        _require(len(motion['transitions'])==1); change=motion['transitions'][0]; _require(change['path']==hint_paths[0] and change['parent']=='c72d0ed6b9bbb918eb08b4c4efb37bcf89894707' and change['commit']=='ceb5ab6ff0b910436768384a622299f4b01d2da3' and change['before']==hint['transitions'][0]['after'])
+        def exact(t):
+            _require(t['path']==t['before']['path']==t['after']['path'] and hint_git('rev-list','--parents','-n','1',t['commit']).decode().strip()==t['commit']+' '+t['parent']);hint_git('merge-base','--is-ancestor',t['commit'],'HEAD')
+            a=hint_git('show',t['parent']+':'+t['path']);b=hint_git('show',t['commit']+':'+t['path']);_match(a,t['before']);_match(b,t['after']);_require(_replay(a,t['edits'])==b);return a,b
+        hint_git('merge-base','--is-ancestor',hint['source_commit'],change['parent']);motion_before,motion_after=exact(change);_require(_physical(self.root,change['path'])==motion_after)
+        _require(window['predecessor_commit']=='1cb122d2d4ee39949d0be4203aedea0131c20f75');win=window['transition'];_require(win['path']=='compatibility/rc/matrices/full-verify.json' and win['parent']=='5699d6e556b2f248f80eae9460d41fd24d0fc371' and win['commit']=='4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26');hint_git('merge-base','--is-ancestor',window['predecessor_commit'],win['parent']);win_before,win_after=exact(win);_require(hint_git('show',window['predecessor_commit']+':'+win['path'])==win_before)
+        a,b=json.loads(win_before),json.loads(win_after);window_case='csp-ssr/main/server/dom-free-server-and-leaks/render/table-window-scroll';removed=[]
+        def remove_case(x):
+            if type(x) is list:
+                for i in range(len(x)-1,-1,-1):
+                    if x[i]==window_case:removed.append(x.pop(i))
+                    else:remove_case(x[i])
+            elif type(x) is dict:
+                for value in x.values():remove_case(value)
+        remove_case(b);_require(len(removed)==1 and b==a)
+        auto=auto_packet['transition'];_require(auto['path']=='projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts' and auto['parent']==change['parent'] and auto['commit']==change['commit']);auto_before,auto_after=exact(auto);_require(len(auto['edits'])==1 and auto['edits'][0]['before']=='' and auto['edits'][0]['after']=='      providers: [LEGACY_NOOP_ANIMATIONS],\n')
+        _require(inv['candidate_before_commit']=='768dfecc21b297e9c4d89940283c63c31a03dab2' and inv['candidate_after_commit']=='2c51dc4e31c4dd08d2ec15af0c360bfdddd676ce');inventory=inv['transition'];_require(inventory['path']=='testing/legacy-runner/historical-inventory.json' and inventory['parent']=='cd7830f9f2feeeb639ac0dd99efcd3dc610a22c2' and inventory['commit']=='ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab');hint_git('merge-base','--is-ancestor',inv['candidate_before_commit'],inv['candidate_after_commit']);hint_git('merge-base','--is-ancestor',inv['candidate_after_commit'],inventory['parent']);inventory_before,inventory_after=exact(inventory)
+        candidates=['projects/ngx-material-legacy/'+p for p in ['legacy-autocomplete/autocomplete.spec.ts','legacy-core/option/option.spec.ts','legacy-menu/menu.spec.ts','legacy-select/select.spec.ts','legacy-table/table.spec.ts','legacy-tabs/tab-header.spec.ts','legacy-tooltip/tooltip.spec.ts']];_require([r['path'] for r in inv['changed']]==candidates)
+        a,b=json.loads(inventory_before),json.loads(inventory_after);_require(len(a['rows'])==len(b['rows'])==57 and len(a['shared_suite_shims'])==21);changed=[]
+        for x,y in zip(a['rows'],b['rows']):
+            _require(x['candidate']==y['candidate'])
+            if x==y:continue
+            changed.append(x['candidate']);row=next(r for r in inv['changed'] if r['path']==x['candidate']);_require(x['candidate_sha256']==row['before'] and y['candidate_sha256']==row['after'] and _hash(hint_git('show',inv['candidate_before_commit']+':'+x['candidate']))==row['before'] and _hash(hint_git('show',inv['candidate_after_commit']+':'+x['candidate']))==row['after'] and y['execution']==x['execution'] and y['execution']['bound_to_current_head'] is False);snapshot=y['prior_candidate_snapshots'].pop();_require(set(snapshot)=={'adaptation','candidate_sha256','current_source_binding','execution','reason'} and snapshot['candidate_sha256']==x['candidate_sha256'] and snapshot['adaptation']==x['adaptation'] and snapshot['execution']==x['execution'] and snapshot['current_source_binding'] is False and bool(snapshot['reason']));y['candidate_sha256']=x['candidate_sha256']
+        _require(changed==candidates and b==a)
+        expected=[('projects/ngx-material-legacy/legacy-input/input.spec.ts','20130e561440b9f44554035b83e5ea3a757f94f9'),('projects/ngx-material-legacy/legacy-input/input.ts','20130e561440b9f44554035b83e5ea3a757f94f9'),(win['path'],'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c'),(inventory['path'],'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c'),(win['path'],'aa34d99a64b6c02f0b267ccbcb9407f4f9139592'),('projects/ngx-material-legacy/legacy-core/option/option.spec.ts','f9aac126ea70fd83731b62305c07fdb993aa3334'),('projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts','f9aac126ea70fd83731b62305c07fdb993aa3334'),(win['path'],'105e605b5af64f1226202b6e0c9c08d3757cfe5b'),(inventory['path'],'105e605b5af64f1226202b6e0c9c08d3757cfe5b')];_require([(t['path'],t['commit']) for t in follow['transitions']]==expected)
+        frames = {}
+        transition_images = {}
+        for t in follow['transitions']:
+            before, after = exact(t)
+            transition_images[t['commit'], t['path']] = before, after
+            frame = frames.setdefault(t['path'], {'before': before, 'first': t['before'], 'after': before})
+            _require(frame['after'] == before)
+            frame.update(after=after, last=t['after'])
+        _require(frames[win['path']]['before']==win_after and frames[inventory['path']]['before']==inventory_after)
+        groups=[['legacy-input/input.spec.ts#117','legacy-input/input.spec.ts#118'],['legacy-select/select.spec.ts#274','legacy-select/select.spec.ts#275','legacy-select/select.spec.ts#276','legacy-select/select.spec.ts#277','legacy-table/table.spec.ts#29','legacy-table/table.spec.ts#30','legacy-tabs/tab-header.spec.ts#40','legacy-tooltip/tooltip.spec.ts#71'],['legacy-core/option/option.spec.ts#15','legacy-core/option/option.spec.ts#16']]
+        def ids(x):return x['checks'][4]['acceptance']['cases_by_line']['main']['original-and-shared-cases']
+        matrix_edges = (t for t in follow['transitions'] if t['path'] == win['path'])
+        for t, group in zip(matrix_edges, groups, strict=True):
+            previous, next_matrix = map(json.loads, transition_images[t['commit'], t['path']])
+            before, after = ids(previous), ids(next_matrix)
+            added = [case_id for case_id in after if case_id not in before]
+            _require([case_id.split('/src/material/')[1] for case_id in added] == group)
+            _require(len(set(after)) == len(after) and [case_id for case_id in after if case_id not in added] == before)
+            after[:] = before
+            _require(next_matrix == previous)
+        inventory_edges = (t for t in follow['transitions'] if t['path'] == inventory['path'])
+        candidate_paths = ('projects/ngx-material-legacy/legacy-input/input.spec.ts',
+                           'projects/ngx-material-legacy/legacy-core/option/option.spec.ts')
+        for t, path in zip(inventory_edges, candidate_paths, strict=True):
+            previous, next_inventory = map(json.loads, transition_images[t['commit'], t['path']])
+            before_rows = [row for row in previous['rows'] if row['candidate'] == path]
+            after_rows = [row for row in next_inventory['rows'] if row['candidate'] == path]
+            _require(len(before_rows) == len(after_rows) == 1)
+            before, after = before_rows[0], after_rows[0]
+            _require(before['candidate_sha256'] == frames[path]['first']['sha256'])
+            _require(after['candidate_sha256'] == frames[path]['last']['sha256'])
+            snapshot = after['prior_candidate_snapshots'].pop()
+            _require(snapshot['candidate_sha256'] == before['candidate_sha256'])
+            _require(snapshot['adaptation'] == before['adaptation'] and snapshot['execution'] == before['execution'])
+            _require(snapshot['current_source_binding'] is False)
+            _require(after['execution']['bound_to_current_head'] is False and after['execution']['receipt'] is None)
+            after['candidate_sha256'] = before['candidate_sha256']
+            _require(next_inventory == previous)
+        for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
             if not t['prior_exists']: _require(hint_git('ls-tree',hint['source_parent'],'--',t['path'])==b'')
-            after=hint_git('show',hint['source_commit']+':'+t['path']);_match(before,t['before']);_match(after,t['after']);_require(_replay(before,t['edits'])==after and _physical(self.root,t['path'])==after)
+            after=hint_git('show',hint['source_commit']+':'+t['path']);_match(before,t['before']);_match(after,t['after']);_require(_replay(before,t['edits'])==after and (motion_before if t['path']==change['path'] else _physical(self.root,t['path']))==after)
         _require(hint['packed_evidence']['artifact_sha256']=='877c8b62e1ea9b134d838043dda436abb4ccf9515041640fdb05dc6113727b0b' and hint['packed_evidence']['regular_members']==512 and hint['packed_evidence']['changed_members']==3)
         def current_ref(ref):
+            if ref['path']==inventory['path']:
+                _require(ref==inventory['before']);return frames[inventory['path']]['last']
+            if ref['path']==win['path']:
+                _require(ref==win['before']);return frames[win['path']]['last']
+            if ref['path']==auto['path']:
+                _require(ref==auto['before']);return auto['after']
+            frame=frames.get(ref['path'])
+            if frame:
+                _require(ref in (frame['first'],frame['last']));return frame['last']
             transition=next((x for x in hint['transitions'] if x['path']==ref['path']),None)
-            if transition is None: return ref
-            _require(ref==transition['before']);return transition['after']
+            if transition is None:return ref
+            _require(ref in (transition['before'],transition['after']));return change['after'] if ref['path']==change['path'] else transition['after']
         # Prebind the whole named frame before the first supplied callback.
         roster_ref = dict(path='compatibility/rc/current-tool-matrix-live-frame-roster-v1.json', sha256='a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4', bytes=7180)
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, roster_ref, hint_ref, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[t['after'] for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, roster_ref, hint_ref, motion_ref,window_ref,auto_ref,inv_ref,follow_ref,*follow['review_tests'], hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
-        self._member(hint_ref); self._member(hint['source_review'])
-        for t in hint['transitions']: self._member(t['after'])
+        self._member(hint_ref); self._member(motion_ref);self._member(window_ref);self._member(auto_ref);self._member(inv_ref);self._member(follow_ref);self._member(hint['source_review'])
+        for t in hint['transitions']: self._member(current_ref(t['after']))
         if not json.loads(self._read('projects/ngx-material-legacy/package.json'))['version'].startswith('22.'):
             raise AssertionError()
         if not self._read(SELF) == _IMAGE:
@@ -147,6 +230,15 @@ class CurrentToolMatrixSource:
             rows=[row for row in receipt['changes'] if row['path'].endswith('/'+ref['path'])]; _require(len(rows) == 1 and rows[0]['sha256'] == ref['sha256'] and rows[0]['bytes'] == ref['bytes']); self._member(current_ref(ref))
         _require(next(x for x in live['support'] if x['path'] == form['path']) == form['after'])
         def historical_member(ref):
+            frame=frames.get(ref['path'])
+            if frame and ref==frame['first']:
+                self._member(current_ref(ref));return bytes(frame['before'])
+            if ref['path']==inventory['path'] and ref==inventory['before']:
+                self._member(current_ref(ref));return bytes(inventory_before)
+            if ref['path']==auto['path'] and ref==auto['before']:
+                self._member(current_ref(ref));return bytes(auto_before)
+            if ref['path']==win['path'] and ref==win['before']:
+                self._member(current_ref(ref));return bytes(win_before)
             if ref['path'] == form['path'] and ref['sha256'] == form['before']['sha256']:
                 _require(ref == form['before']); return bytes(old_form)
             return self._member(ref)
@@ -163,8 +255,8 @@ class CurrentToolMatrixSource:
         for row in final['new_cases']: _require(next(x for x in new_roster['cases'] if x['case_id'] == row['case_id']) == row)
         restored = copy.deepcopy(new_roster); restored['cases'] = [x for x in restored['cases'] if x['case_id'] not in add_ids]; restored['ids'] = [x for x in restored['ids'] if x not in add_ids]; restored['direct_cases'] -= 5; _require(restored == old_roster)
         mt,it = final['structural_transitions']; _require(mt['path'] == 'compatibility/rc/matrices/full-verify.json' and it['path'] == 'testing/legacy-runner/historical-inventory.json')
-        old_m,new_m = json.loads(self._member(mt['archive'])),json.loads(self._member(mt['after'])); ids=lambda x:x['checks'][4]['acceptance']['cases_by_line']['main']['original-and-shared-cases']; _require(ids(old_m) == old_roster['ids'] and ids(new_m) == new_roster['ids']); restored_m=copy.deepcopy(new_m); restored_m['checks'][4]['acceptance']['cases_by_line']['main']['original-and-shared-cases']=ids(old_m); _require(restored_m == old_m)
-        old_i,new_i=json.loads(self._member(it['archive'])),json.loads(self._member(it['after'])); restored_i=copy.deepcopy(new_i); _require(len(old_i['rows']) == 57 and len(old_i['shared_suite_shims']) == 21)
+        old_m,new_m = json.loads(self._member(mt['archive'])),json.loads(historical_member(mt['after'])); ids=lambda x:x['checks'][4]['acceptance']['cases_by_line']['main']['original-and-shared-cases']; _require(ids(old_m) == old_roster['ids'] and ids(new_m) == new_roster['ids']); restored_m=copy.deepcopy(new_m); restored_m['checks'][4]['acceptance']['cases_by_line']['main']['original-and-shared-cases']=ids(old_m); _require(restored_m == old_m)
+        old_i,new_i=json.loads(self._member(it['archive'])),json.loads(historical_member(it['after'])); restored_i=copy.deepcopy(new_i); _require(len(old_i['rows']) == 57 and len(old_i['shared_suite_shims']) == 21)
         for path in ('projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts','projects/ngx-material-legacy/legacy-input/input.spec.ts'):
             a=[x for x in old_i['rows'] if x['candidate'] == path]; b=[x for x in restored_i['rows'] if x['candidate'] == path]; t=next(x for x in final['source_transitions'] if x['path'] == path); _require(len(a) == len(b) == 1 and a[0]['candidate_sha256'] == t['before']['sha256'] and b[0]['candidate_sha256'] == t['after']['sha256']); snapshot=b[0]['prior_candidate_snapshots'].pop(); _require(snapshot['candidate_sha256'] == a[0]['candidate_sha256'] and snapshot['adaptation'] == a[0]['adaptation'] and snapshot['execution'] == a[0]['execution'] and snapshot['current_source_binding'] is False and bool(snapshot['reason'])); b[0]['candidate_sha256']=a[0]['candidate_sha256']
         _require(restored_i == old_i)
@@ -297,7 +389,13 @@ class CurrentToolMatrixSource:
                 _require(sha256 == input['inventory_before']['sha256']); old_member(input['inventory_after'])
             else:
                 _require(_hash(self._read(path)) == sha256)
-        self._before_ref, self._intermediate_ref, self._after_ref, self._before, self._intermediate = (tuple(sorted(packet['before'].items())), tuple(sorted(packet['after'].items())), tuple(sorted(final['structural_transitions'][0]['after'].items())), before, after)
+        historical_after = mt['after']
+        self._before_ref = tuple(sorted(packet['before'].items()))
+        self._intermediate_ref = tuple(sorted(packet['after'].items()))
+        self._after_ref = tuple(sorted(historical_after.items()))
+        self._current_ref = tuple(sorted(current_ref(historical_after).items()))
+        self._before, self._intermediate = before, after
+        self._historical_after = historical_member(historical_after)
         self._sweep()
 
     def _read(self, path):
@@ -335,6 +433,10 @@ class CurrentToolMatrixSource:
         return dict(self._after_ref)
 
     @property
+    def current(self):
+        return dict(self._current_ref)
+
+    @property
     def bound(self):
         return copy.deepcopy(list(self._bound.values()))
 
@@ -350,9 +452,14 @@ class CurrentToolMatrixSource:
             keys = tuple(ref)
             _require(all(type(key) is str for key in keys) and set(keys) == {'path', 'sha256', 'bytes'})
             _require(type(ref['path']) is str and type(ref['sha256']) is str and type(ref['bytes']) is int and ref['bytes'] >= 0)
-            if ref == dict(self._before_ref): result = self._before
-            elif ref == dict(self._intermediate_ref): result = self._intermediate
-            else: raise AssertionError()
-            self._member(dict(self._after_ref))
+            if ref == self.before:
+                result = self._before
+            elif ref == self.intermediate:
+                result = self._intermediate
+            elif ref == self.after:
+                result = self._historical_after
+            else:
+                raise AssertionError('unknown historical matrix identity')
+            self._member(self.current)
             self._sweep()
             return bytes(result)

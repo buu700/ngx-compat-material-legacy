@@ -20,6 +20,28 @@ const parent='aec05d8f6baf3dfdd92581504291309992abcb89',commit='1e26eefba6fa380b
 const newCase='historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179';
 const match=(raw,ref)=>{assert.equal(hash(raw),ref.sha256);assert.equal(raw.length,ref.bytes);};
 const activeRoots=new Map(),isProxy=types.isProxy;
+// Keep the physical comparison independent of methods changed by a supplied reader.
+const bufferEquals = Buffer.prototype.equals;
+const bufferIsBuffer = Buffer.isBuffer;
+const apply = Reflect.apply;
+const sameBytes = (actual, supplied) => apply(bufferEquals, actual, [supplied]);
+function replay(before, edits) {
+  let position = 0;
+  const parts = [];
+  for (const edit of edits) {
+    assert.deepEqual(Object.keys(edit).sort(), ['after', 'before', 'offset']);
+    assert.ok(Number.isSafeInteger(edit.offset) && edit.offset >= position);
+    assert.equal(typeof edit.before, 'string');
+    assert.equal(typeof edit.after, 'string');
+    assert.notEqual(edit.before, edit.after);
+    const removed = Buffer.from(edit.before);
+    assert.ok(sameBytes(before.subarray(edit.offset, edit.offset + removed.length), removed));
+    parts.push(before.subarray(position, edit.offset), Buffer.from(edit.after));
+    position = edit.offset + removed.length;
+  }
+  parts.push(before.subarray(position));
+  return Buffer.concat(parts);
+}
 function transaction(root,operation){const key=realpathSync(root),prior=activeRoots.get(key);if(prior){prior.violation=true;throw Error('reentrant matrix source');}const state={violation:false};activeRoots.set(key,state);try{const value=operation();assert.equal(state.violation,false,'swallowed reentrant matrix source');return value;}finally{activeRoots.delete(key);}}
 export function currentToolMatrixSource(options={}){
  assert.ok(options&&typeof options==='object'&&!isProxy(options)&&Object.getPrototypeOf(options)===Object.prototype);const descriptors=Object.getOwnPropertyDescriptors(options);assert.ok(Reflect.ownKeys(descriptors).every(k=>typeof k==='string'&&['root','read'].includes(k)));for(const d of Object.values(descriptors))assert.ok(Object.hasOwn(d,'value'));
@@ -40,7 +62,7 @@ export function currentToolMatrixSource(options={}){
  const WINDOW_PACKET={path:'compatibility/rc/current-tool-matrix-window-ssr-source-v1.json',sha256:'ede7efed7973d80638f81d5cb31d65079b39be4f193fa90f9fb381c179db5a2b',bytes:1230};
  const windowRaw=readEvidenceMember(root,WINDOW_PACKET.path);match(windowRaw,WINDOW_PACKET);const window=JSON.parse(windowRaw);assert.equal(window.schema_version,1);assert.equal(window.role,'finite-current-matrix-window-ssr-source');assert.equal(window.source_only,true);assert.equal(window.historical_programs_executed,false);assert.equal(window.artifact_or_audit_admission_granted,false);assert.equal(window.g11_claim,'not-passed');assert.equal(window.predecessor_commit,'1cb122d2d4ee39949d0be4203aedea0131c20f75');
  const win=window.transition;assert.equal(win.path,'compatibility/rc/matrices/full-verify.json');assert.equal(win.parent,'5699d6e556b2f248f80eae9460d41fd24d0fc371');assert.equal(win.commit,'4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26');assert.equal(hintGit(['rev-list','--parents','-n','1',win.commit]).toString().trim(),win.commit+' '+win.parent);hintGit(['merge-base','--is-ancestor',window.predecessor_commit,win.parent]);hintGit(['merge-base','--is-ancestor',win.commit,'HEAD']);
- const winBefore=hintGit(['show',win.parent+':'+win.path]),winAfter=hintGit(['show',win.commit+':'+win.path]);match(winBefore,win.before);match(winAfter,win.after);assert.ok(hintGit(['show',window.predecessor_commit+':'+win.path]).equals(winBefore));let winCursor=0;const winParts=[];for(const e of win.edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=winCursor);assert.equal(typeof e.before,'string');assert.equal(typeof e.after,'string');assert.notEqual(e.before,e.after);const prior=Buffer.from(e.before);assert.ok(winBefore.subarray(e.offset,e.offset+prior.length).equals(prior));winParts.push(winBefore.subarray(winCursor,e.offset),Buffer.from(e.after));winCursor=e.offset+prior.length;}winParts.push(winBefore.subarray(winCursor));assert.ok(Buffer.concat(winParts).equals(winAfter));assert.ok(readEvidenceMember(root,win.path).equals(winAfter));
+ const winBefore=hintGit(['show',win.parent+':'+win.path]),winAfter=hintGit(['show',win.commit+':'+win.path]);match(winBefore,win.before);match(winAfter,win.after);assert.ok(hintGit(['show',window.predecessor_commit+':'+win.path]).equals(winBefore));let winCursor=0;const winParts=[];for(const e of win.edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=winCursor);assert.equal(typeof e.before,'string');assert.equal(typeof e.after,'string');assert.notEqual(e.before,e.after);const prior=Buffer.from(e.before);assert.ok(winBefore.subarray(e.offset,e.offset+prior.length).equals(prior));winParts.push(winBefore.subarray(winCursor,e.offset),Buffer.from(e.after));winCursor=e.offset+prior.length;}winParts.push(winBefore.subarray(winCursor));assert.ok(Buffer.concat(winParts).equals(winAfter));/* winAfter remains the authenticated historical predecessor. */
  const beforeMatrix=JSON.parse(winBefore),afterMatrix=JSON.parse(winAfter),windowCase='csp-ssr/main/server/dom-free-server-and-leaks/render/table-window-scroll';let removed=0;const removeCase=value=>{if(Array.isArray(value)){for(let i=value.length-1;i>=0;i--){if(value[i]===windowCase){value.splice(i,1);removed++;}else removeCase(value[i]);}}else if(value&&typeof value==='object')for(const child of Object.values(value))removeCase(child);};removeCase(afterMatrix);assert.equal(removed,1);assert.deepEqual(afterMatrix,beforeMatrix);
  const AUTO_PACKET={path:'compatibility/rc/current-tool-matrix-autocomplete-motion-source-v1.json',sha256:'0299613337744bcba2a97bf8d523f0fb68acf9e2e42b9ccfa0941b3000e719a2',bytes:1033};
  const autoRaw=readEvidenceMember(root,AUTO_PACKET.path);match(autoRaw,AUTO_PACKET);const autoPacket=JSON.parse(autoRaw);assert.equal(autoPacket.schema_version,1);assert.equal(autoPacket.role,'finite-current-matrix-autocomplete-motion-source');assert.equal(autoPacket.source_only,true);assert.equal(autoPacket.historical_programs_executed,false);assert.equal(autoPacket.artifact_or_audit_admission_granted,false);assert.equal(autoPacket.g11_claim,'not-passed');const auto=autoPacket.transition;
@@ -50,29 +72,109 @@ export function currentToolMatrixSource(options={}){
  const invRaw=readEvidenceMember(root,INVENTORY_CE9_PACKET.path);match(invRaw,INVENTORY_CE9_PACKET);const inv=JSON.parse(invRaw);assert.equal(inv.schema_version,1);assert.equal(inv.role,'finite-current-matrix-inventory-ce9-source');assert.equal(inv.source_only,true);assert.equal(inv.historical_programs_executed,false);assert.equal(inv.artifact_or_audit_admission_granted,false);assert.equal(inv.g11_claim,'not-passed');
  assert.equal(inv.candidate_before_commit,'768dfecc21b297e9c4d89940283c63c31a03dab2');assert.equal(inv.candidate_after_commit,'2c51dc4e31c4dd08d2ec15af0c360bfdddd676ce');const inventory=inv.transition;assert.equal(inventory.path,'testing/legacy-runner/historical-inventory.json');assert.equal(inventory.parent,'cd7830f9f2feeeb639ac0dd99efcd3dc610a22c2');assert.equal(inventory.commit,'ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab');assert.equal(inventory.before.path,inventory.path);assert.equal(inventory.after.path,inventory.path);
  assert.equal(hintGit(['rev-list','--parents','-n','1',inventory.commit]).toString().trim(),inventory.commit+' '+inventory.parent);hintGit(['merge-base','--is-ancestor',inv.candidate_before_commit,inv.candidate_after_commit]);hintGit(['merge-base','--is-ancestor',inv.candidate_after_commit,inventory.parent]);hintGit(['merge-base','--is-ancestor',inventory.commit,'HEAD']);
- const inventoryBefore=hintGit(['show',inventory.parent+':'+inventory.path]),inventoryAfter=hintGit(['show',inventory.commit+':'+inventory.path]);match(inventoryBefore,inventory.before);match(inventoryAfter,inventory.after);let inventoryPosition=0;const inventoryChunks=[];for(const edit of inventory.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=inventoryPosition);assert.equal(typeof edit.before,'string');assert.equal(typeof edit.after,'string');assert.notEqual(edit.before,edit.after);const prior=Buffer.from(edit.before);assert.ok(inventoryBefore.subarray(edit.offset,edit.offset+prior.length).equals(prior));inventoryChunks.push(inventoryBefore.subarray(inventoryPosition,edit.offset),Buffer.from(edit.after));inventoryPosition=edit.offset+prior.length;}inventoryChunks.push(inventoryBefore.subarray(inventoryPosition));assert.ok(Buffer.concat(inventoryChunks).equals(inventoryAfter));assert.ok(readEvidenceMember(root,inventory.path).equals(inventoryAfter));
+ const inventoryBefore=hintGit(['show',inventory.parent+':'+inventory.path]),inventoryAfter=hintGit(['show',inventory.commit+':'+inventory.path]);match(inventoryBefore,inventory.before);match(inventoryAfter,inventory.after);let inventoryPosition=0;const inventoryChunks=[];for(const edit of inventory.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=inventoryPosition);assert.equal(typeof edit.before,'string');assert.equal(typeof edit.after,'string');assert.notEqual(edit.before,edit.after);const prior=Buffer.from(edit.before);assert.ok(inventoryBefore.subarray(edit.offset,edit.offset+prior.length).equals(prior));inventoryChunks.push(inventoryBefore.subarray(inventoryPosition,edit.offset),Buffer.from(edit.after));inventoryPosition=edit.offset+prior.length;}inventoryChunks.push(inventoryBefore.subarray(inventoryPosition));assert.ok(Buffer.concat(inventoryChunks).equals(inventoryAfter));/* inventoryAfter remains the authenticated historical predecessor. */
  const candidates=['legacy-autocomplete/autocomplete.spec.ts','legacy-core/option/option.spec.ts','legacy-menu/menu.spec.ts','legacy-select/select.spec.ts','legacy-table/table.spec.ts','legacy-tabs/tab-header.spec.ts','legacy-tooltip/tooltip.spec.ts'].map(p=>'projects/ngx-material-legacy/'+p);assert.deepEqual(inv.changed.map(r=>r.path),candidates);
  const beforeInventory=JSON.parse(inventoryBefore),afterInventory=JSON.parse(inventoryAfter),restoredInventory=structuredClone(afterInventory);assert.equal(beforeInventory.rows.length,57);assert.equal(restoredInventory.rows.length,57);assert.equal(beforeInventory.shared_suite_shims.length,21);const changedRows=[];
  for(let n=0;n<beforeInventory.rows.length;n++){const before=beforeInventory.rows[n],after=restoredInventory.rows[n];assert.equal(before.candidate,after.candidate);if(JSON.stringify(before)===JSON.stringify(after))continue;changedRows.push(before.candidate);const expected=inv.changed.find(r=>r.path===before.candidate);assert.ok(expected);assert.equal(before.candidate_sha256,expected.before);assert.equal(after.candidate_sha256,expected.after);assert.equal(hash(hintGit(['show',inv.candidate_before_commit+':'+before.candidate])),expected.before);assert.equal(hash(hintGit(['show',inv.candidate_after_commit+':'+before.candidate])),expected.after);assert.deepEqual(after.execution,before.execution);assert.equal(after.execution.bound_to_current_head,false);const snapshot=after.prior_candidate_snapshots.pop();assert.deepEqual(Object.keys(snapshot).sort(),['adaptation','candidate_sha256','current_source_binding','execution','reason']);assert.equal(snapshot.candidate_sha256,before.candidate_sha256);assert.equal(snapshot.adaptation,before.adaptation);assert.deepEqual(snapshot.execution,before.execution);assert.equal(snapshot.current_source_binding,false);assert.equal(typeof snapshot.reason,'string');assert.ok(snapshot.reason.length);after.candidate_sha256=before.candidate_sha256;}
  assert.deepEqual(changedRows,candidates);assert.equal(beforeInventory.rows.length-changedRows.length,50);assert.deepEqual(restoredInventory,beforeInventory,'inventory continuation changed historical metadata or execution');
- const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return inventory.after;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return auto.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return win.after;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?change.after:t.after;};
+ const FOLLOW_PACKET={path:'compatibility/rc/current-tool-matrix-roster-current-v1.json',sha256:'14a0621c52e0c7479f03f7de0a0ddcd9ecd688407d566a2e3c8655214d029440',bytes:16224};
+ const followRaw=readEvidenceMember(root,FOLLOW_PACKET.path);match(followRaw,FOLLOW_PACKET);const follow=JSON.parse(followRaw);assert.equal(follow.schema_version,1);assert.equal(follow.role,'finite-current-tool-matrix-roster-continuation');assert.equal(follow.source_only,true);assert.equal(follow.historical_programs_executed,false);assert.equal(follow.artifact_or_audit_admission_granted,false);assert.equal(follow.g11_claim,'not-passed');
+ assert.equal(follow.review_test_commit,'105e605b5af64f1226202b6e0c9c08d3757cfe5b');assert.deepEqual(follow.review_tests.map(r=>r.path),['tests/input_firstcheck_inventory_matrix_probe.mjs', 'tests/test_input_firstcheck_inventory_matrix.py', 'tests/historical_eight_matrix_roster_probe.mjs', 'tests/test_historical_eight_matrix_roster.py', 'tests/option_plain_input_inventory_matrix_probe.mjs', 'tests/test_option_plain_input_inventory_matrix.py']);for(const ref of follow.review_tests){const raw=hintGit(['show',follow.review_test_commit+':'+ref.path]);match(raw,ref);match(readEvidenceMember(root,ref.path),ref);}
+ const expectedEdges=[['projects/ngx-material-legacy/legacy-input/input.spec.ts','20130e561440b9f44554035b83e5ea3a757f94f9'],['projects/ngx-material-legacy/legacy-input/input.ts','20130e561440b9f44554035b83e5ea3a757f94f9'],[win.path,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c'],[inventory.path,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c'],[win.path,'aa34d99a64b6c02f0b267ccbcb9407f4f9139592'],['projects/ngx-material-legacy/legacy-core/option/option.spec.ts','f9aac126ea70fd83731b62305c07fdb993aa3334'],['projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts','f9aac126ea70fd83731b62305c07fdb993aa3334'],[win.path,'105e605b5af64f1226202b6e0c9c08d3757cfe5b'],[inventory.path,'105e605b5af64f1226202b6e0c9c08d3757cfe5b']];assert.deepEqual(follow.transitions.map(t=>[t.path,t.commit]),expectedEdges);
+ const sourceFrames = new Map();
+ const transitionImages = new Map();
+ for (const transition of follow.transitions) {
+   const {path, commit, parent} = transition;
+   assert.equal(path, transition.before.path);
+   assert.equal(path, transition.after.path);
+   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
+   hintGit(['merge-base', '--is-ancestor', commit, 'HEAD']);
+   const before = hintGit(['show', parent + ':' + path]);
+   const after = hintGit(['show', commit + ':' + path]);
+   match(before, transition.before);
+   match(after, transition.after);
+   assert.ok(sameBytes(replay(before, transition.edits), after));
+   transitionImages.set(transition, {before, after});
+   const prior = sourceFrames.get(path);
+   if (prior) assert.ok(sameBytes(prior.after, before), 'non-contiguous source continuation');
+   sourceFrames.set(path, {before: prior?.before ?? before, first: prior?.first ?? transition.before,
+     after, last: transition.after});
+ }
+ assert.ok(sourceFrames.get(win.path).before.equals(winAfter));assert.ok(sourceFrames.get(inventory.path).before.equals(inventoryAfter));
+ const matrixEdges=follow.transitions.filter(t=>t.path===win.path),groups=[['legacy-input/input.spec.ts#117','legacy-input/input.spec.ts#118'],['legacy-select/select.spec.ts#274','legacy-select/select.spec.ts#275','legacy-select/select.spec.ts#276','legacy-select/select.spec.ts#277','legacy-table/table.spec.ts#29','legacy-table/table.spec.ts#30','legacy-tabs/tab-header.spec.ts#40','legacy-tooltip/tooltip.spec.ts#71'],['legacy-core/option/option.spec.ts#15','legacy-core/option/option.spec.ts#16']];
+ const matrixCases = data => data.checks[4].acceptance.cases_by_line.main['original-and-shared-cases'];
+ for (const [i, transition] of matrixEdges.entries()) {
+   const images = transitionImages.get(transition);
+   const previous = JSON.parse(images.before);
+   const next = JSON.parse(images.after);
+   const before = matrixCases(previous);
+   const after = matrixCases(next);
+   const added = after.filter(id => !before.includes(id));
+   assert.deepEqual(added.map(id => id.split('/src/material/')[1]), groups[i]);
+   assert.equal(new Set(after).size, after.length);
+   assert.deepEqual(after.filter(id => !added.includes(id)), before);
+   after.splice(0, after.length, ...before);
+   assert.deepEqual(next, previous);
+ }
+ const candidatePaths = ['projects/ngx-material-legacy/legacy-input/input.spec.ts',
+   'projects/ngx-material-legacy/legacy-core/option/option.spec.ts'];
+ const inventoryEdges = follow.transitions.filter(t => t.path === inventory.path);
+ for (const [i, transition] of inventoryEdges.entries()) {
+   const images = transitionImages.get(transition);
+   const previous = JSON.parse(images.before);
+   const next = JSON.parse(images.after);
+   const path = candidatePaths[i];
+   const beforeRows = previous.rows.filter(row => row.candidate === path);
+   const afterRows = next.rows.filter(row => row.candidate === path);
+   assert.equal(beforeRows.length, 1);
+   assert.equal(afterRows.length, 1);
+   const [before] = beforeRows;
+   const [after] = afterRows;
+   const source = sourceFrames.get(path);
+   assert.equal(before.candidate_sha256, source.first.sha256);
+   assert.equal(after.candidate_sha256, source.last.sha256);
+   const snapshot = after.prior_candidate_snapshots.pop();
+   assert.equal(snapshot.candidate_sha256, before.candidate_sha256);
+   assert.equal(snapshot.adaptation, before.adaptation);
+   assert.deepEqual(snapshot.execution, before.execution);
+   assert.equal(snapshot.current_source_binding, false);
+   assert.equal(after.execution.bound_to_current_head, false);
+   assert.equal(after.execution.receipt, null);
+   after.candidate_sha256 = before.candidate_sha256;
+   assert.deepEqual(next, previous);
+ }
+ for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
+ const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return auto.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){if(ref.sha256===frame.first.sha256)assert.deepEqual(ref,frame.first);else assert.deepEqual(ref,frame.last);return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?change.after:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
  // The roster omits only this loaded image, itself and the live packet; each is
  // physically bound separately below to avoid a circular hash.
  const rosterRef={path:'compatibility/rc/current-tool-matrix-live-frame-roster-v1.json',sha256:'a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4',bytes:7180};
  const rosterRaw=readEvidenceMember(root,rosterRef.path);match(rosterRaw,rosterRef);const roster=JSON.parse(rosterRaw);assert.equal(roster.schema_version,1);assert.equal(roster.role,'current-tool-matrix-live-frame-roster');assert.equal(roster.source_only,true);assert.equal(roster.refs.length,35);assert.equal(new Set(roster.refs.map(x=>x.path)).size,35);
- const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,rosterRef,HINT_PACKET,MOTION_PACKET,WINDOW_PACKET,AUTO_PACKET,INVENTORY_CE9_PACKET,hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
- const read=path=>{const raw=readEvidenceMember(root,path),ref={path,sha256:hash(raw),bytes:raw.length};assert.ok(bound.has(path),'unregistered matrix frame path '+path);assert.deepEqual(bound.get(path),ref);if(provided!==undefined){const supplied=provided(path);assert.ok(Buffer.isBuffer(supplied)&&raw.equals(supplied),'nonphysical matrix source '+path);sweep();}assert.ok(raw.equals(readEvidenceMember(root,path)),'matrix source changed during callback '+path);return raw;};
+ const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,rosterRef,HINT_PACKET,MOTION_PACKET,WINDOW_PACKET,AUTO_PACKET,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...follow.review_tests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
+ const read = path => {
+   const raw = readEvidenceMember(root, path);
+   const ref = {path, sha256: hash(raw), bytes: raw.length};
+   assert.ok(bound.has(path), 'unregistered matrix frame path ' + path);
+   assert.deepEqual(bound.get(path), ref);
+   if (provided !== undefined) {
+     const supplied = provided(path);
+     assert.ok(!isProxy(supplied) && bufferIsBuffer(supplied) && sameBytes(raw, supplied),
+       'nonphysical matrix source ' + path);
+     sweep();
+   }
+   assert.ok(sameBytes(raw, readEvidenceMember(root, path)),
+     'matrix source changed during callback ' + path);
+   return raw;
+ };
  const member=ref=>{const raw=read(ref.path);match(raw,ref);return raw;};
  const currentMember=ref=>member(currentRef(ref));
  const sweep=()=>{for(const ref of bound.values())match(readEvidenceMember(root,ref.path),ref);};
- member(HINT_PACKET);member(MOTION_PACKET);member(WINDOW_PACKET);member(AUTO_PACKET);member(INVENTORY_CE9_PACKET);member(hint.source_review);for(const t of hint.transitions)currentMember(t.after);
+ member(HINT_PACKET);member(MOTION_PACKET);member(WINDOW_PACKET);member(AUTO_PACKET);member(INVENTORY_CE9_PACKET);member(FOLLOW_PACKET);member(hint.source_review);for(const t of hint.transitions)currentMember(t.after);
  assert.ok(JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('22.'));assert.deepEqual(read(SELF),image);
  const packet=JSON.parse(member(PACKET));assert.equal(packet.schema_version,1);assert.equal(packet.role,'current-tool-matrix-source-successor');assert.equal(packet.source_parent,parent);assert.equal(packet.source_commit,commit);assert.equal(packet.historical_programs_executed,false);assert.equal(packet.artifact_or_audit_admission_granted,false);
  const env={PATH:GIT_PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
  const git=args=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:8*1024*1024});
  const final=JSON.parse(member(FINAL_PACKET));assert.equal(final.schema_version,1);assert.equal(final.role,'current-tool-matrix-final-product-successor');assert.equal(final.base_commit,'04daa4f8c');assert.equal(final.source_commit,'6b88db228feff1f1598b50fbc00bc17e45d6c899');assert.equal(final.historical_programs_executed,false);assert.equal(final.artifact_or_audit_admission_granted,false);assert.deepEqual(final.predecessor_packet,INPUT_PACKET);git(['merge-base','--is-ancestor',final.base_commit,final.source_commit]);
- const replay=(before,edits)=>{let pos=0,parts=[];for(const e of edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=pos);assert.equal(typeof e.before,'string');assert.equal(typeof e.after,'string');assert.notEqual(e.before,e.after);const old=Buffer.from(e.before);assert.ok(before.subarray(e.offset,e.offset+old.length).equals(old));parts.push(before.subarray(pos,e.offset),Buffer.from(e.after));pos=e.offset+old.length;}parts.push(before.subarray(pos));return Buffer.concat(parts);};
  // The predecessor form-field bytes are used only for historical matrix replay.
  // Authenticate the separate live source image and its exact committed delta.
  const live=JSON.parse(member(LIVE_PACKET));assert.deepEqual(live.frame_roster,rosterRef);assert.equal(live.role,'current-tool-matrix-reviewed-live-product-source-successor');assert.equal(live.schema_version,1);assert.equal(live.source_only,true);assert.equal(live.historical_programs_executed,false);assert.equal(live.artifact_or_audit_admission_granted,false);assert.equal(live.historical_cases_changed,false);
@@ -82,7 +184,7 @@ export function currentToolMatrixSource(options={}){
  const oldForm=git(['show',form.parent+':'+form.path]),newForm=git(['show',form.commit+':'+form.path]);match(oldForm,form.before);match(newForm,form.after);assert.ok(replay(oldForm,form.edits).equals(newForm));assert.deepEqual(form.after,hint.transitions[0].before);currentMember(form.after);
  const receipt=JSON.parse(member(live.receipt));assert.equal(receipt.base_head,form.parent);assert.equal(receipt.root_executed.source_replay_exit_code,0);assert.equal(receipt.root_executed.mutation_rejections,120);assert.equal(receipt.reviewed_native_and_ssr_evidence.candidate_motion_cells,11);assert.equal(receipt.reviewed_native_and_ssr_evidence.ssr_four_states_equal_to_a488,true);assert.equal(receipt.reviewed_native_and_ssr_evidence.root_repeated_native_suite,false);
  assert.equal(live.support.length,9);assert.equal(new Set(live.support.map(x=>x.path)).size,9);assert.equal(receipt.changes.length,9);for(const ref of live.support){const rows=receipt.changes.filter(row=>row.path.endsWith('/'+ref.path));assert.equal(rows.length,1);assert.equal(rows[0].sha256,ref.sha256);assert.equal(rows[0].bytes,ref.bytes);currentMember(ref);}assert.deepEqual(live.support.find(x=>x.path===form.path),form.after);
- const historicalMember=ref=>{if(ref.path===inventory.path&&ref.sha256===inventory.before.sha256){assert.deepEqual(ref,inventory.before);currentMember(ref);return Buffer.from(inventoryBefore);}if(ref.path===auto.path&&ref.sha256===auto.before.sha256){assert.deepEqual(ref,auto.before);currentMember(ref);return Buffer.from(autoBefore);}if(ref.path===win.path&&ref.sha256===win.before.sha256){assert.deepEqual(ref,win.before);currentMember(ref);return Buffer.from(winBefore);}if(ref.path===form.path&&ref.sha256===form.before.sha256){assert.deepEqual(ref,form.before);return Buffer.from(oldForm);}return member(ref);};
+ const historicalMember=ref=>{const frame=sourceFrames.get(ref.path);if(frame&&ref.sha256===frame.first.sha256){assert.deepEqual(ref,frame.first);currentMember(ref);return Buffer.from(frame.before);}if(ref.path===inventory.path&&ref.sha256===inventory.before.sha256){assert.deepEqual(ref,inventory.before);currentMember(ref);return Buffer.from(inventoryBefore);}if(ref.path===auto.path&&ref.sha256===auto.before.sha256){assert.deepEqual(ref,auto.before);currentMember(ref);return Buffer.from(autoBefore);}if(ref.path===win.path&&ref.sha256===win.before.sha256){assert.deepEqual(ref,win.before);currentMember(ref);return Buffer.from(winBefore);}if(ref.path===form.path&&ref.sha256===form.before.sha256){assert.deepEqual(ref,form.before);return Buffer.from(oldForm);}return member(ref);};
  const transitions=[...final.source_transitions,...final.structural_transitions];assert.equal(final.source_transitions.length,5);assert.equal(final.structural_transitions.length,2);for(const t of transitions){assert.equal(t.before.path,t.path);assert.equal(t.after.path,t.path);const old=member(t.archive),now=historicalMember(t.after);match(old,t.before);assert.ok(replay(old,t.edits).equals(now));if(final.source_transitions.includes(t)){assert.ok(git(['show',final.base_commit+':'+t.path]).equals(old));assert.ok(git(['show',final.source_commit+':'+t.path]).equals(now));}}
  const oldMember=ref=>{const t=transitions.find(t=>t.path===ref.path&&t.before.sha256===ref.sha256&&t.before.bytes===ref.bytes);return t?member(t.archive):historicalMember(ref);};
  const oldRoster=JSON.parse(member(final.predecessor_registry)),newRoster=JSON.parse(member(final.current_registry));assert.equal(final.predecessor_registry.sha256,'9ea6a63cec33d906e2ccea1d5d0b32b9dc5582691adde4d48387b5ae9766de37');assert.equal(oldRoster.cases.length,2324);assert.equal(newRoster.cases.length,2329);assert.equal(final.new_cases.length,5);const addIds=final.new_cases.map(x=>x.case_id);assert.deepEqual(addIds.map(x=>x.split('/').at(-1)),['autocomplete.spec.ts#180','input.spec.ts#113','input.spec.ts#114','input.spec.ts#115','input.spec.ts#116']);assert.equal(new Set(addIds).size,5);for(const row of final.new_cases)assert.deepEqual(newRoster.cases.find(x=>x.case_id===row.case_id),row);const restoredRoster=structuredClone(newRoster);restoredRoster.cases=restoredRoster.cases.filter(x=>!addIds.includes(x.case_id));restoredRoster.ids=restoredRoster.ids.filter(x=>!addIds.includes(x));restoredRoster.direct_cases-=5;assert.deepEqual(restoredRoster,oldRoster);
@@ -116,7 +218,42 @@ export function currentToolMatrixSource(options={}){
  const proof=review.named_source_rebindings.proof;assert.equal(proof.rows.length,19);assert.equal(proof.current_sha256,pointer.before.sha256);assert.equal(proof.path,pointer.after.path);
  const byId=new Map(prior.cases.map(row=>[row.case_id,row]));for(const row of proof.rows){assert.equal(row.source_body_match,true);assert.deepEqual(row.before_callback_sha256,row.after_callback_sha256);assert.equal(row.current_candidates.length,1);const priorRow=byId.get(row.current_candidates[0]);assert.ok(priorRow);assert.equal(priorRow.full_name,row.full_name);}
  for(const [path,sha256] of Object.entries(review.current_files)){if(path===packet.after.path){assert.equal(sha256,packet.after.sha256);oldMember(input.matrix_after);}else if(path===input.inventory_before.path){assert.equal(sha256,input.inventory_before.sha256);oldMember(input.inventory_after);}else{const raw=read(path);assert.equal(hash(raw),sha256);}}
- sweep();const assertCurrent=()=>transaction(root,()=>{for(const ref of [...bound.values()])member(ref);sweep();});
- return Object.freeze({line:'main',before:{...packet.before},intermediate:{...packet.after},after:{...final.structural_transitions[0].after},bound:[...bound.values()].map(ref=>({...ref})),assertCurrent,comparisonBytes(ref){return transaction(root,()=>{assert.ok(ref&&typeof ref==='object'&&!isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);const desc=Object.getOwnPropertyDescriptors(ref);assert.deepEqual(Reflect.ownKeys(desc).sort(),['bytes','path','sha256']);for(const d of Object.values(desc))assert.ok(Object.hasOwn(d,'value')&&d.enumerable);const meta={path:desc.path.value,sha256:desc.sha256.value,bytes:desc.bytes.value};assert.equal(typeof meta.path,'string');assert.equal(typeof meta.sha256,'string');assert.ok(Number.isSafeInteger(meta.bytes)&&meta.bytes>=0);let result;if(meta.sha256===packet.before.sha256){assert.deepEqual(meta,packet.before);result=before;}else{assert.deepEqual(meta,packet.after);result=after;}currentMember(final.structural_transitions[0].after);sweep();return Buffer.from(result);});}});
+ const historicalAfter = final.structural_transitions[0].after;
+ const historicalAfterBytes = historicalMember(historicalAfter);
+ const currentMatrix = currentRef(historicalAfter);
+ sweep();
+ const assertCurrent = () => transaction(root, () => {
+   for (const ref of [...bound.values()]) member(ref);
+   sweep();
+ });
+ return Object.freeze({
+   line: 'main',
+   before: {...packet.before},
+   intermediate: {...packet.after},
+   after: {...historicalAfter},
+   current: {...currentMatrix},
+   bound: [...bound.values()].map(ref => ({...ref})),
+   assertCurrent,
+   comparisonBytes(ref) {
+     return transaction(root, () => {
+       assert.ok(ref && typeof ref === 'object' && !isProxy(ref)
+         && Object.getPrototypeOf(ref) === Object.prototype);
+       const descriptors = Object.getOwnPropertyDescriptors(ref);
+       assert.deepEqual(Reflect.ownKeys(descriptors).sort(), ['bytes', 'path', 'sha256']);
+       for (const d of Object.values(descriptors)) assert.ok(Object.hasOwn(d, 'value') && d.enumerable);
+       const meta = {path: descriptors.path.value, sha256: descriptors.sha256.value, bytes: descriptors.bytes.value};
+       assert.equal(typeof meta.path, 'string');
+       assert.equal(typeof meta.sha256, 'string');
+       assert.ok(Number.isSafeInteger(meta.bytes) && meta.bytes >= 0);
+       const historical = [[packet.before, before], [packet.after, after], [historicalAfter, historicalAfterBytes]];
+       const match = historical.find(([expected]) => expected.path === meta.path
+         && expected.sha256 === meta.sha256 && expected.bytes === meta.bytes);
+       assert.ok(match, 'unknown historical matrix identity');
+       member(currentMatrix);
+       sweep();
+       return Buffer.from(match[1]);
+     });
+   },
+ });
  });
 }

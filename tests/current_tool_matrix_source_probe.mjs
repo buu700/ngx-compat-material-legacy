@@ -4,8 +4,14 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,symlinkSync,unlinkSync,renameSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {currentToolMatrixSource as make} from '../scripts/current-tool-matrix-source.mjs';
 const root=resolve(process.argv[2]), source=make({root});source.assertCurrent();assert.equal(source.comparisonBytes(source.before).length,source.before.bytes);assert.equal(source.comparisonBytes(source.intermediate).length,source.intermediate.bytes);
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+assert.equal(digest(source.comparisonBytes(source.after)), source.after.sha256);
+assert.equal(digest(readFileSync(resolve(root, source.current.path))), source.current.sha256);
+assert.notEqual(source.current.sha256, source.after.sha256);
+assert.throws(() => source.comparisonBytes(source.current), /unknown historical matrix identity/);
 assert.throws(()=>source.comparisonBytes({...source.before,sha256:'0'.repeat(64)}));
 
 let hookCalls=0;for(const reference of [source.before,source.intermediate]){
@@ -26,6 +32,16 @@ for(const path of [...finalPaths,'compatibility/rc/matrices/full-verify.json','c
  finally{writeFileSync(f,raw);}source.assertCurrent();
 }
 const historical=source.comparisonBytes(source.before);assert.throws(()=>make({root,read:path=>path===source.after.path?historical:readFileSync(resolve(root,path))}));
+const originalEquals = Buffer.prototype.equals;
+try {
+  assert.throws(() => make({root, read(path) {
+    Buffer.prototype.equals = () => { throw new Error('mutable equality called'); };
+    return Buffer.alloc(readFileSync(resolve(root, path)).length);
+  }}), /nonphysical matrix source/);
+} finally {
+  Buffer.prototype.equals = originalEquals;
+}
+source.assertCurrent();
 const inventoryPath='testing/legacy-runner/historical-inventory.json',oldInventory=execFileSync('git',['--no-replace-objects','show','1e26eefba6fa380b520ae05cb6f9ff3ea734545a:'+inventoryPath],{cwd:root});assert.throws(()=>make({root,read:path=>path===inventoryPath?oldInventory:readFileSync(resolve(root,path))}));
 const file=resolve(root,source.after.path),saved=readFileSync(file);let armed=false,changed=false;
 const live=make({root,read:path=>{const raw=readFileSync(resolve(root,path));if(armed&&!changed){writeFileSync(file,Buffer.concat([saved,Buffer.from('\n')]));changed=true;}return raw;}});
@@ -40,4 +56,4 @@ try{
 }finally{unlinkSync(alias);}
 let called=0;const opts={};Object.defineProperty(opts,'root',{get(){called++;throw Error('getter')}});assert.throws(()=>make(opts));assert.throws(()=>make(new Proxy({root},{})));assert.equal(called,0);
 const oldFile=file+'.saved';renameSync(file,oldFile);symlinkSync(oldFile,file);try{assert.throws(()=>make({root}));}finally{unlinkSync(file);renameSync(oldFile,file);}source.assertCurrent();
-console.log(JSON.stringify({result:'pass',before:source.before,intermediate:source.intermediate,after:source.after,bound:source.bound}));
+console.log(JSON.stringify({result:'pass',before:source.before,intermediate:source.intermediate,after:source.after,current:source.current,bound:source.bound}));

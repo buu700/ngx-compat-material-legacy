@@ -23,7 +23,7 @@ SPEC = 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts'
 class CurrentToolMatrixSourceTest(unittest.TestCase):
     def test_ast_retained_records_and_adversarial_physical_guards(self):
         # Real source-derived roster; no browser or packed run follows from it.
-        script = """import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {deriveHistoricalRoster} from './scripts/historical-case-roster.mjs';const packet=JSON.parse(readFileSync('compatibility/rc/current-tool-matrix-final-product-v1.json')),old=JSON.parse(readFileSync(packet.predecessor_registry.path)),expected=JSON.parse(readFileSync(packet.current_registry.path)),now=deriveHistoricalRoster(process.cwd());assert.deepEqual(now,expected);const ids=packet.new_cases.map(x=>x.case_id),restored=structuredClone(now);restored.cases=restored.cases.filter(x=>!ids.includes(x.case_id));restored.ids=restored.ids.filter(x=>!ids.includes(x));restored.direct_cases-=5;assert.deepEqual(restored,old);assert.equal(now.cases.length,2329);assert.equal(now.discovery_negative_ids.length,5);console.log('PASS actual AST 2324 preserved plus 5');"""
+        script = """import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {deriveHistoricalRoster} from './scripts/historical-case-roster.mjs';const packet=JSON.parse(readFileSync('compatibility/rc/current-tool-matrix-final-product-v1.json')),old=JSON.parse(readFileSync(packet.predecessor_registry.path)),expected=JSON.parse(readFileSync(packet.current_registry.path)),now=deriveHistoricalRoster(process.cwd());const matrix=JSON.parse(readFileSync('compatibility/rc/matrices/full-verify.json'));assert.deepEqual(now.ids,matrix.checks[4].acceptance.cases_by_line.main['original-and-shared-cases']);assert.equal(now.cases.length,2341);const ids=packet.new_cases.map(x=>x.case_id),restored=structuredClone(expected);restored.cases=restored.cases.filter(x=>!ids.includes(x.case_id));restored.ids=restored.ids.filter(x=>!ids.includes(x));restored.direct_cases-=5;assert.deepEqual(restored,old);assert.equal(expected.cases.length,2329);assert.equal(now.discovery_negative_ids.length,5);console.log('PASS actual AST 2324 preserved plus 5');"""
         child = subprocess.run(['node','--input-type=module','-e',script,str(ROOT / PRIOR),str(ROOT / INPUT)],cwd=ROOT,capture_output=True,text=True,timeout=60)
         self.assertEqual(child.returncode,0,child.stderr)
         with tempfile.TemporaryDirectory(prefix='matrix-source-',dir=os.environ.get('TMPDIR')) as temp:
@@ -180,6 +180,7 @@ finally: target.write_bytes(original)
             node=subprocess.run(['node',str(ROOT/'tests/current_tool_matrix_source_probe.mjs'),str(root)],cwd=ROOT,capture_output=True,text=True,timeout=60)
             self.assertEqual(node.returncode,0,node.stderr);js=json.loads(node.stdout)
             self.assertEqual(js['before'],subject.before);self.assertEqual(js['intermediate'],subject.intermediate);self.assertEqual(js['after'],subject.after)
+            self.assertEqual(js['current'], subject.current)
             py_bound={x['path']:x for x in subject.bound if x['path']!='scripts/current_tool_matrix_source.py'}
             js_bound={x['path']:x for x in js['bound'] if x['path']!='scripts/current-tool-matrix-source.mjs'}
             self.assertEqual(py_bound,js_bound)
