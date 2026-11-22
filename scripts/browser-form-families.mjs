@@ -149,8 +149,12 @@ export class LabRoot {
   readonly chipControl = new FormControl<string | null>(null);
 ${chipFocusLifecycleFixtureMembers()}
   ngAfterViewInit(): void {
-    (window as unknown as {__chipFocusLifecycle: () => unknown}).__chipFocusLifecycle =
-      () => this.runChipFocusLifecycle();
+    const fixture = window as unknown as {
+      __chipFocusLifecycle: () => unknown;
+      __resetChipFormState: () => void;
+    };
+    fixture.__chipFocusLifecycle = () => this.runChipFocusLifecycle();
+    fixture.__resetChipFormState = () => this.chipControl.markAsUntouched();
   }
   name = '';
   outlineVisible = true;
@@ -355,6 +359,12 @@ try {
   families.chips.focus_lifecycle = await evaluate(
     'window.__chipFocusLifecycle()', true,
   );
+  // Settle the preceding probe's real blur before starting the form check.
+  await evaluate('document.getElementById("ff-input").focus()');
+  if (!await waitFor('document.getElementById("chip-form-state")?.dataset.focused === "false"')) {
+    throw new Error('chip list did not reset focus before the blur probe');
+  }
+  await evaluate('window.__resetChipFormState(); document.getElementById("chip-a").focus()');
   families.chips.blur = await observeLegacyChipBlurNative({evaluate,waitFor});
 
   // Form-field: present with hint; focus input; assert focused class and floating label.
