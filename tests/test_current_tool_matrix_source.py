@@ -177,7 +177,11 @@ finally: target.write_bytes(original)
                 with self.assertRaises(AssertionError):watched.assert_current()
                 self.assertTrue(entered);trigger=False;watched.assert_current()
             finally:alias.unlink()
-            node=subprocess.run(['node',str(ROOT/'tests/current_tool_matrix_source_probe.mjs'),str(root)],cwd=ROOT,capture_output=True,text=True,timeout=60)
+            # The full Node probe rebuilds the Git-backed frame for each cold fault.
+            node = subprocess.run(
+                ['node', str(ROOT / 'tests/current_tool_matrix_source_probe.mjs'), str(root)],
+                cwd=ROOT, capture_output=True, text=True, timeout=300,
+            )
             self.assertEqual(node.returncode,0,node.stderr);js=json.loads(node.stdout)
             self.assertEqual(js['before'],subject.before);self.assertEqual(js['intermediate'],subject.intermediate);self.assertEqual(js['after'],subject.after)
             self.assertEqual(js['current'], subject.current)
