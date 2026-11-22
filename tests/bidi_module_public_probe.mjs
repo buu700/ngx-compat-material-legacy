@@ -19,8 +19,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const ts = createRequire(import.meta.url)('typescript');
 const sourcePath = 'projects/ngx-material-legacy/internal/common-module.ts';
+const retainedMain = process.argv[2] === '--retained-main';
+const reportPath = process.argv[retainedMain ? 3 : 2];
 let review, sourceNegatives;
-if (existsSync(join(root, sourcePath))) {
+if (retainedMain) {
+  const {reviewCurrentRetainedBidiSources} = await import('./common-module-evidence/current-bidi-retained-source.mjs');
+  ({review, sourceNegatives} = reviewCurrentRetainedBidiSources());
+} else if (existsSync(join(root, sourcePath))) {
   review = reviewBidiModuleUses({root});
   const source = readFileSync(join(root,sourcePath),'utf8');
   sourceNegatives = [
@@ -110,6 +115,6 @@ try {
     producer_sha256:hash(readFileSync(fileURLToPath(import.meta.url))),worker_sha256:hash(worker),
     scope:'Whole SRI-authenticated original16/current22/current21 public modules and Angular compiler/Core, with genuine Injector and EventEmitter/signal. Scope limited to 25 historical BidiModule uses and the explicitly identified current module graph; compiler metadata introspection is diagnostic-only. No native DOM/AOT/packed, full runtime floors, component Directionality callers, complete MatCommonModule parity, security or G11 qualification.',
     g11_claim:'not-passed'};
-  if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+  if (reportPath) writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
   console.log(JSON.stringify({uses:review.cases.length,subjects:results.length,cases:results.reduce((n,r)=>n+r.cases.length,0),source_negative_controls:sourceNegatives.length,runtime_mutation_rejections:mutations.length,native_or_packed_qualified:false}));
 } finally {loaded.dispose();}
