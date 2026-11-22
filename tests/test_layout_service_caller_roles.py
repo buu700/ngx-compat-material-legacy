@@ -27,6 +27,7 @@ class LayoutServiceCallerRoles(unittest.TestCase):
         report = json.loads(child.stdout)
         self.assertEqual(report['individual_caller_roles'], 13)
         self.assertEqual(report['source_files'], 7)
+        self.assertEqual(report['current_layout_roles_bound'], 13 if report['line'] == 'main' else 0)
         self.assertEqual(report['complete_context_members'], 15)
         self.assertEqual(report['exact_consumed_call_expressions'], 6)
         self.assertEqual(report['unused_layout_imports'], 2)
