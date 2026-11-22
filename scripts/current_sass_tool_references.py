@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='37e06c8279ad07ebf31b9ec0d8adde668ff70a126901b850b5b4ee6b6334638d', bytes=84998)))
+                sha256='40ea489c23e418cd8871c754584abaf2ab84481bcdf7723774727b2b82826496', bytes=88213)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 19
+            assert [row['path'] for row in history] == [owner_path] * 21
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -377,6 +377,41 @@ class CurrentSassToolReferences:
             assert len({ref['path'] for ref in inventory_support}) == len(inventory_support)
             for ref in inventory_support:
                 self._member(ref)
+            tooltip_and_spinner = json.loads(self._member(owner_source['tooltip_and_spinner_successor']))
+            assert tooltip_and_spinner['schema_version'] == 1
+            assert tooltip_and_spinner['role'] == 'current-inventory-main-tooltip-and-spinner-source-successor'
+            assert tooltip_and_spinner['previous'] == owner_source['active_tabs_successor']
+            for key, value in {'source_scope_only': True, 'historical_programs_executed': False,
+                    'historical_packets_rewritten': False, 'artifact_or_audit_admission_granted': False,
+                    'g11_claim': 'not-passed'}.items():
+                assert tooltip_and_spinner[key] == value
+            self._member(tooltip_and_spinner['product_helper'])
+            tooltip_product = json.loads(self._member(tooltip_and_spinner['product_packet']))
+            assert tooltip_product['role'] == 'current-tooltip-material16-routing-source-transition'
+            tooltip_transitions = [*tooltip_product['product_changes'], tooltip_product['inventory_change']]
+            assert [row['path'] for row in tooltip_transitions] == [
+                'projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts',
+                'projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts',
+                'testing/legacy-runner/historical-inventory.json']
+            tooltip_programs = {row['path']: row for row in tooltip_and_spinner['bidi_programs']}
+            assert list(tooltip_programs) == ['scripts/authored-use-inventory.mjs', 'scripts/prepare-bidi-physical-epoch.mjs']
+            tooltip_fixtures = {row['path']: row for row in tooltip_and_spinner['bidi_fixtures']}
+            assert list(tooltip_fixtures) == ['tests/test_authored_f9_physical_successor.py',
+                                              'tests/test_prepare_bidi_physical_epoch.py']
+            assert {row['source_commit'] for row in tooltip_fixtures.values()} == {
+                'febb9651012e2abe2d97005587e375e59569a935'}
+            for row in [*tooltip_transitions, *tooltip_programs.values(), *tooltip_fixtures.values()]:
+                path, parent, commit = row['path'], row['source_parent'], row['source_commit']
+                assert row['before']['path'] == row['after']['path'] == path
+                actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                    '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).split()
+                assert actual_parent == [commit, parent]
+                path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                    parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
+                assert path_history == [commit]
+                frames = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
+                _matches(frames[parent, path], row['before'])
+                assert self._member(row['after']) == frames[commit, path]
             late_program = json.loads(self._member(owner_source['late_program_successor']))
             assert late_program['schema_version'] == 1
             assert late_program['role'] == 'current-inventory-late-program-source-successor'
@@ -414,6 +449,11 @@ class CurrentSassToolReferences:
             assert len({program['path'] for program in programs}) == len(programs) == 8
             for program in programs:
                 member, steps = program['path'], program['steps']
+                retained_tooltip = tooltip_and_spinner['retained_context']
+                if member == retained_tooltip['path']:
+                    assert retained_tooltip['source_commit'] == '59d51bc9e708abeb4441a62d1929a768ca46c863'
+                    assert retained_tooltip['before'] == reference_at(steps[-1]['after'])
+                    steps = [*steps, retained_tooltip]
                 refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
                 history_start = refs[0][0]
                 actual = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
@@ -424,7 +464,7 @@ class CurrentSassToolReferences:
                 for parent, before, commit, after in refs:
                     assert before['path'] == after['path'] == member
                     if previous_after is not None:
-                        assert before == previous_after
+                        assert reference_at(before) == reference_at(previous_after)
                     actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
                         '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).strip()
                     assert actual_parent == commit + ' ' + parent
@@ -533,7 +573,8 @@ class CurrentSassToolReferences:
             fixture_before = fixture_images[fixture_parent, fixture_path]
             _matches(fixture_before, f9_fixture['before'])
             assert fixture_images[archived_fixture, fixture_path] == fixture_before
-            assert self._member(f9_fixture['after']) == fixture_images[fixture_commit, fixture_path]
+            _matches(fixture_images[fixture_commit, fixture_path], f9_fixture['after'])
+            assert tooltip_fixtures[fixture_path]['before'] == f9_fixture['after']
             autocomplete = json.loads(self._member(owner_source['autocomplete_successor']))
             assert autocomplete['schema_version'] == 1
             assert autocomplete['role'] == 'current-inventory-main-autocomplete-source-successor'
@@ -564,6 +605,12 @@ class CurrentSassToolReferences:
                 reviewed_roster_step = roster_step_packet['transition']
                 assert len(reviewed_roster_step['rows']) == roster_count
                 final_steps.append(reviewed_roster_step)
+            tooltip_steps = tooltip_and_spinner['transitions']
+            assert [len(step['rows']) for step in tooltip_steps] == [49, 1, 1]
+            assert [step['source_commit'] for step in tooltip_steps] == [
+                '31ce2973f765738748f26876aaa8c161f0ca1f11', 'f56b16de424f30010dd6d64a8793f8ebcdd5fe1f',
+                'e5b123e81872c2cfe882c7a9d16c79b26ddea080']
+            final_steps.extend(tooltip_steps)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -611,6 +658,8 @@ class CurrentSassToolReferences:
             bidi_wrapper = json.loads(self._member(retained_bidi['previous_wrapper']))
             wrapper_members = {member['path']: (transition['source_commit'], member['after'])
                                for transition in bidi_wrapper['transitions'] for member in transition['members']}
+            prepare_fixture = 'tests/test_prepare_bidi_physical_epoch.py'
+            assert tooltip_fixtures[prepare_fixture]['before'] == wrapper_members[prepare_fixture][1]
             retained_bidi_programs = retained_bidi['programs']
             assert [row['path'] for row in retained_bidi_programs] == [
                 'tests/test_bidi_module_public.py', 'scripts/prepare-bidi-physical-epoch.mjs']
@@ -623,15 +672,21 @@ class CurrentSassToolReferences:
                 actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
                     '-n', '1', source_commit], cwd=self.root, env=bidi_env, text=True).strip()
                 assert actual_parent == source_commit + ' ' + source_parent
+                continuation = tooltip_programs.get(path)
                 program_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    archived_commit + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).strip()
-                assert program_history == source_commit
+                    '--reverse', archived_commit + '..HEAD', '--', path],
+                    cwd=self.root, env=bidi_env, text=True).splitlines()
+                assert program_history == [source_commit, *([continuation['source_commit']] if continuation else [])]
                 images = _git_images(self.root, [dict(commit=revision, path=path)
                     for revision in (archived_commit, source_parent, source_commit)])
                 archived_bytes = images[archived_commit, path]
                 _matches(archived_bytes, archived)
                 assert images[source_parent, path] == archived_bytes
-                assert self._member(row['after']) == images[source_commit, path]
+                if continuation:
+                    assert continuation['before'] == row['after']
+                    _matches(images[source_commit, path], row['after'])
+                else:
+                    assert self._member(row['after']) == images[source_commit, path]
             bidi=json.loads(self._member(bidi_owner['bidi_packet']));assert bidi['schema_version']==1 and bidi['role']=='main-bidi-current-inventory-source-routing' and bidi['source_scope_only'] is True and bidi['historical_programs_executed'] is False and bidi['historical_packets_rewritten'] is False and bidi['artifact_or_audit_admission_granted'] is False and bidi['g11_claim']=='not-passed'
             assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',bidi['source_commit']],cwd=self.root,env=bidi_env,text=True).strip()==bidi['source_commit']+' '+bidi['source_parent'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',bidi['source_commit'],'HEAD'],cwd=self.root,env=bidi_env)
             assert [x['path'] for x in bidi['updates']]==['scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs'];bidi_checker,bidi_helper=bidi['updates']
@@ -1415,9 +1470,10 @@ class CurrentSassToolReferences:
             matrix_next=json.loads(self._member(dict(path='compatibility/rc/current-tool-matrix-hint-id-owner-successor-v1.json',sha256='03cb5530b3dc59ea244f087c6f37bb7e405605e4c5eb9466abf16078d5fd9b17',bytes=10198)))
             assert matrix_next['schema_version']==1 and matrix_next['role']=='hint-id-current-matrix-owner-source-successor' and matrix_next['source_only'] is True and matrix_next['historical_programs_executed'] is False and matrix_next['artifact_or_audit_admission_granted'] is False and matrix_next['g11_claim']=='not-passed' and matrix_next['source_base']=='7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad' and matrix_next['factory_sha256']=='cf4a5d8f52d76b64dea8e4ac5ffb7a5bbe4b6b4b634561f6b2b828a1a1b8cdc1'
             assert [x['path'] for x in matrix_next['transitions']]==['scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py']; self._member(matrix_next['hint_source_packet'])
-            roster_source = json.loads(self._member(dict(
+            roster_source_ref = dict(
                 path='compatibility/rc/current-tool-matrix-roster-owner-source-v1.json',
-                sha256='6654987f3361920b91cb8a22f35a613641564e04eadbab9220910d2d82a85740', bytes=1453)))
+                sha256='6654987f3361920b91cb8a22f35a613641564e04eadbab9220910d2d82a85740', bytes=1453)
+            roster_source = json.loads(self._member(roster_source_ref))
             assert roster_source['schema_version'] == 1 and roster_source['role'] == 'current-matrix-roster-owner-source'
             assert roster_source['historical_programs_executed'] is False
             assert roster_source['artifact_or_audit_admission_granted'] is False
@@ -1434,11 +1490,27 @@ class CurrentSassToolReferences:
             parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents', '-n', '1',
                                                roster_commit], cwd=self.root, env=matrix_env, text=True).strip()
             assert parents == f'{roster_commit} {roster_parent}'
+            tooltip_matrix = json.loads(self._member(dict(
+                path='compatibility/rc/current-tool-matrix-tooltip-owner-source-v1.json',
+                sha256='35b761c66cdd1d888709b72c747d642394050814a5733a6e86f96e96bf5a31b6', bytes=1495)))
+            assert tooltip_matrix['schema_version'] == 1
+            assert tooltip_matrix['role'] == 'current-matrix-tooltip-owner-source-continuation'
+            assert tooltip_matrix['previous'] == roster_source_ref
+            for key, value in {'source_only': True, 'historical_cases_changed': False, 'historical_programs_executed': False,
+                    'artifact_or_audit_admission_granted': False, 'g11_claim': 'not-passed'}.items():
+                assert tooltip_matrix[key] == value
+            assert [row['after']['path'] for row in tooltip_matrix['owners']] == matrix_paths
+            tooltip_parent, tooltip_commit = tooltip_matrix['source_parent'], tooltip_matrix['source_commit']
+            parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                '-n', '1', tooltip_commit], cwd=self.root, env=matrix_env, text=True).split()
+            assert parents == [tooltip_commit, tooltip_parent]
             roster_ref = roster_source['roster']
             matrix_images = _git_images(self.root, [dict(commit=commit, path=path)
-                for commit in (hint_base, hint_commit, roster_parent, roster_commit) for path in matrix_paths]
+                for commit in (hint_base, hint_commit, roster_parent, roster_commit, tooltip_parent, tooltip_commit)
+                for path in matrix_paths]
                 + [dict(commit=roster_commit, path=roster_ref['path'])])
-            for transition, owner in zip(matrix_next['transitions'], roster_source['owners'], strict=True):
+            for transition, owner, current in zip(matrix_next['transitions'], roster_source['owners'],
+                                                   tooltip_matrix['owners'], strict=True):
                 path = transition['path']
                 historical = matrix_images[hint_base, path]
                 _matches(historical, transition['before'])
@@ -1446,10 +1518,16 @@ class CurrentSassToolReferences:
                 _matches(hint_after, transition['after'])
                 assert hint_after == matrix_images[hint_commit, path]
                 _matches(matrix_images[roster_parent, path], owner['before'])
-                assert self._member(owner['after']) == matrix_images[roster_commit, path]
+                _matches(matrix_images[roster_commit, path], owner['after'])
+                assert current['before'] == owner['after']
+                assert matrix_images[tooltip_parent, path] == matrix_images[roster_commit, path]
+                history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                    roster_commit + '..HEAD', '--', path], cwd=self.root, env=matrix_env, text=True).splitlines()
+                assert history == [tooltip_commit]
+                assert self._member(current['after']) == matrix_images[tooltip_commit, path]
             assert self._member(roster_ref) == matrix_images[roster_commit, roster_ref['path']]
             assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
-            matrix_current = roster_source['owners'][1]['after']
+            matrix_current = tooltip_matrix['owners'][1]['after']
             owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
             local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)

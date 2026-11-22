@@ -232,7 +232,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: '37e06c8279ad07ebf31b9ec0d8adde668ff70a126901b850b5b4ee6b6334638d', bytes: 84998}));
+    sha256: '40ea489c23e418cd8871c754584abaf2ab84481bcdf7723774727b2b82826496', bytes: 88213}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -240,7 +240,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
   const history = currentInventory.owner_history;
-  assert.equal(history.length, 19);
+  assert.equal(history.length, 21);
   assert.deepEqual(history.map(row => row.path), Array(history.length).fill(ownerPath));
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'), history.map(row => row.commit));
@@ -278,6 +278,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(inventoryBound.get(snack.path), snack);
   const activeTabs = currentInventory.active_tabs_successor;
   assert.deepEqual(inventoryBound.get(activeTabs.path), activeTabs);
+  const tooltipAndSpinner = currentInventory.tooltip_and_spinner_successor;
+  assert.deepEqual(inventoryBound.get(tooltipAndSpinner.path), tooltipAndSpinner);
   const lateProgram = currentInventory.late_program_successor;
   assert.deepEqual(inventoryBound.get(lateProgram.path), lateProgram);
   const program = JSON.parse(member(lateProgram));
@@ -746,8 +748,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const retainedReaderComparison=ref=>{const hint=hintImages.get(ref.path);if(hint){assert.deepEqual(ref,hint.update.before);member(sassToolCurrent.get(ref.path)?.after??hint.update.after);return Buffer.from(hint.before);}const overlay=retainedReaderImages.get(ref.path);if(!overlay)return member(ref);const meta=metadata(ref),identity=overlay.identities.find(row=>row.ref.path===meta.path&&row.ref.sha256===meta.sha256&&row.ref.bytes===meta.bytes);assert.ok(identity,'unknown retained reader comparison');routingComparison(overlay.update.after);return Buffer.from(identity.bytes);};
  if(line==='main'){
   const matrixNext=JSON.parse(member({path:'compatibility/rc/current-tool-matrix-hint-id-owner-successor-v1.json',sha256:'03cb5530b3dc59ea244f087c6f37bb7e405605e4c5eb9466abf16078d5fd9b17',bytes:10198}));assert.equal(matrixNext.schema_version,1);assert.equal(matrixNext.role,'hint-id-current-matrix-owner-source-successor');assert.equal(matrixNext.source_only,true);assert.equal(matrixNext.historical_programs_executed,false);assert.equal(matrixNext.artifact_or_audit_admission_granted,false);assert.equal(matrixNext.g11_claim,'not-passed');assert.equal(matrixNext.source_base,'7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad');assert.equal(matrixNext.factory_sha256,'cf4a5d8f52d76b64dea8e4ac5ffb7a5bbe4b6b4b634561f6b2b828a1a1b8cdc1');assert.deepEqual(matrixNext.transitions.map(x=>x.path),['scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py']);member(matrixNext.hint_source_packet);
-  const rosterSource = JSON.parse(member({path: 'compatibility/rc/current-tool-matrix-roster-owner-source-v1.json',
-    sha256: '6654987f3361920b91cb8a22f35a613641564e04eadbab9220910d2d82a85740', bytes: 1453}));
+  const rosterSourceRef = {path: 'compatibility/rc/current-tool-matrix-roster-owner-source-v1.json',
+    sha256: '6654987f3361920b91cb8a22f35a613641564e04eadbab9220910d2d82a85740', bytes: 1453};
+  const rosterSource = JSON.parse(member(rosterSourceRef));
   assert.equal(rosterSource.schema_version, 1);
   assert.equal(rosterSource.role, 'current-matrix-roster-owner-source');
   assert.equal(rosterSource.historical_programs_executed, false);
@@ -763,7 +766,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   matrixGit(['merge-base', '--is-ancestor', rosterCommit, 'HEAD']);
   assert.equal(matrixGit(['rev-list', '--parents', '-n', '1', rosterCommit]).toString().trim(),
     `${rosterCommit} ${rosterParent}`);
-  const matrixImages = gitImages(root, [matrixNext.source_base, hintCommit, rosterParent, rosterCommit]
+  const tooltipMatrix = JSON.parse(member({path: 'compatibility/rc/current-tool-matrix-tooltip-owner-source-v1.json',
+   sha256: '35b761c66cdd1d888709b72c747d642394050814a5733a6e86f96e96bf5a31b6', bytes: 1495}));
+  assert.equal(tooltipMatrix.schema_version, 1);
+  assert.equal(tooltipMatrix.role, 'current-matrix-tooltip-owner-source-continuation');
+  assert.deepEqual(tooltipMatrix.previous, rosterSourceRef);
+  for (const [key, value] of Object.entries({source_only:true, historical_cases_changed:false,
+   historical_programs_executed:false, artifact_or_audit_admission_granted:false, g11_claim:'not-passed'})) {
+   assert.equal(tooltipMatrix[key], value);
+  }
+  assert.deepEqual(tooltipMatrix.owners.map(row => row.after.path), matrixPaths);
+  const {source_parent: tooltipMatrixParent, source_commit: tooltipMatrixCommit} = tooltipMatrix;
+  assert.equal(matrixGit(['rev-list', '--parents', '-n', '1', tooltipMatrixCommit]).toString().trim(),
+   tooltipMatrixCommit + ' ' + tooltipMatrixParent);
+  const matrixImages = gitImages(root, [matrixNext.source_base, hintCommit, rosterParent, rosterCommit,
+    tooltipMatrixParent, tooltipMatrixCommit]
     .flatMap(commit => matrixPaths.map(path => ({commit, path}))).concat({commit: rosterCommit, path: rosterSource.roster.path}));
   for (const [i, transition] of matrixNext.transitions.entries()) {
     const {path} = transition;
@@ -774,17 +791,23 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.ok(equalBytes(hintAfter, matrixImages.get(`${hintCommit}:${path}`)));
     const {before, after} = rosterSource.owners[i];
     matches(matrixImages.get(`${rosterParent}:${path}`), before);
-    assert.ok(equalBytes(member(after), matrixImages.get(`${rosterCommit}:${path}`)));
+    matches(matrixImages.get(`${rosterCommit}:${path}`), after);
+    const current = tooltipMatrix.owners[i];
+    assert.deepEqual(current.before, after);
+    assert.ok(equalBytes(matrixImages.get(`${rosterCommit}:${path}`), matrixImages.get(`${tooltipMatrixParent}:${path}`)));
+    assert.equal(matrixGit(['log', '--format=%H', rosterCommit + '..HEAD', '--', path]).toString().trim(),
+     tooltipMatrixCommit);
+    assert.ok(equalBytes(member(current.after), matrixImages.get(`${tooltipMatrixCommit}:${path}`)));
   }
   assert.ok(equalBytes(member(rosterSource.roster), matrixImages.get(`${rosterCommit}:${rosterSource.roster.path}`)));
   assert.deepEqual(matrixNext.transitions[0].before, MATRIX_OWNER);
-  const matrixCurrent = rosterSource.owners[0].after;
+  const matrixCurrent = tooltipMatrix.owners[0].after;
   const ownFile = readFileSync(fileURLToPath(new URL('./current-tool-matrix-source.mjs', import.meta.url)));
   matches(ownFile, matrixCurrent);
   const loaded = requireLocal('./current-tool-matrix-source.mjs');
   assert.ok(Object.isFrozen(loaded.currentToolMatrixSourceLoadedImage));
   assert.deepEqual(loaded.currentToolMatrixSourceLoadedImage, matrixCurrent);
-  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), rosterSource.factory_sha256);
+  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), tooltipMatrix.factory_sha256);
   matrixOwner = loaded.currentToolMatrixSource({root, read});
   assert.equal(matrixOwner.line, 'main');
   const domain=JSON.parse(member(DOMAIN_PACKET));assert.equal(domain.schema_version,1);assert.equal(domain.role,'current-tool-domain-source-successor');assert.equal(domain.line,'main');assert.equal(domain.source_scope_only,true);assert.equal(domain.historical_programs_executed,false);assert.equal(domain.artifact_or_audit_admission_granted,false);
