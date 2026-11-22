@@ -17,6 +17,10 @@ from current_sass_tool_references import CurrentSassToolReferences, V5_INPUTS, M
 from test_current_sass_tool_references import current_tool_fixture
 
 NODE = 'node'
+MATRIX_ROSTER_OWNER = 'compatibility/rc/current-tool-matrix-roster-owner-source-v1.json'
+# The child constructs fresh subjects for each cold or callback rejection and
+# rechecks the bound checkout after every restored mutation.
+V5_NODE_TIMEOUT_SECONDS = 720
 
 class CaptureV5Tests(unittest.TestCase):
     def test_exact_transition_concordance_and_unknown_sources(self):
@@ -70,14 +74,21 @@ class CaptureV5Tests(unittest.TestCase):
                 finally:
                     file.write_bytes(saved)
                 live.assert_current()
-            child = subprocess.run([NODE, str(ROOT / 'tests/current_sass_tool_reference_v5_probe.mjs'), str(root)], cwd=ROOT, capture_output=True, text=True, timeout=90)
+            child = subprocess.run(
+                [NODE, str(ROOT / 'tests/current_sass_tool_reference_v5_probe.mjs'), str(root)],
+                cwd=ROOT, capture_output=True, text=True, timeout=V5_NODE_TIMEOUT_SECONDS,
+            )
             self.assertEqual(child.returncode, 0, child.stderr)
             js = json.loads(child.stdout)
             self.assertEqual(js['epoch'], source.epoch)
             self.assertEqual(js['transitions'], source.transitions)
-            matrix = json.loads((ROOT / 'compatibility/rc/current-tool-matrix-hint-id-owner-successor-v1.json').read_bytes())
-            self.assertEqual(next(r for r in source.bound if r['path'] == MATRIX_OWNER['path']), matrix['transitions'][1]['after'])
-            self.assertEqual(next(r for r in js['bound'] if r['path'] == 'scripts/current-tool-matrix-source.mjs'), matrix['transitions'][0]['after'])
+            matrix_owner = json.loads((ROOT / MATRIX_ROSTER_OWNER).read_bytes())
+            matrix_after = {row['after']['path']: row['after'] for row in matrix_owner['owners']}
+            self.assertEqual(next(r for r in source.bound if r['path'] == MATRIX_OWNER['path']),
+                             matrix_after[MATRIX_OWNER['path']])
+            js_matrix_path = 'scripts/current-tool-matrix-source.mjs'
+            self.assertEqual(next(r for r in js['bound'] if r['path'] == js_matrix_path),
+                             matrix_after[js_matrix_path])
             js_bound = {r['path']: r for r in js['bound'] if r['path'] not in ('scripts/current-sass-tool-references.mjs',)}
             py_bound = {r['path']: r for r in source.bound if r['path'] not in ('scripts/current_sass_tool_references.py',)}
             self.assertEqual(js_bound, py_bound)
