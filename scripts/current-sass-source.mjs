@@ -215,7 +215,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     if (bound.has(ref.path)) assert.deepEqual(bound.get(ref.path), ref);
     else bound.set(ref.path, {...ref});
   }
-  if(initialLine==='main'){assert.equal(hash(physical(root,'scripts/main-sass-graph-successor-v2.mjs')),'52bbbb7a8ff78dcb3c10c6315910f81b130e1d5fab197d6e0eef69db70a1784e');read('scripts/main-sass-graph-successor-v2.mjs');graphSuccessor=mainSassGraphSuccessor({root,read:providedRead});for(const r of graphSuccessor.bound){if(bound.has(r.path))assert.deepEqual(bound.get(r.path),r);else bound.set(r.path,r);}}
+  if(initialLine==='main'){assert.equal(hash(physical(root,'scripts/main-sass-graph-successor-v2.mjs')),'68bf8ab9c331816ea7bd9917eb5530492bb92b5ed1916606b82c8e8126d05244');read('scripts/main-sass-graph-successor-v2.mjs');graphSuccessor=mainSassGraphSuccessor({root,read:providedRead});for(const r of graphSuccessor.bound){if(bound.has(r.path))assert.deepEqual(bound.get(r.path),r);else bound.set(r.path,r);}}
   if (initialLine === 'main') {
     const graphRaw = read(MAIN_GRAPH_PACKET.path);
     assert.deepEqual(reference(MAIN_GRAPH_PACKET.path, graphRaw), MAIN_GRAPH_PACKET);
@@ -224,7 +224,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     assert.deepEqual(resources.map(row => row.path), ['projects/ngx-material-legacy/legacy-form-field/form-field.html',
       'projects/ngx-material-legacy/legacy-form-field/form-field.scss', 'projects/ngx-material-legacy/legacy-menu/menu.scss']);
     graphResourceTransitions = resources.map(row => ({path: row.path,
-      before: metadata(row.before), current: metadata(row.after)}));
+      before: metadata(row.before), current: graphSuccessor.qualify(metadata(row.after))}));
   }
   let focusStyle=null,gitStyleBefore=null,tooltipResource=null,gitTooltipBefore=null,formField=[],protectedTransitions=[];
   if(initialLine==='main'){const path='compatibility/rc/current-main-form-field-source-successor-v1.json',raw=read(path);assert.equal(hash(raw),'5fc17325433fbc76a15993fa33fa14958d04362eb1e7093bde3466b709996e1c');assert.equal(raw.length,3868);formField=JSON.parse(raw).transitions.map(row=>({path:row.path,before:metadata(row.before),current:metadata(row.after)}));assert.equal(formField.length,2);}
@@ -426,9 +426,11 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     const original = metadata(incoming), row = allTransitions.find(row => row.path === original.path);
     if (!row) return null;
     const sixthMatch = row.path===sixth.transition.path ? sixth.qualify(original) : null;
-    const selected = sixthMatch ?? [row.before, row.current].find(value => value.sha256 === original.sha256);
+    const graphMatch = graphResourceTransitions.some(resource => resource.path === row.path)
+      ? graphSuccessor.qualify(original) : null;
+    const selected = sixthMatch ?? graphMatch ?? [row.before, row.current].find(value => value.sha256 === original.sha256);
     assert.ok(selected, 'unknown owned source hash');
-    if (!sixthMatch && Object.hasOwn(original, 'bytes')) assert.equal(original.bytes, selected.bytes);
+    if (!sixthMatch && !graphMatch && Object.hasOwn(original, 'bytes')) assert.equal(original.bytes, selected.bytes);
     assertCurrent();
     assert.deepEqual(metadata(incoming), original, 'source reference mutated');
     const result = {path: row.path, sha256: row.current.sha256, ...(Object.hasOwn(original, 'bytes') ? {bytes: row.current.bytes} : {})};

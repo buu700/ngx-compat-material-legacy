@@ -1,0 +1,101 @@
+# Copyright Google LLC All Rights Reserved.
+# Copyright (c) 2026 Ryan Lester.
+# Use of this source code is governed by the MIT license in LICENSE.
+"""Authenticate the current main Form Field source against its reviewed Git edit."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+SELF = 'scripts/current_main_form_field_peer_state_source.py'
+JS_READER = {
+    'path': 'scripts/current-main-form-field-peer-state-source.mjs',
+    'sha256': 'dca1ab6a25135787d0f27f6f2e35cd9ece1f857d12280c888489772d17085983',
+    'bytes': 4178,
+}
+PACKET = {
+    'path': 'compatibility/rc/current-main-form-field-peer-state-source-v1.json',
+    'sha256': 'eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b',
+    'bytes': 6316,
+}
+PARENT = 'adac06a848dae9e39412f6f321b70379b555c7d1'
+COMMIT = 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a'
+SOURCES = [
+    'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+    'projects/ngx-material-legacy/legacy-form-field/form-field.html',
+]
+_IMAGE = Path(__file__).read_bytes()
+
+
+def current_main_form_field_peer_state_source(root):
+    if not __debug__:
+        raise RuntimeError('optimized Python cannot authenticate Form Field source')
+    root = Path(root).absolute()
+    assert root.is_dir() and not root.is_symlink()
+
+    def physical(path):
+        current = root
+        for part in path.split('/'):
+            assert part and part not in ('.', '..') and '\\' not in part
+            current /= part
+            assert not current.is_symlink()
+        assert current.is_file()
+        return current.read_bytes()
+
+    def ref(path, data):
+        return {'path': path, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
+
+    def git_ref(path, data):
+        git_blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+        return {**ref(path, data), 'git_blob': git_blob}
+
+    packet_bytes = physical(PACKET['path'])
+    assert ref(PACKET['path'], packet_bytes) == PACKET
+    packet = json.loads(packet_bytes)
+    assert packet['schema_version'] == 1
+    assert packet['role'] == 'finite-current-main-form-field-peer-state-source'
+    assert packet['line'] == 'main'
+    assert packet['source_only'] is True
+    assert packet['historical_programs_executed'] is False
+    assert packet['release_admission_granted'] is False
+    assert packet['g11_claim'] == 'not-passed'
+    assert (packet['parent'], packet['commit']) == (PARENT, COMMIT)
+    assert [row['path'] for row in packet['transitions']] == SOURCES
+
+    env = {name: value for name, value in os.environ.items() if not name.startswith('GIT_')}
+    env.update(GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0',
+               GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null')
+
+    def git(*args):
+        return subprocess.check_output(
+            ['git', '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0', *args],
+            cwd=root, env=env)
+
+    assert git('rev-list', '--parents', '-n', '1', COMMIT).decode().split() == [COMMIT, PARENT]
+    git('merge-base', '--is-ancestor', COMMIT, 'HEAD')
+    bound = [dict(PACKET), dict(JS_READER), ref(SELF, _IMAGE)]
+    transitions = {}
+    for row in packet['transitions']:
+        path = row['path']
+        before = git('show', PARENT + ':' + path)
+        after = git('show', COMMIT + ':' + path)
+        assert git_ref(path, before) == row['before']
+        assert git_ref(path, after) == row['after']
+        cursor = 0
+        chunks = []
+        for edit in row['edits']:
+            offset = edit['offset']
+            deleted = edit['before'].encode()
+            inserted = edit['after'].encode()
+            assert type(offset) is int and cursor <= offset <= len(before)
+            assert deleted != inserted and before[offset:offset + len(deleted)] == deleted
+            chunks.extend((before[cursor:offset], inserted))
+            cursor = offset + len(deleted)
+        assert b''.join([*chunks, before[cursor:]]) == after
+        transitions[path] = {'before': ref(path, before), 'after': ref(path, after)}
+        bound.append(ref(path, after))
+
+    for row in bound:
+        assert ref(row['path'], physical(row['path'])) == row
+    return bound, transitions

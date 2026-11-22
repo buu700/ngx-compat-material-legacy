@@ -4,6 +4,7 @@
 """Exact current main graph transitions; source identity only."""
 import copy,hashlib,json,os,subprocess
 from pathlib import Path
+from current_main_form_field_peer_state_source import current_main_form_field_peer_state_source
 PACKET='compatibility/rc/parent-main-sass-domain-source-successor-v1.json'
 PIN='7b58ac738ab37f636daf1b7a1212a59dcb81f658263b993e6c9a0eed13308a9f'
 PATHS=['projects/ngx-material-legacy/legacy-form-field/form-field.html','projects/ngx-material-legacy/legacy-form-field/form-field.scss','projects/ngx-material-legacy/legacy-menu/menu.scss','projects/ngx-material-legacy/legacy-progress-spinner/internal/common-module.ts','projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner-module.ts','projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts','projects/ngx-material-legacy/legacy-snack-bar/internal/common-module.ts','projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts','projects/ngx-material-legacy/legacy-snack-bar/public-api.ts','projects/ngx-material-legacy/legacy-menu/public-api.ts']
@@ -18,7 +19,7 @@ def physical(root,path):
  assert p.is_file();return p.read_bytes()
 def ref(path,b):return dict(path=path,sha256=sha(b),bytes=len(b),git_blob=blob(b))
 class MainSassGraphSuccessor:
- __slots__=('_root','_read','_bound','_removed','_transitions','_surface','_motion','_active','_nested')
+ __slots__=('_root','_read','_bound','_removed','_transitions','_surface','_motion','_form_field','_active','_nested')
  def __init__(self,root,read):
   if not __debug__:raise RuntimeError('optimized Python cannot authenticate Sass graph')
   self._root=Path(root).absolute();assert self._root.is_dir() and not self._root.is_symlink(),'invalid graph root';self._read=read;self._bound={};self._removed=[];self._active=False;self._nested=False
@@ -59,17 +60,27 @@ class MainSassGraphSuccessor:
   assert git('rev-list','--parents','-n','1',motion['commit']).decode().strip()==motion['commit']+' '+motion['parent'];git('merge-base','--is-ancestor',sp['source_commit'],motion['parent']);git('merge-base','--is-ancestor',motion['commit'],'HEAD')
   mb=git('show',motion['parent']+':'+SUPPORT[1]);ma=git('show',motion['commit']+':'+SUPPORT[1]);assert ref(SUPPORT[1],mb)==motion['before'] and ref(SUPPORT[1],ma)==motion['after'] and self._surface[SUPPORT[1]][0]['after']==motion['before'] and self._surface[SUPPORT[1]][1]==mb
   assert motion['insertion']=='  LEGACY_ANIMATION_MODE,\n  resolveLegacyAnimationMode,\n' and type(motion['offset']) is int and 0<=motion['offset']<=len(mb) and mb[:motion['offset']]+motion['insertion'].encode()+mb[motion['offset']:]==ma
+  form_field_bound, form_field_transitions = current_main_form_field_peer_state_source(self._root)
+  self._form_field = form_field_transitions[PATHS[0]]
+  assert self._form_field['before'] == {k: p['transitions'][0]['after'][k] for k in ('path', 'sha256', 'bytes')}
   def add(path,b):
    item=self._surface.get(path)
    if item and sha(b)==item[0]['before']['sha256']:
     assert ref(path,b)==item[0]['before'];b=item[1]
    if path==motion['before']['path'] and sha(b)==motion['before']['sha256']:
     assert ref(path,b)==motion['before'];b=ma
+   if path == self._form_field['before']['path']:
+    assert (sha(b), len(b)) == (self._form_field['before']['sha256'], self._form_field['before']['bytes'])
+    b = physical(self._root, path)
+    assert (sha(b), len(b)) == (self._form_field['after']['sha256'], self._form_field['after']['bytes'])
    assert physical(self._root,path)==b
    if read is not None:
     supplied=read(path);assert type(supplied) is bytes and supplied==b
    assert physical(self._root,path)==b
    self._bound[path]=dict(path=path,sha256=sha(b),bytes=len(b))
+  for row in form_field_bound:
+   if row['path'] != self._form_field['after']['path']:
+    add(row['path'], physical(self._root, row['path']))
   add(PACKET,raw);add(surface_path,surface_raw);add(motion_path,motion_raw);add(sp['review']['path'],review);self._transitions={}
   for row in p['transitions']:
    path=row['path'];before=git('show',p['before_commit']+':'+path);assert ref(path,before)==row['before']
@@ -113,6 +124,8 @@ class MainSassGraphSuccessor:
   if r is None and n is None:return None
   candidates=([r['before'],r['after']] if r else [])+([n['before'],n['after']] if n else [])
   if row['path']==self._motion['before']['path']:candidates += [self._motion['before'],self._motion['after']]
+  if row['path'] == self._form_field['after']['path']: candidates.append(self._form_field['after'])
   chosen=next((x for x in candidates if x and x['sha256']==row['sha256']),None);assert chosen is not None and row.get('bytes',chosen['bytes'])==chosen['bytes']
   after=self._motion['after'] if row['path']==self._motion['before']['path'] else n['after'] if n else r['after']
+  if row['path'] == self._form_field['after']['path']: after = self._form_field['after']
   return None if after is None else {k:after[k] for k in ('path','sha256','bytes')}

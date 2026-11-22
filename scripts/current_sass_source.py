@@ -21,7 +21,7 @@ TOOLTIP_RESOURCE_PACKET = dict(path='compatibility/rc/current-main-tooltip-resou
 FOCUS_STYLE_PACKET=dict(path='compatibility/rc/current-main-strong-focus-source-v1.json',sha256='e4f6c47d595edc21f102a756e3a827d077c0f717f1968b8672c691d4fb336ccb',bytes=1030)
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 INPUTS_SHA = '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9'
-SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='be7d1158be0c2bf9c978a1b379461cb4f18f054285c75326e0a3de1f39b8fffa', bytes=34086)
+SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283', bytes=34281)
 ADDITIONAL = ['projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss',
               'projects/ngx-material-legacy/styles/button/_button-theme.scss',
               'projects/ngx-material-legacy/styles/card/_card-theme.scss']
@@ -177,7 +177,7 @@ class CurrentSassSource:
                 else:
                     bound[row['path']] = dict(row)
         if initial_line=='main':
-            Graph=_verified_helper(root,'scripts/main_sass_graph_successor_v2.py','e19bfd3b870220466c9e147c01b23391421c42d9dab1c707ef0658e84153c2d9','MainSassGraphSuccessor')
+            Graph=_verified_helper(root,'scripts/main_sass_graph_successor_v2.py','2d95d74f8aa1fdaf56b2d3b6aee282b761ea8817cb7f24ac6495faf598ae4ec4','MainSassGraphSuccessor')
             current('scripts/main_sass_graph_successor_v2.py')
             graph_successor=Graph(root,read)
             for row in graph_successor.bound.values():
@@ -208,7 +208,7 @@ class CurrentSassSource:
             resources = [row for row in graph['transitions'] if row['path'].endswith(('.html', '.scss'))]
             assert [row['path'] for row in resources] == ['projects/ngx-material-legacy/legacy-form-field/form-field.html',
                 'projects/ngx-material-legacy/legacy-form-field/form-field.scss', 'projects/ngx-material-legacy/legacy-menu/menu.scss']
-            graph_resource_transitions = [dict(path=row['path'], before=_metadata(row['before']), current=_metadata(row['after'])) for row in resources]
+            graph_resource_transitions = [dict(path=row['path'], before=_metadata(row['before']), current=graph_successor.qualify(_metadata(row['after']))) for row in resources]
         if initial_line == 'main':
             for path,digest,size in [('scripts/select-dialog-finite-source-v6.mjs','4bd50817e745cf5c1e410a1a4c2b28726d95529f6d9df7a4d2bf953fddc8560a',15483),('scripts/select-dialog-finite-source-successor.mjs','1f58566ca39877ed180af58172aa040851a1f992f039f16ec9de7ea10809d929',12305)]:
                 helper_bytes=current(path);assert _hash(helper_bytes)==digest and len(helper_bytes)==size
@@ -384,7 +384,7 @@ class CurrentSassSource:
                 member(row)
             assert_physical()
         descriptor = dict(source_subject=dict(SOURCE_JS), source_packet=_ref(INPUTS, raw), source_modules=[row['current'] for row in transitions])
-        _STATES[self] = dict(root=root, line=line, bound=bound, transitions=transitions, resource_transitions=resource_transitions, source_sets=source_sets, source_set_successors=source_set_successors,
+        _STATES[self] = dict(root=root, graph_successor=graph_successor, graph_resource_transitions=graph_resource_transitions, line=line, bound=bound, transitions=transitions, resource_transitions=resource_transitions, source_sets=source_sets, source_set_successors=source_set_successors,
                              descriptor=descriptor, historical=historical, sixth=sixth, assert_current=assert_current, assert_physical=assert_physical)
         assert_current()
 
@@ -426,9 +426,13 @@ class CurrentSassSource:
         if row is None:
             return None
         sixth_match = state['sixth'].qualify(original) if row['path'] == state['sixth'].transition['path'] else None
-        selected = sixth_match or next((value for value in (row['before'], row['current']) if value['sha256'] == original['sha256']), None)
+        graph_match = (state['graph_successor'].qualify(original)
+                       if any(resource['path'] == row['path'] for resource in state['graph_resource_transitions'])
+                       else None)
+        selected = sixth_match or graph_match or next(
+            (value for value in (row['before'], row['current']) if value['sha256'] == original['sha256']), None)
         assert selected is not None, 'unknown owned source hash'
-        assert sixth_match is not None or 'bytes' not in original or original['bytes'] == selected['bytes']
+        assert sixth_match is not None or graph_match is not None or 'bytes' not in original or original['bytes'] == selected['bytes']
         state['assert_current']()
         assert _metadata(incoming) == original, 'source reference mutated'
         result = dict(path=row['path'], sha256=row['current']['sha256'])
