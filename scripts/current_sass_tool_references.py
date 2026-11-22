@@ -364,6 +364,7 @@ class CurrentSassToolReferences:
         assert packet['historical_reports_rewritten'] == 0 and packet['artifact_or_audit_admission_granted'] is False
         assert self._read(package_path) == package_image
         domain_overlays = {}
+        select_layout_images = {}
         bidi_owner=bidi_checker=bidi_helper=None; bidi_programs={}
         if self.line=='main':
             bidi_owner=json.loads(self._member(dict(path='compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256='33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes=14334)))
@@ -372,12 +373,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='49ec2183ed83adb8f0cf93a64800f029dc13902913dc0072e5d21ebc83e8302c', bytes=100986)))
+                sha256='75ad9903923e0ecfa56e1676af5e92db5a826582c886eb677c095feab028b768', bytes=105856)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 31
+            assert [row['path'] for row in history] == [owner_path] * 32
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -537,6 +538,31 @@ class CurrentSassToolReferences:
             assert [row['path'] for row in proof['programs']] == [retained_tooltip['path'],
                 'scripts/retained-current-consolidation-context.mjs', 'scripts/upstream-test-import-cleanup-evidence.mjs']
             test_programs = {step['path']: step for step in [*proof['programs'], validator]}
+            layout_ref = owner_source['select_layout_program_successor']
+            layout = json.loads(self._member(layout_ref))
+            assert layout['role'] == 'current-main-select-layout-program-source' and layout['line'] == 'main'
+            layout_steps = {step['path']: step for step in layout['transitions']}
+            assert len(layout_steps) == 8
+            for step in [*layout['transitions'], *owner_source['select_layout_sass_successor']]:
+                path = step['path']
+                parent, commit = step['source_parent'], step['source_commit']
+                actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                    '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).split()
+                assert actual_parent == [commit, parent]
+                path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                    parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
+                assert path_history == [commit]
+                images = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
+                _matches(images[parent, path], step['before'])
+                assert self._member(reference_at(step['after'])) == images[commit, path]
+                assert path not in select_layout_images
+                select_layout_images[path] = (reference_at(step['before']), reference_at(step['after']), images[commit, path])
+            assert len(select_layout_images) == 10
+            layout_validator = owner_source['select_layout_validator_successor']
+            assert layout_validator['path'] == validator['path']
+            assert layout_validator['before'] == validator['after']
+            layout_retained = {step['path']: step for step in [layout_steps[retained_tooltip['path']],
+                layout_steps['scripts/retained-current-consolidation-context.mjs'], layout_validator]}
             for program in programs:
                 member, steps = program['path'], program['steps']
                 if member == retained_tooltip['path']:
@@ -545,6 +571,8 @@ class CurrentSassToolReferences:
                     steps = [*steps, retained_tooltip]
                 if member in test_programs:
                     steps = [*steps, test_programs[member]]
+                if member in layout_retained:
+                    steps = [*steps, layout_retained[member]]
                 refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
                 history_start = refs[0][0]
                 actual = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
@@ -1288,7 +1316,13 @@ class CurrentSassToolReferences:
                 [dict(commit=commit, path=ref['path']) for commit, refs in support_sets for ref in refs])
             for commit, refs in support_sets:
                 for ref in refs:
-                    assert self._member(ref) == form_images[commit, ref['path']]
+                    archived = form_images[commit, ref['path']]
+                    layout = select_layout_images.get(ref['path'])
+                    if layout:
+                        assert layout[0] == ref
+                        _matches(archived, ref)
+                    else:
+                        assert self._member(ref) == archived
             for packet_ref, role, paths in definitions:
                 p = json.loads(self._member(packet_ref))
                 assert p['schema_version'] == 1 and p['role'] == role
@@ -1331,7 +1365,13 @@ class CurrentSassToolReferences:
                         assert current == form_images[continuation['commit'], path]
                         live = continuation['after']
                         identities.append((live, current))
-                    assert inspection_comparison(live) == identities[-1][1] and path not in late_resource_programs
+                    layout = select_layout_images.get(path)
+                    if layout:
+                        assert layout[0] == live
+                        live = layout[1]
+                        identities.append((live, layout[2]))
+                    assert (self._member(live) if layout else inspection_comparison(live)) == identities[-1][1]
+                    assert path not in late_resource_programs
                     late_resource_programs[path] = ({**update, 'after': live}, identities)
         def late_resource_comparison(ref):
             if bidi_checker is not None and ref['path']==bidi_checker['path'] and ref['sha256'] in (bidi_checker['before']['sha256'],bidi_checker['after']['sha256']):
@@ -1341,7 +1381,11 @@ class CurrentSassToolReferences:
             update, identities = overlay; meta = _metadata(ref)
             found = [raw for identity, raw in identities if identity == meta]
             assert len(found) == 1, 'unknown late resource program comparison'
-            inspection_comparison(update['after']); return bytes(found[0])
+            if ref['path'] in select_layout_images:
+                self._member(update['after'])
+            else:
+                inspection_comparison(update['after'])
+            return bytes(found[0])
         if self.line == 'main':
             continuation = json.loads(self._member(dict(path='compatibility/rc/main-tooltip-resource-source-programs-v1.json',
                 sha256='b7c7ef0e2a3a7b0f8d471983751e87155b7880b61a097c5f9254cf17fa0ec211', bytes=15324)))

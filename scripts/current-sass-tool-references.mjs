@@ -260,12 +260,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  let matrixOwner;const domainOverlays=new Map(),tooltipPrograms=new Map(),lateResourcePrograms=new Map(),retainedTestBefore=new Map(),inspectionPrograms=new Map(),stagePrograms=new Map(),retainedStageBefore=new Map(),guardTestPrograms=new Map(),checkerComparisonPrograms=new Map(),checkerOwnerBefore=new Map(),checkerContextPrograms=new Map(),checkerContextBefore=new Map(),browserOwnerPrograms=new Map(),independentPrograms=new Map(),coldPrograms=new Map();
  let bidiOwner,bidiInventory,bidiChecker,bidiHelper;
  const sassToolCurrent = new Map();
+  const selectLayoutImages = new Map();
  const inventorySupportCurrent = new Map();
  const routingToolCurrent = new Map();
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: '49ec2183ed83adb8f0cf93a64800f029dc13902913dc0072e5d21ebc83e8302c', bytes: 100986}));
+    sha256: '75ad9903923e0ecfa56e1676af5e92db5a826582c886eb677c095feab028b768', bytes: 105856}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -273,7 +274,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
   const history = currentInventory.owner_history;
-  assert.equal(history.length, 31);
+  assert.equal(history.length, 32);
   assert.deepEqual(history.map(row => row.path), Array(history.length).fill(ownerPath));
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'), history.map(row => row.commit));
@@ -303,6 +304,26 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(inventoryBound.get(retainedBuild.path), retainedBuild);
   const testLedger = currentInventory.test_ledger_tool_successor;
   assert.deepEqual(inventoryBound.get(testLedger.path), testLedger);
+  const selectLayout = currentInventory.select_layout_program_successor;
+  assert.deepEqual(inventoryBound.get(selectLayout.path),selectLayout);
+  const selectLayoutProof = JSON.parse(member(selectLayout));
+  assert.equal(selectLayoutProof.role,'current-main-select-layout-program-source');
+  assert.equal(selectLayoutProof.line,'main');
+  for (const step of [...selectLayoutProof.transitions,...currentInventory.select_layout_sass_successor]) {
+   const {path,source_parent:parent,source_commit:commit}=step;
+   assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+   assert.equal(inventoryGit(['log','--format=%H',parent+'..HEAD','--',path]).toString().trim(),commit);
+   const clean = ({path,sha256,bytes}) => ({path,sha256,bytes});
+   const before = clean(step.before), after = clean(step.after);
+   matches(inventoryGit(['show',parent+':'+path]),before);
+   const image=inventoryGit(['show',commit+':'+path]);
+   assert.ok(equalBytes(member(after),image));
+   assert.ok(!selectLayoutImages.has(path));
+   selectLayoutImages.set(path,{before,after,bytes:image});
+  }
+  assert.equal(selectLayoutImages.size,10);
+  const layoutValidator = currentInventory.select_layout_validator_successor;
+  assert.deepEqual(inventoryBound.get(layoutValidator.path),layoutValidator.after);
   const viewportMotion = currentInventory.viewport_motion_successor;
   assert.deepEqual(inventoryBound.get(viewportMotion.path), viewportMotion);
   const tabBase = currentInventory.tab_base_successor;
@@ -583,7 +604,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ...density.support.map(({path}) => ({commit: density.spinner_commit, path})),
   ]);
   for (const [commit, support] of [[form.commit, form.support], [density.spinner_commit, density.support]]) {
-   for (const ref of support) assert.ok(equalBytes(member(ref), formImages.get(commit + ':' + ref.path)));
+   for (const ref of support) {
+    const archived=formImages.get(commit+':'+ref.path),layout=selectLayoutImages.get(ref.path);
+    if(layout){assert.deepEqual(layout.before,ref);matches(archived,ref);}
+    else assert.ok(equalBytes(member(ref),archived));
+   }
   }
   for (const [packetRef, role, paths] of definitions) {
    const p = JSON.parse(member(packetRef)); assert.equal(p.schema_version, 1); assert.equal(p.role, role);
@@ -627,7 +652,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      identities.push({ref: next.after, bytes: current});
      live = next.after;
     }
-    assert.ok(equalBytes(inspectionComparison(live), identities.at(-1).bytes));
+    const layout = selectLayoutImages.get(update.path);
+    if(layout){
+     assert.deepEqual(layout.before,live);
+     identities.push({ref:layout.after,bytes:layout.bytes});
+     live=layout.after;
+    }
+    assert.ok(equalBytes(layout?member(live):inspectionComparison(live),identities.at(-1).bytes));
     lateResourcePrograms.set(update.path, {update: {...update, after: live}, identities});
    }
   }
@@ -637,7 +668,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const overlay = lateResourcePrograms.get(ref.path); if (!overlay) return inspectionComparison(ref);
   const meta = metadata(ref), identity = overlay.identities.find(row => row.ref.path === meta.path &&
    row.ref.sha256 === meta.sha256 && row.ref.bytes === meta.bytes);
-  assert.ok(identity, 'unknown late resource program comparison'); inspectionComparison(overlay.update.after); return Buffer.from(identity.bytes);
+  assert.ok(identity, 'unknown late resource program comparison');
+  if(selectLayoutImages.has(ref.path))member(overlay.update.after);
+  else inspectionComparison(overlay.update.after);
+  return Buffer.from(identity.bytes);
  };
  if (line === 'main') {
   const continuation = JSON.parse(member({path: 'compatibility/rc/main-tooltip-resource-source-programs-v1.json',
