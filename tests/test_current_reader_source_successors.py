@@ -70,9 +70,10 @@ class CurrentReaderSourceSuccessorsTests(unittest.TestCase):
 
     def test_retained_current_context_identity(self):
         report = self.run_probe('node', 'retained_current_context_identity_probe.mjs')
-        self.assertEqual(report['cold_rejections'], 51)
+        self.assertEqual(report['cold_rejections'], 59)
         self.assertEqual(report['products'], 1121)
         self.assertEqual(report['continuation_paths'], 38)
+        self.assertEqual(report['late_product_and_inventory_paths'], 5)
         self.assertTrue(report['intermediate_physical_bodies_tested'])
         self.assertEqual(report['before_contexts'], 3)
         for field in ['unknown_hash_rejected', 'wrong_length_rejected',

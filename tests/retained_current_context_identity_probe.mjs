@@ -60,10 +60,26 @@ const metadataBefore=execFileSync('git',['show','cd7830f9f2feeeb639ac0dd99efcd3d
 const metadataOld={path:metadataPath,sha256:createHash('sha256').update(metadataBefore).digest('hex'),bytes:metadataBefore.length},metadataNow=currentByPath.get(metadataPath);
 assert.notEqual(metadataOld.sha256,metadataNow.sha256);assert.deepEqual(live.resolveReference(metadataOld),{kind:'current',reference:metadataNow});
 assert.throws(()=>make({root,read:path=>path===metadataPath?metadataBefore:physical(path)}));
+const latestPath='compatibility/rc/retained-current-context-product-continuation-v1.json';
+const latest=JSON.parse(physical(latestPath));
+const latestBodies=new Map();
+for(const {path,steps} of latest.transitions){
+ const current=currentByPath.get(path),historical=[];
+ for(const {source_parent:parent,before:{blob_oid:_,...reference}} of steps){
+  const bytes=execFileSync('git',['--no-replace-objects','show',parent+':'+path],{cwd:root});
+  assert.equal(bytes.length,reference.bytes);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),reference.sha256);
+  assert.notEqual(reference.sha256,current.sha256);
+  assert.deepEqual(live.resolveReference(reference),{kind:'current',reference:current});
+  historical.push(bytes);
+ }
+ latestBodies.set(path,historical);
+}
 let reenter=false,reentryScope;
 const reentryRead=path=>{const raw=physical(path);if(reenter&&path===deltaPaths[0]){try{reentryScope.assertCurrent();}catch{}}return raw;};
 reentryScope=make({root,read:reentryRead});reenter=true;assert.throws(()=>reentryScope.assertCurrent(),/reentry/);reenter=false;reentryScope.assertCurrent();
-const targets=[...new Set([live.bound[0].path,live.bound[1].path,...live.beforeContexts.map(row=>row.report.path),changed.path,added.path,metadataPath,'flake.nix','.github/workflows/ci.yml',...deltaPaths,...continuationPaths])];
+const targets=[...new Set([live.bound[0].path,live.bound[1].path,...live.beforeContexts.map(row=>row.report.path),changed.path,added.path,metadataPath,'flake.nix','.github/workflows/ci.yml',...deltaPaths,...continuationPaths,
+ latestPath,...latestBodies.keys(),...latest.support.map(ref=>ref.path)])];
 assert.equal(new Set(targets).size,targets.length);
 for(const target of targets){
  let bad=false;
@@ -119,6 +135,17 @@ try{
  }
  for(const path of continuationPaths){const target=join(scratch,path),fresh=read(path);writeFileSync(target,intermediateBodies.get(path));assert.throws(()=>clone.assertCurrent(),undefined,'intermediate physical '+path);assert.throws(()=>make({root:scratch,read}),undefined,'cold intermediate physical '+path);writeFileSync(target,fresh);clone.assertCurrent();}
  const metadataFull=join(scratch,metadataPath),metadataFresh=read(metadataPath);writeFileSync(metadataFull,metadataBefore);assert.throws(()=>clone.assertCurrent());assert.throws(()=>make({root:scratch,read}));writeFileSync(metadataFull,metadataFresh);clone.assertCurrent();
+ for(const [path,historical] of latestBodies){
+  const target=join(scratch,path),fresh=read(path);
+  for(const raw of historical){
+   try{
+    writeFileSync(target,raw);
+    assert.throws(()=>clone.assertCurrent(),undefined,'prior product or inventory '+path);
+    assert.throws(()=>make({root:scratch,read}),undefined,'cold prior product or inventory '+path);
+   }finally{writeFileSync(target,fresh);}
+   clone.assertCurrent();
+  }
+ }
  const changedPath=join(scratch,changed.path),original=read(changed.path);
  rmSync(changedPath);assert.throws(()=>clone.assertCurrent());writeFileSync(changedPath,original);clone.assertCurrent();
  // A callback for the final report changes a member already observed. Only a
@@ -133,5 +160,6 @@ assert.equal(live.current_source_admission_granted,false);assert.equal(live.sour
 assert.equal(live.current_source_reader_returned,false);assert.equal(live.g11_claim,'not-passed');
 console.log(JSON.stringify({result:'pass',products:1121,inputs:68,before_contexts:3,retired_paths:23,
  cold_rejections:targets.length,late_rejections:targets.length,recovery:targets.length,continuation_paths:continuationPaths.length,intermediate_physical_bodies_tested:true,
+ late_product_and_inventory_paths:latestBodies.size,
  real_gitignore_ignored_extra_rejected:true,peer_and_ancestor_symlink_rejected:true,walk_error_rejected:process.getuid()!==0,six_successor_paths_tested:true,physical_old_or_missing_rejected_and_recovered:true,reentry_rejected_and_recovered:true,unknown_hash_rejected:true,wrong_length_rejected:true,accessor_not_invoked:true,public_metadata_isolated:true,
  extra_missing_retired_members_rejected:true,cross_member_physical_mutation_rejected:true,source_or_audit_admission_granted:false}));
