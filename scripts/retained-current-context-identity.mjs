@@ -11,6 +11,7 @@ import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 
 const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
@@ -784,7 +785,6 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.deepEqual(latest.transitions.map(row => row.steps.length), [1, 1, 1, 1, 2]);
  assert.deepEqual(git(['diff', '--name-status', '--no-renames', METADATA_COMMIT, latestCut, '--', ...framePaths])
   .toString().trim().split('\n'), latestPaths.map(path => 'M\t' + path));
- assert.equal(git(['log', '--format=%H', latestCut + '..HEAD', '--', ...framePaths]).length, 0);
  const priorRefs = new Map([...currentProducts, ...metadataInputs].map(ref => [ref.path, ref]));
  const latestRefs = new Map();
  for (const {path, steps} of latest.transitions) {
@@ -808,6 +808,20 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   member(ref);
   add(ref);
  }
+ const tooltip = mainTooltipRoutingSource(root);
+ assert.ok(tooltip);
+ const frameChanges = git(['diff', '--name-status', '--no-renames', latestCut, 'HEAD', '--', ...framePaths])
+  .toString().trim().split('\n');
+ assert.deepEqual(frameChanges, tooltip.transitions.map(step => 'M\t' + step.path).sort());
+ for (const step of tooltip.transitions) {
+  const {path, before, after, source_commit: commit} = step;
+  assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
+  assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim(), commit);
+  identity(before);
+  identity(after);
+  latestRefs.set(path, after);
+ }
+ for (const ref of tooltip.refs) add(ref);
  const products=currentProducts.map(ref=>latestRefs.get(ref.path)??ref);
  const inputs=metadataInputs.map(ref=>latestRefs.get(ref.path)??ref);
  for(const ref of intermediate)identity(ref);
