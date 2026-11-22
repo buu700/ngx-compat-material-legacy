@@ -1313,6 +1313,35 @@ assert.deepEqual(v4.product_paths,[]);
   const current=sassToolCurrent.get(update.path);
   if(current)addIdentity(row,current.after,current.bytes);
   const live=current?.after??update.after;row.after={sha256:live.sha256,bytes:live.bytes};}
+ if (line === 'main') {
+  const path = 'scripts/dialog-title-source-context.mjs';
+  const continuation = JSON.parse(member({path: 'compatibility/rc/main-sass-notice-title-reader-source-v1.json',
+   sha256: '728065a96b317dbda89a30ae08f023c87929bb1fc6e72a07b6bc39c9624a3954', bytes: 2372}));
+  const {before, after, source_parent: parent, source_commit: commit, edits} = continuation;
+  assert.equal(continuation.schema_version, 1);
+  assert.equal(continuation.role, 'retained-sass-notice-title-reader-source-continuation');
+  assert.equal(continuation.source_only, true);
+  assert.equal(continuation.historical_programs_executed, false);
+  assert.equal(continuation.artifact_or_audit_admission_granted, false);
+  assert.equal(before.path, path);
+  assert.equal(after.path, path);
+  const row = rows.get(path);
+  assert.deepEqual(before, {path, ...row.after});
+  const env = {PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
+   GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0'};
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0',
+   '-c', 'maintenance.auto=0', ...args], {cwd: root, env, encoding: 'utf8'}).trim();
+  assert.equal(git('rev-list', '--parents', '-n', '1', commit), commit + ' ' + parent);
+  assert.equal(git('log', '--format=%H', parent + '..HEAD', '--', path), commit);
+  const history = gitImages(root, [{commit: parent, path}, {commit, path}]);
+  const old = history.get(parent + ':' + path);
+  const current = history.get(commit + ':' + path);
+  assert.equal(edits.length, 1);
+  assert.ok(equalBytes(edited(old, edits), current));
+  addIdentity(row, before, old);
+  addIdentity(row, after, current);
+  row.after = {sha256: after.sha256, bytes: after.bytes};
+ }
  for(const row of rows.values())member({path:row.path,...row.after});
  assert.deepEqual(bound.get(GUARD_PLAN.path),activePlanner,'current tool guard planner missing from finite bound');
  const assertIdle=()=>{assert.equal(consuming,false,'reentrant current tool guard consumption');assert.equal(batching,false,'reentrant current tool reference batch');};
