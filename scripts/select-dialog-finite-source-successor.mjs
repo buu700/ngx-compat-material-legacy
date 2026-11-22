@@ -16,10 +16,37 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),eq=Buffer.pro
 const same=(a,b)=>Buffer.isBuffer(b)&&apply(eq,a,[b]);
 const image=readFileSync(fileURLToPath(import.meta.url));
 export const selectDialogFiniteLoadedImage=Object.freeze({path:SELF,sha256:hash(image),bytes:image.length});
+const testRepairs21 = [
+  {
+    path: 'projects/ngx-material-legacy/legacy-select/select.spec.ts',
+    parent: 'fe45d079195f02d12071d73f2cf3d4804a47ef1a',
+    commit: '2cf94d1943f854b25dfeb3ee387bf523a17342a4',
+  },
+  {
+    path: 'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
+    parent: '2cf94d1943f854b25dfeb3ee387bf523a17342a4',
+    commit: 'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
+  },
+];
 function historical(root,commit,path){
  assert.match(commit,/^[0-9a-f]{40}$/);const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
  for(const key of Object.keys(env))if(key.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(key))delete env[key];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:2*1024*1024});
+}
+function extendTestRepairs(root, rows) {
+  return rows.map(row => {
+    const repair = testRepairs21.find(repair => repair.path === row.path);
+    if (!repair) return row;
+    const before = historical(root, repair.parent, repair.path);
+    assert.equal(hash(before), row.after.sha256, 'historical test repair does not extend the prior source');
+    assert.equal(before.length, row.after.bytes);
+    const after = historical(root, repair.commit, repair.path);
+    assert.ok(!same(before, after), 'empty historical test repair');
+    return {
+      ...row, previousAfter: row.after,
+      after: {path: row.path, sha256: hash(after), bytes: after.length},
+    };
+  });
 }
 export function selectDialogFiniteSuccessor({root,read,line}){
  assert.ok(line==='21.x'||line==='main');assert.equal(typeof read,'function');const physical=p=>readEvidenceMember(root,p);
@@ -30,7 +57,8 @@ export function selectDialogFiniteSuccessor({root,read,line}){
  const preceding={path:'compatibility/rc/parent-select-dialog-menu-snack-finite-source-v3.json',sha256:'bb2be03706f10cc22029facdb916d3527bf40cef120f0746d4ddd8794371159d',bytes:49370};assert.deepEqual(packet.previous_packet,preceding);const precedingRaw=physical(preceding.path);assert.equal(hash(precedingRaw),preceding.sha256);assert.equal(precedingRaw.length,preceding.bytes);const precedingPacket=JSON.parse(precedingRaw);
  const previous={path:'compatibility/rc/parent-select-dialog-menu-finite-source-v2.json',sha256:'67f279d9631a48a4cf69ef41c3ae4c3ab3446bca457d023b7e22e323506c6d88',bytes:34319};assert.deepEqual(precedingPacket.previous_packet,previous);const previousRaw=physical(previous.path);assert.equal(hash(previousRaw),previous.sha256);assert.equal(previousRaw.length,previous.bytes);const old=JSON.parse(previousRaw);const older={path:'compatibility/rc/parent-select-dialog-finite-source-v1.json',sha256:'fe029afba0dbf7b1d9ecf51661cdc98240b6b0c2ee70a352dfdf99fd48ce27a6',bytes:17132};assert.deepEqual(old.previous_packet,older);const olderRaw=physical(older.path);assert.equal(hash(olderRaw),older.sha256);assert.equal(olderRaw.length,older.bytes);assert.deepEqual(old.branches[line].transitions.slice(0,3),JSON.parse(olderRaw).branches[line].transitions);
  const rows=packet.branches[line].transitions;assert.deepEqual(rows.slice(0,5),old.branches[line].transitions);assert.deepEqual(rows.map(x=>x.path),['projects/ngx-material-legacy/legacy-select/select.html','projects/ngx-material-legacy/legacy-select/select.spec.ts','projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts','projects/ngx-material-legacy/legacy-menu/menu.spec.ts','projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts','projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts','projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts']);
- assert.deepEqual(rows,precedingPacket.branches[line].transitions);const latest=packet.branches[line].d61_menu_transitions;assert.deepEqual(latest.map(x=>x.path),['projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts','projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts','projects/ngx-material-legacy/legacy-menu/menu.spec.ts']);for(const next of latest){const prior=rows.find(row=>row.path===next.path);if(prior)assert.deepEqual(next.before,prior.after);}const effective=rows.map(row=>{const next=latest.find(item=>item.path===row.path);return next?{...row,after:next.after}:row;}).concat(latest.filter(next=>!rows.some(row=>row.path===next.path)));
+ assert.deepEqual(rows,precedingPacket.branches[line].transitions);const latest=packet.branches[line].d61_menu_transitions;assert.deepEqual(latest.map(x=>x.path),['projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts','projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts','projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts','projects/ngx-material-legacy/legacy-menu/menu.spec.ts']);for(const next of latest){const prior=rows.find(row=>row.path===next.path);if(prior)assert.deepEqual(next.before,prior.after);}const recorded=rows.map(row=>{const next=latest.find(item=>item.path===row.path);return next?{...row,after:next.after}:row;}).concat(latest.filter(next=>!rows.some(row=>row.path===next.path)));
+ const effective = line === '21.x' ? extendTestRepairs(root, recorded) : recorded;
  const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PIN,bytes:raw.length},preceding,previous,older,...effective.map(x=>({path:x.after.path,sha256:x.after.sha256,bytes:x.after.bytes}))];
  assert.equal(new Set(bound.map(x=>x.path)).size,bound.length);
  const sweep=()=>{for(const ref of bound){const value=physical(ref.path);assert.equal(hash(value),ref.sha256,'changed physical select successor '+ref.path);assert.equal(value.length,ref.bytes);}assert.ok(same(physical(SELF),image),'changed loaded select successor');};
@@ -40,7 +68,7 @@ export function selectDialogFiniteSuccessor({root,read,line}){
  }
  let active=false;const idle=()=>assert.equal(active,false,'reentrant select successor consumption');
  const assertCurrent=()=>{idle();active=true;try{sweep();for(const ref of bound){const before=physical(ref.path);assert.equal(hash(before),ref.sha256);assert.equal(before.length,ref.bytes);assert.ok(same(before,read(ref.path)),'nonphysical select successor '+ref.path);assert.ok(same(before,physical(ref.path)),'select successor changed during callback '+ref.path);}sweep();}finally{active=false;}};
- const select=(ref,side)=>{const row=effective.find(x=>x.path===ref?.path);if(!row)return null;const intermediate=latest.find(x=>x.path===ref.path)?.before;const expected=[row.before,intermediate,row.after].find(candidate=>candidate?.sha256===ref.sha256);assert.ok(expected,'unknown select predecessor');if(ref.bytes!==undefined)assert.equal(ref.bytes,expected.bytes);return {...ref,sha256:row[side].sha256,...(ref.bytes===undefined?{}:{bytes:row[side].bytes})};};
+ const select=(ref,side)=>{const row=effective.find(x=>x.path===ref?.path);if(!row)return null;const intermediate=latest.find(x=>x.path===ref.path)?.before;const expected=[row.before,intermediate,row.previousAfter,row.after].find(candidate=>candidate?.sha256===ref.sha256);assert.ok(expected,'unknown select predecessor');if(ref.bytes!==undefined)assert.equal(ref.bytes,expected.bytes);return {...ref,sha256:row[side].sha256,...(ref.bytes===undefined?{}:{bytes:row[side].bytes})};};
  const qualify=ref=>select(ref,'after'),historicalReference=ref=>select(ref,'before');
  assertCurrent();return {bound:structuredClone(bound),qualify,historicalReference,assertCurrent,assertPhysical:sweep};
 }

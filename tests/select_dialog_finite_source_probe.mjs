@@ -1,12 +1,33 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {selectDialogFiniteSuccessor as make} from '../scripts/select-dialog-finite-source-successor.mjs';
 const root=resolve(process.argv[2]),line=process.argv[3],read=p=>readFileSync(resolve(root,p));
-const packet=JSON.parse(read('compatibility/rc/parent-select-dialog-menu-snack-finite-source-v3.json'));
-const rows=packet.branches[line].transitions,build=reader=>make({root,line,read:reader});
-const s=build(read);assert.equal(s.bound.length,12);
-for(const row of rows){assert.equal(s.qualify(row.before).sha256,row.after.sha256);assert.equal(s.qualify(row.after).sha256,row.after.sha256);assert.equal(s.historicalReference(row.after).sha256,row.before.sha256);assert.throws(()=>s.qualify({...row.before,sha256:'a'.repeat(64)}),/unknown select predecessor/);assert.throws(()=>s.qualify({...row.before,bytes:row.before.bytes+1}));}
+const packet=JSON.parse(read('compatibility/rc/parent-select-dialog-menu-snack-d61-menu-finite-source-v4.json'));
+const {transitions, d61_menu_transitions}=packet.branches[line];
+const rows=new Map(transitions.map(row=>[row.path,[row.before,row.after]]));
+for(const row of d61_menu_transitions) rows.set(row.path,[...(rows.get(row.path)??[row.before]),row.after]);
+const build=reader=>make({root,line,read:reader});
+const s=build(read);
+assert.equal(rows.size,9);
+assert.equal(s.bound.length,14);
+const repairedTests = new Map([
+  ['projects/ngx-material-legacy/legacy-select/select.spec.ts','77981e163c313e7ba32db44478e1783043ef6c9974d70f5a3a7d38aacc026109'],
+  ['projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts','d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985'],
+]);
+for(const [path, history] of rows) {
+  const current=read(path), terminal=history.at(-1);
+  const expected=line==='21.x'&&repairedTests.has(path)?repairedTests.get(path):terminal.sha256;
+  const digest=createHash('sha256').update(current).digest('hex');
+  assert.equal(digest,expected);
+  for(const row of [...history,{path,sha256:digest,bytes:current.length}]) {
+    assert.equal(s.qualify(row).sha256,expected);
+    assert.equal(s.historicalReference(row).sha256,history[0].sha256);
+    assert.throws(()=>s.qualify({...row,bytes:row.bytes+1}));
+  }
+  assert.throws(()=>s.qualify({path,sha256:'a'.repeat(64)}),/unknown select predecessor/);
+}
 assert.equal(s.qualify({path:'elsewhere',sha256:'a'.repeat(64)}),null);
 assert.throws(()=>make({root,line:line==='main'?'21.x':'main',read}),/wrong select line/);
 for(const ref of s.bound){let attacked=false;assert.throws(()=>build(p=>{const b=read(p);if(p===ref.path&&!attacked){attacked=true;return Buffer.from('wrong');}return b;}),/nonphysical select successor/);assert.ok(attacked);}
