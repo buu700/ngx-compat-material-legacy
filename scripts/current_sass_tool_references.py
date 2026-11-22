@@ -373,7 +373,7 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='bef84268476c8053eb416af3df458c856787d5f29e8cbb6742c4045052ac52e7', bytes=109366)))
+                sha256='8986c82816c988cd15d6c4bb8c67f2e6d99ce431fb299b9c20b296d8a959f5a4', bytes=110672)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
@@ -386,7 +386,7 @@ class CurrentSassToolReferences:
             assert [row['path'] for row in owner_source['live']] == ['scripts/check-upstream-audit-disposition.mjs',
                 'scripts/authored-use-inventory.mjs', 'compatibility/f10/authored-dependency-dispositions.json']
             current_inputs = [*owner_source['live'], *owner_source['authored_tool_support'],
-                              owner_source['ordinary_density_source']]
+                              owner_source['ordinary_density_source'], *owner_source['isolated_density_sources']]
             owner_images = _git_images(self.root, history + current_inputs)
             def reference_at(row):
                 return {key: row[key] for key in ('path', 'sha256', 'bytes')}
