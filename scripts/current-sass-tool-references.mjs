@@ -266,7 +266,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: '3fff114c01b611417c67bdc252e9fed4a996fd35d021f9a366c5364ee29a51a5', bytes: 108791}));
+    sha256: 'ca0f559f2afa14e8e383c5bcab90afa7aa4e8d2122bcf9f5575371d01f602d70', bytes: 108927}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -915,8 +915,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   member(autocompleteMatrix.support);
   assert.deepEqual(specInventoryMatrix.owners.map(term => term.after.path), matrixPaths);
   assert.equal(matrixGit(['rev-list', '--parents', '-n', '1', specInventoryMatrix.commit]).toString().trim(),
-   specInventoryMatrix.commit + ' ' + specInventoryMatrix.parent);
+   specInventoryMatrix.commit + ' ' + specInventoryMatrix.commit_parent);
   matrixGit(['merge-base', '--is-ancestor', autocompleteMatrix.commit, specInventoryMatrix.parent]);
+  matrixGit(['merge-base', '--is-ancestor', specInventoryMatrix.intermediate_commit, specInventoryMatrix.commit_parent]);
   const matrixImages = gitImages(root, [matrixNext.source_base, hintCommit, rosterParent, rosterCommit,
     tooltipMatrixParent, tooltipMatrixCommit, reviewParent, reviewCommit, autocompleteMatrix.parent, autocompleteMatrix.commit,
     specInventoryMatrix.parent, specInventoryMatrix.commit]
@@ -950,7 +951,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     matches(afterAutocomplete, live.before);
     assert.ok(equalBytes(afterAutocomplete, matrixImages.get(`${specInventoryMatrix.parent}:${path}`)));
     assert.deepEqual(matrixGit(['log', '--format=%H', '--reverse', rosterCommit + '..HEAD', '--', path])
-     .toString().trim().split('\n'), [tooltipMatrixCommit, reviewCommit, autocompleteMatrix.commit, specInventoryMatrix.commit]);
+     .toString().trim().split('\n'), [tooltipMatrixCommit, reviewCommit, autocompleteMatrix.commit,
+      specInventoryMatrix.intermediate_commit, specInventoryMatrix.commit]);
     assert.ok(equalBytes(member(live.after), matrixImages.get(`${specInventoryMatrix.commit}:${path}`)));
   }
   assert.ok(equalBytes(member(rosterSource.roster), matrixImages.get(`${rosterCommit}:${rosterSource.roster.path}`)));
