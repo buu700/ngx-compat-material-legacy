@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix='ngx-tool-fixed-anchors-') as temp:
         for engine, result in [('python', python), ('javascript', javascript)]:
             assert result['accepted'] is accepted, (identifier, engine, result)
             if accepted:
-                assert result['epoch'] == 3
+                assert result['epoch'] == (7 if line == 'main' else 3)
                 if line == '21.x':
                     assert set(FIXED) <= set(result['paths'])
             else:

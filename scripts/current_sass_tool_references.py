@@ -319,7 +319,12 @@ class CurrentSassToolReferences:
             _matches(after, planner_current)
             assert after == images[(commit, planner_old['path'])] and self._member(planner_current) == after
         assert self._read(SELF) == _IMAGE
-        successor = json.loads(self._member(dict(path=INPUTS, sha256=INPUTS_SHA)))
+        successor_ref = dict(path=INPUTS, sha256=INPUTS_SHA)
+        successor_raw = self._member(successor_ref)
+        successor = json.loads(successor_raw)
+        main_v4 = json.loads(self._member(V4_INPUTS)) if self.line == 'main' else None
+        if main_v4 is not None:
+            assert main_v4['previous_epoch'] == {**successor_ref, 'bytes': len(successor_raw)}
         assert successor['schema_version'] == 3 and successor['role'] == 'finite-current-sass-tool-reference-successor'
         assert successor['previous_epoch'] == V2_INPUTS and successor['product_paths'] == []
         assert successor['historical_programs_executed'] is False and successor['historical_reports_rewritten'] == 0
@@ -341,12 +346,44 @@ class CurrentSassToolReferences:
             assert bidi_owner['schema_version']==1 and bidi_owner['role']=='main-bidi-current-inventory-owner-source-successor' and bidi_owner['source_scope_only'] is True and bidi_owner['historical_programs_executed'] is False and bidi_owner['artifact_or_audit_admission_granted'] is False and bidi_owner['g11_claim']=='not-passed' and bidi_owner['source_base']=='39192f29e224da08cc0f883401208fc8ac88d7c9' and bidi_owner['before']['path']==bidi_owner['after']['path']=='scripts/current-inventory-source-subject.mjs'
             bidi_env=dict(PATH=os.environ.get('PATH'),LANG='C',LC_ALL='C',GIT_CONFIG_GLOBAL='/dev/null',GIT_CONFIG_SYSTEM='/dev/null',GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0');subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',bidi_owner['source_base'],'HEAD'],cwd=self.root,env=bidi_env)
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
-            owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);assert self._member(owner38['after'])==owner38_bytes;self._member(owner38['roster_packet'])
+            owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
+            owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
+                sha256='0120cd999b63dcc645446efed15600e888ed47c6f6b50810b02646fff7a081e3', bytes=54403)))
+            assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
+            assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
+            owner_path = bidi_owner['before']['path']
+            history = owner_source['owner_history']
+            assert [row['path'] for row in history] == [owner_path] * 5
+            actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
+                cwd=self.root, env=bidi_env, text=True).splitlines()
+            assert actual_history == [row['commit'] for row in history]
+            assert [row['path'] for row in owner_source['live']] == ['scripts/check-upstream-audit-disposition.mjs',
+                'scripts/authored-use-inventory.mjs', 'compatibility/f10/authored-dependency-dispositions.json']
+            owner_images = _git_images(self.root, history + owner_source['live'])
+            def reference_at(row):
+                return {key: row[key] for key in ('path', 'sha256', 'bytes')}
+            def committed_at(row):
+                return owner_images[row['commit'], row['path']]
+            for row in history + owner_source['live']:
+                _matches(committed_at(row), reference_at(row))
+            assert reference_at(history[0]) == owner38['after']
+            assert committed_at(history[0]) == owner38_bytes
+            owner_current = reference_at(history[-1])
+            assert self._member(owner_current) == committed_at(history[-1])
+            # These current members also participate in the JS inventory owner's physical guard.
+            inventory_support = owner_source['live_owner_support']
+            assert len({ref['path'] for ref in inventory_support}) == len(inventory_support)
+            for ref in inventory_support:
+                self._member(ref)
+            bidi_live = {row['path']: reference_at(row) for row in owner_source['live']}
+            for row in owner_source['live']:
+                assert self._member(reference_at(row)) == committed_at(row)
             bidi=json.loads(self._member(bidi_owner['bidi_packet']));assert bidi['schema_version']==1 and bidi['role']=='main-bidi-current-inventory-source-routing' and bidi['source_scope_only'] is True and bidi['historical_programs_executed'] is False and bidi['historical_packets_rewritten'] is False and bidi['artifact_or_audit_admission_granted'] is False and bidi['g11_claim']=='not-passed'
             assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',bidi['source_commit']],cwd=self.root,env=bidi_env,text=True).strip()==bidi['source_commit']+' '+bidi['source_parent'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',bidi['source_commit'],'HEAD'],cwd=self.root,env=bidi_env)
             assert [x['path'] for x in bidi['updates']]==['scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs'];bidi_checker,bidi_helper=bidi['updates']
             for update in bidi['updates']:
-                ims=_git_images(self.root,[dict(commit=bidi['source_parent'],path=update['path']),dict(commit=bidi['source_commit'],path=update['path'])]);old=ims[(bidi['source_parent'],update['path'])];committed=ims[(bidi['source_commit'],update['path'])];_matches(old,update['before']);_matches(committed,update['after']);assert _edited(old,update['edits'])==committed and self._member(update['after'])==committed;bidi_programs[update['path']]=(update,old,committed)
+                ims=_git_images(self.root,[dict(commit=bidi['source_parent'],path=update['path']),dict(commit=bidi['source_commit'],path=update['path'])]);old=ims[(bidi['source_parent'],update['path'])];committed=ims[(bidi['source_commit'],update['path'])];_matches(old,update['before']);_matches(committed,update['after']);assert _edited(old,update['edits'])==committed;bidi_programs[update['path']]=(update,old,committed)
             assert bidi['roster']['before']['path']==bidi['roster']['after']['path']=='compatibility/f10/authored-dependency-dispositions.json';roster_path=bidi['roster']['before']['path'];roster_images=_git_images(self.root,[dict(commit=bidi['source_parent'],path=roster_path),dict(commit=bidi['source_commit'],path=roster_path)]);roster_old=roster_images[(bidi['source_parent'],roster_path)];roster_new=roster_images[(bidi['source_commit'],roster_path)];_matches(roster_old,bidi['roster']['before']);_matches(roster_new,bidi['roster']['after'])
             roster_a=json.loads(roster_old);roster_b=json.loads(roster_new);assert len(roster_a['symbol_uses'])==len(roster_b['symbol_uses'])==1736;changed=[]
             for old,now in zip(roster_a['symbol_uses'],roster_b['symbol_uses']):
@@ -359,7 +396,7 @@ class CurrentSassToolReferences:
                 if old==now:continue
                 assert [old['file'],old['module'],old['symbol']]==['legacy-radio/internal/radio-base.ts','@angular/cdk/a11y','FocusOrigin'] and {**now,'source_review':old['source_review']}==old and old['source_review']==dict(path='compatibility/f10/authored-use-reviews/radio-boundary-main-28-v3.json',sha256='cb471605d8fcd578624cbde36cd308f701c9acb49226b4ea7c7e3fbccb5d3244') and now['source_review']==dict(path='compatibility/f10/authored-use-reviews/radio-focus-origin-current-source-v1.json',sha256='fa16cd9637a3e63c0f61631345a61d0343ac22ef5f81e387f9a0689629bd1827',bytes=59645);radio_changed.append(old)
             assert len(radio_changed)==1 and {**rb,'symbol_uses':ra['symbol_uses']}==ra
-            frozen38=json.loads(self._member(owner38['roster_packet']));assert frozen38['schema_version']==1 and frozen38['role']=='current-inventory-frozen-38-roster-source-successor' and frozen38['source_parent']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and frozen38['source_commit']=='fdef9be37d516b922efc5301c8f16d0e456f4d48' and frozen38['source_only'] is True and frozen38['historical_programs_executed'] is False and frozen38['artifact_or_audit_admission_granted'] is False and frozen38['g11_claim']=='not-passed' and frozen38['before']==radio_ref;assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',frozen38['source_commit']],cwd=self.root,env=bidi_env,text=True).strip()==frozen38['source_commit']+' '+frozen38['source_parent'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',frozen38['source_commit'],'HEAD'],cwd=self.root,env=bidi_env);ims=_git_images(self.root,[dict(commit=c,path=roster_path) for c in (frozen38['source_parent'],frozen38['source_commit'])]);before38=ims[(frozen38['source_parent'],roster_path)];after38=ims[(frozen38['source_commit'],roster_path)];_matches(before38,frozen38['before']);_matches(after38,frozen38['after']);assert before38==radio_after and self._member(frozen38['after'])==after38;fa=json.loads(before38);fb=json.loads(after38);keys=[];assert len(fa['symbol_uses'])==len(fb['symbol_uses'])==1736
+            frozen38=json.loads(self._member(owner38['roster_packet']));assert frozen38['schema_version']==1 and frozen38['role']=='current-inventory-frozen-38-roster-source-successor' and frozen38['source_parent']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and frozen38['source_commit']=='fdef9be37d516b922efc5301c8f16d0e456f4d48' and frozen38['source_only'] is True and frozen38['historical_programs_executed'] is False and frozen38['artifact_or_audit_admission_granted'] is False and frozen38['g11_claim']=='not-passed' and frozen38['before']==radio_ref;assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',frozen38['source_commit']],cwd=self.root,env=bidi_env,text=True).strip()==frozen38['source_commit']+' '+frozen38['source_parent'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',frozen38['source_commit'],'HEAD'],cwd=self.root,env=bidi_env);ims=_git_images(self.root,[dict(commit=c,path=roster_path) for c in (frozen38['source_parent'],frozen38['source_commit'])]);before38=ims[(frozen38['source_parent'],roster_path)];after38=ims[(frozen38['source_commit'],roster_path)];_matches(before38,frozen38['before']);_matches(after38,frozen38['after']);assert before38==radio_after;fa=json.loads(before38);fb=json.loads(after38);keys=[];assert len(fa['symbol_uses'])==len(fb['symbol_uses'])==1736
             for old,now in zip(fa['symbol_uses'],fb['symbol_uses']):
                 if old==now:continue
                 assert {**now,'source_review':old['source_review']}==old;keys.append([old['file'],old['module'],old['symbol']])
@@ -376,7 +413,15 @@ class CurrentSassToolReferences:
             next_review=json.loads(self._member(bidi['support'][3]));independent=json.loads(self._member(bidi['support'][4]));assert next_review['schema_version']==1 and next_review['line']=='main' and next_review['status']=='reviewed' and len(next_review['reviews'])==23 and independent['line']=='main' and independent['status']=='reviewed-finite-source-dispositions' and len(independent['reviews'])==25
             for key in changed:
                 old=next(r for r in roster_a['symbol_uses'] if [r['file'],r['module'],r['symbol']]==key);rr=[r for r in next_review['reviews'] if [r['file'],r['module'],r['symbol']]==key];proof=[r for r in independent['reviews'] if [r['file'],r['module'],r['symbol']]==key];assert len(rr)==len(proof)==1 and rr[0]['conclusion']==proof[0]['conclusion']=='removed-use' and proof[0]['prior_row']==old and rr[0]['candidate_source_sha256']==proof[0]['historical_source']['sha256'] and all(rr[0][f]==proof[0][f] for f in ('file','module','symbol','conclusion','reviewer','decision'))
-            domain_overlays[bidi_helper['path']]=(bidi_helper,[(bidi_helper['before'],bidi_programs[bidi_helper['path']][1]),(bidi_helper['after'],bidi_programs[bidi_helper['path']][2])]);domain_overlays[bidi_owner['before']['path']]=(dict(path=bidi_owner['before']['path'],before=bidi_owner['before'],after=owner38['after']),[(bidi_owner['before'],bidi_owner_before),(bidi_owner['after'],bidi_owner_after),(owner38['after'],owner38_bytes)]);bidi_owner={**bidi_owner,'after':owner38['after']}
+            helper_current = bidi_live[bidi_helper['path']]
+            _, helper_before, helper_after = bidi_programs[bidi_helper['path']]
+            domain_overlays[bidi_helper['path']] = ({**bidi_helper, 'after': helper_current},
+                [(bidi_helper['before'], helper_before), (bidi_helper['after'], helper_after),
+                 (helper_current, self._member(helper_current))])
+            domain_overlays[owner_path] = (dict(path=owner_path, before=bidi_owner['before'], after=owner_current),
+                [(bidi_owner['before'], bidi_owner_before), (bidi_owner['after'], bidi_owner_after)]
+                + [(reference_at(row), committed_at(row)) for row in history])
+            bidi_owner = {**bidi_owner, 'after': owner_current}
         tooltip_programs = {}
         late_resource_programs = {}
         retained_test_before = {}
@@ -421,13 +466,60 @@ class CurrentSassToolReferences:
                 assert self._member(update['after']) == after
                 cold_programs[update['path']] = (update, [(update['before'], before), (update['after'], after)])
         c02_images={};hint_images={};de40_images={}
+        tool_history = {}
+        inventory_support_history = {}
+        routing_tool_history = {}
         if self.line=='main':
+            def authenticate_history(transition):
+                path, base, commits = transition['path'], transition['base'], transition['commits']
+                assert transition['before']['path'] == transition['after']['path'] == path
+                assert commits
+                observed = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                    '--reverse', base + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
+                assert observed == commits
+                last = commits[-1]
+                latest = _git_images(self.root, [dict(commit=last, path=path)])[last, path]
+                assert self._member(transition['after']) == latest
+                return transition, latest
+            for transition in owner_source['c02_tool_history'] + owner_source['de40_tool_history'] + owner_source['hint_tool_history'] + owner_source['retained_tool_history'] + owner_source['domain_tool_history'] + owner_source['v3_support_history']:
+                path = transition['path']
+                assert path not in tool_history
+                tool_history[path] = authenticate_history(transition)
+            for transition in owner_source['inventory_support_history']:
+                key = transition['base'], transition['path']
+                assert key not in inventory_support_history
+                inventory_support_history[key] = authenticate_history(transition)
+            for transition in owner_source['routing_tool_history']:
+                path = transition['path']
+                assert path not in routing_tool_history
+                assert [row['commit'] for row in transition['intermediate']] == transition['commits'][:-1]
+                history = _git_images(self.root, [dict(commit=row['commit'], path=path)
+                                                  for row in transition['intermediate']])
+                intermediate = []
+                for row in transition['intermediate']:
+                    ref = row['ref']
+                    assert ref['path'] == path
+                    historical = history[row['commit'], path]
+                    _matches(historical, ref)
+                    intermediate.append((ref, historical))
+                routing_tool_history[path] = (*authenticate_history(transition), intermediate)
             def committed_packet(ref,role,parent,commit,updates_key,target):
                 packet=json.loads(self._member(ref));assert packet['schema_version']==1 and packet['role']==role and packet['source_parent']==parent and packet['source_commit']==commit and packet.get('source_only',packet.get('source_scope_only')) is True and packet['historical_programs_executed'] is False and packet['artifact_or_audit_admission_granted'] is False and packet['g11_claim']=='not-passed'
                 assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',commit],cwd=self.root,env=bidi_env,text=True).strip()==commit+' '+parent;subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',commit,'HEAD'],cwd=self.root,env=bidi_env)
                 updates=packet[updates_key];ims=_git_images(self.root,[dict(commit=c,path=x['path']) for x in updates for c in (parent,commit)])
                 for update in updates:
-                    old=ims[(parent,update['path'])];after=_edited(old,update['edits']);_matches(old,update['before']);_matches(after,update['after']);assert after==ims[(commit,update['path'])] and self._member(update['after'])==after;target[update['path']]=(update,old,after)
+                    path = update['path']
+                    old = ims[parent, path]
+                    after = _edited(old, update['edits'])
+                    _matches(old, update['before']); _matches(after, update['after'])
+                    assert after == ims[commit, path]
+                    continuation = tool_history.get(path)
+                    if continuation:
+                        transition, _ = continuation
+                        assert transition['base'] == commit and transition['before'] == update['after']
+                    else:
+                        assert self._member(update['after']) == after
+                    target[path] = update, old, after
                 for member in packet.get('new_committed_inputs',packet.get('support',[])):
                     raw=_git_images(self.root,[dict(commit=commit,path=member['path'])])[(commit,member['path'])];_matches(raw,member);assert self._member(member)==raw
                 return packet
@@ -439,8 +531,13 @@ class CurrentSassToolReferences:
             found=c02_images.get(ref['path']) or de40_images.get(ref['path'])
             if found is not None:
                 update,old,after=found
-                if ref==update['before']: self._member(update['after']); return old
-                assert ref==update['after']; return self._member(ref)
+                continuation = tool_history.get(ref['path'])
+                live_ref = continuation[0]['after'] if continuation else update['after']
+                self._member(live_ref)
+                if ref == update['before']: return old
+                if ref == update['after']: return after
+                assert continuation and ref == live_ref
+                return continuation[1]
             overlay = cold_programs.get(ref['path'])
             if overlay is None: return self._member(ref)
             update, identities = overlay; meta = _metadata(ref)
@@ -724,6 +821,43 @@ class CurrentSassToolReferences:
                  'main-current-inventory-test-source-routing', ['tests/test_retained_landscape_tool_replay.py'])]
             late_env = dict(PATH=os.environ['PATH'], GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null',
                             GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1', GIT_TERMINAL_PROMPT='0')
+            form_ref = dict(path='compatibility/rc/current-main-sass-form-field-executable-source-v1.json',
+                            sha256='647204a1fa07e975e4a5548e1fa375f510743665cc6724203bc46d5555ba5604', bytes=22092)
+            form = json.loads(self._member(form_ref))
+            graph_paths = definitions[0][2]
+            assert form['schema_version'] == 1 and form['role'] == 'main-sass-form-field-executable-source-continuation'
+            assert form['previous_packet'] == graph_program_packet
+            assert [row['path'] for row in form['updates']] == graph_paths
+            for key, value in dict(source_scope_only=True, historical_programs_executed=False,
+                                   historical_packets_rewritten=False, css_or_artifact_admission_granted=False,
+                                   g11_claim='not-passed').items():
+                assert form[key] == value
+            density = json.loads(self._member(dict(path='compatibility/rc/current-main-density-source-ae9-successor-v1.json',
+                sha256='131257b8e6861e23d77aaf9a347bbccb4ad571a00039f98d8b4300fe91d52790', bytes=35487)))
+            assert density['schema_version'] == 1 and density['role'] == 'main-density-current-source-ae9-successor'
+            for key in ('source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+                        'css_or_artifact_admission_granted', 'g11_claim'):
+                assert density[key] == form[key]
+            assert density['source_commit'] == density['spinner_parent'] == form['commit']
+            assert density['source_parent'] == form['parent']
+            assert sorted(row['path'] for row in density['updates']) == sorted(graph_paths + definitions[1][2])
+            form_git = ['git', '--no-replace-objects']
+            for commit, parent in ((form['commit'], form['parent']), (density['spinner_commit'], density['spinner_parent'])):
+                parents = subprocess.check_output(form_git + ['rev-list', '--parents', '-n', '1', commit],
+                                                  cwd=self.root, env=late_env, text=True).strip()
+                assert parents == commit + ' ' + parent
+                subprocess.check_call(form_git + ['merge-base', '--is-ancestor', commit, 'HEAD'],
+                                      cwd=self.root, env=late_env)
+            next_programs = {row['path']: row for row in density['updates']}
+            for row in form['updates']:
+                assert next_programs[row['path']] == {**row, 'parent': form['parent'], 'commit': form['commit']}
+            support_sets = ((form['commit'], form['support']), (density['spinner_commit'], density['support']))
+            form_images = _git_images(self.root, [dict(commit=row[cut], path=row['path'])
+                for row in density['updates'] for cut in ('parent', 'commit')] +
+                [dict(commit=commit, path=ref['path']) for commit, refs in support_sets for ref in refs])
+            for commit, refs in support_sets:
+                for ref in refs:
+                    assert self._member(ref) == form_images[commit, ref['path']]
             for packet_ref, role, paths in definitions:
                 p = json.loads(self._member(packet_ref))
                 assert p['schema_version'] == 1 and p['role'] == role
@@ -755,11 +889,22 @@ class CurrentSassToolReferences:
                     assert update['before']['path'] == update['after']['path'] == update['path']
                     before = originals[(p['base_head'], update['path'])]; _matches(before, update['before'])
                     after = _edited(before, update['edits']); _matches(after, update['after'])
-                    assert inspection_comparison(update['after']) == after and update['path'] not in late_resource_programs
-                    late_resource_programs[update['path']] = (update, [(update['before'], before), (update['after'], after)])
+                    path = update['path']
+                    identities = [(update['before'], before), (update['after'], after)]
+                    live = update['after']
+                    continuation = next_programs.get(path)
+                    if continuation is not None:
+                        assert continuation['before'] == update['after'] and form_images[continuation['parent'], path] == after
+                        current = _edited(after, continuation['edits'])
+                        _matches(current, continuation['after'])
+                        assert current == form_images[continuation['commit'], path]
+                        live = continuation['after']
+                        identities.append((live, current))
+                    assert inspection_comparison(live) == identities[-1][1] and path not in late_resource_programs
+                    late_resource_programs[path] = ({**update, 'after': live}, identities)
         def late_resource_comparison(ref):
             if bidi_checker is not None and ref['path']==bidi_checker['path'] and ref['sha256'] in (bidi_checker['before']['sha256'],bidi_checker['after']['sha256']):
-                prior=bidi_checker['before'] if ref['sha256']==bidi_checker['before']['sha256'] else bidi_checker['after'];assert _metadata(ref)==prior;self._member(bidi_checker['after']);return bytes(bidi_programs[ref['path']][1 if prior==bidi_checker['before'] else 2])
+                prior=bidi_checker['before'] if ref['sha256']==bidi_checker['before']['sha256'] else bidi_checker['after'];assert _metadata(ref)==prior;self._member(bidi_live[ref['path']]);return bytes(bidi_programs[ref['path']][1 if prior==bidi_checker['before'] else 2])
             overlay = late_resource_programs.get(ref['path'])
             if overlay is None: return inspection_comparison(ref)
             update, identities = overlay; meta = _metadata(ref)
@@ -815,7 +960,14 @@ class CurrentSassToolReferences:
             subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',program['base_head'],'HEAD'],cwd=self.root,env=program_env)
             program_images=_git_images(self.root,[dict(commit=program['base_head'],path=update['path'])]+[dict(commit=program['base_head'],path=ref['path']) for ref in program['support']])
             for ref in program['support']:
-                committed=program_images[(program['base_head'],ref['path'])];_matches(committed,ref);assert self._member(ref)==committed
+                committed = program_images[program['base_head'], ref['path']]
+                _matches(committed, ref)
+                continuation = tool_history.get(ref['path'])
+                if continuation:
+                    transition, _ = continuation
+                    assert transition['base'] == program['base_head'] and transition['before'] == ref
+                else:
+                    assert self._member(ref) == committed
             before=program_images[(program['base_head'],update['path'])];_matches(before,update['before']);after=_edited(before,update['edits']);_matches(after,update['after']);assert self._member(update['after'])==after
             domain_overlays[update['path']]=(update,[(update['before'],before),(update['after'],after)])
         if self.line=='main':
@@ -856,8 +1008,18 @@ class CurrentSassToolReferences:
             assert [row['path'] for row in routing_next['updates']]==[routing_paths[0]] and len(routing_next['support'])==23
             subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',routing_next['base_head'],'HEAD'],cwd=self.root,env=routing_env)
             continuations=_git_images(self.root,[dict(commit=routing_next['base_head'],path=row['path']) for row in routing_next['updates']]+[dict(commit=routing_next['support_commit'],path=ref['path']) for ref in routing_next['support']])
+            def check_retained_support(ref, base, committed, read):
+                _matches(committed, ref)
+                current = inventory_support_history.get((base, ref['path']))
+                if current:
+                    transition, _ = current
+                    assert transition['before'] == ref
+                    self._member(transition['after'])
+                else:
+                    assert read(ref) == committed
             for ref in routing_next['support']:
-                committed=continuations[(routing_next['support_commit'],ref['path'])];_matches(committed,ref);assert self._member(ref)==committed
+                base = routing_next['support_commit']
+                check_retained_support(ref, base, continuations[base, ref['path']], self._member)
             routing_late=json.loads(self._member(dict(path='compatibility/rc/main-current-inventory-source-routing-v4.json',sha256='b4d4fc742323ec0bb6858a5b6165dc0c1307d0d0a1d4c3f49b6ef017df97ab1c',bytes=32578)))
             assert routing_late['schema_version']==1 and routing_late['role']=='main-current-inventory-retained-source-routing' and routing_late['base_head']=='9f794fdbe4ab6787a632193dec5c4650672bfec1' and routing_late['support_commit']==routing_late['base_head']
             assert routing_late['previous_packet']==dict(path='compatibility/rc/main-current-inventory-source-routing-v3.json',sha256='d533e0e694d406ec9968b4748fb9da4a846a88df413fa800bae384403ea3402b',bytes=13219)
@@ -866,7 +1028,8 @@ class CurrentSassToolReferences:
             subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',routing_late['base_head'],'HEAD'],cwd=self.root,env=routing_env)
             late_images=_git_images(self.root,[dict(commit=routing_late['base_head'],path=row['path']) for row in routing_late['updates']]+[dict(commit=routing_late['support_commit'],path=ref['path']) for ref in routing_late['support']])
             for ref in routing_late['support']:
-                committed=late_images[(routing_late['support_commit'],ref['path'])];_matches(committed,ref);assert late_resource_comparison(ref)==committed
+                base = routing_late['support_commit']
+                check_retained_support(ref, base, late_images[base, ref['path']], late_resource_comparison)
             routing_identity=json.loads(self._member(dict(path='compatibility/rc/main-current-inventory-source-routing-v5.json',sha256='47061b1a2794efe6c735d5bf7805ae79f00e96eb1454918bbf27555d4202616c',bytes=3548)))
             assert routing_identity['schema_version']==1 and routing_identity['role']=='main-current-inventory-retained-source-routing' and routing_identity['base_head']=='97e568a761396b22efb63630b8c50a62fe2be8db' and routing_identity['support_commit']==routing_identity['base_head']
             assert routing_identity['previous_packet']==dict(path='compatibility/rc/main-current-inventory-source-routing-v4.json',sha256='b4d4fc742323ec0bb6858a5b6165dc0c1307d0d0a1d4c3f49b6ef017df97ab1c',bytes=32578)
@@ -913,6 +1076,15 @@ class CurrentSassToolReferences:
                     assert finalized['before']==current['after'] and finalized['after']['path']==routing_update['path']
                     assert wrapper_images[(routing_wrapper['base_head'],routing_update['path'])]==actual
                     actual=_edited(actual,finalized['edits']);_matches(actual,finalized['after']);identities.append((finalized['after'],actual));current={**routing_update,'after':finalized['after']}
+                live = routing_tool_history.get(routing_update['path'])
+                if live:
+                    transition, latest, intermediate = live
+                    assert current['after'] == transition['before'] and transition['base'] == routing_next['base_head']
+                    immutable = _git_images(self.root, [dict(commit=transition['base'], path=routing_update['path'])])
+                    assert immutable[transition['base'], routing_update['path']] == actual
+                    identities.extend([*intermediate, (transition['after'], latest)])
+                    current = {**current, 'after': transition['after']}
+                    actual = latest
                 assert stage_comparison(current['after'])==actual
                 routing_images[routing_update['path']]=(current,identities)
             for index,update in enumerate(routing_wrapper['updates'][1:]):
@@ -933,7 +1105,16 @@ class CurrentSassToolReferences:
             retained_paths=['scripts/historical-repair-live-source-successor.mjs','scripts/autocomplete-selection-spec-subject.mjs'];assert [row['path'] for row in retained_packet['updates']]==retained_paths
             assert retained_packet['new_helpers']==[dict(path='scripts/current-authored-tab-source-successor.mjs',sha256='1be9161f5b5b6c5999f951f7c1eacf62d532587b1f6824a417e3b9a741baee93',bytes=6807),dict(path='scripts/autocomplete-current-spec-source-successor.mjs',sha256='1679a61ffc4ec0ce385a689574be5b997037ab87a61d735bf42a0e0304375225',bytes=4028)]
             assert retained_packet['support']==[dict(path='compatibility/rc/main-autocomplete-current-spec-source-successor-v1.json',sha256='507db85b892cb051ebbaee3214a48b275bae5be1a03234f53692966f47b1607d',bytes=4231)]
-            for ref in retained_packet['new_helpers']+retained_packet['support']: self._member(ref)
+            for ref in retained_packet['new_helpers'] + retained_packet['support']:
+                current = tool_history.get(ref['path'])
+                if current:
+                    transition, _ = current
+                    assert transition['before'] == ref
+                    base, path = transition['base'], ref['path']
+                    _matches(_git_images(self.root, [dict(commit=base, path=path)])[base, path], ref)
+                    self._member(transition['after'])
+                else:
+                    self._member(ref)
             retained_env=dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0');subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',retained_packet['base_head'],'HEAD'],cwd=self.root,env=retained_env)
             retained_originals=_git_images(self.root,[dict(commit=retained_packet['base_head'],path=path) for path in retained_paths])
             for retained_update in retained_packet['updates']:
@@ -943,7 +1124,9 @@ class CurrentSassToolReferences:
         def retained_reader_comparison(ref):
             hint=hint_images.get(ref['path'])
             if hint is not None:
-                update,old,after=hint;assert ref==update['before'];self._member(update['after']);return old
+                update,old,after=hint;assert ref==update['before']
+                continuation=tool_history.get(ref['path'])
+                self._member(continuation[0]['after'] if continuation else update['after']);return old
             overlay=retained_reader_images.get(ref['path'])
             if overlay is None:return self._member(ref)
             update,identities=overlay;meta=_metadata(ref);matches=[raw for identity,raw in identities if identity==meta];assert len(matches)==1,'unknown retained reader comparison'
@@ -953,17 +1136,47 @@ class CurrentSassToolReferences:
             matrix_next=json.loads(self._member(dict(path='compatibility/rc/current-tool-matrix-hint-id-owner-successor-v1.json',sha256='03cb5530b3dc59ea244f087c6f37bb7e405605e4c5eb9466abf16078d5fd9b17',bytes=10198)))
             assert matrix_next['schema_version']==1 and matrix_next['role']=='hint-id-current-matrix-owner-source-successor' and matrix_next['source_only'] is True and matrix_next['historical_programs_executed'] is False and matrix_next['artifact_or_audit_admission_granted'] is False and matrix_next['g11_claim']=='not-passed' and matrix_next['source_base']=='7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad' and matrix_next['factory_sha256']=='cf4a5d8f52d76b64dea8e4ac5ffb7a5bbe4b6b4b634561f6b2b828a1a1b8cdc1'
             assert [x['path'] for x in matrix_next['transitions']]==['scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py']; self._member(matrix_next['hint_source_packet'])
-            matrix_env=dict(PATH=os.environ.get('PATH'),GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0');subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',matrix_next['source_base'],'HEAD'],cwd=self.root,env=matrix_env)
-            matrix_images=_git_images(self.root,[dict(commit=matrix_next['source_base'],path=t['path']) for t in matrix_next['transitions']])
-            for t in matrix_next['transitions']:
-                before=matrix_images[(matrix_next['source_base'],t['path'])];_matches(before,t['before']);after=_edited(before,t['edits']);_matches(after,t['after']);assert self._member(t['after'])==after
-            matrix_current=matrix_next['transitions'][1];assert matrix_current['before']==MATRIX_OWNER
-            owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current['after'])
-            local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current['after'])
+            roster_source = json.loads(self._member(dict(
+                path='compatibility/rc/current-tool-matrix-roster-owner-source-v1.json',
+                sha256='6654987f3361920b91cb8a22f35a613641564e04eadbab9220910d2d82a85740', bytes=1453)))
+            assert roster_source['schema_version'] == 1 and roster_source['role'] == 'current-matrix-roster-owner-source'
+            assert roster_source['historical_programs_executed'] is False
+            assert roster_source['artifact_or_audit_admission_granted'] is False
+            matrix_paths = [transition['path'] for transition in matrix_next['transitions']]
+            for field in ('before', 'after'):
+                assert [owner[field]['path'] for owner in roster_source['owners']] == matrix_paths
+            matrix_env = dict(PATH=os.environ['PATH'], GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1',
+                              GIT_TERMINAL_PROMPT='0')
+            hint_base, hint_commit = matrix_next['source_base'], roster_source['hint_owner_commit']
+            roster_parent, roster_commit = roster_source['source_parent'], roster_source['source_commit']
+            for base, head in ((hint_base, hint_commit), (hint_commit, roster_parent), (roster_commit, 'HEAD')):
+                subprocess.check_call(['git', '--no-replace-objects', 'merge-base', '--is-ancestor', base, head],
+                                      cwd=self.root, env=matrix_env)
+            parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents', '-n', '1',
+                                               roster_commit], cwd=self.root, env=matrix_env, text=True).strip()
+            assert parents == f'{roster_commit} {roster_parent}'
+            roster_ref = roster_source['roster']
+            matrix_images = _git_images(self.root, [dict(commit=commit, path=path)
+                for commit in (hint_base, hint_commit, roster_parent, roster_commit) for path in matrix_paths]
+                + [dict(commit=roster_commit, path=roster_ref['path'])])
+            for transition, owner in zip(matrix_next['transitions'], roster_source['owners'], strict=True):
+                path = transition['path']
+                historical = matrix_images[hint_base, path]
+                _matches(historical, transition['before'])
+                hint_after = _edited(historical, transition['edits'])
+                _matches(hint_after, transition['after'])
+                assert hint_after == matrix_images[hint_commit, path]
+                _matches(matrix_images[roster_parent, path], owner['before'])
+                assert self._member(owner['after']) == matrix_images[roster_commit, path]
+            assert self._member(roster_ref) == matrix_images[roster_commit, roster_ref['path']]
+            assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
+            matrix_current = roster_source['owners'][1]['after']
+            owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
+            local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)
             if spec is None or spec.loader is None: raise RuntimeError('missing current matrix source loader')
             module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-            assert module._IMAGE == local_raw and self._member(matrix_current['after']) == owner_raw
+            assert module._IMAGE == local_raw and self._member(matrix_current) == owner_raw
             self._matrix_owner = module.CurrentToolMatrixSource(self.root, read=self._read)
             domain = json.loads(self._member(DOMAIN_PACKET))
             assert domain['schema_version'] == 1 and domain['role'] == 'current-tool-domain-source-successor' and domain['line'] == 'main'
@@ -991,7 +1204,16 @@ class CurrentSassToolReferences:
                     identities.extend([(dict(path=path,**step['before']),old),(dict(path=path,**step['after']),after)])
                     prior, expected = after, dict(path=path,**step['after'])
                     if step['commit'] == '8baa761eca624c9d71293c3d31750a2b3fdeebf0': assert path in sass_review['patch']['paths']
-                assert expected == row['after'] and tooltip_program_comparison(row['after']) == prior
+                assert expected == row['after']
+                current = tool_history.get(path)
+                latest = current if current and current[0]['base'] == row['steps'][-1]['commit'] else None
+                if latest:
+                    transition, live = latest
+                    assert transition['before'] == row['after']
+                    assert self._member(transition['after']) == live
+                    identities.append((transition['after'], live))
+                else:
+                    assert tooltip_program_comparison(row['after']) == prior
                 if row['domain'] == 'Sass graph, focus infrastructure and seal frame':
                     found = [x for x in domain_review['afterimages_verified'] if x['path'] == path]; assert len(found) == 1 and found[0]['sha256'] == row['after']['sha256'] and found[0]['bytes'] == row['after']['bytes']
                 elif row['domain'] == 'Sass gate and source-authentication frame': assert path in sass_review['patch']['paths']
@@ -1000,7 +1222,7 @@ class CurrentSassToolReferences:
                 elif row['domain'] == 'stepper peer-output and historical-model source':
                     found = [x for x in stepper['paths'] if x['path'] == path]; assert len(found) == 1 and found[0]['before'] == row['before'] and found[0]['after'] == row['after']
                 else: raise AssertionError('unknown current tool domain')
-                domain_overlays[path] = (row, identities)
+                domain_overlays[path] = ({**row, 'after': latest[0]['after']} if latest else row, identities)
             checker = json.loads(self._member(CHECKER_PACKET))
             assert checker['schema_version'] == 1 and checker['role'] == 'current-tool-individual-checker-source-successor' and checker['line'] == 'main' and checker['source_scope_only'] is True and checker['historical_programs_executed'] is False and checker['artifact_or_audit_admission_granted'] is False
             checker_path = 'scripts/check-upstream-audit-disposition.mjs'; checker_commits=['8647ee8a69167ae432313bda47e502f2416c450d','6c5d7a2ba37204074d7d212f8e839621d2a4988d','547abe83d86c4682a173a6e01d2c783b6bb1d855']
@@ -1034,7 +1256,11 @@ class CurrentSassToolReferences:
             epoch23=json.loads(self._member(dict(path='compatibility/rc/current-tool-ledger-source-epoch-23-successor-v1.json',sha256='58f0762acdd7643a59820a5647598918e3408032859c3cb1f799d9044a591f02',bytes=8116)));epoch24=json.loads(self._member(dict(path='compatibility/rc/current-tool-ledger-source-epoch-24-successor-v1.json',sha256='0172350986a5616adf4a3c2dd552c0ca466d3d0228c654cc08be54b1903e6b6a',bytes=5508)));assert epoch23['before']==epoch22['after'] and epoch23['ledger_before']==epoch22['ledger_after'] and epoch24['before']==epoch23['after'] and epoch24['ledger_before']==epoch23['ledger_after'];epoch_current=epoch22_bytes
             for step,parent,commit in [(epoch23,'39192f29e224da08cc0f883401208fc8ac88d7c9','b266037512764956bf88ad508756bc90373bd7f2'),(epoch24,'16d813c667e6e0a40462a95cf5550feddb9dbc1f','2f67cf16620b7a91cd25c029f814f9744d187a88')]:
                 assert step['source_parent']==parent and step['source_commit']==commit and step['source_only'] is True and step['historical_programs_executed'] is False and step['artifact_or_audit_admission_granted'] is False and step['g11_claim']=='not-passed';assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',commit],cwd=self.root,env=env,text=True).strip()==commit+' '+parent;subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',commit,'HEAD'],cwd=self.root,env=env);epoch_current=_edited(epoch_current,step['edits']);_matches(epoch_current,step['after']);ims=_git_images(self.root,[dict(commit=parent,path=step['ledger_before']['path']),dict(commit=commit,path=step['ledger_after']['path'])]);_matches(ims[(parent,step['ledger_before']['path'])],step['ledger_before']);_matches(ims[(commit,step['ledger_after']['path'])],step['ledger_after'])
-            assert self._member(epoch24['after'])==epoch_current;self._member(epoch23['receipt']);self._member(epoch24['ledger_after'])
+            assert self._member(epoch24['after']) == epoch_current
+            self._member(epoch23['receipt'])
+            ledger_current, _ = tool_history[epoch24['ledger_after']['path']]
+            assert ledger_current['base'] == epoch24['source_commit']
+            assert ledger_current['before'] == epoch24['ledger_after']
             assert epoch['source_commit']=='252689f364aee65c5d755d4b16e91987f6e305a5' and epoch['source_parent']=='862f511840c7bbeb81236ac6d74ba1a8a2d5f7a7'
             assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',epoch['source_commit']],cwd=self.root,env=env,text=True).strip()==epoch['source_commit']+' '+epoch['source_parent']
             subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',epoch['source_commit'],'HEAD'],cwd=self.root,env=env)
@@ -1045,7 +1271,7 @@ class CurrentSassToolReferences:
                 if ref['path']==epoch['before']['path']:
                     assert ref==epoch['before']; return self._member(epoch24['after'])
                 if ref['path']==epoch['ledger_before']['path']:
-                    assert ref==epoch['ledger_before']; return self._member(epoch24['ledger_after'])
+                    assert ref==epoch['ledger_before']; return self._member(ledger_current['after'])
                 return self._member(ref)
             live_checker = json.loads(self._member(dict(path='compatibility/rc/current-tool-live-checker-source-successor-v1.json',sha256='639574a3836d851ba8917db3091cc62e819951f80b1f92190cd6002c39bfc4a1',bytes=2481)))
             assert expected == checker['after'] == live_checker['before']
@@ -1053,9 +1279,18 @@ class CurrentSassToolReferences:
             assert live_checker['source_only'] is True and live_checker['historical_programs_executed'] is False and live_checker['artifact_or_audit_admission_granted'] is False and live_checker['g11_claim'] == 'not-passed'
             subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',live_checker['base_head'],'HEAD'],cwd=self.root,env=env)
             assert _git_images(self.root,[dict(commit=live_checker['base_head'],path=checker_path)])[(live_checker['base_head'],checker_path)] == prior
-            live_bytes = _edited(prior,live_checker['edits']); _matches(live_bytes,live_checker['after']);assert live_checker['after']==bidi_checker['before'] and live_bytes==bidi_programs[checker_path][1];bidi_checker_bytes=bidi_programs[checker_path][2];assert self._member(bidi_checker['after'])==bidi_checker_bytes
-            epoch_member(live_checker['helper']); identities.extend([(live_checker['after'],live_bytes),(bidi_checker['after'],bidi_checker_bytes)])
-            domain_overlays[checker_path] = ({**checker,'after':bidi_checker['after'],'path':checker_path,'domain':'reviewed checker dispatch source'}, identities)
+            live_bytes = _edited(prior, live_checker['edits'])
+            _matches(live_bytes, live_checker['after'])
+            assert live_checker['after'] == bidi_checker['before'] and live_bytes == bidi_programs[checker_path][1]
+            bidi_checker_bytes = bidi_programs[checker_path][2]
+            checker_current, checker_current_bytes = tool_history[checker_path]
+            assert checker_current['before'] == bidi_checker['after']
+            assert checker_current['after'] == bidi_live[checker_path]
+            epoch_member(live_checker['helper'])
+            identities.extend([(live_checker['after'], live_bytes), (bidi_checker['after'], bidi_checker_bytes),
+                               (checker_current['after'], checker_current_bytes)])
+            domain_overlays[checker_path] = ({**checker, 'after': checker_current['after'],
+                'path': checker_path, 'domain': 'reviewed checker dispatch source'}, identities)
             cva_path = 'scripts/packed-cva-source-requalification.mjs'
             cva_before = dict(path=cva_path, sha256='be8c26049e58848d0b7b0ac1e1dba78151d3d8e867ec49b9dc523f28cb304e33', bytes=27417)
             cva_after = dict(path=cva_path, sha256='ac955ef53f1c530572d82d6b58f2e736787b04757a72a498a3a77bbcdcad3ad5', bytes=27422)
@@ -1142,14 +1377,18 @@ class CurrentSassToolReferences:
             assert repair_composition['schema_version']==1 and repair_composition['role']=='current-tool-historical-repair-composition-successor' and repair_composition['source_only'] is True and repair_composition['historical_programs_executed'] is False and repair_composition['artifact_or_audit_admission_granted'] is False and repair_composition['g11_claim']=='not-passed' and repair_composition['before']==live_repair['after']
             assert repair_composition['intermediate']==dict(path=repair_path,sha256='bc58e869db60240b973094b985f64ee0feda29ff0935b7fab9d5f3ae7134bce7',bytes=36206) and repair_composition['after']==dict(path=repair_path,sha256='b63c419933c0015c8ac7b9fb6238ad3c14a43a384af29a4f346954ac75900855',bytes=37024) and repair_composition['focus_patch']['sha256']=='cb287796debf160898772f625c1d194dd8424511b52b6f425e3c45107bdc613d'
             assert self._member(repair_composition['archive'])==final_repair; self._member(repair_composition['focus_patch']); self._member(repair_composition['independent_review'])
-            focused_repair=_edited(final_repair,repair_composition['focus_edits']); _matches(focused_repair,repair_composition['intermediate']); composed_repair=_edited(focused_repair,repair_composition['composition_edits']); _matches(composed_repair,repair_composition['after']); assert self._member(repair_composition['after'])==composed_repair
+            focused_repair=_edited(final_repair,repair_composition['focus_edits']); _matches(focused_repair,repair_composition['intermediate']); composed_repair=_edited(focused_repair,repair_composition['composition_edits']); _matches(composed_repair,repair_composition['after'])
+            repair_current, repair_current_bytes = tool_history[repair_path]
+            assert repair_current['before'] == repair_composition['after']
+            repair_base = _git_images(self.root, [dict(commit=repair_current['base'],path=repair_path)])
+            assert repair_base[repair_current['base'], repair_path] == composed_repair
             for ref in repair_composition['supports']:
                 if ref['path'] != 'compatibility/f10/authored-dependency-current-dispositions.json': retained_reader_comparison(ref); continue
                 assert ref==dict(path=ref['path'],sha256='460262e16c118c495e37b56c5218f0c2eadfd7bad0a71cf62fddccba05b130f4',bytes=718774)
                 parent='0feac873886782da408d5894bbf1bb26862ec45c'; commit='a796c018da3023e916b37088917f6adca56fbc9d'
                 assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',commit],cwd=self.root,env=env,text=True).strip()==commit+' '+parent
                 roster_images=_git_images(self.root,[dict(commit=c,path=ref['path']) for c in (parent,commit)]); roster_old=roster_images[(parent,ref['path'])]; next_bytes=roster_images[(commit,ref['path'])]; _matches(roster_old,ref)
-                current=dict(path=ref['path'],sha256='dede4ab944da8fee8881644e27c0b2224c70e4120246c54e99976c48084ab2a5',bytes=720149); _matches(next_bytes,current); hint_roster=hint_images[ref['path']]; assert hint_roster[0]['before']==current and hint_roster[1]==next_bytes;self._member(hint_roster[0]['after'])
+                current=dict(path=ref['path'],sha256='dede4ab944da8fee8881644e27c0b2224c70e4120246c54e99976c48084ab2a5',bytes=720149); _matches(next_bytes,current); hint_roster=hint_images[ref['path']]; assert hint_roster[0]['before']==current and hint_roster[1]==next_bytes;self._member(tool_history[ref['path']][0]['after'])
                 a=json.loads(roster_old); b=json.loads(next_bytes); changed=[]; assert len(a['symbol_uses'])==len(b['symbol_uses'])==336
                 for x,y in zip(a['symbol_uses'],b['symbol_uses']):
                     assert [x[k] for k in ('file','module','symbol')]==[y[k] for k in ('file','module','symbol')]
@@ -1190,12 +1429,20 @@ class CurrentSassToolReferences:
             old_table, new_table = json.loads(table_old), json.loads(table_new); assert len(old_table['differences']) == 113 and len(new_table['differences']) == 114
             first = new_table['differences'][0]; assert first['symbol_id'] == 'legacy-table/primary/MatLegacyColumnDef' and first['historical_signature'] == 'protected method _updateColumnCssClassName():*' and first['owned_signature'] is None
             assert {**new_table,'differences':new_table['differences'][1:]} == old_table
-            domain_overlays[repair_path] = (dict(path=repair_path,before=repair['before'],after=repair_composition['after']), [(repair['before'],old),(repair['after'],new),(live_repair['after'],final_repair),(repair_composition['intermediate'],focused_repair),(repair_composition['after'],composed_repair)])
+            domain_overlays[repair_path] = (dict(path=repair_path,before=repair['before'],after=repair_current['after']), [(repair['before'],old),(repair['after'],new),(live_repair['after'],final_repair),(repair_composition['intermediate'],focused_repair),(repair_composition['after'],composed_repair),(repair_current['after'],repair_current_bytes)])
             guard = json.loads(self._member(dict(path='compatibility/rc/current-tool-inventory-guard-live-source-successor-v1.json',sha256='77ff8036af2be230586ea8ef9aead9f5b6d36357d2398b3b5d9befb052816db0',bytes=43066)))
             assert guard['schema_version'] == 1 and guard['role'] == 'current-tool-inventory-guard-live-source-successor' and guard['source_parent'] == 'a798ff9c58cdd539f115eda00b7cdd898d035353' and guard['source_only'] is True and guard['historical_programs_executed'] is False and guard['artifact_or_audit_admission_granted'] is False
             assert [x['path'] for x in guard['transitions']] == ['scripts/inventory-reference-proposal.mjs','scripts/inventory-finite-tool-successor.mjs','tests/inventory_finite_source_probe.mjs'] and len(guard['support']) == 7
             subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',guard['source_parent'],'HEAD'],cwd=self.root,env=env)
-            for ref in guard['support']: epoch_member(ref)
+            for ref in guard['support']:
+                if ref['path'] == 'testing/legacy-runner/historical-inventory.json':
+                    base = '9f794fdbe4ab6787a632193dec5c4650672bfec1'
+                    inventory, _ = inventory_support_history[base, ref['path']]
+                    assert ref == inventory['before']
+                    assert inventory['after'] == next(row for row in self._matrix_owner.bound if row['path'] == ref['path'])
+                    self._member(inventory['after'])
+                else:
+                    epoch_member(ref)
             guard_images = _git_images(self.root,[dict(commit=guard['source_parent'],path=x['path']) for x in guard['transitions']])
             for update in guard['transitions']:
                 assert update['before']['path'] == update['after']['path'] == update['path'] and update['path'] not in domain_overlays
@@ -1206,7 +1453,18 @@ class CurrentSassToolReferences:
                     subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',tool_successor['base_head'],'HEAD'],cwd=self.root,env=env);next_tool=_edited(after,tool_successor['edits']);_matches(next_tool,tool_successor['after']);assert routing_comparison(tool_successor['after'])==next_tool
                     domain_overlays[update['path']] = ({**update,'after':tool_successor['after']},[(update['before'],before),(update['after'],after),(tool_successor['after'],next_tool)])
                 else:
-                    assert self._member(update['after']) == after; domain_overlays[update['path']] = (update,[(update['before'],before),(update['after'],after)])
+                    identities = [(update['before'], before), (update['after'], after)]
+                    current = tool_history.get(update['path'])
+                    if current:
+                        transition, live_bytes = current
+                        assert transition['before'] == update['after']
+                        committed = _git_images(self.root, [dict(commit=transition['base'],path=update['path'])])
+                        assert committed[transition['base'], update['path']] == after
+                        identities.append((transition['after'], live_bytes))
+                        update = {**update, 'after': transition['after']}
+                    else:
+                        assert self._member(update['after']) == after
+                    domain_overlays[update['path']] = (update, identities)
         if self.line=='main':
             owner=json.loads(self._member(dict(path='compatibility/rc/main-inventory-owner-verify-lite-source-successor-v1.json',sha256='b802918f6d264ea0f85e132a36830f2ea706d4e1e6036346e01ab87276baa20c',bytes=3256)))
             assert owner['schema_version']==1 and owner['role']=='main-inventory-owner-verify-lite-source-successor' and owner['source_scope_only'] is True and owner['historical_programs_executed'] is False and owner['full_Actions_execution_qualified'] is False and owner['g11_claim']=='not-passed' and owner['base_head']=='a796c018da3023e916b37088917f6adca56fbc9d'
@@ -1298,7 +1556,7 @@ class CurrentSassToolReferences:
                 domain_overlays[path] = ({**prior[0], 'after': update['after']}, prior[1] + identities)
             else: domain_overlays[path] = (update, identities)
         inventory_prior = dict(path='testing/legacy-runner/historical-inventory.json', sha256='a3ebe782d8757db92b392c9c5ced70de7f25cca550a705363ccab825037d6403', bytes=106309)
-        inventory_current = dict(path=inventory_prior['path'], sha256='912def47c1e171f9c2a01906dcc0968b91c5288d9b8f73714247b0319f3a2b15', bytes=113388)
+        inventory_current = next((ref for ref in self._matrix_owner.bound if ref['path'] == inventory_prior['path']), None) if self._matrix_owner else None
         def current_comparison(ref):
             if self._matrix_owner and ref['path'] == inventory_prior['path']:
                 assert _metadata(ref) == inventory_prior
@@ -1308,9 +1566,9 @@ class CurrentSassToolReferences:
                 old = _git_images(self.root, [dict(commit=commit, path=inventory_prior['path'])])[(commit, inventory_prior['path'])]
                 _matches(old, inventory_prior)
                 return old
-            if self._matrix_owner and ref['path'] == self._matrix_owner.after['path']:
+            if self._matrix_owner and ref['path'] == self._matrix_owner.current['path']:
                 meta = _metadata(ref)
-                if meta == self._matrix_owner.after: return self._member(self._matrix_owner.after)
+                if meta == self._matrix_owner.current: return self._member(self._matrix_owner.current)
                 return self._matrix_owner.comparison_bytes(meta)
             overlay = domain_overlays.get(ref['path'])
             if overlay is None: return cold_data(ref)
@@ -1408,10 +1666,9 @@ class CurrentSassToolReferences:
 
         v4_overlays = {}
         if self.line == 'main':
-            v4 = json.loads(self._member(V4_INPUTS))
+            v4 = main_v4
             assert v4['schema_version'] == 4 and v4['role'] == successor['role']
             assert v4['source_parent'] == V4_PARENT
-            assert v4['previous_epoch'] == dict(path=INPUTS, sha256=INPUTS_SHA, bytes=len(self._read(INPUTS)))
             assert v4['product_paths'] == [] and v4['historical_programs_executed'] is False
             assert v4['historical_reports_rewritten'] == 0 and v4['artifact_or_audit_admission_granted'] is False
             assert sorted(row['path'] for row in v4['updates']) == sorted(V4_COMMITS)
@@ -1429,6 +1686,12 @@ class CurrentSassToolReferences:
                 _matches(after, update['after'])
                 if update['source_commit'] != 'authored':
                     assert images[(update['source_commit'], path)] == after
+                if path == 'scripts/rc_acceptance.py':
+                    current, current_bytes = tool_history[path]
+                    assert current['base'] == update['source_commit'] and current['before'] == update['after']
+                    assert path not in domain_overlays
+                    domain_overlays[path] = ({**update, 'before': update['after'], 'after': current['after']},
+                        [(update['after'], after), (current['after'], current_bytes)])
                 assert v4_comparison(update['after']) == after
                 v4_overlays[path] = (update, before, after)
             browser = json.loads(self._member(dict(path='compatibility/rc/c04-browser-owner-inputs.json', sha256='d22d4c657197ee2640dd1079861e54fde35e55b9091b7d44f4e024d4b37b46cb', bytes=15192)))
@@ -1606,7 +1869,15 @@ class CurrentSassToolReferences:
         for ref in next_branch['additional_inputs']:
             assert _tool_path(ref['path']) or ref['path'].startswith('compatibility/rc/')
             assert ref['path'] not in (SELF, 'scripts/current-sass-tool-references.mjs')
-            v3_member(ref)
+            if ref['path'] in ('tests/current_sass_guard_node_probe.mjs', 'tests/current_sass_source_probe.mjs') and ref['path'] in tool_history:
+                transition, _ = tool_history[ref['path']]
+                base, path = transition['base'], ref['path']
+                assert ref == transition['before']
+                committed = _git_images(self.root, [dict(commit=base,path=path)])
+                _matches(committed[base, path], ref)
+                self._member(transition['after'])
+            else:
+                v3_member(ref)
         for update, before, after in v4_overlays.values():
             path = update['path']
             row = self._rows.get(path)
@@ -1641,9 +1912,14 @@ class CurrentSassToolReferences:
             self._add(row, update['after'], after)
             row['after'] = dict(sha256=update['after']['sha256'], bytes=update['after']['bytes'])
         if self._matrix_owner:
-            matrix = self._matrix_owner; row = self._rows[matrix.after['path']]
-            assert dict(path=row['path'],**row['after']) == matrix.before
-            self._add(row,matrix.before,matrix.comparison_bytes(matrix.before)); self._add(row,matrix.intermediate,matrix.comparison_bytes(matrix.intermediate)); self._add(row,matrix.after,self._member(matrix.after)); row['after'] = dict(sha256=matrix.after['sha256'],bytes=matrix.after['bytes'])
+            matrix = self._matrix_owner
+            current = matrix.current
+            row = self._rows[current['path']]
+            assert dict(path=row['path'], **row['after']) == matrix.before
+            for ref in (matrix.before, matrix.intermediate, matrix.after):
+                self._add(row, ref, matrix.comparison_bytes(ref))
+            self._add(row, current, self._member(current))
+            row['after'] = dict(sha256=current['sha256'], bytes=current['bytes'])
         for update, identities in domain_overlays.values():
             path=update['path']; row=self._rows.get(path)
             if row is not None: assert dict(path=path,**row['after']) == update['before'], 'domain successor must follow previous frame'
@@ -1656,12 +1932,32 @@ class CurrentSassToolReferences:
                 row=dict(path=path,before=dict(sha256=update['before']['sha256'],bytes=update['before']['bytes']),identities={}); self._rows[path]=row
             for ref, raw in identities: self._add(row,ref,raw)
             row['after']=dict(sha256=update['after']['sha256'],bytes=update['after']['bytes'])
-        for update,old,after in c02_images.values():
-            row=self._rows.get(update['path']);assert row is not None and dict(path=row['path'],**row['after'])==update['before'];self._add(row,update['before'],old);self._add(row,update['after'],after);row['after']=dict(sha256=update['after']['sha256'],bytes=update['after']['bytes'])
+        for update, old, after in c02_images.values():
+            path = update['path']
+            row = self._rows.get(path)
+            assert row is not None and dict(path=path, **row['after']) == update['before']
+            self._add(row, update['before'], old)
+            self._add(row, update['after'], after)
+            continuation = tool_history.get(path)
+            live = update['after']
+            if continuation:
+                transition, latest = continuation
+                live = transition['after']
+                self._add(row, live, latest)
+            row['after'] = dict(sha256=live['sha256'], bytes=live['bytes'])
         for update,old,after in hint_images.values():
             row=self._rows.get(update['path'])
             if row is None:continue
-            assert dict(path=row['path'],**row['after'])==update['before'];self._add(row,update['before'],old);self._add(row,update['after'],after);row['after']=dict(sha256=update['after']['sha256'],bytes=update['after']['bytes'])
+            assert dict(path=row['path'], **row['after']) == update['before']
+            self._add(row, update['before'], old)
+            self._add(row, update['after'], after)
+            continuation = tool_history.get(update['path'])
+            live = update['after']
+            if continuation:
+                transition, latest = continuation
+                live = transition['after']
+                self._add(row, live, latest)
+            row['after'] = dict(sha256=live['sha256'], bytes=live['bytes'])
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 7 if self.line == 'main' else 3
