@@ -756,9 +756,32 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedContextSteps = retainedBuildSteps.get(retainedTooltip.path);
  assert.deepEqual(cleanRetainedRef(retainedContextSteps.at(-1).after), retainedTooltip.before);
  retainedContextSteps.push(retainedTooltip);
+ const testLedgerRef = {path:'compatibility/rc/current-inventory-test-ledger-tool-source-v1.json',
+  sha256:'01483b8eff49030acf51e70b961fe3a8f73d3641824a63d7e23f8427dec5a39e',bytes:922};
+ const testLedgerRaw = physical(testLedgerRef.path);
+ check(testLedgerRaw,testLedgerRef);
+ const testLedger = JSON.parse(testLedgerRaw);
+ assert.equal(testLedger.role,'main-current-inventory-test-ledger-tool-source');
+ assert.equal(testLedger.line,'main');
+ assert.equal(testLedger.validator.path,'scripts/retained-validator-program-source.mjs');
+ const proofRaw = physical(testLedger.proof.path);
+ check(proofRaw,testLedger.proof);
+ assert.ok(equal(proofRaw,git(['show',testLedger.validator.source_commit+':'+testLedger.proof.path])));
+ const proof = JSON.parse(proofRaw);
+ assert.equal(proof.role,'main-current-test-ledger-program-continuation');
+ assert.equal(proof.tooltip_identity.source_commit,retainedTooltip.source_commit);
+ assert.deepEqual(cleanRetainedRef(proof.tooltip_identity.after),retainedTooltip.after);
+ assert.deepEqual(proof.programs.map(row=>row.path),[retainedTooltip.path,
+  'scripts/retained-current-consolidation-context.mjs','scripts/upstream-test-import-cleanup-evidence.mjs']);
+ for (const step of [...proof.programs,testLedger.validator]) {
+  const earlier = retainedBuildSteps.get(step.path);
+  assert.deepEqual(cleanRetainedRef(earlier.at(-1).after),cleanRetainedRef(step.before));
+  earlier.push(step);
+ }
  function cleanRetainedRef({path, sha256, bytes}) { return {path, sha256, bytes}; }
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
- const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context];
+ const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
+  testLedgerRef,testLedger.proof];
  for(const ref of retainedBuildSupport) check(physical(ref.path),ref);
  const retainedRef={path:'compatibility/rc/current-inventory-retained-support-source-v1.json',sha256:'12a8b77ae28675e76be47e4406a38b8b7b8de1a4801c98730a1e876bfa4173f5',bytes:20750},retainedRaw=physical(retainedRef.path);check(retainedRaw,retainedRef);const retained=JSON.parse(retainedRaw);
  assert.equal(retained.schema_version,1);assert.equal(retained.role,'current-inventory-retained-support-source-successor');assert.equal(retained.support_commit,next.support_commit);for(const [key,value] of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(retained[key],value);
