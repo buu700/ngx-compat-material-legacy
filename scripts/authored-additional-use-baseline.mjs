@@ -19,6 +19,7 @@ import {packedRepairTypeEvidenceRead} from './snack-dom-source-context.mjs';
 import {qualifyCurrentMenuRetirementReceipt} from './current-menu-retirement-receipt.mjs';
 import {qualifyFormFieldRetiredUse,formFieldRetirementHistory,FORM_FIELD_RETIRED_ROLE} from './form-field-retired-use.mjs';
 import {qualifyCurrentDialogRetiredUse} from './current-dialog-retired-use-source.mjs';
+import {ANIMATION_RETIRED_ROLES,qualifyAnimationTokenRetirements} from './current-animation-token-retirement.mjs';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),key=r=>JSON.stringify([r?.file,r?.module,r?.symbol]);
 const originPath='compatibility/rc/menu-caller-prior.json.gz',pins={main:'a6cf639de2151c32bc80b82be63ae4390453dc8c92a309801c1c153de9a82a00','21.x':'2da547a58102ec0a5715ebfdc91a86085d9728a6b6f747e35bf15cf8d0f8fe8e'};
 const target={file:'legacy-menu/internal/menu-panel.ts',module:'@angular/material/menu',symbol:'MatMenuContent'};
@@ -43,7 +44,13 @@ export function additionalUseBaseline({root=resolve(dirname(fileURLToPath(import
    result.retired.push({...FORM_FIELD_RETIRED_ROLE,candidate_source_sha256:fieldSource?.sha256,occurrences:[]});
    field=qualifyFormFieldRetiredUse({root,current,readMember});assert.deepEqual(field.original,historical);result.retired=[];
   }
-  const missing=rows.filter(r=>!live.has(key(r)));const dialogRemoved=missing.some(row=>key(row)===key(DIALOG_CONFIG_RETIRED_ROLE));assert.deepEqual(missing.map(key).sort(),[key(target),...(dialogRemoved?[key(DIALOG_CONFIG_RETIRED_ROLE)]:[])].sort(),'unqualified removed additional route');
+  const missing = rows.filter(row => !live.has(key(row)));
+  const dialogRemoved = missing.some(row => key(row) === key(DIALOG_CONFIG_RETIRED_ROLE));
+  const animationKeys = ANIMATION_RETIRED_ROLES.map(key);
+  const animationRemoved = line === 'main' && missing.some(row => animationKeys.includes(key(row)));
+  const knownMissing = [key(target), ...(dialogRemoved ? [key(DIALOG_CONFIG_RETIRED_ROLE)] : []),
+   ...(animationRemoved ? animationKeys : [])];
+  assert.deepEqual(missing.map(key).sort(), knownMissing.sort(), 'unqualified removed additional route');
   // Keep this expected snapshot even if the qualification/metadata is invalid:
   // the original315 keys must remain in the expected inventory either way.
   result.retired=[{...target,candidate_source_sha256:MENU_CONTENT_PANEL_AFTER,occurrences:[]}];
@@ -59,6 +66,13 @@ export function additionalUseBaseline({root=resolve(dirname(fileURLToPath(import
    }else{result.retired.push({...DIALOG_CONFIG_RETIRED_ROLE,candidate_source_sha256:'994576f436b45a1d3d1f132db793a2b3668e581637f06279e2200065cea319a5',occurrences:[]});const boundary=inspectDialogOwnedContracts({read:proofRead,requireApplied:true}).defaults.configuration;assert.equal(boundary.line,line);const member=boundary.targets.find(m=>m.path===path);assert.equal(member.sha256,result.retired.at(-1).candidate_source_sha256);assert.equal(source?.sha256,member.sha256,'mixed dialog source graph and historical reader');dialogQualification=boundary.qualification;}
    expected.push({...DIALOG_CONFIG_RETIRED_ROLE,qualification:dialogQualification});result.mode='owned-menu-and-dialog-config-type-removals';result.qualification=[qualification.ref,dialogQualification];}
   if(field){assert.ok(!live.has(key(field.original)));result.retired.push(field.retired);expected.push({file:field.original.file,module:field.original.module,symbol:field.original.symbol,qualification:field.qualification});result.mode='owned-menu-dialog-and-form-field-removals';result.qualification=[qualification.ref,...(dialogRemoved?[expected[1].qualification]:[]),field.qualification];}
+  if (animationRemoved) {
+   const animation = qualifyAnimationTokenRetirements({root, current, originals: rows, readMember});
+   result.retired.push(...animation.retired);
+   expected.push(...ANIMATION_RETIRED_ROLES.map(role => ({...role, qualification: animation.qualification})));
+   result.mode = 'menu-dialog-form-field-and-animation-token-removals';
+   result.qualification = expected.map(role => role.qualification);
+  }
   assert.ok(isDeepStrictEqual(candidate?.retained_removed_additional_uses,expected),'missing or changed retained-removed obligation qualification');
   return {...result,valid:true};
  }catch(error){return {...result,error:String(error?.message??error).split('\n')[0]};}
