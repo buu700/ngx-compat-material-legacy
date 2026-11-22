@@ -117,6 +117,7 @@ export function createCurrentSpinnerSnackContract(args = {}) {
   assert.ok(equalBytes(read(SELF), image));
   const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version, main=version.startsWith('22.');
   let successor=null,selectSuccessor=null,domainSuccessor=null,resourceSourceSuccessor=null,sourceImageSuccessor=null,formSourceSuccessor=null;
+  const layoutPrograms = new Map();
   if(main){
    const path='compatibility/rc/current-sass-stepper-source-executables-v1.json',raw=read(path);
    assert.equal(hash(raw),'577ca8a935a6f431ed282769be29d84686c109a94faef9174de0091754e59d61');successor=JSON.parse(raw);
@@ -157,7 +158,31 @@ export function createCurrentSpinnerSnackContract(args = {}) {
    const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};
    const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env});
    assert.equal(git('rev-list','--parents','-n','1',formSourceSuccessor.commit).toString().trim(),formSourceSuccessor.commit+' '+formSourceSuccessor.parent);git('merge-base','--is-ancestor',formSourceSuccessor.commit,'HEAD');
-   for(const support of formSourceSuccessor.support){const committed=git('show',formSourceSuccessor.commit+':'+support.path);assert.deepEqual(ref(support.path,committed),support);assert.ok(equalBytes(read(support.path),committed));}
+   const layout = JSON.parse(member({path:'compatibility/rc/current-main-select-layout-program-source-v1.json',
+    sha256:'177066a7ef155438b817401983c7793fb3986c79c5e6c1e5a8bdea02230abedb',bytes:6617}));
+   assert.equal(layout.role,'current-main-select-layout-program-source');
+   assert.equal(layout.line,'main');
+   const expectedLayout = ['scripts/select-dialog-finite-source-v8.mjs','scripts/select_dialog_finite_source_successor_v8.py',
+    'scripts/current-sass-source.mjs','scripts/current_sass_source.py'];
+   const simple = ({path,sha256,bytes}) => ({path,sha256,bytes});
+   for (const step of layout.transitions.filter(row=>expectedLayout.includes(row.path))) {
+    const {path,source_parent:parent,source_commit:commit} = step;
+    assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
+    assert.equal(git('log','--format=%H',parent+'..HEAD','--',path).toString().trim(),commit);
+    assert.deepEqual(ref(path,git('show',parent+':'+path)),simple(step.before));
+    const current = git('show',commit+':'+path);
+    assert.deepEqual(ref(path,current),simple(step.after));
+    assert.ok(equalBytes(member(simple(step.after)),current));
+    layoutPrograms.set(path,{before:simple(step.before),after:simple(step.after)});
+   }
+   assert.deepEqual([...layoutPrograms.keys()],expectedLayout);
+   for(const support of formSourceSuccessor.support){
+    const committed=git('show',formSourceSuccessor.commit+':'+support.path);
+    assert.deepEqual(ref(support.path,committed),support);
+    const current=layoutPrograms.get(support.path);
+    if(current)assert.deepEqual(current.before,support);
+    else assert.ok(equalBytes(read(support.path),committed));
+   }
    execFileSync('git', ['--no-replace-objects', 'merge-base', '--is-ancestor', resourceSourceSuccessor.base_head, 'HEAD'], {cwd: root, env});
    execFileSync('git', ['--no-replace-objects', 'merge-base', '--is-ancestor', sourceImageSuccessor.base_head, 'HEAD'], {cwd: root, env});
    for(const row of successor.updates){
@@ -187,10 +212,15 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     const form=formSourceSuccessor.updates.find(item=>item.path===row.path);assert.deepEqual(form.before,expected);assert.ok(equalBytes(git('show',formSourceSuccessor.parent+':'+row.path),current));let formAt=0;const formParts=[];
     for(const edit of form.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&formAt<=edit.offset&&edit.offset<=current.length);const old=Buffer.from(edit.before);assert.ok(equalBytes(current.subarray(edit.offset,edit.offset+old.length),old));formParts.push(current.subarray(formAt,edit.offset),Buffer.from(edit.after));formAt=edit.offset+old.length;}
     const updated=Buffer.concat([...formParts,current.subarray(formAt)]);assert.deepEqual(ref(row.path,updated),form.after);assert.ok(equalBytes(git('show',formSourceSuccessor.commit+':'+row.path),updated));current=updated;
-    assert.ok(equalBytes(read(row.path), current));
+    const layoutProgram = layoutPrograms.get(row.path);
+    if(layoutProgram) assert.deepEqual(layoutProgram.before,form.after);
+    else assert.ok(equalBytes(read(row.path), current));
    }
   }
-  for (const [path, sha256, bytes] of PINS) {const update=formSourceSuccessor?.updates.find(row=>row.path===path);member(update?update.after:{path, sha256, bytes});}
+  for (const [path, sha256, bytes] of PINS) {
+   const update=formSourceSuccessor?.updates.find(row=>row.path===path);
+   member(layoutPrograms.get(path)?.after??update?.after??{path,sha256,bytes});
+  }
 
   assert.equal(hash(Reflect.apply(functionText, spinnerSnackBridgeResultsMatch, [])), '3007197d9ad6a38056a79ea56cb375a3e44db830af95fa34e6d70c1bd2855538');
   const packet = JSON.parse(read(INPUTS)), currentPacket = JSON.parse(read(SOURCE_INPUTS));
@@ -200,7 +230,7 @@ export function createCurrentSpinnerSnackContract(args = {}) {
   for (const r of packet.compiler_inputs) member(r); member(branch.observation);
   const base = JSON.parse(read(packet.source_packet.path));
   const sixth = JSON.parse(read(SIXTH_PACKET));
-  const expectedDescriptor = {source_subject: main?formSourceSuccessor.updates[0].after:{path: PINS[0][0], sha256: PINS[0][1], bytes: PINS[0][2]}, source_packet: {path: SOURCE_INPUTS, sha256: PINS[1][1], bytes: PINS[1][2]}, source_modules: [...base.branches[line].modules.map(r => r.current), ...currentPacket.additional_modules.map(r => r.current), main?JSON.parse(read('compatibility/rc/current-sass-stepper-current-peer-source-inputs-v4.json')).transition.after:sixth.branches[line].reviewed_after,...(main?[JSON.parse(read('compatibility/rc/current-main-strong-focus-source-v1.json')).after,...JSON.parse(read('compatibility/rc/current-main-form-field-source-successor-v1.json')).transitions.map(row=>({path:row.path,sha256:row.after.sha256,bytes:row.after.bytes}))]:[])]};
+  const expectedDescriptor = {source_subject: main?layoutPrograms.get(formSourceSuccessor.updates[0].path).after:{path: PINS[0][0], sha256: PINS[0][1], bytes: PINS[0][2]}, source_packet: {path: SOURCE_INPUTS, sha256: PINS[1][1], bytes: PINS[1][2]}, source_modules: [...base.branches[line].modules.map(r => r.current), ...currentPacket.additional_modules.map(r => r.current), main?JSON.parse(read('compatibility/rc/current-sass-stepper-current-peer-source-inputs-v4.json')).transition.after:sixth.branches[line].reviewed_after,...(main?[JSON.parse(read('compatibility/rc/current-main-strong-focus-source-v1.json')).after,...JSON.parse(read('compatibility/rc/current-main-form-field-source-successor-v1.json')).transitions.map(row=>({path:row.path,sha256:row.after.sha256,bytes:row.after.bytes}))]:[])]};
   assert.deepEqual(source_context.descriptor, expectedDescriptor);
   const oracle = JSON.parse(read(packet.oracle.path)), catalog = JSON.parse(read(packet.catalog.path)), provenance = JSON.parse(read(packet.provenance.path)), lock = JSON.parse(read(packet.reference_lock.path));
   assert.equal(branch.compiler, provenance.sass_info); assert.deepEqual(branch.cases.map(r => r.case_id), SPINNER_SNACK_BRIDGE_CASES);

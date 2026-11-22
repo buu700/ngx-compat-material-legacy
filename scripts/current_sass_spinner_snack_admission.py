@@ -132,6 +132,7 @@ class CurrentSpinnerSnackContract:
         resource_source_successor = None
         source_image_successor = None
         form_source_successor = None
+        layout_programs = {}
         if main:
             path = 'compatibility/rc/current-sass-stepper-source-executables-v1.json'
             raw = current(path)
@@ -183,8 +184,32 @@ class CurrentSpinnerSnackContract:
             env = dict(PATH=os.environ.get('PATH',''), LANG='C', LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null', GIT_TERMINAL_PROMPT='0', GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1')
             def git_form(*args):return subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',*args],cwd=root,env=env)
             assert git_form('rev-list','--parents','-n','1',form_source_successor['commit']).decode().strip()==form_source_successor['commit']+' '+form_source_successor['parent'];git_form('merge-base','--is-ancestor',form_source_successor['commit'],'HEAD')
+            layout = json.loads(member(dict(path='compatibility/rc/current-main-select-layout-program-source-v1.json',
+                sha256='177066a7ef155438b817401983c7793fb3986c79c5e6c1e5a8bdea02230abedb', bytes=6617)))
+            assert layout['role'] == 'current-main-select-layout-program-source' and layout['line'] == 'main'
+            expected_layout = ['scripts/select-dialog-finite-source-v8.mjs', 'scripts/select_dialog_finite_source_successor_v8.py',
+                'scripts/current-sass-source.mjs', 'scripts/current_sass_source.py']
+            for step in layout['transitions']:
+                path, parent, commit = step['path'], step['source_parent'], step['source_commit']
+                if path not in expected_layout:
+                    continue
+                assert git_form('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent]
+                assert git_form('log', '--format=%H', parent + '..HEAD', '--', path).decode().splitlines() == [commit]
+                before, after = (git_form('show', revision + ':' + path) for revision in (parent, commit))
+                transition = [_ref(path, before), _ref(path, after)]
+                assert all(value == {key: step[side][key] for key in ('path', 'sha256', 'bytes')}
+                           for value, side in zip(transition, ('before', 'after')))
+                assert member(transition[1]) == after
+                layout_programs[path] = transition
+            assert list(layout_programs) == expected_layout
             for support in form_source_successor['support']:
-                committed=git_form('show',form_source_successor['commit']+':'+support['path']);assert _ref(support['path'],committed)==support and current(support['path'])==committed
+                path = support['path']
+                committed = git_form('show', form_source_successor['commit'] + ':' + path)
+                assert _ref(path, committed) == support
+                if path in layout_programs:
+                    assert layout_programs[path][0] == support
+                else:
+                    assert current(path) == committed
             subprocess.check_call(['git', '--no-replace-objects', 'merge-base', '--is-ancestor', resource_source_successor['base_head'], 'HEAD'], cwd=root, env=env)
             subprocess.check_call(['git', '--no-replace-objects', 'merge-base', '--is-ancestor', source_image_successor['base_head'], 'HEAD'], cwd=root, env=env)
             for row in successor['updates']:
@@ -227,10 +252,16 @@ class CurrentSpinnerSnackContract:
                 for edit in form['edits']:
                     assert set(edit)=={'offset','before','after'} and type(edit['offset']) is int and at<=edit['offset']<=len(updated);old=edit['before'].encode();assert updated[edit['offset']:edit['offset']+len(old)]==old;parts.extend((updated[at:edit['offset']],edit['after'].encode()));at=edit['offset']+len(old)
                 updated=b''.join(parts+[updated[at:]]);assert _ref(row['path'],updated)==form['after'] and git_form('show',form_source_successor['commit']+':'+row['path'])==updated
-                assert current(row['path']) == updated
+                if row['path'] in layout_programs:
+                    assert layout_programs[row['path']][0] == form['after']
+                else:
+                    assert current(row['path']) == updated
         for path, sha256, size in PINS:
             update = next((row for row in form_source_successor['updates'] if row['path']==path),None) if form_source_successor else None
-            member(update['after'] if update else dict(path=path, sha256=sha256, bytes=size))
+            if path in layout_programs:
+                member(layout_programs[path][1])
+            else:
+                member(update['after'] if update else dict(path=path, sha256=sha256, bytes=size))
         packet, current_packet = json.loads(current(INPUTS)), json.loads(current(SOURCE_INPUTS))
         source_context = CurrentSassSource(root, read=current)
         line, branch = source_context.line, packet['branches'][source_context.line]
@@ -242,7 +273,7 @@ class CurrentSpinnerSnackContract:
         member(branch['observation'])
         base = json.loads(current(packet['source_packet']['path']))
         sixth = json.loads(current(SIXTH_PACKET))
-        canonical_source = dict(source_subject=form_source_successor['updates'][0]['after'] if main else dict(path=PINS[0][0], sha256=PINS[0][1], bytes=PINS[0][2]),
+        canonical_source = dict(source_subject=layout_programs[form_source_successor['updates'][0]['path']][1] if main else dict(path=PINS[0][0], sha256=PINS[0][1], bytes=PINS[0][2]),
             source_packet=dict(path=SOURCE_INPUTS, sha256=PINS[2][1], bytes=PINS[2][2]),
             source_modules=[r['current'] for r in base['branches'][line]['modules'] + current_packet['additional_modules']] + [json.loads(current('compatibility/rc/current-sass-stepper-current-peer-source-inputs-v4.json'))['transition']['after'] if main else sixth['branches'][line]['reviewed_after']] + ([json.loads(current('compatibility/rc/current-main-strong-focus-source-v1.json'))['after']] + [dict(path=r['path'],sha256=r['after']['sha256'],bytes=r['after']['bytes']) for r in json.loads(current('compatibility/rc/current-main-form-field-source-successor-v1.json'))['transitions']] if main else []))
         assert source_context.descriptor == canonical_source
