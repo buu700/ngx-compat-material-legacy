@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import current_sass_tool_references as tool_module
 from current_sass_tool_references import CurrentSassToolReferences, CHECKPOINTS, INPUTS, PREVIOUS_INPUTS, V2_INPUTS, V3_CHECKPOINTS
 NODE = 'node'
+CONTINUATION = 'compatibility/rc/21x-verification-tool-reference-continuation-v1.json'
 
 
 def current_tool_fixture(destination):
@@ -36,6 +37,11 @@ def current_tool_fixture(destination):
     paths.update(row['path'] for row in branch['additional_inputs'])
     paths.update(row['path'] for row in next_branch['updates'])
     paths.update(row['path'] for row in next_branch['additional_inputs'])
+    if line == '21.x':
+        continuation = json.loads((ROOT / CONTINUATION).read_bytes())
+        paths.add(CONTINUATION)
+        paths.update(row['after']['path'] for row in continuation['transitions'])
+        paths.update(ref['path'] for ref in continuation['additional_inputs'])
     for path in sorted(paths):
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -62,9 +68,11 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             old = json.loads((ROOT / PREVIOUS_INPUTS['path']).read_bytes())['branches'][line]
             historical = json.loads((ROOT / branch['historical_registry']['path']).read_bytes())
             expected_paths = {r['path'] for r in historical['tool_transitions']} | {r['path'] for r in branch['updates']} | {r['path'] for r in next_branch['updates']}
+            continued = {row['before']['path']: row for row in json.loads((ROOT / CONTINUATION).read_bytes())['transitions']} if line == '21.x' else {}
+            expected_paths.update(continued)
             self.assertEqual(result['transitions'], len(expected_paths))
             self.assertEqual(result['v1_current_identities'], 95 if line == '21.x' else 19)
-            self.assertEqual(len(result['checks']), 24)
+            self.assertEqual(len(result['checks']), 25 if continued else 24)
             self.assertEqual(result['v2_current_identities'], len(branch['updates']))
             self.assertEqual(result['v3_overlay_count'], len(next_branch['updates']))
             self.assertEqual(result['compiler_calls'], 0)
@@ -162,9 +170,17 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(source.comparison_bytes(row['after'])).hexdigest(), row['after']['sha256'])
             for overlay in next_branch['updates']:
                 self.assertEqual(hashlib.sha256(source.comparison_bytes(overlay['before'])).hexdigest(), overlay['before']['sha256'])
-                self.assertEqual(source.qualify(overlay['before']), overlay['after'])
+                self.assertEqual(source.qualify(overlay['before']), continued.get(overlay['path'], overlay)['after'])
                 with self.assertRaises(AssertionError):
                     source.qualify(dict(overlay['before'], bytes=overlay['before']['bytes'] + 1))
+            for path, transition in continued.items():
+                before, after = transition['before'], transition['after']
+                archived = source.comparison_bytes(before)
+                self.assertEqual(hashlib.sha256(archived).hexdigest(), before['sha256'])
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), after['sha256'])
+                self.assertEqual(source.qualify(before), after)
+                with self.assertRaises(AssertionError):
+                    CurrentSassToolReferences(root, read=lambda member: archived if member == path else (root / member).read_bytes())
             self.assertEqual(next_branch['source_parent'], V3_CHECKPOINTS[line])
             self.assertEqual(branch['previous_epoch_source_parent'], CHECKPOINTS[line])
             before = source.transitions[0]
@@ -291,7 +307,7 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             self.assertEqual(source.epoch, 3)
             self.assertEqual(baseline['branches'][line]['source_parent'], V3_CHECKPOINTS[line])
 
-    def test_no_overlay_branch_preserves_exact_v2_physical_subject(self):
+    def test_v2_physical_fixture_respects_the_active_line_continuation(self):
         # Restore predecessor source as DATA in a disposable tree. No old module
         # is imported or executed; the current Python factory reads those bytes.
         with tempfile.TemporaryDirectory(prefix='ngx-tool-v3-no-overlays-') as directory:
@@ -308,9 +324,13 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             raw = (json.dumps(packet, indent=2) + '\n').encode()
             packet_path.write_bytes(raw)
             with mock.patch.object(tool_module, 'INPUTS_SHA', hashlib.sha256(raw).hexdigest()):
-                source = CurrentSassToolReferences(root)
-                self.assertEqual(source.epoch, 3)
-                source.assert_current()
+                if line == '21.x':
+                    with self.assertRaises(AssertionError):
+                        CurrentSassToolReferences(root)
+                else:
+                    source = CurrentSassToolReferences(root)
+                    self.assertEqual(source.epoch, 3)
+                    source.assert_current()
 
     def test_frozen_reader_implementation_is_unchanged(self):
         current = (ROOT / 'scripts/historical-contract-repair-readers.mjs').read_bytes()

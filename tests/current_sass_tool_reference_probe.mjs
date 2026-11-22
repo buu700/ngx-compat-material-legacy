@@ -57,16 +57,37 @@ check('all V2 current identities remain exact comparison data',()=>{
  }
 });
 const nextBranch=successor.branches[source.line];
+const continued = source.line === '21.x'
+ ? JSON.parse(readFileSync(join(root,'compatibility/rc/21x-verification-tool-reference-continuation-v1.json'))).transitions : [];
+const currentFor = row => continued.find(change => change.before.path === row.path)?.after ?? row.after;
 check('each V3 predecessor and literal successor is exact',()=>{
  for(const row of nextBranch.updates){
   assert.equal(hash(source.comparisonBytes(row.before)),row.before.sha256);
   assert.equal(hash(source.comparisonBytes(row.after)),row.after.sha256);
-  assert.deepEqual(source.qualify(row.before),row.after);
-  assert.deepEqual(source.qualify(row.after),row.after);
+  assert.deepEqual(source.qualify(row.before),currentFor(row));
+  assert.deepEqual(source.qualify(row.after),currentFor(row));
   assert.equal(source.ownsReference({...row.before,bytes:row.before.bytes+1}),false);
   assert.throws(()=>source.qualify({...row.before,bytes:row.before.bytes+1}));
   assert.equal(source.qualify({...row.before,sha256:'0'.repeat(64)}),null);
  }
+});
+if (continued.length) check('continued verification tools and their controls retain exact physical afterimages and archived comparisons', () => {
+ assert.equal(continued.length, 10);
+ for (const {before,after} of continued) {
+  assert.deepEqual(source.qualify(before), after);
+  const archived = source.comparisonBytes(before);
+  assert.equal(hash(archived), before.sha256);
+  assert.equal(hash(readFileSync(join(root,after.path))), after.sha256);
+  assert.throws(() => currentSassToolReferenceSubject({root,read:path => path === before.path
+   ? archived : readFileSync(join(root,path))}));
+ }
+ const path = join(root,'compatibility/rc/fixed-report-catalog.json'), original = readFileSync(path);
+ try {
+  writeFileSync(path,Buffer.concat([original,Buffer.from('\n')]));
+  assert.throws(() => source.assertCurrent());
+  assert.throws(() => currentSassToolReferenceSubject({root}));
+ } finally { writeFileSync(path,original); }
+ source.assertCurrent();
 });
 check('floor data successor stays exact and physically guarded',()=>{
  const path='compatibility/rc/consumer-floor-plan.json', row=nextBranch.updates.find(r=>r.path===path);assert.ok(row);
