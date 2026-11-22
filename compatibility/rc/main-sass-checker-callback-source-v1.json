@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "role": "main-sass-inspection-checker-callback-source",
+  "source_parent": "bc1972fc0f5e1b083c1e27ae2a5690327d5b34aa",
+  "source_commit": "9f9933924eb381d2bc003e44b57dbf87cc890030",
+  "before": {
+    "path": "scripts/check-upstream-audit-disposition.mjs",
+    "sha256": "c8808079cf93e02e72771d4783136bfa778ee4c49032cbf9754d76fab1a32de7",
+    "bytes": 50841
+  },
+  "after": {
+    "path": "scripts/check-upstream-audit-disposition.mjs",
+    "sha256": "abdb2cf5513ee930605c5d0b31c8240e149e67bfb23dd578354bf45b3b7cd0a9",
+    "bytes": 52088
+  },
+  "edits": [
+    {
+      "offset": 839,
+      "before": "import {existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync}",
+      "after": "import {existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync}"
+    },
+    {
+      "offset": 12362,
+      "before": "if (sassInspectionScope && !sassInspectionEntryEvidenceOk({root,read:readRegularRepoBytes,",
+      "after": "if (sassInspectionScope && !sassInspectionEntryEvidenceOk({root,read:readSassInspectionSource,"
+    },
+    {
+      "offset": 19667,
+      "before": "function individualPatchBound(",
+      "after": "function readSassInspectionSource(rel) {\n  if (typeof rel !== 'string') return readRegularRepoBytes(rel);\n  const peer = /^node_modules\\/(@angular\\/(?:cdk|core|material)|@angular\\/compiler|rxjs|sass)\\/(.+)$/.exec(rel);\n  if (!peer) return readRegularRepoBytes(rel);\n\n  const [, name, member] = peer;\n  if ((name === '@angular/compiler' || name === 'rxjs') && member !== 'package.json') {\n    throw new Error('unregistered Sass inspection peer member');\n  }\n  if (name === 'sass' && !['package.json', 'sass.node.js', 'sass.dart.js'].includes(member)) {\n    throw new Error('unregistered Sass inspection compiler member');\n  }\n  const modules = join(root, 'node_modules');\n  const parent = name.startsWith('@angular/') ? join(modules, '@angular') : modules;\n  if (!lstatSync(modules).isDirectory() || !lstatSync(parent).isDirectory()) {\n    throw new Error('invalid Sass inspection dependency directory');\n  }\n  const packageRoot = realpathSync(join(modules, name));\n  const manifest = readEvidenceMember(packageRoot, 'package.json');\n  if (JSON.parse(manifest).name !== name) throw new Error('wrong Sass inspection dependency identity');\n  return member === 'package.json' ? manifest : readEvidenceMember(packageRoot, member);\n}\n\nfunction individualPatchBound("
+    }
+  ],
+  "source_only": true,
+  "historical_programs_executed": false,
+  "artifact_or_audit_admission_granted": false,
+  "g11_claim": "not-passed"
+}
