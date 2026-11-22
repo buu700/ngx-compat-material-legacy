@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class MenuSnackZoneUseReview(unittest.TestCase):
     def test_bindings_real_constructors_outside_callers_and_Node_task_capture(self):
-        command = ['node', '--max-old-space-size=640', 'tests/menu_snack_zone_use_probe.mjs']
+        command = ['node', '--max-old-space-size=640', 'tests/menu_snack_zone_9a_use_probe.mjs']
         if os.environ.get('NGX_MENU_SNACK_ZONE_USE_DIAGNOSTIC'):
             command.append(os.environ['NGX_MENU_SNACK_ZONE_USE_DIAGNOSTIC'])
         child = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=150)
@@ -25,8 +25,8 @@ class MenuSnackZoneUseReview(unittest.TestCase):
         self.assertEqual(report['supplement_cases'], 70)
         self.assertEqual(report['supplement_behavioral_faults'], 46)
         self.assertEqual(report['source_declaration_evidence_controls'], 16)
-        self.assertEqual(report['fresh_original_subjects'], 20)
-        self.assertEqual(report['fresh_original_behavioral_faults'], 94)
+        self.assertEqual(report['fresh_runtime_subjects'], 20)
+        self.assertEqual(report['fresh_runtime_behavioral_faults'], 94)
         self.assertFalse(report['actual_native_packed_or_floor_qualified'])
 
 

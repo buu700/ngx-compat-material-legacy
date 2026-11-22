@@ -15,12 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class MenuFocusRuntimeTests(unittest.TestCase):
     def test_request_cancellation_and_key_manager_reentrancy(self):
-        command = ['node', '--max-old-space-size=512', 'tests/menu_focus_runtime_probe.mjs']
+        command = ['node', '--max-old-space-size=512', 'tests/menu_focus_runtime_9a_probe.mjs']
         if os.environ.get('CLOSEOUT_MENU_FOCUS_REPORT'):
             command.append(os.environ['CLOSEOUT_MENU_FOCUS_REPORT'])
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         report = json.loads(result.stdout)
+        self.assertEqual(report['abi_controls'], 3)
         self.assertEqual(report['subjects'], 10)
         self.assertEqual(report['mutation_rejections'], 40)
         self.assertFalse(report['native_executed'])
