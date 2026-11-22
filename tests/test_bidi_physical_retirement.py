@@ -209,6 +209,12 @@ class PhysicalBidiRetirementTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(historical_owner).hexdigest(),
                              'ddb81b80bee36204322587db6e1583de5987919697c45414bb22c2d5aa5bee12')
             (f/'scripts/authored-use-inventory.mjs').write_bytes(historical_owner)
+            wrapper_parent = '0ded8e52b799acfe2575468004d9259552ccbc02'
+            for path in ('tests/bidi_module_public_probe.mjs', 'tests/test_bidi_module_public.py'):
+                body = subprocess.check_output(
+                    ['git', '--no-replace-objects', 'show', f'{wrapper_parent}:{path}'], cwd=ROOT)
+                self.assertEqual(hashlib.sha256(body).hexdigest(), pin['graph_and_evidence'][path], path)
+                (f / path).write_bytes(body)
             for path,expected_hash in pin['product_ts_snapshot'].items():
                 body=subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','show',
                     '7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad:'+path],cwd=ROOT)

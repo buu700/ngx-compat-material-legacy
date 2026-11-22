@@ -29,9 +29,20 @@ export function authoredUseReviewEvidence(candidate, line, readMember, sha256) {
   return evaluateAuthoredUseReview(candidate, line, readMember, sha256, null);
 }
 
-function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physicalRetirement, physicalGuard) {
+const compareEvidenceBytes = Buffer.compare;
+
+function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physicalRetirement, physicalGuard, historicalEvidence) {
   const rows=Array.isArray(candidate?.symbol_uses)?candidate.symbol_uses:[];
   const insufficient=[];
+  const parsedReviews = physicalGuard ? new Map() : null;
+  const verifiedBytes = physicalGuard ? new Map() : null;
+  const matchesDigest = (path, bytes, expected) => {
+    const previous = verifiedBytes?.get(path);
+    if (previous?.digest === expected && compareEvidenceBytes(bytes, previous.bytes) === 0) return true;
+    if (sha256(bytes) !== expected) return false;
+    verifiedBytes?.set(path, {bytes, digest: expected});
+    return true;
+  };
   let reviewed=0;
   for (const row of rows) {
     if (row.disposition !== 'closed' || row.status !== 'reviewed') continue;
@@ -41,8 +52,14 @@ function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physical
       if (!ref || typeof ref.path !== 'string' || !ref.path.startsWith('compatibility/f10/authored-use-reviews/')
           || !/^[0-9a-f]{64}$/.test(ref.sha256 || '')) throw Error('missing review');
       const bytes=readMember(ref.path);
-      if (!bytes || !bytes.length || sha256(bytes)!==ref.sha256) throw Error('changed review');
-      const body=JSON.parse(bytes.toString('utf8'));
+      if (!bytes || !bytes.length || !matchesDigest(ref.path, bytes, ref.sha256)) throw Error('changed review');
+      // Each reference gets a fresh read. Byte equality to a verified image
+      // avoids hashing and parsing shared unchanged evidence for every row.
+      let body = parsedReviews?.get(ref.sha256);
+      if (body === undefined) {
+        body = JSON.parse(bytes.toString('utf8'));
+        parsedReviews?.set(ref.sha256, body);
+      }
       if (body.schema_version!==1 || body.line!==line || body.status!=='reviewed'
           || !Array.isArray(body.reviews)) throw Error('wrong review scope');
       const matches=body.reviews.filter(r=>r.file===row.file && r.module===row.module && r.symbol===row.symbol);
@@ -62,8 +79,10 @@ function evaluateAuthoredUseReview(candidate, line, readMember, sha256, physical
       for (const evidence of review.independent_evidence) {
         if (!evidence || typeof evidence.path!=='string' || (evidence.path===ref.path || evidence.path==='projects/ngx-material-legacy/'+row.file)
             || !/^[0-9a-f]{64}$/.test(evidence.sha256 || '')) throw Error('invalid evidence');
-        const data=readMember(evidence.path);
-        if (!data || !data.length || sha256(data)!==evidence.sha256) throw Error('missing or changed independent evidence');
+        const data = historicalEvidence?.(row, ref, evidence) ?? readMember(evidence.path);
+        if (!data || !data.length || !matchesDigest(evidence.path, data, evidence.sha256)) {
+          throw Error('missing or changed independent evidence');
+        }
       }
       valid=true;
     } catch { /* Unproved closed labels remain failed. */ }
@@ -83,7 +102,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
-import {inspectBidiEpoch} from './prepare-bidi-physical-epoch.mjs';
+import {bidiWrapperPredecessors, inspectBidiEpoch} from './prepare-bidi-physical-epoch.mjs';
 const bidiOwnerRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bidiSeed = 'compatibility/f10/authored-dependency-inventory-seed.json';
 const bidiRoster = 'compatibility/f10/authored-dependency-dispositions.json';
@@ -143,13 +162,12 @@ function qualifyBidiProductEpoch() {
   need(bidiHash(physicalMember(bidiEpochPath))===bidiEpochHash&&bidiHash(physicalMember(bidiEpochReviewPath))===bidiEpochReviewHash,'late Bidi epoch DATA change');
   return expected;
 }
-function qualifyBidiPhysical() {
+function qualifyBidiPhysical(epoch) {
   need(typeof bidiSuccessorReview==='string' && /^[0-9a-f]{64}$/.test(bidiSuccessorHash || ''),'pending source review');
   need(realpathSync(bidiOwnerRoot)===bidiOwnerRoot,'root path is linked');
   const rootStat=lstatSync(bidiOwnerRoot), pinned=physicalMember(bidiPins);
   need(bidiHash(pinned)==='fc4f859358f0d2de44677ef377ddfed9b79e1d2a6557582b1ade7aa8b51b87ef','pins drift');
   const pinBody=JSON.parse(pinned),pins=pinBody.graph_and_evidence;
-  const epoch=qualifyBidiProductEpoch();
   const seedBytes=physicalMember(bidiSeed);need(bidiHash(seedBytes)==='3e059e3d9ba423b9f666fcf3ec960945cb43555750eb5fa3025a503d3cd8795b','seed drift');
   const uses=JSON.parse(seedBytes).symbol_uses.filter(r=>r.module==='@angular/cdk/bidi'&&r.symbol==='BidiModule');
   need(uses.length===25&&new Set(uses.map(bidiKey)).size===25,'Bidi population');
@@ -167,7 +185,8 @@ function qualifyBidiPhysical() {
   const pkg=JSON.parse(physicalMember('projects/ngx-material-legacy/package.json'));
   need(/^22\./.test(pkg.version)&&['@angular/core','@angular/cdk','@angular/material'].every(x=>pkg.peerDependencies[x]==='^22.1.7'),'peer line');
   // All paths and hashes are fixed in module-pinned data, never supplied by the roster.
-  for(const [path,sha] of Object.entries(pins)) {if(Object.hasOwn(pinBody.product_ts_snapshot,path)){need(epoch.old_snapshot[path]===sha,'historic evidence drift '+path);need(bidiHash(physicalMember(path))===epoch.current_snapshot[path],'current product evidence drift '+path);}else need(bidiHash(physicalMember(path))===sha,'physical evidence drift '+path);}
+  const wrapperBefore = bidiWrapperPredecessors();
+  for(const [path,sha] of Object.entries(pins)) {if(Object.hasOwn(pinBody.product_ts_snapshot,path)){need(epoch.old_snapshot[path]===sha,'historic evidence drift '+path);need(bidiHash(physicalMember(path))===epoch.current_snapshot[path],'current product evidence drift '+path);}else need(bidiHash(wrapperBefore.get(path) ?? physicalMember(path))===sha,'physical evidence drift '+path);}
   const capsule=JSON.parse(physicalMember('compatibility/rc/material-public-subjects.json'));
   const main=capsule.subjects.find(s=>s.line==='main');need(main&&['@angular/core','@angular/cdk','@angular/material'].every(n=>main.packages.some(p=>p.name===n&&p.version==='22.1.7'&&p.archive_sri_verified===true)),'peer capsule');
   need(pinBody.peer_declarations.length===2,'peer declaration population');
@@ -213,7 +232,7 @@ function qualifyBidiPhysical() {
   return retired.map(bidiKey);
 }
 function qualifyNgmodulePhysical() {
-  const epoch=qualifyBidiProductEpoch(),seedBytes=physicalMember(bidiSeed),roster=JSON.parse(physicalMember(bidiRoster));
+  const seedBytes=physicalMember(bidiSeed),roster=JSON.parse(physicalMember(bidiRoster));
   need(bidiHash(seedBytes)==='3e059e3d9ba423b9f666fcf3ec960945cb43555750eb5fa3025a503d3cd8795b','NgModule seed changed');const seed=JSON.parse(seedBytes),oldRoster=JSON.parse(bidiGit('show',bidiEpochCommit+':'+bidiRoster));
   const bytes=physicalMember(ngRetiredPath);need(bidiHash(bytes)===ngRetiredHash,'NgModule retirement review changed');
   const packet=JSON.parse(bytes),priorPath='compatibility/f10/authored-use-reviews/historical-menu-requalified-class-decorator-boundaries.json';
@@ -223,15 +242,23 @@ function qualifyNgmodulePhysical() {
   const uses=seed.symbol_uses.filter(r=>r.module==='@angular/core'&&r.symbol==='NgModule'&&retiredFiles.includes(r.file));
   need(uses.length===23&&new Set(uses.map(bidiKey)).size===23&&new Set(packet.reviews.map(bidiKey)).size===23,'NgModule key population');
   need(isDeepStrictEqual(uses.map(r=>r.file).sort(),retiredFiles),'NgModule and Bidi retired file population differs');
+  const retiredPaths = retiredFiles.map(file => 'projects/ngx-material-legacy/' + file);
+  const removalParent = '9dba1e02b4ed9bc94ed94a3e5010e15e8e926fef';
+  need(bidiGit('rev-list', '--parents', '-n', '1', commonDeletion).toString().trim()
+    === `${commonDeletion} ${removalParent}`, 'NgModule deletion parent');
+  // Each file exists at the deletion parent and is absent at the later epoch.
+  // A single scoped history check rejects any additional change to those files.
+  need(bidiGit('log', '--format=%H', bidiBase + '..' + bidiEpochCommit, '--', ...retiredPaths)
+    .toString().trim() === commonDeletion, 'NgModule source history changed');
+  need(bidiGit('ls-tree', '-z', bidiEpochCommit, '--', ...retiredPaths).length === 0,
+    'NgModule retired path returned in Git');
   const expectedBytes=Buffer.byteLength(bytes),committedRefs=new Map();
   for(const use of uses){
     const path='projects/ngx-material-legacy/'+use.file,match=packet.reviews.filter(r=>bidiKey(r)===bidiKey(use));need(match.length===1,'NgModule review key');const r=match[0];
     need(r.conclusion==='removed-use'&&r.candidate_source_sha256==='a36d4381d828eccbf40815dcac053048a054b3fa6ce90f6fb41b58b04183c8ee','NgModule old source identity');
-    need(r.removal_commit===commonDeletion&&r.historic_source.commit===bidiBase&&r.removal_parent.commit==='9dba1e02b4ed9bc94ed94a3e5010e15e8e926fef','NgModule historical cut');
+    need(r.removal_commit===commonDeletion&&r.historic_source.commit===bidiBase&&r.removal_parent.commit===removalParent,'NgModule historical cut');
     for(const cut of [bidiBase,r.removal_parent.commit])need(bidiHash(bidiGit('show',cut+':'+path))===r.candidate_source_sha256,'NgModule historical source changed');
-    need(bidiGit('rev-list','--parents','-n','1',commonDeletion).toString().trim()===commonDeletion+' '+r.removal_parent.commit,'NgModule deletion parent');
-    need(bidiGit('log','--format=%H',bidiBase+'..'+bidiEpochCommit,'--',path).toString().trim()===commonDeletion,'NgModule source history changed');
-    need(bidiGit('ls-tree','-z',bidiEpochCommit,'--',path).length===0&&physicalMember(path,true)===null,'NgModule retired path returned');
+    need(physicalMember(path,true)===null,'NgModule retired path returned');
     const old=prior.reviews.filter(x=>bidiKey(x)===bidiKey(use));need(old.length===1&&isDeepStrictEqual(r.prior_complete_case,old[0]),'NgModule previous review changed');
     need(r.prior_review.path===priorPath&&r.prior_review.sha256===bidiHash(priorBytes),'NgModule previous review binding');
     need(Array.isArray(r.independent_evidence)&&r.independent_evidence.length>=5,'NgModule evidence missing');
@@ -242,7 +269,6 @@ function qualifyNgmodulePhysical() {
     const {source_review:_old,source_review_history:_oldHistory,...oldRest}=before,{source_review:_new,source_review_history:newHistory,...newRest}=now[0];
     need(isDeepStrictEqual(oldRest,newRest)&&Array.isArray(newHistory)&&newHistory.length===history.length+1&&isDeepStrictEqual(newHistory.slice(0,-1),history)&&isDeepStrictEqual(newHistory.at(-1).prior_source_review,before.source_review),'NgModule roster history changed');
   }
-  need(isDeepStrictEqual(epoch,qualifyBidiProductEpoch()),'NgModule epoch changed during checks');
   need(bidiHash(physicalMember(ngRetiredPath))===ngRetiredHash,'late NgModule review change');
   return uses.map(bidiKey);
 }
@@ -264,15 +290,44 @@ export function authoredUseReviewEvidencePhysical() {
     const guard=(row,review,ref,source)=>!protectedKeys.has(bidiKey(row))||source===null;
     const ordinary=()=>evaluateAuthoredUseReview(roster,'main',read,bidiHash,null,guard);
     let bidiKeys=null,ngKeys=null;
-    try {bidiKeys=qualifyBidiPhysical();} catch { /* Keep unproved Bidi rows insufficient. */ }
-    try {ngKeys=qualifyNgmodulePhysical();} catch { /* Keep unproved NgModule rows insufficient. */ }
-    const evaluate=()=>{const bidiSet=new Set(bidiKeys||[]),ngSet=new Set(ngKeys||[]);return evaluateAuthoredUseReview(roster,'main',read,bidiHash,(row,review,ref,source)=>source===null&&review.conclusion==='removed-use'&&((bidiSet.has(bidiKey(row))&&ref.path===bidiSuccessorReview&&ref.sha256===bidiSuccessorHash)||(ngSet.has(bidiKey(row))&&ref.path===ngRetiredPath&&ref.sha256===ngRetiredHash)),guard);};
+    let epoch;
+    try { epoch = qualifyBidiProductEpoch(); } catch { /* Keep both retirements insufficient. */ }
+    let bidiHistoricalEvidence;
+    if (epoch) {
+      try {
+        const keys = qualifyBidiPhysical(epoch);
+        bidiHistoricalEvidence = bidiWrapperPredecessors();
+        bidiKeys = keys;
+      } catch { /* Keep unproved Bidi rows insufficient. */ }
+      try {ngKeys=qualifyNgmodulePhysical();} catch { /* Keep unproved NgModule rows insufficient. */ }
+    }
+    const evaluate = () => {
+      const bidiSet = new Set(bidiKeys || []);
+      const ngSet = new Set(ngKeys || []);
+      const retiredBidi = (row, ref) => bidiSet.has(bidiKey(row))
+        && ref.path === bidiSuccessorReview && ref.sha256 === bidiSuccessorHash;
+      const retiredNgModule = (row, ref) => ngSet.has(bidiKey(row))
+        && ref.path === ngRetiredPath && ref.sha256 === ngRetiredHash;
+      return evaluateAuthoredUseReview(roster, 'main', read, bidiHash,
+        (row, review, ref, source) => source === null && review.conclusion === 'removed-use'
+          && (retiredBidi(row, ref) || retiredNgModule(row, ref)),
+        guard,
+        (row, ref, evidence) => retiredBidi(row, ref) ? bidiHistoricalEvidence.get(evidence.path) : undefined);
+    };
+    // Share the immutable product comparison across the two independently
+    // checked retirement sets. Rebuild it from Git and disk after consumption.
+    const assertEpochCurrent = () => {
+      if (bidiKeys || ngKeys) {
+        need(isDeepStrictEqual(epoch, qualifyBidiProductEpoch()), 'physical epoch changed during checks');
+      }
+    };
     let evidence=evaluate(),lost=false;
-    if(bidiKeys)try{need(isDeepStrictEqual(qualifyBidiPhysical(),bidiKeys),'changed final Bidi population');}catch{bidiKeys=null;lost=true;}
+    if(bidiKeys)try{need(isDeepStrictEqual(qualifyBidiPhysical(epoch),bidiKeys),'changed final Bidi population');}catch{bidiKeys=null;lost=true;}
     if(ngKeys)try{need(isDeepStrictEqual(qualifyNgmodulePhysical(),ngKeys),'changed final NgModule population');}catch{ngKeys=null;lost=true;}
+    try { assertEpochCurrent(); } catch { bidiKeys=null;ngKeys=null;lost=true; }
     if(lost){
       evidence=evaluate();
-      try{if(bidiKeys)need(isDeepStrictEqual(qualifyBidiPhysical(),bidiKeys),'changed recovery Bidi population');if(ngKeys)need(isDeepStrictEqual(qualifyNgmodulePhysical(),ngKeys),'changed recovery NgModule population');}
+      try{if(bidiKeys)need(isDeepStrictEqual(qualifyBidiPhysical(epoch),bidiKeys),'changed recovery Bidi population');if(ngKeys)need(isDeepStrictEqual(qualifyNgmodulePhysical(),ngKeys),'changed recovery NgModule population');assertEpochCurrent();}
       catch{bidiKeys=null;ngKeys=null;evidence=ordinary();}
     }
     need(realpathSync(bidiOwnerRoot)===bidiOwnerRoot&&lstatSync(bidiOwnerRoot).dev===anchor.dev&&lstatSync(bidiOwnerRoot).ino===anchor.ino,'physical owner root changed');

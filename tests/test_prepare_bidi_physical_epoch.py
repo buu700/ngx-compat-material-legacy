@@ -66,4 +66,43 @@ class ProvisionalBidiEpoch(unittest.TestCase):
         membership=self.run_census(latest)
         self.assertNotEqual(membership.returncode,0);self.assertIn('unreviewed product membership transition',membership.stderr)
 
+    def test_live_wrapper_cannot_be_replaced_with_historical_source(self):
+        probe = 'tests/bidi_module_public_probe.mjs'
+        helper = 'tests/common-module-evidence/current-bidi-retained-source.mjs'
+        source = '''
+import assert from 'node:assert/strict';
+import {bidiWrapperPredecessors} from './scripts/prepare-bidi-physical-epoch.mjs';
+assert.deepEqual([...bidiWrapperPredecessors().keys()], [
+  'tests/bidi_module_public_probe.mjs', 'tests/test_bidi_module_public.py',
+]);
+'''
+        with tempfile.TemporaryDirectory(prefix='ngx-bidi-wrapper-fixture-') as temp:
+            root = Path(temp).resolve()
+            for path in (SCRIPT, probe, helper, 'tests/test_bidi_module_public.py'):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, target)
+            git_dir = subprocess.check_output(['git', 'rev-parse', '--absolute-git-dir'], cwd=ROOT, text=True).strip()
+            (root / '.git').write_text('gitdir: ' + git_dir + '\n')
+
+            def run():
+                return subprocess.run([NODE, '--input-type=module', '-e', source], cwd=root,
+                                      env=self.env, capture_output=True, text=True, timeout=15)
+
+            accepted = run()
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            previous = subprocess.check_output(['git', '--no-replace-objects', 'show',
+                f'0ded8e52b799acfe2575468004d9259552ccbc02:{probe}'], cwd=ROOT, env=self.env)
+            for path, replacement in ((probe, previous), (helper, b'changed helper')):
+                target = root / path
+                original = target.read_bytes()
+                try:
+                    target.write_bytes(replacement)
+                    rejected = run()
+                    self.assertNotEqual(rejected.returncode, 0)
+                    self.assertIn('changed physical Bidi wrapper ' + path, rejected.stderr)
+                finally:
+                    target.write_bytes(original)
+            self.assertEqual(run().returncode, 0)
+
 if __name__=='__main__': unittest.main()
