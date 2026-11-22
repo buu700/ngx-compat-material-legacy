@@ -34,6 +34,32 @@ def _read(root,path):
 _V3={'path': 'compatibility/rc/current-main-density-input-successor-v3.json', 'sha256': 'b0feea9a089fea3c671927c548f3c4d6b07923ee9f7574d17d0630fbc6444ffc', 'bytes': 1667}
 _CONTINUATIONS=[{'path': 'compatibility/rc/main-tooltip-resource-source-programs-v1.json', 'sha256': 'b7c7ef0e2a3a7b0f8d471983751e87155b7880b61a097c5f9254cf17fa0ec211', 'bytes': 15324, 'role': 'main-tooltip-resource-source-program-continuation', 'base_head': '8fe95564c981a9dd73605d27beaa0496824e8444'}, {'path': 'compatibility/rc/main-sass-graph-resource-source-programs-v2.json', 'sha256': 'e5a02ae6f0f4532dbc550e9e8e436fce69b9592dd81eb06a28ed1e8a689f1a98', 'bytes': 6928, 'role': 'main-sass-graph-resource-source-program-continuation', 'base_head': 'ecc1051cfb829f0b67ba9cb50e4b733d6684ebff'}, {'path': 'compatibility/rc/main-sass-resource-contract-programs-v1.json', 'sha256': 'e8db18d114f9a32c946caaf72b0f3ea1ed8377c3bba6b518f5162ab947673d2a', 'bytes': 14946, 'role': 'main-sass-resource-contract-program-continuation', 'base_head': 'ecc1051cfb829f0b67ba9cb50e4b733d6684ebff'}]
 _DENSITY_PATHS=['scripts/current-sass-source.mjs', 'scripts/current-sass-spinner-snack-contract.mjs', 'scripts/current_sass_source.py', 'scripts/current_sass_spinner_snack_admission.py']
+_SELECT_DENSITY_SOURCE = dict(path='compatibility/rc/current-main-ordinary-density-select-spec-source-v1.json',
+    sha256='d00ac49475fa065e956e1e5b06a41d052b679ea512698b3f2eed20c92c969a83', bytes=2538)
+
+
+def _read_select_density_source(root):
+    ref = _SELECT_DENSITY_SOURCE
+    raw = _read(root, ref['path'])
+    assert (_hash(raw), len(raw)) == (ref['sha256'], ref['bytes']), 'density Select source packet changed'
+    packet = json.loads(raw)
+    assert packet['schema_version'] == 1 and packet['line'] == 'main'
+    assert packet['role'] == 'main-ordinary-density-select-spec-source' and packet['source_only'] is True
+    assert packet['g11_claim'] == 'not-passed'
+    assert [step['path'] for step in packet['transitions']] == _DENSITY_PATHS
+    return {step['path']: step for step in packet['transitions']}
+
+
+def _continue_select_density_source(step, preceding, preceding_ref, git, git_command):
+    path, commit, parent = step['path'], step['source_commit'], step['source_parent']
+    assert preceding_ref == step['before'] and git(parent, path) == preceding, path
+    assert git_command('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent], path
+    assert git_command('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == [commit], path
+    current, ref = git(commit, path), step['after']
+    assert ref['path'] == path and (_hash(current), len(current)) == (ref['sha256'], ref['bytes']), path
+    return current, ref
+
+
 def _checked_density_continuations(root):
     raw=_read(root,_V3['path']);assert (_hash(raw),len(raw))==(_V3['sha256'],_V3['bytes']);v=json.loads(raw)
     assert v['schema_version']==1 and v['role']=='main-ordinary-density-resource-continuation' and v['line']=='main' and v['source_scope_only'] is True and v['artifact_or_audit_admission_granted'] is False and v['source_end_commit']=='b94f169d4fe57d571e6a7c3f911a9395f6a60c4d' and v['previous_packet']=={'path': 'compatibility/rc/current-main-density-input-successor-v2.json', 'sha256': 'e6e385dde92ed1cdcc65998bdb6c9433458ed275572e528973e67a195b8c545f', 'bytes': 92667} and v['continuations']==_CONTINUATIONS and v['paths']==_DENSITY_PATHS
@@ -81,6 +107,10 @@ def _density_successors(root,line,files):
     env=dict(PATH=os.environ.get('PATH',''),LANG='C',LC_ALL='C',GIT_CONFIG_GLOBAL='/dev/null',GIT_CONFIG_SYSTEM='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1',GIT_NO_LAZY_FETCH='1')
     def git(commit,path):return subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],cwd=root,env=env)
     refs={};continuations=_checked_density_continuations(root)
+    select_sources = _read_select_density_source(root)
+    def git_command(*args):
+        return subprocess.check_output(['git', '--no-replace-objects', '-c', 'gc.auto=0',
+            '-c', 'maintenance.auto=0', *args], cwd=root, env=env)
     for commit in ['19ee6343365c391deb97362caec413b113665e1b','b94f169d4fe57d571e6a7c3f911a9395f6a60c4d',*[x['base_head'] for x in continuations]]:subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',commit,'HEAD'],cwd=root,env=env)
     for row in p['updates']:
         old=git(p['source_parent'],row['path']);manifest=next(r for r in files if r['path']==row['path']);assert manifest==row['before'] and _hash(old)==row['before']['sha256'] and len(old)==row['before']['bytes'];cursor=0;parts=[]
@@ -97,7 +127,10 @@ def _density_successors(root,line,files):
         if row['path'] in _DENSITY_PATHS:
             final,final_ref=_continue_density_input(row['path'],final,final_ref,continuations,git)
             final,final_ref=_current_density_successor(root,row['path'],final,final_ref,git,env)
-        assert _read(root,row['path'])==final;refs[row['path']]=final_ref
+            final, final_ref = _continue_select_density_source(
+                select_sources[row['path']], final, final_ref, git, git_command)
+        assert _read(root,row['path'])==final, f"density current physical {row['path']}"
+        refs[row['path']]=final_ref
     helper_raw=_read(root,'compatibility/rc/current-main-density-form-helper-a5-v1.json');assert (_hash(helper_raw),len(helper_raw))==('26f90e73ca4ff6ed8409a60edd081f4b1f352081027cd6028c1a3920ee069f56',6573);helper=json.loads(helper_raw)
     helper_paths=['scripts/sass-form-field-state-contract.mjs','scripts/sass_form_field_state_admission.py'];assert helper['schema_version']==1 and helper['role']=='main-density-form-field-helper-source-successor' and helper['source_scope_only'] is True and helper['historical_programs_executed'] is False and helper['css_or_artifact_admission_granted'] is False and helper['parent']=='1be59db586c17b30d1953dbd081f39a0559b7911' and helper['commit']=='a5ddb3296c103aa2d0745348e6c7446490576b5a' and [r['path'] for r in helper['updates']]==helper_paths
     def command(*args):return subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',*args],cwd=root,env=env)
@@ -143,6 +176,7 @@ class OrdinaryDensityGateContext:
         for _ in range(2):
             if line=='main':
                 _checked_density_continuations(root)
+                _read_select_density_source(root)
                 packet=_read(root,'compatibility/rc/current-main-density-source-ae9-successor-v1.json');assert (_hash(packet),len(packet))==('131257b8e6861e23d77aaf9a347bbccb4ad571a00039f98d8b4300fe91d52790',35487)
                 helper=_read(root,'compatibility/rc/current-main-density-form-helper-a5-v1.json');assert (_hash(helper),len(helper))==('26f90e73ca4ff6ed8409a60edd081f4b1f352081027cd6028c1a3920ee069f56',6573)
             for r in rows:
