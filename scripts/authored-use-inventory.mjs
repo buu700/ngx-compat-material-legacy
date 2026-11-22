@@ -146,6 +146,41 @@ function bidiGit(...args) {
   return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:bidiOwnerRoot,env,maxBuffer:16*1024*1024});
 }
 function need(value,message) {if(!value) throw Error(message);}
+
+/** The seven Tabs reviews cite the producer that preceded Tooltip restoration. */
+function tabsSevenHistoricalEvidence() {
+  const reviewPath='compatibility/f10/authored-use-reviews/authored-tabs-seven-9a5-v1.json';
+  const reviewHash='c5e4ab8831573b6651fe1dfe6b7f067c4d319f9f4b5ec1f2007ce863530312b0';
+  const path='scripts/api-combined-d70-image.mjs';
+  const priorHash='e5131217b451b676d00ecbb7529b69031545bc83fcceee505a6da30c18cfba5d';
+  const currentHash='cb28eb3b95e895f13e2758cb45d10526ddd649a256a6c8868e857aa3114a1124';
+  const parent='313ea8ea8ad8bdce4c6f1efc1f456aa7e204d34c';
+  const commit='d319fd88d6f057be285e944c3ce0ab96daeba042';
+  const reviewBytes=physicalMember(reviewPath);
+  need(bidiHash(reviewBytes)===reviewHash,'changed archived Tabs review');
+  const review=JSON.parse(reviewBytes);
+  need(review.schema_version===1&&review.line==='main'&&review.status==='reviewed','wrong Tabs review scope');
+  const keys=new Set(review.reviews.map(bidiKey));
+  need(review.reviews.length===7&&keys.size===7,'changed Tabs review population');
+  need(review.reviews.every(row=>row.independent_evidence.some(ref=>ref.path===path&&ref.sha256===priorHash)),
+    'wrong archived Tabs producer reference');
+  need(bidiGit('rev-list','--parents','-n','1',commit).toString().trim()===commit+' '+parent,'wrong Tabs producer parent');
+  bidiGit('merge-base','--is-ancestor',commit,'HEAD');
+  need(bidiGit('log','--format=%H',parent+'..HEAD','--',path).toString().trim()===commit,'changed Tabs producer history');
+  const prior=bidiGit('show',parent+':'+path);
+  const current=bidiGit('show',commit+':'+path);
+  need(bidiHash(prior)===priorHash&&bidiHash(current)===currentHash,'changed committed Tabs producer');
+  const assertCurrent=()=>{
+    need(physicalMember(reviewPath).equals(reviewBytes),'late archived Tabs review change');
+    need(physicalMember(path).equals(current),'late current Tabs producer change');
+  };
+  assertCurrent();
+  const comparison=(row,ref,evidence)=>
+    keys.has(bidiKey(row))&&ref.path===reviewPath&&ref.sha256===reviewHash
+      &&evidence.path===path&&evidence.sha256===priorHash ? Buffer.from(prior) : undefined;
+  return {comparison,assertCurrent};
+}
+
 function qualifyBidiProductEpoch() {
   const packet=physicalMember(bidiEpochPath),reviewBytes=physicalMember(bidiEpochReviewPath);
   need(bidiHash(packet)===bidiEpochHash&&bidiHash(reviewBytes)===bidiEpochReviewHash,'Bidi epoch DATA changed');
@@ -301,7 +336,9 @@ export function authoredUseReviewEvidencePhysical() {
     const protectedKeys=new Set(seed.symbol_uses.filter(r=>retiredFiles.has(r.file)&&((r.module==='@angular/cdk/bidi'&&r.symbol==='BidiModule')||(r.module==='@angular/core'&&r.symbol==='NgModule'))).map(bidiKey));
     need(protectedKeys.size===46,'physical retired key population');
     const guard=(row,review,ref,source)=>!protectedKeys.has(bidiKey(row))||source===null;
-    const ordinary=()=>evaluateAuthoredUseReview(roster,'main',read,bidiHash,null,guard);
+    let tabsEvidence;
+    try {tabsEvidence=tabsSevenHistoricalEvidence();} catch { /* Keep unproved Tabs rows insufficient. */ }
+    const ordinary=()=>evaluateAuthoredUseReview(roster,'main',read,bidiHash,null,guard,tabsEvidence?.comparison);
     let bidiKeys=null,ngKeys=null;
     let epoch;
     try { epoch = qualifyBidiProductEpoch(); } catch { /* Keep both retirements insufficient. */ }
@@ -325,7 +362,8 @@ export function authoredUseReviewEvidencePhysical() {
         (row, review, ref, source) => source === null && review.conclusion === 'removed-use'
           && (retiredBidi(row, ref) || retiredNgModule(row, ref)),
         guard,
-        (row, ref, evidence) => retiredBidi(row, ref) ? bidiHistoricalEvidence.get(evidence.path) : undefined);
+        (row, ref, evidence) => retiredBidi(row, ref)
+          ? bidiHistoricalEvidence.get(evidence.path) : tabsEvidence?.comparison(row,ref,evidence));
     };
     // Share the immutable product comparison across the two independently
     // checked retirement sets. Rebuild it from Git and disk after consumption.
@@ -343,6 +381,7 @@ export function authoredUseReviewEvidencePhysical() {
       try{if(bidiKeys)need(isDeepStrictEqual(qualifyBidiPhysical(epoch),bidiKeys),'changed recovery Bidi population');if(ngKeys)need(isDeepStrictEqual(qualifyNgmodulePhysical(),ngKeys),'changed recovery NgModule population');assertEpochCurrent();}
       catch{bidiKeys=null;ngKeys=null;evidence=ordinary();}
     }
+    try { tabsEvidence?.assertCurrent(); } catch { tabsEvidence=null;evidence=evaluate(); }
     need(realpathSync(bidiOwnerRoot)===bidiOwnerRoot&&lstatSync(bidiOwnerRoot).dev===anchor.dev&&lstatSync(bidiOwnerRoot).ino===anchor.ino,'physical owner root changed');
     need(bidiHash(physicalMember(bidiRoster))===bidiHash(rosterBytes),'roster changed during read');
     need(bidiHash(physicalMember(bidiSeed))===bidiHash(seedBytes),'seed changed during read');
