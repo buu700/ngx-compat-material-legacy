@@ -144,7 +144,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    historical_packets_rewritten:false, artifact_or_audit_admission_granted:false, g11_claim:'not-passed'})) {
   assert.equal(tooltip[key], value);
  }
- for (const ref of [tooltip.product_helper, tooltip.product_packet]) check(physical(ref.path), ref);
+ check(physical(tooltip.product_packet.path), tooltip.product_packet);
+ check(git(['show', '2f24ce4167b5a75f21a5bb881fa85e4a62f9b4a3:' + tooltip.product_helper.path]), tooltip.product_helper);
  const tooltipSource = mainTooltipRoutingSource(root);
  assert.ok(tooltipSource);
  const selectLayoutRaw = physical(SELECT_LAYOUT_PROGRAMS.path);
@@ -851,7 +852,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  const tooltipInventory = tooltipSource.transitions.at(-1);
  assert.deepEqual(tooltipInventory.before, inventoryState.update.after);
- const tooltipInventoryNow = physical(tooltipInventory.path);
+ const tooltipInventoryNow = tooltipSource.currentInventory.previousBytes;
  check(tooltipInventoryNow, tooltipInventory.after);
  const oldTooltipInventory = JSON.parse(inventoryState.after);
  const newTooltipInventory = JSON.parse(tooltipInventoryNow);
@@ -873,8 +874,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(priorTooltipSnapshot.current_source_binding, false);
  assert.equal(currentTooltipCase.execution.bound_to_current_head, false);
  (inventoryState.intermediates ??= []).push({ref: tooltipInventory.before, bytes: inventoryState.after});
- inventoryState.update = {...inventoryState.update, after: tooltipInventory.after};
- inventoryState.after = tooltipInventoryNow;
+ inventoryState.intermediates.push({ref: tooltipInventory.after, bytes: tooltipInventoryNow});
+ inventoryState.update = {...inventoryState.update, after: tooltipSource.currentInventory.after};
+ inventoryState.after = tooltipSource.currentInventory.currentBytes;
  const metadataSupportPaths=['projects/ngx-material-legacy/legacy-input/input.spec.ts','projects/ngx-material-legacy/legacy-core/option/option.spec.ts','compatibility/rc/matrices/full-verify.json','tests/input_firstcheck_inventory_matrix_probe.mjs','tests/test_input_firstcheck_inventory_matrix.py','tests/option_plain_input_inventory_matrix_probe.mjs','tests/test_option_plain_input_inventory_matrix.py','tests/historical_eight_matrix_roster_probe.mjs','tests/test_historical_eight_matrix_roster.py'];assert.deepEqual(f9.metadata_support.map(r=>r.path),metadataSupportPaths);
  const currentMetadataSupport = f9.metadata_support.map(ref => {
   const committed = git(['show', f9.end_commit + ':' + ref.path]);

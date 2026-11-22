@@ -10,6 +10,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentHistoricalSpecInventory, historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
 const SELF='scripts/current-tool-matrix-source.mjs',image=readFileSync(fileURLToPath(import.meta.url)),GIT_PATH=process.env.PATH;assert.equal(typeof GIT_PATH,'string');
 const hash=x=>createHash('sha256').update(x).digest('hex');
 export const currentToolMatrixSourceLoadedImage=Object.freeze({path:SELF,sha256:hash(image),bytes:image.length});
@@ -172,10 +173,13 @@ export function currentToolMatrixSource(options={}){
  assert.equal(tooltipInventory.path, inventory.path);
  const currentInventoryFrame = sourceFrames.get(inventory.path);
  assert.deepEqual(currentInventoryFrame.last, tooltipInventory.before);
+ const currentInventory = currentHistoricalSpecInventory({physical: path => readEvidenceMember(root, path), git: hintGit,
+  tooltipRef: tooltipInventory.after});
  const readTooltipEdge = row => {
   const {path, source_parent: parent, source_commit: commit} = row;
   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  assert.equal(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim(), commit);
+  const history = row === tooltipInventory ? [historicalSpecInventoryCommit, commit] : [commit];
+  assert.deepEqual(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'), history);
   const before = hintGit(['show', parent + ':' + path]), after = hintGit(['show', commit + ':' + path]);
   match(before, row.before);
   match(after, row.after);
@@ -199,7 +203,8 @@ export function currentToolMatrixSource(options={}){
  next.rows[56] = oldTooltip;
  assert.deepEqual(next, previous);
  sourceFrames.set(tooltipSpec.path, {...tooltipSpecBytes, first: tooltipSpec.before, last: tooltipSpec.after});
- Object.assign(currentInventoryFrame, {after: tooltipInventoryBytes.after, last: tooltipInventory.after});
+ assert.ok(currentInventory.previousBytes.equals(tooltipInventoryBytes.after));
+ Object.assign(currentInventoryFrame, {after: currentInventory.currentBytes, last: currentInventory.after});
  for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
  const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){if(ref.sha256===frame.first.sha256)assert.deepEqual(ref,frame.first);else assert.deepEqual(ref,frame.last);return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?change.after:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
@@ -207,7 +212,7 @@ export function currentToolMatrixSource(options={}){
  // physically bound separately below to avoid a circular hash.
  const rosterRef={path:'compatibility/rc/current-tool-matrix-live-frame-roster-v1.json',sha256:'a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4',bytes:7180};
  const rosterRaw=readEvidenceMember(root,rosterRef.path);match(rosterRaw,rosterRef);const roster=JSON.parse(rosterRaw);assert.equal(roster.schema_version,1);assert.equal(roster.role,'current-tool-matrix-live-frame-roster');assert.equal(roster.source_only,true);assert.equal(roster.refs.length,35);assert.equal(new Set(roster.refs.map(x=>x.path)).size,35);
- const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,rosterRef,HINT_PACKET,MOTION_PACKET,WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
+ const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
  const read = path => {
    const raw = readEvidenceMember(root, path);
    const ref = {path, sha256: hash(raw), bytes: raw.length};

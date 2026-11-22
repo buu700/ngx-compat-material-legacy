@@ -22,6 +22,12 @@ TOOLTIP_PACKET = dict(path='compatibility/rc/tooltip-material16-product-source-v
 TOOLTIP_REVIEW = dict(path='tests/historical_eight_matrix_roster_probe.mjs',
                       sha256='d28214543bc8a95b7eebbd693b622cb57b5798810475db0fb8e69f25538e831a', bytes=9774)
 TOOLTIP_REVIEW_COMMIT = '65bd2d31068c7341461b9d7e3a53f9439b997fd0'
+CURRENT_SPEC_INVENTORY_COMMIT = '9e6737eaae71496f88fb1f9b8f8067ff6c826b7a'
+CURRENT_SPEC_INVENTORY_PARENT = 'd699763812243a06c6bf8eaade81d84afbc8e81d'
+CURRENT_SPEC_INVENTORY = dict(path='testing/legacy-runner/historical-inventory.json',
+    sha256='2d769fc9e41f390e3ec1eeee83a16b4d04faca4222e4d8b901640a798783b8c0', bytes=121089)
+SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
+    sha256='61b937798fc6824d5311ef0e0a45de72ab0c5efe99b0996ee1f63b9c7e362fc9', bytes=3477)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -211,7 +217,8 @@ class CurrentToolMatrixSource:
         def tooltip_edge(row):
             path, parent, commit = row['path'], row['source_parent'], row['source_commit']
             _require(hint_git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
-            _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == [commit])
+            history = [CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit]
+            _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == history)
             before, after = (hint_git('show', revision + ':' + path) for revision in (parent, commit))
             _match(before, row['before'])
             _match(after, row['after'])
@@ -234,7 +241,39 @@ class CurrentToolMatrixSource:
         _require(next_inventory == previous)
         frames[tooltip_spec['path']] = dict(before=spec_before, after=spec_after,
                                            first=tooltip_spec['before'], last=tooltip_spec['after'])
-        inventory_frame.update(after=inventory_after_current, last=tooltip_inventory['after'])
+        inventory_path = inventory['path']
+        _require(hint_git('rev-list', '--parents', '-n', '1', CURRENT_SPEC_INVENTORY_COMMIT).decode().split()
+                 == [CURRENT_SPEC_INVENTORY_COMMIT, CURRENT_SPEC_INVENTORY_PARENT])
+        _require(hint_git('show', CURRENT_SPEC_INVENTORY_PARENT + ':' + inventory_path) == inventory_after_current)
+        live_inventory = hint_git('show', CURRENT_SPEC_INVENTORY_COMMIT + ':' + inventory_path)
+        _match(live_inventory, CURRENT_SPEC_INVENTORY)
+        previous, normalized = map(json.loads, (inventory_after_current, live_inventory))
+        _require(len(previous['rows']) == len(normalized['rows']) == 57)
+        source_commits = {
+            'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts':
+                'c18c436700bfb6ec95b09aa4a27f6c4e0f7e3e6b',
+            'projects/ngx-material-legacy/legacy-select/select.spec.ts':
+                'bb12252e5cecfabe00ad4a293a3730a5d1085717',
+        }
+        changed = []
+        for prior, current in zip(previous['rows'], normalized['rows']):
+            if prior == current:
+                continue
+            path = current['candidate']
+            _require(prior['candidate'] == path)
+            changed.append(path)
+            source_commit = source_commits[path]
+            _require(hint_git('log', '-1', '--format=%H', CURRENT_SPEC_INVENTORY_PARENT, '--', path).decode().strip()
+                     == source_commit)
+            source = hint_git('show', source_commit + ':' + path)
+            _require(_hash(source) == current['candidate_sha256'] and _physical(self.root, path) == source)
+            saved = current['prior_candidate_snapshots'].pop()
+            _require(saved['candidate_sha256'] == prior['candidate_sha256'])
+            _require(saved['adaptation'] == prior['adaptation'] and saved['execution'] == prior['execution'])
+            _require(saved['current_source_binding'] is False and bool(saved['reason']))
+            current['candidate_sha256'] = prior['candidate_sha256']
+        _require(changed == list(source_commits) and normalized == previous)
+        inventory_frame.update(after=live_inventory, last=CURRENT_SPEC_INVENTORY)
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
@@ -259,7 +298,7 @@ class CurrentToolMatrixSource:
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, roster_ref, hint_ref, motion_ref,window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref,window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         self._member(hint_ref); self._member(motion_ref);self._member(window_ref);self._member(auto_ref);self._member(inv_ref);self._member(follow_ref);self._member(hint['source_review'])
         for t in hint['transitions']: self._member(current_ref(t['after']))

@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentHistoricalSpecInventory, historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
 
 const sourcePath = 'scripts/tooltip-material16-routing-epoch.mjs';
 const image = readFileSync(fileURLToPath(import.meta.url));
@@ -50,6 +51,8 @@ export function mainTooltipRoutingSource(root) {
   assert.equal(data.g11_claim, 'not-passed');
   assert.deepEqual(data.product_changes.map(row => row.path), paths);
   assert.equal(data.inventory_change.path, 'testing/legacy-runner/historical-inventory.json');
+  const currentInventory = currentHistoricalSpecInventory({physical, git: args => git(...args),
+    tooltipRef: data.inventory_change.after});
   assert.deepEqual(git('diff', '--name-only', data.product_base, productCommit, '--', 'projects')
     .toString().trim().split('\n'), paths);
   const transitions = [...data.product_changes, data.inventory_change];
@@ -58,8 +61,9 @@ export function mainTooltipRoutingSource(root) {
     assert.equal(row.after.path, row.path);
     assert.equal(git('rev-list', '--parents', '-n', '1', row.source_commit).toString().trim(),
       row.source_commit + ' ' + row.source_parent);
-    assert.equal(git('log', '--format=%H', row.source_parent + '..HEAD', '--', row.path).toString().trim(),
-      row.source_commit);
+    const history = row === data.inventory_change ? [historicalSpecInventoryCommit, row.source_commit] : [row.source_commit];
+    assert.deepEqual(git('log', '--format=%H', row.source_parent + '..HEAD', '--', row.path).toString().trim().split('\n'),
+      history);
     exact(git('show', row.source_parent + ':' + row.path), row.before);
     exact(git('show', row.source_commit + ':' + row.path), row.after);
     assert.equal(hash(git('diff', '--full-index', '--no-ext-diff', '--no-textconv',
@@ -70,11 +74,11 @@ export function mainTooltipRoutingSource(root) {
   assert.equal(commit, data.inventory_change.source_parent);
   exact(git('show', commit + ':' + proof.path), proof);
   const refs = [{path: sourcePath, sha256: hash(image), bytes: image.length}, packet,
-    proof, ...transitions.map(row => row.after)];
+    proof, ...data.product_changes.map(row => row.after), currentInventory.helper, currentInventory.after];
   const assertCurrent = () => {
     assert.ok(physical(sourcePath).equals(image));
     for (const ref of refs) exact(physical(ref.path), ref);
   };
   assertCurrent();
-  return {transitions: structuredClone(transitions), refs: structuredClone(refs), assertCurrent};
+  return {transitions: structuredClone(transitions), refs: structuredClone(refs), assertCurrent, currentInventory};
 }
