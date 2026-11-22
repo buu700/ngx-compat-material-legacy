@@ -14,6 +14,7 @@ import {analyzeTestImportCleanup} from './upstream-test-import-cleanup-analysis.
 import {UNUSED_FIXTURE_PROFILES, unusedModernFixtureScope} from './upstream-unused-modern-fixture-scope.mjs';
 import {TEST_SETUP_PROFILES, individualTestSetupScope} from './upstream-individual-test-setup-scope.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 export const TEST_IMPORT_ROLE = 'C04 complete31 test import cleanup predicate and residual reviews';
 export const TEST_IMPORT_CAPSULE = 'compatibility/rc/upstream-test-import-cleanup-subjects.json.gz';
 export const TEST_IMPORT_SHAS = Object.freeze([
@@ -221,17 +222,26 @@ function assertCurrentSetupScope(prior, current, readMember, continued) {
 function assertCurrentMainRosterContext(context, readMember, line) {
   const root = sourceRoot, physical = path => readEvidenceMember(root, path);
   const git = rosterGit;
+  const tooltip = mainTooltipRoutingSource(root);
+  const transition = tooltip?.transitions.find(row => row.path === ROSTER_INVENTORY);
+  if (tooltip) {
+    assert.ok(transition);
+    assert.equal(transition.before.sha256, ROSTER_INVENTORY_SHA);
+  }
   git('merge-base', '--is-ancestor', ROSTER_BASE, ROSTER_CUT);
   git('merge-base', '--is-ancestor', ROSTER_CUT, 'HEAD');
   assert.deepEqual(git('log', '--format=%H', '--reverse', ROSTER_BASE + '..HEAD', '--', ROSTER_INVENTORY)
-    .toString().trim().split('\n'), ROSTER_HISTORY);
+    .toString().trim().split('\n'), transition ? [...ROSTER_HISTORY, transition.source_commit] : ROSTER_HISTORY);
 
   const original = git('show', ROSTER_BASE + ':' + ROSTER_INVENTORY);
+  const reviewed = git('show', ROSTER_CUT + ':' + ROSTER_INVENTORY);
+  assert.equal(hash(reviewed), ROSTER_INVENTORY_SHA);
   const live = physical(ROSTER_INVENTORY);
-  assert.equal(hash(live), ROSTER_INVENTORY_SHA);
-  assert.ok(equalBytes(live, git('show', ROSTER_CUT + ':' + ROSTER_INVENTORY)));
+  const liveSha = transition?.after.sha256 ?? ROSTER_INVENTORY_SHA;
+  assert.equal(hash(live), liveSha);
+  assert.ok(equalBytes(live, transition ? git('show', transition.source_commit + ':' + ROSTER_INVENTORY) : reviewed));
   const {rows: oldRows, ...oldHeader} = JSON.parse(original);
-  const {rows, ...header} = JSON.parse(live);
+  const {rows, ...header} = JSON.parse(reviewed);
   assert.deepEqual(header, oldHeader);
   assert.equal(oldRows.length, 57);
   assert.equal(rows.length, oldRows.length);
@@ -267,9 +277,10 @@ function assertCurrentMainRosterContext(context, readMember, line) {
   };
   assert.deepEqual(context, testImportOwnershipContext(path => path === ROSTER_INVENTORY ? original : read(path), line));
   assert.deepEqual(testImportOwnershipContext(read, line), {
-    ...context, inputs: context.inputs.map(ref => ref.path === ROSTER_INVENTORY ? {...ref, sha256: ROSTER_INVENTORY_SHA} : ref),
+    ...context, inputs: context.inputs.map(ref => ref.path === ROSTER_INVENTORY ? {...ref, sha256: liveSha} : ref),
   });
   for (const [path, bytes] of captured) assert.ok(equalBytes(bytes, physical(path)), 'late test-import input change ' + path);
+  tooltip?.assertCurrent();
 }
 
 function rosterSuccessorBound(body, readMember, line) {
