@@ -30,6 +30,7 @@ const BOUNDARIES = [
   'styles/card/_card-theme.scss',
 ].sort();
 const COMPANION_BRIDGE = 'projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss';
+const FORM_FIELD_THEME = 'projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss';
 const FOCUS_SOURCE = 'projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss';
 // A separate, finite companion contract; keep the generic override inspector.
 function inspectCurrentBoundary(source, path, raw) {
@@ -202,19 +203,22 @@ export function assertCurrentSassInspectionScopeSuccessor({root = process.cwd(),
     return {...ref, sha256: row.current.sha256, ...(Object.hasOwn(ref, 'bytes') ? {bytes: row.current.bytes} : {})};
   };
   const census = historical.owned_scss_population.map(row => qualify(row));
-  assert.equal(source.transitions.length, source.line === 'main' ? 7 : 6);
+  assert.equal(source.transitions.length, source.line === 'main' ? 9 : 6);
   assert.equal(source.transitions.filter(row => row.path === COMPANION_BRIDGE).length, 1);
   assert.equal(historical.boundaries.filter(row => row.path === COMPANION_BRIDGE).length, 1);
-  const currentBoundaries = source.transitions.map(row => {
+  const boundaryChanges = source.transitions.map(row => {
     const raw = readFileSync(join(root, row.path)); assert.equal(hash(raw), row.current.sha256); assert.equal(raw.length, row.current.bytes);
-    return inspectCurrentBoundary(source, row.path, raw);
+    return {path: row.path, boundary: inspectCurrentBoundary(source, row.path, raw)};
   });
-  assert.equal(currentBoundaries.length, source.line === 'main' ? 7 : 6);
-  const newBoundaries = currentBoundaries.filter(row => row.path !== COMPANION_BRIDGE);
+  // The form-field theme uses its local bridge. Only the bridge directly
+  // invokes the Material peer and belongs in the boundary roster.
+  assert.deepEqual(boundaryChanges.filter(row => !row.boundary).map(row => row.path),
+    source.line === 'main' ? [FORM_FIELD_THEME] : []);
+  const currentBoundaries = new Map(boundaryChanges.filter(row => row.boundary).map(row => [row.path, row.boundary]));
+  const historicalBoundaryNames = new Set(historical.boundaries.map(row => row.path));
+  const newBoundaries = [...currentBoundaries.values()].filter(row => !historicalBoundaryNames.has(row.path));
   assert.equal(newBoundaries.length, source.line === 'main' ? 6 : 5);
-  assert.ok(newBoundaries.every(row => !historical.boundaries.some(old => old.path === row.path)));
-  const bridge = currentBoundaries.find(row => row.path === COMPANION_BRIDGE);
-  const boundaries = [...structuredClone(historical.boundaries).map(row => row.path === COMPANION_BRIDGE ? bridge : row),
+  const boundaries = [...structuredClone(historical.boundaries).map(row => currentBoundaries.get(row.path) ?? row),
     ...newBoundaries].sort((a, b) => a.path.localeCompare(b.path));
   assert.ok(boundaries.every(Boolean));
   assert.deepEqual(boundaries.map(row => row.path.replace('projects/ngx-material-legacy/', '')).sort(), currentBoundaryNames(source.line));
