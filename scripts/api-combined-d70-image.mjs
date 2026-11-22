@@ -1,7 +1,11 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 /** Finite packed subject transition from 040 to the progress-bar / tooltip fix image. */
-import {qualifyCombinedPseudoDisabledArchive,API_COMBINED_PSEUDO_DISABLED_SHA} from './api-combined-pseudo-disabled-image.mjs';
-export {qualifyCombinedPseudoDisabledArchive,API_COMBINED_PSEUDO_DISABLED_SHA} from './api-combined-pseudo-disabled-image.mjs';
+import {
+  API_COMBINED_PSEUDO_DISABLED_SHA, API_COMBINED_TOOLTIP_ROUTING_SHA,
+  qualifyCombinedPseudoDisabledArchive, qualifyCombinedTooltipRoutingArchive,
+} from './api-combined-pseudo-disabled-image.mjs';
+export {qualifyCombinedPseudoDisabledArchive, API_COMBINED_PSEUDO_DISABLED_SHA,
+  API_COMBINED_TOOLTIP_ROUTING_SHA} from './api-combined-pseudo-disabled-image.mjs';
 import {qualifyCombinedInputFirstcheckArchive,API_COMBINED_INPUT_FIRSTCHECK_SHA} from './api-combined-input-firstcheck-image.mjs';
 export {qualifyCombinedInputFirstcheckArchive,API_COMBINED_INPUT_FIRSTCHECK_SHA} from './api-combined-input-firstcheck-image.mjs';
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync,readdirSync,lstatSync,realpathSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {gunzipSync} from 'node:zlib';import {qualifyApiNodeCombinedArchive,API_NODE_COMBINED_SHA,verifyNodeCombinedSources} from './api-node-combined-artifact-successor.mjs';
@@ -18,7 +22,89 @@ function replayMappings(old,edits){let pos=0,out='';assert.ok(Array.isArray(edit
 function verifyFesmMap(before,after,family,edits){const a=JSON.parse(before),b=JSON.parse(after),{sourcesContent:x,mappings:old,...restA}=a,{sourcesContent:y,mappings:next,...restB}=b;assert.deepEqual(restA,restB);assert.equal(x.length,a.sources.length);assert.equal(y.length,x.length);const target=family==='progress'?'../../../projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts':'../../../projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts';let changes=0;a.sources.forEach((name,i)=>{if(name===target){changes++;assert.equal(y[i],sourceChange(family,x[i]));}else assert.equal(y[i],x[i]);});assert.equal(changes,1);assert.equal(replayMappings(old,edits),next);}
 function decodeMappings(text){const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',out=[];let src=0,line=0,col=0,name=0;for(const [gen,segments] of text.split(';').entries()){let gcol=0;for(const segment of segments.split(',').filter(Boolean)){const vals=[];let value=0,shift=0;for(const c of segment){const v=alphabet.indexOf(c);assert.ok(v>=0);value+=(v&31)*2**shift;if(v&32)shift+=5;else{vals.push(value&1?-(value>>1):value>>1);value=0;shift=0;}}assert.equal(shift,0);assert.ok([1,4,5].includes(vals.length));gcol+=vals[0];if(vals.length>1){src+=vals[1];line+=vals[2];col+=vals[3];if(vals.length===5)name+=vals[4];out.push([gen,gcol,src,line,col,vals.length===5?name:null]);}else out.push([gen,gcol,null,null,null,null]);}}return out;}
 function verifyDeclarationMap(before,after){const a=JSON.parse(before),b=JSON.parse(after),{mappings:x,...restA}=a,{mappings:y,...restB}=b;assert.deepEqual(restA,restB);assert.equal(a.sources[0],'../../../projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts');const old=decodeMappings(x),next=decodeMappings(y);assert.equal(old.length,317);assert.equal(next.length,317);let shifted=0;for(let i=0;i<old.length;i++){const x=old[i],y=next[i];assert.deepEqual([x[0],x[1],x[2],x[4],x[5]],[y[0],y[1],y[2],y[4],y[5]]);const delta=x[2]===0&&x[3]>=463?7:0;assert.equal(y[3],x[3]===null?null:x[3]+delta);if(delta)shifted++;}assert.equal(shifted,83);}
-function verifyChanges(files,census,manifest){const prior=new Map();for(const name of changed){const entry=manifest.changed[name],gz=readFileSync(join(dir,entry.prior_gz));assert.equal(sha(gz),entry.prior_gz_sha256);const old=gunzipSync(gz);assert.equal(old.length,entry.old_bytes);assert.equal(sha(old),entry.old_sha256);assert.equal(census.members[name].bytes,entry.old_bytes);assert.equal(census.members[name].sha256,entry.old_sha256);prior.set(name,old);}for(const [name,family]of [[progress,'progress'],[tooltip,'tooltip']]){assert.equal(bundleChange(family,prior.get(name).toString()),files.get(name).toString());verifyFesmMap(prior.get(name+'.map'),files.get(name+'.map'),family,manifest.mapping_edits[name+'.map']);}verifyDeclarationMap(prior.get(declarationMap),files.get(declarationMap));}
-export function verifyCombinedD70Members(files,packageRoot){try{const raw=readFileSync(join(root,'compatibility/rc/qualification/api-node-combined-v1/artifact-census.json'));assert.equal(sha(raw),'66a56c14aa784dcf05d3db643d30271892cdcf0cd1e5d6a8212c17b2192458fa');const census=JSON.parse(raw);assert.equal(census.candidate_archive_sha256,API_NODE_COMBINED_SHA);assert.equal(census.member_count,512);const delta=readFileSync(join(dir,'transition.json'));assert.equal(sha(delta),'360e55eefe0fc4fba1fca9776593e7bf507ffa5e344e9c92988eefc5478a1c00');const m=JSON.parse(delta);assert.equal(m.predecessor_sha256,API_NODE_COMBINED_SHA);assert.equal(m.artifact_sha256,API_COMBINED_D70_SHA);assert.equal(m.member_count,512);assert.deepEqual(Object.keys(m.changed).sort(),changed);assert.deepEqual([...files.keys()].sort(),Object.keys(census.members).sort());for(const [name,bytes]of files){const expected=m.changed[name]?{bytes:m.changed[name].new_bytes,sha256:m.changed[name].new_sha256}:census.members[name];assert.equal(bytes.length,expected.bytes);assert.equal(sha(bytes),expected.sha256);}verifyNodeCombinedSources(files,census);verifyChanges(files,census,m);if(packageRoot)verifyExtractedCombinedMembers(files,packageRoot);return true;}catch{return false;}}
+function verifyChanges(files, census, manifest, material16Tooltip) {
+  const prior = new Map();
+  for (const name of changed) {
+    const entry = manifest.changed[name];
+    const gz = readFileSync(join(dir, entry.prior_gz));
+    assert.equal(sha(gz), entry.prior_gz_sha256);
+    const old = gunzipSync(gz);
+    assert.equal(old.length, entry.old_bytes);
+    assert.equal(sha(old), entry.old_sha256);
+    assert.equal(census.members[name].bytes, entry.old_bytes);
+    assert.equal(census.members[name].sha256, entry.old_sha256);
+    prior.set(name, old);
+  }
+  for (const [name, family] of [[progress, 'progress'], [tooltip, 'tooltip']]) {
+    if (family === 'tooltip' && material16Tooltip) {
+      for (const member of [tooltip, tooltip + '.map', declarationMap]) {
+        assert.ok(files.get(member).equals(prior.get(member)));
+      }
+      continue;
+    }
+    assert.equal(bundleChange(family, prior.get(name).toString()), files.get(name).toString());
+    verifyFesmMap(prior.get(name + '.map'), files.get(name + '.map'), family,
+      manifest.mapping_edits[name + '.map']);
+  }
+  if (!material16Tooltip) verifyDeclarationMap(prior.get(declarationMap), files.get(declarationMap));
+}
+
+export function verifyCombinedD70Members(files, packageRoot, {material16Tooltip = false} = {}) {
+  try {
+    const raw = readFileSync(join(root, 'compatibility/rc/qualification/api-node-combined-v1/artifact-census.json'));
+    assert.equal(sha(raw), '66a56c14aa784dcf05d3db643d30271892cdcf0cd1e5d6a8212c17b2192458fa');
+    const census = JSON.parse(raw);
+    assert.equal(census.candidate_archive_sha256, API_NODE_COMBINED_SHA);
+    assert.equal(census.member_count, 512);
+    const delta = readFileSync(join(dir, 'transition.json'));
+    assert.equal(sha(delta), '360e55eefe0fc4fba1fca9776593e7bf507ffa5e344e9c92988eefc5478a1c00');
+    const manifest = JSON.parse(delta);
+    assert.equal(manifest.predecessor_sha256, API_NODE_COMBINED_SHA);
+    assert.equal(manifest.artifact_sha256, API_COMBINED_D70_SHA);
+    assert.equal(manifest.member_count, 512);
+    assert.deepEqual(Object.keys(manifest.changed).sort(), changed);
+    assert.deepEqual([...files.keys()].sort(), Object.keys(census.members).sort());
+    const restored = material16Tooltip ? new Set([tooltip, tooltip + '.map', declarationMap]) : new Set();
+    for (const [name, bytes] of files) {
+      const update = manifest.changed[name];
+      const expected = update && !restored.has(name)
+        ? {bytes: update.new_bytes, sha256: update.new_sha256}
+        : census.members[name];
+      assert.equal(bytes.length, expected.bytes);
+      assert.equal(sha(bytes), expected.sha256);
+    }
+    verifyNodeCombinedSources(files, census);
+    verifyChanges(files, census, manifest, material16Tooltip);
+    if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+    return true;
+  } catch {
+    return false;
+  }
+}
 export function qualifyCombinedD70Archive(archive,packageRoot){try{assert.ok(Buffer.isBuffer(archive));assert.equal(sha(archive),API_COMBINED_D70_SHA);return verifyCombinedD70Members(combinedTarMembers(archive),packageRoot);}catch{return false;}}
-export function qualifyCombinedArtifactSubject(archive,packageRoot){if(qualifyApiNodeCombinedArchive(archive,packageRoot))return {profile:'combined-040',artifact_sha256:API_NODE_COMBINED_SHA,predecessor_sha256:null,member_count:512};if(qualifyCombinedD70Archive(archive,packageRoot))return {profile:'combined-d70',artifact_sha256:API_COMBINED_D70_SHA,predecessor_sha256:API_NODE_COMBINED_SHA,member_count:512};if(qualifyCombinedInputFirstcheckArchive(archive,packageRoot))return {profile:'combined-input-firstcheck',artifact_sha256:API_COMBINED_INPUT_FIRSTCHECK_SHA,predecessor_sha256:API_COMBINED_D70_SHA,member_count:512};if(qualifyCombinedPseudoDisabledArchive(archive,packageRoot))return {profile:'combined-pseudo-disabled',artifact_sha256:API_COMBINED_PSEUDO_DISABLED_SHA,predecessor_sha256:API_COMBINED_INPUT_FIRSTCHECK_SHA,member_count:512};return null;}
+export function qualifyCombinedArtifactSubject(archive, packageRoot) {
+  if (qualifyApiNodeCombinedArchive(archive, packageRoot)) {
+    return {profile: 'combined-040', artifact_sha256: API_NODE_COMBINED_SHA,
+      predecessor_sha256: null, member_count: 512};
+  }
+  if (qualifyCombinedD70Archive(archive, packageRoot)) {
+    return {profile: 'combined-d70', artifact_sha256: API_COMBINED_D70_SHA,
+      predecessor_sha256: API_NODE_COMBINED_SHA, member_count: 512};
+  }
+  if (qualifyCombinedInputFirstcheckArchive(archive, packageRoot)) {
+    return {profile: 'combined-input-firstcheck', artifact_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA,
+      predecessor_sha256: API_COMBINED_D70_SHA, member_count: 512};
+  }
+  if (qualifyCombinedPseudoDisabledArchive(archive, packageRoot)) {
+    return {profile: 'combined-pseudo-disabled', artifact_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
+      predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA, member_count: 512};
+  }
+  if (qualifyCombinedTooltipRoutingArchive(archive, packageRoot)) {
+    // The profile describes the declaration closure. The routing change has
+    // a separate archive predecessor and its own current source proof.
+    return {profile: 'combined-pseudo-disabled', artifact_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA,
+      predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA,
+      tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA, member_count: 512};
+  }
+  return null;
+}
