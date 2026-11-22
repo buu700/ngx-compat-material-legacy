@@ -42,6 +42,8 @@ const PEER_ROLE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-p
   sha256: 'dc9e19924950636b7383f5b917da685b87edcc1b76774ec759e8581e56c1eb23', bytes: 18413};
 const VIEWPORT_MOTION_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-owned-viewport-motion-source-v1.json',
   sha256: '7eb88ada8ba76ec32dfd93bfb581a10befb985a17fec7f2b00669b62fa54294a', bytes: 13154};
+const TAB_BASE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-tab-base-source-v1.json',
+  sha256: '3488e495e12b1d94efe8990752c31c81bcd391f94e88db0dfbef9b63d3a22d58', bytes: 13527};
 const RETAINED_BUILD_CONTINUATION = {path: 'compatibility/rc/current-inventory-retained-build-source-continuation-v1.json',
   sha256: '32ec8568a12fe095ab496c7040e60a97dafde7d23114ca912953342cc02fe7ca', bytes: 3505};
 const F9_COMMITS=["8b7b76d2b83141a59f33c568effd023c302d77d7","5628e94b86a477d285bf706fc42c67c059387a48","cdee8672eb721a4e9c9b72caabb3ddcc6b41bab2","3cf626fd4dd66f231fb64e36d6fa63cbcb2ae14e","f9878857fc68cb498ad88982ff0fe38d9bfab206","3dd03808bc6a5162eb7b64fef1e68ba0485f385d","9c19d5cba22d0d135e138b10c766e8eca45b7bb7","d1bbc7469a8eab0a3a0b7ada010ad4d40a705441","bb791717551483e68aa725ae2b86a6b4ba24def7","e953e1db89b12deab37b80727ee6bfa52bcce8c3","38ee8359c688c039c6ae1db858f11282241d53ff","fe8ae6e00456f7405b462b5587b87a0f9ac598c7","42481c5911d6b7b0185993a57219d796834f0abe","673fadc2b9aff4934f6ea595a5cdfb33b5a37352","6382b551837cab945a3785db0c3e8059b3d482a7","2e2701eb75308d7e036c6bbb917037494ded11a0","3e2ccc7b763d14fc56dbfcd3626cb21b31290551","d805d57a4372a77a7f55c074e8e2bd39d4034d1e","ebca583e53c34933f59f55ba83eb8bb608772178","8e2c49b8e1ed39fbac29627aecf845da3ca2a9fd","0092bf6f29531f6b06c464a3f479261f6fd6ea21","0bb3b83cadead8e414ff1ca5538a237e8dce48e6","218f002aed023ae4fa6a6b3fe8b6a2678aeaf014","9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c"];
@@ -233,8 +235,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(ownedRoles[key], peerRole[key]);
  assert.deepEqual(ownedRoles.transitions.map(step => step.rows.length), [6, 3]);
  assert.deepEqual(ownedRoles.transitions[0].before, peerRole.transitions.at(-1).after);
- const peerRoleTransitions = [...peerRole.transitions, ...ownedRoles.transitions];
- const peerEvidence = [PEER_ROLE_CONTINUATION, VIEWPORT_MOTION_CONTINUATION];
+ const tabBaseRaw = physical(TAB_BASE_CONTINUATION.path);
+ check(tabBaseRaw, TAB_BASE_CONTINUATION);
+ const tabBase = JSON.parse(tabBaseRaw);
+ assert.equal(tabBase.schema_version, 1);
+ assert.equal(tabBase.role, 'current-inventory-main-tab-base-source-successor');
+ assert.deepEqual(tabBase.previous, VIEWPORT_MOTION_CONTINUATION);
+ for (const key of ['source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+   'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(tabBase[key], ownedRoles[key]);
+ assert.equal(tabBase.transition.rows.length, 10);
+ assert.deepEqual(tabBase.transition.before, ownedRoles.transitions.at(-1).after);
+ const peerRoleTransitions = [...peerRole.transitions, ...ownedRoles.transitions, tabBase.transition];
+ const peerEvidence = [PEER_ROLE_CONTINUATION, VIEWPORT_MOTION_CONTINUATION, TAB_BASE_CONTINUATION];
  for (const step of peerRoleTransitions) {
   const ref = step.evidence;
   const committed = git(['show', step.source_commit + ':' + ref.path]);
@@ -455,12 +467,30 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   }
  }
 
+ const f9Fixture = tabBase.f9_fixture;
+ assert.equal(f9Fixture.path, 'tests/test_authored_f9_physical_successor.py');
+ assert.equal(f9Fixture.after.path, f9Fixture.path);
+ assert.equal(f9Fixture.source_parent, tabBase.transition.source_commit);
+ assert.equal(git(['rev-list', '--parents', '-n', '1', f9Fixture.source_commit]).toString().trim(),
+   f9Fixture.source_commit + ' ' + f9Fixture.source_parent);
+ assert.equal(git(['log', '--format=%H', f9Fixture.source_parent + '..HEAD', '--', f9Fixture.path])
+   .toString().trim(), f9Fixture.source_commit);
+ const f9FixtureBefore = git(['show', f9Fixture.source_parent + ':' + f9Fixture.path]);
+ const f9FixtureAfter = git(['show', f9Fixture.source_commit + ':' + f9Fixture.path]);
+ check(f9FixtureBefore, f9Fixture.before);
+ check(f9FixtureAfter, f9Fixture.after);
+ assert.ok(equal(physical(f9Fixture.path), f9FixtureAfter));
  const f9SupportPaths=['scripts/datepicker-inherited-live-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs','scripts/table-inherited-live-evidence.mjs','testing/table-inherited/contracts.mjs','scripts/prepare-bidi-physical-epoch.mjs','compatibility/rc/bidi-product-epoch-f9-v1.json','compatibility/rc/bidi-product-epoch-f9-source-review-v1.json','compatibility/f10/authored-use-reviews/frozen-ngmodule-retired-source-f9-v1.json','tests/authored_f9_physical_successor_probe.mjs','tests/test_authored_f9_physical_successor.py','tests/test_bidi_physical_retirement.py','tests/test_prepare_bidi_physical_epoch.py'];assert.deepEqual(f9.support.map(r=>r.path),f9SupportPaths);for(let i=0;i<f9.support.length;i++){const ref=f9.support[i],cut=i<2?'4efde3a09297b36e126e547417a945bfd5709149':i<4?'d482c58c3fc2e342d736dfeaf091bbac844ec252':'0bb3b83cadead8e414ff1ca5538a237e8dce48e6',committed=git(['show',cut+':'+ref.path]);check(committed,ref);
   const successor = bidiWrapperMembers.get(ref.path);
   if (successor) assert.deepEqual(successor.before, ref);
+  else if (ref.path === f9Fixture.path) {
+   assert.deepEqual(f9Fixture.before, ref);
+   assert.ok(equal(committed, f9FixtureBefore));
+  }
   else assert.ok(equal(physical(ref.path),committed));
  }
- const currentF9Support = f9.support.map(ref => bidiWrapperMembers.get(ref.path)?.after ?? ref);
+ const currentF9Support = f9.support.map(ref => ref.path === f9Fixture.path
+   ? f9Fixture.after : bidiWrapperMembers.get(ref.path)?.after ?? ref);
  const finiteRef={path:'compatibility/rc/current-inventory-finite-reentry-source-v1.json',sha256:'def556dfe739de3bba316fc6c4c16478a7ff9b324546644fd35d171e52c7ba4c',bytes:11356},finiteRaw=physical(finiteRef.path);check(finiteRaw,finiteRef);const finite=JSON.parse(finiteRaw);
  assert.equal(finite.schema_version,1);assert.equal(finite.role,'current-inventory-finite-reentry-source-successor');assert.equal(finite.source_parent,'ecbb2126f24aab9eed97ba9082085c9c494787e9');assert.equal(finite.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2');for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(finite[key],value);assert.equal(finite.path,'scripts/inventory-finite-tool-successor.mjs');assert.equal(git(['rev-list','--parents','-n','1',finite.source_commit]).toString().trim(),finite.source_commit+' '+finite.source_parent);git(['merge-base','--is-ancestor',finite.source_commit,'HEAD']);const finiteRow=rows.get(finite.path);assert.deepEqual(finite.before,finiteRow.after);assert.equal(finite.after.path,finite.path);const finiteBefore=git(['show',finite.source_parent+':'+finite.path]),finiteAfter=git(['show',finite.source_commit+':'+finite.path]);check(finiteBefore,finite.before);check(finiteAfter,finite.after);assert.ok(finiteBefore.equals(finiteRow.images.get(finite.before.sha256).bytes));assert.equal(finite.edits.length,2);let finiteCursor=0;const finiteParts=[];for(const edit of finite.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=finiteCursor&&edit.offset<=finiteBefore.length);const old=Buffer.from(edit.before);assert.ok(finiteBefore.subarray(edit.offset,edit.offset+old.length).equals(old));finiteParts.push(finiteBefore.subarray(finiteCursor,edit.offset),Buffer.from(edit.after));finiteCursor=edit.offset+old.length;}finiteParts.push(finiteBefore.subarray(finiteCursor));assert.ok(Buffer.concat(finiteParts).equals(finiteAfter));assert.ok(physical(finite.path).equals(finiteAfter));finiteRow.after={...finite.after};finiteRow.images.set(finite.after.sha256,{ref:{...finite.after},bytes:Buffer.from(finiteAfter)});
  const proposalRef={path:'compatibility/rc/current-inventory-proposal-source-ecbb-v1.json',sha256:'2eac47c7f9c05d586ab4c9c7c015bd7b3bfe917d54052ce2f35df2a2ae8871ab',bytes:2635},proposalRaw=physical(proposalRef.path);check(proposalRaw,proposalRef);const proposal=JSON.parse(proposalRaw);
