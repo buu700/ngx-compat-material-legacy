@@ -29,6 +29,12 @@ const TOOLTIP_PRODUCT = {path: 'compatibility/rc/tooltip-material16-product-sour
  sha256: '3b97f7086ae56fd67909a4261fa301ec8310f5e4160db862fcf9fa3ae701ce45', bytes: 2854};
 const TOOLTIP_SNAPSHOT = {path, sha256: '3c59ac805acb1fa1d3679d0f5543d668a654b1caf2070357627aebe791072d13',
  bytes: 748804, parent: 'e5b123e81872c2cfe882c7a9d16c79b26ddea080', commit: '2ac5f2e542db080ca349c7788842398d4d5ef182'};
+const COMMON_MODULE_SNAPSHOT = {path, sha256: 'b3fe221e969bd2129e2ac80eff73924e420934598986d6044107b7904235564b',
+ bytes: 749692, parent: 'd3629c91b2c760aae077f78791cbd328624e6ff3', commit: '6a3b5a608703ab994fe2f93adf7b966b3f77b512'};
+const COMMON_MODULE_REVIEW = {path: 'compatibility/f10/authored-use-reviews/main-current-a11y-common-module-two-v1.json',
+ sha256: '1b6eac0d47b552100b9d87a2a679f3d0699a7f2729e7c26802aa1c3dfd3f2cbf', bytes: 7889};
+const COMMON_MODULE_SOURCE = {path: 'projects/ngx-material-legacy/legacy-core/internal/common-module.ts',
+ sha256: '8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6', bytes: 4603};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
@@ -115,7 +121,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  }
  git(['merge-base', '--is-ancestor', previousCommit, 'HEAD']);
  assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
-  [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit].join('\n'));
+  [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit, COMMON_MODULE_SNAPSHOT.commit].join('\n'));
  const priorBytes = git(['show', select.transition.parent + ':' + path]);
  check(priorBytes, select.transition.before);
  const selectBytes = git(['show', select.transition.commit + ':' + path]);
@@ -265,14 +271,13 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.equal(witnessRoster.status, 'closed');
  assert.deepEqual({...witnessRoster, symbol_uses: currentContext.symbol_uses, status: currentContext.status},
   currentContext);
- const {parent: snapshotParent, commit: snapshotCommit, ...CURRENT} = TOOLTIP_SNAPSHOT;
+ const {parent: snapshotParent, commit: snapshotCommit, ...tooltipRosterRef} = TOOLTIP_SNAPSHOT;
  assert.equal(git(['rev-list', '--parents', '-n', '1', snapshotCommit]).toString().trim(),
   snapshotCommit + ' ' + snapshotParent);
  assert.ok(equal(git(['show', snapshotParent + ':' + path]), previous));
- const currentBytes = git(['show', snapshotCommit + ':' + path]);
- check(currentBytes, CURRENT);
- assert.ok(equal(physical(path), currentBytes));
- const current = JSON.parse(currentBytes);
+ const tooltipRosterBytes = git(['show', snapshotCommit + ':' + path]);
+ check(tooltipRosterBytes, tooltipRosterRef);
+ const current = JSON.parse(tooltipRosterBytes);
  assert.equal(current.current_source_population_sha256, 'c5fd5ec9643a0c1f0afe9274983391fe769f1dc83da1315bcc106ce36fc3b559');
  assert.deepEqual(current.source_snapshot_history.slice(0, -1), witnessRoster.source_snapshot_history);
  assert.deepEqual(current.source_snapshot_history.at(-1), {ledger_sha256: witness.transition.after.sha256,
@@ -289,6 +294,53 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  check(git(['show', tooltip.product_base + ':' + tooltipSource.path]), tooltipSource.before);
  check(git(['show', snapshotCommit + ':' + tooltipSource.path]), tooltipSource.after);
  check(physical(tooltipSource.path), tooltipSource.after);
+
+ const {parent: commonParent, commit: commonCommit, ...CURRENT} = COMMON_MODULE_SNAPSHOT;
+ assert.equal(git(['rev-list', '--parents', '-n', '1', commonCommit]).toString().trim(),
+  commonCommit + ' ' + commonParent);
+ git(['merge-base', '--is-ancestor', snapshotCommit, commonParent]);
+ assert.ok(equal(git(['show', commonParent + ':' + path]), tooltipRosterBytes));
+ const currentBytes = git(['show', commonCommit + ':' + path]);
+ check(currentBytes, CURRENT);
+ assert.ok(equal(physical(path), currentBytes));
+ const commonRoster = JSON.parse(currentBytes);
+ assert.deepEqual({...commonRoster, symbol_uses: current.symbol_uses}, current);
+ assert.deepEqual(commonRoster.symbol_uses.map(roleKey), current.symbol_uses.map(roleKey));
+ for (const ref of [COMMON_MODULE_REVIEW, COMMON_MODULE_SOURCE]) {
+  const committed = git(['show', commonCommit + ':' + ref.path]);
+  check(committed, ref);
+  assert.ok(equal(physical(ref.path), committed));
+ }
+ const commonReview = JSON.parse(physical(COMMON_MODULE_REVIEW.path));
+ assert.equal(commonReview.status, 'reviewed');
+ assert.equal(commonReview.line, 'main');
+ assert.equal(commonReview.source_only, true);
+ const commonRoles = ['A11yModule', 'HighContrastModeDetector'].map(symbol =>
+  JSON.stringify(['legacy-core/internal/common-module.ts', '@angular/cdk/a11y', symbol]));
+ assert.deepEqual(commonReview.reviews.map(roleKey), commonRoles);
+ const changedCommonRoles = [];
+ for (const [index, row] of commonRoster.symbol_uses.entries()) {
+  const prior = current.symbol_uses[index];
+  if (JSON.stringify(row) === JSON.stringify(prior)) continue;
+  const key = roleKey(row);
+  changedCommonRoles.push(key);
+  const decision = commonReview.reviews.find(review => roleKey(review) === key);
+  assert.ok(decision);
+  const priorReviewBytes = git(['show', commonParent + ':' + prior.source_review.path]);
+  assert.equal(hash(priorReviewBytes), prior.source_review.sha256);
+  const priorDecision = JSON.parse(priorReviewBytes).reviews.find(review => roleKey(review) === key);
+  assert.ok(priorDecision);
+  assert.equal(decision.conclusion, priorDecision.conclusion);
+  assert.equal(decision.candidate_source_sha256, COMMON_MODULE_SOURCE.sha256);
+  assert.equal(row.candidate_source_sha256, COMMON_MODULE_SOURCE.sha256);
+  assert.deepEqual(decision.prior_source_review, prior.source_review);
+  assert.deepEqual(row.source_review, {path: COMMON_MODULE_REVIEW.path, sha256: COMMON_MODULE_REVIEW.sha256});
+  assert.deepEqual(row.source_review_history, [{prior_source_review: prior.source_review,
+   reason: 'Revalidate the retained public common-module role using the current accessibility source, type and runtime evidence.'}]);
+  const {source_review_history, ...normalized} = row;
+  assert.deepEqual({...normalized, source_review: prior.source_review}, prior);
+ }
+ assert.deepEqual(changedCommonRoles, commonRoles);
 
  const a=JSON.parse(old),b=JSON.parse(next),changed=[];assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);
  for(let i=0;i<336;i++){
@@ -312,7 +364,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  for (const ref of [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
   SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport,
   CONTEXT_CONTINUATION, ...contextSupport, WITNESS_CONTINUATION, ...witnessSupport, TOOLTIP_PRODUCT,
-  tooltipSource.after, ...support]) {
+  tooltipSource.after, COMMON_MODULE_REVIEW, COMMON_MODULE_SOURCE, ...support]) {
   if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
   else references.set(ref.path, {...ref});
  }
@@ -322,7 +374,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const qualify=ref=>transaction(root,()=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
   const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
+  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
  });
  consume();return {before:{...BEFORE},after:{...CURRENT},bound:structuredClone(bound),assertCurrent,qualify,
   retirementCheckTransition: structuredClone(animation.baseline), historical_bytes_exposed:false,audit_credit:false};
