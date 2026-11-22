@@ -79,6 +79,7 @@ export function autocompleteSelectionSpecSubject({root,read=p=>readEvidenceMembe
   // by retained report metadata. current_after/current_source bind live bytes.
   assertCurrent();return {line,path:AUTOCOMPLETE_SELECTION_SPEC,before:{...packet.before},after:{...packet.after},current_after:{...currentAfter},
     current_predecessor:successor?.motion_before,
+    test_setup_predecessor:successor?.motion_after,
     packet:structuredClone(packet),bound:structuredClone(bound),assertCurrent,
     original_source:Buffer.from(before),current_source:Buffer.from(currentSource),native_or_full_source_admission_credit:false};
 }
@@ -114,7 +115,7 @@ export function autocompleteSelectionReaderSubject({root,read=p=>readEvidenceMem
   const qualify=ref=>{
     const product=title.qualify(ref);if(product)return product;
     if(ref.path===spec.path){
-      const found=[spec.before,spec.after,spec.current_predecessor,spec.current_after].find(r=>r?.sha256===ref.sha256);assert.ok(found);
+      const found=[spec.before,spec.after,spec.current_predecessor,spec.test_setup_predecessor,spec.current_after].find(r=>r?.sha256===ref.sha256);assert.ok(found);
       if(ref.bytes!==undefined)assert.equal(ref.bytes,found.bytes);
       return {...spec.current_after};
     }
@@ -129,7 +130,9 @@ export function autocompleteSelectionReaderSubject({root,read=p=>readEvidenceMem
   };
   const assertCurrent=()=>{spec.assertCurrent();title.assertCurrent();titleReaders.assertCurrent();notices.assertCurrent();for(const ref of bound){const bytes=read(ref.path);assert.equal(hash(bytes),ref.sha256,'late native source-reader change');assert.equal(bytes.length,ref.bytes);}};
   const publicSpec={...spec,before:{...spec.before},after:{...spec.after},current_after:{...spec.current_after},
-    current_predecessor:spec.current_predecessor&&{...spec.current_predecessor},packet:structuredClone(spec.packet),bound:structuredClone(spec.bound)};
+    current_predecessor:spec.current_predecessor&&{...spec.current_predecessor},
+    test_setup_predecessor:spec.test_setup_predecessor&&{...spec.test_setup_predecessor},
+    packet:structuredClone(spec.packet),bound:structuredClone(spec.bound)};
   // Reconstruct immutable prior report metadata only; never return old code bytes.
   const historicalMetadataReference=path=>{assertCurrent();const row=packet.code_subjects.find(row=>row.path===path);assert.ok(row);return {path,sha256:row.before.sha256};};
   assertCurrent();return {spec:publicSpec,bound:structuredClone(bound),qualify,assertCurrent,historicalMetadataReference,titleSource:title,titleReaders,native_or_full_source_admission_credit:false};
