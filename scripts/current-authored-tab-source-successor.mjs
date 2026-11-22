@@ -17,6 +17,11 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const path='compatibility/f10/authored-dependency-current-dispositions.json';
 const BEFORE=Object.freeze({path,sha256:'460262e16c118c495e37b56c5218f0c2eadfd7bad0a71cf62fddccba05b130f4',bytes:718774});
 const AFTER=Object.freeze({path,sha256:'dede4ab944da8fee8881644e27c0b2224c70e4120246c54e99976c48084ab2a5',bytes:720149});
+const SELECT_CONTINUATION = {path: 'compatibility/rc/current-additional-select-source-successor-v1.json',
+ sha256: '78dcf75f824bccb0d0d5dfa0aaba85dcfbcb41e7d3e77c6338965047d880b6a7', bytes: 8635};
+const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
+const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
+const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
 const support=[
  {path:'compatibility/rc/parent-main-tab-label-source-context-v1.json',sha256:'a2810e63d5761d88639e2cbbd42ad3356a104d18c1a4493bee47cd3ccae72431',bytes:4191},
  {path:'compatibility/rc/tab-owned-label-field-context-proof-v1.json',sha256:'a22145ce4008bd7efc79e1651e95d547877d16753fe7ecd352ef1595fb8d0de0',bytes:16382},
@@ -39,14 +44,62 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const continuationRaw=physical(CONTINUATION.path);check(continuationRaw,CONTINUATION);const continuation=JSON.parse(continuationRaw);
  assert.equal(continuation.schema_version,1);assert.equal(continuation.role,'finite-current-authored-tab-dispositions-continuation');assert.equal(continuation.source_only,true);assert.equal(continuation.historical_programs_executed,false);assert.equal(continuation.artifact_or_audit_admission_granted,false);assert.equal(continuation.g11_claim,'not-passed');
  const commits=[['2f67cf16620b7a91cd25c029f814f9744d187a88','5d366f7a97e96dffa390d3b4da102e7d113066bf'],['f689fec16f012cac75909849d957390c438efc27','5699d6e556b2f248f80eae9460d41fd24d0fc371'],['5847a7b9da9dc19c3953c258d5dd446b9ab55d87','011db05858d10a4f9725b4ad8f9fbe148b90ed52']];
- assert.equal(continuation.transitions.length,commits.length);let previous=next,previousCommit=commit;
- for(const [index,row] of continuation.transitions.entries()){
+ assert.equal(continuation.transitions.length, commits.length);
+ const selectRaw = physical(SELECT_CONTINUATION.path);
+ check(selectRaw, SELECT_CONTINUATION);
+ const select = JSON.parse(selectRaw);
+ assert.equal(select.schema_version, 1);
+ assert.equal(select.role, 'current-additional-select-source-successor');
+ for (const [key, value] of Object.entries({source_only: true, historical_programs_executed: false,
+  historical_packets_rewritten: false, artifact_or_audit_admission_granted: false, g11_claim: 'not-passed'})) {
+  assert.equal(select[key], value);
+ }
+ assert.deepEqual(select.previous, CONTINUATION);
+ assert.deepEqual(select.transition.before, continuation.transitions.at(-1).after);
+ commits.push(['9d314583322d781747b67a8aa50e195643db9b4e', '165f667178e9c249940d21f0e9759dfece014acf']);
+ const rosterTransitions = [...continuation.transitions, select.transition];
+ let previous = next, previousCommit = commit;
+ for (const [index, row] of rosterTransitions.entries()) {
   assert.equal(row.path,path);assert.deepEqual([row.parent,row.commit],commits[index]);assert.equal(row.before.path,path);assert.equal(row.after.path,path);
   assert.equal(git(['rev-list','--parents','-n','1',row.commit]).toString().trim(),row.commit+' '+row.parent);git(['merge-base','--is-ancestor',previousCommit,row.parent]);
   const before=git(['show',row.parent+':'+path]),after=git(['show',row.commit+':'+path]);check(before,row.before);check(after,row.after);assert.ok(before.equals(previous));
   let cursor=0;const pieces=[];for(const edit of row.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor);assert.equal(typeof edit.before,'string');assert.equal(typeof edit.after,'string');assert.notEqual(edit.before,edit.after);const prior=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+prior.length).equals(prior));pieces.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+prior.length;}pieces.push(before.subarray(cursor));assert.ok(Buffer.concat(pieces).equals(after));previous=after;previousCommit=row.commit;
  }
- git(['merge-base','--is-ancestor',previousCommit,'HEAD']);assert.ok(physical(path).equals(previous));const CURRENT=continuation.transitions.at(-1).after;
+ git(['merge-base', '--is-ancestor', previousCommit, 'HEAD']);
+ assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
+  commits.map(([, id]) => id).join('\n'));
+ const priorBytes = git(['show', select.transition.parent + ':' + path]);
+ check(priorBytes, select.transition.before);
+ const oldRoster = JSON.parse(priorBytes), currentRoster = JSON.parse(previous);
+ const left = new Map(oldRoster.symbol_uses.map(row => [roleKey(row), row]));
+ const right = new Map(currentRoster.symbol_uses.map(row => [roleKey(row), row]));
+ assert.equal(left.size, 336);
+ assert.equal(right.size, 338);
+ assert.ok([...left.keys()].every(key => right.has(key)));
+ const added = [...right].filter(([key]) => !left.has(key));
+ const revised = [...right].filter(([key, row]) => JSON.stringify(left.get(key)) !== JSON.stringify(row));
+ assert.deepEqual(added.map(([key]) => JSON.parse(key)), select.added_keys);
+ assert.deepEqual(revised.map(([key]) => JSON.parse(key)), select.changed_keys);
+ assert.equal(revised.length, 5);
+ assert.deepEqual({...currentRoster, symbol_uses: oldRoster.symbol_uses,
+  symbol_use_count: oldRoster.symbol_use_count, status: oldRoster.status}, oldRoster);
+ assert.equal(currentRoster.status, 'in-progress');
+ assert.equal(currentRoster.symbol_use_count, right.size);
+ for (const ref of [select.source, select.review]) {
+  const committed = git(['show', select.transition.commit + ':' + ref.path]);
+  check(committed, ref);
+  assert.ok(equal(physical(ref.path), committed));
+ }
+ const review = JSON.parse(physical(select.review.path));
+ assert.equal(review.status, 'reviewed');
+ assert.equal(review.line, 'main');
+ assert.deepEqual(review.reviews.map(roleKey).sort(), revised.map(([key]) => key).sort());
+ for (const [, row] of revised) {
+  assert.deepEqual(row.source_review, select.review);
+  assert.equal(row.candidate_source_sha256, select.source.sha256);
+ }
+ assert.ok(equal(physical(path), previous));
+ const CURRENT = select.transition.after;
 
  const a=JSON.parse(old),b=JSON.parse(next),changed=[];assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);
  for(let i=0;i<336;i++){
@@ -66,13 +119,14 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   ['projects/ngx-material-legacy/legacy-tabs/internal/tab-base.ts','c2c5c4a69762261f8e8241e1325f381d6ad2c431a2734d354c85c84244d3291a',support[4].sha256,'value && value._closestTab === this','value && (value as MatTabLabel & {_closestTab?: unknown})._closestTab === this'],
  ];
  for(const [file,beforeSha,afterSha,beforeText,afterText]of edits){const before=git(['show',typeParent+':'+file]),after=git(['show',typeCommit+':'+file]);assert.equal(hash(before),beforeSha);assert.equal(hash(after),afterSha);const text=before.toString();assert.equal(text.split(beforeText).length,2);assert.ok(Buffer.from(text.replace(beforeText,afterText)).equals(after));assert.ok(physical(file).equals(after));}
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...CURRENT},{...CONTINUATION},...support.map(ref=>({...ref}))];
- const consume=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),supplied=read(ref.path);check(before,ref);assert.ok(Buffer.isBuffer(supplied)&&before.equals(supplied),'nonphysical current authored tab source '+ref.path);assert.ok(before.equals(physical(ref.path)));}assert.ok(physical(SELF).equals(image));};
+ const bound = [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
+  SELECT_CONTINUATION, select.source, select.review, ...support].map(ref => ({...ref}));
+ const consume=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),supplied=read(ref.path);check(before,ref);assert.ok(equal(before,supplied),'nonphysical current authored tab source '+ref.path);assert.ok(equal(before,physical(ref.path)));}assert.ok(equal(physical(SELF),image));};
  const assertCurrent=()=>transaction(root,consume);
  const qualify=ref=>transaction(root,()=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
   const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...continuation.transitions.map(row=>row.after)].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
+  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after)].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
  });
  consume();return {before:{...BEFORE},after:{...CURRENT},bound:structuredClone(bound),assertCurrent,qualify,historical_bytes_exposed:false,audit_credit:false};
 });}
