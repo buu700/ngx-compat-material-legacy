@@ -23,6 +23,8 @@ const ANIMATION_CONTINUATION = {path: 'compatibility/rc/current-additional-anima
  sha256: 'f186634171f6d08cc91134fb4cd614d50c3c5fdc4f8119eba07e0b8f7a720280', bytes: 8407};
 const CONTEXT_CONTINUATION = {path: 'compatibility/rc/current-additional-authored-context-source-v1.json',
  sha256: '515d039bf15b69dae4cb99db8a4bc62838677ccfeb9d56a3094abc8e43482695', bytes: 48108};
+const WITNESS_CONTINUATION = {path: 'compatibility/rc/current-additional-authored-witnesses-source-v1.json',
+ sha256: '5f0b138007e7749fb30205111385e2c48e81ee954431c8e380922af177ef7252', bytes: 22521};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
@@ -88,7 +90,18 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.deepEqual(context.previous, ANIMATION_CONTINUATION);
  assert.deepEqual(context.transition.before, animation.transition.after);
  commits.push(['a15f548389408157aff283bda175b21f94f96d62', 'c02f61bfd76890215329a39b600a934a796881da']);
- const rosterTransitions = [...continuation.transitions, select.transition, animation.transition, context.transition];
+ const witnessRaw = physical(WITNESS_CONTINUATION.path);
+ check(witnessRaw, WITNESS_CONTINUATION);
+ const witness = JSON.parse(witnessRaw);
+ assert.equal(witness.schema_version, 1);
+ assert.equal(witness.role, 'current-additional-authored-witnesses-source-successor');
+ for (const key of ['source_only', 'historical_programs_executed', 'historical_packets_rewritten',
+  'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(witness[key], context[key]);
+ assert.deepEqual(witness.previous, CONTEXT_CONTINUATION);
+ assert.deepEqual(witness.transition.before, context.transition.after);
+ commits.push(['72e8f13215e18d0762ebf4eb000c4610e828bd69', 'ef39acb4d5a1168ef73cfe4cc0e133f630702b08']);
+ const rosterTransitions = [...continuation.transitions, select.transition, animation.transition,
+  context.transition, witness.transition];
  let previous = next, previousCommit = commit;
  for (const [index, row] of rosterTransitions.entries()) {
   assert.equal(row.path,path);assert.deepEqual([row.parent,row.commit],commits[index]);assert.equal(row.before.path,path);assert.equal(row.after.path,path);
@@ -172,7 +185,9 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   assert.ok(equal(physical(ref.path), committed));
  }
  check(git(['show', animation.baseline.parent + ':' + animation.baseline.path]), animation.baseline.before);
- const currentContext = JSON.parse(previous);
+ const contextBytes = git(['show', context.transition.commit + ':' + path]);
+ check(contextBytes, context.transition.after);
+ const currentContext = JSON.parse(contextBytes);
  const contextRows = new Map(currentContext.symbol_uses.map(row => [roleKey(row), row]));
  assert.deepEqual([...contextRows.keys()], [...retiredRows.keys()]);
  const contextChanges = [...contextRows]
@@ -213,8 +228,41 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   source_snapshot_history: retiredRoster.source_snapshot_history,
   current_source_population_sha256: retiredRoster.current_source_population_sha256,
   current_uses: retiredRoster.current_uses}, retiredRoster);
+ const witnessSupport = [witness.review, witness.proof, ...witness.sources];
+ for (const ref of witnessSupport) {
+  const committed = git(['show', witness.transition.commit + ':' + ref.path]);
+  check(committed, ref);
+  assert.ok(equal(physical(ref.path), committed));
+ }
+ const witnessRoster = JSON.parse(previous);
+ const witnessRows = new Map(witnessRoster.symbol_uses.map(row => [roleKey(row), row]));
+ assert.deepEqual([...witnessRows.keys()], [...contextRows.keys()]);
+ const witnessChanges = [...witnessRows].filter(([key, row]) =>
+  JSON.stringify(contextRows.get(key)) !== JSON.stringify(row));
+ assert.deepEqual(witnessChanges.map(([key]) => JSON.parse(key)), witness.changed_keys);
+ assert.equal(witnessChanges.length, 17);
+ const witnessReview = JSON.parse(physical(witness.review.path));
+ assert.equal(witnessReview.status, 'reviewed');
+ assert.equal(witnessReview.line, 'main');
+ assert.deepEqual(witnessReview.reviews.map(roleKey).sort(), witnessChanges.map(([key]) => key).sort());
+ for (const [key, row] of witnessChanges) {
+  const prior = contextRows.get(key);
+  const source = witness.sources.find(ref => ref.path === 'projects/ngx-material-legacy/' + row.file);
+  assert.equal(row.candidate_source_sha256, source.sha256);
+  assert.deepEqual(row.source_review, witness.review);
+  assert.deepEqual(row.source_review_history.slice(0, -1), prior.source_review_history ?? []);
+  assert.deepEqual(row.source_review_history.at(-1).prior_source_review, prior.source_review);
+  const normalized = {...row, source_review: prior.source_review};
+  if (Object.hasOwn(prior, 'source_review_history')) normalized.source_review_history = prior.source_review_history;
+  else delete normalized.source_review_history;
+  assert.deepEqual(normalized, prior);
+ }
+ assert.equal(currentContext.status, 'in-progress');
+ assert.equal(witnessRoster.status, 'closed');
+ assert.deepEqual({...witnessRoster, symbol_uses: currentContext.symbol_uses, status: currentContext.status},
+  currentContext);
  assert.ok(equal(physical(path), previous));
- const CURRENT = context.transition.after;
+ const CURRENT = witness.transition.after;
 
  const a=JSON.parse(old),b=JSON.parse(next),changed=[];assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);
  for(let i=0;i<336;i++){
@@ -237,7 +285,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const references = new Map();
  for (const ref of [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
   SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport,
-  CONTEXT_CONTINUATION, ...contextSupport, ...support]) {
+  CONTEXT_CONTINUATION, ...contextSupport, WITNESS_CONTINUATION, ...witnessSupport, ...support]) {
   if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
   else references.set(ref.path, {...ref});
  }
