@@ -149,6 +149,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
   'scripts/layout-service-caller-roles.mjs', 'scripts/portal-caller-roles.mjs', 'tests/test_menu_focus_runtime.py',
  ];
  assert.deepEqual(callers.steps.map(step => step.path), callerPaths);
+ const blobId = raw => createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex');
  const callerTransitions = callers.steps.map(({path, parent, commit, before, after, patch_sha256}) => {
   assert.equal(before.path, path);
   assert.equal(after.path, path);
@@ -157,8 +158,16 @@ export function historicalRepairLiveSourceSuccessor({root}){
   const archived = git(['show', parent + ':' + path]), live = git(['show', commit + ':' + path]);
   exact(archived, before);
   exact(live, after);
-  assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv', parent, commit, '--', path])),
-   patch_sha256);
+  if (path.endsWith('.json.gz')) {
+   // Git versions may select different compression or delta encodings for the
+   // same binary edit. Verify the modes and complete committed blob identities.
+   const delta = git(['diff-tree', '-r', '--no-commit-id', '--raw', '--no-renames', '--abbrev=40',
+    parent, commit, '--', path]);
+   assert.equal(delta.toString(), `:100644 100644 ${blobId(archived)} ${blobId(live)} M\t${path}\n`);
+  } else {
+   assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv', parent, commit, '--', path])),
+    patch_sha256);
+  }
   assert.ok(same(physical(path), live));
   add(after);
   return {before, after, accepted:[before, after]};
