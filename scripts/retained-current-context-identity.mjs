@@ -14,6 +14,8 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
 const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
+const PRODUCT_CONTINUATION = {path: 'compatibility/rc/retained-current-context-product-continuation-v1.json',
+ sha256: '28b681a7aec237d7a8fa89b3398cc60a50456bac20892bbb8d233ec905f9b977', bytes: 7302};
 const BASE='4e6f608402e99da9fb550bb46040aa68a648440a';
 const SUCCESSOR='5064419bd6dd267bb26fe4562c36c40c3aa3bd5d';
 const SUCCESSOR_TREE='11504a891db8b74b8f52bae92c085fbcde210888';
@@ -748,15 +750,68 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const continuation=new Map();for(const row of CURRENT_DELTA){assert.ok(!continuation.has(row.path));assert.deepEqual(intermediateByPath.get(row.path),row.before);assert.equal(row.after.path,row.path);continuation.set(row.path,row);}
  assert.equal(continuation.size,38);
  assert.deepEqual(git(['diff','--name-status','--no-renames',SUCCESSOR,CURRENT,'--','projects/ngx-material-legacy',...oldInputs.map(ref=>ref.path)]).toString().trim().split('\n'),CURRENT_DELTA.map(row=>'M\t'+row.path));
- const products=intermediateProducts.map(ref=>continuation.get(ref.path)?.after??ref),currentInputs=intermediateInputs.map(ref=>continuation.get(ref.path)?.after??ref);
- verifyGit(SUCCESSOR,intermediate,SUCCESSOR);verifyGit(CURRENT,[...products,...currentInputs],CURRENT);
+ const currentProducts=intermediateProducts.map(ref=>continuation.get(ref.path)?.after??ref),currentInputs=intermediateInputs.map(ref=>continuation.get(ref.path)?.after??ref);
+ verifyGit(SUCCESSOR,intermediate,SUCCESSOR);verifyGit(CURRENT,[...currentProducts,...currentInputs],CURRENT);
  // The inventory's seven candidate identities are a committed source update;
  // the previous receipt remains comparison data and does not grant execution.
  assert.equal(git(['rev-list','--parents','-n','1',METADATA_COMMIT]).toString().trim(),METADATA_COMMIT+' '+METADATA_PARENT);git(['merge-base','--is-ancestor',CURRENT,METADATA_PARENT]);git(['merge-base','--is-ancestor',METADATA_COMMIT,'HEAD']);assert.equal(git(['rev-parse',METADATA_COMMIT+'^{tree}']).toString().trim(),METADATA_TREE);
  assert.deepEqual(git(['diff','--name-status','--no-renames',CURRENT,METADATA_COMMIT,'--','projects/ngx-material-legacy',...oldInputs.map(ref=>ref.path)]).toString().trim().split('\n'),['M\t'+METADATA_BEFORE.path]);assert.deepEqual(currentInputs.find(ref=>ref.path===METADATA_BEFORE.path),METADATA_BEFORE);verifyGit(METADATA_PARENT,[METADATA_BEFORE],METADATA_PARENT);verifyGit(METADATA_COMMIT,[METADATA_AFTER],METADATA_COMMIT);identity(METADATA_BEFORE);
- const inputs=currentInputs.map(ref=>ref.path===METADATA_BEFORE.path?METADATA_AFTER:ref);verifyGit(METADATA_COMMIT,[...products,...inputs],METADATA_COMMIT);
+ const metadataInputs=currentInputs.map(ref=>ref.path===METADATA_BEFORE.path?METADATA_AFTER:ref);
+ verifyGit(METADATA_COMMIT,[...currentProducts,...metadataInputs],METADATA_COMMIT);
+ for (const ref of [...currentProducts, ...metadataInputs]) identity(ref);
+ const latest = JSON.parse(member(PRODUCT_CONTINUATION));
+ add(PRODUCT_CONTINUATION);
+ assert.equal(latest.schema_version, 1);
+ assert.equal(latest.role, 'main-retained-current-context-input-and-option-source-continuation');
+ assert.equal(latest.source_base, METADATA_COMMIT);
+ for (const [key, expected] of Object.entries({source_only:true, historical_execution_reattributed:false,
+  artifact_or_audit_admission_granted:false, g11_claim:'not-passed'})) assert.equal(latest[key], expected);
+ assert.deepEqual(latest.previous, PACKET);
+ const latestCut = latest.source_checkpoint;
+ assert.match(latestCut, /^[a-f0-9]{40}$/);
+ git(['merge-base', '--is-ancestor', METADATA_COMMIT, latestCut]);
+ git(['merge-base', '--is-ancestor', latestCut, 'HEAD']);
+ assert.equal(git(['rev-parse', latestCut + '^{tree}']).toString().trim(), latest.source_tree);
+ const framePaths = ['projects/ngx-material-legacy', ...metadataInputs.map(ref => ref.path)];
+ const latestPaths = [
+  'projects/ngx-material-legacy/legacy-core/option/option.spec.ts',
+  'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',
+  'projects/ngx-material-legacy/legacy-input/input.spec.ts',
+  'projects/ngx-material-legacy/legacy-input/input.ts',
+  METADATA_AFTER.path,
+ ];
+ assert.deepEqual(latest.transitions.map(row => row.path), latestPaths);
+ assert.deepEqual(latest.transitions.map(row => row.steps.length), [1, 1, 1, 1, 2]);
+ assert.deepEqual(git(['diff', '--name-status', '--no-renames', METADATA_COMMIT, latestCut, '--', ...framePaths])
+  .toString().trim().split('\n'), latestPaths.map(path => 'M\t' + path));
+ assert.equal(git(['log', '--format=%H', latestCut + '..HEAD', '--', ...framePaths]).length, 0);
+ const priorRefs = new Map([...currentProducts, ...metadataInputs].map(ref => [ref.path, ref]));
+ const latestRefs = new Map();
+ for (const {path, steps} of latest.transitions) {
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', METADATA_COMMIT + '..' + latestCut, '--', path])
+   .toString().trim().split('\n'), steps.map(step => step.source_commit));
+  let previous = priorRefs.get(path);
+  for (const step of steps) {
+   const {source_parent: parent, source_commit: commit, before, after} = step;
+   assert.deepEqual(before, previous);
+   assert.equal(after.path, path);
+   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), `${commit} ${parent}`);
+   verifyGit(parent, [before], latestCut);
+   verifyGit(commit, [after], latestCut);
+   identity(after);
+   previous = after;
+  }
+  latestRefs.set(path, previous);
+ }
+ verifyGit(latestCut, [...latestRefs.values()], latestCut);
+ for (const ref of latest.support) {
+  member(ref);
+  add(ref);
+ }
+ const products=currentProducts.map(ref=>latestRefs.get(ref.path)??ref);
+ const inputs=metadataInputs.map(ref=>latestRefs.get(ref.path)??ref);
  for(const ref of intermediate)identity(ref);
- const productPaths=products.map(ref=>ref.path);assert.deepEqual(productPaths,[...new Set(productPaths)].sort());assert.deepEqual(git(['ls-tree','-r','--name-only',CURRENT,'--','projects/ngx-material-legacy']).toString().trim().split('\n'),productPaths);
+ const productPaths=products.map(ref=>ref.path);assert.deepEqual(productPaths,[...new Set(productPaths)].sort());assert.deepEqual(git(['ls-tree','-r','--name-only',latestCut,'--','projects/ngx-material-legacy']).toString().trim().split('\n'),productPaths);
  // The original 1120/68 frame remains authenticated history, never a current physical read.
  for(const ref of [...oldProducts,...oldInputs])identity(ref);
  for(const ref of [...products,...inputs]){assert.ok(!current.has(ref.path));current.set(ref.path,clean(ref));identity(ref);add(ref);}
