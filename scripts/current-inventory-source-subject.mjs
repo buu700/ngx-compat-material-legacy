@@ -44,6 +44,8 @@ const VIEWPORT_MOTION_CONTINUATION = {path: 'compatibility/rc/current-inventory-
   sha256: '7eb88ada8ba76ec32dfd93bfb581a10befb985a17fec7f2b00669b62fa54294a', bytes: 13154};
 const TAB_BASE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-tab-base-source-v1.json',
   sha256: '3488e495e12b1d94efe8990752c31c81bcd391f94e88db0dfbef9b63d3a22d58', bytes: 13527};
+const AUTOCOMPLETE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-autocomplete-source-v1.json',
+  sha256: '83f43f17d88b7eee4a7b3efa2cd27bfb8cae2bb3f2104de8d62b903d64866012', bytes: 13616};
 const RETAINED_BUILD_CONTINUATION = {path: 'compatibility/rc/current-inventory-retained-build-source-continuation-v1.json',
   sha256: '32ec8568a12fe095ab496c7040e60a97dafde7d23114ca912953342cc02fe7ca', bytes: 3505};
 const F9_COMMITS=["8b7b76d2b83141a59f33c568effd023c302d77d7","5628e94b86a477d285bf706fc42c67c059387a48","cdee8672eb721a4e9c9b72caabb3ddcc6b41bab2","3cf626fd4dd66f231fb64e36d6fa63cbcb2ae14e","f9878857fc68cb498ad88982ff0fe38d9bfab206","3dd03808bc6a5162eb7b64fef1e68ba0485f385d","9c19d5cba22d0d135e138b10c766e8eca45b7bb7","d1bbc7469a8eab0a3a0b7ada010ad4d40a705441","bb791717551483e68aa725ae2b86a6b4ba24def7","e953e1db89b12deab37b80727ee6bfa52bcce8c3","38ee8359c688c039c6ae1db858f11282241d53ff","fe8ae6e00456f7405b462b5587b87a0f9ac598c7","42481c5911d6b7b0185993a57219d796834f0abe","673fadc2b9aff4934f6ea595a5cdfb33b5a37352","6382b551837cab945a3785db0c3e8059b3d482a7","2e2701eb75308d7e036c6bbb917037494ded11a0","3e2ccc7b763d14fc56dbfcd3626cb21b31290551","d805d57a4372a77a7f55c074e8e2bd39d4034d1e","ebca583e53c34933f59f55ba83eb8bb608772178","8e2c49b8e1ed39fbac29627aecf845da3ca2a9fd","0092bf6f29531f6b06c464a3f479261f6fd6ea21","0bb3b83cadead8e414ff1ca5538a237e8dce48e6","218f002aed023ae4fa6a6b3fe8b6a2678aeaf014","9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c"];
@@ -245,8 +247,22 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(tabBase[key], ownedRoles[key]);
  assert.equal(tabBase.transition.rows.length, 10);
  assert.deepEqual(tabBase.transition.before, ownedRoles.transitions.at(-1).after);
- const peerRoleTransitions = [...peerRole.transitions, ...ownedRoles.transitions, tabBase.transition];
- const peerEvidence = [PEER_ROLE_CONTINUATION, VIEWPORT_MOTION_CONTINUATION, TAB_BASE_CONTINUATION];
+ const autocompleteRaw = physical(AUTOCOMPLETE_CONTINUATION.path);
+ check(autocompleteRaw, AUTOCOMPLETE_CONTINUATION);
+ const autocomplete = JSON.parse(autocompleteRaw);
+ assert.equal(autocomplete.schema_version, 1);
+ assert.equal(autocomplete.role, 'current-inventory-main-autocomplete-source-successor');
+ assert.deepEqual(autocomplete.previous, TAB_BASE_CONTINUATION);
+ for (const key of ['source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+   'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(autocomplete[key], tabBase[key]);
+ assert.equal(autocomplete.transition.rows.length, 10);
+ assert.deepEqual(autocomplete.transition.before, tabBase.transition.after);
+ const autocompleteInput = git(['show', autocomplete.transition.source_commit + ':' + autocomplete.reviewed_input.path]);
+ check(autocompleteInput, autocomplete.reviewed_input);
+ assert.ok(equal(physical(autocomplete.reviewed_input.path), autocompleteInput));
+ const peerRoleTransitions = [...peerRole.transitions, ...ownedRoles.transitions, tabBase.transition, autocomplete.transition];
+ const peerEvidence = [PEER_ROLE_CONTINUATION, VIEWPORT_MOTION_CONTINUATION, TAB_BASE_CONTINUATION,
+   AUTOCOMPLETE_CONTINUATION, autocomplete.reviewed_input];
  for (const step of peerRoleTransitions) {
   const ref = step.evidence;
   const committed = git(['show', step.source_commit + ':' + ref.path]);
