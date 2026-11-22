@@ -15,6 +15,8 @@ const CONTEXT_CONTINUATION={path:'compatibility/rc/retained-validator-context-su
 const METADATA_CONTINUATION={path:'compatibility/rc/retained-validator-context-successor-a0b77.json',sha256:'3b212875082485079b0def1efbb881bf0cbab2de6a4302ea69f3f6c2074d13fa',bytes:2524};
 const BUILD_CONTINUATION={path:'compatibility/rc/retained-validator-build-context-successor-3ac.json',sha256:'44477a92abc7e9edc3a91722d846450d3a7c0719ee80c24b80208d87a8f76cf6',bytes:937};
 const CONSOLIDATION_CONTINUATION={path:'compatibility/rc/retained-validator-consolidation-source-fd55-v1.json',sha256:'27300dcc8c0fd1f71855de34a35b6727bcda7e6f9980ac33b160db00d6144715',bytes:4098};
+const LATEST_CONTEXT = {path: 'compatibility/rc/retained-validator-current-input-option-sources-v1.json',
+ sha256: '93540d8bd1a1bc290b828cc816eee0111fe60e6d46ba16c967e1ddd15f18aa33', bytes: 5908};
 const AUTHORITY='1c4ace0fa7a0e7cc4d3e919f415e05ca5e46f3c0',INTERMEDIATE='4e6f608402e99da9fb550bb46040aa68a648440a',CURRENT='1b81670bc1390da94e7928c0fb24f361e1af08e8';
 const PATHS=['scripts/upstream-build-scope-evidence.mjs','scripts/upstream-test-consolidation-evidence.mjs','scripts/upstream-bazel-build-scope.mjs'];
 const sha=raw=>createHash('sha256').update(raw).digest('hex'),clean=ref=>({path:ref.path,sha256:ref.sha256,bytes:ref.bytes});
@@ -75,6 +77,35 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  assert.equal(git(['rev-list','--parents','-n','1',metadataCommit]).toString().trim(),metadataCommit+' '+metadataParent);git(['merge-base','--is-ancestor',continuationCommit,metadataParent]);git(['merge-base','--is-ancestor',metadataCommit,'HEAD']);assert.deepEqual(metadata.transitions.map(row=>row.path),continuationPaths);assert.deepEqual(git(['diff','--name-status','--no-renames',metadataParent,metadataCommit]).toString().trim().split('\n'),continuationPaths.map(path=>'M\t'+path));for(let i=0;i<continuationPaths.length;i++){const row=metadata.transitions[i];assert.equal(row.before.path,row.path);assert.equal(row.after.path,row.path);assert.deepEqual(row.before,continuation.transitions[i].after);}verifyGit(metadataParent,metadata.transitions.map(row=>row.before));verifyGit(metadataCommit,metadata.transitions.map(row=>row.after));
  const buildRaw=physical(BUILD_CONTINUATION.path);exact(buildRaw,BUILD_CONTINUATION);const build=JSON.parse(buildRaw),buildParent='6f134e962163d84257468e6539f1f2e4c9f539e2',buildCommit='3ac10c5438c5636504f7dd909bf7c50387c649d7';assert.equal(build.schema_version,1);assert.equal(build.role,'retained-validator-build-context-source-continuation');assert.equal(build.source_parent,buildParent);assert.equal(build.source_commit,buildCommit);for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(build[key],value,key);assert.equal(git(['rev-list','--parents','-n','1',buildCommit]).toString().trim(),buildCommit+' '+buildParent);git(['merge-base','--is-ancestor',buildCommit,'HEAD']);assert.equal(build.transition.path,'scripts/retained-current-build-context.mjs');assert.deepEqual(build.transition.before,packet.support.find(ref=>ref.path===build.transition.path));assert.equal(build.transition.after.path,build.transition.path);verifyGit(buildParent,[build.transition.before]);verifyGit(buildCommit,[build.transition.after]);
  const consolidationRaw=physical(CONSOLIDATION_CONTINUATION.path);exact(consolidationRaw,CONSOLIDATION_CONTINUATION);const consolidation=JSON.parse(consolidationRaw),consolidationParent='e74f9b96f0ea8b25d3455d7447602d32bdbd838d',consolidationCommit='fd55b5545d229783e9a95d1a6fbac55510674685';assert.equal(consolidation.schema_version,1);assert.equal(consolidation.role,'retained-validator-consolidation-source-continuation');assert.equal(consolidation.source_parent,consolidationParent);assert.equal(consolidation.source_commit,consolidationCommit);for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(consolidation[key],value,key);assert.equal(git(['rev-list','--parents','-n','1',consolidationCommit]).toString().trim(),consolidationCommit+' '+consolidationParent);git(['merge-base','--is-ancestor',consolidationCommit,'HEAD']);assert.deepEqual(consolidation.transitions.map(row=>row.path),['scripts/upstream-test-consolidation-evidence.mjs','scripts/retained-current-consolidation-context.mjs']);assert.deepEqual(consolidation.transitions[0].before,packet.programs[1].current);assert.deepEqual(consolidation.transitions[1].before,packet.support.find(ref=>ref.path===consolidation.transitions[1].path));for(const row of consolidation.transitions){assert.equal(row.before.path,row.path);assert.equal(row.after.path,row.path);}verifyGit(consolidationParent,consolidation.transitions.map(row=>row.before));verifyGit(consolidationCommit,consolidation.transitions.map(row=>row.after));assert.deepEqual(consolidation.support.map(row=>row.reference.path),['scripts/retained-f10-build-source-context.mjs','compatibility/rc/retained-f10-build-source-context-696.json','scripts/harness-animation-preparation-evidence.mjs','compatibility/rc/harness-animation-preparation-owned-mode-2c51.json','scripts/retained-f10-inventory-source-context.mjs','compatibility/rc/retained-f10-inventory-source-context-ce9.json','compatibility/rc/retained-main-consolidation-source-continuation-3ac.json']);assert.deepEqual(consolidation.support.map(row=>row.commit),[...Array(4).fill(buildCommit),...Array(3).fill(consolidationCommit)]);for(const row of consolidation.support)verifyGit(row.commit,[row.reference]);
+ const latestRaw=physical(LATEST_CONTEXT.path);
+ exact(latestRaw,LATEST_CONTEXT);
+ const latest=JSON.parse(latestRaw);
+ assert.equal(latest.schema_version,1);
+ assert.equal(latest.role,'retained-validator-current-input-option-sources');
+ for(const [key,value] of Object.entries({source_only:true,historical_programs_executed:false,
+  historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'})) assert.equal(latest[key],value);
+ assert.deepEqual(latest.previous,[METADATA_CONTINUATION,CONSOLIDATION_CONTINUATION]);
+ const testImportPath='scripts/upstream-test-import-cleanup-evidence.mjs';
+ assert.deepEqual(latest.programs.map(row=>row.path),
+  [successorPaths[0],consolidation.transitions[1].path,testImportPath,...continuationPaths.slice(1)]);
+ assert.deepEqual(latest.programs.map(row=>row.steps.length),[1,1,2,1,1]);
+ const archivedBefore=new Map([...metadata.transitions,consolidation.transitions[1]].map(row=>[row.path,row.after]));
+ const latestRefs=new Map();
+ for(const {path,steps} of latest.programs){
+  const start=steps[0].source_parent;
+  assert.deepEqual(git(['log','--format=%H','--reverse',start+'..HEAD','--',path]).toString().trim().split('\n'),
+   steps.map(step=>step.source_commit));
+  let previous=archivedBefore.get(path)??steps[0].before;
+  for(const {source_parent:parent,source_commit:commit,before,after} of steps){
+   assert.deepEqual(before,previous);
+   assert.equal(after.path,path);
+   assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+   verifyGit(parent,[before]);
+   verifyGit(commit,[after]);
+   previous=after;
+  }
+  latestRefs.set(path,previous);
+ }
  const bound=new Map(),identities=new Map();
  const add=ref=>{const normalized=clean(ref),prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,normalized);else bound.set(ref.path,normalized);};
  add({path:SELF,sha256:sha(image),bytes:image.length});add(PACKET);add(packet.source_input);
@@ -85,8 +116,10 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
   const known=new Map();for(const ref of [row.before,row.intermediate,row.current,...(row.path===consolidation.transitions[0].path?[consolidation.transitions[0].after]:[])]){const prior=known.get(ref.sha256);if(prior)assert.deepEqual(prior,clean(ref));else known.set(ref.sha256,clean(ref));}
   const current=row.path===consolidation.transitions[0].path?consolidation.transitions[0].after:row.current;identities.set(row.path,{known,current:clean(current)});add(current);
  }
- for(const ref of packet.support)add(ref.path===successorPaths[0]?metadata.transitions[0].after:ref.path===build.transition.path?build.transition.after:ref.path===consolidation.transitions[1].path?consolidation.transitions[1].after:ref);
- add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);for(const row of consolidation.support)add(row.reference);for(const row of metadata.transitions.slice(1))add(row.after);
+ for(const ref of packet.support)add(latestRefs.get(ref.path)??(ref.path===build.transition.path?build.transition.after:ref));
+ add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);for(const row of consolidation.support)add(row.reference);
+ for(const row of metadata.transitions.slice(1))add(latestRefs.get(row.path));
+ add(LATEST_CONTEXT);add(latest.product_context);add(latestRefs.get(testImportPath));
  let checking=false,reentered=false;
  const assertCurrent=()=>{
   if(checking){reentered=true;throw new Error('retained validator program reentry');}
