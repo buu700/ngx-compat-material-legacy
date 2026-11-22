@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "source": {
+    "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+    "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+    "bytes": 13945,
+    "cut": "c3d2c29d8fc59ba56aef123d7194e40f5949fa33"
+  },
+  "findings": [
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "uses": [
+        {
+          "kind": "CallExpression",
+          "line": 35,
+          "text": "inject(DOCUMENT)"
+        }
+      ],
+      "consumerUses": [
+        {
+          "line": 323,
+          "text": "this._document.querySelectorAll(\n      'body > .cdk-overlay-container [aria-modal=\"true\"]',\n    )"
+        }
+      ]
+    },
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/core",
+      "symbol": "ChangeDetectorRef",
+      "uses": [
+        {
+          "kind": "TypeReference",
+          "line": 80,
+          "text": "ChangeDetectorRef"
+        }
+      ],
+      "consumerUses": [
+        {
+          "line": 212,
+          "text": "this._changeDetectorRef.markForCheck()"
+        },
+        {
+          "line": 213,
+          "text": "this._changeDetectorRef.detectChanges()"
+        },
+        {
+          "line": 233,
+          "text": "this._changeDetectorRef.markForCheck()"
+        }
+      ]
+    },
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "uses": [
+        {
+          "kind": "TypeReference",
+          "line": 79,
+          "text": "ElementRef<HTMLElement>"
+        }
+      ],
+      "consumerUses": [
+        {
+          "line": 238,
+          "text": "this._elementRef.nativeElement.setAttribute('mat-exit', '')"
+        },
+        {
+          "line": 295,
+          "text": "this._elementRef.nativeElement"
+        },
+        {
+          "line": 376,
+          "text": "this._elementRef.nativeElement.querySelector('[aria-hidden]')"
+        },
+        {
+          "line": 377,
+          "text": "this._elementRef.nativeElement.querySelector('[aria-live]')"
+        }
+      ]
+    }
+  ],
+  "peers": [
+    {
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "version": "22.1.7",
+      "manifest_sha256": "610955815577349ba2ed3b9984e59e301e024a7dce9407419d38c1c461ac2baf",
+      "public_entry_sha256": "a4ea1dd9f7148d674456538876f11df2b837479ffe47379f7417b1c70b3cd0f4",
+      "declarations": [
+        {
+          "kind": "VariableDeclaration",
+          "sha256": "7b7a495a7a3f2f0a0dda484b40c551df4b2948ec419f3090f416876b537261ee"
+        }
+      ]
+    },
+    {
+      "module": "@angular/core",
+      "symbol": "ChangeDetectorRef",
+      "version": "22.1.7",
+      "manifest_sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf",
+      "public_entry_sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+      "declarations": [
+        {
+          "kind": "ClassDeclaration",
+          "sha256": "b4d4ec62415c4e359e19e2168a57d77854e51839de96ac2bba571c02cece90af"
+        }
+      ]
+    },
+    {
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "version": "22.1.7",
+      "manifest_sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf",
+      "public_entry_sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+      "declarations": [
+        {
+          "kind": "ClassDeclaration",
+          "sha256": "56c9bf5f3aa09a7c97b1eca9ecc1d8cf02cb02497eb38eb68a12d536f854de8e"
+        }
+      ]
+    }
+  ],
+  "roster_rows": [
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/core",
+      "symbol": "ChangeDetectorRef",
+      "source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    }
+  ],
+  "rejected_source_changes": 5,
+  "restored": true,
+  "native_packed_or_floor_runtime_qualified": false,
+  "g11_claim": "not-passed",
+  "packed_producer_history": {
+    "prior": {
+      "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+      "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+      "bytes": 16904,
+      "commit": "d757ee1c1e0623a194c3ade482ae1977144d631c"
+    },
+    "physical": {
+      "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+      "sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+      "bytes": 16909,
+      "commit": "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+    },
+    "producer_requalified": false,
+    "packed_cva_and_native_date_gates_closed": false
+  }
+}

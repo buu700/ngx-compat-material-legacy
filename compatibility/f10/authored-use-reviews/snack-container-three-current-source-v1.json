@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Three retained snack bar constructor and document source roles. Packed-CVA, NativeDate, and native browser evidence remain separately required.",
+  "reviews": [
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+      "decision": "The unchanged class injects the public DOCUMENT token once. The exact reference is the injected document used to query aria-modal overlays and add the live element ID to aria-owns. The selected minimum common declaration exports the token. The finding covers the current token and its call site, with accessibility behavior dependent on separate native observations.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/snack-container-three-current-source-proof-v1.json",
+          "sha256": "4a6e32fcd35fa6c692104fdde49bb33f1f0812778fb3acbff7446c21503ec1da",
+          "bytes": 5596
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295",
+          "bytes": 4405819
+        }
+      ]
+    },
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/core",
+      "symbol": "ChangeDetectorRef",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+      "decision": "The unchanged constructor injects the public ChangeDetectorRef. The same reference calls markForCheck and detectChanges on enter and markForCheck on exit. The selected minimum core declaration exports both APIs. The finding covers the current change-detection binding and these exact calls, with native timing and packed behavior still open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/snack-container-three-current-source-proof-v1.json",
+          "sha256": "4a6e32fcd35fa6c692104fdde49bb33f1f0812778fb3acbff7446c21503ec1da",
+          "bytes": 5596
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295",
+          "bytes": 4405819
+        }
+      ]
+    },
+    {
+      "file": "legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+      "decision": "The unchanged protected constructor parameter is the public ElementRef<HTMLElement>. It provides the native exit marker, panel class target, and attached inert and live element queries. The selected minimum core declaration exports this type. The finding covers these authored host references without attaching packed runtime or NativeDate qualification.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/snack-container-three-current-source-proof-v1.json",
+          "sha256": "4a6e32fcd35fa6c692104fdde49bb33f1f0812778fb3acbff7446c21503ec1da",
+          "bytes": 5596
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295",
+          "bytes": 4405819
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}
