@@ -3,6 +3,13 @@
   "role": "Exact historical/owned signature pairs that are intentional legacy differences. They are not matches. An unlisted pair still fails.",
   "differences": [
     {
+      "symbol_id": "legacy-table/primary/MatLegacyColumnDef",
+      "classification": "intentional-legacy-difference",
+      "historical_signature": "protected method _updateColumnCssClassName():*",
+      "owned_signature": null,
+      "rationale": "The owned cells apply the historical Material class through the public column name. At the 21.2.14 CDK floor, the protected parent override remains inherited. A strict TypeScript 5.9.2 subclass calling super compiled, and the actual packed class dispatched to that override when renamed. Constructed header, data and footer cells retain both historical class prefixes. This difference records only the missing own declaration."
+    },
+    {
       "symbol_id": "legacy-chips/primary/MatLegacyChipInput",
       "classification": "intentional-legacy-difference",
       "historical_signature": "public method _keyup(KeyboardEvent):*",
