@@ -232,7 +232,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: 'fb58b87be6d343129db1303f167f666f386dc5e9dfcab583533022b3d942e295', bytes: 90413}));
+    sha256: '7712d6795b4df7e01c17e719ca74c036cccd5e7fb06d9bde8e2e7cb3f47decd2', bytes: 90758}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -240,7 +240,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
   const history = currentInventory.owner_history;
-  assert.equal(history.length, 23);
+  assert.equal(history.length, 24);
   assert.deepEqual(history.map(row => row.path), Array(history.length).fill(ownerPath));
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'), history.map(row => row.commit));
@@ -887,9 +887,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const checkerCurrent = sassToolCurrent.get(checkerPath);
   assert.deepEqual(checkerCurrent.before, bidiChecker.after);
   assert.deepEqual(bidiInventory.qualify(bidiChecker.after), checkerCurrent.after);
+  const sassCallback = JSON.parse(member({path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
+    sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601}));
+  assert.deepEqual(sassCallback.after, checkerCurrent.after);
+  const intermediateChecker = bidiInventory.comparisonBytes(sassCallback.before);
+  matches(intermediateChecker, sassCallback.before);
+  assert.ok(equalBytes(edited(intermediateChecker, sassCallback.edits), checkerCurrent.bytes));
   epochMember(liveChecker.helper);
   checkerIdentities.push({ref: liveChecker.after, bytes: liveCheckerBytes},
-    {ref: bidiChecker.after, bytes: bidiCheckerBytes}, {ref: checkerCurrent.after, bytes: checkerCurrent.bytes});
+    {ref: bidiChecker.after, bytes: bidiCheckerBytes}, {ref: sassCallback.before, bytes: intermediateChecker},
+    {ref: checkerCurrent.after, bytes: checkerCurrent.bytes});
   domainOverlays.set(checkerPath, {update: {...checker, after: checkerCurrent.after,
     path: checkerPath, domain: 'reviewed checker dispatch source'}, identities: checkerIdentities});
   // The independently reviewed root propagation changes this one call site.
