@@ -372,12 +372,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='2f3ba891d445fa255ce0a47731a21e99d2a3b7d31f12147bc2aa103685167851', bytes=98766)))
+                sha256='35871c5dc2578a54f24562f3e417be4481d90fd17a627f8de8171cb39002af56', bytes=99832)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 29
+            assert [row['path'] for row in history] == [owner_path] * 30
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -504,13 +504,31 @@ class CurrentSassToolReferences:
             self._member(retained_context['product_context'])
             programs = retained_context['programs'] + retained_build['updates']
             assert len({program['path'] for program in programs}) == len(programs) == 8
+            test_ledger = json.loads(self._member(owner_source['test_ledger_tool_successor']))
+            assert test_ledger['role'] == 'main-current-inventory-test-ledger-tool-source'
+            assert test_ledger['line'] == 'main'
+            proof_ref, validator = test_ledger['proof'], test_ledger['validator']
+            assert validator['path'] == 'scripts/retained-validator-program-source.mjs'
+            proof_raw = self._member(proof_ref)
+            proof_commit = validator['source_commit']
+            assert proof_raw == _git_images(self.root, [
+                dict(commit=proof_commit, path=proof_ref['path'])])[proof_commit, proof_ref['path']]
+            proof = json.loads(proof_raw)
+            assert proof['role'] == 'main-current-test-ledger-program-continuation'
+            retained_tooltip = tooltip_and_spinner['retained_context']
+            assert proof['tooltip_identity']['source_commit'] == retained_tooltip['source_commit']
+            assert reference_at(proof['tooltip_identity']['after']) == retained_tooltip['after']
+            assert [row['path'] for row in proof['programs']] == [retained_tooltip['path'],
+                'scripts/retained-current-consolidation-context.mjs', 'scripts/upstream-test-import-cleanup-evidence.mjs']
+            test_programs = {step['path']: step for step in [*proof['programs'], validator]}
             for program in programs:
                 member, steps = program['path'], program['steps']
-                retained_tooltip = tooltip_and_spinner['retained_context']
                 if member == retained_tooltip['path']:
                     assert retained_tooltip['source_commit'] == '59d51bc9e708abeb4441a62d1929a768ca46c863'
                     assert retained_tooltip['before'] == reference_at(steps[-1]['after'])
                     steps = [*steps, retained_tooltip]
+                if member in test_programs:
+                    steps = [*steps, test_programs[member]]
                 refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
                 history_start = refs[0][0]
                 actual = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
