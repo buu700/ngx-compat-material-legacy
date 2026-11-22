@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='fb58b87be6d343129db1303f167f666f386dc5e9dfcab583533022b3d942e295', bytes=90413)))
+                sha256='7712d6795b4df7e01c17e719ca74c036cccd5e7fb06d9bde8e2e7cb3f47decd2', bytes=90758)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 23
+            assert [row['path'] for row in history] == [owner_path] * 24
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -1657,8 +1657,18 @@ class CurrentSassToolReferences:
             checker_current, checker_current_bytes = tool_history[checker_path]
             assert checker_current['before'] == bidi_checker['after']
             assert checker_current['after'] == bidi_live[checker_path]
+            sass_callback = json.loads(self._member(dict(
+                path='compatibility/rc/main-sass-checker-callback-source-v1.json',
+                sha256='50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes=2601)))
+            assert sass_callback['after'] == checker_current['after']
+            intermediate_key = (sass_callback['source_parent'], checker_path)
+            intermediate_checker = _git_images(
+                self.root, [dict(commit=intermediate_key[0], path=checker_path)])[intermediate_key]
+            _matches(intermediate_checker, sass_callback['before'])
+            assert _edited(intermediate_checker, sass_callback['edits']) == checker_current_bytes
             epoch_member(live_checker['helper'])
             identities.extend([(live_checker['after'], live_bytes), (bidi_checker['after'], bidi_checker_bytes),
+                               (sass_callback['before'], intermediate_checker),
                                (checker_current['after'], checker_current_bytes)])
             domain_overlays[checker_path] = ({**checker, 'after': checker_current['after'],
                 'path': checker_path, 'domain': 'reviewed checker dispatch source'}, identities)
