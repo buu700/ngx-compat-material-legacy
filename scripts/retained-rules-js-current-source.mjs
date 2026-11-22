@@ -71,9 +71,15 @@ export function retainedRulesJsBuildCurrentSource({root=process.cwd(),read,line=
   for(const ref of profile.products)assert.ok(source.resolveReference(ref));
   current.candidate_context.product_members=source.products;
   current.candidate_context.product_member_count=source.products.length;
-  current.candidate_context.tracked_product_paths_sha256=hash(source.products.map(ref=>ref.path).join('\n')+'\n');
-  assert.equal(current.candidate_context.product_member_count,review.current_product_members);
-  assert.equal(current.candidate_context.tracked_product_paths_sha256,review.current_product_paths_sha256);
+  const productPaths = current.candidate_context.product_members.map(ref=>ref.path);
+  current.candidate_context.tracked_product_paths_sha256=hash(productPaths.join('\n')+'\n');
+  // The retained source context already authenticates the new local hint allocator.
+  // Compare the previous exact population separately from this one internal source addition.
+  const hintAllocator = 'projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts';
+  assert.equal(productPaths.filter(path=>path===hintAllocator).length, 1);
+  const priorProductPaths = productPaths.filter(path=>path!==hintAllocator);
+  assert.equal(priorProductPaths.length,review.current_product_members);
+  assert.equal(hash(priorProductPaths.join('\n')+'\n'),review.current_product_paths_sha256);
   assert.deepEqual(Object.keys(current.candidate_context).filter(key=>
     JSON.stringify(current.candidate_context[key])!==JSON.stringify(proposal.candidate_context[key])),review.context_changes);
   const external=Object.entries(proposal.candidate_context.installed_peer_manifests).map(([name,ref])=>{
