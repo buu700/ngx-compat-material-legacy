@@ -18,7 +18,7 @@ class A11yCallerTypes(unittest.TestCase):
         child = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=120)
         self.assertEqual(child.returncode, 0, (child.stdout + child.stderr)[-7000:])
         report = json.loads(child.stdout)
-        self.assertEqual(report['current_graph_files'], 118)
+        self.assertEqual(report['current_graph_files'], 116 if report['line'] == 'main' else 118)
         self.assertEqual(report['actual_resolved_calls'], 12)
         self.assertEqual(report['actual_member_references'], 21)
         self.assertGreaterEqual(report['source_input_corruptions_rejected'], 19)

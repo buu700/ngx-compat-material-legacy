@@ -13,10 +13,34 @@ import {join} from 'node:path';
 import {a11yCallerSource} from './a11y-caller-contracts.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),raw=root=>p=>readFileSync(join(root,p)),unstable=new Set(['docs-private','deprecated','breaking-change','experimental','developerPreview']);
 const historicalPins={main:{path:'compatibility/rc/a11y-caller-public-types-main.json',sha256:'6f3d6b3d5e06430fd8dbab9c1bb91647e59ccfe554f2104e35347cc654336bfd'},'21.x':{path:'compatibility/rc/a11y-caller-public-types-21.json',sha256:'fafaac28c7346e019a65756a12c8dfa5cdfe13dd4f74289badcdb66006f8c13c'}};
-const currentMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v1.json',sha256:'ea3d38dffb792d9ad7e50ce2d9396b458e144adb1be9aecddfdbbac805f5c5cd'};
+const predecessorMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v1.json',sha256:'ea3d38dffb792d9ad7e50ce2d9396b458e144adb1be9aecddfdbbac805f5c5cd'};
+const currentMain={path:'compatibility/rc/a11y-caller-public-types-current-main-v2.json',sha256:'324149a6038ec6f68d253a146a34ebc879a7af4cc2bdd53e3eee0851acfef531'};
 export function qualifiedA11yCallerTypes({root=process.cwd(),read=raw(root)}={}){
  const source=a11yCallerSource({root,read}),line=source.prior.line,historicalRef=historicalPins[line],historicalBytes=read(historicalRef.path);assert.equal(hash(historicalBytes),historicalRef.sha256,'changed historical a11y type receipt');const historical=JSON.parse(historicalBytes);assert.equal(historical.source_parent,source.prior.source_parent);assert.equal(historical.source_files,118);assert.equal(historical.source_closures,0);
- const ref=line==='main'?currentMain:historicalRef,bytes=read(ref.path);assert.equal(hash(bytes),ref.sha256,'changed a11y type proof');const proof=JSON.parse(bytes);assert.equal(proof.line,line);assert.equal(proof.source_parent,source.current_parent);if(line==='main'){assert.equal(proof.historical_source_parent,source.prior.source_parent);assert.equal(proof.source_files,source.sources.size);assert.equal(source.sources.size,116);assert.deepEqual(proof.source_continuation,{path:'compatibility/rc/a11y-caller-current-source-continuation-main-v1.json',sha256:hash(read('compatibility/rc/a11y-caller-current-source-continuation-main-v1.json'))});const historicalMembers=historical.inputs.filter(m=>m.path.startsWith('projects/ngx-material-legacy/')&&m.path.endsWith('.ts')).map(m=>({path:m.path,sha256:m.sha256,bytes:source.continuation.historical.members.find(ref=>ref.path===m.path)?.bytes}));assert.equal(historicalMembers.length,118);assert.deepEqual(source.continuation.historical.members,historicalMembers);}else {assert.equal(source.sources.size,118);assert.equal(proof.source_files,118);assert.equal(Object.hasOwn(proof,'historical_source_parent'),false);}assert.equal(proof.source_closures,0);assert.equal(proof.actual_runtime_native_packed_AOT_or_full_floor_qualified,false);assert.equal(proof.g11_claim,'not-passed');assert.equal(proof.subjects.length,3);
+ const ref=line==='main'?currentMain:historicalRef,bytes=read(ref.path);assert.equal(hash(bytes),ref.sha256,'changed a11y type proof');const proof=JSON.parse(bytes);assert.equal(proof.line,line);assert.equal(proof.source_parent,source.current_parent);
+ if (line === 'main') {
+  const predecessorBytes = read(predecessorMain.path);
+  assert.equal(hash(predecessorBytes), predecessorMain.sha256, 'changed prior main a11y type receipt');
+  const predecessor = JSON.parse(predecessorBytes);
+  assert.equal(predecessor.source_parent, source.continuation.source_parent);
+  assert.deepEqual(proof.subjects, predecessor.subjects, 'changed a11y public type observations');
+  assert.deepEqual(proof.metadata, predecessor.metadata);
+  assert.equal(proof.historical_source_parent, source.prior.source_parent);
+  assert.equal(proof.source_files, source.sources.size);
+  assert.equal(source.sources.size, 116);
+  const {path, sha256} = source.current_continuation;
+  assert.deepEqual(proof.source_continuation, {path, sha256});
+  const historicalMembers = historical.inputs
+   .filter(m => m.path.startsWith('projects/ngx-material-legacy/') && m.path.endsWith('.ts'))
+   .map(m => ({path:m.path, sha256:m.sha256, bytes:source.continuation.historical.members.find(ref=>ref.path===m.path)?.bytes}));
+  assert.equal(historicalMembers.length, 118);
+  assert.deepEqual(source.continuation.historical.members, historicalMembers);
+ } else {
+  assert.equal(source.sources.size,118);
+  assert.equal(proof.source_files,118);
+  assert.equal(Object.hasOwn(proof,'historical_source_parent'),false);
+ }
+ assert.equal(proof.source_closures,0);assert.equal(proof.actual_runtime_native_packed_AOT_or_full_floor_qualified,false);assert.equal(proof.g11_claim,'not-passed');assert.equal(proof.subjects.length,3);
  const inputs=new Map();for(const m of proof.inputs){assert.equal(inputs.has(m.path),false,'duplicate a11y type input');inputs.set(m.path,m.sha256);assert.equal(hash(read(m.path)),m.sha256,'changed a11y type input '+m.path);assert.ok(!m.path.includes('snack-dom-source-context'),'mutable shared-owner dependency in type proof');}
  for(const[path,text]of source.sources)assert.equal(inputs.get(path),hash(text),'missing raw current caller dependency');for(const m of source.metadata)assert.equal(inputs.get(m.path),m.sha256);
  const versions={original:['16.2.12','16.2.14'],main:['22.1.7','22.1.7'],'21.x':['21.2.23','21.2.14']},seen=new Set(),names=['A11yModule','AriaDescriber','HighContrastModeDetector','LiveAnnouncer','FocusTrap','FocusTrapFactory','InteractivityChecker'];let selected;

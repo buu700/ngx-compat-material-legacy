@@ -14,8 +14,10 @@ import {qualifiedA11yCallerTypes} from './a11y-caller-type-evidence.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
+const predecessorMain = {path: 'compatibility/rc/a11y-caller-runtime-current-main-v1.json',
+  sha256: '707beb805dda965e43d29aa49fd01af6904398e362b3c936cc5ae1461f0221b5'};
 const pins = {
-  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v1.json', sha256: '707beb805dda965e43d29aa49fd01af6904398e362b3c936cc5ae1461f0221b5'},
+  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v2.json', sha256: '921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b'},
   '21.x': {path: 'compatibility/rc/a11y-caller-runtime-21.json', sha256: '824adccb87c998cd1399e38b2809688ed37bb77dba81f706e23253bafd6ebfb3'},
 };
 const publicCases = [
@@ -56,13 +58,22 @@ export function qualifiedA11yCallerRuntime({root = process.cwd(), read = raw(roo
   assert.deepEqual(proof.typed_boundary, types.ref);
   assert.equal(proof.prototype_only, false);
   if (line === 'main') {
-    assert.equal(proof.current_source_continuation, 'compatibility/rc/a11y-caller-current-source-continuation-main-v1.json');
+    assert.equal(proof.current_source_continuation, types.source.current_continuation.path);
+    const priorBytes = read(predecessorMain.path);
+    assert.equal(hash(priorBytes), predecessorMain.sha256, 'changed prior main a11y runtime receipt');
+    const prior = JSON.parse(priorBytes);
+    const observations = subjects => subjects.map(({borrowed, ...observed}) => ({
+      ...observed,
+      borrowed: Object.fromEntries(Object.entries(borrowed).map(([name, pkg]) => [name, pkg.version])),
+    }));
+    assert.deepEqual(observations(proof.runtime_subjects), observations(prior.runtime_subjects));
+    assert.deepEqual(proof.owned_source_faults, prior.owned_source_faults);
   }
   assert.equal(proof.SDK_source_rewrites, false);
   assert.equal(proof.source_closures, 0);
   assert.equal(proof.actual_native_packed_AOT_or_full_floor_qualified, false);
   assert.equal(proof.g11_claim, 'not-passed');
-  assert.equal(proof.node, line === 'main' ? 'v22.23.4' : 'v22.23.3'); // Diagnostic host, not the pinned private toolchain.
+  assert.equal(proof.node, line === 'main' ? 'v24.21.0' : 'v22.23.3');
   assert.equal(proof.typescript, line === 'main' ? '6.0.3' : '5.9.2');
 
   const inputs = new Map();

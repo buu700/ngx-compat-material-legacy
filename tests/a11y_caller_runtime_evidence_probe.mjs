@@ -15,6 +15,8 @@ const root = process.cwd(), read = path => readFileSync(join(root, path));
 const qualified = qualifiedA11yCallerRuntime({root});
 const paths = [...new Set([
   qualified.ref.path, qualified.types.ref.path,
+  ...(qualified.source.current_continuation
+    ? [qualified.source.current_continuation.path, 'compatibility/rc/a11y-caller-runtime-current-main-v1.json'] : []),
   'compatibility/rc/a11y-caller-prior.json.gz',
   'compatibility/rc/a11y-caller-public-subjects.json',
   'scripts/a11y-caller-contracts.mjs', 'scripts/a11y-caller-public-subjects.mjs',
