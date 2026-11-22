@@ -12,8 +12,8 @@ export function browserKeycodeObservationOkay(kind, value) {
   if (kind !== 'tooltip' && kind !== 'select') return false;
   if (![value.opened, value.prevented, value.closed, value.reopened, value.destroyed].every(x => x === true)) return false;
   if (!['alt', 'ctrl', 'shift', 'meta'].every(name => value.modified?.[name]?.prevented === false && value.modified?.[name]?.open === true)) return false;
-  return kind !== 'tooltip' || JSON.stringify(value.keysBeforeDestroy) === '[65,27,27,27,27]' &&
-    JSON.stringify(value.keysAfterDestroy) === '[65,27,27,27,27,66]';
+  return kind !== 'tooltip' || JSON.stringify(value.keysBeforeDestroy) === '[]' &&
+    JSON.stringify(value.keysAfterDestroy) === '[66]';
 }
 
 /** The tooltip geometry oracle assumes a below/center placement with room for the tagged 250px maximum width and margins. */
