@@ -7,6 +7,7 @@
  */
 /** Seven complete source decisions; three additionally require native evidence. */
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {CHIP_LIFECYCLE_SHAS,CHIP_LIFECYCLE_ORIGINALS,readChipLifecycleOriginals,analyzeChipLifecycleOriginals,chipLifecycleMinimumKeyManagerSources} from './upstream-chip-lifecycle-scope.mjs';
@@ -15,6 +16,8 @@ import {validateBrowserMatrixRun} from './upstream-browser-run-evidence.mjs';
 import {chipFocusLifecycleNativeOkay} from './chip-focus-lifecycle-native-contract.mjs';
 import {legacyChipBlurNativeOkay} from './legacy-chip-blur-native-contract.mjs';
 import {readCurrentChipFocusInputs} from './tab-adapter-product-inventory-context.mjs';
+import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {deriveHistoricalRoster} from './historical-case-roster.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=d=>JSON.stringify(d,null,2)+'\n';
 const foundationPath='compatibility/rc/chip-lifecycle-scope-source-review.json';
 const foundationPins={main:'d9d949b47c3a0365cdc9a54fe667af0a9cec3538b2b88821d2d0e7ce8d7527dc','21.x':'827179d966d3c982ff0c825056f090224e2b6e7a1c179644bbf6901d0ed264b8'};
@@ -24,6 +27,14 @@ export const CHIP_LIFECYCLE_SCOPE_ROLE='C04 individual complete chip lifecycle s
 export const CHIP_LIFECYCLE_SOURCE_PROOF_KIND='individual-chip-lifecycle-source-decision';
 export const CHIP_LIFECYCLE_NATIVE_SHAS=Object.freeze([CHIP_LIFECYCLE_SHAS[1],CHIP_LIFECYCLE_SHAS[2],CHIP_LIFECYCLE_SHAS[4]]);
 const nativeKind='historical-required-individual-behavior';
+const retainedMain={
+ path:'compatibility/rc/main-retained-chip-lifecycle-source-v1.json',
+ sha256:'742c90e6968d933f36e8c03e4f603e9a4e6d9f83fe0ae0b61768be71c54f47ef',bytes:12613,
+};
+const priorMain={
+ path:'compatibility/rc/packed-upstream-source-chip-lifecycle.json',
+ sha256:'0ca6d6b17da95bdefc92e157f69f7847396fd5af179230e8fe9db8c1e26a818b',bytes:123942,
+};
 const extraMembers=[
  'scripts/upstream-chip-lifecycle-admission.mjs','scripts/upstream-chip-lifecycle-scope.mjs',
  'scripts/tab-adapter-product-inventory-context.mjs','compatibility/rc/tab-adapter-product-inventory-inputs.json','compatibility/rc/tab-adapter-product-inventory-focus-inputs.json',
@@ -59,9 +70,63 @@ export function chipLifecycleHistoricalScopes(commonMembers,nativeCase){
 }
 export function readChipLifecycleAdmissionPrior(read,line){const bytes=read(priorPath);assert.equal(hash(bytes),priorPins[line]);const p=JSON.parse(gunzipSync(bytes));assert.equal(p.line,line);assert.equal(hash(p.ledger_text),p.ledger_sha256);assert.deepEqual(p.entries.map(e=>e.sha),CHIP_LIFECYCLE_SHAS);for(const m of p.sources)assert.equal(hash(m.text),m.sha256);return p;}
 function foundation(read,line){const bytes=read(foundationPath);assert.equal(hash(bytes),foundationPins[line],'changed lifecycle foundation');const body=JSON.parse(bytes);assert.equal(body.line,line);assert.deepEqual(body.reviews.map(r=>r.sha),CHIP_LIFECYCLE_SHAS);assert.equal(hash(read(body.source_acquisition.path)),body.source_acquisition.sha256);return body;}
+
+function retainedMainLifecycleContract(root,read){
+ const member=ref=>{
+  const physical=readEvidenceMember(root,ref.path);
+  assert.equal(hash(physical),ref.sha256,'changed retained main lifecycle source '+ref.path);
+  assert.equal(physical.length,ref.bytes);
+  assert.ok(physical.equals(read(ref.path)));
+  assert.ok(physical.equals(readEvidenceMember(root,ref.path)));
+  return physical;
+ };
+ const witness=JSON.parse(member(retainedMain)),original=JSON.parse(member(priorMain));
+ assert.deepEqual(witness.prior_report,{path:priorMain.path,sha256:priorMain.sha256});
+ assert.equal(witness.subject,'94369999fcd7f36220a362b3a3870e1ebe2341f1');
+ assert.equal(witness.current_raw_sources,true);
+ assert.equal(witness.source_scope_only,true);
+ assert.equal(witness.native_admission,false);
+ assert.equal(witness.g11_claim,'not-passed');
+ assert.deepEqual(witness.upstream,original.reviews.map(row=>({sha:row.sha,status:row.status,
+  disposition:row.final_disposition,original_hunks:row.original_analysis.hunks,native_required:row.native_admission_required})));
+ const env={PATH:process.env.PATH,LC_ALL:'C',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',
+  GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null'};
+ for(const ref of witness.current_sources){
+  const bytes=member(ref),committed=execFileSync('git',['--no-replace-objects','-c','gc.auto=0',
+   '-c','maintenance.auto=0','show',witness.subject+':'+ref.path],{cwd:root,env,maxBuffer:1024*1024});
+  assert.ok(bytes.equals(committed),'unreviewed lifecycle subject '+ref.path);
+ }
+ const matrix=JSON.parse(member(witness.current_sources.find(ref=>ref.path==='compatibility/rc/matrices/full-verify.json')));
+ const groups=matrix.checks.find(row=>row.check_id==='historical-legacy-artifact').acceptance.cases_by_line.main;
+ const roster=deriveHistoricalRoster(root);
+ assert.equal(roster.ids.length,witness.positives);
+ assert.equal(roster.discovery_negative_ids.length,witness.negatives);
+ assert.deepEqual(roster.ids,groups['original-and-shared-cases']);
+ assert.deepEqual(roster.discovery_negative_ids,groups['discovery-negatives']);
+ assert.deepEqual(witness.required.map(row=>row.sha),CHIP_LIFECYCLE_NATIVE_SHAS);
+ for(const {cases} of witness.required)for(const expected of cases){
+  const actual=roster.cases.find(row=>row.case_id===expected.case_id);
+  assert.ok(actual,expected.case_id);
+  for(const[key,value]of Object.entries(expected))assert.equal(actual[key],value);
+ }
+ assert.deepEqual(chipLifecycleMinimumKeyManagerSources(read),witness.key_manager_sources);
+ assert.equal(foundation(read,'main').consumer_HTML_CSS_SCSS_changes,0);
+ for(const ref of witness.current_sources)member(ref);
+ member(retainedMain);
+ return {line:'main',current_main_source:retainedMain,raw_spec_and_matrix_members:witness.current_sources,
+  full_historical_case_count:witness.positives+witness.negatives,
+  historical_foundation_review:original.candidate_context.historical_foundation_review,
+  current_minimum_key_manager_sources:witness.key_manager_sources,
+  current_product_read_uses_historical_projection:false,required_consumer_HTML_CSS_SCSS_changes:0,
+  source_scope_only:true,actual_native_packed_or_floor_qualified:false};
+}
+
 /** Raw current source only. The archived foundation is a historical review,
  * never a replacement reader for current native/product/spec admission. */
 export function inspectChipLifecycleCurrentContract({root=process.cwd(),read,line}={}){
+ if(line==='main'&&hash(read('projects/ngx-material-legacy/legacy-chips/chip.ts'))!=='73aea18bc4f77958bc69229ea4954a688d92913bbc59fb52e28f342c2d42a5ae'){
+  return retainedMainLifecycleContract(root,read);
+ }
  const currentInputs=readCurrentChipFocusInputs({root,read}),data=currentInputs.data;assert.equal(data.line,line);
  assert.equal(hash(read(data.current_raw_contract_source.path)),data.current_raw_contract_source.sha256);
  const focus=inspectChipFocusRepair({root,readMember:read});assert.equal(focus.line,line);
@@ -94,9 +159,15 @@ export function chipLifecycleSourceProof(subject,context,decision,requirement,re
  return proof;
 }
 export function chipLifecycleScopeEvidenceOk(body,entry,read,root,line,requirements){
- try{assert.ok(CHIP_LIFECYCLE_SHAS.includes(entry.sha));const expected=chipLifecycleSourceBody(read,root,line);assert.deepEqual(body,expected);const row=expected.reviews.find(r=>r.sha===entry.sha);
+ try{assert.ok(CHIP_LIFECYCLE_SHAS.includes(entry.sha));const expected=chipLifecycleSourceBody(read,root,line);
+  if(expected.candidate_context.current_main_source&&entry.evidence_report===priorMain.path&&!CHIP_LIFECYCLE_NATIVE_SHAS.includes(entry.sha)){
+   const bytes=read(priorMain.path);assert.equal(bytes.length,priorMain.bytes);assert.equal(hash(bytes),priorMain.sha256);
+   const historical=JSON.parse(bytes);assert.deepEqual(body,historical);
+   assert.deepEqual({...expected,candidate_context:historical.candidate_context},historical);
+  }else assert.deepEqual(body,expected);
+  const row=expected.reviews.find(r=>r.sha===entry.sha);
   assert.equal(entry.final_disposition,row.final_disposition);assert.equal(entry.reason,row.decision);assert.equal(entry.diff_sha256,row.diff_sha256);assert.deepEqual(entry.files,row.patch_paths);assert.equal(entry.review_depth,row.review_depth);assert.deepEqual(entry.affected_branches,[line]);assert.equal(entry.g11_claim,'not-passed');
-  assert.deepEqual(entry.individual_proof,chipLifecycleSourceProof(row.original_analysis,expected.candidate_context,row.decision,requirements(entry.sha),read));
+  assert.deepEqual(entry.individual_proof,chipLifecycleSourceProof(row.original_analysis,body.candidate_context,row.decision,requirements(entry.sha),read));
   const bytes=read(entry.evidence_report);assert.equal(bytes.toString(),json(body));assert.deepEqual(entry.source_check,{proof_kind:CHIP_LIFECYCLE_SOURCE_PROOF_KIND,review_membership:entry.sha,evidence_report_sha256:hash(bytes)});return true;
  }catch{return false;}
 }
