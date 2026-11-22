@@ -7,10 +7,13 @@
  */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {analyzeTestImportCleanup} from './upstream-test-import-cleanup-analysis.mjs';
 import {UNUSED_FIXTURE_PROFILES, unusedModernFixtureScope} from './upstream-unused-modern-fixture-scope.mjs';
 import {TEST_SETUP_PROFILES, individualTestSetupScope} from './upstream-individual-test-setup-scope.mjs';
+import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 export const TEST_IMPORT_ROLE = 'C04 complete31 test import cleanup predicate and residual reviews';
 export const TEST_IMPORT_CAPSULE = 'compatibility/rc/upstream-test-import-cleanup-subjects.json.gz';
 export const TEST_IMPORT_SHAS = Object.freeze([
@@ -145,6 +148,78 @@ const ROSTER_SUCCESSOR = 'compatibility/rc/c04-b4-test-import-roster-source-v1.j
 const ROSTER_SUCCESSOR_SHA = '938b5fbb5151ad8fa2037f955ef26972404d0085060773182e29b529fd216eea';
 const ROSTER_PREDECESSOR = 'compatibility/rc/chip-source-scope-requalification-test-import.json';
 const ROSTER_PREDECESSOR_SHA = 'f356923cce2f46158d6fb2a6ec3a9e066044b6b1e8f0664a392b3f0f6bdbde12';
+const ROSTER_BASE = 'b4f75d6044a61e28504afd9a018fdaf7dd2ca4b4';
+const ROSTER_CUT = 'c3d2c29d8fc59ba56aef123d7194e40f5949fa33';
+const ROSTER_INVENTORY = 'testing/legacy-runner/historical-inventory.json';
+const ROSTER_INVENTORY_SHA = 'b88bc8ce4e51529023a36147c8b500f1eabe2adb680fee4b844d36ab7ebf923f';
+const ROSTER_HISTORY = [
+  '7f1d3095c5867e55fe72f9a4e2c47cdf33d47531', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a',
+  'c5291e184fa524327366a5abb9d8ec612a24c186', '1cb122d2d4ee39949d0be4203aedea0131c20f75',
+  'ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab', '2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c',
+  '105e605b5af64f1226202b6e0c9c08d3757cfe5b',
+];
+const sourceRoot = fileURLToPath(new URL('../', import.meta.url));
+const {apply} = Reflect;
+const {isBuffer} = Buffer;
+const compareBytes = Buffer.prototype.equals;
+const equalBytes = (actual, supplied) => isBuffer(supplied) && apply(compareBytes, actual, [supplied]);
+
+function assertCurrentMainRosterContext(context, readMember, line) {
+  const root = sourceRoot, physical = path => readEvidenceMember(root, path);
+  const env = {PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_TERMINAL_PROMPT: '0'};
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env});
+  git('merge-base', '--is-ancestor', ROSTER_BASE, ROSTER_CUT);
+  git('merge-base', '--is-ancestor', ROSTER_CUT, 'HEAD');
+  assert.deepEqual(git('log', '--format=%H', '--reverse', ROSTER_BASE + '..HEAD', '--', ROSTER_INVENTORY)
+    .toString().trim().split('\n'), ROSTER_HISTORY);
+
+  const original = git('show', ROSTER_BASE + ':' + ROSTER_INVENTORY);
+  const live = physical(ROSTER_INVENTORY);
+  assert.equal(hash(live), ROSTER_INVENTORY_SHA);
+  assert.ok(equalBytes(live, git('show', ROSTER_CUT + ':' + ROSTER_INVENTORY)));
+  const {rows: oldRows, ...oldHeader} = JSON.parse(original);
+  const {rows, ...header} = JSON.parse(live);
+  assert.deepEqual(header, oldHeader);
+  assert.equal(oldRows.length, 57);
+  assert.equal(rows.length, oldRows.length);
+  const changed = [];
+  for (const [index, next] of rows.entries()) {
+    const prior = oldRows[index];
+    if (JSON.stringify(prior) === JSON.stringify(next)) continue;
+    const {candidate_sha256: priorSha, prior_candidate_snapshots: oldHistory = [], ...before} = prior;
+    const {candidate_sha256: newSha, prior_candidate_snapshots: newHistory, ...after} = next;
+    assert.notEqual(newSha, priorSha);
+    assert.deepEqual(after, before);
+    assert.deepEqual(newHistory.slice(0, oldHistory.length), oldHistory);
+    const added = newHistory.slice(oldHistory.length);
+    const snapshot = added.filter(row => row.candidate_sha256 === priorSha);
+    assert.equal(snapshot.length, 1);
+    assert.equal(snapshot[0].adaptation, prior.adaptation);
+    assert.deepEqual(snapshot[0].execution, prior.execution);
+    assert.ok(added.every(row => row.current_source_binding === false && row.execution.bound_to_current_head === false));
+    changed.push(prior.family);
+  }
+  assert.deepEqual(changed, ['autocomplete', 'chips', 'core', 'input', 'menu', 'paginator',
+    'progress-bar', 'radio', 'select', 'table', 'tabs', 'tooltip']);
+
+  // Derive both ownership contexts over one physical capture. The older
+  // inventory is read from Git only for the original report comparison.
+  const captured = new Map();
+  const read = path => {
+    const bytes = physical(path);
+    assert.ok(equalBytes(bytes, readMember(path)), 'nonphysical test-import input ' + path);
+    if (captured.has(path)) assert.ok(equalBytes(bytes, captured.get(path)), 'changed test-import input ' + path);
+    captured.set(path, bytes);
+    return bytes;
+  };
+  assert.deepEqual(context, testImportOwnershipContext(path => path === ROSTER_INVENTORY ? original : read(path), line));
+  assert.deepEqual(testImportOwnershipContext(read, line), {
+    ...context, inputs: context.inputs.map(ref => ref.path === ROSTER_INVENTORY ? {...ref, sha256: ROSTER_INVENTORY_SHA} : ref),
+  });
+  for (const [path, bytes] of captured) assert.ok(equalBytes(bytes, physical(path)), 'late test-import input change ' + path);
+}
+
 function rosterSuccessorBound(body, readMember, line) {
   try {
     assert.equal(line, 'main');
@@ -156,11 +231,11 @@ function rosterSuccessorBound(body, readMember, line) {
     const {ownership_context: currentContext, current_roster_context_successor: metadata, ...unchanged} = body;
     const {ownership_context: priorContext, ...priorUnchanged} = prior;
     assert.deepEqual(unchanged, priorUnchanged);
-    assert.deepEqual(currentContext, testImportOwnershipContext(readMember, line));
+    assertCurrentMainRosterContext(currentContext, readMember, line);
     assert.deepEqual(metadata, {
       role: 'main-only source roster context successor; historical inventory candidate and execution data are retained capture, not current source proof',
       previous_report: {path: ROSTER_PREDECESSOR, sha256: ROSTER_PREDECESSOR_SHA, bytes: priorRaw.length},
-      source_commit: 'b4f75d6044a61e28504afd9a018fdaf7dd2ca4b4',
+      source_commit: ROSTER_BASE,
       historical_inventory_capture_not_current_source_authority: true,
       current_historical_candidate_bytes_or_runtime_execution_qualified: false,
       source_only: true, g11_claim: 'not-passed',
@@ -173,9 +248,12 @@ function rosterSuccessorBound(body, readMember, line) {
 export function testImportBatchOk(body, readMember, line) {
   try {
     assert.equal(body.role, TEST_IMPORT_ROLE); assert.equal(body.line, line); assert.equal(body.g11_claim, 'not-passed');
-    if (Object.hasOwn(body, 'current_roster_context_successor')) assert.ok(rosterSuccessorBound(body, readMember, line));
+    if (Object.hasOwn(body, 'current_roster_context_successor')) {
+      assert.ok(rosterSuccessorBound(body, readMember, line));
+    } else {
+      assert.deepEqual(body.ownership_context, testImportOwnershipContext(readMember, line));
+    }
     assert.deepEqual(body.scope_sha_ids, TEST_IMPORT_SHAS);
-    assert.deepEqual(body.ownership_context, testImportOwnershipContext(readMember, line));
     const actual = analyzeTestImportSubjects(readMember);
     const subjects = readTestImportSubjects(readMember);
     assert.equal(body.reviews.length, 31); assert.deepEqual(body.reviews.map(r => r.sha), TEST_IMPORT_SHAS);
