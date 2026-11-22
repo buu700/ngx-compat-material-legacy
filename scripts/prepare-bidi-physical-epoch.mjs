@@ -22,6 +22,12 @@ function batchBlobs(ids){const unique=[...new Set(ids)],input=Buffer.from(unique
 function physical(p){let q=root;for(const part of p.split('/')){assert.ok(part&&part!=='.'&&part!=='..'&&part!=='.git');q=join(q,part);const s=lstatSync(q);assert.ok(!s.isSymbolicLink(),'linked source '+p);}assert.ok(lstatSync(q).isFile(),'not a file '+p);return readFileSync(q);}
 const wrapperCommit = '89acf6a955c6c026f449486b69894b76d8515825';
 const wrapperParent = '0ded8e52b799acfe2575468004d9259552ccbc02';
+const retainedTest = {
+  path: 'tests/test_bidi_module_public.py',
+  parent: '166b8a6298a7126250d7cddbca0048780c46fb14',
+  commit: '3f710d608556e3984d475b577140f9d41dc9b320',
+  sha256: '9ecf8d0fa8a95c6f7b6e9169bd8b87ccb7043dca421c7c0c4c8862ee7800afae',
+};
 const wrapperMembers = [
   {
     path: 'tests/bidi_module_public_probe.mjs',
@@ -51,10 +57,21 @@ export function bidiWrapperPredecessors() {
   }
   assert.equal(git('rev-list', '--parents', '-n', '1', wrapperCommit).toString().trim(),
     `${wrapperCommit} ${wrapperParent}`);
+  const retainedHistory = git('log', '--format=%H', `${wrapperCommit}..HEAD`, '--', retainedTest.path)
+    .toString().trim();
   for (const {path, previous, current} of wrapperMembers) {
     const committed = git('show', `${wrapperCommit}:${path}`);
     assert.equal(hash(committed), current, 'unregistered committed Bidi wrapper ' + path);
-    assert.deepEqual(physical(path), committed, 'changed physical Bidi wrapper ' + path);
+    let live = committed;
+    if (path === retainedTest.path && retainedHistory) {
+      assert.equal(retainedHistory, retainedTest.commit, 'unregistered Bidi test history');
+      assert.equal(git('rev-list', '--parents', '-n', '1', retainedTest.commit).toString().trim(),
+        `${retainedTest.commit} ${retainedTest.parent}`);
+      assert.deepEqual(git('show', `${retainedTest.parent}:${path}`), committed);
+      live = git('show', `${retainedTest.commit}:${path}`);
+      assert.equal(hash(live), retainedTest.sha256, 'unregistered retained Bidi test');
+    }
+    assert.deepEqual(physical(path), live, 'changed physical Bidi wrapper ' + path);
     if (previous === null) {
       assert.equal(git('ls-tree', wrapperParent, '--', path).length, 0);
     } else {
