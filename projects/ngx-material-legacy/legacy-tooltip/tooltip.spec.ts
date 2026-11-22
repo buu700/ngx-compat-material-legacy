@@ -788,44 +788,56 @@ describe('MatTooltip', () => {
       expect(overlayContainerElement.textContent).toBe('');
     }));
 
-    it('routes unrelated keyboard events to the underlying overlay and preserves pointer routing', fakeAsync(() => {
+    it('keeps keyboard events on the top tooltip and preserves outside pointer routing', fakeAsync(() => {
       const underlying = TestBed.inject(Overlay).create();
       underlying.attach(new ComponentPortal(BasicTooltipDemo));
       const keys: number[] = [];
       underlying.keydownEvents().subscribe(event => keys.push(event.keyCode));
-      tooltipDirective.show(0);
+
+      patchElementFocus(buttonElement);
+      focusMonitor.focusVia(buttonElement, 'keyboard');
       tick(0);
       fixture.detectChanges();
       expect(tooltipDirective._isTooltipVisible()).toBe(true);
+
       const tooltipOverlay = (tooltipDirective as any)._overlayRef;
       let outside = 0;
       tooltipOverlay.outsidePointerEvents().subscribe(() => outside++);
-      dispatchKeyboardEvent(document.body, 'keydown', 65);
-      dispatchEvent(document.body, createKeyboardEvent('keydown', ESCAPE, undefined, {alt: true}));
-      expect(keys).toEqual([65, ESCAPE]);
+
+      const unrelated = dispatchKeyboardEvent(document.body, 'keydown', 65);
+      const modifiedEscape = createKeyboardEvent('keydown', ESCAPE, undefined, {alt: true});
+      dispatchEvent(document.body, modifiedEscape);
+      expect(keys).toEqual([]);
+      expect(unrelated.defaultPrevented).toBe(false);
+      expect(modifiedEscape.defaultPrevented).toBe(false);
+      expect(tooltipDirective._isTooltipVisible()).toBe(true);
+
       dispatchMouseEvent(document.body, 'pointerdown');
       dispatchMouseEvent(document.body, 'click');
       expect(outside).toBeGreaterThan(0);
-      // Re-open after the outside interaction and verify Escape stays with the tooltip.
+
       tooltipDirective.show(0);
       tick(0);
       fixture.detectChanges();
-      dispatchKeyboardEvent(document.body, 'keydown', ESCAPE);
+      const escape = dispatchKeyboardEvent(document.body, 'keydown', ESCAPE);
       tick(0);
       fixture.detectChanges();
-      expect(keys).toEqual([65, ESCAPE]);
+      expect(escape.defaultPrevented).toBe(true);
+      expect(keys).toEqual([]);
       expect(tooltipDirective._isTooltipVisible()).toBe(false);
+
       finishCurrentTooltipAnimation(overlayContainerElement, false);
       dispatchKeyboardEvent(document.body, 'keydown', 66);
-      expect(keys).toEqual([65, ESCAPE, 66]);
+      expect(keys).toEqual([66]);
+
       tooltipDirective.show(0);
       tick(0);
       fixture.detectChanges();
       dispatchKeyboardEvent(document.body, 'keydown', 67);
-      expect(keys).toEqual([65, ESCAPE, 66, 67]);
+      expect(keys).toEqual([66]);
       fixture.destroy();
       dispatchKeyboardEvent(document.body, 'keydown', 68);
-      expect(keys).toEqual([65, ESCAPE, 66, 67, 68]);
+      expect(keys).toEqual([66, 68]);
       underlying.dispose();
       flush();
     }));
