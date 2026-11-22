@@ -20,7 +20,7 @@ import {originalPublicParentTokenRole} from './api-public-parent-token-role.mjs'
 import {captureFactoryConstructorInputs} from './api-factory-constructor-inputs.mjs';
 import {requiredParentFactoryProfile,observeRequiredParentInputs} from './api-required-parent-context.mjs';
 import {callerConfigProfile,createCallerConfigContext,observeCallerConfigInputs,callerConfigLifetimeEvidence} from './api-caller-config-context.mjs';
-import {ownedDialogFocusProfile,partitionOwnedDialogFocus,challengeOwnedDialogFocusDetector} from './api-owned-dialog-focus-context.mjs';
+import {ownedDialogFocusProfile,packedDialogFocusProfile,partitionOwnedDialogFocus,challengeOwnedDialogFocusDetector} from './api-owned-dialog-focus-context.mjs';
 import {menuContentContract,observeMenuContentContext,finishMenuContentContext} from './api-menu-content-context.mjs';
 import {simpleSnackProfile,createSimpleSnackContext,observeSimpleSnackInputs,finishSimpleSnackContext} from './api-simple-snack-context.mjs';
 import {dialogOpenerProfile,createDialogOpenerContext,observeDialogOpenerContext,finishDialogOpenerContext} from './api-dialog-opener-context.mjs';
@@ -96,6 +96,7 @@ export async function observePublicNodeFactory(value,core,packageRoot,symbol,sym
   let nodeKind=null;
   const modules=[],behaviorProblems=[];
   try{
+    const packedDialogFocus=packedDialogFocusProfile(symbol,artifactContext);
     for(const owner of symbols.filter(s=>s.family===symbol.family&&isOriginalModule(s)
       &&(s.kind==='primary'||s.kind===symbol.kind))){
       const loaded=await loadRuntimeModule(packageRoot,owner.family,owner.kind);
@@ -248,10 +249,10 @@ export async function observePublicNodeFactory(value,core,packageRoot,symbol,sym
       const captureMotionMode=ownedMotionProfile(symbol.symbol_id)?.constructorAnimationIndex!==undefined;
       const tabHeaderInjector=tabHeaderRenderInjectorProfile(symbol,artifactContext);
       if(constructorFactory!==undefined&&typeof constructorFactory!=='function')throw Error('diagnostic constructor factory must be callable');
-      factory=runFactory(requiredParent||callerConfig||captureMotionMode||menuContent||simpleSnack||dialogOpener||autocompleteCapture||tabBody||tabPortal||tableDefinition||input||tabHeaderInjector?()=>captureFactoryConstructorInputs(value,constructorFactory||value.ɵfac,{beforeConstructor:autocompleteCapture?.beforeConstructor||tableDefinitionCapture?.beforeConstructor}):constructorFactory||value.ɵfac,
+      factory=runFactory(requiredParent||callerConfig||captureMotionMode||menuContent||simpleSnack||dialogOpener||autocompleteCapture||tabBody||tabPortal||tableDefinition||input||tabHeaderInjector||packedDialogFocus?()=>captureFactoryConstructorInputs(value,constructorFactory||value.ɵfac,{beforeConstructor:autocompleteCapture?.beforeConstructor||tableDefinitionCapture?.beforeConstructor}):constructorFactory||value.ɵfac,
         core.Injector,core.runInInjectionContext,{injector,captureStack:true});
       autocompleteCapture?.restore();
-      if((requiredParent||callerConfig||captureMotionMode||menuContent||simpleSnack||dialogOpener||autocompleteCapture||tabBody||tabPortal||tableDefinition||input||tabHeaderInjector)&&factory.outcome==='returned'){
+      if((requiredParent||callerConfig||captureMotionMode||menuContent||simpleSnack||dialogOpener||autocompleteCapture||tabBody||tabPortal||tableDefinition||input||tabHeaderInjector||packedDialogFocus)&&factory.outcome==='returned'){
         requiredParentCapture=factory.value;factory.value=requiredParentCapture.value;
         if (symbol.symbol_id === FORM_INJECTOR_21X) {
           const form = partitionFormInjector({symbol, Type: value, core, fixture, captured: requiredParentCapture,
@@ -304,7 +305,8 @@ export async function observePublicNodeFactory(value,core,packageRoot,symbol,sym
       const partition=await partitionOwnedDialogFocus(factory.requests,core,
         await loadRuntimeModule(packageRoot,'legacy-dialog','primary'),value,symbol,
         resolve(packageRoot,'fesm2022/ngx-compat-material-legacy-legacy-dialog.mjs'),runFactory,
-        fixture.element.injector,factory.value,importModule);
+        fixture.element.injector,factory.value,importModule,
+        {context:artifactContext,fixture,captured:requiredParentCapture,packed:packedDialogFocus});
       factory.requests=partition.requests;factory.ownedDialogFocusContext=partition.observation;
     }
     if(ownedMotionProfile(symbol.symbol_id)&&factory.outcome==='returned'){

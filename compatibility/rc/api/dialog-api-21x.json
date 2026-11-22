@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "line": "21.x",
+  "artifact": "ee5320afb5ce045fa5d8891569d705695c2a12f832a7695cd12ab70b24e93405",
+  "compiler": "5.9.2",
+  "files": {
+    "ngx-compat-material-legacy-legacy-dialog.d.ts": "79b9c944d2991111835d1563154381a7b0942ad47d7f030f409c157286686f05"
+  },
+  "tagged": {
+    "legacy-dialog/public-api.ts": "8267495c5f2e3ce1c4f5a5b66ed79c1ede07575de0f74a12d8e9f2767559192b",
+    "legacy-dialog/dialog-container.ts": "bb8e28be315bdef6d14e0243e9520527b1995d78cf7e6ee79e53c737794d352d",
+    "legacy-dialog/dialog-config.ts": "6ef44a201fe9b5819981b2f0bd5126552197c80dccc204908e406b03d882c736",
+    "dialog/dialog-container.ts": "91ecfd4630a3aac273b04c9090887364a358be2c44f0588551e36545fe004dc1",
+    "dialog/dialog-config.ts": "a471d9a1a15bcbac0b17d668bba5f9534e34f3cac85c0a95cc9ae0f2d29f1845"
+  },
+  "symbols": [
+    {
+      "id": "legacy-dialog/primary/MatLegacyDialogConfig",
+      "shape": "91cf865da9c6fc273799ebde065af90b4326b86a7c2271e153cd67d4df959163",
+      "signature": "6cf5667bac2f3a04188a182400173d6eb840efe0f68d0eee965aadb8deb63ccf",
+      "blocking": [
+        "public prop autoFocus:string|boolean?"
+      ],
+      "rows": [
+        {
+          "status": "mismatch",
+          "historical": null,
+          "owned": "public prop autoFocus:string|boolean?"
+        }
+      ]
+    },
+    {
+      "id": "legacy-dialog/primary/_MatLegacyDialogContainerBase",
+      "shape": "050719acd65c7b430067ba8da45bf382a97f092f6adac534ed63589da090f692",
+      "signature": "a30b9ba88c2f1f37e4b5d652200962e403f7ba999fc6202523ad6e402967889a",
+      "blocking": [
+        "protected method _trapFocus():void",
+        "public constructor(ElementRef,FocusTrapFactory,any,MatDialogConfig,InteractivityChecker,NgZone,OverlayRef,FocusMonitor?)",
+        "public readonly prop _config:MatDialogConfig",
+        "protected method _cancelPendingInitialFocus():void",
+        "protected method _trapFocus(boolean?,()=>void?):void",
+        "public constructor(ElementRef,FocusTrapFactory,any,LegacyDialogRuntimeConfig,InteractivityChecker,NgZone,OverlayRef,FocusMonitor?)",
+        "public readonly prop _config:LegacyDialogRuntimeConfig"
+      ],
+      "rows": [
+        {
+          "status": "mismatch",
+          "historical": "protected method _trapFocus():void",
+          "owned": null
+        },
+        {
+          "status": "mismatch",
+          "historical": "public constructor(ElementRef,FocusTrapFactory,any,MatDialogConfig,InteractivityChecker,NgZone,OverlayRef,FocusMonitor?)",
+          "owned": null
+        },
+        {
+          "status": "mismatch",
+          "historical": "public readonly prop _config:MatDialogConfig",
+          "owned": null
+        },
+        {
+          "status": "mismatch",
+          "historical": null,
+          "owned": "protected method _cancelPendingInitialFocus():void"
+        },
+        {
+          "status": "mismatch",
+          "historical": null,
+          "owned": "protected method _trapFocus(boolean?,()=>void?):void"
+        },
+        {
+          "status": "mismatch",
+          "historical": null,
+          "owned": "public constructor(ElementRef,FocusTrapFactory,any,LegacyDialogRuntimeConfig,InteractivityChecker,NgZone,OverlayRef,FocusMonitor?)"
+        },
+        {
+          "status": "mismatch",
+          "historical": null,
+          "owned": "public readonly prop _config:LegacyDialogRuntimeConfig"
+        }
+      ]
+    }
+  ],
+  "closure": {
+    "sources": 294,
+    "sha256": "f0bf5736248c0e3205f8e08b20f68e97d71025decc4f357edf933401e4a1eca1"
+  },
+  "fixture": "import {_MatLegacyDialogContainerBase,MatLegacyDialogConfig} from './ngx-compat-material-legacy-legacy-dialog';\nimport {MatDialogConfig} from '@angular/material/dialog';\ntype Assert<T extends true> = T;\ntype Eq<A,B> = (<T>()=>T extends A ? 1 : 2) extends (<T>()=>T extends B ? 1 : 2) ? true : false;\ntype Args = ConstructorParameters<typeof _MatLegacyDialogContainerBase>;\ntype OldPeerConfigAccepted = Assert<MatDialogConfig extends Args[3] ? true : false>;\ntype OwnedAcceptedAsPeer = Assert<Args[3] extends MatDialogConfig ? true : false>;\ntype LegacyFocusPolicy = Assert<Eq<MatLegacyDialogConfig[\"autoFocus\"], string | boolean | undefined>>;\ndeclare const one: Args[0], two: Args[1], document: Args[2], old: MatDialogConfig, five: Args[4], six: Args[5], seven: Args[6], eight: Args[7];\nabstract class Consumer extends _MatLegacyDialogContainerBase {\n  constructor() { super(one,two,document,old,five,six,seven,eight); }\n  oldFocus(): void { this._trapFocus(); }\n  cancel(): void { this._cancelPendingInitialFocus(); }\n  oldConfig(): MatDialogConfig { return this._config; }\n}\nconst config = new MatLegacyDialogConfig<{id: number}>();\nconfig.autoFocus = false; config.autoFocus = \"#legacy-target\"; config.data = {id: 16};\n// @ts-expect-error Invalid autoFocus value stays rejected.\nconfig.autoFocus = 16;\n// @ts-expect-error Existing consumers cannot call the protected method on the base.\ndeclare const base: _MatLegacyDialogContainerBase; base._trapFocus();\n// @ts-expect-error An incompatible cancellation callback is rejected.\nabstract class Broken extends _MatLegacyDialogContainerBase { focus() { this._trapFocus(true, \"wrong\"); } }\nvoid [Consumer, Broken, config];",
+  "fixtureSha": "cc160997a60f9179733a90ea49496a85660d5d6deef786ada71852cb583aa6ad",
+  "focus": {
+    "bundle": "155638f74d28550687f34696c96b122a75ccdabc177b80056333d24cd286376e",
+    "sourceMap": "4f890b00f1da78630806cf6d6d31125cfe7be52d91709c3cc1f2c79fd873ea8c",
+    "subjects": {
+      "legacy-dialog/internal/dialog-container-base.ts": "c413b76dfa611d3eaabcc38446861161f134d63f9427f29a61fc175963827fdd",
+      "legacy-dialog/dialog-container.ts": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+      "legacy-dialog/internal/dialog-initial-focus.ts": "994576f436b45a1d3d1f132db793a2b3668e581637f06279e2200065cea319a5",
+      "legacy-dialog/dialog-config.ts": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05"
+    },
+    "owner": "ef3f00a0d0e5643e5618349727eb85aeeec272daa23d708866828e9ac4c17dd8",
+    "helper": "cf7f29ed7fd36f81c9a157298a160302ae2810a70222e1feb8356111a89d069b",
+    "types": {
+      "MatLegacyDialogContainer": {
+        "bound": "3db0c2f401b2499b6f4781fceb501904e00fb28226e7998b4965558b681d9604",
+        "compilerArity": 9
+      },
+      "_MatLegacyDialogContainerBase": {
+        "bound": "ef3f00a0d0e5643e5618349727eb85aeeec272daa23d708866828e9ac4c17dd8",
+        "compilerArity": 8
+      }
+    }
+  },
+  "factories": {
+    "legacy-dialog/primary/MatLegacyDialogContainer": "edfe560058ae51f0edcd5c93de80c979a3f03af5e46a9d398488d866ac6a8ab0",
+    "legacy-dialog/primary/_MatLegacyDialogContainerBase": "050719acd65c7b430067ba8da45bf382a97f092f6adac534ed63589da090f692"
+  }
+}

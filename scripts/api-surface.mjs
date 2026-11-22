@@ -22,6 +22,7 @@ import {settleOwnedMenuSignatures} from './api-menu-owned-signatures.mjs';
 import {settleOwnedTokenDeclaration} from './api-owned-token-declarations-21x.mjs';
 import {settleFormInjectorSignature} from './api-form-injector-21x.mjs';
 import {prepareViewportTabSignatures} from './api-viewport-tab-signatures-21x.mjs';
+import {prepareDialogSignatures} from './api-dialog-signatures-21x.mjs';
 
 const require = createRequire(import.meta.url);
 let typescriptModule;
@@ -1679,6 +1680,7 @@ function exportedNames(sourceFile) {
 export function observeDeclarations(surface, dtsFiles, differences, allowlist, context) {
   const observations = [];
   const settleViewportTab = prepareViewportTabSignatures(surface, dtsFiles, context);
+  const settleDialog = prepareDialogSignatures(surface, dtsFiles, context);
   const byEntry = new Map();
   for (const symbol of surface.symbols) {
     if (!byEntry.has(symbol.entry)) byEntry.set(symbol.entry, []);
@@ -1721,6 +1723,7 @@ export function observeDeclarations(surface, dtsFiles, differences, allowlist, c
       if (sourceFile) signature = settleOwnedTokenDeclaration(symbol, sourceFile, signature, context);
       if (sourceFile) signature = settleFormInjectorSignature(symbol, sourceFile, signature, context);
       if (sourceFile) signature = settleViewportTab(symbol, sourceFile, signature);
+      if (sourceFile) signature = settleDialog(symbol, sourceFile, signature);
       const exportIssue = exportProblems(symbol, present);
       const shapeIssue = shapeProblems(signature);
       observations.push({
