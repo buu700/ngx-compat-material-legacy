@@ -46,6 +46,8 @@ const TAB_BASE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-ta
   sha256: '3488e495e12b1d94efe8990752c31c81bcd391f94e88db0dfbef9b63d3a22d58', bytes: 13527};
 const AUTOCOMPLETE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-autocomplete-source-v1.json',
   sha256: '83f43f17d88b7eee4a7b3efa2cd27bfb8cae2bb3f2104de8d62b903d64866012', bytes: 13616};
+const SNACK_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-snack-source-v1.json',
+  sha256: '2f8e2c186a81c7fe59c7d4f0cbd08ca3f50cb9ccbe784cf572ee9df5a21dea7a', bytes: 4914};
 const LATE_PROGRAM_CONTINUATION = {path: 'compatibility/rc/current-inventory-late-program-source-v1.json',
   sha256: 'c06c054ccdd1cdaa2d16e06d7ddadb93ccbb83744fc83b9d772284daa7da8bb9', bytes: 3928};
 const RETAINED_BUILD_CONTINUATION = {path: 'compatibility/rc/current-inventory-retained-build-source-continuation-v1.json',
@@ -262,9 +264,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const autocompleteInput = git(['show', autocomplete.transition.source_commit + ':' + autocomplete.reviewed_input.path]);
  check(autocompleteInput, autocomplete.reviewed_input);
  assert.ok(equal(physical(autocomplete.reviewed_input.path), autocompleteInput));
- const peerRoleTransitions = [...peerRole.transitions, ...ownedRoles.transitions, tabBase.transition, autocomplete.transition];
+ const snackRaw = physical(SNACK_CONTINUATION.path);
+ check(snackRaw, SNACK_CONTINUATION);
+ const snack = JSON.parse(snackRaw);
+ assert.equal(snack.schema_version, 1);
+ assert.equal(snack.role, 'current-inventory-main-snack-source-successor');
+ assert.deepEqual(snack.previous, AUTOCOMPLETE_CONTINUATION);
+ for (const key of ['source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+   'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(snack[key], autocomplete[key]);
+ assert.equal(snack.transition.rows.length, 3);
+ assert.deepEqual(snack.transition.before, autocomplete.transition.after);
+ const peerRoleTransitions = [...peerRole.transitions, ...ownedRoles.transitions, tabBase.transition, autocomplete.transition,
+   snack.transition];
  const peerEvidence = [PEER_ROLE_CONTINUATION, VIEWPORT_MOTION_CONTINUATION, TAB_BASE_CONTINUATION,
-   AUTOCOMPLETE_CONTINUATION, autocomplete.reviewed_input];
+   AUTOCOMPLETE_CONTINUATION, autocomplete.reviewed_input, SNACK_CONTINUATION];
  for (const step of peerRoleTransitions) {
   const ref = step.evidence;
   const committed = git(['show', step.source_commit + ':' + ref.path]);
