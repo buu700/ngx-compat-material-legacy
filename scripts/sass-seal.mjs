@@ -636,7 +636,7 @@ async function main() {
     valuesOk = valueComparisons.length > 0 && valueComparisons.every(c => c.debug_matches_sealed);
   }
 
-  const orderedCss = runOrderedCss(consumer);
+  const orderedCss = runOrderedCss(consumer, {line: '21.x'});
   const orderedCssExact = orderedCss.exact;
   const orderedClassified = classifyPending(orderedCss.results.map(item => ({
     ...item, expected_sha256: item.baseline_sha256, actual_sha256: item.candidate_sha256,
