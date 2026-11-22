@@ -21,6 +21,8 @@ const SELECT_CONTINUATION = {path: 'compatibility/rc/current-additional-select-s
  sha256: '78dcf75f824bccb0d0d5dfa0aaba85dcfbcb41e7d3e77c6338965047d880b6a7', bytes: 8635};
 const ANIMATION_CONTINUATION = {path: 'compatibility/rc/current-additional-animation-retirements-source-v1.json',
  sha256: 'f186634171f6d08cc91134fb4cd614d50c3c5fdc4f8119eba07e0b8f7a720280', bytes: 8407};
+const CONTEXT_CONTINUATION = {path: 'compatibility/rc/current-additional-authored-context-source-v1.json',
+ sha256: '515d039bf15b69dae4cb99db8a4bc62838677ccfeb9d56a3094abc8e43482695', bytes: 48108};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
@@ -76,7 +78,17 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.equal(animation.baseline.before.path, animation.baseline.path);
  assert.equal(animation.baseline.after.path, animation.baseline.path);
  commits.push(['141af50823ac74e38ae32bef8373d46e507a6315', '986934bb60b334b0575eadbbf8de7cf5f9c7b1f3']);
- const rosterTransitions = [...continuation.transitions, select.transition, animation.transition];
+ const contextRaw = physical(CONTEXT_CONTINUATION.path);
+ check(contextRaw, CONTEXT_CONTINUATION);
+ const context = JSON.parse(contextRaw);
+ assert.equal(context.schema_version, 1);
+ assert.equal(context.role, 'current-additional-authored-context-source-successor');
+ for (const key of ['source_only', 'historical_programs_executed', 'historical_packets_rewritten',
+  'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(context[key], animation[key]);
+ assert.deepEqual(context.previous, ANIMATION_CONTINUATION);
+ assert.deepEqual(context.transition.before, animation.transition.after);
+ commits.push(['a15f548389408157aff283bda175b21f94f96d62', 'c02f61bfd76890215329a39b600a934a796881da']);
+ const rosterTransitions = [...continuation.transitions, select.transition, animation.transition, context.transition];
  let previous = next, previousCommit = commit;
  for (const [index, row] of rosterTransitions.entries()) {
   assert.equal(row.path,path);assert.deepEqual([row.parent,row.commit],commits[index]);assert.equal(row.before.path,path);assert.equal(row.after.path,path);
@@ -119,7 +131,9 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   assert.deepEqual(row.source_review, select.review);
   assert.equal(row.candidate_source_sha256, select.source.sha256);
  }
- const retiredRoster = JSON.parse(previous);
+ const animationBytes = git(['show', animation.transition.commit + ':' + path]);
+ check(animationBytes, animation.transition.after);
+ const retiredRoster = JSON.parse(animationBytes);
  const retiredRows = new Map(retiredRoster.symbol_uses.map(row => [roleKey(row), row]));
  assert.deepEqual([...retiredRows.keys()], [...right.keys()]);
  const animationReview = JSON.parse(physical(animation.review.path));
@@ -158,8 +172,49 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   assert.ok(equal(physical(ref.path), committed));
  }
  check(git(['show', animation.baseline.parent + ':' + animation.baseline.path]), animation.baseline.before);
+ const currentContext = JSON.parse(previous);
+ const contextRows = new Map(currentContext.symbol_uses.map(row => [roleKey(row), row]));
+ assert.deepEqual([...contextRows.keys()], [...retiredRows.keys()]);
+ const contextChanges = [...contextRows]
+  .filter(([key, row]) => JSON.stringify(retiredRows.get(key)) !== JSON.stringify(row));
+ assert.deepEqual(contextChanges.map(([key]) => JSON.parse(key)), context.changed_keys);
+ assert.equal(contextChanges.length, 27);
+ const contextSupport = [...context.docs, ...context.sources];
+ for (const ref of contextSupport) {
+  const committed = git(['show', context.transition.commit + ':' + ref.path]);
+  check(committed, ref);
+  assert.ok(equal(physical(ref.path), committed));
+ }
+ for (const [key, row] of contextChanges) {
+  const prior = retiredRows.get(key);
+  const source = context.sources.find(ref => ref.path === 'projects/ngx-material-legacy/' + row.file);
+  const review = context.docs.find(ref => ref.path === row.source_review.path);
+  assert.equal(row.candidate_source_sha256, source.sha256);
+  assert.deepEqual(row.source_review, review);
+  assert.deepEqual(row.source_review_history.slice(0, -1), prior.source_review_history ?? []);
+  assert.deepEqual(row.source_review_history.at(-1).prior_source_review, prior.source_review);
+  const normalized = {...row, candidate_source_sha256: prior.candidate_source_sha256,
+   occurrences: prior.occurrences, source_review: prior.source_review};
+  if (Object.hasOwn(prior, 'source_review_history')) normalized.source_review_history = prior.source_review_history;
+  else delete normalized.source_review_history;
+  assert.deepEqual(normalized, prior);
+ }
+ assert.deepEqual(context.snapshot, {
+  current_source_population_sha256: '9d32702a0a6d644082d31c67f9bc79a91fa5dd811593b2dafe7acb614e330793',
+  current_uses: 1912, current_source_files: 510, symbol_use_count: 338, live_symbol_use_count: 333,
+ });
+ for (const [key, value] of Object.entries(context.snapshot)) assert.equal(currentContext[key], value);
+ assert.deepEqual(currentContext.source_snapshot_history.slice(0, -1), retiredRoster.source_snapshot_history);
+ const priorSnapshot = currentContext.source_snapshot_history.at(-1);
+ assert.equal(priorSnapshot.ledger_sha256, animation.transition.after.sha256);
+ assert.equal(priorSnapshot.source_population_sha256, retiredRoster.current_source_population_sha256);
+ assert.equal(priorSnapshot.symbol_use_count, retiredRoster.symbol_use_count);
+ assert.deepEqual({...currentContext, symbol_uses: retiredRoster.symbol_uses,
+  source_snapshot_history: retiredRoster.source_snapshot_history,
+  current_source_population_sha256: retiredRoster.current_source_population_sha256,
+  current_uses: retiredRoster.current_uses}, retiredRoster);
  assert.ok(equal(physical(path), previous));
- const CURRENT = animation.transition.after;
+ const CURRENT = context.transition.after;
 
  const a=JSON.parse(old),b=JSON.parse(next),changed=[];assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);
  for(let i=0;i<336;i++){
@@ -179,9 +234,14 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   ['projects/ngx-material-legacy/legacy-tabs/internal/tab-base.ts','c2c5c4a69762261f8e8241e1325f381d6ad2c431a2734d354c85c84244d3291a',support[4].sha256,'value && value._closestTab === this','value && (value as MatTabLabel & {_closestTab?: unknown})._closestTab === this'],
  ];
  for(const [file,beforeSha,afterSha,beforeText,afterText]of edits){const before=git(['show',typeParent+':'+file]),after=git(['show',typeCommit+':'+file]);assert.equal(hash(before),beforeSha);assert.equal(hash(after),afterSha);const text=before.toString();assert.equal(text.split(beforeText).length,2);assert.ok(Buffer.from(text.replace(beforeText,afterText)).equals(after));assert.ok(physical(file).equals(after));}
- const bound = [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
-  SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport, ...support]
-  .map(ref => ({...ref}));
+ const references = new Map();
+ for (const ref of [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
+  SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport,
+  CONTEXT_CONTINUATION, ...contextSupport, ...support]) {
+  if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
+  else references.set(ref.path, {...ref});
+ }
+ const bound = [...references.values()];
  const consume=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),supplied=read(ref.path);check(before,ref);assert.ok(equal(before,supplied),'nonphysical current authored tab source '+ref.path);assert.ok(equal(before,physical(ref.path)));}assert.ok(equal(physical(SELF),image));};
  const assertCurrent=()=>transaction(root,consume);
  const qualify=ref=>transaction(root,()=>{
