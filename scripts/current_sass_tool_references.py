@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='fb32141ae54dc72db832cf5d1a0fb6f5e9a3305d1ed801385f6f38a1e2ffd6dc', bytes=77352)))
+                sha256='ae2a291e9197b37508c88ee282a33c5ca395ed0da0d60595a51149235577390c', bytes=77812)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 15
+            assert [row['path'] for row in history] == [owner_path] * 16
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -516,7 +516,21 @@ class CurrentSassToolReferences:
             _matches(fixture_before, f9_fixture['before'])
             assert fixture_images[archived_fixture, fixture_path] == fixture_before
             assert self._member(f9_fixture['after']) == fixture_images[fixture_commit, fixture_path]
-            final_steps = [retained_bidi_step, *peer_steps, *viewport_steps, tab_base_step]
+            autocomplete = json.loads(self._member(owner_source['autocomplete_successor']))
+            assert autocomplete['schema_version'] == 1
+            assert autocomplete['role'] == 'current-inventory-main-autocomplete-source-successor'
+            assert autocomplete['previous'] == owner_source['tab_base_successor']
+            for field in ('source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+                          'artifact_or_audit_admission_granted', 'g11_claim'):
+                assert autocomplete[field] == tab_base[field]
+            autocomplete_step = autocomplete['transition']
+            assert len(autocomplete_step['rows']) == 10
+            reviewed_input = autocomplete['reviewed_input']
+            reviewed_image = _git_images(self.root, [
+                dict(commit=autocomplete_step['source_commit'], **reviewed_input)
+            ])[autocomplete_step['source_commit'], reviewed_input['path']]
+            assert self._member(reviewed_input) == reviewed_image
+            final_steps = [retained_bidi_step, *peer_steps, *viewport_steps, tab_base_step, autocomplete_step]
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
