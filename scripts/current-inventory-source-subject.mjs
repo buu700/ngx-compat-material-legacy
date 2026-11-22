@@ -38,6 +38,8 @@ const REVIEWED_ROSTER_CONTINUATION = {path: 'compatibility/rc/current-inventory-
   sha256: 'cb50491254e0feb616c8810c5c1768b8cca9b00d1a4726c714032fce6ec2c518', bytes: 89825};
 const RETAINED_BIDI_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-retained-bidi-source-v1.json',
   sha256: 'feaa3787aaa48ae38f18390fac2ea1bc0513046c93da3431ad1a7a84ce418178', bytes: 5154};
+const PEER_ROLE_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-peer-role-source-v1.json',
+  sha256: 'dc9e19924950636b7383f5b917da685b87edcc1b76774ec759e8581e56c1eb23', bytes: 18413};
 const F9_COMMITS=["8b7b76d2b83141a59f33c568effd023c302d77d7","5628e94b86a477d285bf706fc42c67c059387a48","cdee8672eb721a4e9c9b72caabb3ddcc6b41bab2","3cf626fd4dd66f231fb64e36d6fa63cbcb2ae14e","f9878857fc68cb498ad88982ff0fe38d9bfab206","3dd03808bc6a5162eb7b64fef1e68ba0485f385d","9c19d5cba22d0d135e138b10c766e8eca45b7bb7","d1bbc7469a8eab0a3a0b7ada010ad4d40a705441","bb791717551483e68aa725ae2b86a6b4ba24def7","e953e1db89b12deab37b80727ee6bfa52bcce8c3","38ee8359c688c039c6ae1db858f11282241d53ff","fe8ae6e00456f7405b462b5587b87a0f9ac598c7","42481c5911d6b7b0185993a57219d796834f0abe","673fadc2b9aff4934f6ea595a5cdfb33b5a37352","6382b551837cab945a3785db0c3e8059b3d482a7","2e2701eb75308d7e036c6bbb917037494ded11a0","3e2ccc7b763d14fc56dbfcd3626cb21b31290551","d805d57a4372a77a7f55c074e8e2bd39d4034d1e","ebca583e53c34933f59f55ba83eb8bb608772178","8e2c49b8e1ed39fbac29627aecf845da3ca2a9fd","0092bf6f29531f6b06c464a3f479261f6fd6ea21","0bb3b83cadead8e414ff1ca5538a237e8dce48e6","218f002aed023ae4fa6a6b3fe8b6a2678aeaf014","9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c"];
 const F9_COUNTS=[10,24,17,70,46,29,30,34,1,14,10,6,15,22,58,39,42,19,18,7,56,23,4,10];
 const INVALID_BYTES=[{"key":["legacy-radio/internal/radio-base.ts","@angular/material/radio","MAT_RADIO_DEFAULT_OPTIONS"],"recorded":262970,"actual":49476},{"key":["legacy-radio/internal/radio-base.ts","@angular/material/radio","MAT_RADIO_GROUP"],"recorded":262970,"actual":49476},{"key":["legacy-radio/internal/radio-base.ts","@angular/material/radio","MatRadioDefaultOptions"],"recorded":262970,"actual":49476},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MAT_MENU_PANEL"],"recorded":1102212,"actual":33159},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MAT_MENU_SCROLL_STRATEGY"],"recorded":1102212,"actual":33159},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MatMenuItem"],"recorded":1102212,"actual":33159},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MatMenuPanel"],"recorded":1102212,"actual":33159},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MenuCloseReason"],"recorded":1102212,"actual":25354},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MenuPositionX"],"recorded":1102212,"actual":25354},{"key":["legacy-menu/internal/menu-trigger-base.ts","@angular/material/menu","MenuPositionY"],"recorded":1102212,"actual":25354}];
@@ -207,13 +209,33 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   check(committed, ref);
   assert.ok(equal(physical(ref.path), committed));
  }
+ const peerRoleRaw = physical(PEER_ROLE_CONTINUATION.path);
+ check(peerRoleRaw, PEER_ROLE_CONTINUATION);
+ const peerRole = JSON.parse(peerRoleRaw);
+ assert.equal(peerRole.schema_version, 1);
+ assert.equal(peerRole.role, 'current-inventory-main-peer-role-source-successor');
+ assert.deepEqual(peerRole.previous, RETAINED_BIDI_CONTINUATION);
+ for (const key of ['source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+   'artifact_or_audit_admission_granted', 'g11_claim']) assert.equal(peerRole[key], retainedBidi[key]);
+ assert.deepEqual(peerRole.transitions.map(step => step.rows.length), [12, 1]);
+ assert.deepEqual(peerRole.transitions[0].before, retainedBidi.roster.after);
+ const peerEvidence = [PEER_ROLE_CONTINUATION];
+ for (const step of peerRole.transitions) {
+  const ref = step.evidence;
+  const committed = git(['show', step.source_commit + ':' + ref.path]);
+  check(committed, ref);
+  assert.ok(equal(physical(ref.path), committed));
+  peerEvidence.push(ref);
+ }
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
-   [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit]);
+   [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
+    ...peerRole.transitions.map(step => step.source_commit)]);
  const selectEvidence = git(['show', selectTransition.source_commit + ':' + selectRoster.evidence.path]);
  check(selectEvidence, selectRoster.evidence);
  assert.ok(equal(physical(selectRoster.evidence.path), selectEvidence));
- const rosterTransitions = [...f9.roster_transitions, selectTransition, ...reviewed.transitions, retainedBidi.roster];
+ const rosterTransitions = [...f9.roster_transitions, selectTransition, ...reviewed.transitions, retainedBidi.roster,
+   ...peerRole.transitions];
  const invalidKeys=new Map(INVALID_BYTES.map(row=>[JSON.stringify(row.key),row])),invalidSeen=new Set(),fixedSeen=new Set(),retiredPaths=new Set();
  const absent=path=>{let cursor=root;for(const part of path.split('/')){assert.ok(part&&part!=='.'&&part!=='..'&&part!=='.git');cursor=join(cursor,part);let st;try{st=lstatSync(cursor);}catch(error){if(error.code==='ENOENT')return;throw error;}assert.ok(!st.isSymbolicLink(),'linked retired inventory path');}assert.fail('retired inventory source returned '+path);};
  for (const transition of rosterTransitions) {
@@ -235,7 +257,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    }else{if(!sourceImages.has(sourcePath))sourceImages.set(sourcePath,git(['show',transition.source_commit+':'+sourcePath]));assert.equal(hash(sourceImages.get(sourcePath)),matches[0].candidate_source_sha256);}
   }assert.equal(cursor,transition.rows.length);latestRoster=after;
  }
- assert.equal(invalidSeen.size,10);assert.deepEqual([...fixedSeen].sort(),[...invalidSeen].sort());assert.equal(retiredPaths.size,23);assert.ok(equal(physical(frozen38.after.path),latestRoster));const currentRosterRef = retainedBidi.roster.after;
+ assert.equal(invalidSeen.size,10);assert.deepEqual([...fixedSeen].sort(),[...invalidSeen].sort());assert.equal(retiredPaths.size,23);assert.ok(equal(physical(frozen38.after.path),latestRoster));const currentRosterRef = peerRole.transitions.at(-1).after;
 
  const radioSupport=[{path:'compatibility/f10/authored-use-reviews/radio-focus-origin-current-source-v1.json',sha256:'fa16cd9637a3e63c0f61631345a61d0343ac22ef5f81e387f9a0689629bd1827',bytes:59645},{path:'compatibility/rc/radio-focus-origin-current-source-proof-v1.json',sha256:'75b847678b793231aadae8aefd08e0d5b0caacc75b6da624aabc48e7a7880525',bytes:4043}];for(const ref of radioSupport){const committed=git(['show',radioCommit+':'+ref.path]);check(committed,ref);assert.ok(physical(ref.path).equals(committed));}
  assert.deepEqual(bidi.support.map(x=>x.path),['scripts/bidi-physical-pins.json','compatibility/f10/authored-dependency-inventory-seed.json','compatibility/f10/authored-use-reviews/public-bidi-module-boundary.json','compatibility/f10/authored-use-reviews/frozen-public-bidi-retired-source-v1.json','compatibility/rc/qualification/frozen-public-bidi-source-v2/reviewed-per-use.json']);for(const ref of bidi.support){const committed=git(['show',bidi.source_commit+':'+ref.path]);check(committed,ref);assert.ok(physical(ref.path).equals(committed));}
@@ -537,7 +559,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const metadataInventory=metadataImages.get('testing/legacy-runner/historical-inventory.json');assert.equal(rows.has(metadataInventory.update.path),false);const inventoryImages=new Map([[metadataInventory.update.before.sha256,{ref:{...metadataInventory.update.before},bytes:Buffer.from(metadataInventory.before)}],[metadataInventory.update.after.sha256,{ref:{...metadataInventory.update.after},bytes:Buffer.from(metadataInventory.after)}]]);for(const item of metadataInventory.intermediates??[])inventoryImages.set(item.ref.sha256,item);rows.set(metadataInventory.update.path,{before:{...metadataInventory.update.before},after:{...metadataInventory.update.after},images:inventoryImages});
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
  const unique=new Map();
- for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,repairRef,...repair.support,latestRepairRef,...latestRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...f9.metadata_support,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
+ for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,repairRef,...repair.support,latestRepairRef,...latestRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...f9.metadata_support,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
  const bound=[...unique.values()];
