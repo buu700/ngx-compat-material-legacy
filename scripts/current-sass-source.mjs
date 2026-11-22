@@ -203,7 +203,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   const productRead=providedRead ?? (path => physical(root,path));
   let product;
   if(initialLine==='main'){
-    assert.deepEqual(selectV8Image,{path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'7b61b26fb9a07d38c99100193e1b9a918a2ca952608c01ca7c81eed32ed30004',bytes:21123});
+    assert.deepEqual(selectV8Image,{path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'2bcaf14ce3f31d14d89e91c61b18e841371cadec674d1f532d8fc1ff162ae22a',bytes:21845});
     assert.deepEqual(reference(selectV8Image.path,physical(root,selectV8Image.path)),selectV8Image);
     product=selectDialogV8({root,read:productRead,line:initialLine});
   }else product=selectDialogFiniteSuccessor({root,read:productRead,line:initialLine});

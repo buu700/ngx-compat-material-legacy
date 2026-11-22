@@ -21,7 +21,7 @@ TOOLTIP_RESOURCE_PACKET = dict(path='compatibility/rc/current-main-tooltip-resou
 FOCUS_STYLE_PACKET=dict(path='compatibility/rc/current-main-strong-focus-source-v1.json',sha256='e4f6c47d595edc21f102a756e3a827d077c0f717f1968b8672c691d4fb336ccb',bytes=1030)
 INPUTS = 'compatibility/rc/current-sass-source-inputs-v2.json'
 INPUTS_SHA = '46e1c8e8657880c1168010c8ec1b5967cbb4aa4c289a4d9b9ae29e3b2182b0a9'
-SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='0680f631a015cfb79038ece298e1f1c03598fcfc38e47303830a0d58422975c4', bytes=34086)
+SOURCE_JS = dict(path='scripts/current-sass-source.mjs', sha256='be7d1158be0c2bf9c978a1b379461cb4f18f054285c75326e0a3de1f39b8fffa', bytes=34086)
 ADDITIONAL = ['projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss',
               'projects/ngx-material-legacy/styles/button/_button-theme.scss',
               'projects/ngx-material-legacy/styles/card/_card-theme.scss']
@@ -160,7 +160,7 @@ class CurrentSassSource:
         initial_version = json.loads(_physical(root, 'projects/ngx-material-legacy/package.json'))['version']
         initial_line = '21.x' if initial_version.startswith('21.') else 'main' if initial_version.startswith('22.') else None
         Product = (_verified_helper(root,'scripts/select_dialog_finite_source_successor_v8.py',
-                    '27ab3f920af2b5ecb6f628d707ace41d0baa5c5252ee92771a398428c21e500d','SelectDialogFiniteSourceV8')
+                    '66bd9ceb547e9c437524c57f505e50751340773aab07cee392e7357c0a303a3f','SelectDialogFiniteSourceV8')
                    if initial_line=='main' else SelectDialogFiniteSourceV4)
         product = Product(root, read=read, line=initial_line)
         Focus = (_verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v6.py', '9fad0c4fe637b283fa7dee92335271b1e06a393573ab634995b408807e3bf45a', 'DialogFocusFiniteSourceV6') if initial_line=='main' else _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py', '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5'))

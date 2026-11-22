@@ -113,10 +113,10 @@ export function historicalRepairSelectSourceOwner({root=process.cwd(),read,line}
   const raw=physical(source.path);exact(raw,source);const module=requireLocal('./select-dialog-finite-source-v7.mjs');
   assert.ok(Object.isFrozen(module.selectDialogFiniteLoadedImage));assert.deepEqual(module.selectDialogFiniteLoadedImage,source);
   assert.equal(hash(functionToString.call(module.selectDialogFiniteSuccessor)),'e6ab419874774e5d1878257c001d4bc24ea298d28072de22134ad0831895eef1','unauthenticated current select source successor');
-  const current={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'7b61b26fb9a07d38c99100193e1b9a918a2ca952608c01ca7c81eed32ed30004',bytes:21123};
+  const current={path:'scripts/select-dialog-finite-source-v8.mjs',sha256:'2bcaf14ce3f31d14d89e91c61b18e841371cadec674d1f532d8fc1ff162ae22a',bytes:21845};
   const currentRaw=physical(current.path);exact(currentRaw,current);const next=requireLocal('./select-dialog-finite-source-v8.mjs');
   assert.ok(Object.isFrozen(next.selectDialogFiniteLoadedImage));assert.deepEqual(next.selectDialogFiniteLoadedImage,current);
-  assert.equal(hash(functionToString.call(next.selectDialogFiniteSuccessor)),'a96a3c38e6ab001b457b846a87952a9e11e85fd4f9dd8138260e83f312712856','unauthenticated current select source successor');
+  assert.equal(hash(functionToString.call(next.selectDialogFiniteSuccessor)),'dad7658c0922686f9bc3889672618e3d40eb8222c66ab67ac9a8e8138d7a1eb3','unauthenticated current select source successor');
   const sweepV7=()=>exact(physical(source.path),source);
   const guardedRead=path=>{sweepV7();const value=read(path);sweepV7();return value;};
   const selected=next.selectDialogFiniteSuccessor({root,read:guardedRead,line});
