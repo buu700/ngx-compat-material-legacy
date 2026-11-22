@@ -14,6 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
+import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 const SELF='scripts/current-inventory-source-subject.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-current-inventory-source-routing-v2.json',sha256:'3815beb1e21779e54deaee5da2bf7bb316732e98a3dc9938ef6d2fdf18707280',bytes:24306};
 const CONTINUATION={path:'compatibility/rc/main-current-inventory-source-routing-v3.json',sha256:'d533e0e694d406ec9968b4748fb9da4a846a88df413fa800bae384403ea3402b',bytes:13219};
@@ -852,7 +853,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const lateSupportRef={path:'compatibility/rc/current-inventory-late-support-source-v1.json',sha256:'cf19e719030b095b1c4a932ae6f158f7ff9afdb9f6c1ebb88c88562fff12e296',bytes:4879},lateSupportRaw=physical(lateSupportRef.path);check(lateSupportRaw,lateSupportRef);const lateSupport=JSON.parse(lateSupportRaw);
  assert.equal(lateSupport.schema_version,1);assert.equal(lateSupport.role,'current-inventory-late-support-source-successor');assert.equal(lateSupport.support_commit,late.support_commit);for(const [key,value] of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(lateSupport[key],value);
  const latePaths=['projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts','projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts','testing/legacy-runner/karma.conf.cjs','compatibility/rc/matrices/full-verify.json'];assert.deepEqual(lateSupport.transitions.map(row=>row.path),latePaths);assert.deepEqual(lateSupport.transitions.map(row=>row.source_commit),['ceb5ab6ff0b910436768384a622299f4b01d2da3','ceb5ab6ff0b910436768384a622299f4b01d2da3','100b0027c504551c8a33f26cf282569d3276caba','4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26']);assert.deepEqual(lateSupport.transitions.map(row=>row.source_parent),['c72d0ed6b9bbb918eb08b4c4efb37bcf89894707','c72d0ed6b9bbb918eb08b4c4efb37bcf89894707','4894f70d449b48cae4c4faeba484c10c3cb3434e','5699d6e556b2f248f80eae9460d41fd24d0fc371']);assert.deepEqual(lateSupport.transitions.map(row=>row.edits.length),[1,4,3,1]);const lateImages=new Map();
- for(const update of lateSupport.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.deepEqual(git(['log','--format=%H','--reverse',late.support_commit+'..HEAD','--',update.path]).toString().trim().split('\n'),update.path==='compatibility/rc/matrices/full-verify.json'?[update.source_commit,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','aa34d99a64b6c02f0b267ccbcb9407f4f9139592','105e605b5af64f1226202b6e0c9c08d3757cfe5b']:[update.source_commit]);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);assert.deepEqual(late.support.find(ref=>ref.path===update.path),update.before);const base=git(['show',late.support_commit+':'+update.path]),before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(base,update.before);check(before,update.before);check(after,update.after);assert.ok(base.equals(before));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(update.path!=='compatibility/rc/matrices/full-verify.json')assert.ok(physical(update.path).equals(after));lateImages.set(update.path,{update,before,after});}
+ const autocompleteNoop = verifyAutocompleteNoopTestSource({physical, git, expected: lateSupport.transitions[0].after});
+ for(const update of lateSupport.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.deepEqual(git(['log','--format=%H','--reverse',late.support_commit+'..HEAD','--',update.path]).toString().trim().split('\n'),update.path==='compatibility/rc/matrices/full-verify.json'?[update.source_commit,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','aa34d99a64b6c02f0b267ccbcb9407f4f9139592','105e605b5af64f1226202b6e0c9c08d3757cfe5b']:update.path===latePaths[0]?[update.source_commit,autocompleteNoop.commit]:[update.source_commit]);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);assert.deepEqual(late.support.find(ref=>ref.path===update.path),update.before);const base=git(['show',late.support_commit+':'+update.path]),before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(base,update.before);check(before,update.before);check(after,update.after);assert.ok(base.equals(before));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!['compatibility/rc/matrices/full-verify.json',latePaths[0]].includes(update.path))assert.ok(physical(update.path).equals(after));lateImages.set(update.path,{update,before,after});}
+ const autocompleteTest = lateImages.get(latePaths[0]);
+ autocompleteTest.intermediates = [{ref: autocompleteTest.update.after, bytes: autocompleteTest.after}];
+ autocompleteTest.update = {...autocompleteTest.update, after: autocompleteNoop.after};
+ autocompleteTest.after = autocompleteNoop.bytes;
  const matrix=lateImages.get('compatibility/rc/matrices/full-verify.json'),prefix='historical-legacy-artifact/original-and-shared-cases/src/material/';
  const matrixAdded=[['legacy-input/input.spec.ts#117','legacy-input/input.spec.ts#118'],['legacy-select/select.spec.ts#274','legacy-select/select.spec.ts#275','legacy-select/select.spec.ts#276','legacy-select/select.spec.ts#277','legacy-table/table.spec.ts#29','legacy-table/table.spec.ts#30','legacy-tabs/tab-header.spec.ts#40','legacy-tooltip/tooltip.spec.ts#71'],['legacy-core/option/option.spec.ts#15','legacy-core/option/option.spec.ts#16']].map(row=>row.map(x=>prefix+x));
  assert.deepEqual(f9.matrix_updates.map(u=>u.source_commit),['2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','aa34d99a64b6c02f0b267ccbcb9407f4f9139592','105e605b5af64f1226202b6e0c9c08d3757cfe5b']);assert.deepEqual(f9.matrix_updates.map(u=>u.edits.length),[1,1,1]);
@@ -873,6 +879,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    'scripts/retained-rules-js-current-source.mjs', 'tests/retained_rules_js_current_source_probe.mjs',
    'tests/test_retained_rules_js_current_source.py', 'scripts/autocomplete-current-spec-source-successor.mjs',
    'scripts/autocomplete-selection-spec-subject.mjs']);
+ const autocompleteReadersRef = {path: 'compatibility/rc/current-inventory-autocomplete-test-readers-v1.json',
+  sha256: 'fbf37e29f8574811bed910827e250600b5269ca08840bedaceedb8109be5e4c6', bytes: 1444};
+ const autocompleteReadersRaw = physical(autocompleteReadersRef.path);
+ check(autocompleteReadersRaw, autocompleteReadersRef);
+ const autocompleteReaders = JSON.parse(autocompleteReadersRaw);
+ assert.equal(autocompleteReaders.schema_version, 1);
+ assert.equal(autocompleteReaders.role, 'main-current-autocomplete-test-readers');
+ assert.equal(autocompleteReaders.source_only, true);
+ assert.equal(autocompleteReaders.g11_claim, 'not-passed');
+ assert.deepEqual(autocompleteReaders.prior, LATE_PROGRAM_CONTINUATION);
+ assert.deepEqual(autocompleteReaders.transitions.map(row => row.path), lateProgram.updates.slice(-2).map(row => row.path));
+ assert.equal(git(['rev-list', '--parents', '-n', '1', autocompleteReaders.commit]).toString().trim(),
+  autocompleteReaders.commit + ' ' + autocompleteReaders.parent);
+ git(['merge-base', '--is-ancestor', autocompleteReaders.commit, 'HEAD']);
  for (const update of lateProgram.updates) {
   const {path, base, commits, source_parent: parent} = update;
   assert.equal(commits.length, 1);
@@ -880,15 +900,28 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.equal(update.before.path, path);
   assert.equal(update.after.path, path);
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  assert.deepEqual(git(['log', '--format=%H', base + '..HEAD', '--', path]).toString().trim().split('\n'), commits);
+  const next = autocompleteReaders.transitions.find(row => row.path === path);
+  const acceptedHistory = next ? [...commits, autocompleteReaders.commit] : commits;
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', base + '..HEAD', '--', path]).toString().trim().split('\n'), acceptedHistory);
   const before = git(['show', base + ':' + path]);
   const after = git(['show', commit + ':' + path]);
   check(before, update.before);
   check(after, update.after);
   assert.ok(equal(before, git(['show', parent + ':' + path])));
-  assert.ok(equal(physical(path), after));
   assert.ok(!lateImages.has(path));
-  lateImages.set(path, {update, before, after});
+  if (next) {
+   assert.deepEqual(next.before, update.after);
+   assert.equal(next.after.path, path);
+   assert.ok(equal(git(['show', autocompleteReaders.parent + ':' + path]), after));
+   const newest = git(['show', autocompleteReaders.commit + ':' + path]);
+   check(newest, next.after);
+   assert.ok(equal(physical(path), newest));
+   lateImages.set(path, {update: {...update, after: next.after}, before, after: newest,
+    intermediates: [{ref: update.after, bytes: after}]});
+  } else {
+   assert.ok(equal(physical(path), after));
+   lateImages.set(path, {update, before, after});
+  }
  }
  const browserCaptureRef = {path: 'compatibility/rc/main-browser-report-capture-source-v1.json',
   sha256: '5ef2d8e3e1d3db4ea52091832193491adf4004a0ccb8d095036762d47f92fa15', bytes: 1559};
@@ -970,7 +1003,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const metadataInventory=metadataImages.get('testing/legacy-runner/historical-inventory.json');assert.equal(rows.has(metadataInventory.update.path),false);const inventoryImages=new Map([[metadataInventory.update.before.sha256,{ref:{...metadataInventory.update.before},bytes:Buffer.from(metadataInventory.before)}],[metadataInventory.update.after.sha256,{ref:{...metadataInventory.update.after},bytes:Buffer.from(metadataInventory.after)}]]);for(const item of metadataInventory.intermediates??[])inventoryImages.set(item.ref.sha256,item);rows.set(metadataInventory.update.path,{before:{...metadataInventory.update.before},after:{...metadataInventory.update.after},images:inventoryImages});
  for(const {update,before,after,intermediate,intermediates} of callerImages.values()){if(update.path==='scripts/historical-repair-live-source-successor.mjs'||update.path==='scripts/inventory-finite-tool-successor.mjs')continue;const row=rows.get(update.path);if(row){assert.deepEqual(row.after,update.before);assert.ok(equal(row.images.get(update.before.sha256).bytes,before));if(intermediate)row.images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])row.images.set(item.ref.sha256,item);row.after={...update.after};row.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}else{const images=new Map([[update.before.sha256,{ref:{...update.before},bytes:Buffer.from(before)}],[update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)}]]);if(intermediate)images.set(intermediate.ref.sha256,intermediate);for(const item of intermediates??[])images.set(item.ref.sha256,item);rows.set(update.path,{before:{...update.before},after:{...update.after},images});}}
  const unique=new Map();
- for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
+ for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
  const bound=[...unique.values()];
