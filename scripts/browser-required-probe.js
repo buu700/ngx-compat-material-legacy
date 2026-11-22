@@ -132,9 +132,10 @@
       return;
     }
     waitFor(
-      () => !query('mat-dialog-container, .mat-menu-panel, .mat-tooltip, .mat-autocomplete-panel, .mat-select-panel, .mat-snack-bar-container'),
+      () => !query('mat-dialog-container, .mat-menu-panel, .mat-tooltip, .mat-autocomplete-panel, .mat-select-panel, .mat-snack-bar-container, .cdk-overlay-backdrop-showing'),
       800,
-      () => {
+      settled => {
+        if (!settled) {finish(false, 'previous overlay did not settle'); return;}
         resetSurface();
         try {
           runState(family, state, root, lab);

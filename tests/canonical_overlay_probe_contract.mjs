@@ -21,7 +21,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 function fixture({observation = good, api = true, reject = false, show = true, source = raw,
     family = 'tooltip', automaticFocus = true, selectionApi = true, selectionEvent = true,
     selectionValue = true, selectionCloses = true, optionPresent = true,
-    wrongTooltipPosition = false, noWidthGrowth = false, staleMessage = false} = {}) {
+    wrongTooltipPosition = false, noWidthGrowth = false, staleMessage = false, retainedBackdrop = false} = {}) {
   let now = 0, next = 0, visible = false, calls = 0;
   const jobs = new Map(), surface = {className: '', setAttribute() {}}, window = {};
   window.__lab = {closeTransient() {visible = false; wider = false;}};
@@ -49,6 +49,7 @@ function fixture({observation = good, api = true, reject = false, show = true, s
   if (selectionApi) window.__lab.readAutocompleteSelection = () => selected;
   const document = {getElementById: id => id === 'surface' ? surface : null,
     querySelector: selector => {
+      if (retainedBackdrop && selector.includes('.cdk-overlay-backdrop-showing')) return {};
       if (selector === '#wrap-tooltip') return {};
       if (selector === '#wrap-menu' || selector === '#wrap-autocomplete') return {};
       if (selector === '#p-menu-trigger') return menuTrigger;
@@ -92,6 +93,13 @@ await check('visible-tooltip-plus-complete-aria-observation', async () => {
   assert.equal(f.status().done, true); assert.equal(f.status().ok, true); assert.equal(f.calls, 1);
   assert.ok(f.status().evidence.includes('ARIA destruction'));
   assert.equal(f.jobs.size, 0, 'resolved operation releases timeout');
+});
+await check('previous-overlay-backdrop-prevents-cell-start', async () => {
+  const f = fixture({retainedBackdrop: true}); f.begin(); await f.advance(850);
+  assert.equal(f.status().done, true);
+  assert.equal(f.status().ok, false);
+  assert.equal(f.status().evidence, 'previous overlay did not settle');
+  assert.equal(f.calls, 0);
 });
 for (const observation of [null, {}, [], 'true', {...good, error: 'native failed'}]) {
   await check('reject-invalid-observation-' + cases.length, async () => {

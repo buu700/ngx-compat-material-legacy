@@ -357,6 +357,7 @@ ${chipFocusLifecycleFixtureMembers()}
         try { lab.snack.dismiss(); } catch { /* snack already gone */ }
         try { lab.menuTrigger && lab.menuTrigger.closeMenu(); } catch { /* menu already closed */ }
         try { lab.autoTrigger && lab.autoTrigger.closePanel(); } catch { /* panel already closed */ }
+        lab.selects.forEach(select => select.close());
         try { lab.tip && lab.tip.hide(0); } catch { /* tooltip already hidden */ }
         lab.matcher.on = false;
         lab.forceSliderInvalid = false;
