@@ -191,6 +191,7 @@ export class RippleDelegationFrameLab {
       const frame = document.createElement('iframe'); frame.title = 'Owned ripple native fixture';
       frame.style.width = '320px'; frame.style.height = '180px'; frame.style.border = '0'; frame.src = url.href;
       this.frame = frame; this.mount.nativeElement.appendChild(frame);
+      this.scrollIntoView();
       this.child = await new Promise<RippleChildAPI>((resolve, reject) => {
         const deadline = performance.now() + 2000;
         const poll = () => {

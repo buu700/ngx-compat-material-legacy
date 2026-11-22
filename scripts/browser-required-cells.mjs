@@ -31,6 +31,7 @@ import {tabPaginationNativeOkay, readTabPaginationNative} from './tab-pagination
 import {legacyFormFieldOutlineNativeOkay, legacyFormFieldOutlineSequenceOkay, readLegacyFormFieldOutlineNative, legacyFormFieldOutlineBoundaryNativeOkay, readLegacyFormFieldOutlineBoundaryNative, legacyFormFieldNoLabelNativeOkay, readLegacyFormFieldNoLabelNative} from './legacy-form-field-outline-native-contract.mjs';
 import {announcedChromeEndpoint,debuggerMatchesChild,announcedFirefoxEndpoint} from './chromium-debug-endpoint.mjs';
 import {spawn, spawnSync} from 'node:child_process';
+import {once} from 'node:events';
 import {cdpPointerClick, bidiPointerClick, pointerPoint, withPrivateXDisplay, servicePointerRequest} from './browser-pointer-input.mjs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -41,6 +42,7 @@ import {sha256File} from './resolve-run-library.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheRoot = '/tmp/ngx-required-cells';
+const consumerBuilds = new Map();
 
 export function sessionRoot() {
   return process.env.NGX_REQUIRED_CELLS_ROOT || cacheRoot;
@@ -206,10 +208,10 @@ function labHtml() {
     '<tr mat-header-row *matHeaderRowDef="cols"></tr><tr mat-row *matRowDef="let row; columns: cols"></tr>',
     '</table></div>',
     '<div id="wrap-tabs" *ngIf="!cspOnly"><mat-tab-group id="p-tabs"><mat-tab label="One">One</mat-tab><mat-tab label="Two">Two</mat-tab><mat-tab label="Off" disabled>Off</mat-tab></mat-tab-group><mat-tab-group *ngFor="let instance of [paginationEpoch()]" id="p-pagination-tabs" style="width:220px"><mat-tab *ngFor="let label of paginationLabels" [label]="label">Narrow tab</mat-tab></mat-tab-group></div>',
-    '<div id="wrap-tooltip" *ngIf="!cspOnly">',
+    '<div id="wrap-tooltip" *ngIf="!cspOnly" style="display:flex;flex-direction:column;align-items:center;padding-bottom:60vh">',
     '<button id="p-tooltip" type="button" #tip="matTooltip" [matTooltip]="tipMessage()">Tip</button>',
     '<button id="p-tooltip-off" type="button" #tipOff="matTooltip" matTooltip="Nope" matTooltipDisabled>Off</button>',
-    '<button id="p-tooltip-change" type="button" (click)="tipMessage.set(\'A longer tooltip message for repositioning\')">Change tooltip</button>',
+    '<input id="p-tooltip-change" (input)="tipMessage.set($any($event.target).value)" aria-label="Change tooltip message">',
     '<lab-tooltip-aria-lifetime></lab-tooltip-aria-lifetime>',
     '</div>',
     '</div>',
@@ -605,16 +607,28 @@ export async function buildConsumer(tarball, zoneless) {
       npmProfile: readFileSync(join(root, 'scripts/npm-tooling-options.mjs'), 'utf8'),
       zoneless,
     }))
-    .digest('hex')
-    .slice(0, 12);
-  const tarballSha = sha256File(tarball).slice(0, 12);
-  const consumer = join(cacheRoot, `ngx-required-${tarballSha}-${zoneless ? 'zoneless' : 'zoneful'}-${stamp}`);
-  if (existsSync(join(consumer, 'dist/app.js')) && existsSync(join(consumer, 'dist/theme.css'))) {
-    return {consumer, versions, bundleHasZone: readFileSync(join(consumer, 'dist/app.js'), 'utf8').includes('Zone.__symbol__')};
+    .digest('hex');
+  const tarballSha = sha256File(tarball);
+  const parent = sessionRoot();
+  const key = JSON.stringify([parent, tarballSha, stamp]);
+  if (consumerBuilds.has(key)) return consumerBuilds.get(key);
+
+  const runtime = zoneless ? 'zoneless' : 'zoneful';
+  const consumer = allocateLauncherDir(`ngx-required-${tarballSha.slice(0, 12)}-${runtime}-${stamp.slice(0, 12)}-`, parent);
+  const build = buildFreshConsumer({consumer, tarball, tarballSha, zoneless, versions, spec});
+  consumerBuilds.set(key, build);
+  try {
+    return await build;
+  } catch (error) {
+    consumerBuilds.delete(key);
+    throw error;
   }
-  mkdirSync(consumer, {recursive: true});
+}
+
+async function buildFreshConsumer({consumer, tarball, tarballSha, zoneless, versions, spec}) {
   const installTarball = join(consumer, 'library.tgz');
   writeFileSync(installTarball, readFileSync(tarball));
+  if (sha256File(installTarball) !== tarballSha) throw new Error('Packed browser subject changed during staging');
   const deps = dependenciesWithLibrary(spec.dependencies, `file:${installTarball}`);
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({name: 'ngx-required-cells', private: true, dependencies: deps}, null, 2));
   writeFileSync(join(consumer, '.npmrc'), spec.npmrc);
@@ -737,7 +751,6 @@ export async function withChromium(origin, fn, options = {}) {
     '--headless=new',
     `--remote-debugging-port=${requestedPort}`,
     `--user-data-dir=${userDir}`,
-    '--no-sandbox',
     '--disable-gpu',
     'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe']});
@@ -837,6 +850,7 @@ export async function withFirefox(origin, fn, options = {}) {
     'about:blank',
   ], {stdio: ['ignore', 'pipe', 'pipe']});
   let log = '';
+  let socket;
   firefox.stdout.on('data', chunk => { log += chunk; });
   firefox.stderr.on('data', chunk => { log += chunk; });
   try {
@@ -849,29 +863,41 @@ export async function withFirefox(origin, fn, options = {}) {
     const endpoint=announcedFirefoxEndpoint(log,requestedPort);
     if(!endpoint||firefox.exitCode!==null)throw Error(log.slice(-400)||'Firefox child did not announce its listener');
     port=endpoint.port;
-    const socket = new WebSocket(endpoint.url);
-    await new Promise((resolveOpen, rejectOpen) => {
-      socket.addEventListener('open', resolveOpen);
-      socket.addEventListener('error', () => rejectOpen(new Error('firefox socket error')));
-    });
+    socket = new WebSocket(endpoint.url);
+    await once(socket, 'open', {signal: AbortSignal.timeout(10000)});
     const pending = new Map();
+    socket.addEventListener('close', () => {
+      for (const waiter of pending.values()) {
+        clearTimeout(waiter.timer);
+        waiter.reject(new Error('Firefox BiDi socket closed'));
+      }
+      pending.clear();
+    }, {once: true});
     socket.addEventListener('message', event => {
       const message = JSON.parse(event.data);
       if (!message.id || !pending.has(message.id)) return;
       const waiter = pending.get(message.id);
       pending.delete(message.id);
+      clearTimeout(waiter.timer);
       if (message.error) waiter.reject(new Error(JSON.stringify(message.error)));
       else waiter.resolve(message);
     });
     let nextId = 0;
     const send = (method, params = {}) => new Promise((resolveSend, rejectSend) => {
       const id = ++nextId;
-      pending.set(id, {resolve: resolveSend, reject: rejectSend});
       socket.send(JSON.stringify({id, method, params}));
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        rejectSend(new Error(`Firefox BiDi did not respond to ${method}`));
+      }, 20000);
+      pending.set(id, {resolve: resolveSend, reject: rejectSend, timer});
     });
     const session = await send('session.new', {capabilities: {alwaysMatch: {acceptInsecureCerts: true}}});
-    const createdContext = await send('browsingContext.create', {type: 'tab'});
-    const context = createdContext.result?.context || createdContext.context;
+    const {result: {contexts}} = await send('browsingContext.getTree', {maxDepth: 0});
+    if (contexts.length !== 1 || contexts[0].url !== 'about:blank' || !contexts[0].context) {
+      throw new Error('Firefox did not launch with exactly one blank tab');
+    }
+    const context = contexts[0].context;
     const evaluate = async expression => {
       const message = await send('script.evaluate', {
         expression,
@@ -896,8 +922,8 @@ export async function withFirefox(origin, fn, options = {}) {
       port,
       binary: bin,
     }});
-    socket.close();
   } finally {
+    socket?.close();
     firefox.kill();
   }
 }
@@ -956,7 +982,8 @@ function withWebKitDisplay(origin, fn, options, display) {
     });
     (async () => {
       const identity = await request({cmd: 'identity'});
-      if (!identity.ok || identity.backend !== 'webkitgtk' || identity.api !== 'WebKit2-4.1') {
+      if (!identity.ok || identity.backend !== 'webkitgtk' || identity.api !== 'WebKit2-4.1' ||
+          identity.process_sandbox_enabled !== true) {
         throw new Error(identity.error || 'webkitgtk identity missing');
       }
       const loaded = await request({cmd: 'load', url: `${origin}${options.startPath || '/'}`});
@@ -985,6 +1012,7 @@ function withWebKitDisplay(origin, fn, options, display) {
           version: `${identity.major}.${identity.minor}.${identity.micro}`,
           userAgent: typeof agent === 'string' ? agent : '',
           safari_certification: false,
+          process_sandbox_enabled: identity.process_sandbox_enabled,
           protocol: 'webkitgtk-session',
         },
       });

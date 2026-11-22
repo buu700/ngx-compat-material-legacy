@@ -57,11 +57,16 @@ function fixture({observation = good, api = true, reject = false, show = true, s
       if (selector === '.mat-autocomplete-panel .mat-option') return autoVisible && optionPresent ? option : null;
       if (selector === '.mat-autocomplete-panel') return autoVisible ? {} : null;
       if (selector === '#p-tooltip') return host;
-      if (selector === '#p-tooltip-change') return {click() {wider = true;}};
+      if (selector === '#p-tooltip-change') return {value: '', dispatchEvent(event) {
+        assert.equal(event.type, 'input');
+        assert.equal(this.value, 'A longer tooltip message for repositioning');
+        wider = true;
+      }};
       if (selector === '.mat-tooltip') return visible ? tip : null;
       return null;
     }, querySelectorAll: selector => selector === '.mat-tooltip' && visible ? [tip] : []};
   const context = {window, document, Promise, JSON, String, MouseEvent: class MouseEvent {},
+    Event: class Event {constructor(type) {this.type = type;}},
     innerWidth: 800, innerHeight: 600, getComputedStyle: () => ({visibility: 'visible', display: 'block'}),
     FocusEvent: class FocusEvent {}, InputEvent: class InputEvent {}, KeyboardEvent: class KeyboardEvent {},
     Date: {now: () => now},
@@ -167,11 +172,15 @@ bypassed.begin(); await bypassed.advance(0); assert.equal(bypassed.status().ok, 
   'removing the canonical lifecycle gate must expose a false pass');
 const fixtures = [];
 for (const zoneless of [false, true]) {
-  const spec = candidateInstallSpec({core: '22.1.7', material: '22.1.7', cdk: '22.1.7',
-    rxjs: '7.8.2', typescript: ts.version, zone: '0.16.3', tslib: '2.8.1', sass: '1.104.1'}, zoneless);
+  const spec = candidateInstallSpec({core: '21.2.23', material: '21.2.14', cdk: '21.2.14',
+    rxjs: '7.8.2', typescript: ts.version, zone: '0.15.1', tslib: '2.8.1', sass: '1.104.1'}, zoneless);
   assert.equal(spec.labSource.split(tooltipAriaLifetimeFixture).length - 1, 1, 'one shared native fixture owner');
   assert.ok(spec.labSource.includes('runTooltipAriaLifetime()'));
-  assert.ok(spec.labSource.includes('declarations: [LabRoot, DialogBody, LabForceInvalid, SnackMotionLab, TooltipAriaLifetimeLab, CaptureTooltipForAriaLifetime]'));
+  const declarationList = spec.labSource.match(/declarations: \[([^\]]+)\]/)?.[1];
+  assert.ok(declarationList);
+  const declared = declarationList.split(',').map(name => name.trim());
+  for (const name of ['LabRoot', 'DialogBody', 'LabForceInvalid', 'SnackMotionLab',
+    'TooltipAriaLifetimeLab', 'CaptureTooltipForAriaLifetime']) assert.ok(declared.includes(name), name);
   const source = ts.createSourceFile('main.ts', spec.labSource, ts.ScriptTarget.Latest, true);
   assert.equal(source.parseDiagnostics.length, 0);
   const result = ts.transpileModule(spec.labSource, {compilerOptions: {target: ts.ScriptTarget.ES2022,

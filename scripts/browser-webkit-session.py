@@ -6,6 +6,7 @@ because this host's GDK backend has no GL context. This is system WebKitGTK (Web
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import math
 import os
@@ -15,7 +16,7 @@ import gi
 
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
-from gi.repository import Gdk, GLib, Gtk, WebKit2
+from gi.repository import GLib, Gtk, WebKit2
 
 
 def reply(payload: dict) -> None:
@@ -23,13 +24,18 @@ def reply(payload: dict) -> None:
     sys.stdout.flush()
 
 
+context = WebKit2.WebContext.get_default()
+context.set_sandbox_enabled(True)
+if not context.get_sandbox_enabled():
+    raise RuntimeError('WebKitGTK did not enable its web-process sandbox')
+
 window = Gtk.Window(title='ngx-required-webkit')
 window.set_default_size(1280, 900)
 if os.environ.get('WEBKIT_REDUCED_MOTION') == '1':
     gtk_settings = Gtk.Settings.get_default()
     if gtk_settings is not None:
         gtk_settings.set_property('gtk-enable-animations', False)
-view = WebKit2.WebView()
+view = WebKit2.WebView.new_with_context(context)
 settings = view.get_settings()
 settings.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.NEVER)
 settings.set_enable_javascript(True)
@@ -53,6 +59,31 @@ view.connect('web-process-terminated', on_terminated)
 view.connect('load-failed', on_load_failed)
 
 busy = {'on': False}
+
+def click_on_owned_display(display: str, x: int, y: int) -> bool:
+    """Deliver a server-side pointer event using the owned private X server."""
+    x11 = ctypes.CDLL('libX11.so.6')
+    xtest = ctypes.CDLL('libXtst.so.6')
+    x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    x11.XSync.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    xtest.XTestFakeMotionEvent.argtypes = [ctypes.c_void_p, ctypes.c_int,
+                                          ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    xtest.XTestFakeButtonEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint,
+                                          ctypes.c_int, ctypes.c_ulong]
+    connection = x11.XOpenDisplay(display.encode('ascii'))
+    if not connection:
+        return False
+    try:
+        if not xtest.XTestFakeMotionEvent(connection, -1, x, y, 0):
+            return False
+        pressed = xtest.XTestFakeButtonEvent(connection, 1, 1, 0)
+        released = xtest.XTestFakeButtonEvent(connection, 1, 0, 0)
+        x11.XSync(connection, 0)
+        return bool(pressed and released)
+    finally:
+        x11.XCloseDisplay(connection)
 
 
 def on_stdin(_source, _condition) -> bool:
@@ -80,6 +111,7 @@ def on_stdin(_source, _condition) -> bool:
             'minor': WebKit2.get_minor_version(),
             'micro': WebKit2.get_micro_version(),
             'safari_certification': False,
+            'process_sandbox_enabled': context.get_sandbox_enabled(),
             'reduced_motion': os.environ.get('WEBKIT_REDUCED_MOTION') == '1',
         })
         return True
@@ -88,8 +120,8 @@ def on_stdin(_source, _condition) -> bool:
         Gtk.main_quit()
         return False
     if command == 'pointer':
-        # GDK test input must never warp the user's shared desktop pointer.
-        if not os.environ.get('NGX_PRIVATE_X_DISPLAY') or os.environ['NGX_PRIVATE_X_DISPLAY'] != os.environ.get('DISPLAY'):
+        display = os.environ.get('NGX_PRIVATE_X_DISPLAY')
+        if not display or display != os.environ.get('DISPLAY'):
             reply({'ok': False, 'error': 'pointer input requires an owned private X display'})
             return True
         x, y = message.get('x'), message.get('y')
@@ -99,11 +131,14 @@ def on_stdin(_source, _condition) -> bool:
                 not view.get_has_window()):
             reply({'ok': False, 'error': 'pointer input requires finite WebView coordinates and its native window'})
             return True
-        native = view.get_window()
-        pressed = Gdk.test_simulate_button(native, int(x), int(y), 1, Gdk.ModifierType(0), Gdk.EventType.BUTTON_PRESS)
-        released = Gdk.test_simulate_button(native, int(x), int(y), 1, Gdk.ModifierType.BUTTON1_MASK, Gdk.EventType.BUTTON_RELEASE)
-        Gdk.Display.get_default().sync()
-        reply({'ok': bool(pressed and released), 'error': '' if pressed and released else 'GDK pointer delivery failed'})
+        try:
+            located, left, top = view.get_window().get_origin()
+            scale = view.get_scale_factor()
+            sent = bool(located and click_on_owned_display(display,
+                        round((left + x) * scale), round((top + y) * scale)))
+        except OSError:
+            sent = False
+        reply({'ok': sent, 'error': '' if sent else 'native X11 pointer delivery failed'})
         return True
     if command == 'load':
         busy['on'] = True

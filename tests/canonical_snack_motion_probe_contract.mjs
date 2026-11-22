@@ -144,13 +144,13 @@ const request = stale.window.__poll().pointer; assert.ok(request);
 stale.begin(); assert.equal(stale.window.__pointerDone(request.id), false, 'replacement rejects old pointer acknowledgment');
 assert.equal([...stale.listeners.values()].reduce((n, set) => n + set.size, 0), 0);
 cases.push({id: 'replacement-releases-listeners-and-rejects-old-input', result: 'pass'});
-const actionBypass = raw.replace('observation.trusted_action_events === 1 && legacySnackMotionNativeOkay(observation)',
-  "legacySnackMotionNativeOkay({...observation, exit_ms: observation.mode === 'event' ? 75 : 125})");
+const actionBypass = raw.replace('lastObservation.trusted_action_events === 1 && legacySnackMotionNativeOkay(lastObservation)',
+  "legacySnackMotionNativeOkay({...lastObservation, exit_ms: lastObservation.mode === 'event' ? 75 : 125})");
 assert.notEqual(actionBypass, raw);
 const bypass = fixture({mode: 'event', untrustedAction: true}, actionBypass); bypass.begin(); await bypass.advance(4000);
 assert.equal(bypass.window.__poll().ok, true, 'dropping trusted action/timestamp gate exposes false pass');
-const completeBypass = raw.replace('legacySnackMotionNativeOkay(observation) ? observation : null',
-  'legacySnackMotionNativeOkay({...observation, completed: true}) ? observation : null');
+const completeBypass = raw.replace('legacySnackMotionNativeOkay(lastObservation) ? lastObservation : null',
+  'legacySnackMotionNativeOkay({...lastObservation, completed: true}) ? lastObservation : null');
 assert.notEqual(completeBypass, raw);
 const incomplete = fixture({mode: 'event', noComplete: true}, completeBypass); incomplete.begin(); await incomplete.advance(4000);
 assert.equal(incomplete.window.__poll().ok, true, 'dropping completion gate exposes unfinished dismissal');
@@ -162,8 +162,8 @@ lateAnnouncement.begin(); await lateAnnouncement.advance(5000);
 assert.equal(lateAnnouncement.window.__poll().ok,true,'dropping announcement gate exposes a late notification false pass');
 const generated = [];
 for (const zoneless of [false, true]) {
-  const spec = candidateInstallSpec({core: '22.1.7', cdk: '22.1.7', material: '22.1.7', rxjs: '7.8.2',
-    typescript: '6.0.3', zone: '0.16.3', tslib: '2.8.1', sass: '1.104.1'}, zoneless);
+  const spec = candidateInstallSpec({core: '21.2.23', cdk: '21.2.14', material: '21.2.14', rxjs: '7.8.2',
+    typescript: '5.9.2', zone: '0.15.1', tslib: '2.8.1', sass: '1.104.1'}, zoneless);
   for (const text of ['class SnackMotionLab', "useValue: 'enabled'", 'SnackMotionLab, TooltipAriaLifetimeLab',
     '<lab-snack-motion></lab-snack-motion>','class SnackAnnouncementLifetimeLab',
     'runSnackAnnouncementLifetime()']) assert.ok(spec.labSource.includes(text), text);

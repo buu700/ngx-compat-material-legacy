@@ -206,7 +206,8 @@
       return;
     }
     if (family === 'chips') {
-      const chip = query('#p-chip-list .mat-chip'), target = query('#p-field-input');
+      const chip = query('#wrap-chips mat-chip.mat-chip[data-chip-focus-lifecycle]');
+      const target = query('#p-field-input');
       if (!chip || !target || typeof lab.readChipFormState !== 'function' || typeof lab.resetChipFormState !== 'function') {
         finish(false, 'chip blur fixture missing'); return;
       }
@@ -436,15 +437,17 @@
         button.focus();
         button.dispatchEvent(new MouseEvent('mouseenter', {bubbles: true}));
       }
+      let initialGeometry;
       waitFor(() => {
-        const observation = readLegacyTooltipNative(button);
-        return legacyTooltipNativeOkay(observation, 'Hello tip') ? observation : null;
+        initialGeometry = readLegacyTooltipNative(button);
+        return legacyTooltipNativeOkay(initialGeometry, 'Hello tip') ? initialGeometry : null;
       }, 1500, first => {
-        if (!first) {finish(false, 'tooltip initial geometry missing'); return;}
+        if (!first) {finish(false, 'tooltip initial geometry ' + JSON.stringify(initialGeometry)); return;}
         sequence.push(first);
         const change = query('#p-tooltip-change');
         if (!change) {finish(false, 'tooltip message change fixture missing'); return;}
-        change.click();
+        change.value = 'A longer tooltip message for repositioning';
+        change.dispatchEvent(new Event('input', {bubbles: true}));
         waitFor(() => {
           const observation = readLegacyTooltipNative(button);
           return legacyTooltipNativeOkay(observation, 'A longer tooltip message for repositioning') ? observation : null;
@@ -524,12 +527,13 @@
       if (!before) {finish(false, 'enabled snack did not enter: ' + mode); return;}
       const button = query('.mat-snack-bar-container .mat-simple-snackbar-action button');
       if (!button) {finish(false, 'enabled snack action missing'); return;}
+      let lastObservation;
       pointerClick(button, () => waitFor(() => {
-        const observation = {mode, enabled: before.enabled, entered: before.entered, enter_ms: before.enter_ms,
+        lastObservation = {mode, enabled: before.enabled, entered: before.entered, enter_ms: before.enter_ms,
           ...readLegacySnackMotionExitNative(trace)};
-        return observation.trusted_action_events === 1 && legacySnackMotionNativeOkay(observation) ? observation : null;
+        return lastObservation.trusted_action_events === 1 && legacySnackMotionNativeOkay(lastObservation) ? lastObservation : null;
       }, 1500, observation => {
-        if (!observation) {finish(false, 'enabled snack completion failed: ' + mode); return;}
+        if (!observation) {finish(false, 'enabled snack completion failed: ' + JSON.stringify(lastObservation)); return;}
         trace.cleanup(); cleanup = () => {};
         observations.push(observation);
         if (mode === 'event') runSnackMotion('fallback', observations);
@@ -581,14 +585,15 @@
           const clicked = event => {if (window.__status === request && event.isTrusted) trustedClicks++;};
           after.addEventListener('click', clicked);
           cleanup = () => after.removeEventListener('click', clicked);
+          let lastPagination;
           pointerClick(after, () => waitFor(() => {
             const end = readTabPaginationNative(group);
-            const observation = {elements: initial.elements, button_semantics: initial.button_semantics,
+            lastPagination = {elements: initial.elements, button_semantics: initial.button_semantics,
               disabled_click_inert: !!inert, pointer_focus_retained: end.focus_retained,
-              scroll_before: initial.scroll, scroll_after: end.scroll};
-            return trustedClicks === 1 && tabPaginationNativeOkay(observation) ? observation : null;
+              scroll_before: initial.scroll, scroll_after: end.scroll, trusted_clicks: trustedClicks};
+            return trustedClicks === 1 && tabPaginationNativeOkay(lastPagination) ? lastPagination : null;
           }, 1500, observation => finish(!!observation,
-            'tabs; ink-bar sequence ' + JSON.stringify(inkSequence) + '; trusted pagination ' + JSON.stringify(observation))));
+            'tabs; ink-bar sequence ' + JSON.stringify(inkSequence) + '; trusted pagination ' + JSON.stringify(lastPagination))));
         });
       }));
     });
