@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Six current owned viewport bindings and named caller source roles. No broader motion, focus, pagination, CSP, browser or packed decision.",
+  "reviews": [
+    {
+      "file": "legacy-tabs/tab-header.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "candidate_source_sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "decision": "MatLegacyTabHeader passes its package-owned viewport constructor argument to the owned header base unchanged in the third argument. The current file only changes its separate optional animation token. The TypeScript checker resolves the complete local viewport reference to the package-owned _LegacyViewport export and rejects substitutions from the private peer route. The decision is limited to this owned source binding. Browser, packed, and current floor lifetimes remain open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+        "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/viewport-six-retained-main-source-proof-v1.json",
+          "sha256": "8ab0d6a4ac07e751dc542068752988652862095e1105b2ac9108b95617804062",
+          "bytes": 43623
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+          "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+        },
+        {
+          "path": "scripts/legacy-viewport-use-review.mjs",
+          "sha256": "05f794182f54c2baa80d1198280f80f6638b9430588459be0bb08a6568b3a286",
+          "bytes": 8499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+          "bytes": 3744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-current-structural-diagnostic.json",
+          "sha256": "7e95967e3d959b2a1520b30d83253253dce06d0f304d59d7efffed2e0ceda42f"
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-declaration-subjects.json",
+          "sha256": "4605caf754661eaa482d5fa640840a021600272244b718fbdf7ab5cd331e65e9"
+        },
+        {
+          "path": "compatibility/rc/parent-main-progress-token-fixture-review-v1.json",
+          "sha256": "67accae20c6ddce4b2be954a2b22d315332c256bb40dbadba8d0f797524a9340"
+        },
+        {
+          "path": "compatibility/rc/parent-main-rxjs6-floor-qualification-v1.json",
+          "sha256": "2ce57a79790323641a92d68ee75b3fba49c7104b0e5b50f43404af66c17b02ef"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/dialog-snack-current-source-successor-v1.json",
+          "sha256": "ae745097bef50138fb988e96d9d7bc905144c1312931a8fec81cbd2c3ea75176"
+        }
+      ]
+    },
+    {
+      "file": "legacy-progress-spinner/progress-spinner.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "candidate_source_sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "decision": "The spinner retains the optional owned viewport constructor type and the guarded Safari resize subscription to change(150). The separate no-op animation policy is outside this source decision. CSP_NONCE and its usage remain held for separate review. The TypeScript checker resolves the complete local viewport reference to the package-owned _LegacyViewport export and rejects substitutions from the private peer route. The decision is limited to this owned source binding. Browser, packed, and current floor lifetimes remain open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/residual-eleven-source-continuation-v2.json",
+        "sha256": "e86e2fdff445f6bed02b0a3895af97db107471ad1a996d00a96773a3bf95a37f"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/viewport-six-retained-main-source-proof-v1.json",
+          "sha256": "8ab0d6a4ac07e751dc542068752988652862095e1105b2ac9108b95617804062",
+          "bytes": 43623
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/residual-eleven-source-continuation-v2.json",
+          "sha256": "e86e2fdff445f6bed02b0a3895af97db107471ad1a996d00a96773a3bf95a37f"
+        },
+        {
+          "path": "scripts/legacy-viewport-use-review.mjs",
+          "sha256": "05f794182f54c2baa80d1198280f80f6638b9430588459be0bb08a6568b3a286",
+          "bytes": 8499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+          "bytes": 3744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "compatibility/rc/residual-eleven/source-lineage.json",
+          "sha256": "a0f88458a3e2c46ac30fcb0f1bba4bcc4506ddb9ad9246efc2b572f8b70e2154"
+        },
+        {
+          "path": "compatibility/rc/residual-eleven-v2/public-declarations.json",
+          "sha256": "c94ef14c6aa63d234d78b5b7e75edeaf1fb26fedbc868f285935df14d9d680fb"
+        },
+        {
+          "path": "compatibility/rc/residual-eleven-v2/public-declarations.cjs",
+          "sha256": "4b0a832c47a87517c7ffe981c42cfe332a27a9f3ef67fadd3e115cdc89376891"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+          "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-current-structural-diagnostic.json",
+          "sha256": "7e95967e3d959b2a1520b30d83253253dce06d0f304d59d7efffed2e0ceda42f"
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-declaration-subjects.json",
+          "sha256": "4605caf754661eaa482d5fa640840a021600272244b718fbdf7ab5cd331e65e9"
+        },
+        {
+          "path": "compatibility/rc/parent-main-progress-token-fixture-review-v1.json",
+          "sha256": "67accae20c6ddce4b2be954a2b22d315332c256bb40dbadba8d0f797524a9340"
+        },
+        {
+          "path": "compatibility/rc/parent-main-rxjs6-floor-qualification-v1.json",
+          "sha256": "2ce57a79790323641a92d68ee75b3fba49c7104b0e5b50f43404af66c17b02ef"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/dialog-snack-current-source-successor-v1.json",
+          "sha256": "ae745097bef50138fb988e96d9d7bc905144c1312931a8fec81cbd2c3ea75176"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/paginated-tab-header.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "candidate_source_sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "decision": "The paginated header retains its package-owned viewport constructor field and its change(150) source subscription. The mode resolver and small-overflow pagination threshold changed separately, so the subscription identity does not establish pagination or motion behavior. The TypeScript checker resolves the complete local viewport reference to the package-owned _LegacyViewport export and rejects substitutions from the private peer route. The decision is limited to this owned source binding. Browser, packed, and current floor lifetimes remain open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/tabs-paginated-tab-header-review.json",
+        "sha256": "edf891446cc4de60d2e05828f7dc9dcab774dd1681dbef6d7f2cca912b4fffc2"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/viewport-six-retained-main-source-proof-v1.json",
+          "sha256": "8ab0d6a4ac07e751dc542068752988652862095e1105b2ac9108b95617804062",
+          "bytes": 43623
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/tabs-paginated-tab-header-review.json",
+          "sha256": "edf891446cc4de60d2e05828f7dc9dcab774dd1681dbef6d7f2cca912b4fffc2"
+        },
+        {
+          "path": "scripts/legacy-viewport-use-review.mjs",
+          "sha256": "05f794182f54c2baa80d1198280f80f6638b9430588459be0bb08a6568b3a286",
+          "bytes": 8499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+          "bytes": 3744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/tab-nav-bar-base.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "candidate_source_sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "decision": "The navigation base forwards the same owned viewport constructor parameter to the paginated header in the third slot. Focus state ownership, tabindex, the Space default action, and the optional motion policy have changed independently and remain outside the viewport source decision. The TypeScript checker resolves the complete local viewport reference to the package-owned _LegacyViewport export and rejects substitutions from the private peer route. The decision is limited to this owned source binding. Browser, packed, and current floor lifetimes remain open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+        "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/viewport-six-retained-main-source-proof-v1.json",
+          "sha256": "8ab0d6a4ac07e751dc542068752988652862095e1105b2ac9108b95617804062",
+          "bytes": 43623
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+          "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+        },
+        {
+          "path": "scripts/legacy-viewport-use-review.mjs",
+          "sha256": "05f794182f54c2baa80d1198280f80f6638b9430588459be0bb08a6568b3a286",
+          "bytes": 8499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+          "bytes": 3744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-current-structural-diagnostic.json",
+          "sha256": "7e95967e3d959b2a1520b30d83253253dce06d0f304d59d7efffed2e0ceda42f"
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-declaration-subjects.json",
+          "sha256": "4605caf754661eaa482d5fa640840a021600272244b718fbdf7ab5cd331e65e9"
+        },
+        {
+          "path": "compatibility/rc/parent-main-progress-token-fixture-review-v1.json",
+          "sha256": "67accae20c6ddce4b2be954a2b22d315332c256bb40dbadba8d0f797524a9340"
+        },
+        {
+          "path": "compatibility/rc/parent-main-rxjs6-floor-qualification-v1.json",
+          "sha256": "2ce57a79790323641a92d68ee75b3fba49c7104b0e5b50f43404af66c17b02ef"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/dialog-snack-current-source-successor-v1.json",
+          "sha256": "ae745097bef50138fb988e96d9d7bc905144c1312931a8fec81cbd2c3ea75176"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/tab-header-base.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "candidate_source_sha256": "c6c5e4da287d930bd14a86643152894c7a1d960fe617def6ad01e2a440d98e50",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "decision": "The header base retains the package-owned viewport constructor parameter and its third-argument forwarding to the paginated header. Its separate optional animation token transition leaves that source role intact. The TypeScript checker resolves the complete local viewport reference to the package-owned _LegacyViewport export and rejects substitutions from the private peer route. The decision is limited to this owned source binding. Browser, packed, and current floor lifetimes remain open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+        "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/viewport-six-retained-main-source-proof-v1.json",
+          "sha256": "8ab0d6a4ac07e751dc542068752988652862095e1105b2ac9108b95617804062",
+          "bytes": 43623
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+          "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+        },
+        {
+          "path": "scripts/legacy-viewport-use-review.mjs",
+          "sha256": "05f794182f54c2baa80d1198280f80f6638b9430588459be0bb08a6568b3a286",
+          "bytes": 8499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+          "bytes": 3744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-current-structural-diagnostic.json",
+          "sha256": "7e95967e3d959b2a1520b30d83253253dce06d0f304d59d7efffed2e0ceda42f"
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-declaration-subjects.json",
+          "sha256": "4605caf754661eaa482d5fa640840a021600272244b718fbdf7ab5cd331e65e9"
+        },
+        {
+          "path": "compatibility/rc/parent-main-progress-token-fixture-review-v1.json",
+          "sha256": "67accae20c6ddce4b2be954a2b22d315332c256bb40dbadba8d0f797524a9340"
+        },
+        {
+          "path": "compatibility/rc/parent-main-rxjs6-floor-qualification-v1.json",
+          "sha256": "2ce57a79790323641a92d68ee75b3fba49c7104b0e5b50f43404af66c17b02ef"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/dialog-snack-current-source-successor-v1.json",
+          "sha256": "ae745097bef50138fb988e96d9d7bc905144c1312931a8fec81cbd2c3ea75176"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "candidate_source_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "decision": "MatLegacyTabNav retains the package-owned viewport constructor type and passes the same value to the navigation base in the fifth argument. The leaf constructor changes only the optional animation token, and the base focus and navigation behavior have their own scope. The TypeScript checker resolves the complete local viewport reference to the package-owned _LegacyViewport export and rejects substitutions from the private peer route. The decision is limited to this owned source binding. Browser, packed, and current floor lifetimes remain open.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+        "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/viewport-six-retained-main-source-proof-v1.json",
+          "sha256": "8ab0d6a4ac07e751dc542068752988652862095e1105b2ac9108b95617804062",
+          "bytes": 43623
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/viewport-five-source-review-v2.json",
+          "sha256": "d316dbefe73bf25f913df1b67d5491b60bc78f213f3bb6e4559899fdc2d4f6e7"
+        },
+        {
+          "path": "scripts/legacy-viewport-use-review.mjs",
+          "sha256": "05f794182f54c2baa80d1198280f80f6638b9430588459be0bb08a6568b3a286",
+          "bytes": 8499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+          "bytes": 3744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-current-structural-diagnostic.json",
+          "sha256": "7e95967e3d959b2a1520b30d83253253dce06d0f304d59d7efffed2e0ceda42f"
+        },
+        {
+          "path": "compatibility/rc/legacy-viewport-declaration-subjects.json",
+          "sha256": "4605caf754661eaa482d5fa640840a021600272244b718fbdf7ab5cd331e65e9"
+        },
+        {
+          "path": "compatibility/rc/parent-main-progress-token-fixture-review-v1.json",
+          "sha256": "67accae20c6ddce4b2be954a2b22d315332c256bb40dbadba8d0f797524a9340"
+        },
+        {
+          "path": "compatibility/rc/parent-main-rxjs6-floor-qualification-v1.json",
+          "sha256": "2ce57a79790323641a92d68ee75b3fba49c7104b0e5b50f43404af66c17b02ef"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/dialog-snack-current-source-successor-v1.json",
+          "sha256": "ae745097bef50138fb988e96d9d7bc905144c1312931a8fec81cbd2c3ea75176"
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}
