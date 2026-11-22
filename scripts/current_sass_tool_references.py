@@ -564,9 +564,11 @@ class CurrentSassToolReferences:
             actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
                 '-n', '1', fixture_commit], cwd=self.root, env=bidi_env, text=True).strip()
             assert actual_parent == fixture_commit + ' ' + fixture_parent
+            current_fixture = tooltip_fixtures[fixture_path]
             actual_fixture_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                fixture_parent + '..HEAD', '--', fixture_path], cwd=self.root, env=bidi_env, text=True).strip()
-            assert actual_fixture_history == fixture_commit
+                '--reverse', fixture_parent + '..HEAD', '--', fixture_path],
+                cwd=self.root, env=bidi_env, text=True).splitlines()
+            assert actual_fixture_history == [fixture_commit, current_fixture['source_commit']]
             archived_fixture = '0bb3b83cadead8e414ff1ca5538a237e8dce48e6'
             fixture_images = _git_images(self.root, [dict(commit=rev, path=fixture_path)
                 for rev in (archived_fixture, fixture_parent, fixture_commit)])
@@ -574,7 +576,7 @@ class CurrentSassToolReferences:
             _matches(fixture_before, f9_fixture['before'])
             assert fixture_images[archived_fixture, fixture_path] == fixture_before
             _matches(fixture_images[fixture_commit, fixture_path], f9_fixture['after'])
-            assert tooltip_fixtures[fixture_path]['before'] == f9_fixture['after']
+            assert current_fixture['before'] == f9_fixture['after']
             autocomplete = json.loads(self._member(owner_source['autocomplete_successor']))
             assert autocomplete['schema_version'] == 1
             assert autocomplete['role'] == 'current-inventory-main-autocomplete-source-successor'
