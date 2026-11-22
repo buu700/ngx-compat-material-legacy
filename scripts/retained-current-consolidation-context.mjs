@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {retainedCurrentContextIdentity} from './retained-current-context-identity.mjs';
+import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {buildScopeEvidenceOk} from './upstream-build-scope-evidence.mjs';
 import {inspectHarnessPreparation} from './harness-animation-preparation-evidence.mjs';
@@ -20,6 +21,11 @@ const IDENTITY_CONTINUATION = {
  path: 'scripts/retained-current-context-identity.mjs',
  sha256: 'ecf3466ff9e32534cd1c29b31dc249ece50b84f057117a1516ceb78be4088066', bytes: 45815,
  commit: '9b38ba44c9c01166578a19d778518a826d97416c',
+};
+const CURRENT_IDENTITY = {
+ path: IDENTITY_CONTINUATION.path,
+ sha256: '2d48235702d1c6fd8510b11076663731502956fce8dd04fe1f92e48ddc48bbd6', bytes: 48381,
+ commit: '933952bc90e4dbedbef5a85d42b05c6c2577ef7a',
 };
 const COMMIT='768dfecc21b297e9c4d89940283c63c31a03dab2';
 const PROGRAMS=[
@@ -66,10 +72,11 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  assert.deepEqual(lateInventory.steps[0].before, continuation.current_inventory);
  assert.deepEqual(productContinuation.inventory_rows.map(row => row.family), ['core', 'input']);
  const identityHead = IDENTITY_CONTINUATION.commit;
- assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--',
-  IDENTITY_CONTINUATION.path]).toString().trim(), identityHead);
+ assert.deepEqual(git(['log', '--format=%H', '--reverse', continuation.source_commit + '..HEAD', '--',
+  IDENTITY_CONTINUATION.path]).toString().trim().split('\n'),
+  [identityHead, '59d51bc9e708abeb4441a62d1929a768ca46c863', CURRENT_IDENTITY.commit]);
  assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path), {
-  path: IDENTITY_CONTINUATION.path, sha256: IDENTITY_CONTINUATION.sha256, bytes: IDENTITY_CONTINUATION.bytes,
+  path: CURRENT_IDENTITY.path, sha256: CURRENT_IDENTITY.sha256, bytes: CURRENT_IDENTITY.bytes,
  });
  const programs = new Map();
  assert.deepEqual(continuation.programs.map(row=>row.path),PROGRAMS.map(ref=>ref.path));
@@ -79,9 +86,12 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
   if (row.path === IDENTITY_CONTINUATION.path) {
    const before = git(['show', identityHead + '^:' + row.path]);
    assert.ok(before.equals(after));
-   const live = git(['show', identityHead + ':' + row.path]);
-   assert.ok(member(row.path, IDENTITY_CONTINUATION.sha256, IDENTITY_CONTINUATION.bytes).equals(live));
-   programs.set(row.path, IDENTITY_CONTINUATION);
+   const reviewed = git(['show', identityHead + ':' + row.path]);
+   assert.equal(sha(reviewed), IDENTITY_CONTINUATION.sha256);
+   assert.equal(reviewed.length, IDENTITY_CONTINUATION.bytes);
+   const live = git(['show', CURRENT_IDENTITY.commit + ':' + row.path]);
+   assert.ok(member(row.path, CURRENT_IDENTITY.sha256, CURRENT_IDENTITY.bytes).equals(live));
+   programs.set(row.path, CURRENT_IDENTITY);
   } else {
    assert.ok(member(row.path,row.current.sha256,row.current.bytes).equals(after));
    programs.set(row.path, row.current);
@@ -107,7 +117,36 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  const middleBytes=gitBody(COMMIT,continuation.review_inventory),nowBytes=gitBody(continuation.inventory_metadata_commit,continuation.current_inventory);
  const liveRef = lateInventory.steps.at(-1).after;
  const actual=member(inventoryPath,current.get(inventoryPath).sha256,current.get(inventoryPath).bytes);
- assert.ok(actual.equals(gitBody(productContinuation.source_checkpoint,liveRef)));
+ const reviewedInventory = gitBody(productContinuation.source_checkpoint,liveRef);
+ const tooltip = mainTooltipRoutingSource(root);
+ assert.ok(tooltip);
+ const inventoryStep = tooltip.transitions.find(step => step.path === inventoryPath);
+ assert.equal(inventoryStep.before.sha256, sha(reviewedInventory));
+ assert.equal(inventoryStep.after.sha256, sha(actual));
+ const {rows: reviewedRows, ...reviewedHeader} = JSON.parse(reviewedInventory);
+ const {rows: currentRows, ...currentHeader} = JSON.parse(actual);
+ assert.deepEqual(currentHeader, reviewedHeader);
+ assert.equal(currentRows.length, reviewedRows.length);
+ const tooltipSpecPath = 'projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts';
+ const tooltipSource = tooltip.transitions.find(step => step.path === tooltipSpecPath);
+ assert.ok(tooltipSource);
+ const tooltipIndex = reviewedRows.findIndex(row => row.candidate === tooltipSpecPath);
+ assert.ok(tooltipIndex >= 0);
+ const oldTooltip = reviewedRows[tooltipIndex], currentTooltip = currentRows[tooltipIndex];
+ assert.equal(oldTooltip.candidate_sha256, tooltipSource.before.sha256);
+ assert.equal(currentTooltip.candidate_sha256, tooltipSource.after.sha256);
+ assert.deepEqual({...currentTooltip, candidate_sha256: oldTooltip.candidate_sha256,
+  execution: oldTooltip.execution, prior_candidate_snapshots: oldTooltip.prior_candidate_snapshots},oldTooltip);
+ assert.equal(currentTooltip.execution.bound_to_current_head, false);
+ const tooltipHistory = currentTooltip.prior_candidate_snapshots;
+ assert.equal(tooltipHistory.length, oldTooltip.prior_candidate_snapshots.length + 1);
+ assert.deepEqual(tooltipHistory.slice(0, -1), oldTooltip.prior_candidate_snapshots);
+ const archivedTooltip = tooltipHistory.at(-1);
+ assert.equal(archivedTooltip.candidate_sha256, oldTooltip.candidate_sha256);
+ assert.equal(archivedTooltip.adaptation, oldTooltip.adaptation);
+ assert.deepEqual(archivedTooltip.execution, oldTooltip.execution);
+ assert.equal(archivedTooltip.current_source_binding, false);
+ assert.deepEqual(currentRows.map((row, index) => index === tooltipIndex ? oldTooltip : row), reviewedRows);
  const before=JSON.parse(beforeBytes),middle=JSON.parse(middleBytes),after=JSON.parse(nowBytes);
  const {rows:oldRows,...oldHeader}=before,{rows:middleRows,...middleHeader}=middle,{rows:newRows,...newHeader}=after;assert.deepEqual(middleHeader,oldHeader);assert.deepEqual(newHeader,middleHeader);assert.equal(oldRows.length,57);assert.equal(middleRows.length,57);assert.equal(newRows.length,57);
  // Authenticate all 57 original review-frame candidate bodies in one Git
@@ -115,7 +154,7 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  const candidateBatch=git(['cat-file','--batch'],Buffer.from(middleRows.map(row=>COMMIT+':'+row.candidate+'\n').join('')));let candidateOffset=0;
  for(const row of middleRows){const end=candidateBatch.indexOf(10,candidateOffset);assert.ok(end>=candidateOffset);const header=candidateBatch.subarray(candidateOffset,end).toString().split(' ');candidateOffset=end+1;assert.equal(header.length,3);assert.equal(header[1],'blob');const size=Number(header[2]);assert.ok(Number.isSafeInteger(size)&&size>=0&&candidateOffset+size<candidateBatch.length);const raw=candidateBatch.subarray(candidateOffset,candidateOffset+size);assert.equal(createHash('sha1').update(Buffer.from('blob '+size+'\0')).update(raw).digest('hex'),header[0]);assert.equal(sha(raw),row.candidate_sha256,row.candidate);candidateOffset+=size;assert.equal(candidateBatch[candidateOffset++],10);}assert.equal(candidateOffset,candidateBatch.length);
  const lateRows = new Map(productContinuation.inventory_rows.map(row => [row.index, row]));
- const {rows:liveRows,...liveHeader}=JSON.parse(actual);
+ const {rows:liveRows,...liveHeader}=JSON.parse(reviewedInventory);
  assert.deepEqual(liveHeader,newHeader);
  assert.equal(liveRows.length,newRows.length);
  let changed=0,later=0;const changedLater=[];
@@ -126,7 +165,7 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
   if(oldSha!==middleSha){changed++;const prior=middleHistory.find(row=>row.candidate_sha256===oldSha);assert.ok(prior);assert.deepEqual(prior.execution,oldRow.execution);assert.equal(prior.adaptation,oldRow.adaptation);}
   const {candidate_sha256:newSha,prior_candidate_snapshots:newHistory,...newRow}=newRows[index];assert.deepEqual(newRow,middleRow);
   const lateRow = lateRows.get(index), live = liveRows[index];
-  assert.equal(newSha,lateRow?.before_sha256??current.get(newRow.candidate)?.sha256,newRow.candidate);
+  assert.equal(newSha,lateRow?.before_sha256??live.candidate_sha256,newRow.candidate);
   if(middleSha!==newSha){later++;changedLater.push(newRow.family);assert.deepEqual((newHistory??[]).slice(0,-1),middleHistory??[]);const prior=newHistory.at(-1);assert.equal(prior.candidate_sha256,middleSha);assert.equal(prior.adaptation,middleRow.adaptation);assert.deepEqual(prior.execution,middleRow.execution);assert.equal(prior.current_source_binding,false);}else assert.deepEqual(newRows[index],middleRows[index]);
   if (lateRow) {
    assert.equal(lateRow.family,newRow.family);
@@ -143,6 +182,8 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
   } else {
    assert.deepEqual(live,newRows[index]);
   }
+  const reference = source.resolveReference({path: live.candidate, sha256: live.candidate_sha256});
+  assert.deepEqual(reference, {kind:'current', reference:current.get(live.candidate)});
  }
  assert.equal(changed,8);assert.equal(later,7);assert.deepEqual(changedLater,['autocomplete','core','menu','select','table','tabs','tooltip']);
  const runnerReference=ref=>{const result=source.resolveReference(ref);assert.equal(result?.kind,'current');return result.reference;};
@@ -150,6 +191,7 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  const assertCurrent=()=>{
   assertBuildChecker();for(const ref of bound.values())member(ref.path,ref.sha256,ref.bytes);
   source.assertCurrent();
+  tooltip.assertCurrent();
   // Close proof/program observations without another caller callback.
   for(const ref of bound.values()){const raw=physical(ref.path);assert.equal(sha(raw),ref.sha256,ref.path);assert.equal(raw.length,ref.bytes);}
  };
