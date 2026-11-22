@@ -154,17 +154,46 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const selectLayout = JSON.parse(selectLayoutRaw);
  assert.equal(selectLayout.role,'current-main-select-layout-program-source');
  assert.equal(selectLayout.line,'main');
+ const formFieldPeerRef = {path: 'compatibility/rc/current-main-form-field-peer-state-programs-v1.json',
+  sha256: 'a61bbfbbcb93ec2d046bf2e79b44d2d7e32999070cb8d95d9117f10a06bf34c4', bytes: 3748};
+ const formFieldPeerRaw = physical(formFieldPeerRef.path);
+ check(formFieldPeerRaw, formFieldPeerRef);
+ const formFieldPeer = JSON.parse(formFieldPeerRaw);
+ assert.equal(formFieldPeer.schema_version, 1);
+ assert.equal(formFieldPeer.role, 'main-current-form-field-peer-state-programs');
+ assert.equal(formFieldPeer.line, 'main');
+ assert.equal(formFieldPeer.source_only, true);
+ assert.equal(formFieldPeer.historical_programs_executed, false);
+ assert.equal(formFieldPeer.release_admission_granted, false);
+ assert.equal(formFieldPeer.g11_claim, 'not-passed');
+ assert.equal(formFieldPeer.parent, 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a');
+ assert.equal(formFieldPeer.commit, 'df139355c43977f4676cc5e2cf0c9ea0802a9a2f');
+ const {parent: peerParent, commit: peerCommit} = formFieldPeer;
+ assert.equal(git(['rev-list', '--parents', '-n', '1', peerCommit]).toString().trim(), peerCommit + ' ' + peerParent);
+ git(['merge-base', '--is-ancestor', peerCommit, 'HEAD']);
+ const formFieldSass = new Map(formFieldPeer.transitions.slice(0, 2).map(row => [row.path, row]));
+ assert.deepEqual([...formFieldSass.keys()], ['scripts/current-sass-source.mjs', 'scripts/current_sass_source.py']);
  const selectFixture = mainSelectPositioningTestSource(root);
  assert.ok(selectFixture);
  const selectLayoutPrograms = new Map(selectLayout.transitions.map(step=>{
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
-  assert.equal(git(['log','--format=%H',parent+'..HEAD','--',path]).toString().trim(),commit);
+  const next = formFieldSass.get(path);
+  const expected = next ? [peerCommit, commit] : [commit];
+  assert.deepEqual(git(['log','--format=%H',parent+'..HEAD','--',path]).toString().trim().split('\n'), expected);
   check(git(['show',parent+':'+path]),before);
   const bytes=git(['show',commit+':'+path]);
   check(bytes,after);
-  assert.ok(equal(physical(path),bytes));
-  return [path,{...step,bytes}];
+  if (next) {
+   check(bytes, next.before);
+   assert.ok(equal(git(['show', peerParent + ':' + path]), bytes));
+   const current = git(['show', peerCommit + ':' + path]);
+   check(current, next.after);
+   assert.ok(equal(physical(path), current));
+  } else {
+   assert.ok(equal(physical(path), bytes));
+  }
+  return [path, {...step, bytes, current: next?.after ?? after}];
  }));
  assert.equal(selectLayoutPrograms.size,8);
  for (const ref of selectLayout.support) check(physical(ref.path),ref);
@@ -1103,7 +1132,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(FROZEN_REVIEW_SUPPORT.path,FROZEN_REVIEW_SUPPORT);
  unique.set(SELECT_LAYOUT_PROGRAMS.path,SELECT_LAYOUT_PROGRAMS);
  for(const ref of selectFixture.refs)unique.set(ref.path,ref);
- for(const {after} of selectLayoutPrograms.values())unique.set(after.path,cleanRetainedRef(after));
+ for (const {current} of selectLayoutPrograms.values()) unique.set(current.path, cleanRetainedRef(current));
+ unique.set(formFieldPeerRef.path, formFieldPeerRef);
  for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
