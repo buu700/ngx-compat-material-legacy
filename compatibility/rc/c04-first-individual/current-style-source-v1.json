@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "role": "current-source-scope-for-three-retained-C04-style-decisions",
+  "manifest": {
+    "path": "compatibility/rc/c04-first-individual/manifest.json",
+    "sha256": "812fa3863ab090ba9ad38f2f08b65571abd4707078f76a54983bbcd9dcc354d9",
+    "bytes": 26654
+  },
+  "line": "main",
+  "reviews": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+      "base": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+      "affected_upstream_shas": [
+        "1de6a3aa37118e4153fb995a8c8f4daecdf6d0b5"
+      ],
+      "source_steps": [
+        {
+          "parent": "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707",
+          "commit": "ceb5ab6ff0b910436768384a622299f4b01d2da3",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "6d37f01619672b62496d5ffb8bec6df6dfe32214893191644d46012424ff5bb4",
+            "bytes": 6700
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          "patch_sha256": "2de89e8959d31acfae198bebb1edcfc05ef048f75b53a3f3854d6451216ddc2d"
+        }
+      ],
+      "decision": "The only source change switches button and anchor to the owned animation provider and resolves the mode in the constructor. The mat-raised-button selector, host and stylesheet routes are unchanged. The patch affects MDC protected tokens and disabled-label alpha while the legacy theme still reads the same disabled-button and raised-button palettes. This is a source decision for the palette patch."
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "base": "0c13be12266af3f72960fc220e56ad95a0bfd7fd",
+      "affected_upstream_shas": [
+        "4d0a3eff7c5d5186516fe5c8f1af8c003d02882d",
+        "ef14c286986f9451addeada26ab7b51402aa143f"
+      ],
+      "source_steps": [
+        {
+          "parent": "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707",
+          "commit": "ceb5ab6ff0b910436768384a622299f4b01d2da3",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+            "sha256": "7c6cbffc3f95b6f30b0f599f781d2fcb882b75c308f5cadbffa8107a9fd20758",
+            "bytes": 2747
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+            "sha256": "a2351dbd7fe4f7dab87f9ff9e7b3726c26784c290f6f8b8c7440f47cfb86e7d5",
+            "bytes": 2793
+          },
+          "patch_sha256": "03d7d8af736d23c9907f9e2f12acc0dbe8ad561ec84d5415596f64e7e1acaaf5"
+        },
+        {
+          "parent": "072f4c859af66724ee26621ad0f97d41043f3af2",
+          "commit": "f9aac126ea70fd83731b62305c07fdb993aa3334",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+            "sha256": "a2351dbd7fe4f7dab87f9ff9e7b3726c26784c290f6f8b8c7440f47cfb86e7d5",
+            "bytes": 2793
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+            "sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
+            "bytes": 2744
+          },
+          "patch_sha256": "bdb196e1d827e60c263b89c82bb2340200cd6c2d9e044bfa410e54e2dafc3190"
+        }
+      ],
+      "decision": "The changes replace the retiring animation token and restore a boolean disabled input without coercion. The current option template still supplies its boolean disabled property, constructs the full pseudo-checkbox only in multiple selection, and leaves selection and appearance bindings unchanged. The unchanged forced-colors rules check the legacy multiple class in both writing directions. The new MDC color token and modern descendant selector have no direct source path here."
+    }
+  ],
+  "prior_dispositions_changed": false,
+  "native_rendering_or_floors_verified": false,
+  "g11_claim": "not-passed"
+}

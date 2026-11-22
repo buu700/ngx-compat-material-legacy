@@ -5,10 +5,20 @@
  * Use of this source code is governed by an MIT-style license in LICENSE.
  */
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 const PREFIX='compatibility/rc/c04-first-individual';
 const MANIFEST_SHA='812fa3863ab090ba9ad38f2f08b65571abd4707078f76a54983bbcd9dcc354d9';
+const STYLE_SOURCE = {path: `${PREFIX}/current-style-source-v1.json`,
+ sha256:'3e960a8933a5187e1c6acb26423c00292e434dc90cc05c481346d474fbdf2575', bytes:4146};
+const root=fileURLToPath(new URL('../',import.meta.url));
+const styleSources = new Map([
+ ['projects/ngx-material-legacy/legacy-button/button.ts',['1de6a3aa37118e4153fb995a8c8f4daecdf6d0b5']],
+ ['projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts',['4d0a3eff7c5d5186516fe5c8f1af8c003d02882d','ef14c286986f9451addeada26ab7b51402aa143f']]
+]);
 export const C04_FIRST_SHAS=Object.freeze(['1dcc195853a74d1e0b724b742673eb5fd744cb67','1de6a3aa37118e4153fb995a8c8f4daecdf6d0b5','4d0a3eff7c5d5186516fe5c8f1af8c003d02882d','6962c858378b52e0a90f7e2cada0f71c297840ed','ef14c286986f9451addeada26ab7b51402aa143f']);
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const objectHash=(type,b)=>createHash('sha1').update(`${type} ${b.length}\0`).update(b).digest('hex');
@@ -23,6 +33,56 @@ function treeEntry(bytes,name){
  }
  if(found.length!==1)throw Error('missing or duplicate tree member');return found[0];
 }
+
+function checkRef(raw, ref) {
+ requireValue(Buffer.isBuffer(raw) && raw.length === ref.bytes && hash(raw) === ref.sha256, ref.path);
+}
+function styleCurrentGuard(sha, member, manifestRaw, read) {
+ const {path}=member;
+ const ids=styleSources.get(path);
+ if (!ids?.includes(sha)) return null;
+
+ const raw=readEvidenceMember(root,STYLE_SOURCE.path);
+ checkRef(raw,STYLE_SOURCE);
+ const packet=JSON.parse(raw);
+ requireValue(packet.schema_version===1 && packet.line==='main' &&
+   packet.role==='current-source-scope-for-three-retained-C04-style-decisions', 'style decision scope');
+ requireValue(packet.manifest.path===`${PREFIX}/manifest.json` && packet.manifest.sha256===MANIFEST_SHA, 'style manifest');
+ checkRef(manifestRaw,packet.manifest);
+ requireValue(packet.prior_dispositions_changed===false && packet.native_rendering_or_floors_verified===false &&
+   packet.g11_claim==='not-passed', 'style proof scope');
+ requireValue(isDeepStrictEqual(packet.reviews.map(row=>row.path), [...styleSources.keys()]), 'style paths');
+ const review=packet.reviews.find(row=>row.path===path);
+ requireValue(isDeepStrictEqual(review.affected_upstream_shas,ids) && review.decision.length>200, 'style membership');
+ const env={PATH:process.env.PATH,LC_ALL:'C',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
+ const git=(args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env});
+ const steps=review.source_steps;
+ const commits=git(['log','--format=%H','--reverse',review.base+'..HEAD','--',path]).toString().trim().split('\n');
+ requireValue(isDeepStrictEqual(commits,steps.map(step=>step.commit)), 'style source history');
+ let prior=git(['show',review.base+':'+path]);
+ requireValue(hash(prior)===member.sha256,'style predecessor');
+ for (const step of steps) {
+  requireValue(step.before.path===path && step.after.path===path, 'style source path');
+  requireValue(git(['rev-list','--parents','-n','1',step.commit]).toString().trim()===
+   step.commit+' '+step.parent,'style source parent');
+  checkRef(prior,step.before);
+  requireValue(prior.equals(git(['show',step.parent+':'+path])), 'style source continuity');
+  const patch=git(['diff','--full-index','--no-ext-diff','--no-textconv',step.parent,step.commit,'--',path]);
+  requireValue(hash(patch)===step.patch_sha256, 'style source patch');
+  prior=git(['show',step.commit+':'+path]);
+  checkRef(prior,step.after);
+ }
+ const assertPhysical=()=>{
+  requireValue(readEvidenceMember(root,path).equals(prior), 'style current source');
+  requireValue(readEvidenceMember(root,STYLE_SOURCE.path).equals(raw), 'style current evidence');
+ };
+ assertPhysical();
+ requireValue(prior.equals(read(path)), 'style source reader');
+ requireValue(raw.equals(read(STYLE_SOURCE.path)), 'style evidence reader');
+ assertPhysical();
+ return assertPhysical;
+}
+
 /** Read-only finite source evidence; says nothing about native rendering or G11. */
 export function c04FirstIndividualEvidenceOk({entry,body,line,read}){
  try {
@@ -42,8 +102,14 @@ export function c04FirstIndividualEvidenceOk({entry,body,line,read}){
   const changed=original.complete_changed_files.map(x=>x.path).sort();if(!isDeepStrictEqual(changed,row.review.upstream_changed_paths.slice().sort()))return false;
   const tagCommit=requireValue(read(`${PREFIX}/objects/${manifest.original16_commit}`),'tag commit');if(objectHash('commit',tagCommit)!==manifest.original16_commit)return false;
   const tagTree=/^tree ([0-9a-f]{40})\n/.exec(tagCommit.toString());if(!tagTree)return false;
+  const terminalChecks=[];
   for(const member of row.review.current_members){
-   const current=requireValue(read(member.path),'current');if(hash(current)!==member.sha256)return false;
+   const guard=styleCurrentGuard(entry.sha,member,manifestRaw,read);
+   if(guard) terminalChecks.push(guard);
+   else {
+    const current=requireValue(read(member.path),'current');
+    if(hash(current)!==member.sha256)return false;
+   }
    const names=member.tagged_path.split('/');if(names.some(x=>!x||x==='.'||x==='..'))return false;let tree=tagTree[1];
    for(let i=0;i<names.length;i++){
     const raw=requireValue(read(`${PREFIX}/objects/${tree}`),'tree');if(objectHash('tree',raw)!==tree)return false;
@@ -51,6 +117,7 @@ export function c04FirstIndividualEvidenceOk({entry,body,line,read}){
     else {if(next.mode!=='100644'||next.oid!==member.tagged_blob)return false;const blob=requireValue(read(`${PREFIX}/${member.tagged_snapshot}`),'tagged');if(objectHash('blob',blob)!==next.oid||hash(blob)!==member.tagged_sha256)return false;}
    }
   }
+  for(const check of terminalChecks) check();
   return true;
  }catch{return false;}
 }

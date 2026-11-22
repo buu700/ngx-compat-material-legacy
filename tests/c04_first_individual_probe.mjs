@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {gunzipSync, gzipSync} from 'node:zlib';
 import {runInNewContext} from 'node:vm';
 import {C04_FIRST_SHAS, c04FirstIndividualEvidenceOk, c04FirstIndividualEvidenceClass} from '../scripts/upstream-c04-first-individual-evidence.mjs';
@@ -13,6 +14,8 @@ import {C04_FIRST_SHAS, c04FirstIndividualEvidenceOk, c04FirstIndividualEvidence
 const prefix='compatibility/rc/c04-first-individual';
 const read=p=>{try{return readFileSync(p);}catch{return null;}};
 const manifest=JSON.parse(read(`${prefix}/manifest.json`));
+const stylePath=`${prefix}/current-style-source-v1.json`;
+const style=JSON.parse(read(stylePath));
 assert.deepEqual(manifest.subjects.map(x=>x.sha),C04_FIRST_SHAS);
 const changed=(path, f=b=>Buffer.concat([b,Buffer.from('x')]))=>p=>p===path ? f(read(p)) : read(p);
 let negatives=0;
@@ -42,6 +45,12 @@ for(const row of manifest.subjects){
   ['manifest-omission',{read:changed(`${prefix}/manifest.json`,omitted)}],
   ['manifest-duplicate',{read:changed(`${prefix}/manifest.json`,duplicate)}],
  ];
+ const transition=style.reviews.find(review=>review.affected_upstream_shas.includes(entry.sha));
+ if(transition){
+  const archived=execFileSync('git',['--no-replace-objects','show',transition.base+':'+transition.path]);
+  controls.push(['archived-source-is-not-current',{read:changed(transition.path,()=>archived)}],
+   ['changed-style-source-evidence',{read:changed(stylePath)}]);
+ }
  for(const [name,over] of controls){assert.equal(call(over),false,`${entry.sha}: ${name}`);negatives++;}
  // Execute the checker's actual evidenceClass body: each failure must exit at
  // its C04 route, before the generic disposition or report handling can run.
