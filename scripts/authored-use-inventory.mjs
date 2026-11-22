@@ -103,6 +103,7 @@ import {execFileSync} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {bidiWrapperPredecessors, inspectBidiEpoch} from './prepare-bidi-physical-epoch.mjs';
+import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 const bidiOwnerRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bidiSeed = 'compatibility/f10/authored-dependency-inventory-seed.json';
 const bidiRoster = 'compatibility/f10/authored-dependency-dispositions.json';
@@ -186,7 +187,19 @@ function qualifyBidiPhysical(epoch) {
   need(/^22\./.test(pkg.version)&&['@angular/core','@angular/cdk','@angular/material'].every(x=>pkg.peerDependencies[x]==='^22.1.7'),'peer line');
   // All paths and hashes are fixed in module-pinned data, never supplied by the roster.
   const wrapperBefore = bidiWrapperPredecessors();
-  for(const [path,sha] of Object.entries(pins)) {if(Object.hasOwn(pinBody.product_ts_snapshot,path)){need(epoch.old_snapshot[path]===sha,'historic evidence drift '+path);need(bidiHash(physicalMember(path))===epoch.current_snapshot[path],'current product evidence drift '+path);}else need(bidiHash(wrapperBefore.get(path) ?? physicalMember(path))===sha,'physical evidence drift '+path);}
+  const routing=mainTooltipRoutingSource(bidiOwnerRoot),tooltip=routing?.transitions[0];
+  for (const [path,sha] of Object.entries(pins)) {
+    if (Object.hasOwn(pinBody.product_ts_snapshot,path)) {
+      need(epoch.old_snapshot[path]===sha,'historic evidence drift '+path);
+      let expectedCurrent=epoch.current_snapshot[path];
+      if (path===tooltip?.path) {
+        need(expectedCurrent===tooltip.before.sha256,'unexpected Tooltip epoch predecessor');
+        expectedCurrent=tooltip.after.sha256;
+      }
+      need(bidiHash(physicalMember(path))===expectedCurrent,'current product evidence drift '+path);
+    } else need(bidiHash(wrapperBefore.get(path) ?? physicalMember(path))===sha,'physical evidence drift '+path);
+  }
+  routing?.assertCurrent();
   const capsule=JSON.parse(physicalMember('compatibility/rc/material-public-subjects.json'));
   const main=capsule.subjects.find(s=>s.line==='main');need(main&&['@angular/core','@angular/cdk','@angular/material'].every(n=>main.packages.some(p=>p.name===n&&p.version==='22.1.7'&&p.archive_sri_verified===true)),'peer capsule');
   need(pinBody.peer_declarations.length===2,'peer declaration population');

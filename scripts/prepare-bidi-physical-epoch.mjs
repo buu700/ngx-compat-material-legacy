@@ -11,6 +11,7 @@ import {execFileSync} from 'node:child_process';
 import {lstatSync,readFileSync,readdirSync,realpathSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),base='7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad';
 const pinsPath='scripts/bidi-physical-pins.json',expectedPins='fc4f859358f0d2de44677ef377ddfed9b79e1d2a6557582b1ade7aa8b51b87ef';
 const hash=b=>createHash('sha256').update(b).digest('hex'),blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
@@ -106,7 +107,27 @@ const old=tree(base),next=tree(target);assert.equal(old.size,510);assert.deepEqu
 assert.deepEqual(physicalPaths(),[...next.keys()].sort(),'current product physical membership');
 const historical=new Map(),current=new Map(),oldDigests={},newDigests={},objects=batchBlobs([...old.values(),...next.values()]);
 for(const [p,id]of old){const b=objects.get(id);assert.equal(blob(b),id);assert.equal(hash(b),pins.product_ts_snapshot[p],'historic source mismatch '+p);historical.set(p,b);oldDigests[p]=hash(b);}
-for(const [p,id]of next){const b=physical(p);assert.equal(blob(b),id,'physical differs from committed source '+p);assert.equal(hash(b),hash(objects.get(id)));current.set(p,b);newDigests[p]=hash(b);}
+// This retained census keeps its original cut and observes the later physical Tooltip
+// source separately. Its Bidi and common-module footprints must match that cut.
+const routing = !requireHead && target === 'f9aac126ea70fd83731b62305c07fdb993aa3334'
+  ? mainTooltipRoutingSource(root) : null;
+const tooltip = routing?.transitions[0];
+for (const [p,id] of next) {
+ const live=physical(p);
+ const committed=objects.get(id);
+ if (p===tooltip?.path) {
+  assert.equal(hash(committed),tooltip.before.sha256);
+  assert.equal(hash(live),tooltip.after.sha256);
+  assert.deepEqual(classification(new Map([[p,live]])),classification(new Map([[p,committed]])));
+  current.set(p,committed);
+  newDigests[p]=hash(committed);
+ } else {
+  assert.equal(blob(live),id,'physical differs from committed source '+p);
+  assert.equal(hash(live),hash(committed));
+  current.set(p,live);
+  newDigests[p]=hash(live);
+ }
+}
 const oldClasses=classification(historical),newClasses=classification(current);assert.deepEqual(oldClasses.graph,pins.graph_census);assert.deepEqual(oldClasses.bidi,pins.bidi_import_census);assert.deepEqual(oldClasses.core,pins.core_import_census);
 const all=[...new Set([...old.keys(),...next.keys()])].sort(),changed=all.filter(p=>old.get(p)!==next.get(p));
 const parents = new Map();
@@ -157,7 +178,9 @@ const transitions = histories.map(({path, history}) => ({
 }));
 const wrapperBefore = bidiWrapperPredecessors();
 for(const [p,expected]of Object.entries(pins.graph_and_evidence)){if(old.has(p)){assert.equal(oldDigests[p],expected,'old graph preimage mismatch '+p);}else assert.equal(hash(wrapperBefore.get(p) ?? physical(p)),expected,'non-product evidence changed '+p);}
-assert.deepEqual(physicalPaths(),[...next.keys()].sort(),'late product membership changed');for(const [p,b]of current)assert.equal(hash(physical(p)),hash(b),'late physical change '+p);
+assert.deepEqual(physicalPaths(),[...next.keys()].sort(),'late product membership changed');
+for(const [p,b]of current)assert.equal(hash(physical(p)),p===tooltip?.path?tooltip.after.sha256:hash(b),'late physical change '+p);
+routing?.assertCurrent();
 assert.equal(git('rev-parse','HEAD').toString().trim(),head,'HEAD changed during census');assert.equal(realpathSync(root),root);assert.equal(lstatSync(root).dev,anchor.dev);assert.equal(lstatSync(root).ino,anchor.ino);assert.equal(hash(physical(pinsPath)),expectedPins);
 return {schema_version:1,role:'provisional-bidi-product-source-identity-census-not-qualification',old_source:base,current_source:target,old_tree:git('rev-parse',base+'^{tree}').toString().trim(),current_tree:git('rev-parse',target+'^{tree}').toString().trim(),pins:{path:pinsPath,sha256:expectedPins},old_members:old.size,current_members:next.size,old_snapshot:oldDigests,current_snapshot:newDigests,old_census:oldClasses,current_census:newClasses,transitions,limits:['Manual independent per-path source review required before any immutable DATA or pin is created.','No current Bidi, NgModule, runtime, artifact or G11 qualification.']};
 }
