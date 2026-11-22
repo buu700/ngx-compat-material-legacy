@@ -71,15 +71,19 @@ const expression = declaration(surface, 'ok').getText(surface);
 const families = {button: {present: true, disabled_class: true, focused: true}, card: {present: true},
   'progress-bar': {present: true, value_reflected: true}, 'progress-spinner': {present: true, value_reflected: true}};
 const common = {progressCspStyleOkay, peerIconTtOkay: () => true, formFieldStateTokensOkay: () => true,
-  legacyCoreHighContrastOkay: () => true, rippleColorBindingOkay: () => true};
-function surfaceOkay(probe) {
-  return runInNewContext(expression, {...common, progressCsp: probe, error: null, zoneOk: true,
-    peerIconTt: {}, peerFormHover: {}, coreHighContrast: {}, rippleColorBinding: {}, families});
+  legacyCoreHighContrastOkay: () => true, rippleColorBindingOkay: () => true,
+  contentObserverNativeOkay: (observation, zoneless) => observation.accepted && observation.zoneless === zoneless};
+function surfaceOkay(probe, zoneless) {
+  return runInNewContext(expression, {...common, progressCsp: probe, error: null, zoneOk: true, zoneless,
+    contentObserver: {accepted: true, zoneless}, peerIconTt: {}, peerFormHover: {}, coreHighContrast: {},
+    rippleColorBinding: {}, families});
 }
-assert.equal(surfaceOkay(good), true);
-for (const p of badProbes) assert.equal(surfaceOkay(p), false, 'surface producer ignores defective progress observation');
+for (const zoneless of [false, true]) {
+  assert.equal(surfaceOkay(good, zoneless), true);
+  for (const p of badProbes) assert.equal(surfaceOkay(p, zoneless), false, 'surface producer ignores defective progress observation');
+}
 const slice = parse('scripts/run-browser-matrix-slice.mjs');
-const selected = declaration(slice, 'scenarios').elements.filter(node =>
+const selected = declaration(slice, 'scenarios').elements.filter(ts.isObjectLiteralExpression).filter(node =>
   node.properties.some(p => p.name?.getText(slice) === 'id' && /^surface-families-/.test(p.initializer.text)));
 assert.equal(selected.length, 2);
 for (const node of selected) {

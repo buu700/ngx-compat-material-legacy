@@ -22,6 +22,8 @@ class TabHeaderRenderRuntimeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         report = json.loads(result.stdout)
         self.assertEqual(report['subjects'], 10)
-        self.assertEqual(report['mutation_rejections'], 42)
+        self.assertEqual(report['line'], 'main')
+        # The motion resolver adds one control in each of the eight current peer cases.
+        self.assertEqual(report['mutation_rejections'], 50)
         self.assertFalse(report['native_executed'])
         self.assertFalse(report['actual_legacy_instances_qualified'])
