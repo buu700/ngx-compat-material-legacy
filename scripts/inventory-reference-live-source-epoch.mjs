@@ -14,6 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {prepareInventoryReferenceSourceMetadata as prepareSource,INVENTORY_REFERENCE_LEDGER as LEDGER,INVENTORY_REFERENCE_PATH} from './inventory-reference-proposal.mjs';
+import {currentSassToolReferenceSubject} from './current-sass-tool-references.mjs';
 const SELF='scripts/inventory-reference-live-source-epoch.mjs';
 const GUARD='scripts/inventory-reference-proposal.mjs',GUARD_SHA='42ed2d3e1aa8626faccaf43e02f247921b569d8a5640636a5e2bc7c3ed936aa9';
 const GUARD_FUNCTION_SHA='e3f047b6b7ea04dda4f794f5c89c95274747d2ff7d6105bf12ded3a93835da15';
@@ -221,11 +222,11 @@ function validateDe40Successor(root,prior,live){
  const commit='2f67cf16620b7a91cd25c029f814f9744d187a88',parent='16d813c667e6e0a40462a95cf5550feddb9dbc1f',id='de40f2eec4c0eeadfa40fba040f5c9dcbb1ea8c4';assert.equal(git(root,['rev-parse',commit+'^']).toString().trim(),parent);git(root,['merge-base','--is-ancestor','b266037512764956bf88ad508756bc90373bd7f2',parent]);git(root,['merge-base','--is-ancestor',commit,'HEAD']);const before=git(root,['show',parent+':'+LEDGER]),after=git(root,['show',commit+':'+LEDGER]);assert.equal(hash(before),SELECTOR_LIVE);assert.equal(hash(after),'1d8f77efd3e8e2e2b4149db1fdb6255403864371c87ce7dc794b124221186035');assert.ok(before.equals(prior));assert.ok(after.equals(live));const a=decode(before),b=decode(after),changed=[],rawOnly=[];assert.deepEqual([...a.entries.keys()],[...b.entries.keys()]);const meta=x=>Object.fromEntries(Object.entries(x).filter(([key])=>key!=='entries'));assert.deepEqual(meta(a.data),meta(b.data));for(const [sha,row] of a.entries){if(!isDeepStrictEqual(row,b.entries.get(sha)))changed.push(sha);else if(a.rawEntries.get(sha)!==b.rawEntries.get(sha))rawOnly.push(sha);}assert.deepEqual(changed,[id]);assert.deepEqual(rawOnly,[]);const raw=before.toString('utf8'),old=a.rawEntries.get(id),next=b.rawEntries.get(id),at=raw.indexOf(old);assert.ok(at>=0);assert.equal(raw.indexOf(old,at+old.length),-1);assert.ok(Buffer.from(raw.slice(0,at)+next+raw.slice(at+old.length)).equals(after));return {transitions:24,changed_entry_identities:168,tooltip_source_only:true,dialog_source_only:true,exclusion_source_only:true,owned_metadata_source_only:true,owned_selector_source_only:true,de40_source_only:true};
 }
 
-function currentLedgerHistory(root, source, live) {
- const verified = new Map(source.bound.map(ref => [ref.path, ref]));
- const inventory = verified.get(INVENTORY_REFERENCE_PATH);
+function currentLedgerHistory(root, source, ledgerOwner, live) {
+ const inventory = source.bound.find(ref => ref.path === INVENTORY_REFERENCE_PATH);
  assert.ok(inventory, 'missing authenticated current historical inventory');
  assert.equal(source.verifier.current_inventory_sha256, inventory.sha256);
+ const verified = new Map(ledgerOwner.bound.map(ref => [ref.path, ref]));
  const owner = verified.get(CURRENT_OWNER);
  assert.ok(owner, 'missing authenticated current inventory owner');
  const bytes = readEvidenceMember(root, owner.path);
@@ -254,8 +255,10 @@ function buildLiveSourceEpoch({root,read,additionalPaths}){
  assert.equal(hash(loadedGuard),GUARD_SHA);assert.equal(hash(readEvidenceMember(root,GUARD)),GUARD_SHA);
  assert.equal(hash(Buffer.from(Function.prototype.toString.call(prepareSource))),GUARD_FUNCTION_SHA);
  const source=prepareSource({root,read,prebindPaths:[SELF,PACKET,NEXT,RECEIPT,TOOLTIP_RECEIPT,TOOLTIP_REPORT,TOOLTIP_STYLE,DIALOG_RECEIPT,EXCLUSION_RECEIPT,EXCLUSION_PRIOR,OWNED_RECEIPT,SELECTOR_RECEIPT,LEDGER,...additionalPaths]});assert.equal(source.line,'main');
+ const ledgerOwner = currentSassToolReferenceSubject({root, read});
+ assert.equal(ledgerOwner.line, 'main');
  const physical=path=>readEvidenceMember(root,path),initialLedger=physical(LEDGER);
- const latest = currentLedgerHistory(root, source, initialLedger);
+ const latest = currentLedgerHistory(root, source, ledgerOwner, initialLedger);
  const fixed=[{path:SELF,sha256:hash(IMAGE),bytes:IMAGE.length},{path:PACKET,sha256:PACKET_SHA,bytes:initialPacket.length},
   {path:RECEIPT,sha256:RECEIPT_SHA,bytes:physical(RECEIPT).length},{path:NEXT,sha256:NEXT_SHA,bytes:nextBytes.length},
   {path:TOOLTIP_RECEIPT,sha256:TOOLTIP_RECEIPT_SHA,bytes:physical(TOOLTIP_RECEIPT).length},{path:TOOLTIP_REPORT,sha256:TOOLTIP_REPORT_SHA,bytes:physical(TOOLTIP_REPORT).length},{path:TOOLTIP_STYLE,sha256:TOOLTIP_STYLE_SHA,bytes:physical(TOOLTIP_STYLE).length},
@@ -271,6 +274,7 @@ function buildLiveSourceEpoch({root,read,additionalPaths}){
  const packet=JSON.parse(initialPacket),next=JSON.parse(nextBytes),tooltipReceipt=physical(TOOLTIP_RECEIPT),tooltipReport=physical(TOOLTIP_REPORT),tooltipStyle=physical(TOOLTIP_STYLE);let lineage;
  const check = () => {
   source.assertCurrent();
+  ledgerOwner.assertCurrent();
   checkInputs();
   const prior = validateLineage(root, packet, source.after, receiptBytes);
   const tooltipImage = git(root, ['show', 'e28364f10bc9c1f9219c9a18f0dbf9cffb267f57:' + LEDGER]);
@@ -287,12 +291,13 @@ function buildLiveSourceEpoch({root,read,additionalPaths}){
   const {transitions, changed_entry_identities, ...scope} = validateDe40Successor(root, selectorImage, ledgerAtDe40);
   checkInputs();
   source.assertCurrent();
+  ledgerOwner.assertCurrent();
   checkPhysical();
   return {...scope, transitions: transitions + latest.commits.length, historical_changed_entry_identities: changed_entry_identities,
    current_inventory_owner_transitions: latest.commits.length, raw_only_formatting: prior.summary.raw_only_formatting};
  };
- const assertCurrent=()=>epochTransaction(root,check);lineage=check();const bound=new Map(source.bound.map(ref=>[ref.path,{...ref}]));
- for(const ref of fixed){const prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,ref);else bound.set(ref.path,{...ref});}
+ const assertCurrent=()=>epochTransaction(root,check);lineage=check();const bound=new Map();
+ for(const ref of [...source.bound,...ledgerOwner.bound,...fixed]){const prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,ref);else bound.set(ref.path,{...ref});}
  return {line:'main',liveLedger:Buffer.from(initialLedger),bound:structuredClone([...bound.values()]),lineage:structuredClone(lineage),assertCurrent,
   source_epoch_only:true,semantic_decisions_approved:false,canonical_owner_admission_granted:false,g11_claim:'not-passed'};
 }
