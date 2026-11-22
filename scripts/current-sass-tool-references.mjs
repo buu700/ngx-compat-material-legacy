@@ -119,7 +119,7 @@ function edited(before,edits){
 
 function current21xVerificationTools(root, member) {
  const input = {path:'compatibility/rc/21x-verification-tool-reference-continuation-v1.json',
-  sha256:'68f0ab0b48068ecf2d368cf925eff393b8b3e8aa3145deba59d89689017da45a', bytes:6087};
+  sha256:'adb2d47c5af923b596f7a10cabda853355295f2b5ee0d8477b2e1dae37dbd322', bytes:7249};
  const packet = JSON.parse(member(input));
  assert.equal(packet.schema_version, 1);
  assert.equal(packet.line, '21.x');
@@ -135,9 +135,12 @@ function current21xVerificationTools(root, member) {
  git('merge-base', '--is-ancestor', parent, commit);
  git('merge-base', '--is-ancestor', commit, 'HEAD');
  assert.equal(git('rev-parse', commit + '^{tree}'), tree);
- assert.equal(new Set(transitions.map(({before}) => before.path)).size, 11);
- assert.deepEqual(inputs.map(ref => ref.path), ['compatibility/rc/fixed-report-catalog.json']);
- const requests = [...transitions.flatMap(({before}) => [parent, commit].map(id => ({commit:id,path:before.path}))),
+ assert.equal(new Set(transitions.map(({before}) => before.path)).size, 12);
+ assert.deepEqual(inputs.map(ref => ref.path), [
+  'compatibility/rc/fixed-report-catalog.json', 'scripts/sass-ordered-legacy-button-contract.mjs',
+  'scripts/sass_ordered_legacy_button_admission.py', 'tests/test_sass_ordered_legacy_button_contract.py',
+ ]);
+ const requests = [...transitions.flatMap(({before, commits}) => [parent, commit, ...commits].map(id => ({commit:id,path:before.path}))),
   ...inputs.map(ref => ({commit,path:ref.path}))];
  const images = gitImages(root, requests);
  for (const ref of inputs) assert.ok(equalBytes(member(ref), images.get(commit + ':' + ref.path)));
@@ -147,7 +150,9 @@ function current21xVerificationTools(root, member) {
   matches(archived, before);
   assert.ok(equalBytes(member(after), live));
   assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..' + commit, '--', path).split('\n'), commits);
-  return [path, {before, after, archived, live}];
+  const intermediate = commits.map(id => images.get(id + ':' + path));
+  assert.ok(equalBytes(intermediate.at(-1), live));
+  return [path, {before, after, archived, live, intermediate}];
  }));
 }
 
@@ -293,6 +298,7 @@ export function currentSassToolReferenceSubject({root=process.cwd(),read:provide
    addIdentity(row, change.before, change.archived);
    rows.set(path, row);
   } else assert.deepEqual(change.before, {path, ...row.after});
+  for (const image of change.intermediate) addIdentity(row, reference(path,image), image);
   addIdentity(row, change.after, change.live);
   row.after = {sha256: change.after.sha256, bytes: change.after.bytes};
  }

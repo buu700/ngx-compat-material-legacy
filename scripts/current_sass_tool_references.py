@@ -160,7 +160,7 @@ def _edited(before, edits):
 
 def _current_21x_verification_tools(root, member):
     ref = dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v1.json',
-               sha256='68f0ab0b48068ecf2d368cf925eff393b8b3e8aa3145deba59d89689017da45a', bytes=6087)
+               sha256='adb2d47c5af923b596f7a10cabda853355295f2b5ee0d8477b2e1dae37dbd322', bytes=7249)
     packet = json.loads(member(ref))
     assert packet['schema_version'] == 1 and packet['line'] == '21.x'
     assert packet['role'] == 'current-21x-verification-tool-reference-continuation'
@@ -177,9 +177,12 @@ def _current_21x_verification_tools(root, member):
     git('merge-base', '--is-ancestor', commit, 'HEAD')
     assert git('rev-parse', commit + '^{tree}') == packet['source_tree']
     transitions, inputs = packet['transitions'], packet['additional_inputs']
-    assert len({row['before']['path'] for row in transitions}) == 11
-    assert [ref['path'] for ref in inputs] == ['compatibility/rc/fixed-report-catalog.json']
-    requests = [dict(commit=tip, path=row['before']['path']) for row in transitions for tip in (parent, commit)]
+    assert len({row['before']['path'] for row in transitions}) == 12
+    assert [ref['path'] for ref in inputs] == [
+        'compatibility/rc/fixed-report-catalog.json', 'scripts/sass-ordered-legacy-button-contract.mjs',
+        'scripts/sass_ordered_legacy_button_admission.py', 'tests/test_sass_ordered_legacy_button_contract.py',
+    ]
+    requests = [dict(commit=tip, path=row['before']['path']) for row in transitions for tip in (parent, commit, *row['commits'])]
     requests.extend(dict(commit=commit, path=ref['path']) for ref in inputs)
     images = _git_images(root, requests)
     for ref in inputs:
@@ -193,7 +196,9 @@ def _current_21x_verification_tools(root, member):
         _matches(archived, before)
         assert member(after) == live
         assert git('log', '--format=%H', '--reverse', parent + '..' + commit, '--', path).splitlines() == row['commits']
-        result[path] = (before, after, archived, live)
+        intermediate = [images[(tip, path)] for tip in row['commits']]
+        assert intermediate[-1] == live
+        result[path] = (before, after, archived, live, intermediate)
     return result
 
 
@@ -227,7 +232,7 @@ class CurrentSassToolReferences:
             change = continued.get(ref['path'])
             if change is None:
                 return self._member(ref)
-            before, after, archived, live = change
+            before, after, archived, live, _intermediate = change
             assert {key: ref[key] for key in ('path', 'sha256', 'bytes')} == before
             assert self._member(after) == live
             return archived
@@ -377,7 +382,7 @@ class CurrentSassToolReferences:
             assert _tool_path(ref['path']) or ref['path'].startswith('compatibility/rc/')
             assert ref['path'] not in (SELF, 'scripts/current-sass-tool-references.mjs')
             v3_member(ref)
-        for path, (before, after, archived, live) in continued.items():
+        for path, (before, after, archived, live, intermediate) in continued.items():
             row = self._rows.get(path)
             if row is None:
                 row = dict(path=path, before=dict(sha256=before['sha256'], bytes=before['bytes']), identities={})
@@ -385,6 +390,8 @@ class CurrentSassToolReferences:
                 self._rows[path] = row
             else:
                 assert before == dict(path=path, **row['after'])
+            for image in intermediate:
+                self._add(row, _ref(path, image), image)
             self._add(row, after, live)
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for row in self._rows.values():
