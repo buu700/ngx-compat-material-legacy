@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Three exact public source roles in the owned legacy animation helper.",
+  "reviews": [
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "MediaMatcher",
+      "candidate_source_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/layout-service-callers.json",
+        "sha256": "a3aeb04ed712e6b94c5bc664c54baa11781587c5524abd670cf56121ee030add"
+      },
+      "decision": "The public MediaMatcher still appears as the single required injection in the guarded fallback. The helper queries the constant prefers-reduced-motion expression and reads matches. The fallback is reached after evaluating the test override, Material config and owned mode. Its enabled fallback remains in the original catch boundary. This closes the named public source role. The old token by itself no longer sets the legacy mode, and actual consumer, motion, native, packed and floor behavior remain separate.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/legacy-motion-three-public-source-proof-v1.json",
+          "sha256": "e1eb818138f6cc22e35cc9d8ef40ef2865cedd1e5efc159c8b4c00d1abf78126",
+          "bytes": 7819
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/layout-service-callers.json",
+          "sha256": "a3aeb04ed712e6b94c5bc664c54baa11781587c5524abd670cf56121ee030add"
+        },
+        {
+          "path": "tests/legacy_animation_config_probe.mjs",
+          "sha256": "c5fb39d8966c2d406399199247f866358b1a0c7f467d85b0300c47e33e5ff7c6",
+          "bytes": 6601
+        },
+        {
+          "path": "tests/legacy_animation_constructor_contract_probe.mjs",
+          "sha256": "4bbc9db25c0296db9cea3dc2d3a52008b5b529cf4761d450a9f4034e93817472",
+          "bytes": 3660
+        },
+        {
+          "path": "compatibility/rc/layout-service-caller-roles-prior.json.gz",
+          "sha256": "82c7dd32f667f05c4e529896e77363a80efe45657294356752a1d24b7f0e0693"
+        },
+        {
+          "path": "compatibility/rc/layout-service-caller-roles-public-current.json",
+          "sha256": "8c3059f467a536877ae61f1cc370bc9cb5ba8efbc2c9acecaac27134bf169525"
+        },
+        {
+          "path": "scripts/layout-service-caller-roles.mjs",
+          "sha256": "83902e00d525f862bc74a47e1c72091ad56a8954a4a9b2c47ca0c1b68283128c"
+        },
+        {
+          "path": "scripts/cdk-module-type-public-subjects.mjs",
+          "sha256": "8b02593f03efd0d4be8ccc714b6a5f65cfb2e8a95b880db715e9c54f8b5d0397"
+        },
+        {
+          "path": "compatibility/rc/cdk-module-type-public-subjects.json",
+          "sha256": "687a9cc652a3e3cdf9edf0c988efade4ad491e3e41d2e4a74df6874869201f56"
+        },
+        {
+          "path": "compatibility/rc/media-matcher-admission-contract.json",
+          "sha256": "c097f400d929ad8609d42144acd0aa63f688b3932c04ec0b9addc5e498353eba"
+        },
+        {
+          "path": "scripts/media-matcher-peer-identity.mjs",
+          "sha256": "d1b524d251e7df16f94bea95f927a385f57b558387ebb800116753b1586ebced"
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/core",
+      "symbol": "inject",
+      "candidate_source_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/remaining-core-callers.json",
+        "sha256": "4670965443ab120d862efeb9f92b0b3a16e94bba04bd54a769f95d52f1cda54a"
+      },
+      "decision": "The module has exactly four public inject calls. It looks up the optional test override, optional Material config and optional owned LEGACY_ANIMATION_MODE before the required MediaMatcher inside the explicit fallback guard. The current compiler resolves the four nondeprecated overloads. Replacing the old module hint changes ambient policy and has a separately observed difference. This closes the named public source role. The old token by itself no longer sets the legacy mode, and actual consumer, motion, native, packed and floor behavior remain separate.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/legacy-motion-three-public-source-proof-v1.json",
+          "sha256": "e1eb818138f6cc22e35cc9d8ef40ef2865cedd1e5efc159c8b4c00d1abf78126",
+          "bytes": 7819
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/remaining-core-callers.json",
+          "sha256": "4670965443ab120d862efeb9f92b0b3a16e94bba04bd54a769f95d52f1cda54a"
+        },
+        {
+          "path": "tests/legacy_animation_config_probe.mjs",
+          "sha256": "c5fb39d8966c2d406399199247f866358b1a0c7f467d85b0300c47e33e5ff7c6",
+          "bytes": 6601
+        },
+        {
+          "path": "tests/legacy_animation_constructor_contract_probe.mjs",
+          "sha256": "4bbc9db25c0296db9cea3dc2d3a52008b5b529cf4761d450a9f4034e93817472",
+          "bytes": 3660
+        },
+        {
+          "path": "compatibility/rc/remaining-core-caller-roles-prior.json.gz",
+          "sha256": "a6e589d9db9037bb7aa9fccfdaf54695d0801299640647a065d5eaa6410d80e9"
+        },
+        {
+          "path": "compatibility/rc/remaining-core-caller-roles-public-main.json",
+          "sha256": "0b9480df2f841798d3e7e63680820ecf8e6e3ef6acb205b1c9777d7cc40fc47c"
+        },
+        {
+          "path": "scripts/remaining-core-caller-roles.mjs",
+          "sha256": "315fec678ffad45b1ff5c7c4faa0c8e41ac33afa04ab0ffc1b75bba7ec72defe"
+        },
+        {
+          "path": "scripts/core-view-use-current-roles.mjs",
+          "sha256": "15c0fa61e165c2c0ae8079d8941fb15983a62cc98e54f5c4f210dab001470503"
+        },
+        {
+          "path": "compatibility/rc/current-injection-context-source-proof.json",
+          "sha256": "d8de7b45237783586f7d2112c36701f95b8bd04a6d835e953f6e8f551b54c526"
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/material/core",
+      "symbol": "MATERIAL_ANIMATIONS",
+      "candidate_source_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/material-core-callers.json",
+        "sha256": "5f65658c5d4dca29a0f6b8289f21f6b71abef541563650baf8d2577867e263fc"
+      },
+      "decision": "The helper uses the exact public Material token in the optional lookup immediately after its test override and reexports the same binding. Its animationsDisabled flag remains authoritative before the owned mode and media fallbacks. The current compiler resolves the same installed-minimum public declaration and the genuine Injector protocol observes the flag, including inherited scope behavior. This closes the named public source role. The old token by itself no longer sets the legacy mode, and actual consumer, motion, native, packed and floor behavior remain separate.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/legacy-motion-three-public-source-proof-v1.json",
+          "sha256": "e1eb818138f6cc22e35cc9d8ef40ef2865cedd1e5efc159c8b4c00d1abf78126",
+          "bytes": 7819
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/material-core-callers.json",
+          "sha256": "5f65658c5d4dca29a0f6b8289f21f6b71abef541563650baf8d2577867e263fc"
+        },
+        {
+          "path": "tests/legacy_animation_config_probe.mjs",
+          "sha256": "c5fb39d8966c2d406399199247f866358b1a0c7f467d85b0300c47e33e5ff7c6",
+          "bytes": 6601
+        },
+        {
+          "path": "tests/legacy_animation_constructor_contract_probe.mjs",
+          "sha256": "4bbc9db25c0296db9cea3dc2d3a52008b5b529cf4761d450a9f4034e93817472",
+          "bytes": 3660
+        },
+        {
+          "path": "compatibility/rc/material-core-caller-roles-prior.json.gz",
+          "sha256": "2f7829704e1decafcd976381089b258eab3ae711bbdf4e3a8c0c18f5de095ed4"
+        },
+        {
+          "path": "compatibility/rc/material-core-caller-roles-public-main.json",
+          "sha256": "5c6076a7e234d12dced87e197815e19f8c3c893d2f10cbd00b7d93cad4295f78"
+        },
+        {
+          "path": "scripts/material-core-caller-roles.mjs",
+          "sha256": "7f272b463c023a2d3d8df74a27a6f2b5d946c91784d4e88a059a5af79b6c8a61"
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}
