@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "role": "main-retained-tab-group-motion-source-context",
+  "previous": {
+    "path": "compatibility/rc/parent-tabs-finite-source-successor-v1.json",
+    "sha256": "4d4f79f238c802df6be6c34c8503f4e0e04b04e1c3e148b5c82bbfefcaa05938",
+    "bytes": 67135
+  },
+  "source_parent": "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707",
+  "source_commit": "ceb5ab6ff0b910436768384a622299f4b01d2da3",
+  "before": {
+    "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+    "sha256": "339cd7dee4e6431d4a603b215bf5a78fb654b23dfb49bfe50246cb44af17515e",
+    "bytes": 18261
+  },
+  "after": {
+    "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+    "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+    "bytes": 18419
+  },
+  "provider": {
+    "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+    "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+    "bytes": 3909
+  },
+  "literal_edits": [
+    {
+      "before": "import {\n  ANIMATION_MODULE_TYPE,\n",
+      "after": "import {LEGACY_ANIMATION_MODE, resolveLegacyAnimationMode} from '@ngx-compat/material-legacy/legacy-core';\n\nimport {\n"
+    },
+    {
+      "before": "@Optional() @Inject(ANIMATION_MODULE_TYPE) public _animationMode?: string,",
+      "after": "@Optional() @Inject(LEGACY_ANIMATION_MODE) public _animationMode?: string,"
+    },
+    {
+      "before": "    super(elementRef);\n    this._groupId = nextId++;",
+      "after": "    super(elementRef);\n    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\n    this._groupId = nextId++;"
+    }
+  ],
+  "scope": "The owned tab group replaces the retiring animation-module hint with its own optional provider token and resolves it once after super. All other source bytes match the preceding reviewed tab-group cut, including the tab motion transition handlers, inputs and template route. Applications configuring only the old provider can see a mode difference. Earlier runtime and native evidence retains its original source scope.",
+  "native_or_full_owner_qualified": false,
+  "historical_evidence_rewritten": false,
+  "g11_claim": "not-passed"
+}
