@@ -15,7 +15,7 @@ import {componentConfigSource} from './component-config-current-contracts.mjs';
 const hash = value => createHash('sha256').update(value).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
 const pins = {
-  main: {path: 'compatibility/rc/component-config-caller-public-types-main-current.json', sha256: '008ddcdaf6cf7f058e979b0e4c754028aa59b820e5e42417cb3b8551753dc558'},
+  main: {path: 'compatibility/rc/component-config-caller-public-types-main-live-v2.json', sha256: 'b43ac74c23f83e7fb4d38f6a97a5f4da36124f1200a8645609f5aa05bbd4b2e1'},
   '21.x': {path: 'compatibility/rc/component-config-caller-public-types-21.json', sha256: 'e6e482f0f110ed2e92ec24d96ad7b8f3a307307487db43201b2a88771f07339a'},
 };
 const unstable = new Set(['docs-private', 'deprecated', 'breaking-change', 'experimental', 'developerPreview']);

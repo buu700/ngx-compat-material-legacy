@@ -16,7 +16,9 @@ export {componentConfigPrior,COMPONENT_CONFIG_PRIOR};
 const ts=createRequire(import.meta.url)('typescript'), hash=value=>createHash('sha256').update(value).digest('hex');
 const raw=root=>path=>{let cursor=root;for(const part of path.split('/')){assert.ok(part&&part!=='.'&&part!=='..');cursor=join(cursor,part);assert.equal(lstatSync(cursor).isSymbolicLink(),false);}assert.ok(lstatSync(cursor).isFile());return readFileSync(cursor);};
 export const COMPONENT_CONFIG_CURRENT_MAIN='compatibility/rc/component-config-caller-current-main.json';
+export const COMPONENT_CONFIG_LIVE_MAIN='compatibility/rc/component-config-caller-current-main-v2.json';
 const CURRENT_MAIN_PIN='044a5f30efde42550c4c03ba2d2b52f776363921c981892fb3c45a89ab3f1bc4', authenticated=new Set();
+const LIVE_MAIN_PIN='961cd7d5b1d14610b9ca1463f1857e0905d09f300a526488fb6b9350a8aa6388';
 function original(root,parent,member){const key=JSON.stringify([root,parent,member.path,member.sha256]);if(authenticated.has(key))return;const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+member.path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(bytes),member.sha256,'unauthenticated current configuration input '+member.path);assert.equal(bytes.length,member.bytes);authenticated.add(key);}
 
 export function componentConfigSource({root = process.cwd(), read = raw(root)} = {}) {
@@ -26,11 +28,26 @@ export function componentConfigSource({root = process.cwd(), read = raw(root)} =
   if (prior.line === 'main') {
     const bytes = read(COMPONENT_CONFIG_CURRENT_MAIN);
     assert.equal(hash(bytes), CURRENT_MAIN_PIN, 'changed current configuration epoch');
-    epoch = JSON.parse(bytes);
+    const previous = JSON.parse(bytes);
+    assert.equal(previous.line, 'main');
+    assert.equal(previous.source_commit, 'fdef9be37d516b922efc5301c8f16d0e456f4d48');
+    for (const member of [...previous.graph, ...previous.metadata, previous.alias_allowlist]) original(root, previous.source_commit, member);
+    const live = read(COMPONENT_CONFIG_LIVE_MAIN);
+    assert.equal(hash(live), LIVE_MAIN_PIN, 'changed live configuration epoch');
+    epoch = JSON.parse(live);
+    assert.equal(epoch.schema_version, 2);
     assert.equal(epoch.line, 'main');
-    assert.equal(epoch.source_commit, 'fdef9be37d516b922efc5301c8f16d0e456f4d48');
+    assert.equal(epoch.source_commit, 'fe19811e9caf0979d30ee440d84a8bcaa06de1bb');
+    assert.deepEqual(epoch.predecessor, {path: COMPONENT_CONFIG_CURRENT_MAIN, sha256: CURRENT_MAIN_PIN, bytes: bytes.length});
     assert.equal(epoch.prior_sha256, hash(read(COMPONENT_CONFIG_PRIOR)));
     assert.deepEqual(epoch.selected_sources.map(member => member.path), prior.sources.map(member => member.path));
+    const oldMembers = new Map(previous.graph.map(member => [member.path, member]));
+    assert.deepEqual(new Set(epoch.graph.map(member => member.path)), new Set(oldMembers.keys()));
+    const changed = epoch.graph.map(after => ({before: oldMembers.get(after.path), after})).filter(({before, after}) => before.sha256 !== after.sha256);
+    assert.equal(changed.length, 12);
+    assert.deepEqual(changed, epoch.changed);
+    assert.deepEqual(epoch.metadata, previous.metadata);
+    assert.deepEqual(epoch.peers, previous.peers);
     for (const member of [...epoch.graph, ...epoch.metadata, epoch.alias_allowlist]) original(root, epoch.source_commit, member);
   }
   for (const member of [...(epoch.selected_sources || prior.sources), epoch.alias_allowlist]) {

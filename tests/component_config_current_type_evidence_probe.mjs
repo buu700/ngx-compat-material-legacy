@@ -14,7 +14,8 @@ import {qualifiedComponentConfigTypes} from '../scripts/component-config-current
 const root = process.cwd(), read = path => readFileSync(join(root, path));
 const q = qualifiedComponentConfigTypes({root});
 const paths = [...new Set([q.ref.path, 'compatibility/rc/component-config-caller-prior.json.gz',
-  'compatibility/rc/component-config-caller-public-subjects.json', ...(q.source.prior.line === 'main' ? ['compatibility/rc/component-config-caller-current-main.json'] : []),
+  'compatibility/rc/component-config-caller-public-subjects.json', ...(q.source.prior.line === 'main' ?
+    ['compatibility/rc/component-config-caller-current-main.json', 'compatibility/rc/component-config-caller-current-main-v2.json'] : []),
   'scripts/component-config-current-contracts.mjs', 'scripts/component-config-caller-public-subjects.mjs',
   'tests/component_config_current_type_probe.mjs', 'compatibility/rc/api/export-name-allowlist.json',
   ...q.source.prior.sources.map(member => member.path), ...q.source.metadata.map(member => member.path),

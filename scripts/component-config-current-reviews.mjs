@@ -19,7 +19,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
 const decisionsPath = 'compatibility/rc/component-config-caller-decisions.json';
 const decisionsPin = '5e6bff4ef0937b34ed6450e5bf8b651c9fd64ca0ee964f0bbf1091a6140a4553';
-export const COMPONENT_CONFIG_CURRENT_REVIEW = 'compatibility/f10/authored-use-reviews/component-config-callers-current-main.json';
+export const COMPONENT_CONFIG_CURRENT_REVIEW = 'compatibility/f10/authored-use-reviews/component-config-callers-current-main-v2.json';
 export const COMPONENT_CONFIG_REVIEW = 'compatibility/f10/authored-use-reviews/component-config-callers.json';
 export {componentConfigPrior};
 
@@ -34,7 +34,7 @@ export function prepareComponentConfigReview({root = process.cwd(), read = raw(r
   const ref = path => ({path, sha256: hash(read(path))});
   const evidence = [ref(COMPONENT_CONFIG_PRIOR), qualified.publicBoundary.types.ref,
     qualified.publicBoundary.ref, qualified.ref, ...helpers.evidence,
-    ...['compatibility/rc/component-config-caller-public-subjects.json', decisionsPath,
+    ...['compatibility/rc/component-config-caller-public-subjects.json', 'compatibility/rc/component-config-caller-current-main-v2.json', decisionsPath,
       'scripts/component-config-current-contracts.mjs', 'scripts/component-config-caller-public-subjects.mjs',
       'scripts/component-config-current-type-evidence.mjs', 'scripts/component-config-current-public-runtime-evidence.mjs',
       'scripts/component-config-current-owned-evidence.mjs', 'scripts/component-config-current-owned-helpers.mjs',

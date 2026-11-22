@@ -16,7 +16,7 @@ import {qualifiedComponentConfigTypes} from './component-config-current-type-evi
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
 const pins = {
-  main: {path: 'compatibility/rc/component-config-caller-public-runtime-main-current.json', sha256: 'eef3a9809f5ac5fe2827e6b6e81cc3e6a9fe762fe99c0312026e898eb36481ec'},
+  main: {path: 'compatibility/rc/component-config-caller-public-runtime-main-live-v2.json', sha256: 'aac1341f32f5ef764c591e65439a8192432037faef64d5e6b9270b66c8163abd'},
   '21.x': {path: 'compatibility/rc/component-config-caller-public-runtime-21.json', sha256: 'fe53b1e7a7f401778f9bccf2a9bdecd7d43a72ed7be52781198843dcfa6b5eed'},
 };
 const tokenNames = ['MAT_SELECT_TRIGGER', 'MAT_SELECT_CONFIG', 'MAT_SNACK_BAR_DATA',

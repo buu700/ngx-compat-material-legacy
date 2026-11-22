@@ -48,7 +48,7 @@ const current = inspectComponentConfigCurrentReview({root, read});
 assert.equal(current.line, 'main');
 assert.equal(current.status, 'reviewed');
 assert.equal(current.reviews.length, 73);
-assert.equal(current.current_source_epoch, 'fdef9be37d516b922efc5301c8f16d0e456f4d48');
+assert.equal(current.current_source_epoch, 'fe19811e9caf0979d30ee440d84a8bcaa06de1bb');
 assert.equal(hash(read(COMPONENT_CONFIG_CURRENT_REVIEW)), hash(JSON.stringify(current, null, 2) + '\n'));
 assert.deepEqual(current.reviews.map(row => [row.file, row.module, row.symbol]).sort(),
   historical.reviews.map(row => [row.file, row.module, row.symbol]).sort());
