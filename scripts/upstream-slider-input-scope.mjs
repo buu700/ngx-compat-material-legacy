@@ -25,7 +25,30 @@ const expectedPaths = [
 const retained = ['constructor', 'ngAfterViewInit', 'ngOnDestroy', '_onFocus', '_pointerDown', '_pointerMove', '_pointerUp', '_updateValueFromPosition'];
 const absence = ['MatSliderThumb', 'MatSliderRangeThumb', 'MatSliderVisualThumb', '_isCursorOnSliderThumb', '_updateWidthActive', '_updateWidthInactive'];
 const candidate = ['projects/ngx-material-legacy/legacy-slider/slider.ts', 'projects/ngx-material-legacy/legacy-slider/slider.html'];
+const ownedMotion = {
+  path: 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts',
+  sha256: '97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b',
+};
 const parse = (path, text) => {const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true); assert.equal(file.parseDiagnostics.length, 0); return file;};
+
+function retainedConstructorWithOwnedMotion(original, current, readMember) {
+  const module = '@ngx-compat/material-legacy/legacy-core';
+  const imports = current.statements.filter(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === module);
+  assert.equal(imports.length, 1);
+  const named = imports[0].importClause;
+  assert.ok(named && !named.isTypeOnly && !named.name && named.namedBindings && ts.isNamedImports(named.namedBindings));
+  assert.ok(named.namedBindings.elements.every(element => !element.propertyName && !element.isTypeOnly));
+  assert.deepEqual(named.namedBindings.elements.map(element => element.name.text), [
+    'LEGACY_ANIMATION_MODE', 'resolveLegacyAnimationMode',
+  ]);
+  assert.equal(hash(readMember(ownedMotion.path)), ownedMotion.sha256);
+  const previousToken = '@Inject(ANIMATION_MODULE_TYPE)';
+  const superCall = '    super(elementRef);';
+  assert.equal(original.split(previousToken).length, 2);
+  assert.equal(original.split(superCall).length, 2);
+  return original.replace(previousToken, '@Inject(LEGACY_ANIMATION_MODE)').replace(superCall,
+    superCall + '\n    this._animationMode = resolveLegacyAnimationMode(this._animationMode);');
+}
 
 export function analyzeSliderInputSubjects(readMember) {
   const stored = readMember(SLIDER_INPUT_SUBJECTS); assert.equal(hash(stored), '8b183009711204961acc0e16f33b6b381f1b2dceabb7671aaf3b7e29fea72340');
@@ -63,13 +86,20 @@ export function reviewSliderInputScope(readMember, productPaths, line) {
   assert.equal(cls.heritageClauses[0].types[0].expression.getText(current), '_MatSliderBase');
   assert.ok(current.statements.some(n => ts.isVariableStatement(n) && n.declarationList.declarations.some(d => d.name.getText(current) === '_MatSliderBase')));
   assert.ok(!current.statements.filter(ts.isImportDeclaration).some(n => n.moduleSpecifier.text === '@angular/material/slider'));
+  let currentMotion = null;
   const contexts = retained.map(name => {
     const select = (c, f) => c.members.find(n => name === 'constructor' ? ts.isConstructorDeclaration(n) : n.name?.getText(f) === name);
     const before = select(old, tagged), after = select(cls, current); assert.ok(before && after);
     const print = (n, f) => printer.printNode(ts.EmitHint.Unspecified, n, f);
-    assert.equal(print(after, current), print(before, tagged), 'retained legacy pointer/focus contract changed: ' + name);
+    const originalMember = print(before, tagged), candidateMember = print(after, current);
+    let expected = originalMember;
+    if (name === 'constructor' && line === 'main' && candidateMember !== originalMember) {
+      expected = retainedConstructorWithOwnedMotion(originalMember, current, readMember);
+      currentMotion = {...ownedMotion};
+    }
+    assert.equal(candidateMember, expected, 'retained legacy pointer/focus contract changed: ' + name);
     return {name, candidate_line: current.getLineAndCharacterOfPosition(after.getStart(current)).line + 1,
-      original_member_sha256: hash(print(before, tagged)), candidate_member_sha256: hash(print(after, current))};
+      original_member_sha256: hash(originalMember), candidate_member_sha256: hash(candidateMember)};
   });
   const paths = [...productPaths()].sort(); assert.ok(paths.length && candidate.every(p => paths.includes(p))); assert.equal(new Set(paths).size, paths.length);
   const sources = paths.map(path => {const bytes = readMember(path); assert.ok(bytes?.length);
@@ -78,7 +108,8 @@ export function reviewSliderInputScope(readMember, productPaths, line) {
   });
   return {schema_version: 1, line, subject_capsule_sha256: hash(readMember(SLIDER_INPUT_SUBJECTS)),
     candidate_sources: candidate.map(path => ({path, sha256: hash(readMember(path))})), original_template_sha256: original.original[1].sha256,
-    retained_contexts: contexts, absent_modern_identifiers: absence, product_source_files: sources.length,
+    retained_contexts: contexts, ...(currentMotion ? {owned_motion_provider: currentMotion} : {}),
+    absent_modern_identifiers: absence, product_source_files: sources.length,
     product_source_population_sha256: hash(JSON.stringify(sources)), original_changed_files: original.reviews.reduce((n, r) => n + r.members.length, 0),
     reviews: original.reviews.map((r, index) => ({sha: r.sha, diff_sha256: r.diff_sha256, paths: expectedPaths[index]})),
     source_only: true, iOS_or_native_or_packed_execution: false, g11_claim: 'not-passed'};

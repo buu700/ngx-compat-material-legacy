@@ -14,9 +14,10 @@ import {SLIDER_INPUT_SHAS, SLIDER_INPUT_SUBJECTS, reviewSliderInputScope, slider
 import {candidateProductSourcePaths} from '../scripts/upstream-candidate-source-evidence.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), read = p => readFileSync(join(root, p));
 const hash = raw => createHash('sha256').update(raw).digest('hex');
-const path = 'compatibility/f10/disposition-ledger/evidence/closeout-three-slider-input-source-review.json';
-const body = JSON.parse(read(path)), ledger = JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json'));
-const paths = candidateProductSourcePaths(root), rows = ledger.entries.filter(r => SLIDER_INPUT_SHAS.includes(r.sha)); assert.equal(rows.length, 3);
+const ledger = JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json'));
+const rows = ledger.entries.filter(r => SLIDER_INPUT_SHAS.includes(r.sha)); assert.equal(rows.length, 3);
+const evidencePaths = new Set(rows.map(row => row.evidence_report)); assert.equal(evidencePaths.size, 1);
+const [path] = evidencePaths, body = JSON.parse(read(path)), paths = candidateProductSourcePaths(root);
 for (const row of rows) assert.equal(sliderInputScopeEvidenceOk(body, row, read, () => paths, body.line), true, row.sha);
 const controls = [];
 const rejectBody = (id, mutate) => {const changed = structuredClone(body); mutate(changed); assert.equal(sliderInputScopeEvidenceOk(changed, rows[0], read, () => paths, body.line), false, id); controls.push({id, rejected: true});};
@@ -47,6 +48,21 @@ for (const [id, member, before, after] of [
   assert.notEqual(before, after, id + ': mutation did not apply');
   assert.throws(() => reviewSliderInputScope(p => p === member ? Buffer.from(after) : read(p), () => paths, body.line), undefined, id);
   controls.push({id, rejected: true});
+}
+if (body.source_scope.owned_motion_provider) {
+  const provider = body.source_scope.owned_motion_provider.path;
+  const providerSource = read(provider).toString();
+  for (const [id, member, before, after] of [
+    ['wrong-motion-token', tsPath, source, source.replace('@Inject(LEGACY_ANIMATION_MODE)', '@Inject(ANIMATION_MODULE_TYPE)')],
+    ['missing-motion-resolution', tsPath, source,
+      source.replace('    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\n', '')],
+    ['changed-owned-motion-provider', provider, providerSource, providerSource + '\n// changed provider\n'],
+  ]) {
+    assert.notEqual(before, after, id + ': mutation did not apply');
+    assert.throws(() => reviewSliderInputScope(p => p === member ? Buffer.from(after) : read(p),
+      () => paths, body.line), undefined, id);
+    controls.push({id, rejected: true});
+  }
 }
 const extra = 'projects/ngx-material-legacy/untracked-modern-slider.ts';
 assert.equal(sliderInputScopeEvidenceOk(body, rows[0], p => p === extra ? Buffer.from('class MatSliderThumb {}') : read(p), () => [...paths, extra], body.line), false);

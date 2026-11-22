@@ -20,13 +20,14 @@ class SliderInputScopeTests(unittest.TestCase):
         self.assertEqual(report['reviewed_shas'], 3)
         self.assertEqual(report['full_changed_files'], 8)
         self.assertEqual(report['retained_original_contexts'], 8)
-        self.assertEqual(report['negative_controls'], 20)
+        package = json.loads((ROOT / 'projects/ngx-material-legacy/package.json').read_text())
+        self.assertEqual(report['negative_controls'], 23 if package['version'].startswith('22.') else 20)
         self.assertFalse(report['native_iOS_browser_or_packed_qualified'])
 
     def test_shipped_checker_rejects_missing_public_guard_and_test_hunks(self):
-        path = 'compatibility/f10/disposition-ledger/evidence/closeout-three-slider-input-source-review.json'
-        body = json.loads((ROOT / path).read_text())
         ledger = json.loads((ROOT / 'compatibility/f10/disposition-ledger/ledger.json').read_text())
+        anchor = next(row for row in ledger['entries'] if row['sha'] == '776e530f7d9dbec0208f5f6302ad46db66a4da16')
+        body = json.loads((ROOT / anchor['evidence_report']).read_text())
         with tempfile.TemporaryDirectory(prefix='.slider-input-review-', dir=ROOT) as directory:
             temporary = Path(directory)
             baseline = subprocess.run(['node', 'scripts/check-upstream-audit-disposition.mjs',
