@@ -61,4 +61,25 @@ if(row.commit!==(isSource?successor.source_commit:successor.spinner_commit)||row
 let at=0,parts=[];for(const edit of row.edits){if(!isDeepStrictEqual(Object.keys(edit).sort(),['after','before','offset'])||!Number.isSafeInteger(edit.offset)||edit.offset<at||edit.offset>result.current.length)throw Error('density successor edit');const old=Buffer.from(edit.before);if(!result.current.subarray(edit.offset,edit.offset+old.length).equals(old))throw Error('density successor literal');parts.push(result.current.subarray(at,edit.offset),Buffer.from(edit.after));at=edit.offset+old.length;}
 const current=Buffer.concat([...parts,result.current.subarray(at)]);if(row.after.path!==path||sha(current)!==row.after.sha256||current.length!==row.after.bytes||!git(row.commit,path).equals(current)||!git(successor.spinner_commit,path).equals(current))throw Error('density successor after');
 result.current=current;result.expected=row.after;
-if(!physical(path).equals(result.current))throw Error('physical afterimage');finalRead();process.stdout.write('ok');
+const currentLayoutPath = 'compatibility/rc/current-main-ordinary-density-select-spec-source-v1.json';
+const currentLayoutBytes = physical(currentLayoutPath);
+if (sha(currentLayoutBytes) !== 'd00ac49475fa065e956e1e5b06a41d052b679ea512698b3f2eed20c92c969a83' ||
+    currentLayoutBytes.length !== 2538) throw Error('density Select source packet changed');
+const layout = JSON.parse(currentLayoutBytes);
+if (layout.schema_version !== 1 || layout.line !== 'main' || layout.role !== 'main-ordinary-density-select-spec-source' ||
+    layout.source_only !== true || layout.g11_claim !== 'not-passed' ||
+    !isDeepStrictEqual(layout.transitions.map(step => step.path), densityPaths)) throw Error('density Select source scope');
+const step = layout.transitions.find(step => step.path === path);
+const {source_parent: parent, source_commit: commit, before, after} = step;
+if (!isDeepStrictEqual(before, result.expected) || !git(parent, path).equals(result.current) ||
+    cmd('rev-list', '--parents', '-n', '1', commit).toString().trim() !== commit + ' ' + parent ||
+    cmd('log', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== commit) {
+  throw Error('density Select source history ' + path);
+}
+const layoutCurrent = git(commit, path);
+if (after.path !== path || sha(layoutCurrent) !== after.sha256 || layoutCurrent.length !== after.bytes) {
+  throw Error('density Select source identity ' + path);
+}
+result.current = layoutCurrent;
+result.expected = after;
+if(!physical(path).equals(result.current))throw Error('density physical afterimage ' + path);finalRead();process.stdout.write('ok');
