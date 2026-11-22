@@ -12,6 +12,15 @@ import {inspectHarnessPreparation} from './harness-animation-preparation-evidenc
 const SELF='scripts/retained-current-consolidation-context.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const REVIEW={path:'compatibility/rc/main-retained-consolidation-current-review-v1.json',sha256:'7cb43710d9b172892311ce378ae0a6813f0fe928870f7696b725776e5c66fb3d',bytes:4591};
 const CONTINUATION={path:'compatibility/rc/retained-main-consolidation-source-continuation-3ac.json',sha256:'f2d830fc2deb31492d9f3756b37478a1c446b4932c4d21465352732b9d26ed1c',bytes:4276};
+const PRODUCT_CONTINUATION = {
+ path: 'compatibility/rc/retained-current-context-product-continuation-v1.json',
+ sha256: '28b681a7aec237d7a8fa89b3398cc60a50456bac20892bbb8d233ec905f9b977', bytes: 7302,
+};
+const IDENTITY_CONTINUATION = {
+ path: 'scripts/retained-current-context-identity.mjs',
+ sha256: 'ecf3466ff9e32534cd1c29b31dc249ece50b84f057117a1516ceb78be4088066', bytes: 45815,
+ commit: '9b38ba44c9c01166578a19d778518a826d97416c',
+};
 const COMMIT='768dfecc21b297e9c4d89940283c63c31a03dab2';
 const PROGRAMS=[
  {path:'scripts/upstream-build-scope-evidence.mjs',sha256:'6136c1ec1a83b93086b056c2f73cd533f6f0abab59dd50b642b0579f1b7ad1c8',bytes:18011},
@@ -49,15 +58,39 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  for(const [key,value]of Object.entries({schema_version:1,role:'main-consolidation-current-source-continuation',original_testing_commit:'e1848d4e3a04b31cbb616f16b77d80525f6a7a5c',original_review_commit:COMMIT,inventory_metadata_commit:'ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab',source_commit:'3ac10c5438c5636504f7dd909bf7c50387c649d7',source_only:true,original_reports_rewritten:false,runtime_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(continuation[key],value,key);
  for(const [a,b]of [[continuation.original_testing_commit,COMMIT],[COMMIT,continuation.inventory_metadata_commit],[continuation.inventory_metadata_commit,continuation.source_commit],[continuation.source_commit,'HEAD']])git(['merge-base','--is-ancestor',a,b]);
  const gitBody=(commit,ref)=>{assert.equal(git(['rev-parse',commit+':'+ref.path]).toString().trim(),ref.blob_oid);const raw=git(['show',commit+':'+ref.path]);assert.equal(sha(raw),ref.sha256,ref.path);assert.equal(raw.length,ref.bytes,ref.path);return raw;};
+ const productContinuation = JSON.parse(member(PRODUCT_CONTINUATION.path, PRODUCT_CONTINUATION.sha256, PRODUCT_CONTINUATION.bytes));
+ assert.equal(productContinuation.source_base, continuation.inventory_metadata_commit);
+ assert.equal(productContinuation.historical_execution_reattributed, false);
+ const inventoryPath = 'testing/legacy-runner/historical-inventory.json';
+ const lateInventory = productContinuation.transitions.find(row => row.path === inventoryPath);
+ assert.deepEqual(lateInventory.steps[0].before, continuation.current_inventory);
+ assert.deepEqual(productContinuation.inventory_rows.map(row => row.family), ['core', 'input']);
+ const identityHead = IDENTITY_CONTINUATION.commit;
+ assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--',
+  IDENTITY_CONTINUATION.path]).toString().trim(), identityHead);
+ assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path), {
+  path: IDENTITY_CONTINUATION.path, sha256: IDENTITY_CONTINUATION.sha256, bytes: IDENTITY_CONTINUATION.bytes,
+ });
+ const programs = new Map();
  assert.deepEqual(continuation.programs.map(row=>row.path),PROGRAMS.map(ref=>ref.path));
  for(let i=0;i<PROGRAMS.length;i++){
   const old=PROGRAMS[i],row=continuation.programs[i];assert.deepEqual({path:row.before.path,sha256:row.before.sha256,bytes:row.before.bytes},old);assert.equal(row.current.path,row.path);
-  gitBody(COMMIT,row.before);const after=gitBody(continuation.source_commit,row.current);assert.ok(member(row.path,row.current.sha256,row.current.bytes).equals(after));
+  gitBody(COMMIT,row.before);const after=gitBody(continuation.source_commit,row.current);
+  if (row.path === IDENTITY_CONTINUATION.path) {
+   const before = git(['show', identityHead + '^:' + row.path]);
+   assert.ok(before.equals(after));
+   const live = git(['show', identityHead + ':' + row.path]);
+   assert.ok(member(row.path, IDENTITY_CONTINUATION.sha256, IDENTITY_CONTINUATION.bytes).equals(live));
+   programs.set(row.path, IDENTITY_CONTINUATION);
+  } else {
+   assert.ok(member(row.path,row.current.sha256,row.current.bytes).equals(after));
+   programs.set(row.path, row.current);
+  }
   const log=git(['log','--format=%H',COMMIT+'..'+continuation.source_commit,'--',row.path]).toString().trim();assert.deepEqual(log?log.split('\n'):[],row.history);
  }
- const assertBuildChecker=()=>{assert.equal(sha(Buffer.from(buildScopeEvidenceOk.toString())),'586895c06859bafdf46f506f30e1909384f1d452e1e9d13496c18abb338d0080');for(const row of continuation.programs)member(row.path,row.current.sha256,row.current.bytes);
+ const assertBuildChecker=()=>{assert.equal(sha(Buffer.from(buildScopeEvidenceOk.toString())),'586895c06859bafdf46f506f30e1909384f1d452e1e9d13496c18abb338d0080');for(const ref of programs.values())member(ref.path,ref.sha256,ref.bytes);
   // The last callback may change an earlier program; finish without callbacks.
-  for(const row of continuation.programs){const raw=physical(row.path);assert.equal(sha(raw),row.current.sha256,row.path);assert.equal(raw.length,row.current.bytes,row.path);}
+  for(const ref of programs.values()){const raw=physical(ref.path);assert.equal(sha(raw),ref.sha256,ref.path);assert.equal(raw.length,ref.bytes,ref.path);}
  };
  const profile=source.beforeContexts.find(row=>row.report.path===body.main_current_context.build_report.path);assert.ok(profile);
  const current=new Map([...source.products,...source.inputs].map(ref=>[ref.path,ref]));
@@ -69,23 +102,47 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  // no historical code body is used as a current physical source.
  const harnessRead=path=>{const raw=physical(path);return member(path,sha(raw),raw.length);},prepared=inspectHarnessPreparation(harnessRead);
  assert.equal(prepared.files,12);assert.equal(prepared.case_callbacks_unchanged,165);assert.equal(prepared.fixture_classes_unchanged,15);
- const inventoryPath='testing/legacy-runner/historical-inventory.json',oldRef=profile.inputs.find(ref=>ref.path===inventoryPath);assert.ok(oldRef);
+ const oldRef=profile.inputs.find(ref=>ref.path===inventoryPath);assert.ok(oldRef);
  const beforeBytes=gitBody(continuation.original_testing_commit,continuation.original_inventory);assert.equal(sha(beforeBytes),oldRef.sha256);assert.equal(beforeBytes.length,oldRef.bytes);
- const middleBytes=gitBody(COMMIT,continuation.review_inventory),nowBytes=gitBody(continuation.inventory_metadata_commit,continuation.current_inventory),actual=member(inventoryPath,current.get(inventoryPath).sha256,current.get(inventoryPath).bytes);assert.ok(actual.equals(nowBytes));
+ const middleBytes=gitBody(COMMIT,continuation.review_inventory),nowBytes=gitBody(continuation.inventory_metadata_commit,continuation.current_inventory);
+ const liveRef = lateInventory.steps.at(-1).after;
+ const actual=member(inventoryPath,current.get(inventoryPath).sha256,current.get(inventoryPath).bytes);
+ assert.ok(actual.equals(gitBody(productContinuation.source_checkpoint,liveRef)));
  const before=JSON.parse(beforeBytes),middle=JSON.parse(middleBytes),after=JSON.parse(nowBytes);
  const {rows:oldRows,...oldHeader}=before,{rows:middleRows,...middleHeader}=middle,{rows:newRows,...newHeader}=after;assert.deepEqual(middleHeader,oldHeader);assert.deepEqual(newHeader,middleHeader);assert.equal(oldRows.length,57);assert.equal(middleRows.length,57);assert.equal(newRows.length,57);
  // Authenticate all 57 original review-frame candidate bodies in one Git
  // transaction. This is the same whole-byte comparison, without 57 processes.
  const candidateBatch=git(['cat-file','--batch'],Buffer.from(middleRows.map(row=>COMMIT+':'+row.candidate+'\n').join('')));let candidateOffset=0;
  for(const row of middleRows){const end=candidateBatch.indexOf(10,candidateOffset);assert.ok(end>=candidateOffset);const header=candidateBatch.subarray(candidateOffset,end).toString().split(' ');candidateOffset=end+1;assert.equal(header.length,3);assert.equal(header[1],'blob');const size=Number(header[2]);assert.ok(Number.isSafeInteger(size)&&size>=0&&candidateOffset+size<candidateBatch.length);const raw=candidateBatch.subarray(candidateOffset,candidateOffset+size);assert.equal(createHash('sha1').update(Buffer.from('blob '+size+'\0')).update(raw).digest('hex'),header[0]);assert.equal(sha(raw),row.candidate_sha256,row.candidate);candidateOffset+=size;assert.equal(candidateBatch[candidateOffset++],10);}assert.equal(candidateOffset,candidateBatch.length);
+ const lateRows = new Map(productContinuation.inventory_rows.map(row => [row.index, row]));
+ const {rows:liveRows,...liveHeader}=JSON.parse(actual);
+ assert.deepEqual(liveHeader,newHeader);
+ assert.equal(liveRows.length,newRows.length);
  let changed=0,later=0;const changedLater=[];
  for(let index=0;index<oldRows.length;index++){
   const {candidate_sha256:oldSha,prior_candidate_snapshots:oldHistory,...oldRow}=oldRows[index];
   const {candidate_sha256:middleSha,prior_candidate_snapshots:middleHistory,...middleRow}=middleRows[index];assert.deepEqual(middleRow,oldRow);assert.equal(middleRow.execution.bound_to_current_head,false);
   assert.deepEqual((middleHistory??[]).slice(0,oldHistory?.length??0),oldHistory??[]);
   if(oldSha!==middleSha){changed++;const prior=middleHistory.find(row=>row.candidate_sha256===oldSha);assert.ok(prior);assert.deepEqual(prior.execution,oldRow.execution);assert.equal(prior.adaptation,oldRow.adaptation);}
-  const {candidate_sha256:newSha,prior_candidate_snapshots:newHistory,...newRow}=newRows[index];assert.deepEqual(newRow,middleRow);assert.equal(newSha,current.get(newRow.candidate)?.sha256,newRow.candidate);
+  const {candidate_sha256:newSha,prior_candidate_snapshots:newHistory,...newRow}=newRows[index];assert.deepEqual(newRow,middleRow);
+  const lateRow = lateRows.get(index), live = liveRows[index];
+  assert.equal(newSha,lateRow?.before_sha256??current.get(newRow.candidate)?.sha256,newRow.candidate);
   if(middleSha!==newSha){later++;changedLater.push(newRow.family);assert.deepEqual((newHistory??[]).slice(0,-1),middleHistory??[]);const prior=newHistory.at(-1);assert.equal(prior.candidate_sha256,middleSha);assert.equal(prior.adaptation,middleRow.adaptation);assert.deepEqual(prior.execution,middleRow.execution);assert.equal(prior.current_source_binding,false);}else assert.deepEqual(newRows[index],middleRows[index]);
+  if (lateRow) {
+   assert.equal(lateRow.family,newRow.family);
+   assert.equal(lateRow.candidate,newRow.candidate);
+   assert.deepEqual({...live,candidate_sha256:newSha,prior_candidate_snapshots:newHistory},newRows[index]);
+   assert.equal(live.candidate_sha256,lateRow.after_sha256);
+   assert.equal(live.candidate_sha256,current.get(newRow.candidate)?.sha256);
+   assert.deepEqual(live.prior_candidate_snapshots.slice(0,-1),newHistory??[]);
+   const prior = live.prior_candidate_snapshots.at(-1);
+   assert.equal(prior.candidate_sha256,newSha);
+   assert.equal(prior.adaptation,newRow.adaptation);
+   assert.deepEqual(prior.execution,newRow.execution);
+   assert.equal(prior.current_source_binding,false);
+  } else {
+   assert.deepEqual(live,newRows[index]);
+  }
  }
  assert.equal(changed,8);assert.equal(later,7);assert.deepEqual(changedLater,['autocomplete','core','menu','select','table','tabs','tooltip']);
  const runnerReference=ref=>{const result=source.resolveReference(ref);assert.equal(result?.kind,'current');return result.reference;};
