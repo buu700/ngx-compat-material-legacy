@@ -21,6 +21,8 @@ const retainedProductRef={path:'compatibility/rc/historical-repair-retained-prod
  sha256:'e0b7230ccafbfee08a2be0f913235a599abea253794f19aa1ef620cdf9ab85ed',bytes:4948};
 const retainedCallerRef={path:'compatibility/rc/historical-repair-retained-caller-sources-v1.json',
  sha256:'2d0f9c08cc429816a7356cdd91d4c21276da5a258da4371e623114b9f8fbc3a8',bytes:36997};
+const liveA11yRef = {path: 'compatibility/rc/historical-repair-a11y-caller-current-source-v2.json',
+ sha256: '7675ce46ebe31b21b363e57435c8fe17f34848acc914220d8f8cfded9ebdbc53', bytes: 3271};
 const hash=b=>createHash('sha256').update(b).digest('hex'),same=(a,b)=>Buffer.isBuffer(b)&&a.equals(b),exact=(b,r)=>{assert.equal(hash(b),r.sha256,r.path);assert.equal(b.length,r.bytes,r.path);};
 function replay(before,edits){let at=0,parts=[];assert.ok(Array.isArray(edits));for(const e of edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=at&&typeof e.before==='string'&&typeof e.after==='string'&&e.before!==e.after);const old=Buffer.from(e.before);assert.ok(same(before.subarray(e.offset,e.offset+old.length),old));parts.push(before.subarray(at,e.offset),Buffer.from(e.after));at=e.offset+old.length;}return Buffer.concat([...parts,before.subarray(at)]);}
 // Compare the registered historical support bytes while the caller independently
@@ -149,12 +151,40 @@ export function historicalRepairLiveSourceSuccessor({root}){
   'scripts/layout-service-caller-roles.mjs', 'scripts/portal-caller-roles.mjs', 'tests/test_menu_focus_runtime.py',
  ];
  assert.deepEqual(callers.steps.map(step => step.path), callerPaths);
+ add(liveA11yRef);
+ const liveA11y = JSON.parse(physical(liveA11yRef.path));
+ assert.equal(liveA11y.schema_version, 1);
+ assert.equal(liveA11y.role, 'main-current-accessibility-caller-source-continuation');
+ assert.deepEqual(liveA11y.predecessor, retainedCallerRef);
+ assert.equal(liveA11y.source_only, true);
+ assert.equal(liveA11y.historical_execution_reattributed, false);
+ assert.equal(liveA11y.g11_claim, 'not-passed');
+ assert.equal(liveA11y.parent, 'fe19811e9caf0979d30ee440d84a8bcaa06de1bb');
+ assert.equal(liveA11y.commit, 'e96ea4c762a7e5ae01817b5e07e84ee8302a98c6');
+ assert.equal(git(['rev-list', '--parents', '-n', '1', liveA11y.commit]).toString().trim(),
+  liveA11y.commit + ' ' + liveA11y.parent);
+ git(['merge-base', '--is-ancestor', liveA11y.commit, 'HEAD']);
+ const activeA11yPaths = callerPaths.filter(path => path.startsWith('scripts/a11y-caller-'));
+ assert.deepEqual(liveA11y.steps.map(step => step.before.path), activeA11yPaths);
+ assert.deepEqual(liveA11y.support.map(ref => ref.path), [
+  'compatibility/rc/a11y-caller-current-source-continuation-main-v2.json',
+  'compatibility/rc/a11y-caller-current-source-review-main-v2.json',
+  'compatibility/rc/a11y-caller-public-types-current-main-v2.json',
+  'compatibility/rc/a11y-caller-runtime-current-main-v2.json',
+ ]);
+ for (const ref of liveA11y.support) {
+  exact(git(['show', liveA11y.commit + ':' + ref.path]), ref);
+  add(ref);
+ }
+ const liveA11ySteps = new Map(liveA11y.steps.map(step => [step.before.path, step]));
  const blobId = raw => createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex');
  const callerTransitions = callers.steps.map(({path, parent, commit, before, after, patch_sha256}) => {
   assert.equal(before.path, path);
   assert.equal(after.path, path);
+  const latest = liveA11ySteps.get(path);
+  const predecessor = latest ? liveA11y.parent : 'HEAD';
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  assert.equal(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim(), commit);
+  assert.equal(git(['log', '--format=%H', parent + '..' + predecessor, '--', path]).toString().trim(), commit);
   const archived = git(['show', parent + ':' + path]), live = git(['show', commit + ':' + path]);
   exact(archived, before);
   exact(live, after);
@@ -167,6 +197,18 @@ export function historicalRepairLiveSourceSuccessor({root}){
   } else {
    assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv', parent, commit, '--', path])),
     patch_sha256);
+  }
+  if (latest) {
+   assert.deepEqual(latest.before, after);
+   assert.equal(latest.after.path, path);
+   const {parent: activeParent, commit: activeCommit} = liveA11y;
+   assert.equal(git(['log', '--format=%H', activeParent + '..HEAD', '--', path]).toString().trim(), activeCommit);
+   assert.ok(same(git(['show', activeParent + ':' + path]), live));
+   exact(git(['show', activeCommit + ':' + path]), latest.after);
+   assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv',
+    activeParent, activeCommit, '--', path])), latest.patch_sha256);
+   add(latest.after);
+   return {before, after: latest.after, accepted: [before, after, latest.after]};
   }
   assert.ok(same(physical(path), live));
   add(after);
