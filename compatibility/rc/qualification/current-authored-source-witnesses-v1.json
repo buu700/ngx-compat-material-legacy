@@ -1,0 +1,2060 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Historical witnesses for unchanged current authored source roles",
+  "source_only": true,
+  "historical_evidence": [
+    {
+      "path": "compatibility/rc/api/export-name-allowlist.json",
+      "prior": {
+        "path": "compatibility/rc/api/export-name-allowlist.json",
+        "sha256": "abec8f2e624ba5ce54d24746821755c9b9fb8d7af5cafc6012e159ed08935967",
+        "bytes": 11038
+      },
+      "base": "fdcdadee28c4552e3500b5099de9f42e456adb5c",
+      "current": {
+        "path": "compatibility/rc/api/export-name-allowlist.json",
+        "sha256": "a3d65f337510311015da2b121dd876a938c2ea243002fc70d03c2308cd19c7ad",
+        "bytes": 11653
+      },
+      "committed_changes": [
+        "ceb5ab6ff0b910436768384a622299f4b01d2da3 Configure owned legacy motion without the retiring animation-module hint"
+      ],
+      "complete_diff": "diff --git a/compatibility/rc/api/export-name-allowlist.json b/compatibility/rc/api/export-name-allowlist.json\nindex 3fa791d8458128172d58b757325a80ce954209be..e6a14c12b2bfd3c3a1de4f24658b64166a6ee9d1 100644\n--- a/compatibility/rc/api/export-name-allowlist.json\n+++ b/compatibility/rc/api/export-name-allowlist.json\n@@ -124,6 +124,22 @@\n         \"legacy-chips/testing\"\n       ]\n     },\n+    {\n+      \"name\": \"LEGACY_ANIMATION_MODE\",\n+      \"category\": \"engine-free-motion\",\n+      \"reason\": \"Owned legacy-only motion policy token; distinct from public MATERIAL_ANIMATIONS and absent from the Material 16 legacy barrel.\",\n+      \"entries\": [\n+        \"legacy-core/primary\"\n+      ]\n+    },\n+    {\n+      \"name\": \"resolveLegacyAnimationMode\",\n+      \"category\": \"engine-free-motion\",\n+      \"reason\": \"Owned constructor-mode resolver shared by separate legacy entry points; preserves explicit manual mode strings while combining the ambient policy.\",\n+      \"entries\": [\n+        \"legacy-core/primary\"\n+      ]\n+    },\n     {\n       \"name\": \"LEGACY_ANIMATIONS_TEST_OVERRIDE\",\n       \"category\": \"engine-free-motion\",\n"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+      "prior": {
+        "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+        "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6",
+        "bytes": 168183
+      },
+      "base": "c051c2d66d97969d9ecd31e01c4103a10e1f4bb3",
+      "current": {
+        "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+        "sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+        "bytes": 168226
+      },
+      "committed_changes": [
+        "ceb5ab6ff0b910436768384a622299f4b01d2da3 Configure owned legacy motion without the retiring animation-module hint"
+      ],
+      "complete_diff": "diff --git a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\nindex bd27911aab82142c83e4ceaf3827ae1f70eefd9b..99638f92a1fb56bcd807f91998373306d1976f77 100644\n--- a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n@@ -4280,6 +4280,7 @@ describe('autocomplete content-query lifecycle', () => {\n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n       imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\n+      providers: [LEGACY_NOOP_ANIMATIONS],\n       declarations: [LifecycleHost, DynamicHost, OpenDuringChangesDirective, OpenDuringChangesHost, EarlyOpenOptionsHost],\n     }).compileComponents();\n   });\n"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+      "prior": {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+        "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6",
+        "bytes": 28628
+      },
+      "base": "7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad",
+      "current": {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+        "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+        "bytes": 28656
+      },
+      "committed_changes": [
+        "ceb5ab6ff0b910436768384a622299f4b01d2da3 Configure owned legacy motion without the retiring animation-module hint"
+      ],
+      "complete_diff": "diff --git a/projects/ngx-material-legacy/legacy-form-field/form-field.ts b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\nindex aff83b932a55e778cfa1d74dccfb1810e1fbf764..ed01890da5686a6a5e7503b64e33352264fd752c 100644\n--- a/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n+++ b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n@@ -7,6 +7,8 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {Directionality} from '@angular/cdk/bidi';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n type BooleanInput = string | boolean | null | undefined;\n@@ -47,7 +49,7 @@ import {Platform} from '@angular/cdk/platform';\n import {afterFormFieldRender} from './internal/after-form-field-render';\n import {nextLegacyHintId} from './internal/hint-id';\n import {AbstractControlDirective, ValidatorFn} from '@angular/forms';\n-import {ANIMATION_MODULE_TYPE} from '@angular/core';\n+\n import {MatFormFieldControl} from '@angular/material/form-field';\n import {\n   MAT_LEGACY_ERROR as MAT_ERROR,\n@@ -317,7 +319,7 @@ export class MatLegacyFormField\n     private _defaults: MatLegacyFormFieldDefaultOptions,\n     private _platform: Platform,\n     private _ngZone: NgZone,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n     private _injector?: Injector,\n   ) {\n     super(elementRef);\n"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+      "prior": {
+        "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+        "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33",
+        "bytes": 93349
+      },
+      "base": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+      "current": {
+        "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+        "sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+        "bytes": 94828
+      },
+      "committed_changes": [
+        "20130e561440b9f44554035b83e5ea3a757f94f9 Remove promoted static input placeholders on the first legacy check"
+      ],
+      "complete_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.spec.ts b/projects/ngx-material-legacy/legacy-input/input.spec.ts\nindex 80c24cd66569384d7c098e8c0d4428a7e384acd7..863290f190b9edc2b89a61076b855a2db9d88b34 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.spec.ts\n@@ -403,6 +403,31 @@ describe('MatInput without forms', () => {\n     expect(labelEl.nativeElement.textContent).toContain('Enter a name');\n   }));\n \n+  it('removes a static native placeholder promoted to a legacy label on first check', () => {\n+    const fixture = createComponent(MatInputStaticPromotedPlaceholder);\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    expect(input.hasAttribute('placeholder')).toBe(false);\n+    expect(input.getAttribute('data-placeholder')).toBe('Static hint');\n+    expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');\n+  });\n+\n+  it('keeps bound promoted placeholders out of the native attribute through changes', () => {\n+    const fixture = createComponent(MatInputPlaceholderAttrTestComponent);\n+    fixture.componentInstance.placeholder = 'First hint';\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    for (const value of ['First hint', 'Next hint', '', 'Restored hint']) {\n+      fixture.componentInstance.placeholder = value;\n+      fixture.detectChanges();\n+      expect(input.hasAttribute('placeholder')).toBe(false);\n+      expect(input.getAttribute('data-placeholder')).toBe(value);\n+    }\n+    input.setAttribute('placeholder', 'Consumer write');\n+    fixture.detectChanges();\n+    expect(input.getAttribute('placeholder')).toBe('Consumer write');\n+  });\n+\n   it('supports placeholder element', fakeAsync(() => {\n     const fixture = createComponent(MatInputPlaceholderElementTestComponent);\n     fixture.detectChanges();\n@@ -1961,6 +1986,11 @@ class MatInputWithFormControl {\n   formControl = new FormControl('');\n }\n \n+@Component({\n+  template: `<mat-form-field appearance=\"legacy\"><input matInput placeholder=\"Static hint\"></mat-form-field>`,\n+})\n+class MatInputStaticPromotedPlaceholder {}\n+\n @Component({\n   template: `<mat-form-field><input matInput [placeholder]=\"placeholder\"></mat-form-field>`,\n })\n"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+      "prior": {
+        "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+        "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532",
+        "bytes": 3997
+      },
+      "base": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+      "current": {
+        "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+        "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+        "bytes": 4476
+      },
+      "committed_changes": [
+        "20130e561440b9f44554035b83e5ea3a757f94f9 Remove promoted static input placeholders on the first legacy check"
+      ],
+      "complete_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.ts b/projects/ngx-material-legacy/legacy-input/input.ts\nindex 53f1b65ddedc052ad8fecdc75948d834462f85a0..54fb9430e195e6bf41bc60282461f17237c80d91 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.ts\n@@ -52,6 +52,7 @@ import {\n export class MatLegacyInput extends BaseMatInput {\n   private _legacyFormField = inject<MatLegacyFormField>(MAT_LEGACY_FORM_FIELD, {optional: true});\n   private readonly _legacyElement = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>>(ElementRef);\n+  private _legacyPlaceholderChecked = false;\n   /** @docs-private Host binding preserves the consumer-supplied aria-disabled value. */\n   protected _legacyAriaDisabled: string | null = null;\n \n@@ -59,6 +60,14 @@ export class MatLegacyInput extends BaseMatInput {\n     // The frozen legacy control has always been natively disabled.\n     this.disabledInteractive = false;\n     super.ngDoCheck();\n+    // The peer initializes its placeholder cache to null. The historical peer's\n+    // first check also removed an authored placeholder promoted to a label.\n+    if (!this._legacyPlaceholderChecked) {\n+      this._legacyPlaceholderChecked = true;\n+      if (this._legacyFormField?.appearance === 'legacy' && !this._legacyFormField._hasLabel?.()) {\n+        this._legacyElement.nativeElement.removeAttribute('placeholder');\n+      }\n+    }\n     this._legacyAriaDisabled = this._legacyElement.nativeElement.getAttribute('aria-disabled');\n   }\n \n"
+    },
+    {
+      "path": "tests/tab_header_render_runtime_probe.mjs",
+      "prior": {
+        "path": "tests/tab_header_render_runtime_probe.mjs",
+        "sha256": "b021bac33822cfe3d04117968ce1a15a6441e0d5889b095c1a05922d664f3d46",
+        "bytes": 11224
+      },
+      "base": "7935519cfaf50f42166764a284f33a3c0fd11c49",
+      "current": {
+        "path": "tests/tab_header_render_runtime_probe.mjs",
+        "sha256": "389ba0a2bbc20b5d7c3b0a5fac5a4d8127e1ebd3e42da7157c521840a00e7a6d",
+        "bytes": 13947
+      },
+      "committed_changes": [
+        "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707 Preserve keyboard reachability for small tab overflow",
+        "a97bbbee501eb38c4a852115acc002facbe14b5b Qualify packed API identities and signatures for the owned motion source"
+      ],
+      "complete_diff": "diff --git a/tests/tab_header_render_runtime_probe.mjs b/tests/tab_header_render_runtime_probe.mjs\nindex 05163c4c50014a8307d255a92a2a9f586e96b351..30a30bea58982be80445237e13ce7550445400c4 100644\n--- a/tests/tab_header_render_runtime_probe.mjs\n+++ b/tests/tab_header_render_runtime_probe.mjs\n@@ -21,8 +21,10 @@ const hash = text => createHash('sha256').update(text).digest('hex');\n const originalPath = 'reference/material-16.2.14/tab-header-render-sources/paginated-tab-header.ts';\n const candidatePath = 'projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts';\n const helperPath = 'projects/ngx-material-legacy/legacy-tabs/internal/after-tab-header-render.ts';\n+const motionPath = 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts';\n const read = path => readFileSync(join(root, path), 'utf8');\n-const original = read(originalPath), candidate = read(candidatePath), helper = read(helperPath);\n+const original = read(originalPath), candidate = read(candidatePath), helper = read(helperPath), motion = read(motionPath);\n+assert.equal(hash(motion), '97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b');\n assert.equal(hash(original), 'aede756f20cc661b3a35aa3afadea8436892a76f4ac015b340a9b55a9a4140a6');\n const emit = text => ts.transpileModule(text, {compilerOptions: {\n   target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, removeComments: true}}).outputText;\n@@ -48,23 +50,45 @@ function bodyProgram(text) {\n   try {return emit(printer.printNode(ts.EmitHint.Unspecified, transformed.transformed[0], source));}\n   finally {transformed.dispose();}\n }\n-// The existing constructor and public declarations are unaffected by the repair.\n+// The finite constructor transition changes exactly the DI token and adds\n+// one owned resolver assignment; every other constructor statement and every\n+// public member declaration must still match the historical baseline.\n const baseline = execFileSync('git', ['-c', 'gc.auto=0', '-c', 'maintenance.auto=0', 'show',\n   '71f2202e4:' + candidatePath], {cwd: root, encoding: 'utf8'});\n+const constructorText = text => {const {source, cls}=owner(text);return printer.printNode(\n+  ts.EmitHint.Unspecified,cls.members.find(ts.isConstructorDeclaration),source);};\n+const canonicalConstructor = text => {\n+  const token='@Inject(LEGACY_ANIMATION_MODE)',statement='    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\\n';\n+  assert.equal(text.split(token).length,2,'exact owned token binding');\n+  assert.equal(text.split(statement).length,2,'exact owned resolver assignment');\n+  return text.replace(token,'@Inject(ANIMATION_MODULE_TYPE)').replace(statement,'');\n+};\n+const candidateConstructor=constructorText(candidate),historicalConstructor=constructorText(original);\n+assert.equal(canonicalConstructor(candidateConstructor),historicalConstructor);\n+for(const [from,to] of [['@Inject(LEGACY_ANIMATION_MODE)','@Inject(ANIMATION_MODULE_TYPE)'],\n+  ['resolveLegacyAnimationMode(this._animationMode)','resolveLegacyAnimationMode(undefined)'],\n+  ['    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\\n','']]) {\n+  assert.ok(candidateConstructor.includes(from));\n+  assert.throws(()=>canonicalConstructor(candidateConstructor.replace(from,to)));\n+}\n+const candidateImports=parse(candidate).statements.filter(ts.isImportDeclaration);\n+const motionImports=candidateImports.filter(n=>n.moduleSpecifier.text==='@ngx-compat/material-legacy/legacy-core' &&\n+  n.importClause?.namedBindings && ts.isNamedImports(n.importClause.namedBindings) &&\n+  n.importClause.namedBindings.elements.some(e=>e.name.text==='resolveLegacyAnimationMode'));\n+assert.equal(motionImports.length,1);\n+const names=motionImports[0].importClause.namedBindings.elements.map(e=>({local:e.name.text,source:(e.propertyName||e.name).text}));\n+for(const name of ['LEGACY_ANIMATION_MODE','resolveLegacyAnimationMode'])\n+  assert.equal(names.filter(row=>row.local===name&&row.source===name).length,1);\n function abi(text) {\n   const {source, cls} = owner(text);\n   return cls.members.filter(node => ts.isConstructorDeclaration(node) ||\n     !node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.PrivateKeyword))\n-    .map(node => ts.isConstructorDeclaration(node) ? printer.printNode(ts.EmitHint.Unspecified, node, source) :\n+    .map(node => ts.isConstructorDeclaration(node) ? (text===candidate ? canonicalConstructor(candidateConstructor) : printer.printNode(ts.EmitHint.Unspecified, node, source)) :\n       [node.kind, node.name?.getText(source), node.type?.getText(source),\n         node.parameters?.map(param => [param.name.getText(source), param.type?.getText(source), !!param.questionToken,\n           param.initializer?.getText(source)])]);\n }\n assert.deepEqual(abi(candidate), abi(baseline));\n-// Authenticate the constructor and constants supplied to the full class replay.\n-const constructorText = text => {const {source, cls}=owner(text);return printer.printNode(\n-  ts.EmitHint.Unspecified,cls.members.find(ts.isConstructorDeclaration),source);};\n-assert.equal(constructorText(candidate),constructorText(original));\n for (const name of ['passiveEventListenerOptions','HEADER_SCROLL_DELAY','HEADER_SCROLL_INTERVAL']) {\n   const declaration = text => {const source=parse(text);const node=source.statements.filter(ts.isVariableStatement)\n     .flatMap(statement=>[...statement.declarationList.declarations]).find(node=>node.name.getText(source)===name);\n@@ -73,6 +97,8 @@ for (const name of ['passiveEventListenerOptions','HEADER_SCROLL_DELAY','HEADER_\n }\n const changed = (text, from, to) => {const value = text.replace(from, to); assert.notEqual(value, text); return value;};\n const mutations = {\n+  missingModeResolution: bodyProgram(changed(candidate, '    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\\n', '')),\n+  fivePixelThreshold: bodyProgram(changed(candidate, 'const isEnabled = scrollWidth > containerWidth;', 'const isEnabled = scrollWidth - containerWidth >= 5;')),\n   priorWait: bodyProgram(changed(candidate, 'afterTabHeaderRender(this._ngZone, this._renderInjector)', 'this._ngZone.onStable.pipe(take(1))')),\n   noCapture: bodyProgram(changed(candidate, '_renderInjector = tabHeaderRenderInjector();', '_renderInjector = null;')),\n   noDestroy: bodyProgram(changed(candidate, '.pipe(takeUntil(this._destroyed)).subscribe(realign)', '.subscribe(realign)')),\n@@ -128,7 +154,7 @@ zone.isStable=true;\n   for (const model of loaded.models) {\n     const zoneSubject=installNgZonePublicSubject(model,root);\n     writeFileSync(join(model.root,'tab-header-render-payload.json'),JSON.stringify({\n-      original:bodyProgram(original),candidate:bodyProgram(candidate),helper:helperProgram(helper),mutations}));\n+      original:bodyProgram(original),candidate:bodyProgram(candidate),helper:helperProgram(helper),motion:helperProgram(motion),mutations}));\n     const path=join(model.root,'tab-header-render-subject.mjs');writeFileSync(path,subjectScript);\n     for (const mode of model.line==='original'?['zoneful']:['zoneful','zoneless']) for (const production of [false,true]) {\n       const value=JSON.parse(execFileSync(process.execPath,['--max-old-space-size=512',path,model.line,mode,String(production)],{\n@@ -137,12 +163,14 @@ zone.isStable=true;\n     }\n   }\n   const report={schema_version:1,line:JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('21.')?'21.x':'main',\n-    sources:[candidatePath,helperPath,subjectPath].map(path=>({path,sha256:hash(read(path))})),\n+    sources:[candidatePath,helperPath,motionPath,subjectPath].map(path=>({path,sha256:hash(read(path))})),\n     reference:{path:originalPath,sha256:hash(original)},node:process.version,binding_parser:ts.version,\n     namespace_capsule_sha256:loaded.capsule_hash,results,public_contracts:contracts,\n-    existing_constructor_and_public_declarations_unchanged:true,\n+    existing_constructor_and_public_declarations_unchanged:false,\n+    manual_constructor_signature_and_other_public_declarations_unchanged:true,\n+    constructor_mode_transition:{historical_sha256:hash(historicalConstructor),owned_sha256:hash(candidateConstructor),motion_source_sha256:hash(motion),token:'distinct owned LEGACY_ANIMATION_MODE',three_structural_controls_rejected:true},\n     type_compilation:{compiler:compiler.version,compiler_source_sha256:hash(readFileSync(compilerPath)),subjects:types},\n-    scope:'Whole original and owned header constructors and members replayed without Angular decorators. Genuine public NgZone, QueryList, FocusKeyManager and current application/render callbacks. Host/item geometry, ink bar, change detector, viewport, directionality and platform are explicit protocols. ResizeObserver absent to isolate initial alignment; real browsers can also realign from resize. No actual legacy directive/node DI, native paint, packed/AOT geometry, consumer build or Rx/Node floor qualification.',\n+    scope:'Whole original and owned header constructors and members replayed without Angular decorators, with the owned mode resolver executed from authenticated source. Genuine public NgZone, QueryList, FocusKeyManager and current application/render callbacks. Host/item geometry, ink bar, change detector, viewport, directionality and platform are explicit protocols. ResizeObserver absent to isolate initial alignment; real browsers can also realign from resize. No actual legacy directive/node DI, native paint, packed/AOT geometry, consumer build or Rx/Node floor qualification.',\n     native_or_actual_legacy_instances_qualified:false,g11_claim:'not-passed'};\n   assert.equal(results.length,10);\n   if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(report,null,2)+'\\n',{flag:'wx'});\n"
+    },
+    {
+      "path": "tests/tab_header_render_subject.mjs",
+      "prior": {
+        "path": "tests/tab_header_render_subject.mjs",
+        "sha256": "d920286a25927cd05b8e5703a89f7661c2050f3827e61ee33e97c970221a9619",
+        "bytes": 9053
+      },
+      "base": "7935519cfaf50f42166764a284f33a3c0fd11c49",
+      "current": {
+        "path": "tests/tab_header_render_subject.mjs",
+        "sha256": "91fb00587fb9ab6bb1b8b5a82b915893ec381883f23292a2ce59332ae760c1a7",
+        "bytes": 12341
+      },
+      "committed_changes": [
+        "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707 Preserve keyboard reachability for small tab overflow",
+        "a97bbbee501eb38c4a852115acc002facbe14b5b Qualify packed API identities and signatures for the owned motion source"
+      ],
+      "complete_diff": "diff --git a/tests/tab_header_render_subject.mjs b/tests/tab_header_render_subject.mjs\nindex 5cd6445529a23ff0dd5bdb69b5b5bdb1c76ead7b..14829d4875602159e48ad3cbc7601b92e3f43a90 100644\n--- a/tests/tab_header_render_subject.mjs\n+++ b/tests/tab_header_render_subject.mjs\n@@ -14,7 +14,15 @@ if (mode === 'zoneful') await import('zone.js/node');\n await import('@angular/compiler');\n const core = await import('@angular/core'), a11y = await import('@angular/cdk/a11y');\n const rx = await import('rxjs'), ops = await import('rxjs/operators');\n+const material = await import('@angular/material/core'), layout = await import('@angular/cdk/layout');\n const payload = JSON.parse(readFileSync(new URL('./tab-header-render-payload.json', import.meta.url)));\n+const materialToken=material.MATERIAL_ANIMATIONS || new core.InjectionToken('original-model-no-material-motion-token');\n+const motion={};\n+new Function('exports','MediaMatcher','InjectionToken','assertInInjectionContext','inject','MATERIAL_ANIMATIONS',payload.motion)\n+  (motion,layout.MediaMatcher,core.InjectionToken,core.assertInInjectionContext,core.inject,materialToken);\n+assert.notEqual(motion.LEGACY_ANIMATION_MODE,materialToken);\n+assert.notEqual(motion.LEGACY_ANIMATION_MODE,core.ANIMATION_MODULE_TYPE);\n+\n // No ResizeObserver callbacks or incidental viewport/direction emissions can mask the initial wait.\n globalThis.ResizeObserver = undefined;\n let app, zone, manual;\n@@ -45,15 +53,15 @@ function replay(js, helperJs) {\n   const names = ['Subject','EMPTY','Observable','merge','observableOf','timer','fromEvent',\n     'debounceTime','take','switchMap','startWith','skip','takeUntil','filter',\n     'EventEmitter','FocusKeyManager','ownedHeaderResize','afterTabHeaderRender','tabHeaderRenderInjector',\n-    'passiveEventListenerOptions','HEADER_SCROLL_DELAY','HEADER_SCROLL_INTERVAL','coerceBooleanProperty','coerceNumberProperty'];\n+    'passiveEventListenerOptions','HEADER_SCROLL_DELAY','HEADER_SCROLL_INTERVAL','coerceBooleanProperty','coerceNumberProperty','resolveLegacyAnimationMode'];\n   const values = [rx.Subject,rx.EMPTY,rx.Observable,rx.merge,rx.of,rx.timer,rx.fromEvent,\n     ops.debounceTime,ops.take,ops.switchMap,ops.startWith,ops.skip,ops.takeUntil,ops.filter,\n     core.EventEmitter,a11y.FocusKeyManager,() => rx.EMPTY,hooks.afterTabHeaderRender,hooks.tabHeaderRenderInjector,\n-    {passive:true},650,100,value => value != null && String(value) !== 'false',value => Number(value)];\n+    {passive:true},650,100,value => value != null && String(value) !== 'false',value => Number(value),motion.resolveLegacyAnimationMode];\n   new Function('exports', ...names, js)(exports, ...values);\n   return exports.Replay;\n }\n-function fixture(js, helperJs = payload.helper, context = true) {\n+function fixture(js, helperJs = payload.helper, context = true, animationMode = undefined, injectionScope = app?.injector) {\n   const Type = replay(js, helperJs), ink = [], marks = [], writes = [];\n   assert.equal(Type.length, 7, 'historical-constructor-arity');\n   function node(name, width = 90) {\n@@ -64,8 +72,8 @@ function fixture(js, helperJs = payload.helper, context = true) {\n   }\n   const create = () => new Type(new core.ElementRef(node('host',220)), {markForCheck() {marks.push('mark');}},\n     {change(delay) {assert.equal(delay,150); return rx.EMPTY;}}, {value:'ltr',change:rx.EMPTY}, zone,\n-    {isBrowser:true,TRIDENT:false,EDGE:false}, undefined);\n-  const instance = context && app ? core.runInInjectionContext(app.injector,create) : create();\n+    {isBrowser:true,TRIDENT:false,EDGE:false}, animationMode);\n+  const instance = context && app ? core.runInInjectionContext(injectionScope,create) : create();\n   instance._items = new core.QueryList();\n   instance._items.reset([0,1,2].map(index => ({disabled:false,elementRef:new core.ElementRef(node('item'+index)),focus(){}})));\n   instance._inkBar = {alignToElement(element){ink.push(element.name);},hide(){ink.push('hide');}};\n@@ -105,6 +113,21 @@ async function cancel(js, helperJs = payload.helper) {\n   assert.equal(renders,before,'destroy-cancels-render-hook');\n   return {ink:f.ink.length,renderHookCanceled:true};\n }\n+// Compare the whole source methods against the untouched 16 header at the\n+// small-overflow boundary. Geometry is a protocol, not a native browser layout.\n+async function paginationBoundary(js, expected) {\n+  const f = fixture(js);\n+  try {\n+    const result = [];\n+    for (const width of [220, 221, 224, 225, 224]) {\n+      f.instance._tabListInner.nativeElement.scrollWidth = width;\n+      f.instance._checkPaginationEnabled();\n+      result.push(f.instance._showPaginationControls);\n+    }\n+    assert.deepEqual(result, expected, 'tagged-small-overflow-pagination');\n+    return result;\n+  } finally {f.instance.ngOnDestroy();}\n+}\n async function errorCleanup(helperJs) {\n   let active = 0;\n   const emitter = zone.onStable, subscribe = emitter.subscribe;\n@@ -117,7 +140,30 @@ async function errorCleanup(helperJs) {\n     assert.equal(active,0,'lookup-error-cleans-zone-subscription');\n   } finally {emitter.subscribe=subscribe;failing.destroy();}\n }\n+async function modePolicy(js) {\n+  const manualNoop=fixture(js,payload.helper,false,'NoopAnimations'),manualBrowser=fixture(js,payload.helper,false,'BrowserAnimations');\n+  try {\n+    assert.equal(manualNoop.instance._animationMode,'NoopAnimations','manual-noop-mode');\n+    assert.equal(manualBrowser.instance._animationMode,'BrowserAnimations','manual-browser-mode');\n+  } finally {manualNoop.instance.ngOnDestroy();manualBrowser.instance.ngOnDestroy();}\n+  if(!app)return {manualNoop:true,manualBrowser:true,ambientQualified:false};\n+  const matcher={matchMedia:()=>({matches:false})};\n+  for(const [kind,providers] of [\n+    ['owned',[{provide:motion.LEGACY_ANIMATION_MODE,useValue:'NoopAnimations'}]],\n+    ['material',[{provide:materialToken,useValue:{animationsDisabled:true}}]],\n+    ['reduced',[{provide:layout.MediaMatcher,useValue:{matchMedia:()=>({matches:true})}}]],\n+  ]) {\n+    const scope=core.Injector.create({parent:app.injector,providers:[{provide:layout.MediaMatcher,useValue:matcher},...providers]});\n+    const current=fixture(js,payload.helper,true,'BrowserAnimations',scope);\n+    try {assert.equal(current.instance._animationMode,'NoopAnimations','ambient-mode-'+kind);}\n+    finally {current.instance.ngOnDestroy();scope.destroy();}\n+  }\n+  return {manualNoop:true,manualBrowser:true,ambientQualified:true,owned:true,material:true,reduced:true};\n+}\n try {\n+  const modes=await modePolicy(payload.candidate);\n+  const boundaryReference = await paginationBoundary(payload.original, [false, true, true, true, true]);\n+  const boundaryCandidate = await paginationBoundary(payload.candidate, boundaryReference);\n   const old = await align(payload.original,payload.helper,true,mode === 'zoneful');\n   const candidate = await align(payload.candidate);\n   if (mode === 'zoneful') assert.deepEqual(candidate,old);\n@@ -129,7 +175,9 @@ try {\n     await assert.rejects(operation,error => error.code === 'ERR_ASSERTION' && error.message.startsWith(message));\n     mutations.push({id,rejected:true});\n   };\n+  await reject('five-pixel-threshold', () => paginationBoundary(payload.mutations.fivePixelThreshold, boundaryReference), 'tagged-small-overflow-pagination');\n   if (line !== 'original') {\n+    await reject('missing-owned-mode-resolution',() => modePolicy(payload.mutations.missingModeResolution),'ambient-mode-');\n     if (mode === 'zoneless') {\n       await reject('prior-zone-only-wait',() => align(payload.mutations.priorWait),'initial-render-aligns-selected-label');\n       await reject('missing-injection-context-capture',() => align(payload.mutations.noCapture),'initial-render-aligns-selected-label');\n@@ -141,7 +189,7 @@ try {\n     }\n     await reject('lookup-error-leaks-subscription',() => errorCleanup(payload.mutations.noErrorCleanup),'lookup-error-cleans-zone-subscription');\n   }\n-  console.log(JSON.stringify({old,candidate,manualResult,canceled,mutations,registrations,renders,\n+  console.log(JSON.stringify({old,candidate,boundaryReference,boundaryCandidate,manualResult,canceled,mutations,registrations,renders,\n     genuine_public_key_manager:true,genuine_public_zone:true,genuine_public_application:!!app,\n     whole_constructor_executed:true,angular_decorators_or_node_DI_executed:false,native_executed:false}));\n } finally {app?.destroy();manual?.destroy();core.destroyPlatform();}\n"
+    },
+    {
+      "path": "tests/test_class_decorator_uses.py",
+      "prior": {
+        "path": "tests/test_class_decorator_uses.py",
+        "sha256": "ffc54f5ee062b9b07c9826dc15e5222dec48c522c34497ab3f9b4da7d4611de6",
+        "bytes": 1343
+      },
+      "base": "3caef40fe64a543fc1e93d2639c2c4c06bb39fa2",
+      "current": {
+        "path": "tests/test_class_decorator_uses.py",
+        "sha256": "495e27da6648a50932ed773bd1db2d3a76c97b3092f5710528c670869b2b3cbf",
+        "bytes": 1483
+      },
+      "committed_changes": [
+        "1b12284da050b0e69d3fa22ce01fb527f78a3504 Validate full live class metadata while retaining unresolved historical uses"
+      ],
+      "complete_diff": "diff --git a/tests/test_class_decorator_uses.py b/tests/test_class_decorator_uses.py\nindex a0416014fff63cd39d7cca4ec65488b6bfe879c7..6ee6d0facd6356bfc130603a29dc418588c5b916 100644\n--- a/tests/test_class_decorator_uses.py\n+++ b/tests/test_class_decorator_uses.py\n@@ -7,19 +7,21 @@ import unittest\n ROOT=Path(__file__).resolve().parents[1]\n class ClassDecoratorUseTests(unittest.TestCase):\n     def test_class_metadata_hooks_and_historical_standalone_mode(self):\n-        command=['node','--max-old-space-size=512','tests/class_decorator_use_probe.mjs']\n+        command=['node','--max-old-space-size=512','tests/class_decorator_current_5628_probe.mjs']\n         if os.environ.get('CLOSEOUT_CLASS_DECORATOR_REPORT'):\n             command.extend(['--report',os.environ['CLOSEOUT_CLASS_DECORATOR_REPORT']])\n         result=subprocess.run(command,cwd=ROOT,capture_output=True,text=True,timeout=120)\n         self.assertEqual(result.returncode,0,result.stdout+result.stderr)\n         report=json.loads(result.stdout)\n         self.assertEqual(report['frozen_uses'],144)\n-        self.assertEqual(report['current_uses'],149)\n+        self.assertEqual(report['current_uses'],126)\n         self.assertEqual(report['current_delta_uses'],6)\n-        self.assertEqual(report['references'],184)\n-        self.assertEqual(report['metadata_constructors_per_subject'],184)\n+        self.assertEqual(report['retained_retired_obligations'],24)\n+        self.assertEqual(report['retained_absent_modules'],23)\n+        self.assertEqual(report['references'],161)\n+        self.assertEqual(report['metadata_constructors_per_subject'],161)\n         self.assertEqual(report['historical_bases_repaired'],23)\n         self.assertEqual(report['unused_imports'],5)\n         self.assertEqual(report['controls_per_subject'],13)\n-        self.assertEqual(report['mutations'],26)\n+        self.assertEqual(report['mutations'],27)\n         self.assertFalse(report['native_executed'])\n"
+    },
+    {
+      "path": "tests/test_tab_header_render_runtime.py",
+      "prior": {
+        "path": "tests/test_tab_header_render_runtime.py",
+        "sha256": "04a8b25362a88503e75b81725d8fcf88d0052229984fc5aabdd01c9179618028",
+        "bytes": 1247
+      },
+      "base": "7935519cfaf50f42166764a284f33a3c0fd11c49",
+      "current": {
+        "path": "tests/test_tab_header_render_runtime.py",
+        "sha256": "86b7a45cbad25bde9f2e2f3e7dc6546aa6897ae5820e4abfda4e0ba83299a3fb",
+        "bytes": 1247
+      },
+      "committed_changes": [
+        "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707 Preserve keyboard reachability for small tab overflow"
+      ],
+      "complete_diff": "diff --git a/tests/test_tab_header_render_runtime.py b/tests/test_tab_header_render_runtime.py\nindex 9261dd55b02255fb8d486880a0c5ccb09f721a08..ccb2a2c3e8631f0dd84856d111a7d7b4be5ad31f 100644\n--- a/tests/test_tab_header_render_runtime.py\n+++ b/tests/test_tab_header_render_runtime.py\n@@ -22,6 +22,6 @@ class TabHeaderRenderRuntimeTests(unittest.TestCase):\n         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n         report = json.loads(result.stdout)\n         self.assertEqual(report['subjects'], 10)\n-        self.assertEqual(report['mutation_rejections'], 32)\n+        self.assertEqual(report['mutation_rejections'], 42)\n         self.assertFalse(report['native_executed'])\n         self.assertFalse(report['actual_legacy_instances_qualified'])\n"
+    }
+  ],
+  "current_sources": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "bytes": 43131
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/internal/after-form-field-render.ts",
+      "sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+      "bytes": 1201
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/owned-tokens.ts",
+      "sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+      "bytes": 791
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+      "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+      "bytes": 3818
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tabs/internal/after-tab-header-render.ts",
+      "sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+      "bytes": 1464
+    }
+  ],
+  "previous_reviews": [
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "BreakpointObserver",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The exact caller source and its peer binding are unchanged; its independent form-field context changes only the owned hint-ID initializer and import. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+        "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+      },
+      "prior_decision": "Borrow the framework-provided public BreakpointObserver. The trigger observes handset landscape and sets/resets flexible dimensions, grow-after-open, and viewport margin; it does not construct the service. stable-public-peer; source binding refreshed at current checkpoint. The decision remains limited to this public dependency role. Unit cases supply controlled observer streams; they do not establish native browser media matching or actual viewport geometry. Final product continuation: Peer identifier parent contexts remain the same; outside-click containment now uses the owned legacy form-field host rather than its flex origin. Prior autocomplete and form-field source contexts remain archived. Scoped 22.1.7/16 reference and artifact-family evidence is preserved; no full compatibility, API-helper disposition, G11 or release claim. Form-field evidence is retained as the exact historical source with its prior results; the separately recorded source transition identifies the current form-field image. This does not rerun or expand this role’s runtime evidence.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+          "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "compatibility/rc/current-autocomplete-breakpoints-pointer-source-v1.json",
+          "sha256": "f3b0ccab8785e54c2e222a0116b0f6b5c0d10a022b62c1cccbb3b1d69cd88e03"
+        },
+        {
+          "path": "compatibility/rc/current-autocomplete-breakpoints-pointer-independent-v1.json",
+          "sha256": "1ac0bdce966484fcc854ec829d5309dcc2e5e323e654a93de68fbb3aedd17346"
+        },
+        {
+          "path": "compatibility/rc/layout-service-caller-roles-public-main.json",
+          "sha256": "c2383daa41d69efd107ea3b300b0fef97f15694de2a3735e6e3e0872113b8f35"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-use-autocomplete-v1.json",
+          "sha256": "2a3155d1eb51436f01bd0cda63af1b42fe9ce8124aafe26b806e86a3ed819a61"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+          "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-subclass-prior-source-v2.ts.txt",
+          "sha256": "a0ed827e6ac47802a886d87ab1c1c270c952c6a8fa45f65c5fdfc0f7472fabff"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+          "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+          "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532"
+        },
+        {
+          "path": "compatibility/rc/final-product-source-context-v1.json",
+          "sha256": "47f6b2b9df5c36dde2315000147a562857723a73b0bdd192d825cbd3b76c932a"
+        },
+        {
+          "path": "compatibility/rc/final-product-identifier-context-v1.json",
+          "sha256": "91e9b15b557658635834c091dc5591e8845dee285514b073331da346fe2384ba"
+        },
+        {
+          "path": "compatibility/rc/final-product-prior-reviews-v1/compatibility__f10__authored-use-reviews__current-autocomplete-breakpoints-pointer-v1.json.json",
+          "sha256": "c8f359164ec8220004759a71211d3295571ff8722f04de7ce12d35ffc8ae1069"
+        },
+        {
+          "path": "compatibility/rc/final-product-prior-current-ledger-v1.json",
+          "sha256": "a17c7d3dbb90ab4d98a1012bde80f46f0b0af5abb2f75552c6380aec9a66f3cd"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/material-package.json",
+          "sha256": "5d33c35b56f9834d36a3be0ce4dc37892e689bceb1727de0cf223f10ab8f28af"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/material-input-public.d.ts",
+          "sha256": "c8296ff40d11e880ee665e999fa73a2065e9c4e20e46b53f780af8f8d20499a1"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/material-16-input.ts",
+          "sha256": "42b930c769cf58cdaf03e76f58ac7d6a2837cc63a56905ade099a9ac1646a116"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/input-disabled-independent-review.md",
+          "sha256": "23b88058baad0a6e07c66ad9a43064ba00c7c0ff207702100f358f79c01874c2"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/input-composition-review.md",
+          "sha256": "cfcce820268cc1c4c8fae7b5a170ed850d8f61a06c876bff973fd82f31c261bd"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/input-family-report.json",
+          "sha256": "34a836e7986a42e09c2c732a7cce32b876dcedee0412757b831df7212a1c1122"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/autocomplete-family-report.json",
+          "sha256": "e94e51828a7b7afadef068757ab16933091a4b0b59d9f5352ef965bd7b347460"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/composition-manifest.json",
+          "sha256": "8a99150f3bbc92454f60273f627a16bd119e701cc8864e9b1668e1e97232ae6a"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-subclass-role-source-context-v2.json",
+          "sha256": "8af64329753cfd019a9c596bf5418ad43575c0d2c421ff12ed737375e36768fe"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        }
+      ]
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "Breakpoints",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The exact caller source and its peer binding are unchanged; its independent form-field context changes only the owned hint-ID initializer and import. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+        "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+      },
+      "prior_decision": "Uses the public HandsetLandscape query constant; the existing 8px/0px viewport-margin and flexible/grow policy remains based on result.matches. stable-public-peer; source binding refreshed at current checkpoint. The decision remains limited to this public dependency role. The query result is controlled by a BehaviorSubject; no native browser media/geometry claim. Final product continuation: Peer identifier parent contexts remain the same; outside-click containment now uses the owned legacy form-field host rather than its flex origin. Prior autocomplete and form-field source contexts remain archived. Scoped 22.1.7/16 reference and artifact-family evidence is preserved; no full compatibility, API-helper disposition, G11 or release claim. Form-field evidence is retained as the exact historical source with its prior results; the separately recorded source transition identifies the current form-field image. This does not rerun or expand this role’s runtime evidence.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+          "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "compatibility/rc/current-autocomplete-breakpoints-pointer-source-v1.json",
+          "sha256": "f3b0ccab8785e54c2e222a0116b0f6b5c0d10a022b62c1cccbb3b1d69cd88e03"
+        },
+        {
+          "path": "compatibility/rc/current-autocomplete-breakpoints-pointer-independent-v1.json",
+          "sha256": "1ac0bdce966484fcc854ec829d5309dcc2e5e323e654a93de68fbb3aedd17346"
+        },
+        {
+          "path": "compatibility/rc/layout-service-caller-roles-public-main.json",
+          "sha256": "c2383daa41d69efd107ea3b300b0fef97f15694de2a3735e6e3e0872113b8f35"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-use-autocomplete-v1.json",
+          "sha256": "2a3155d1eb51436f01bd0cda63af1b42fe9ce8124aafe26b806e86a3ed819a61"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+          "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-subclass-prior-source-v2.ts.txt",
+          "sha256": "a0ed827e6ac47802a886d87ab1c1c270c952c6a8fa45f65c5fdfc0f7472fabff"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+          "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+          "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532"
+        },
+        {
+          "path": "compatibility/rc/final-product-source-context-v1.json",
+          "sha256": "47f6b2b9df5c36dde2315000147a562857723a73b0bdd192d825cbd3b76c932a"
+        },
+        {
+          "path": "compatibility/rc/final-product-identifier-context-v1.json",
+          "sha256": "91e9b15b557658635834c091dc5591e8845dee285514b073331da346fe2384ba"
+        },
+        {
+          "path": "compatibility/rc/final-product-prior-reviews-v1/compatibility__f10__authored-use-reviews__current-autocomplete-breakpoints-pointer-v1.json.json",
+          "sha256": "c8f359164ec8220004759a71211d3295571ff8722f04de7ce12d35ffc8ae1069"
+        },
+        {
+          "path": "compatibility/rc/final-product-prior-current-ledger-v1.json",
+          "sha256": "a17c7d3dbb90ab4d98a1012bde80f46f0b0af5abb2f75552c6380aec9a66f3cd"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/material-package.json",
+          "sha256": "5d33c35b56f9834d36a3be0ce4dc37892e689bceb1727de0cf223f10ab8f28af"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/material-input-public.d.ts",
+          "sha256": "c8296ff40d11e880ee665e999fa73a2065e9c4e20e46b53f780af8f8d20499a1"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/material-16-input.ts",
+          "sha256": "42b930c769cf58cdaf03e76f58ac7d6a2837cc63a56905ade099a9ac1646a116"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/input-disabled-independent-review.md",
+          "sha256": "23b88058baad0a6e07c66ad9a43064ba00c7c0ff207702100f358f79c01874c2"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/input-composition-review.md",
+          "sha256": "cfcce820268cc1c4c8fae7b5a170ed850d8f61a06c876bff973fd82f31c261bd"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/input-family-report.json",
+          "sha256": "34a836e7986a42e09c2c732a7cce32b876dcedee0412757b831df7212a1c1122"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/autocomplete-family-report.json",
+          "sha256": "e94e51828a7b7afadef068757ab16933091a4b0b59d9f5352ef965bd7b347460"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/composition-manifest.json",
+          "sha256": "8a99150f3bbc92454f60273f627a16bd119e701cc8864e9b1668e1e97232ae6a"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-subclass-role-source-context-v2.json",
+          "sha256": "8af64329753cfd019a9c596bf5418ad43575c0d2c421ff12ed737375e36768fe"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/internal/after-form-field-render.ts",
+      "module": "@angular/core",
+      "symbol": "AfterRenderRef",
+      "candidate_source_sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The helper source and its peer binding are unchanged; the only form-field caller delta is a locally owned hint-ID allocator, and the prior probe retains every old assertion with an additional ID uniqueness block. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+        "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+      },
+      "prior_decision": "This type-only public handle holds the registration returned by afterEveryRender; observable teardown calls its public destroy method. The helper does not destroy the application or injector. Existing replay and type evidence cover registration and teardown; actual legacy node DI, packed execution and complete timing remain separate.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+          "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/injector-public-source-proof.json",
+          "sha256": "d42cf60ac5b119449da260839da6e1d91ed6fc10d49a1b10d1d74329dab0e923"
+        },
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-source-proof.json",
+          "sha256": "213f946de9945151e12937dd405bc43966eb5a0f72ca0ba4649ccc5203e16f4a"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form_field_render_runtime_probe.mjs",
+          "sha256": "c908c15f85722e0f92d76a929fe25000b3e8f4cca095c09d15f4cbd45486034c"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-render-registration-boundary.json",
+          "sha256": "a9949ef6a5ec8bb7cf2456dd35726c2c12bf4de54e6e33d2d936fa5c0fab9906"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/internal/after-form-field-render.ts",
+      "module": "@angular/core",
+      "symbol": "ApplicationRef",
+      "candidate_source_sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The helper source and its peer binding are unchanged; the only form-field caller delta is a locally owned hint-ID allocator, and the prior probe retains every old assertion with an additional ID uniqueness block. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+        "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+      },
+      "prior_decision": "The public ApplicationRef class is used only as an Injector.get token with a null fallback; no application is constructed or its methods invoked. A missing application keeps the continuous zone path, while a present application enables render registration. Existing tests exercise this limited decision; actual legacy node DI and packed execution remain separate.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+          "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/injector-public-source-proof.json",
+          "sha256": "d42cf60ac5b119449da260839da6e1d91ed6fc10d49a1b10d1d74329dab0e923"
+        },
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-source-proof.json",
+          "sha256": "213f946de9945151e12937dd405bc43966eb5a0f72ca0ba4649ccc5203e16f4a"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form_field_render_runtime_probe.mjs",
+          "sha256": "c908c15f85722e0f92d76a929fe25000b3e8f4cca095c09d15f4cbd45486034c"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-render-registration-boundary.json",
+          "sha256": "a9949ef6a5ec8bb7cf2456dd35726c2c12bf4de54e6e33d2d936fa5c0fab9906"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/internal/after-form-field-render.ts",
+      "module": "@angular/core",
+      "symbol": "Injector",
+      "candidate_source_sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The helper source and its peer binding are unchanged; the only form-field caller delta is a locally owned hint-ID allocator, and the prior probe retains every old assertion with an additional ID uniqueness block. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+        "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+      },
+      "prior_decision": "This type-only optional public Injector parameter supplies the application-token lookup and the injector option for afterEveryRender. The caller passes its stored injector, and a null or absent injector leaves the zone path intact. The held constructor and form/select DI assessment, actual legacy factories and complete consumer floors remain separate.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+          "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/injector-public-source-proof.json",
+          "sha256": "d42cf60ac5b119449da260839da6e1d91ed6fc10d49a1b10d1d74329dab0e923"
+        },
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-source-proof.json",
+          "sha256": "213f946de9945151e12937dd405bc43966eb5a0f72ca0ba4649ccc5203e16f4a"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form_field_render_runtime_probe.mjs",
+          "sha256": "c908c15f85722e0f92d76a929fe25000b3e8f4cca095c09d15f4cbd45486034c"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-render-registration-boundary.json",
+          "sha256": "a9949ef6a5ec8bb7cf2456dd35726c2c12bf4de54e6e33d2d936fa5c0fab9906"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/internal/after-form-field-render.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "candidate_source_sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The helper source and its peer binding are unchanged; the only form-field caller delta is a locally owned hint-ID allocator, and the prior probe retains every old assertion with an additional ID uniqueness block. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+        "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+      },
+      "prior_decision": "This type-only public NgZone parameter supplies the continuous onStable subscription and readonly isStable gate for render callbacks. The caller subscribes outside the zone and stops on destruction. Existing current zoneful and zoneless replays exercise these routes with a protocol field, but do not establish all scheduler, actual legacy view or native paint behavior.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+          "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/injector-public-source-proof.json",
+          "sha256": "d42cf60ac5b119449da260839da6e1d91ed6fc10d49a1b10d1d74329dab0e923"
+        },
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-source-proof.json",
+          "sha256": "213f946de9945151e12937dd405bc43966eb5a0f72ca0ba4649ccc5203e16f4a"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form_field_render_runtime_probe.mjs",
+          "sha256": "c908c15f85722e0f92d76a929fe25000b3e8f4cca095c09d15f4cbd45486034c"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-render-registration-boundary.json",
+          "sha256": "a9949ef6a5ec8bb7cf2456dd35726c2c12bf4de54e6e33d2d936fa5c0fab9906"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/internal/after-form-field-render.ts",
+      "module": "@angular/core",
+      "symbol": "afterEveryRender",
+      "candidate_source_sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex bounded current peer-role source reviewer",
+      "decision": "The helper source and its peer binding are unchanged; the only form-field caller delta is a locally owned hint-ID allocator, and the prior probe retains every old assertion with an additional ID uniqueness block. The actual current strict public-declaration program has no diagnostics; the selected public peer binding is unchanged. The exact canonical packed source-map and prior test receipt are retained with their original limits. This is a finite source continuation, not a new native, timing, packed-candidate, API, peer-floor, retirement-baseline or G11 pass.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+        "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+      },
+      "prior_decision": "This stable public callback overload registers a recurring browser render callback using the provided injector; each callback emits only when the public zone reports stable. The handle is destroyed on teardown, and failed registration unsubscribes the existing stability subscription. Mixed read/write phase and hydration limits remain; no packed or complete timing claim follows.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-helper-current-v1.json",
+          "sha256": "62649e1fbc0e48075e899946994373717b72b7b52aefea0b833ae9ac51fc3b7b"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-debug-node.d.ts",
+          "sha256": "359fdc800f92be1be371c69aa3a01c902976e8de13520eaf03dd5c85160e628b"
+        },
+        {
+          "path": "compatibility/rc/injector-public-source-proof.json",
+          "sha256": "d42cf60ac5b119449da260839da6e1d91ed6fc10d49a1b10d1d74329dab0e923"
+        },
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-source-proof.json",
+          "sha256": "213f946de9945151e12937dd405bc43966eb5a0f72ca0ba4649ccc5203e16f4a"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form_field_render_runtime_probe.mjs",
+          "sha256": "c908c15f85722e0f92d76a929fe25000b3e8f4cca095c09d15f4cbd45486034c"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-render-registration-boundary.json",
+          "sha256": "a9949ef6a5ec8bb7cf2456dd35726c2c12bf4de54e6e33d2d936fa5c0fab9906"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/owned-tokens.ts",
+      "module": "@angular/material/form-field",
+      "symbol": "MatError",
+      "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex source-use reviewer",
+      "decision": "The named Material form-field class is used only as the type parameter of its separately constructed owned legacy InjectionToken; its peer runtime class is not used by this source. The prior source review and original allowlist are retained as historical data. The current allowlist removes the common-module public export and six unrelated menu extras; that real API change is separately bounded by the root reviews and does not alter this token type or object construction. No new native, packed, browser-profile, floor or G11 qualification is inferred.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/form-field-caller-prior.json.gz",
+          "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-main.json",
+          "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-subjects.json",
+          "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-decisions.json",
+          "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+        },
+        {
+          "path": "scripts/form-field-caller-contracts.mjs",
+          "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+        },
+        {
+          "path": "scripts/form-field-caller-public-subjects.mjs",
+          "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+        },
+        {
+          "path": "scripts/form-field-caller-reviews.mjs",
+          "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+          "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+          "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-public-roles.json",
+          "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+          "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+          "bytes": 9372
+        },
+        {
+          "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+          "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+          "bytes": 4505
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+          "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-allowlist-historical-v1.json",
+          "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+        },
+        {
+          "path": "compatibility/rc/api/export-name-allowlist.json",
+          "sha256": "abec8f2e624ba5ce54d24746821755c9b9fb8d7af5cafc6012e159ed08935967"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-final-allowlist-role-v1.json",
+          "sha256": "c19a4e1a5169adf870eaa11247a3811c8238a1ec93bacf393a31f7ee0f6e7e9b"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-token-role-v1.json",
+          "sha256": "970098c404d93126e9aeeda11cbbd24ac182f0de5fb82afdeb6a560365f615f3"
+        },
+        {
+          "path": "compatibility/rc/parent-main-common-module-surface-review-v1.json",
+          "sha256": "54b03be88958c17a3dc7653b4e9ad4fef0fe4dac653fbf6b3f0317c7fd9fc6e6"
+        },
+        {
+          "path": "compatibility/rc/parent-main-menu-six-export-repair-v1.json",
+          "sha256": "3d7687190d295435d0d3f4bfaf98c11debe881e77136e21c797d129f8b9def02"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "prior_review_record": {
+        "file": "legacy-form-field/owned-tokens.ts",
+        "module": "@angular/material/form-field",
+        "symbol": "MatError",
+        "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+        "conclusion": "stable-public-peer",
+        "reviewer": "Codex primary implementer",
+        "decision": "This source and its imported binding roles are byte-identical. Only the enumerated fixture/build producer inputs changed. The exact twelve producer edits are authenticated against the immutable baseline and own-line packed source; the complete106case roster and contract predicate files retain their original identities. Real isolated strict AOT and actual Angular harness execution now pass every original case independently on both lines. The prior complete source judgment and its evidence scopes remain preserved; producer identity is refreshed only for the finite reviewed deltas. This closes source/producer requalification only; full coordinator, native/browser/SSR and minimum-version matrices, independent audit and G11 remain mandatory.",
+        "prior_decision": "The MatError import is explicitly type-only and is used as the public InjectionToken type parameter for its corresponding owned legacy token. This preserves the historical public peer type parameter while the emitted runtime token object remains independently owned and distinct from the modern peer. The class itself is a stable nondeprecated export on each exact minimum;its constructor and private members are never called by this route. Actual source typing and four-object Injector identity tests support the finite boundary.",
+        "prior_complete_case": {
+          "review": {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          "key": "[\"legacy-form-field/owned-tokens.ts\",\"@angular/material/form-field\",\"MatError\"]",
+          "sha256": "fa3334467f9312486848923979d6a4a23a15d515bbb509c476e3c32e6d3c0601"
+        },
+        "independent_evidence": [
+          {
+            "path": "compatibility/rc/form-field-caller-prior.json.gz",
+            "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-main.json",
+            "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-subjects.json",
+            "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-decisions.json",
+            "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+          },
+          {
+            "path": "scripts/form-field-caller-contracts.mjs",
+            "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+          },
+          {
+            "path": "scripts/form-field-caller-public-subjects.mjs",
+            "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+          },
+          {
+            "path": "scripts/form-field-caller-reviews.mjs",
+            "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+          },
+          {
+            "path": "compatibility/rc/api/export-name-allowlist.json",
+            "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+          },
+          {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+            "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-public-roles.json",
+            "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+            "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+            "bytes": 9372
+          },
+          {
+            "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+            "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+            "bytes": 4505
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+            "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+          }
+        ]
+      }
+    },
+    {
+      "file": "legacy-form-field/owned-tokens.ts",
+      "module": "@angular/material/form-field",
+      "symbol": "MatFormField",
+      "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex source-use reviewer",
+      "decision": "The named Material form-field class is used only as the type parameter of its separately constructed owned legacy InjectionToken; its peer runtime class is not used by this source. The prior source review and original allowlist are retained as historical data. The current allowlist removes the common-module public export and six unrelated menu extras; that real API change is separately bounded by the root reviews and does not alter this token type or object construction. No new native, packed, browser-profile, floor or G11 qualification is inferred.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/form-field-caller-prior.json.gz",
+          "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-main.json",
+          "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-subjects.json",
+          "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-decisions.json",
+          "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+        },
+        {
+          "path": "scripts/form-field-caller-contracts.mjs",
+          "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+        },
+        {
+          "path": "scripts/form-field-caller-public-subjects.mjs",
+          "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+        },
+        {
+          "path": "scripts/form-field-caller-reviews.mjs",
+          "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+          "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+          "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-public-roles.json",
+          "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+          "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+          "bytes": 9372
+        },
+        {
+          "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+          "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+          "bytes": 4505
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+          "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-allowlist-historical-v1.json",
+          "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+        },
+        {
+          "path": "compatibility/rc/api/export-name-allowlist.json",
+          "sha256": "abec8f2e624ba5ce54d24746821755c9b9fb8d7af5cafc6012e159ed08935967"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-final-allowlist-role-v1.json",
+          "sha256": "c19a4e1a5169adf870eaa11247a3811c8238a1ec93bacf393a31f7ee0f6e7e9b"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-token-role-v1.json",
+          "sha256": "970098c404d93126e9aeeda11cbbd24ac182f0de5fb82afdeb6a560365f615f3"
+        },
+        {
+          "path": "compatibility/rc/parent-main-common-module-surface-review-v1.json",
+          "sha256": "54b03be88958c17a3dc7653b4e9ad4fef0fe4dac653fbf6b3f0317c7fd9fc6e6"
+        },
+        {
+          "path": "compatibility/rc/parent-main-menu-six-export-repair-v1.json",
+          "sha256": "3d7687190d295435d0d3f4bfaf98c11debe881e77136e21c797d129f8b9def02"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "prior_review_record": {
+        "file": "legacy-form-field/owned-tokens.ts",
+        "module": "@angular/material/form-field",
+        "symbol": "MatFormField",
+        "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+        "conclusion": "stable-public-peer",
+        "reviewer": "Codex primary implementer",
+        "decision": "This source and its imported binding roles are byte-identical. Only the enumerated fixture/build producer inputs changed. The exact twelve producer edits are authenticated against the immutable baseline and own-line packed source; the complete106case roster and contract predicate files retain their original identities. Real isolated strict AOT and actual Angular harness execution now pass every original case independently on both lines. The prior complete source judgment and its evidence scopes remain preserved; producer identity is refreshed only for the finite reviewed deltas. This closes source/producer requalification only; full coordinator, native/browser/SSR and minimum-version matrices, independent audit and G11 remain mandatory.",
+        "prior_decision": "The MatFormField import is explicitly type-only and is used as the public InjectionToken type parameter for its corresponding owned legacy token. This preserves the historical public peer type parameter while the emitted runtime token object remains independently owned and distinct from the modern peer. The class itself is a stable nondeprecated export on each exact minimum;its constructor and private members are never called by this route. Actual source typing and four-object Injector identity tests support the finite boundary.",
+        "prior_complete_case": {
+          "review": {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          "key": "[\"legacy-form-field/owned-tokens.ts\",\"@angular/material/form-field\",\"MatFormField\"]",
+          "sha256": "b48faa2606aa92c195a9404107fa729292c01babedfa3359709d587c39802bcc"
+        },
+        "independent_evidence": [
+          {
+            "path": "compatibility/rc/form-field-caller-prior.json.gz",
+            "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-main.json",
+            "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-subjects.json",
+            "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-decisions.json",
+            "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+          },
+          {
+            "path": "scripts/form-field-caller-contracts.mjs",
+            "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+          },
+          {
+            "path": "scripts/form-field-caller-public-subjects.mjs",
+            "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+          },
+          {
+            "path": "scripts/form-field-caller-reviews.mjs",
+            "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+          },
+          {
+            "path": "compatibility/rc/api/export-name-allowlist.json",
+            "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+          },
+          {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+            "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-public-roles.json",
+            "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+            "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+            "bytes": 9372
+          },
+          {
+            "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+            "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+            "bytes": 4505
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+            "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+          }
+        ]
+      }
+    },
+    {
+      "file": "legacy-form-field/owned-tokens.ts",
+      "module": "@angular/material/form-field",
+      "symbol": "MatPrefix",
+      "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex source-use reviewer",
+      "decision": "The named Material form-field class is used only as the type parameter of its separately constructed owned legacy InjectionToken; its peer runtime class is not used by this source. The prior source review and original allowlist are retained as historical data. The current allowlist removes the common-module public export and six unrelated menu extras; that real API change is separately bounded by the root reviews and does not alter this token type or object construction. No new native, packed, browser-profile, floor or G11 qualification is inferred.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/form-field-caller-prior.json.gz",
+          "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-main.json",
+          "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-subjects.json",
+          "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-decisions.json",
+          "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+        },
+        {
+          "path": "scripts/form-field-caller-contracts.mjs",
+          "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+        },
+        {
+          "path": "scripts/form-field-caller-public-subjects.mjs",
+          "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+        },
+        {
+          "path": "scripts/form-field-caller-reviews.mjs",
+          "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+          "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+          "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-public-roles.json",
+          "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+          "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+          "bytes": 9372
+        },
+        {
+          "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+          "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+          "bytes": 4505
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+          "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-allowlist-historical-v1.json",
+          "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+        },
+        {
+          "path": "compatibility/rc/api/export-name-allowlist.json",
+          "sha256": "abec8f2e624ba5ce54d24746821755c9b9fb8d7af5cafc6012e159ed08935967"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-final-allowlist-role-v1.json",
+          "sha256": "c19a4e1a5169adf870eaa11247a3811c8238a1ec93bacf393a31f7ee0f6e7e9b"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-token-role-v1.json",
+          "sha256": "970098c404d93126e9aeeda11cbbd24ac182f0de5fb82afdeb6a560365f615f3"
+        },
+        {
+          "path": "compatibility/rc/parent-main-common-module-surface-review-v1.json",
+          "sha256": "54b03be88958c17a3dc7653b4e9ad4fef0fe4dac653fbf6b3f0317c7fd9fc6e6"
+        },
+        {
+          "path": "compatibility/rc/parent-main-menu-six-export-repair-v1.json",
+          "sha256": "3d7687190d295435d0d3f4bfaf98c11debe881e77136e21c797d129f8b9def02"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "prior_review_record": {
+        "file": "legacy-form-field/owned-tokens.ts",
+        "module": "@angular/material/form-field",
+        "symbol": "MatPrefix",
+        "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+        "conclusion": "stable-public-peer",
+        "reviewer": "Codex primary implementer",
+        "decision": "This source and its imported binding roles are byte-identical. Only the enumerated fixture/build producer inputs changed. The exact twelve producer edits are authenticated against the immutable baseline and own-line packed source; the complete106case roster and contract predicate files retain their original identities. Real isolated strict AOT and actual Angular harness execution now pass every original case independently on both lines. The prior complete source judgment and its evidence scopes remain preserved; producer identity is refreshed only for the finite reviewed deltas. This closes source/producer requalification only; full coordinator, native/browser/SSR and minimum-version matrices, independent audit and G11 remain mandatory.",
+        "prior_decision": "The MatPrefix import is explicitly type-only and is used as the public InjectionToken type parameter for its corresponding owned legacy token. This preserves the historical public peer type parameter while the emitted runtime token object remains independently owned and distinct from the modern peer. The class itself is a stable nondeprecated export on each exact minimum;its constructor and private members are never called by this route. Actual source typing and four-object Injector identity tests support the finite boundary.",
+        "prior_complete_case": {
+          "review": {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          "key": "[\"legacy-form-field/owned-tokens.ts\",\"@angular/material/form-field\",\"MatPrefix\"]",
+          "sha256": "77b35836d169f5f71387f09fad6e5d72515eb1046290b145c64bf6521678876e"
+        },
+        "independent_evidence": [
+          {
+            "path": "compatibility/rc/form-field-caller-prior.json.gz",
+            "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-main.json",
+            "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-subjects.json",
+            "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-decisions.json",
+            "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+          },
+          {
+            "path": "scripts/form-field-caller-contracts.mjs",
+            "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+          },
+          {
+            "path": "scripts/form-field-caller-public-subjects.mjs",
+            "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+          },
+          {
+            "path": "scripts/form-field-caller-reviews.mjs",
+            "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+          },
+          {
+            "path": "compatibility/rc/api/export-name-allowlist.json",
+            "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+          },
+          {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+            "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-public-roles.json",
+            "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+            "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+            "bytes": 9372
+          },
+          {
+            "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+            "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+            "bytes": 4505
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+            "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+          }
+        ]
+      }
+    },
+    {
+      "file": "legacy-form-field/owned-tokens.ts",
+      "module": "@angular/material/form-field",
+      "symbol": "MatSuffix",
+      "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex source-use reviewer",
+      "decision": "The named Material form-field class is used only as the type parameter of its separately constructed owned legacy InjectionToken; its peer runtime class is not used by this source. The prior source review and original allowlist are retained as historical data. The current allowlist removes the common-module public export and six unrelated menu extras; that real API change is separately bounded by the root reviews and does not alter this token type or object construction. No new native, packed, browser-profile, floor or G11 qualification is inferred.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/form-field-caller-prior.json.gz",
+          "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-main.json",
+          "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-public-subjects.json",
+          "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+        },
+        {
+          "path": "compatibility/rc/form-field-caller-decisions.json",
+          "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+        },
+        {
+          "path": "scripts/form-field-caller-contracts.mjs",
+          "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+        },
+        {
+          "path": "scripts/form-field-caller-public-subjects.mjs",
+          "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+        },
+        {
+          "path": "scripts/form-field-caller-reviews.mjs",
+          "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+          "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+          "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-public-roles.json",
+          "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+          "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+          "bytes": 9372
+        },
+        {
+          "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+          "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+          "bytes": 4505
+        },
+        {
+          "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+          "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-allowlist-historical-v1.json",
+          "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+        },
+        {
+          "path": "compatibility/rc/api/export-name-allowlist.json",
+          "sha256": "abec8f2e624ba5ce54d24746821755c9b9fb8d7af5cafc6012e159ed08935967"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-final-allowlist-role-v1.json",
+          "sha256": "c19a4e1a5169adf870eaa11247a3811c8238a1ec93bacf393a31f7ee0f6e7e9b"
+        },
+        {
+          "path": "compatibility/rc/current-form-field-token-role-v1.json",
+          "sha256": "970098c404d93126e9aeeda11cbbd24ac182f0de5fb82afdeb6a560365f615f3"
+        },
+        {
+          "path": "compatibility/rc/parent-main-common-module-surface-review-v1.json",
+          "sha256": "54b03be88958c17a3dc7653b4e9ad4fef0fe4dac653fbf6b3f0317c7fd9fc6e6"
+        },
+        {
+          "path": "compatibility/rc/parent-main-menu-six-export-repair-v1.json",
+          "sha256": "3d7687190d295435d0d3f4bfaf98c11debe881e77136e21c797d129f8b9def02"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      },
+      "prior_review_record": {
+        "file": "legacy-form-field/owned-tokens.ts",
+        "module": "@angular/material/form-field",
+        "symbol": "MatSuffix",
+        "candidate_source_sha256": "b3b11912c3bc34a535e5fb7307ed50dbd84b5b76307e5d476b2ecaa023810820",
+        "conclusion": "stable-public-peer",
+        "reviewer": "Codex primary implementer",
+        "decision": "This source and its imported binding roles are byte-identical. Only the enumerated fixture/build producer inputs changed. The exact twelve producer edits are authenticated against the immutable baseline and own-line packed source; the complete106case roster and contract predicate files retain their original identities. Real isolated strict AOT and actual Angular harness execution now pass every original case independently on both lines. The prior complete source judgment and its evidence scopes remain preserved; producer identity is refreshed only for the finite reviewed deltas. This closes source/producer requalification only; full coordinator, native/browser/SSR and minimum-version matrices, independent audit and G11 remain mandatory.",
+        "prior_decision": "The MatSuffix import is explicitly type-only and is used as the public InjectionToken type parameter for its corresponding owned legacy token. This preserves the historical public peer type parameter while the emitted runtime token object remains independently owned and distinct from the modern peer. The class itself is a stable nondeprecated export on each exact minimum;its constructor and private members are never called by this route. Actual source typing and four-object Injector identity tests support the finite boundary.",
+        "prior_complete_case": {
+          "review": {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          "key": "[\"legacy-form-field/owned-tokens.ts\",\"@angular/material/form-field\",\"MatSuffix\"]",
+          "sha256": "7a0a6c2585eae9dc2d2be1f96618117befd94b7eb4bfbcd23c3a323b40fd25dc"
+        },
+        "independent_evidence": [
+          {
+            "path": "compatibility/rc/form-field-caller-prior.json.gz",
+            "sha256": "9dc98dd04874c66a033fbe00e4adf0751c61fff5853ffba7919f0a9d83635bb2"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-main.json",
+            "sha256": "5a24eafa892eb34dfd2b94dc5ba24f5076a6e42adbc5989770c338587c827d4f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-public-subjects.json",
+            "sha256": "b7523e9a602f6cb30a1f6d1a3b63b243cc2da6c9b67b21bab72a8c51c3158e9f"
+          },
+          {
+            "path": "compatibility/rc/form-field-caller-decisions.json",
+            "sha256": "67a4086051b54be66aa58a9908267cc17075841223b8f772c2f6af0516a3dd17"
+          },
+          {
+            "path": "scripts/form-field-caller-contracts.mjs",
+            "sha256": "da070441aa59e018a35561163e781a22ea3d4bd1479665f17713656eea5a1df4"
+          },
+          {
+            "path": "scripts/form-field-caller-public-subjects.mjs",
+            "sha256": "527760aa41cd00df559744890e85b69311c417c2b94218697733b8828fdafadc"
+          },
+          {
+            "path": "scripts/form-field-caller-reviews.mjs",
+            "sha256": "438d17b22712218d1078c8f0ebb31be247b4fc324f875df0f239958a7bcb84f0"
+          },
+          {
+            "path": "compatibility/rc/api/export-name-allowlist.json",
+            "sha256": "2bb2a862bc3f502d1799cb18e6b4cfd841773b6698df3bca5073acb5718fcffd"
+          },
+          {
+            "path": "compatibility/f10/authored-use-reviews/form-field-callers.json",
+            "sha256": "e2fc19b21453ca45fb5a6eb9cacb182636966f98a3339551ebaf5e9538e901ac"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-source-requalification-proof.json",
+            "sha256": "bfdc5bffd46d742e64bef64767b676e5bbdab00fdd829483af7731a38211958d"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-public-roles.json",
+            "sha256": "bd4e62db7b419c005bbe0f934bb99f267d6174098c279dc89ae85e2d6541fc78"
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-source-context-verification.json",
+            "sha256": "c5d48a13d0a9d55155b38bb2617015a90e17111cd63f669b12b74ee238cdb2ba",
+            "bytes": 9372
+          },
+          {
+            "path": "compatibility/rc/control-value-accessor-declaration-subjects.json",
+            "sha256": "1ea244030458af6823291ed0f92dad078a8dd00f813b9e766184286eeb365c66",
+            "bytes": 4505
+          },
+          {
+            "path": "compatibility/rc/packed-cva-current-artifact-paired-qualification.json",
+            "sha256": "bcb1a323aeff72c7f45db5cb1ed89ae7609b05bc867e3886f6c11de521182111"
+          }
+        ]
+      }
+    },
+    {
+      "file": "legacy-table/table.ts",
+      "module": "@angular/core",
+      "symbol": "assertInInjectionContext",
+      "candidate_source_sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex primary implementer",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/table-virtual-context-requalified-boundaries.json",
+        "sha256": "589ffee7e1b8b90858ff9db80d1f7a5a7a872575cf5dcf4fbc5fb23d021d3897"
+      },
+      "current_role": {
+        "file": "legacy-table/table.ts",
+        "module": "@angular/core",
+        "symbol": "assertInInjectionContext",
+        "candidate_source_sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+        "references": [
+          {
+            "line": 90,
+            "kind": "context-guard-call",
+            "expression": "assertInInjectionContext(MatLegacyTable)",
+            "owner": "MatLegacyTable",
+            "scope": "constructor() {\n    if (arguments.length)\n        throw new Error('MatLegacyTable manual dependency arguments are not supported.');\n    assertInInjectionContext(MatLegacyTable);\n    super();\n}"
+          }
+        ],
+        "manual_fallback": "strict DI-only boundary"
+      },
+      "decision": "Fresh existing domain inspection binds this imported public table role and compares it with its retained diagnostic case, excluding only source identity and observation line numbers. Metadata expressions, enum values/members and constructor guard scope remain unchanged. The complete preceding table is recovered by reversing only the new local helper import and class decorator. Its parent-construction interaction has separate genuine-minimum node-DI, strict declarations and Angular22 full/partial AOT diagnostics. Prior namespace/metadata/guard receipts retain their exact bytes and limited scope. This requalifies only the named public role, without native legacy-view, packed, actual21 compiler, floor, new helper-use or upstream SHA clearance.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/historical-menu-import-requalification-proof.json",
+          "sha256": "259b948fecd3920629aab127d03d388882cc52753adecbd3ae4017bd01a16e0a"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-import-requalification-inputs.json",
+          "sha256": "a2cb2a361fce6ad71af5722c3c1b58ed22ef6dc3965f4b4e0d1b1e9fe68e499b"
+        },
+        {
+          "path": "scripts/historical-menu-import-requalification.mjs",
+          "sha256": "44fd6fe1c9e4718177a5aa50e28b328823d211ed41befddb172f6208a58da92a"
+        },
+        {
+          "path": "tests/historical_menu_import_requalification_probe.mjs",
+          "sha256": "67413d330344def22f8559901714c2943328a7d1e83e2c41afb6ec78a4b7382b"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-implementation-decision.json",
+          "sha256": "3d0c87a6a9e02ef6d72fd8777db3385672e3f4edad4e50db0ae875df4d992a80"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-minimum-api-diagnostic.json",
+          "sha256": "d839e740a4ea8628d075dc50cd89e182e1fd5d81464a1ee5475d825a5da873fc"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-runtime-diagnostic.json",
+          "sha256": "ac1ae2ac0c9ef82f9fc156c7871a7d1268e2864f965ff1ca676e8e4324e4aeb8"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-cyph-sanity.json",
+          "sha256": "8ed9960741767b26652f3ddb045a0308556f5e743c67cad022aa29616d59ce69"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-current-context-requalification.json",
+          "sha256": "793198474791acceedbc9f7d5630fa0d8f892de46d9e951cb56b15b7ceaa6f22"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-injection-context-boundaries.json",
+          "sha256": "778ae78ed06b8e70a9a0edeb5a0650b3473437024cf5849ac624b146a000d57f"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        },
+        {
+          "path": "compatibility/rc/table-virtual-context-evidence-inputs.json",
+          "sha256": "2a7c03164146767396417f65e73f6cb63a637ff25a3af4635ea86ee0314de0e0"
+        },
+        {
+          "path": "compatibility/rc/table-virtual-context-evidence-requalification.json",
+          "sha256": "44f20e3047f0f424f2f252e90e3abea92dba164e1d3a79180325efec25b75418"
+        },
+        {
+          "path": "scripts/table-virtual-context-requalification.mjs",
+          "sha256": "0632b197418ee233b6e847771781e07179c139de4acae041b7d935d4b9af32d5"
+        },
+        {
+          "path": "compatibility/rc/table-virtual-context-source-proof.json",
+          "sha256": "d9e678d371977e7a10d6439d0b53280108439f352b053fd85e412de91d1b7602"
+        },
+        {
+          "path": "compatibility/rc/table-virtual-context-evidence-controls.json",
+          "sha256": "26b17cd0c67a320f690e575f5c09f64f851e24da985fd3ee906646f0ac4dee62"
+        },
+        {
+          "path": "tests/table_virtual_context_requalification_probe.mjs",
+          "sha256": "9aa6e2fff33c3c0f267ab718fea24afa06bec0c61c264e034f1cb5b2cab3beb3"
+        },
+        {
+          "path": "scripts/class-decorator-use-review.mjs",
+          "sha256": "2752ccbff10493a96b99942d195a9aaf3b78bda5633d958c39082c44648a6048"
+        },
+        {
+          "path": "scripts/framework-enum-use-review.mjs",
+          "sha256": "ee01c9e41d93984c7df508d8e34a15c6d18623d3e888e3d42028346980851ce8"
+        },
+        {
+          "path": "scripts/current-injection-context-review.mjs",
+          "sha256": "8b23e70d0281ffc731fa919a0d9dbb286625a6f34b5cb256b2286398e34ce4c3"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-inputs.json",
+          "sha256": "561af74da42f6e40cf5057711eb9009182273c20a33ae8ec6f65886fdfcdc54f"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-source-proof.json",
+          "sha256": "e9ef9c1f4e189c5bf94ea7c3142e35087837f68ff3e5038f9b81083c3db89315"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-class-diagnostic.json",
+          "sha256": "678050c882861406257e514671cff6d4dc3bd090741e5cbeca9ba77bbb8b2eab"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-enum-diagnostic.json",
+          "sha256": "43de9818184d0ac7ff674a9b2fc249213977804c0c80eb66005b3cb49129a93f"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-changes.diff",
+          "sha256": "739f72ac0d4f137e363d7d32562f3893d50427705397cec1694601cc504f9c62"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-prior-contexts.json.gz",
+          "sha256": "2fd14a8dc3b8b2aa8f346be69fd1c42573ca81c53060f5e886e3b3a37028dd27"
+        },
+        {
+          "path": "tests/metadata_current_profile_probe.mjs",
+          "sha256": "432912ec2c63781275499bac2fb4eb0f39dc820f6dc5ff86aa8514b95f5a1086"
+        },
+        {
+          "path": "tests/class_decorator_use_probe.mjs",
+          "sha256": "cb263a28a23bbd978b7747362b5e7706e2e349bb1dce42a5006c8572292b5762"
+        },
+        {
+          "path": "tests/framework_enum_use_probe.mjs",
+          "sha256": "652180c3044e983f869df686dddf4bf29e69f0a62abd5757f37be0b7ea4c852e"
+        },
+        {
+          "path": "tests/test_class_decorator_uses.py",
+          "sha256": "ffc54f5ee062b9b07c9826dc15e5222dec48c522c34497ab3f9b4da7d4611de6"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-replay-inputs.json",
+          "sha256": "dc0565b7df14dcae1ba58ce978432ef58e4cc1ba652b9d608e2716285e3a8f49"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-replay-preimages.json.gz",
+          "sha256": "452d60b904c5337b2f44d5b2c7d5ec49b53be5fe75dbf9f93eb0a28ac8f4f76b"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-table-replay-controls.json",
+          "sha256": "3afb78fd51c2204aae1807d98dda793ab59d86ae718571e65da911982396cd1c"
+        },
+        {
+          "path": "compatibility/rc/metadata-current-profile-table-replay.diff",
+          "sha256": "c8eb16fe17b500bf017a852ba9cc4128be02452dc31dc494bad9b529b3ddbfa1"
+        }
+      ],
+      "source_checker_requalification": {
+        "source_parent": "6eae6ac87f20e85d78166be94fa49913d608cf86",
+        "scope": "Existing individual decision, subject bytes and receipt scope retained. The current class/enum populations are explicit; complete preceding semantic validators and public namespace/type/protocol machinery are preserved, with current-only enum type-import rejection added. Old source/protocol controls remain and new population/retirement controls pass. No product behavior, native/packed/AOT/floor or upstream qualification is added.",
+        "current_metadata_role": null,
+        "source_proof": {
+          "path": "compatibility/rc/metadata-current-profile-source-proof.json",
+          "sha256": "e9ef9c1f4e189c5bf94ea7c3142e35087837f68ff3e5038f9b81083c3db89315"
+        },
+        "historical_table_replay": {
+          "scope": "Replay only the historical table-review independent checker/producer receipts. Current table/helper/legacy API source and all15 corruption controls stay actual. Imported current domain implementations are justified by the independently checked complete preserved validator/helper bodies; current whole populations have separate genuine namespace diagnostics.",
+          "original_fifteen_control_bodies_recovered_exactly": true,
+          "all_fifteen_controls_reexecuted": true,
+          "current_table_helper_and_product_source_unchanged": true
+        }
+      }
+    },
+    {
+      "file": "legacy-tabs/internal/after-tab-header-render.ts",
+      "module": "@angular/core",
+      "symbol": "AfterRenderRef",
+      "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex primary implementer",
+      "decision": "The tab-header helper imports the public AfterRenderRef interface as a type only. Its single nullable local registration is assigned from afterNextRender and its public zero-argument destroy method cancels that registration on observable teardown; the application and supplied injector are not destroyed. Whole authenticated 21.x/main minimum declarations resolve the interface and cancellation signature without deprecated, experimental or internal tags, and the type import is erased from emitted JavaScript. The unchanged family replay receipts cover cancellation and owner destruction with genuine current application callbacks. This dependency judgment does not certify actual legacy instances/node DI, native paint, packed artifacts or complete consumer floors.",
+      "source_binding": {
+        "file": "legacy-tabs/internal/after-tab-header-render.ts",
+        "module": "@angular/core",
+        "symbol": "AfterRenderRef",
+        "type_only": true,
+        "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+        "family": "tab-header"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "tests/render_registration_type_probe.mjs",
+          "sha256": "997fb56e4eb2695681eaef44c8a0eea77faf98fc69d6f2548f55fba651d2b611"
+        },
+        {
+          "path": "tests/test_render_registration_types.py",
+          "sha256": "613891dbf9ffae0ff458f8890f6ebad224e90c56d033c17617aa02c254c240d3"
+        },
+        {
+          "path": "scripts/injector-render-use-review.mjs",
+          "sha256": "88a9c0011de26bc83e67ebe19e82421eecc036a05cb866aef0a7df1a0cc4cdbf"
+        },
+        {
+          "path": "scripts/material-public-subjects.mjs",
+          "sha256": "4e8be10a18695b5543f4a1f22509f0dfeb1a4132f48c9b0a1fefb5410e459074"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        },
+        {
+          "path": "scripts/ng-zone-public-subjects.mjs",
+          "sha256": "0eb7c8966e8c1e8fc0e974a2c25f48e32c28a7d5b6f7448df839a6e67866763d"
+        },
+        {
+          "path": "compatibility/rc/ng-zone-public-subjects.json",
+          "sha256": "5704215458c70cadd96a5a256b90abf45b1828e661e9f02c3472e6a818efa175"
+        },
+        {
+          "path": "compatibility/rc/render-registration-cyph-source-sanity.json",
+          "sha256": "c69332738c410650ce9f76302cb719e6ecc96bee2ceb935c9daa6a9166af04e7"
+        },
+        {
+          "path": "compatibility/rc/injector-render-tab-header-current-diagnostic.json",
+          "sha256": "d86cd940175355dae05705df98392f4c4de2d29bc2e2524097a738fa0b9e2fe8"
+        },
+        {
+          "path": "tests/tab_header_render_runtime_probe.mjs",
+          "sha256": "b021bac33822cfe3d04117968ce1a15a6441e0d5889b095c1a05922d664f3d46"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/after-tab-header-render.ts",
+      "module": "@angular/core",
+      "symbol": "ApplicationRef",
+      "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex primary implementer",
+      "decision": "The tab-header helper uses the stable public ApplicationRef class as a lookup token in get(ApplicationRef, null), with no direct application creation, destruction or application-member access. A missing application preserves the manual historical zone route; an existing application permits afterNextRender registration using the supplied injector. Complete minimum declarations authenticate the public token export and compile the actual helper; prior source-bound family receipts execute the current application path and manual fallback. ApplicationRef is not repurposed as an owned render-registration handle. This closes this token/guard use, with actual legacy factories/node DI, native/packed and complete floor qualification still separate.",
+      "source_binding": {
+        "file": "legacy-tabs/internal/after-tab-header-render.ts",
+        "module": "@angular/core",
+        "symbol": "ApplicationRef",
+        "type_only": false,
+        "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+        "family": "tab-header"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "tests/render_registration_type_probe.mjs",
+          "sha256": "997fb56e4eb2695681eaef44c8a0eea77faf98fc69d6f2548f55fba651d2b611"
+        },
+        {
+          "path": "tests/test_render_registration_types.py",
+          "sha256": "613891dbf9ffae0ff458f8890f6ebad224e90c56d033c17617aa02c254c240d3"
+        },
+        {
+          "path": "scripts/injector-render-use-review.mjs",
+          "sha256": "88a9c0011de26bc83e67ebe19e82421eecc036a05cb866aef0a7df1a0cc4cdbf"
+        },
+        {
+          "path": "scripts/material-public-subjects.mjs",
+          "sha256": "4e8be10a18695b5543f4a1f22509f0dfeb1a4132f48c9b0a1fefb5410e459074"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        },
+        {
+          "path": "scripts/ng-zone-public-subjects.mjs",
+          "sha256": "0eb7c8966e8c1e8fc0e974a2c25f48e32c28a7d5b6f7448df839a6e67866763d"
+        },
+        {
+          "path": "compatibility/rc/ng-zone-public-subjects.json",
+          "sha256": "5704215458c70cadd96a5a256b90abf45b1828e661e9f02c3472e6a818efa175"
+        },
+        {
+          "path": "compatibility/rc/render-registration-cyph-source-sanity.json",
+          "sha256": "c69332738c410650ce9f76302cb719e6ecc96bee2ceb935c9daa6a9166af04e7"
+        },
+        {
+          "path": "compatibility/rc/injector-render-tab-header-current-diagnostic.json",
+          "sha256": "d86cd940175355dae05705df98392f4c4de2d29bc2e2524097a738fa0b9e2fe8"
+        },
+        {
+          "path": "tests/tab_header_render_runtime_probe.mjs",
+          "sha256": "b021bac33822cfe3d04117968ce1a15a6441e0d5889b095c1a05922d664f3d46"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/after-tab-header-render.ts",
+      "module": "@angular/core",
+      "symbol": "Injector",
+      "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex primary implementer",
+      "decision": "This runtime Injector import is both a public captured DI token and a nullable type. tabHeaderRenderInjector checks the public context boundary, returns inject(Injector) inside that context and returns null for manual construction. The render helper conditionally resolves ApplicationRef with the stable public null-fallback get overload and passes the same context to afterNextRender. Real current applications exercise captured-context initial alignment, pagination, stable zone timing, once-only completion, cancellation and lookup failure cleanup in development/production and zoneful/zoneless modes. Header host/item geometry and ink-bar services are explicit protocols and Angular decorators are removed. This closes the Injector capture/type/get dependency only, not actual legacy header node DI or native/packed geometry.",
+      "source_binding": {
+        "file": "legacy-tabs/internal/after-tab-header-render.ts",
+        "module": "@angular/core",
+        "symbol": "Injector",
+        "family": "tab-header",
+        "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+        "helper": "export function afterTabHeaderRender(zone: NgZone, injector: Injector | null): Observable<void> {\n  return new Observable<void>(subscriber => {\n    const stable = zone.onStable.subscribe(() => subscriber.next());\n    let rendered: AfterRenderRef | null = null;\n    try {\n      if (injector?.get(ApplicationRef, null)) {\n        rendered = afterNextRender(() => {\n          if (zone.isStable) {\n            subscriber.next();\n          }\n        }, {injector});\n      }\n    } catch (error) {\n      stable.unsubscribe();\n      throw error;\n    }\n\n    return () => {\n      stable.unsubscribe();\n      rendered?.destroy();\n    };\n  }).pipe(take(1));\n}",
+        "gets": [
+          "injector?.get(ApplicationRef, null)"
+        ],
+        "renders": [
+          "afterNextRender(() => {\n          if (zone.isStable) {\n            subscriber.next();\n          }\n        }, {injector})"
+        ],
+        "ownership": "Borrow supplied injector; only the returned render registration is destroyed",
+        "capture": true
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/injector-render-type-current-diagnostic.json",
+          "sha256": "0e4b639eb6052ab3df0dfa9991285084785d4a017638966416315ff3db4cd02b"
+        },
+        {
+          "path": "scripts/injector-render-use-review.mjs",
+          "sha256": "88a9c0011de26bc83e67ebe19e82421eecc036a05cb866aef0a7df1a0cc4cdbf"
+        },
+        {
+          "path": "tests/injector_render_type_probe.mjs",
+          "sha256": "a43aa38be43c5d653f88675517561bf674d28543c59adb6dc9f721c276a27107"
+        },
+        {
+          "path": "tests/test_injector_render_current.py",
+          "sha256": "a4b156cf6bcce337efaa9462d8dceaf3c2a66d33aaf6b40d38ddf47008ba020b"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        },
+        {
+          "path": "scripts/material-public-subjects.mjs",
+          "sha256": "4e8be10a18695b5543f4a1f22509f0dfeb1a4132f48c9b0a1fefb5410e459074"
+        },
+        {
+          "path": "scripts/ng-zone-public-subjects.mjs",
+          "sha256": "0eb7c8966e8c1e8fc0e974a2c25f48e32c28a7d5b6f7448df839a6e67866763d"
+        },
+        {
+          "path": "compatibility/rc/ng-zone-public-subjects.json",
+          "sha256": "5704215458c70cadd96a5a256b90abf45b1828e661e9f02c3472e6a818efa175"
+        },
+        {
+          "path": "compatibility/rc/injector-render-tab-header-current-diagnostic.json",
+          "sha256": "d86cd940175355dae05705df98392f4c4de2d29bc2e2524097a738fa0b9e2fe8"
+        },
+        {
+          "path": "compatibility/rc/injector-render-cyph-source-sanity.json",
+          "sha256": "eef1d226f0716368f0e23a3bf38a0cf88eb3bb84575c7bafbbdf55f5c58d79d5"
+        },
+        {
+          "path": "tests/tab_header_render_runtime_probe.mjs",
+          "sha256": "b021bac33822cfe3d04117968ce1a15a6441e0d5889b095c1a05922d664f3d46"
+        },
+        {
+          "path": "tests/test_tab_header_render_runtime.py",
+          "sha256": "04a8b25362a88503e75b81725d8fcf88d0052229984fc5aabdd01c9179618028"
+        },
+        {
+          "path": "tests/tab_header_render_subject.mjs",
+          "sha256": "d920286a25927cd05b8e5703a89f7661c2050f3827e61ee33e97c970221a9619"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/after-tab-header-render.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex primary implementer",
+      "decision": "The tab-header helper imports NgZone only as its supplied-parameter type. It retains the historical onStable event subscription, tests the public isStable boolean before publishing a new current-render callback, and unsubscribes its zone observer on teardown or registration failure. Complete current Core declarations authenticate NgZone and these members without deprecated, experimental or internal tags; the type import is erased from JavaScript. The unchanged family receipts preserve original/current zoneful timing and current zoneless application callbacks with explicit replay/protocol limitations. No new zone implementation, constructor ownership, Angular node DI or complete runtime/compiler/RxJS floor qualification is claimed.",
+      "source_binding": {
+        "file": "legacy-tabs/internal/after-tab-header-render.ts",
+        "module": "@angular/core",
+        "symbol": "NgZone",
+        "type_only": true,
+        "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+        "family": "tab-header"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "tests/render_registration_type_probe.mjs",
+          "sha256": "997fb56e4eb2695681eaef44c8a0eea77faf98fc69d6f2548f55fba651d2b611"
+        },
+        {
+          "path": "tests/test_render_registration_types.py",
+          "sha256": "613891dbf9ffae0ff458f8890f6ebad224e90c56d033c17617aa02c254c240d3"
+        },
+        {
+          "path": "scripts/injector-render-use-review.mjs",
+          "sha256": "88a9c0011de26bc83e67ebe19e82421eecc036a05cb866aef0a7df1a0cc4cdbf"
+        },
+        {
+          "path": "scripts/material-public-subjects.mjs",
+          "sha256": "4e8be10a18695b5543f4a1f22509f0dfeb1a4132f48c9b0a1fefb5410e459074"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        },
+        {
+          "path": "scripts/ng-zone-public-subjects.mjs",
+          "sha256": "0eb7c8966e8c1e8fc0e974a2c25f48e32c28a7d5b6f7448df839a6e67866763d"
+        },
+        {
+          "path": "compatibility/rc/ng-zone-public-subjects.json",
+          "sha256": "5704215458c70cadd96a5a256b90abf45b1828e661e9f02c3472e6a818efa175"
+        },
+        {
+          "path": "compatibility/rc/render-registration-cyph-source-sanity.json",
+          "sha256": "c69332738c410650ce9f76302cb719e6ecc96bee2ceb935c9daa6a9166af04e7"
+        },
+        {
+          "path": "compatibility/rc/injector-render-tab-header-current-diagnostic.json",
+          "sha256": "d86cd940175355dae05705df98392f4c4de2d29bc2e2524097a738fa0b9e2fe8"
+        },
+        {
+          "path": "tests/tab_header_render_runtime_probe.mjs",
+          "sha256": "b021bac33822cfe3d04117968ce1a15a6441e0d5889b095c1a05922d664f3d46"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/after-tab-header-render.ts",
+      "module": "@angular/core",
+      "symbol": "afterNextRender",
+      "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Codex primary implementer",
+      "decision": "The tab-header helper calls the stable public afterNextRender callback overload with the exact supplied injector options object. Complete current minimum Core declarations resolve its actual callback call without deprecation; the returned AfterRenderRef is the only registration canceled by this helper. The owned adapter preserves historical zone events while permitting stable current zoneless views to finish rendering, with one-shot observable completion through take(1). Retained source-bound family execution covers callback delivery, cancellation, registration errors and owner destruction; it executes genuine current applications and replayed source members with controlled geometry/services. This use introduces no style or consumer API changes and does not establish actual legacy node DI, native/packed or full floor acceptance.",
+      "source_binding": {
+        "file": "legacy-tabs/internal/after-tab-header-render.ts",
+        "module": "@angular/core",
+        "symbol": "afterNextRender",
+        "type_only": false,
+        "candidate_source_sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+        "family": "tab-header"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/render-registration-public-source-proof.json",
+          "sha256": "823a1a32abaec2725f9f3cb4eada906b7017bd4099a901bfb8a20d28215a4b3c"
+        },
+        {
+          "path": "tests/render_registration_type_probe.mjs",
+          "sha256": "997fb56e4eb2695681eaef44c8a0eea77faf98fc69d6f2548f55fba651d2b611"
+        },
+        {
+          "path": "tests/test_render_registration_types.py",
+          "sha256": "613891dbf9ffae0ff458f8890f6ebad224e90c56d033c17617aa02c254c240d3"
+        },
+        {
+          "path": "scripts/injector-render-use-review.mjs",
+          "sha256": "88a9c0011de26bc83e67ebe19e82421eecc036a05cb866aef0a7df1a0cc4cdbf"
+        },
+        {
+          "path": "scripts/material-public-subjects.mjs",
+          "sha256": "4e8be10a18695b5543f4a1f22509f0dfeb1a4132f48c9b0a1fefb5410e459074"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        },
+        {
+          "path": "scripts/ng-zone-public-subjects.mjs",
+          "sha256": "0eb7c8966e8c1e8fc0e974a2c25f48e32c28a7d5b6f7448df839a6e67866763d"
+        },
+        {
+          "path": "compatibility/rc/ng-zone-public-subjects.json",
+          "sha256": "5704215458c70cadd96a5a256b90abf45b1828e661e9f02c3472e6a818efa175"
+        },
+        {
+          "path": "compatibility/rc/render-registration-cyph-source-sanity.json",
+          "sha256": "c69332738c410650ce9f76302cb719e6ecc96bee2ceb935c9daa6a9166af04e7"
+        },
+        {
+          "path": "compatibility/rc/injector-render-tab-header-current-diagnostic.json",
+          "sha256": "d86cd940175355dae05705df98392f4c4de2d29bc2e2524097a738fa0b9e2fe8"
+        },
+        {
+          "path": "tests/tab_header_render_runtime_probe.mjs",
+          "sha256": "b021bac33822cfe3d04117968ce1a15a6441e0d5889b095c1a05922d664f3d46"
+        }
+      ]
+    }
+  ],
+  "artifact_or_audit_admission_granted": false,
+  "g11_claim": "not-passed"
+}
