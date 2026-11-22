@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='063e5f68f0313e9ed03887f61dcdacd48455293d2dc5a7afcd5fab06656765e1', bytes=76291)))
+                sha256='fb32141ae54dc72db832cf5d1a0fb6f5e9a3305d1ed801385f6f38a1e2ffd6dc', bytes=77352)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 14
+            assert [row['path'] for row in history] == [owner_path] * 15
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -487,7 +487,36 @@ class CurrentSassToolReferences:
                 assert viewport_motion[field] == peer_role[field]
             viewport_steps = viewport_motion['transitions']
             assert [len(step['rows']) for step in viewport_steps] == [6, 3]
-            final_steps = [retained_bidi_step, *peer_steps, *viewport_steps]
+            tab_base = json.loads(self._member(owner_source['tab_base_successor']))
+            assert tab_base['schema_version'] == 1
+            assert tab_base['role'] == 'current-inventory-main-tab-base-source-successor'
+            assert tab_base['previous'] == owner_source['viewport_motion_successor']
+            for field in ('source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+                          'artifact_or_audit_admission_granted', 'g11_claim'):
+                assert tab_base[field] == viewport_motion[field]
+            tab_base_step = tab_base['transition']
+            assert len(tab_base_step['rows']) == 10
+            f9_fixture = tab_base['f9_fixture']
+            fixture_path = f9_fixture['path']
+            assert fixture_path == 'tests/test_authored_f9_physical_successor.py'
+            fixture_commit, fixture_parent = f9_fixture['source_commit'], f9_fixture['source_parent']
+            assert fixture_parent == tab_base_step['source_commit']
+            assert f9_fixture['after']['path'] == fixture_path
+            assert f9_fixture['before'] == next(ref for ref in previous_roster['support'] if ref['path'] == fixture_path)
+            actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                '-n', '1', fixture_commit], cwd=self.root, env=bidi_env, text=True).strip()
+            assert actual_parent == fixture_commit + ' ' + fixture_parent
+            actual_fixture_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                fixture_parent + '..HEAD', '--', fixture_path], cwd=self.root, env=bidi_env, text=True).strip()
+            assert actual_fixture_history == fixture_commit
+            archived_fixture = '0bb3b83cadead8e414ff1ca5538a237e8dce48e6'
+            fixture_images = _git_images(self.root, [dict(commit=rev, path=fixture_path)
+                for rev in (archived_fixture, fixture_parent, fixture_commit)])
+            fixture_before = fixture_images[fixture_parent, fixture_path]
+            _matches(fixture_before, f9_fixture['before'])
+            assert fixture_images[archived_fixture, fixture_path] == fixture_before
+            assert self._member(f9_fixture['after']) == fixture_images[fixture_commit, fixture_path]
+            final_steps = [retained_bidi_step, *peer_steps, *viewport_steps, tab_base_step]
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
