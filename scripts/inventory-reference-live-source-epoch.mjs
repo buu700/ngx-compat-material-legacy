@@ -13,10 +13,13 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {prepareInventoryReferenceSourceMetadata as prepareSource,INVENTORY_REFERENCE_LEDGER as LEDGER} from './inventory-reference-proposal.mjs';
+import {prepareInventoryReferenceSourceMetadata as prepareSource,INVENTORY_REFERENCE_LEDGER as LEDGER,INVENTORY_REFERENCE_PATH} from './inventory-reference-proposal.mjs';
 const SELF='scripts/inventory-reference-live-source-epoch.mjs';
-const GUARD='scripts/inventory-reference-proposal.mjs',GUARD_SHA='9d460ad966ad9d9aa46ee8057c2ca85ab14d9ecdef6b2437b0f38a924a3876d6';
+const GUARD='scripts/inventory-reference-proposal.mjs',GUARD_SHA='42ed2d3e1aa8626faccaf43e02f247921b569d8a5640636a5e2bc7c3ed936aa9';
 const GUARD_FUNCTION_SHA='e3f047b6b7ea04dda4f794f5c89c95274747d2ff7d6105bf12ded3a93835da15';
+const CURRENT_OWNER='compatibility/rc/current-sass-inventory-owner-source-v1.json';
+const DE40_COMMIT='2f67cf16620b7a91cd25c029f814f9744d187a88';
+const DE40_LEDGER={path:LEDGER,sha256:'1d8f77efd3e8e2e2b4149db1fdb6255403864371c87ce7dc794b124221186035',bytes:5371309};
 const PACKET='compatibility/rc/parent-main-ledger-source-epoch-v1.json';
 const PACKET_SHA='b222f47db598e2052357824e90c91bedbaebb5cea21a7a092e431b4749e5c4d7';
 const START='c57f17ac5d05f7fee91f8d8cf7a033c7aa4a6ede';
@@ -218,6 +221,26 @@ function validateDe40Successor(root,prior,live){
  const commit='2f67cf16620b7a91cd25c029f814f9744d187a88',parent='16d813c667e6e0a40462a95cf5550feddb9dbc1f',id='de40f2eec4c0eeadfa40fba040f5c9dcbb1ea8c4';assert.equal(git(root,['rev-parse',commit+'^']).toString().trim(),parent);git(root,['merge-base','--is-ancestor','b266037512764956bf88ad508756bc90373bd7f2',parent]);git(root,['merge-base','--is-ancestor',commit,'HEAD']);const before=git(root,['show',parent+':'+LEDGER]),after=git(root,['show',commit+':'+LEDGER]);assert.equal(hash(before),SELECTOR_LIVE);assert.equal(hash(after),'1d8f77efd3e8e2e2b4149db1fdb6255403864371c87ce7dc794b124221186035');assert.ok(before.equals(prior));assert.ok(after.equals(live));const a=decode(before),b=decode(after),changed=[],rawOnly=[];assert.deepEqual([...a.entries.keys()],[...b.entries.keys()]);const meta=x=>Object.fromEntries(Object.entries(x).filter(([key])=>key!=='entries'));assert.deepEqual(meta(a.data),meta(b.data));for(const [sha,row] of a.entries){if(!isDeepStrictEqual(row,b.entries.get(sha)))changed.push(sha);else if(a.rawEntries.get(sha)!==b.rawEntries.get(sha))rawOnly.push(sha);}assert.deepEqual(changed,[id]);assert.deepEqual(rawOnly,[]);const raw=before.toString('utf8'),old=a.rawEntries.get(id),next=b.rawEntries.get(id),at=raw.indexOf(old);assert.ok(at>=0);assert.equal(raw.indexOf(old,at+old.length),-1);assert.ok(Buffer.from(raw.slice(0,at)+next+raw.slice(at+old.length)).equals(after));return {transitions:24,changed_entry_identities:168,tooltip_source_only:true,dialog_source_only:true,exclusion_source_only:true,owned_metadata_source_only:true,owned_selector_source_only:true,de40_source_only:true};
 }
 
+function currentLedgerHistory(root, source, live) {
+ const verified = new Map(source.bound.map(ref => [ref.path, ref]));
+ const inventory = verified.get(INVENTORY_REFERENCE_PATH);
+ assert.ok(inventory, 'missing authenticated current historical inventory');
+ assert.equal(source.verifier.current_inventory_sha256, inventory.sha256);
+ const owner = verified.get(CURRENT_OWNER);
+ assert.ok(owner, 'missing authenticated current inventory owner');
+ const bytes = readEvidenceMember(root, owner.path);
+ match(bytes, owner);
+ const histories = JSON.parse(bytes).domain_tool_history.filter(row => row.path === LEDGER);
+ assert.equal(histories.length, 1);
+ const [history] = histories;
+ // The inventory owner already verifies the complete Git path history and its physical after-image.
+ assert.equal(history.base, DE40_COMMIT);
+ assert.deepEqual(history.before, DE40_LEDGER);
+ assert.deepEqual(history.after, verified.get(LEDGER));
+ match(live, history.after);
+ return history;
+}
+
 /** Authenticates a current physical source epoch; does not approve audit rows or replace any ledger image. */
 export function prepareInventoryReferenceLiveSourceEpoch({root,read=path=>readEvidenceMember(root,path),additionalPaths=[]}={}){
  assert.equal(typeof root,'string');return epochTransaction(root,()=>buildLiveSourceEpoch({root,read,additionalPaths}));
@@ -231,8 +254,8 @@ function buildLiveSourceEpoch({root,read,additionalPaths}){
  assert.equal(hash(loadedGuard),GUARD_SHA);assert.equal(hash(readEvidenceMember(root,GUARD)),GUARD_SHA);
  assert.equal(hash(Buffer.from(Function.prototype.toString.call(prepareSource))),GUARD_FUNCTION_SHA);
  const source=prepareSource({root,read,prebindPaths:[SELF,PACKET,NEXT,RECEIPT,TOOLTIP_RECEIPT,TOOLTIP_REPORT,TOOLTIP_STYLE,DIALOG_RECEIPT,EXCLUSION_RECEIPT,EXCLUSION_PRIOR,OWNED_RECEIPT,SELECTOR_RECEIPT,LEDGER,...additionalPaths]});assert.equal(source.line,'main');
- assert.equal(source.verifier.current_inventory_sha256,INVENTORY);
  const physical=path=>readEvidenceMember(root,path),initialLedger=physical(LEDGER);
+ const latest = currentLedgerHistory(root, source, initialLedger);
  const fixed=[{path:SELF,sha256:hash(IMAGE),bytes:IMAGE.length},{path:PACKET,sha256:PACKET_SHA,bytes:initialPacket.length},
   {path:RECEIPT,sha256:RECEIPT_SHA,bytes:physical(RECEIPT).length},{path:NEXT,sha256:NEXT_SHA,bytes:nextBytes.length},
   {path:TOOLTIP_RECEIPT,sha256:TOOLTIP_RECEIPT_SHA,bytes:physical(TOOLTIP_RECEIPT).length},{path:TOOLTIP_REPORT,sha256:TOOLTIP_REPORT_SHA,bytes:physical(TOOLTIP_REPORT).length},{path:TOOLTIP_STYLE,sha256:TOOLTIP_STYLE_SHA,bytes:physical(TOOLTIP_STYLE).length},
@@ -240,13 +263,34 @@ function buildLiveSourceEpoch({root,read,additionalPaths}){
   {path:EXCLUSION_RECEIPT,sha256:EXCLUSION_RECEIPT_SHA,bytes:physical(EXCLUSION_RECEIPT).length},{path:EXCLUSION_PRIOR,sha256:EXCLUSION_PRIOR_SHA,bytes:physical(EXCLUSION_PRIOR).length},
   {path:OWNED_RECEIPT,sha256:OWNED_RECEIPT_SHA,bytes:physical(OWNED_RECEIPT).length},
   {path:SELECTOR_RECEIPT,sha256:SELECTOR_RECEIPT_SHA,bytes:physical(SELECTOR_RECEIPT).length},
-  {path:LEDGER,sha256:'1d8f77efd3e8e2e2b4149db1fdb6255403864371c87ce7dc794b124221186035',bytes:initialLedger.length},
+  latest.after,
   ...additionalPaths.map(path=>{const raw=physical(path);return {path,sha256:hash(raw),bytes:raw.length};})];
  const checkPhysical=()=>{for(const ref of fixed)match(physical(ref.path),ref);assert.ok(physical(SELF).equals(IMAGE));assert.ok(physical(LEDGER).equals(initialLedger));};
  const checkInputs=()=>{checkPhysical();for(const ref of fixed){checkPhysical();const raw=read(ref.path);checkPhysical();assert.ok(Buffer.isBuffer(raw));match(raw,ref);}checkPhysical();};
  checkInputs();const receiptBytes=physical(RECEIPT),receipt=JSON.parse(receiptBytes);assert.equal(receipt.selected_sha,'18cedc7375bf0ab0590c9a984e5d380d52610ccc');assert.equal(receipt.ledger_before_sha256,'bf569445a6013f402c44252ddf1afb2de803e6a0a5c9f9ccf1a6f322fd251544');assert.equal(receipt.ledger_after_sha256,PRIOR_LIVE);assert.equal(receipt.unselected_raw_entries,1696);assert.equal(receipt.unselected_concatenated_raw_sha256,'ce89d5c3a00ec4e06a1ceaee910d3c7c6bf140913592e07be07bc7dbf05a3c19');
  const packet=JSON.parse(initialPacket),next=JSON.parse(nextBytes),tooltipReceipt=physical(TOOLTIP_RECEIPT),tooltipReport=physical(TOOLTIP_REPORT),tooltipStyle=physical(TOOLTIP_STYLE);let lineage;
- const check=()=>{source.assertCurrent();checkInputs();const prior=validateLineage(root,packet,source.after,receiptBytes);const tooltipImage=git(root,['show','e28364f10bc9c1f9219c9a18f0dbf9cffb267f57:'+LEDGER]);validateTooltipSuccessor(root,next,prior.prior,tooltipImage,tooltipReceipt,tooltipReport,tooltipStyle);const dialogImage=git(root,['show','64f87978200b2f9e75da7dd6eafc2c81e0f2ff49:'+LEDGER]);validateDialogSuccessor(root,tooltipImage,dialogImage,physical(DIALOG_RECEIPT));const exclusionImage=git(root,['show','252689f364aee65c5d755d4b16e91987f6e305a5:'+LEDGER]);validateExclusionSuccessor(root,dialogImage,exclusionImage,physical(EXCLUSION_RECEIPT),physical(EXCLUSION_PRIOR));const ownedImage=git(root,['show','0feac873886782da408d5894bbf1bb26862ec45c:'+LEDGER]);validateOwnedMetadataSuccessor(root,exclusionImage,ownedImage,physical(OWNED_RECEIPT));const selectorImage=git(root,['show','b266037512764956bf88ad508756bc90373bd7f2:'+LEDGER]);validateSelectorSuccessor(root,ownedImage,selectorImage,physical(SELECTOR_RECEIPT));const terminal=validateDe40Successor(root,selectorImage,initialLedger);checkInputs();source.assertCurrent();checkPhysical();return {...terminal,raw_only_formatting:prior.summary.raw_only_formatting};};
+ const check = () => {
+  source.assertCurrent();
+  checkInputs();
+  const prior = validateLineage(root, packet, source.after, receiptBytes);
+  const tooltipImage = git(root, ['show', 'e28364f10bc9c1f9219c9a18f0dbf9cffb267f57:' + LEDGER]);
+  validateTooltipSuccessor(root, next, prior.prior, tooltipImage, tooltipReceipt, tooltipReport, tooltipStyle);
+  const dialogImage = git(root, ['show', '64f87978200b2f9e75da7dd6eafc2c81e0f2ff49:' + LEDGER]);
+  validateDialogSuccessor(root, tooltipImage, dialogImage, physical(DIALOG_RECEIPT));
+  const exclusionImage = git(root, ['show', '252689f364aee65c5d755d4b16e91987f6e305a5:' + LEDGER]);
+  validateExclusionSuccessor(root, dialogImage, exclusionImage, physical(EXCLUSION_RECEIPT), physical(EXCLUSION_PRIOR));
+  const ownedImage = git(root, ['show', '0feac873886782da408d5894bbf1bb26862ec45c:' + LEDGER]);
+  validateOwnedMetadataSuccessor(root, exclusionImage, ownedImage, physical(OWNED_RECEIPT));
+  const selectorImage = git(root, ['show', 'b266037512764956bf88ad508756bc90373bd7f2:' + LEDGER]);
+  validateSelectorSuccessor(root, ownedImage, selectorImage, physical(SELECTOR_RECEIPT));
+  const ledgerAtDe40 = git(root, ['show', DE40_COMMIT + ':' + LEDGER]);
+  const {transitions, changed_entry_identities, ...scope} = validateDe40Successor(root, selectorImage, ledgerAtDe40);
+  checkInputs();
+  source.assertCurrent();
+  checkPhysical();
+  return {...scope, transitions: transitions + latest.commits.length, historical_changed_entry_identities: changed_entry_identities,
+   current_inventory_owner_transitions: latest.commits.length, raw_only_formatting: prior.summary.raw_only_formatting};
+ };
  const assertCurrent=()=>epochTransaction(root,check);lineage=check();const bound=new Map(source.bound.map(ref=>[ref.path,{...ref}]));
  for(const ref of fixed){const prior=bound.get(ref.path);if(prior)assert.deepEqual(prior,ref);else bound.set(ref.path,{...ref});}
  return {line:'main',liveLedger:Buffer.from(initialLedger),bound:structuredClone([...bound.values()]),lineage:structuredClone(lineage),assertCurrent,
