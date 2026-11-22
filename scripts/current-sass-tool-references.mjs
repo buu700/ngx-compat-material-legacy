@@ -837,7 +837,36 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const probePath='tests/current_sass_tool_reference_v4_probe.mjs';assert.equal(probe.before.path,probePath);assert.equal(probe.after.path,probePath);const probeOld=gitImages(root,[{commit:probe.source_parent,path:probePath}]).get(probe.source_parent+':'+probePath),probeNew=edited(probeOld,probe.edits);matches(probeOld,probe.before);matches(probeNew,probe.after);assert.ok(equalBytes(member(probe.after),probeNew));
   const liveTests=JSON.parse(member({path:'compatibility/rc/current-tool-live-matrix-test-source-successor-v1.json',sha256:'48c790715a8ae0d154bd5db0968675fe4031c84f80a70207de8411861bc8e1e7',bytes:1887}));assert.equal(liveTests.schema_version,1);assert.equal(liveTests.role,'current-tool-live-matrix-test-source-successor');assert.equal(liveTests.source_only,true);assert.equal(liveTests.historical_programs_executed,false);assert.equal(liveTests.artifact_or_audit_admission_granted,false);assert.deepEqual(liveTests.matrix_owner,MATRIX_OWNER);assert.deepEqual(liveTests.updates.map(x=>x.path),['tests/test_current_sass_tool_reference_v5.py','tests/test_current_tool_planner_successor.py']);
   const hintTests=JSON.parse(member({path:'compatibility/rc/current-tool-matrix-hint-id-test-successor-v1.json',sha256:'e9840c20968c9e1a405c228c04ab51371e1a8162907a32e60178b443dd893dfc',bytes:4608}));assert.equal(hintTests.schema_version,1);assert.equal(hintTests.role,'hint-id-current-matrix-test-source-successor');assert.equal(hintTests.source_only,true);assert.equal(hintTests.historical_programs_executed,false);assert.equal(hintTests.artifact_or_audit_admission_granted,false);assert.equal(hintTests.g11_claim,'not-passed');assert.equal(hintTests.source_base,'7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad');assert.deepEqual(hintTests.transitions.map(x=>x.path),liveTests.updates.map(x=>x.path));
-  const testMember=(update,next)=>{const live=liveTests.updates.find(x=>x.path===update.path);if(!live){assert.ok(equalBytes(member(update.after),next));return;}assert.deepEqual(live.before,update.after);const final=edited(next,live.edits);matches(final,live.after);const current=hintTests.transitions.find(x=>x.path===update.path);assert.deepEqual(current.before,live.after);const latest=edited(final,current.edits);matches(latest,current.after);assert.ok(equalBytes(member(current.after),latest));};
+  const testMember = (update, next) => {
+    const live = liveTests.updates.find(row => row.path === update.path);
+    if (!live) {
+      assert.ok(equalBytes(member(update.after), next));
+      return;
+    }
+    assert.deepEqual(live.before, update.after);
+    const final = edited(next, live.edits);
+    matches(final, live.after);
+    const current = hintTests.transitions.find(row => row.path === update.path);
+    assert.deepEqual(current.before, live.after);
+    const latest = edited(final, current.edits);
+    matches(latest, current.after);
+    if (update.path === 'tests/test_current_sass_tool_reference_v5.py') {
+      const path = update.path;
+      const parent = '626c84218867a6ee26bad830241441251d172ea5';
+      const commit = 'fd17e899601da8ce030b0d8e6ae444583ab8ff23';
+      const ref = {path, sha256: 'a1e7080a596b89d8aa3ae4e260c1dfdb90e291c93daa011afec92f9a603fcaf2', bytes: 5475};
+      const options = {cwd: root, env, encoding: 'utf8'};
+      assert.equal(execFileSync('git', ['--no-replace-objects', 'rev-list', '--parents', '-n', '1', commit], options).trim(),
+        commit + ' ' + parent);
+      assert.equal(execFileSync('git', ['--no-replace-objects', 'log', '--format=%H', parent + '..HEAD', '--', path], options).trim(),
+        commit);
+      const images = gitImages(root, [parent, commit].map(revision => ({commit: revision, path})));
+      assert.ok(equalBytes(images.get(parent + ':' + path), latest));
+      assert.ok(equalBytes(member(ref), images.get(commit + ':' + path)));
+    } else {
+      assert.ok(equalBytes(member(current.after), latest));
+    }
+  };
   const v5Tests=JSON.parse(member({path:'compatibility/rc/current-tool-maintained-v5-tests-source-successor-v1.json',sha256:'61b144081fd0aa72065962b283110951c4f9af54a359c4887191938b4513d444',bytes:6833}));assert.equal(v5Tests.schema_version,1);assert.equal(v5Tests.role,'current-tool-maintained-v5-tests-source-successor');assert.equal(v5Tests.source_parent,testPacket.source_parent);assert.equal(v5Tests.historical_programs_executed,false);assert.equal(v5Tests.artifact_or_audit_admission_granted,false);assert.deepEqual(v5Tests.updates.map(x=>x.path),['tests/test_current_sass_tool_reference_v5.py','tests/current_sass_tool_reference_v5_probe.mjs']);
   const v5TestImages=gitImages(root,v5Tests.updates.map(x=>({commit:v5Tests.source_parent,path:x.path})));for(const update of v5Tests.updates){assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const old=v5TestImages.get(v5Tests.source_parent+':'+update.path),next=edited(old,update.edits);matches(old,update.before);matches(next,update.after);testMember(update,next);}
   const plannerTests=JSON.parse(member({path:'compatibility/rc/current-tool-maintained-planner-tests-source-successor-v1.json',sha256:'92e8b053bab86a45ccad938be30a81678be921ae5dbfbd48e89059b605cf9379',bytes:15282}));assert.equal(plannerTests.schema_version,1);assert.equal(plannerTests.role,'current-tool-maintained-planner-tests-source-successor');assert.equal(plannerTests.source_parent,testPacket.source_parent);assert.equal(plannerTests.historical_programs_executed,false);assert.equal(plannerTests.artifact_or_audit_admission_granted,false);assert.deepEqual(plannerTests.updates.map(x=>x.path),['tests/test_current_tool_planner_successor.py','tests/current_tool_planner_successor_probe.mjs']);
