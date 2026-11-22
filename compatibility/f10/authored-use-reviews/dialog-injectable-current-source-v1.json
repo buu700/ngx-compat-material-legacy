@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "The main MatLegacyDialog public Injectable source role.",
+  "reviews": [
+    {
+      "file": "legacy-dialog/dialog.ts",
+      "module": "@angular/core",
+      "symbol": "Injectable",
+      "candidate_source_sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "decision": "MatLegacyDialog retains exactly one value use of the public Core Injectable decorator. The class has a zero-argument Injectable annotation and its own explicit class provider in MatLegacyDialogModule. The complete dialog source change replaces the optional animation token and preserves those roles. The current compiler resolves both the public annotation and the exact module provider identity. This decision covers the annotation and its explicit source registration. Application injector lifetimes, browser and packed behavior remain separate.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/public-injectable-service-scope-boundary.json",
+        "sha256": "3ea7df0d05f02baf70913c1b2b9536403c8544604f0057755c357ab72e77868e"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/dialog-injectable-current-source-proof-v1.json",
+          "sha256": "c18feb81901b3fbabe72b01ae6915762fc7ec04014beab9728603f464f4a22ee",
+          "bytes": 2397
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+          "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+          "bytes": 1364
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/public-injectable-service-scope-boundary.json",
+          "sha256": "3ea7df0d05f02baf70913c1b2b9536403c8544604f0057755c357ab72e77868e"
+        },
+        {
+          "path": "compatibility/rc/injectable-service-scope-diagnostic.json",
+          "sha256": "309f780871c75aa26ed87c3a1752a3bc996486aecfcd1ea3224b34930e261d2a"
+        },
+        {
+          "path": "compatibility/rc/injectable-service-source-proof.json",
+          "sha256": "fee59d9388df96eb40d8fa5fa54fc2bf6057f6fafd80f73e5af6922e81d7fde3"
+        },
+        {
+          "path": "compatibility/rc/injectable-service-scope-worksheet.json",
+          "sha256": "c47f431ea20e890d51b1ffa385750ef5eface669d235ecbdd20b15bd138e85e9"
+        },
+        {
+          "path": "tests/injectable_service_scope_probe.mjs",
+          "sha256": "00002918c5c4aa05ac2c3ddc61d27c235489fda4165a6ea7c16462d8b29a6c11"
+        },
+        {
+          "path": "tests/injectable_service_scope_subject.mjs",
+          "sha256": "b2274b725e4860dbc42a91a151e0266ab064bc0286437c7c50ed8e0a4808b29b"
+        },
+        {
+          "path": "scripts/injectable-service-source-proof.mjs",
+          "sha256": "2c37db6f30280bd1dcc3481a79327c3b482b70cd81f2dfff4509265a47ce65cf"
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}

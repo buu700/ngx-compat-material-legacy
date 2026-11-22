@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "product_checkpoint": "c3d2c29d8fc59ba56aef123d7194e40f5949fa33",
+  "before": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+  "transition": "ceb5ab6ff0b910436768384a622299f4b01d2da3",
+  "source": {
+    "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+    "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0"
+  },
+  "provider": {
+    "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+    "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec"
+  },
+  "compiler": "6.0.3",
+  "current": {
+    "uses": [
+      {
+        "line": 67,
+        "owner": "MatLegacyDialog",
+        "expression": "Injectable()"
+      }
+    ],
+    "providers": [
+      {
+        "line": 42,
+        "expression": "MatLegacyDialog"
+      }
+    ],
+    "publicDeclarationText": [
+      "b009bc9111445d0664d596481fd8577642b3a58d614fe5fe8c6dfe6844d3387b",
+      "caeebc8f6bc28baaef9e01a9637e5d1b7eb6ff08429e4dd9c67082e1305bf239"
+    ]
+  },
+  "mutations_rejected": 5,
+  "native_packed_or_g11_qualified": false,
+  "previous_review": {
+    "path": "compatibility/f10/authored-use-reviews/public-injectable-service-scope-boundary.json",
+    "sha256": "3ea7df0d05f02baf70913c1b2b9536403c8544604f0057755c357ab72e77868e"
+  },
+  "full_source_diff": "diff --git a/projects/ngx-material-legacy/legacy-dialog/dialog.ts b/projects/ngx-material-legacy/legacy-dialog/dialog.ts\nindex 8f2a7e6b4..f51715ce5 100644\n--- a/projects/ngx-material-legacy/legacy-dialog/dialog.ts\n+++ b/projects/ngx-material-legacy/legacy-dialog/dialog.ts\n@@ -7,10 +7,11 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {Overlay, OverlayContainer, ScrollStrategy} from '@angular/cdk/overlay';\n import {Location} from '@angular/common';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Inject,\n   Injectable,\n   InjectionToken,\n@@ -88,7 +89,7 @@ export class MatLegacyDialog extends _MatDialogBase<MatLegacyDialogContainer> {\n      * @breaking-change 14.0.0\n      */\n     @Optional()\n-    @Inject(ANIMATION_MODULE_TYPE)\n+    @Inject(LEGACY_ANIMATION_MODE)\n     animationMode?: 'NoopAnimations' | 'BrowserAnimations',\n   ) {\n     super(\n",
+  "role": "dialog-injectable-current-source-proof",
+  "g11_claim": "not-passed"
+}
