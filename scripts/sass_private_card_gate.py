@@ -57,7 +57,7 @@ _OWNER_NATIVE=(_native_owner,_native_owner.__code__,_native_owner.__defaults__,_
 
 def _run_select_owner(root,read,*,native=_OWNER_NATIVE):
     for path in ('compatibility/rc/current-main-select-density-program-v1.json','scripts/select-program-transition-source.mjs','scripts/select_program_transition_source.py'):read(path)
-    for path,pin in (('scripts/select-program-transition-source-v2.mjs','57547362588551377bd6b644bf15237943019144e44a7962eacab51cc6685560'),('scripts/select_program_transition_source_v2.py','58dda9df6faf52876bc8c65f5c3037b5b5b56c05e2f7d2470cfa65bb1bd1f9f0')):
+    for path,pin in (('scripts/select-program-transition-source-v2.mjs','97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda'),('scripts/select_program_transition_source_v2.py','0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc')):
         if hashlib.sha256(read(path)).hexdigest()!=pin:raise ValueError('changed current select successor')
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,path,dup2,close_action,nohang,launcher=native;current=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current is not mapping or tuple(current.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
@@ -127,14 +127,36 @@ def _verify_private_js_owner(root):
     command=lambda *args:subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',*args],cwd=root,env=env)
     assert command('rev-list','--parents','-n','1',successor['commit']).decode().strip()==successor['commit']+' '+successor['parent'];command('merge-base','--is-ancestor',successor['commit'],'HEAD')
     supports=['scripts/select-program-transition-source-v2.mjs','scripts/select_program_transition_source_v2.py','compatibility/rc/current-main-density-source-ae9-successor-v1.json'];assert [x['path'] for x in successor['support']]==supports
+    select_commit = 'f7c875d3095a4fc61df0d73be6705bd3d0c68825'
+    select_parent = 'bc2595bf6329e3f95ecbc8bc801854a2237e4d39'
+    select_pins = dict(zip(supports[:2], (
+        '97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda',
+        '0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc')))
+    assert command('rev-list', '--parents', '-n', '1', select_commit).decode().split() == [select_commit, select_parent]
     for item in successor['support']:
-        data=command('show',successor['commit']+':'+item['path']);assert dict(path=item['path'],sha256=_hash(data),bytes=len(data))==item and _read(root,item['path'])==data
+        member = item['path']
+        data = command('show', successor['commit'] + ':' + member)
+        assert dict(path=member, sha256=_hash(data), bytes=len(data)) == item
+        if member in select_pins:
+            assert command('show', select_parent + ':' + member) == data
+            history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', member).decode().split()
+            assert history == [select_commit]
+            data = command('show', select_commit + ':' + member)
+            assert _hash(data) == select_pins[member]
+        assert _read(root,member)==data
     update=successor['update'];assert update['path']==name and update['before']==r['after'] and git(successor['parent'])==result;at=0;parts=[]
     for e in update['edits']:
         assert set(e)=={'offset','before','after'} and type(e['offset']) is int and at<=e['offset']<=len(result);before=e['before'].encode();assert result[e['offset']:e['offset']+len(before)]==before;parts.extend((result[at:e['offset']],e['after'].encode()));at=e['offset']+len(before)
-    current=b''.join(parts+[result[at:]]);assert update['after']['path']==name and (_hash(current),len(current))==(update['after']['sha256'],update['after']['bytes']) and git(successor['commit'])==current and _read(root,name)==current
+    current=b''.join(parts+[result[at:]]);assert update['after']['path']==name and (_hash(current),len(current))==(update['after']['sha256'],update['after']['bytes']) and git(successor['commit'])==current
+    gate_commit = '7d052b865fa4249f189f142136bb085a5efec6d1'
+    assert command('rev-list', '--parents', '-n', '1', gate_commit).decode().split() == [gate_commit, select_commit]
+    history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', name).decode().split()
+    assert history == [gate_commit] and git(select_commit) == current
+    current = git(gate_commit)
+    assert _hash(current) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
+    assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
-    return update['after']['sha256']
+    return _hash(current)
 class PrivateCardGateContext:
     __slots__=('__weakref__',)
     def __init__(self,root):
