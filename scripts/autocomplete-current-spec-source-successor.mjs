@@ -13,6 +13,9 @@ import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 const SELF='scripts/autocomplete-current-spec-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-autocomplete-current-spec-source-successor-v1.json',sha256:'507db85b892cb051ebbaee3214a48b275bae5be1a03234f53692966f47b1607d',bytes:4231};
+const MOTION_PACKET={path:'compatibility/rc/current-inventory-late-support-source-v1.json',
+ sha256:'cf19e719030b095b1c4a932ae6f158f7ff9afdb9f6c1ebb88c88562fff12e296',bytes:4879};
+const MOTION_COMMIT='ceb5ab6ff0b910436768384a622299f4b01d2da3';
 const path='projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',hash=b=>createHash('sha256').update(b).digest('hex');
 const commits=['a712a8abc59fce79f5fc935fff98bf0b04d0cbfc','b6ef5d7d94a7a7a2b3d65beb8115ffd2e1223e5c','45bbb3016f631296c08cf0eaa5f54a0e61455cf1','c051c2d66d97969d9ecd31e01c4103a10e1f4bb3'];
 export function autocompleteCurrentSpecSourceSuccessor({root,read,line}){
@@ -34,8 +37,42 @@ export function autocompleteCurrentSpecSourceSuccessor({root,read,line}){
   assert.equal(hash(git(['diff','--full-index','--no-ext-diff','--no-textconv',step.parent,step.commit,'--',path])),step.patch_sha256);
   expected=step.after;prior=after;
  }
- assert.deepEqual(expected,packet.after);assert.equal(expected.sha256,'b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6');assert.ok(physical(path).equals(prior));
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...expected}];
- const assertCurrent=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),provided=read(ref.path);assert.ok(Buffer.isBuffer(provided)&&before.equals(provided),'nonphysical current autocomplete source');check(before,ref);assert.ok(before.equals(physical(ref.path)));}assert.ok(physical(SELF).equals(image));};
- assertCurrent();return {before:{...packet.before},after:{...expected},bound:structuredClone(bound),assertCurrent};
+ assert.deepEqual(expected,packet.after);
+ assert.equal(expected.sha256,'b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6');
+ const motionRaw=physical(MOTION_PACKET.path);
+ check(motionRaw,MOTION_PACKET);
+ const motion=JSON.parse(motionRaw);
+ assert.equal(motion.schema_version,1);
+ assert.equal(motion.role,'current-inventory-late-support-source-successor');
+ assert.equal(motion.source_only,true);
+ assert.equal(motion.historical_programs_executed,false);
+ assert.equal(motion.artifact_or_audit_admission_granted,false);
+ assert.equal(motion.g11_claim,'not-passed');
+ const matches=motion.transitions.filter(step=>step.path===path);
+ assert.equal(matches.length,1);
+ const step=matches[0];
+ assert.equal(step.source_commit,MOTION_COMMIT);
+ assert.equal(step.after.path,path);
+ assert.deepEqual(step.before,expected);
+ assert.equal(git(['rev-list','--parents','-n','1',MOTION_COMMIT]).toString().trim(),
+  MOTION_COMMIT+' '+step.source_parent);
+ assert.equal(git(['log','--format=%H',packet.base_head+'..HEAD','--',path]).toString().trim(),MOTION_COMMIT);
+ const before=git(['show',step.source_parent+':'+path]);
+ const after=git(['show',MOTION_COMMIT+':'+path]);
+ assert.ok(before.equals(prior));
+ const providerLine='      providers: [LEGACY_NOOP_ANIMATIONS],\n';
+ const marker=Buffer.from("describe('autocomplete content-query lifecycle', () => {\n  beforeEach(async () => {\n    await TestBed.configureTestingModule({\n      imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\n");
+ const start=before.indexOf(marker);
+ assert.ok(start>=0);
+ assert.equal(before.indexOf(marker,start+1),-1);
+ const offset=start+marker.length;
+ assert.deepEqual(step.edits,[{offset,before:'',after:providerLine}]);
+ assert.ok(Buffer.concat([before.subarray(0,offset),Buffer.from(providerLine),before.subarray(offset)]).equals(after));
+ check(after,step.after);
+ assert.ok(physical(path).equals(after));
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...MOTION_PACKET},{...step.after}];
+ const assertCurrent=()=>{assert.ok(physical(SELF).equals(image));for(const ref of bound){const before=physical(ref.path),provided=read(ref.path);assert.ok(Buffer.isBuffer(provided)&&before.equals(provided),'nonphysical current autocomplete source');check(before,ref);assert.ok(before.equals(physical(ref.path)));}
+  for(const ref of bound)check(physical(ref.path),ref);
+  assert.ok(physical(SELF).equals(image));};
+ assertCurrent();return {before:{...packet.before},motion_before:{...expected},after:{...step.after},bound:structuredClone(bound),assertCurrent};
 }
