@@ -28,6 +28,9 @@ class PortalCallerRoles(unittest.TestCase):
         self.assertGreater(report['source_and_evidence_corruptions_rejected'], 20)
         self.assertTrue(report['late_mutation_rejected'])
         self.assertEqual(report['source_closures_integrated'], 14)
+        if report['line'] == 'main':
+            self.assertEqual(report['current_source_successors'], 2)
+            self.assertEqual(report['current_review_successors'], 4)
         self.assertFalse(report['actual_native_packed_or_floor_qualified'])
 
 
