@@ -10,6 +10,7 @@ export const checkboxTimerLifetimeFixture = `
 @Component({
   standalone: false,
   selector: 'lab-checkbox-timer-lifetime',
+  providers: [{provide: LEGACY_ANIMATIONS_TEST_OVERRIDE, useValue: 'enabled'}],
   template: \`<ng-template #probe><mat-checkbox labCaptureCheckboxTimer>Timer lifetime</mat-checkbox></ng-template>
     <output>{{result()}}</output>\`,
 })

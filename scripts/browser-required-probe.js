@@ -529,12 +529,13 @@
       if (!before) {finish(false, 'enabled snack did not enter: ' + mode); return;}
       const button = query('.mat-snack-bar-container .mat-simple-snackbar-action button');
       if (!button) {finish(false, 'enabled snack action missing'); return;}
+      let lastObservation;
       pointerClick(button, () => waitFor(() => {
-        const observation = {mode, enabled: before.enabled, entered: before.entered, enter_ms: before.enter_ms,
+        lastObservation = {mode, enabled: before.enabled, entered: before.entered, enter_ms: before.enter_ms,
           ...readLegacySnackMotionExitNative(trace)};
-        return observation.trusted_action_events === 1 && legacySnackMotionNativeOkay(observation) ? observation : null;
+        return lastObservation.trusted_action_events === 1 && legacySnackMotionNativeOkay(lastObservation) ? lastObservation : null;
       }, 1500, observation => {
-        if (!observation) {finish(false, 'enabled snack completion failed: ' + mode); return;}
+        if (!observation) {finish(false, 'enabled snack completion failed: ' + JSON.stringify(lastObservation)); return;}
         trace.cleanup(); cleanup = () => {};
         observations.push(observation);
         if (mode === 'event') runSnackMotion('fallback', observations);

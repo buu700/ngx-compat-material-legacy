@@ -49,7 +49,9 @@ export class SnackMotionLab {
     ref.afterOpened().subscribe(() => {this.entered.update(value => value + 1); this.enterMs.set(performance.now() - start); this.enterDelivery.set(delivery);});
     ref.afterDismissed().subscribe({
       next: event => {this.dismissed.update(value => value + 1); this.dismissedAt.set(performance.now()); this.action.set(event.dismissedByAction); this.exitDelivery.set(delivery);},
-      complete: () => this.completed.set(true),
+      // Zoneful exit can finish during the application's microtask-empty tick.
+      // Publish the fixture's final state on the next turn of that queue.
+      complete: () => queueMicrotask(() => this.completed.set(true)),
     });
   }
 }

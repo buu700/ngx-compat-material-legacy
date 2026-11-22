@@ -31,7 +31,7 @@ function fixture({observation = good, api = true, reject = false, show = true, s
     return observation;
   };
   const modified = Object.fromEntries(['alt','ctrl','shift','meta'].map(name => [name, {prevented:false, open:true}]));
-  window.__lab.runKeycode = () => ({opened:true,modified,prevented:true,closed:true,reopened:true,destroyed:true,keysBeforeDestroy:[65,27,27,27,27],keysAfterDestroy:[65,27,27,27,27,66]});
+  window.__lab.runKeycode = () => ({opened:true,modified,prevented:true,closed:true,reopened:true,destroyed:true,keysBeforeDestroy:[],keysAfterDestroy:[66]});
   let menuVisible = false, autoVisible = false, selected = null;
   const item = {contains: node => node === item, focus() {throw new Error('manual focus would mask initialization');}};
   const input = {value: '', focus() {}, dispatchEvent() {autoVisible = true;}};

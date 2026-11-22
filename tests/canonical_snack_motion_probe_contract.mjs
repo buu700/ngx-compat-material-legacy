@@ -144,13 +144,13 @@ const request = stale.window.__poll().pointer; assert.ok(request);
 stale.begin(); assert.equal(stale.window.__pointerDone(request.id), false, 'replacement rejects old pointer acknowledgment');
 assert.equal([...stale.listeners.values()].reduce((n, set) => n + set.size, 0), 0);
 cases.push({id: 'replacement-releases-listeners-and-rejects-old-input', result: 'pass'});
-const actionBypass = raw.replace('observation.trusted_action_events === 1 && legacySnackMotionNativeOkay(observation)',
-  "legacySnackMotionNativeOkay({...observation, exit_ms: observation.mode === 'event' ? 75 : 125})");
+const actionBypass = raw.replace('lastObservation.trusted_action_events === 1 && legacySnackMotionNativeOkay(lastObservation)',
+  "legacySnackMotionNativeOkay({...lastObservation, exit_ms: lastObservation.mode === 'event' ? 75 : 125})");
 assert.notEqual(actionBypass, raw);
 const bypass = fixture({mode: 'event', untrustedAction: true}, actionBypass); bypass.begin(); await bypass.advance(4000);
 assert.equal(bypass.window.__poll().ok, true, 'dropping trusted action/timestamp gate exposes false pass');
-const completeBypass = raw.replace('legacySnackMotionNativeOkay(observation) ? observation : null',
-  'legacySnackMotionNativeOkay({...observation, completed: true}) ? observation : null');
+const completeBypass = raw.replace('legacySnackMotionNativeOkay(lastObservation) ? lastObservation : null',
+  'legacySnackMotionNativeOkay({...lastObservation, completed: true}) ? lastObservation : null');
 assert.notEqual(completeBypass, raw);
 const incomplete = fixture({mode: 'event', noComplete: true}, completeBypass); incomplete.begin(); await incomplete.advance(4000);
 assert.equal(incomplete.window.__poll().ok, true, 'dropping completion gate exposes unfinished dismissal');
