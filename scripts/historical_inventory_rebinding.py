@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Ryan Lester.
 # Use of this source code is governed by an MIT-style license that can be
 # found in the LICENSE file at https://angular.io/license
-"""Verify the finite13-member current-source inventory successor; never execute tests."""
+"""Verify current historical inventory source identities without executing the specs."""
 from __future__ import annotations
 import copy
 from select_dialog_finite_source_successor import make_finite_product_successor
@@ -32,6 +32,41 @@ PINS = {
              'empty_selection': '2db51eee7acadc90585fcda197c99bc505ba9f15',
              'selection_assertions': 'd2f52bc32ab8e53ae0dd396b116ae5f59a619f12',
              'harness': '86bcffb62af23ce56e3cced061a971ce6e832790'},
+}
+CURRENT_21_INVENTORY = '6dd17edb3a305fcf9ed553ceccf2bea28f83986d'
+CURRENT_21_INVENTORY_SHA256 = '810b917ff7702ff8e759291b5265d3060edb39866bc691ed0700ee6158a02659'
+CURRENT_21_SOURCE = '426741843be7005f7ac0b080b293a9708738fdfd'
+CURRENT_21_SPEC_TRANSITIONS = {
+    'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts': (
+        '3819b7781c81be374921f3b79dbeee1517376c56',
+    ),
+    'projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts': (
+        'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
+    ),
+    'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts': (
+        '9e5508b9a7fb004132b92888274a0344bf5b57f6',
+        'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
+    ),
+    'projects/ngx-material-legacy/legacy-input/input.spec.ts': (
+        '2cf94d1943f854b25dfeb3ee387bf523a17342a4',
+    ),
+    'projects/ngx-material-legacy/legacy-menu/menu.spec.ts': (
+        '98cc39341c3bc2f971cfafa6c00fcc6d0ff9f06d',
+        '9fd75b92b56b4b7f22f9bf4a67d3433dfb9f792a',
+    ),
+    'projects/ngx-material-legacy/legacy-select/select.spec.ts': (
+        '0478ec0297b07a2b9e91c34bc75e579f9829eecc',
+        '2cf94d1943f854b25dfeb3ee387bf523a17342a4',
+    ),
+    'projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts': (
+        'ae79908ff59e78bff54449549571060a62ee00a5',
+    ),
+    'projects/ngx-material-legacy/legacy-table/table.spec.ts': (
+        'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
+    ),
+    'projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts': (
+        'abdfdca31b5fd328ab2016275522b78b2dcf6e9e',
+    ),
 }
 CANDIDATE_SHA256 = [
     '9fa9e54e3f7cc9ee9a7a7b236e3b14e28ee1b824312b026361c51fbcb912e1d9',
@@ -62,12 +97,90 @@ def git(root, *args):
                                     '-c', 'maintenance.auto=0', *args], cwd=root, env=env)
 
 
+def expected_current_21_inventory(root, read):
+    # Preserve the previous reviewed inventory and its evidence. Advance only
+    # the nine specs that have exact, consecutive committed source changes.
+    git(root, 'merge-base', '--is-ancestor', CURRENT_21_SOURCE, 'HEAD')
+    before_bytes = git(root, 'show', CURRENT_21_INVENTORY + ':' + INVENTORY)
+    need(sha(before_bytes) == CURRENT_21_INVENTORY_SHA256, 'archived 21.x inventory changed')
+    expected = json.loads(before_bytes)
+    need(expected['candidate_snapshot']['line'] == '21.x', 'wrong archived inventory line')
+    for path in (REFERENCE, SELECTION, HARNESS_INPUTS, 'scripts/historical_inventory_source.py'):
+        current = (root / path).read_bytes()
+        need(current == read(path) == git(root, 'show', CURRENT_21_INVENTORY + ':' + path),
+             'protected historical inventory input changed: ' + path)
+
+    members = []
+    for row in expected['rows']:
+        path = row['candidate']
+        current = (root / path).read_bytes()
+        need(current == read(path), 'candidate reader differs from current source: ' + path)
+        commits = CURRENT_21_SPEC_TRANSITIONS.get(path)
+        if not commits:
+            need(sha(current) == row['candidate_sha256'], 'unreviewed candidate source change: ' + path)
+            continue
+        actual_commits = git(root, 'log', '--reverse', '--format=%H', CURRENT_21_INVENTORY + '..HEAD',
+                             '--', path).decode().splitlines()
+        need(actual_commits == list(commits), 'unexpected 21.x spec history: ' + path)
+        previous = git(root, 'show', CURRENT_21_INVENTORY + ':' + path)
+        before_sha = row['candidate_sha256']
+        need(sha(previous) == before_sha, '21.x spec preimage mismatch: ' + path)
+        for commit in commits:
+            need(git(root, 'show', commit + '^:' + path) == previous, '21.x spec history gap: ' + path)
+            next_bytes = git(root, 'show', commit + ':' + path)
+            need(next_bytes != previous, 'empty 21.x spec transition: ' + path)
+            previous = next_bytes
+        need(previous == current == git(root, 'show', CURRENT_21_SOURCE + ':' + path),
+             'physical 21.x spec differs from reviewed source: ' + path)
+        need(row['execution']['bound_to_current_head'] is False, 'cannot carry forward execution: ' + path)
+        row.setdefault('prior_candidate_snapshots', []).append({
+            **{key: copy.deepcopy(row[key]) for key in ('candidate_sha256', 'adaptation', 'execution')},
+            'current_source_binding': False,
+            'reason': 'Preserved source identity before the committed 21.x historical fixture changes.',
+        })
+        row['candidate_sha256'] = sha(current)
+        need(row['adaptation'] == 'adapted' and row['historical_sha256'] != row['candidate_sha256'],
+             'historical adaptation category changed: ' + path)
+        members.append({
+            'section': 'rows', 'path': path, 'before_sha256': before_sha,
+            'after_sha256': row['candidate_sha256'], 'transition_commits': list(commits),
+        })
+    need({row['path'] for row in members} == set(CURRENT_21_SPEC_TRANSITIONS),
+         'incomplete 21.x fixture source changes')
+    for shim in expected['shared_suite_shims']:
+        path = shim['path']
+        current = (root / path).read_bytes()
+        need(current == read(path) and sha(current) == shim['sha256'], 'unreviewed 21.x shim change: ' + path)
+    expected['candidate_snapshot']['source_binding_refreshes'].append({
+        'role': '21.x historical fixture source identity successor',
+        'source_parent': CURRENT_21_INVENTORY,
+        'reviewed_source': CURRENT_21_SOURCE,
+        'before_inventory_sha256': CURRENT_21_INVENTORY_SHA256,
+        'members': members,
+        'current_source_bindings_changed': len(members),
+        'historical_reference_identities_changed': 0,
+        'execution_claims_changed': 0,
+        'actual_Angular_native_packed_or_floor_qualified': False,
+        'g11_claim': 'not-passed',
+    })
+    return expected, {
+        'line': '21.x', 'source_parent': CURRENT_21_INVENTORY,
+        'before_inventory_sha256': CURRENT_21_INVENTORY_SHA256, 'members': members,
+        'historical_paths': len(expected['rows']), 'shared_shims': len(expected['shared_suite_shims']),
+        'source_bindings_changed': len(members), 'derived_summary_scalars_changed': 0,
+        'execution_claims_changed': 0, 'actual_native_packed_browser_floor_or_full_audit_qualified': False,
+        'g11_claim': 'not-passed',
+    }
+
+
 def expected_successor(root=ROOT, *, read_member=None):
     """Authenticate current bytes from fixed branch-native committed transitions."""
     read = read_member or (lambda path: (root / path).read_bytes())
     version = json.loads(read('projects/ngx-material-legacy/package.json'))['version']
     line = '21.x' if version.startswith('21.') else 'main' if version.startswith('22.') else None
     need(line in PINS, 'unrecognized actual package line')
+    if line == '21.x':
+        return expected_current_21_inventory(root, read)
     qualify_product, product_sweep = make_finite_product_successor(root)
     pins = PINS[line]
     old_raw = git(root, 'show', pins['parent'] + ':' + INVENTORY)
@@ -147,7 +260,7 @@ def expected_successor(root=ROOT, *, read_member=None):
 
 
 def validate_inventory_bytes(actual, expected):
-    need(actual == encoded(expected), 'inventory is not the exact authenticated13-member metadata successor')
+    need(actual == encoded(expected), 'inventory is not the exact authenticated source successor')
 
 
 def verify_inventory_successor(root=ROOT, *, read_member=None):

@@ -21,7 +21,14 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),ts=createRequ
 assert.equal(process.versions.node,JSON.parse(read('toolchain-lock.json')).repository.node);
 assert.equal(ts.version,JSON.parse(read('package.json')).devDependencies.typescript);
 const manifest=JSON.parse(read('projects/ngx-material-legacy/package.json')),line=manifest.version.startsWith('21.')?'21.x':'main';
-const harness=inspectHarnessPreparation(read),spec=autocompleteSelectionSpecSubject({root,read,line});
+const autocomplete='projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts';
+const historical21='6dd17edb3a305fcf9ed553ceccf2bea28f83986d';
+const checked21='3819b7781c81be374921f3b79dbeee1517376c56';
+const gitSpec=(commit,path)=>execFileSync('git',['--no-replace-objects','show',commit+':'+path],
+ {cwd:root,env:{...process.env,GIT_NO_LAZY_FETCH:'1'},maxBuffer:1024*1024});
+const archivedSpec=line==='21.x'?gitSpec(historical21,autocomplete):null;
+const historicalRead=path=>archivedSpec&&path===autocomplete?archivedSpec:read(path);
+const harness=inspectHarnessPreparation(read),spec=autocompleteSelectionSpecSubject({root,read:historicalRead,line});
 assert.equal(harness.files,12);assert.equal(harness.configurations,13);
 assert.equal(harness.case_callbacks_unchanged,165);assert.equal(harness.fixture_classes_unchanged,15);
 assert.equal(harness.dialog_optional_provider_forwarding_and_priority_preserved,true);
@@ -36,7 +43,7 @@ assert.ok(middle.equals(spec.original_source),'two autocomplete transitions are 
 const parse=raw=>{const sf=ts.createSourceFile('source.ts',raw.toString(),ts.ScriptTarget.Latest,true);assert.equal(sf.parseDiagnostics.length,0);return sf;};
 const collect=(root,predicate)=>{const items=[];function walk(n){if(predicate(n))items.push(n);ts.forEachChild(n,walk);}walk(root);return items;};
 const cases=file=>collect(file,n=>ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&['it','fit','xit'].includes(n.expression.text));
-const before=parse(old),after=parse(middle),current=parse(read(spec.path));
+const before=parse(old),after=parse(middle),current=parse(historicalRead(spec.path));
 const beforeCases=cases(before),afterCases=cases(after),currentCases=cases(current);
 assert.equal(beforeCases.length,173);assert.equal(afterCases.length,173);assert.equal(currentCases.length,173);
 const names=(rows,file)=>rows.map(n=>n.arguments[0].getText(file));
@@ -52,14 +59,35 @@ const oldAssertions=assertions(a,before),newAssertions=assertions(b,after);asser
 for(const text of oldAssertions)assert.ok(newAssertions.includes(text),'original empty-options assertion removed');
 const templates=file=>collect(file,n=>ts.isPropertyAssignment(n)&&['template','styles','styleUrls'].includes(n.name.getText(file))).map(n=>n.getText(file));
 assert.deepEqual(templates(before),templates(after));assert.deepEqual(templates(after),templates(current));
-const roster=deriveHistoricalRoster(root);assert.equal(roster.ids.length,2231);assert.equal(roster.paths.length,57);assert.equal(roster.discovery_negative_ids.length,5);
-const callbacks=collect(current,n=>ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&['it','fit','xit'].includes(n.expression.text));
-assert.equal(callbacks.length,173);assert.equal(spec.packet.insertions.length,5);spec.assertCurrent();
+const roster=deriveHistoricalRoster(root);
+assert.equal(roster.ids.length,line==='21.x'?2265:2231);
+assert.equal(roster.paths.length,57);
+assert.equal(roster.discovery_negative_ids.length,5);
+const callbacks=cases(current);
+assert.equal(callbacks.length,173);
+assert.equal(spec.packet.insertions.length,5);
+spec.assertCurrent();
+const currentBytes=read(spec.path);
+const liveSpec=parse(currentBytes);
+const liveCases=cases(liveSpec);
+if(line==='21.x'){
+ assert.deepEqual(currentBytes,gitSpec(checked21,spec.path));
+ assert.deepEqual(gitSpec(checked21+'^',spec.path),archivedSpec);
+ const originalTitles=names(callbacks,current);
+ const addedTitles=[
+  "'should close after an early closing-action subscriber sees overlay detach'",
+  "'should keep observing closing actions after the panel reopens'",
+ ];
+ const liveTitles=names(liveCases,liveSpec);
+ assert.deepEqual(liveTitles.filter(title=>addedTitles.includes(title)),addedTitles);
+ assert.deepEqual(liveTitles.filter(title=>!addedTitles.includes(title)),originalTitles);
+ assert.deepEqual(templates(liveSpec),templates(current));
+}
 console.log(JSON.stringify({schema_version:1,line,node:process.version,typescript:ts.version,
  shim_files:12,shim_configurations:13,shim_case_callbacks_preserved:165,shim_fixture_classes_preserved:15,
  historical_reference_tag:harness.historical_origin.tag,tagged_reference_members:harness.historical_origin.facts.length,
  autocomplete_cases_preserved:173,empty_selection_existing_assertions_preserved:2,
  empty_selection_other_cases_byte_preserved:172,autocomplete_additive_insertions:5,
  autocomplete_fixture_template_properties_preserved:templates(current).length,
- global_case_ids:2231,complete_case_cells_with_discovery_controls:2236,global_case_ids_sha256:hash(JSON.stringify(roster.ids)),historical_paths:57,discovery_controls:5,
+ current_autocomplete_cases:liveCases.length,global_case_ids:roster.ids.length,complete_case_cells_with_discovery_controls:roster.ids.length+5,global_case_ids_sha256:hash(JSON.stringify(roster.ids)),historical_paths:57,discovery_controls:5,
  actual_Angular_native_packed_browser_floor_or_full_audit_qualified:false,g11_claim:'not-passed'}));

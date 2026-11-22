@@ -19,7 +19,7 @@ class HistoricalInventoryRebindingTests(unittest.TestCase):
     def test_actual_exact_successor_keeps_all_historical_and_execution_fields(self):
         expected,proof=owner.expected_successor(ROOT)
         actual=owner.verify_inventory_successor(ROOT)
-        self.assertEqual(actual['source_bindings_changed'],13)
+        self.assertEqual(actual['source_bindings_changed'], 9 if proof['line'] == '21.x' else 13)
         self.assertEqual(actual['historical_paths'],57)
         self.assertEqual(actual['shared_shims'],21)
         self.assertEqual(actual['execution_claims_changed'],0)
@@ -59,7 +59,7 @@ class HistoricalInventoryRebindingTests(unittest.TestCase):
             if fault=='row-order':bad['rows'][0],bad['rows'][1]=bad['rows'][1],bad['rows'][0]
             if fault=='unselected-shim':next(r for r in bad['shared_suite_shims']if not r.get('prior_source_snapshots'))['sha256']='0'*64
             mutations.append((fault,bad))
-        self.assertEqual(len(mutations),27)
+        self.assertEqual(len(mutations), 23 if proof['line'] == '21.x' else 27)
         owner.validate_inventory_bytes(owner.encoded(expected),expected)
         for label,bad in mutations:
             with self.subTest(label=label),self.assertRaises(ValueError):
@@ -71,7 +71,7 @@ class HistoricalInventoryRebindingTests(unittest.TestCase):
     def test_live_source_corruption_cannot_be_hidden_by_current_hash_updates(self):
         _,proof=owner.expected_successor(ROOT)
         paths=[r['path']for r in proof['members']]+[owner.REFERENCE,owner.SELECTION,owner.HARNESS_INPUTS,'scripts/historical_inventory_source.py']
-        self.assertEqual(len(paths),17)
+        self.assertEqual(len(paths), 13 if proof['line'] == '21.x' else 17)
         for path in paths:
             with self.subTest(path=path),self.assertRaises(ValueError):
                 owner.verify_inventory_successor(ROOT,read_member=lambda p:(ROOT/p).read_bytes()+(b'\n// unreviewed source delta\n'if p==path else b''))
@@ -82,5 +82,9 @@ class HistoricalInventoryRebindingTests(unittest.TestCase):
         result=json.loads(child.stdout)
         self.assertEqual((result['shim_files'],result['shim_configurations'],result['shim_case_callbacks_preserved'],result['shim_fixture_classes_preserved']),(12,13,165,15))
         self.assertEqual((result['autocomplete_cases_preserved'],result['empty_selection_other_cases_byte_preserved'],result['empty_selection_existing_assertions_preserved'],result['autocomplete_additive_insertions']),(173,172,2,5))
-        self.assertEqual((result['global_case_ids'],result['discovery_controls'],result['complete_case_cells_with_discovery_controls']),(2231,5,2236))
+        if result['line'] == '21.x':
+            self.assertEqual(result['current_autocomplete_cases'], 175)
+        expected_roster = (2265, 5, 2270) if result['line'] == '21.x' else (2231, 5, 2236)
+        self.assertEqual((result['global_case_ids'], result['discovery_controls'],
+                          result['complete_case_cells_with_discovery_controls']), expected_roster)
         self.assertFalse(result['actual_Angular_native_packed_browser_floor_or_full_audit_qualified'])
