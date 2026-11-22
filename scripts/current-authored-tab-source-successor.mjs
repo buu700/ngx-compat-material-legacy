@@ -4,7 +4,7 @@
  * Copyright (c) 2026 Ryan Lester.
  * Use of this source code is governed by the MIT license in LICENSE.
  */
-/** Authenticate the reviewed tab-only authored-source epoch; no audit credit. */
+/** Authenticate the reviewed authored-source epochs; no audit credit. */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -25,6 +25,10 @@ const CONTEXT_CONTINUATION = {path: 'compatibility/rc/current-additional-authore
  sha256: '515d039bf15b69dae4cb99db8a4bc62838677ccfeb9d56a3094abc8e43482695', bytes: 48108};
 const WITNESS_CONTINUATION = {path: 'compatibility/rc/current-additional-authored-witnesses-source-v1.json',
  sha256: '5f0b138007e7749fb30205111385e2c48e81ee954431c8e380922af177ef7252', bytes: 22521};
+const TOOLTIP_PRODUCT = {path: 'compatibility/rc/tooltip-material16-product-source-v1.json',
+ sha256: '3b97f7086ae56fd67909a4261fa301ec8310f5e4160db862fcf9fa3ae701ce45', bytes: 2854};
+const TOOLTIP_SNAPSHOT = {path, sha256: '3c59ac805acb1fa1d3679d0f5543d668a654b1caf2070357627aebe791072d13',
+ bytes: 748804, parent: 'e5b123e81872c2cfe882c7a9d16c79b26ddea080', commit: '2ac5f2e542db080ca349c7788842398d4d5ef182'};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
@@ -111,7 +115,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  }
  git(['merge-base', '--is-ancestor', previousCommit, 'HEAD']);
  assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
-  commits.map(([, id]) => id).join('\n'));
+  [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit].join('\n'));
  const priorBytes = git(['show', select.transition.parent + ':' + path]);
  check(priorBytes, select.transition.before);
  const selectBytes = git(['show', select.transition.commit + ':' + path]);
@@ -261,8 +265,30 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.equal(witnessRoster.status, 'closed');
  assert.deepEqual({...witnessRoster, symbol_uses: currentContext.symbol_uses, status: currentContext.status},
   currentContext);
- assert.ok(equal(physical(path), previous));
- const CURRENT = witness.transition.after;
+ const {parent: snapshotParent, commit: snapshotCommit, ...CURRENT} = TOOLTIP_SNAPSHOT;
+ assert.equal(git(['rev-list', '--parents', '-n', '1', snapshotCommit]).toString().trim(),
+  snapshotCommit + ' ' + snapshotParent);
+ assert.ok(equal(git(['show', snapshotParent + ':' + path]), previous));
+ const currentBytes = git(['show', snapshotCommit + ':' + path]);
+ check(currentBytes, CURRENT);
+ assert.ok(equal(physical(path), currentBytes));
+ const current = JSON.parse(currentBytes);
+ assert.equal(current.current_source_population_sha256, 'c5fd5ec9643a0c1f0afe9274983391fe769f1dc83da1315bcc106ce36fc3b559');
+ assert.deepEqual(current.source_snapshot_history.slice(0, -1), witnessRoster.source_snapshot_history);
+ assert.deepEqual(current.source_snapshot_history.at(-1), {ledger_sha256: witness.transition.after.sha256,
+  source_population_sha256: witnessRoster.current_source_population_sha256, symbol_use_count: 338,
+  reason: 'Record the current Tooltip keyboard-routing source snapshot and retain all 338 reviewed obligations.'});
+ assert.deepEqual({...current, current_source_population_sha256: witnessRoster.current_source_population_sha256,
+  source_snapshot_history: witnessRoster.source_snapshot_history}, witnessRoster);
+ const tooltipBytes = physical(TOOLTIP_PRODUCT.path);
+ check(tooltipBytes, TOOLTIP_PRODUCT);
+ const tooltip = JSON.parse(tooltipBytes);
+ const tooltipSource = tooltip.product_changes[0];
+ assert.equal(tooltipSource.path, 'projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts');
+ git(['merge-base', '--is-ancestor', tooltip.product_commit, snapshotParent]);
+ check(git(['show', tooltip.product_base + ':' + tooltipSource.path]), tooltipSource.before);
+ check(git(['show', snapshotCommit + ':' + tooltipSource.path]), tooltipSource.after);
+ check(physical(tooltipSource.path), tooltipSource.after);
 
  const a=JSON.parse(old),b=JSON.parse(next),changed=[];assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);
  for(let i=0;i<336;i++){
@@ -285,7 +311,8 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const references = new Map();
  for (const ref of [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
   SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport,
-  CONTEXT_CONTINUATION, ...contextSupport, WITNESS_CONTINUATION, ...witnessSupport, ...support]) {
+  CONTEXT_CONTINUATION, ...contextSupport, WITNESS_CONTINUATION, ...witnessSupport, TOOLTIP_PRODUCT,
+  tooltipSource.after, ...support]) {
   if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
   else references.set(ref.path, {...ref});
  }
@@ -295,7 +322,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const qualify=ref=>transaction(root,()=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
   const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after)].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
+  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
  });
  consume();return {before:{...BEFORE},after:{...CURRENT},bound:structuredClone(bound),assertCurrent,qualify,
   retirementCheckTransition: structuredClone(animation.baseline), historical_bytes_exposed:false,audit_credit:false};
