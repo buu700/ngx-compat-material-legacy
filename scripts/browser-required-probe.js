@@ -206,7 +206,8 @@
       return;
     }
     if (family === 'chips') {
-      const chip = query('#p-chip-list .mat-chip'), target = query('#p-field-input');
+      const chip = query('#wrap-chips mat-chip.mat-chip[data-chip-focus-lifecycle]');
+      const target = query('#p-field-input');
       if (!chip || !target || typeof lab.readChipFormState !== 'function' || typeof lab.resetChipFormState !== 'function') {
         finish(false, 'chip blur fixture missing'); return;
       }
