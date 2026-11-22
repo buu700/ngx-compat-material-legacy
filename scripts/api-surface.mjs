@@ -18,6 +18,7 @@ import {RIPPLE_SYMBOL,rippleReexportSignatureProblems} from './ripple-constructi
 import {originalCompilerFactoryContext, originalPublishedJitFactory} from './api-original-factory-contexts.mjs';
 import {settleInputHarness} from './api-input-harness-contract.mjs';
 import {historicalMenuFilter,settleMenuHarness,MENU_HARNESS} from './api-menu-harness-contract.mjs';
+import {settleOwnedMenuSignatures} from './api-menu-owned-signatures.mjs';
 
 const require = createRequire(import.meta.url);
 let typescriptModule;
@@ -1672,7 +1673,7 @@ function exportedNames(sourceFile) {
   return names;
 }
 
-export function observeDeclarations(surface, dtsFiles, differences, allowlist) {
+export function observeDeclarations(surface, dtsFiles, differences, allowlist, context) {
   const observations = [];
   const byEntry = new Map();
   for (const symbol of surface.symbols) {
@@ -1712,6 +1713,7 @@ export function observeDeclarations(surface, dtsFiles, differences, allowlist) {
         signature = settleInputHarness(symbol, sourceFile, signature);
       if (symbol.symbol_id === MENU_HARNESS && sourceFile)
         signature = settleMenuHarness(symbol, sourceFile, signature);
+      if (sourceFile) signature = settleOwnedMenuSignatures(symbol, sourceFile, signature, context);
       const exportIssue = exportProblems(symbol, present);
       const shapeIssue = shapeProblems(signature);
       observations.push({

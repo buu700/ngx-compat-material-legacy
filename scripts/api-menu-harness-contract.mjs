@@ -31,7 +31,7 @@ export function historicalMenuFilter(refRoot){
   return {tag:'baseline/angular-components-16.2.x',material_source_sha256:hash(material),cdk_source_sha256:hash(git.stdout),historical_fields:['selector?:string','ancestor?:string','triggerText?:string|RegExp']};
  }catch{return null;}
 }
-function closure(program){return program.getSourceFiles().map(file=>{
+export function menuDeclarationClosure(program){return program.getSourceFiles().map(file=>{
  const real=realpathSync(file.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);
  const meta=readFileSync(join(dir,'package.json')),pkg=JSON.parse(meta),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);
  if(!pkg.name||!pkg.version||!path||path==='..'||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(file.text,'utf8')))throw Error('unbound source');
@@ -49,7 +49,7 @@ export function menuHarnessProof(symbol,file,{transformSource}={}){
    const text=transformSource(path,source.text);return text===source.text?source:ts.createSourceFile(path,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
   };
   const program=ts.createProgram([name],options,host);if(ts.getPreEmitDiagnostics(program).length)return null;
-  const sources=closure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==68||digest!=='a156452f2508da489a29e87f869d78b9d79400685a18bc3773494b3b2598a8ed')return null;
+  const sources=menuDeclarationClosure(program),digest=menuHarnessClosureFingerprint(sources);if(sources.length!==68||digest!=='a156452f2508da489a29e87f869d78b9d79400685a18bc3773494b3b2598a8ed')return null;
   const checker=program.getTypeChecker(),actual=program.getSourceFile(name),cls=actual.statements.find(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyMenuHarness'),filter=actual.statements.find(n=>ts.isInterfaceDeclaration(n)&&n.name.text==='LegacyMenuHarnessFilters');
   if(!cls||!filter||!imported(ts,actual,'@angular/cdk/testing','BaseHarnessFilters')||!imported(ts,actual,'@angular/cdk/testing','HarnessPredicate'))return null;
   const exports=actual.statements.flatMap(s=>ts.isExportDeclaration(s)&&!s.moduleSpecifier&&s.exportClause&&ts.isNamedExports(s.exportClause)?[...s.exportClause.elements]:[]);
