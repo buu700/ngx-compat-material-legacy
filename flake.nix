@@ -69,6 +69,7 @@
               pkgs.gnused
               pkgs.gawk
               pkgs.curl
+              pkgs.iproute2
               pkgs.cacert
               pkgs.which
             ];
