@@ -11,6 +11,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 
 const SELF = 'scripts/select-dialog-finite-source-v8.mjs';
 const PREVIOUS = ['scripts/select-dialog-finite-source-successor.mjs', '1f58566ca39877ed180af58172aa040851a1f992f039f16ec9de7ea10809d929', 12305];
@@ -178,6 +179,18 @@ export function selectDialogFiniteSuccessor({root, read, line}) {
   const menuBefore=rendered.get(menu.path);assert.ok(same(menuBefore,historical(root,mode.parent,menu.path)),'menu mode Git predecessor mismatch');
   const menuAfter=replay(menu,menuBefore);assert.ok(same(menuAfter,historical(root,mode.commit,menu.path)),'menu mode Git afterimage mismatch');
   intermediates.push(menuPrior.after);menuPrior.after=menu.after;rendered.set(menu.path,menuAfter);
+  const positioning = mainSelectPositioningTestSource(root);
+  if (positioning) {
+    const {transition,refs} = positioning;
+    const previous = effective.find(row => row.path === transition.path);
+    assert.deepEqual(ref(transition.path,rendered.get(transition.path)),transition.before);
+    const current = physical(transition.path);
+    assert.deepEqual(ref(transition.path,current),transition.after);
+    intermediates.push(previous.after);
+    previous.after = {...transition.after,git_blob:blob(current)};
+    rendered.set(transition.path,current);
+    bound.push(...refs.filter(row=>row.path!==transition.path));
+  }
   bound.push(...effective.map(row => ({path: row.path, sha256: row.after.sha256, bytes: row.after.bytes})));
   assert.equal(new Set(bound.map(row => row.path)).size, bound.length);
   let active = false, nestedAttempt = false;

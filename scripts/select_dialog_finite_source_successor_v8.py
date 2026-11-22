@@ -258,6 +258,37 @@ class SelectDialogFiniteSourceV8:
         row=mode['repair'];assert row['path']=='projects/ngx-material-legacy/legacy-menu/menu.spec.ts';prior=next(x for x in effective if x['path']==row['path']);assert prior['after']==row['before']
         before=rendered[row['path']];assert before==_historical(root,mode['parent'],row['path']);after=_replay(row,before);assert after==_historical(root,mode['commit'],row['path'])
         intermediates.append(prior['after']);prior['after']=row['after'];rendered[row['path']]=after
+        select_path = TESTS[0]
+        layout_commit = 'bb12252e5cecfabe00ad4a293a3730a5d1085717'
+        layout_parent = '7a01af781566f5febcca07a941a382fe8b85b20b'
+        lineage = git('log', '--format=%H', '--full-history', 'HEAD', '--', select_path).decode().splitlines()
+        if layout_commit in lineage:
+            packet_path = 'compatibility/rc/main-select-positioning-fixture-source-v1.json'
+            packet_bytes = _physical(root, packet_path)
+            assert (_hash(packet_bytes), len(packet_bytes)) == (
+                '1da6a09fc2175045cf25d8724563dc6d6fe073ad3a41443d61695974d0329336', 1521)
+            layout = json.loads(packet_bytes)
+            assert layout['schema_version'] == 1 and layout['role'] == 'main-select-positioning-fixture-source-successor'
+            assert layout['line'] == 'main' and layout['source_only'] is True
+            assert layout['release_or_audit_admission_granted'] is False and layout['g11_claim'] == 'not-passed'
+            assert (layout['source_parent'], layout['source_commit'], layout['path']) == (layout_parent, layout_commit, select_path)
+            assert git('rev-list', '--parents', '-n', '1', layout_commit).decode().split() == [layout_commit, layout_parent]
+            assert git('log', '--format=%H', layout_parent + '..HEAD', '--', select_path).decode().splitlines() == [layout_commit]
+            assert git('diff', '--name-only', '--no-renames', layout_parent, layout_commit).decode().splitlines() == [select_path]
+            patch = git('diff', '--full-index', '--no-ext-diff', '--no-textconv', layout_parent, layout_commit, '--', select_path)
+            assert _hash(patch) == layout['patch_sha256']
+            before, after = (_historical(root, revision, select_path) for revision in (layout_parent, layout_commit))
+            assert before == rendered[select_path] and _ref(select_path, before) == layout['before']
+            assert after == _physical(root, select_path) and _ref(select_path, after) == layout['after']
+            previous = next(row for row in effective if row['path'] == select_path)
+            intermediates.append(previous['after'])
+            previous['after'] = dict(layout['after'], git_blob=_blob(after))
+            rendered[select_path] = after
+            helper_path = 'scripts/select-positioning-test-source-successor.mjs'
+            helper = _ref(helper_path, _physical(root, helper_path))
+            assert (helper['sha256'], helper['bytes']) == (
+                '9f1d89fb314e6e38ea7c6962a14e1406990afef6e8a78c1a06396cfb5a8a5400', 3248)
+            bound.extend([helper, _ref(packet_path, packet_bytes)])
         for row in effective:
             ref = {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
             assert _ref(row['path'], _physical(root, row['path'])) == ref, 'changed current product ' + row['path']

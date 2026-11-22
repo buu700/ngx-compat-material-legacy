@@ -13,6 +13,7 @@ import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
+import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 
 const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
@@ -815,6 +816,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   .toString().trim().split('\n');
  const autocompletePath = 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts';
  const readLatest = path => clean(latestRefs.get(path) ?? priorRefs.get(path));
+ const selectPositioning = mainSelectPositioningTestSource(root);
  const autocomplete = verifyAutocompleteNoopTestSource({
   physical, git, expected: readLatest(autocompletePath),
  });
@@ -835,7 +837,8 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.equal(verifierText.split(anchor).length, 2);
  assert.ok(verifierBytes.equals(Buffer.from(verifierText.replace(anchor, anchor + statement))));
  const verifierRef = {path: verifierPath, sha256: sha(verifierBytes), bytes: verifierBytes.length};
- assert.deepEqual(frameChanges, [...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath]
+ const repositionedTests = selectPositioning ? [selectPositioning.transition.path] : [];
+ assert.deepEqual(frameChanges, [...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, ...repositionedTests]
   .map(path => 'M\t' + path).sort());
  for (const step of tooltip.transitions) {
   const {path, before, after, source_commit: commit} = step;
@@ -846,6 +849,13 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   latestRefs.set(path, after);
  }
  for (const ref of tooltip.refs) add(ref);
+ if (selectPositioning) {
+  const {transition,refs} = selectPositioning;
+  assert.deepEqual(transition.before,readLatest(transition.path));
+  identity(transition.before);
+  latestRefs.set(transition.path,transition.after);
+  for (const ref of refs) add(ref);
+ }
  identity(readLatest(autocompletePath));
  identity(readLatest(verifierPath));
  latestRefs.set(autocompletePath, autocomplete.after);
