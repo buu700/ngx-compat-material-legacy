@@ -232,7 +232,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: 'b0fd21aa6161bda409f937dfdb106340b3f6ccefbb09d30096c0f1984a324676', bytes: 84133}));
+    sha256: '37e06c8279ad07ebf31b9ec0d8adde668ff70a126901b850b5b4ee6b6334638d', bytes: 84998}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -326,6 +326,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(!sassToolCurrent.has(transition.path));
    sassToolCurrent.set(transition.path, authenticateHistory(transition));
   }
+  const tabMotion = currentInventory.retained_tabs_motion_source;
+  assert.equal(tabMotion.path, 'compatibility/rc/main-tabs-finite-motion-source-v1.json');
+  const tabMotionTool = currentInventory.v3_support_history.find(row => row.path === 'scripts/tabs-finite-source-successor.mjs');
+  assert.equal(tabMotion.commit, tabMotionTool.commits.at(-1));
+  const tabMotionBytes = gitImages(root, [tabMotion]).get(tabMotion.commit + ':' + tabMotion.path);
+  assert.ok(equalBytes(member(referenceAt(tabMotion)), tabMotionBytes));
   for (const transition of currentInventory.inventory_support_history) {
    const key = transition.base + ':' + transition.path;
    assert.ok(!inventorySupportCurrent.has(key));
@@ -1235,8 +1241,8 @@ assert.deepEqual(v4.product_paths,[]);
  for (const input of nextBranch.additional_inputs) {
   assert.ok(toolPath(input.path) || input.path.startsWith('compatibility/rc/'));
   assert.ok(input.path !== SELF && input.path !== 'scripts/current_sass_tool_references.py');
-  const current = ['tests/current_sass_guard_node_probe.mjs', 'tests/current_sass_source_probe.mjs']
-   .includes(input.path) ? sassToolCurrent.get(input.path) : undefined;
+  const current = ['tests/current_sass_guard_node_probe.mjs', 'tests/current_sass_source_probe.mjs',
+   'scripts/tabs-finite-source-successor.mjs'].includes(input.path) ? sassToolCurrent.get(input.path) : undefined;
   if (current) {
    assert.deepEqual(input, current.before);
    const committed = gitImages(root, [{commit: current.base, path: input.path}]);

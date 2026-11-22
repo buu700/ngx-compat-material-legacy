@@ -348,7 +348,7 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='b0fd21aa6161bda409f937dfdb106340b3f6ccefbb09d30096c0f1984a324676', bytes=84133)))
+                sha256='37e06c8279ad07ebf31b9ec0d8adde668ff70a126901b850b5b4ee6b6334638d', bytes=84998)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
@@ -738,6 +738,12 @@ class CurrentSassToolReferences:
                 path = transition['path']
                 assert path not in tool_history
                 tool_history[path] = authenticate_history(transition)
+            tab_motion = owner_source['retained_tabs_motion_source']
+            assert tab_motion['path'] == 'compatibility/rc/main-tabs-finite-motion-source-v1.json'
+            tab_motion_tool, _ = tool_history['scripts/tabs-finite-source-successor.mjs']
+            assert tab_motion['commit'] == tab_motion_tool['commits'][-1]
+            tab_motion_bytes = _git_images(self.root, [tab_motion])[tab_motion['commit'], tab_motion['path']]
+            assert self._member(reference_at(tab_motion)) == tab_motion_bytes
             for transition in owner_source['inventory_support_history']:
                 key = transition['base'], transition['path']
                 assert key not in inventory_support_history
@@ -2189,7 +2195,8 @@ class CurrentSassToolReferences:
         for ref in next_branch['additional_inputs']:
             assert _tool_path(ref['path']) or ref['path'].startswith('compatibility/rc/')
             assert ref['path'] not in (SELF, 'scripts/current-sass-tool-references.mjs')
-            if ref['path'] in ('tests/current_sass_guard_node_probe.mjs', 'tests/current_sass_source_probe.mjs') and ref['path'] in tool_history:
+            if ref['path'] in ('tests/current_sass_guard_node_probe.mjs', 'tests/current_sass_source_probe.mjs',
+                                'scripts/tabs-finite-source-successor.mjs') and ref['path'] in tool_history:
                 transition, _ = tool_history[ref['path']]
                 base, path = transition['base'], ref['path']
                 assert ref == transition['before']
