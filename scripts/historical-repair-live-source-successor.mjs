@@ -19,6 +19,8 @@ const refs=[{path:'compatibility/rc/historical-repair-live-signature-v1.json',sh
 const authoredEpochRef={path:'compatibility/rc/historical-repair-current-authored-epoch-v2.json',sha256:'e2eac35640d71702061190150125e0ec149d02c88ea520e23dba37813e568f31',bytes:10342};
 const retainedProductRef={path:'compatibility/rc/historical-repair-retained-product-signature-source-v1.json',
  sha256:'e0b7230ccafbfee08a2be0f913235a599abea253794f19aa1ef620cdf9ab85ed',bytes:4948};
+const retainedCallerRef={path:'compatibility/rc/historical-repair-retained-caller-sources-v1.json',
+ sha256:'2d0f9c08cc429816a7356cdd91d4c21276da5a258da4371e623114b9f8fbc3a8',bytes:36997};
 const hash=b=>createHash('sha256').update(b).digest('hex'),same=(a,b)=>Buffer.isBuffer(b)&&a.equals(b),exact=(b,r)=>{assert.equal(hash(b),r.sha256,r.path);assert.equal(b.length,r.bytes,r.path);};
 function replay(before,edits){let at=0,parts=[];assert.ok(Array.isArray(edits));for(const e of edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=at&&typeof e.before==='string'&&typeof e.after==='string'&&e.before!==e.after);const old=Buffer.from(e.before);assert.ok(same(before.subarray(e.offset,e.offset+old.length),old));parts.push(before.subarray(at,e.offset),Buffer.from(e.after));at=e.offset+old.length;}return Buffer.concat([...parts,before.subarray(at)]);}
 // Compare the registered historical support bytes while the caller independently
@@ -130,12 +132,70 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const previousDifferences = nextSignatures.differences.filter(row => row.symbol_id !== addedSignature);
  assert.equal(nextSignatures.differences.length, previousDifferences.length + 1);
  assert.deepEqual({...nextSignatures, differences: previousDifferences}, oldSignatures);
+ add(retainedCallerRef);
+ const callers = JSON.parse(physical(retainedCallerRef.path));
+ assert.equal(callers.schema_version, 1);
+ assert.equal(callers.role, 'main-current-historical-repair-caller-source-bindings');
+ assert.equal(callers.source_only, true);
+ assert.equal(callers.historical_execution_reattributed, false);
+ assert.equal(callers.g11_claim, 'not-passed');
+ const callerPaths = [
+  'compatibility/f10/authored-use-reviews/layout-service-callers.json',
+  'compatibility/f10/authored-use-reviews/portal-caller-roles.json',
+  'compatibility/rc/layout-service-caller-roles-prior.json.gz',
+  'compatibility/rc/portal-caller-roles-prior.json.gz',
+  'scripts/a11y-caller-contracts.mjs', 'scripts/a11y-caller-reviews.mjs',
+  'scripts/a11y-caller-runtime-evidence.mjs', 'scripts/a11y-caller-type-evidence.mjs',
+  'scripts/layout-service-caller-roles.mjs', 'scripts/portal-caller-roles.mjs', 'tests/test_menu_focus_runtime.py',
+ ];
+ assert.deepEqual(callers.steps.map(step => step.path), callerPaths);
+ const callerTransitions = callers.steps.map(({path, parent, commit, before, after, patch_sha256}) => {
+  assert.equal(before.path, path);
+  assert.equal(after.path, path);
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
+  assert.equal(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim(), commit);
+  const archived = git(['show', parent + ':' + path]), live = git(['show', commit + ':' + path]);
+  exact(archived, before);
+  exact(live, after);
+  assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv', parent, commit, '--', path])),
+   patch_sha256);
+  assert.ok(same(physical(path), live));
+  add(after);
+  return {before, after, accepted:[before, after]};
+ });
+ const roleKey = ({file, module, symbol}) => JSON.stringify([file, module, symbol]);
+ const callerReviewKeys = callerPaths.slice(0, 2).flatMap(path =>
+  JSON.parse(physical(path)).reviews.map(roleKey));
+ assert.equal(callerReviewKeys.length, 38);
+ assert.deepEqual(callers.reviewed_current_roles.map(row => JSON.stringify(row.key)), callerReviewKeys);
+ const ledgers = new Map([
+  'compatibility/f10/authored-dependency-dispositions.json',
+  'compatibility/f10/authored-dependency-current-dispositions.json',
+ ].map(path => [path, JSON.parse(physical(path)).symbol_uses]));
+ for (const role of callers.reviewed_current_roles) {
+  const {ledger, old_report: oldReport, review, current_source_sha256: currentSha} = role;
+  const identity = JSON.stringify(role.key);
+  const row = ledgers.get(ledger)?.find(item => roleKey(item) === identity);
+  assert.equal(row?.status, 'reviewed');
+  assert.equal(row.disposition, 'closed');
+  assert.equal(row.source_review.path, review.path);
+  assert.equal(row.source_review.sha256, review.sha256);
+  add(review);
+  const current = JSON.parse(physical(review.path)).reviews.find(item => roleKey(item) === identity);
+  const previous = JSON.parse(physical(oldReport)).reviews.find(item => roleKey(item) === identity);
+  assert.equal(previous.candidate_source_sha256, role.old_source_sha256);
+  assert.equal(current.candidate_source_sha256, currentSha);
+  assert.equal(role.same_conclusion, true);
+  assert.equal(current.conclusion, previous.conclusion);
+  const path = 'projects/ngx-material-legacy/' + current.file;
+  add({path, sha256:currentSha, bytes:physical(path).length});
+ }
  const nav=transition(tab.source_parent,tab.source_commit,tab.before,tab.after,tab.edits),f=form.form_field,ff=transition(f.parent,f.commit,f.before,f.after,f.edits);assert.ok(same(nav.next,comparison(tab.after)));assert.ok(same(ff.next,comparison(f.after)));const auth=transition(authored.source_parent,authored.source_commit,authored.before,authored.after,authored.edits);assert.ok(same(auth.next,physical(authored.after.path)));
  const sigPrior=JSON.parse(sig[0].old),sigTab=JSON.parse(sig[0].next),sigDialog=JSON.parse(sig[1].next);assert.equal(sigPrior.differences.length,114);assert.equal(sigTab.differences.length,119);assert.equal(sigDialog.differences.length,124);assert.deepEqual(sigTab.differences.slice(0,114),sigPrior.differences);assert.ok(sigTab.differences.slice(114).every(x=>x.symbol_id.startsWith('legacy-tabs/primary/')));assert.deepEqual(sigDialog.differences.slice(5),sigTab.differences);assert.ok(sigDialog.differences.slice(0,5).every(x=>x.symbol_id.startsWith('legacy-dialog/primary/')));assert.deepEqual({...sigPrior,differences:[]},{...sigTab,differences:[]});assert.deepEqual({...sigPrior,differences:[]},{...sigDialog,differences:[]});
  const tabReceipt=JSON.parse(physical(tab.receipt.path)),formReceipt=JSON.parse(physical(form.receipt.path));assert.equal(tabReceipt.base_head,tab.source_parent);assert.deepEqual(tabReceipt.files,tab.support);assert.equal(tabReceipt.before_product_sha256,tab.before.sha256);assert.equal(formReceipt.base_head,f.parent);assert.equal(formReceipt.changes.length,9);for(const r of form.support){const a=formReceipt.changes.filter(x=>x.path.endsWith('/'+r.path));assert.equal(a.length,1);assert.equal(a[0].sha256,r.sha256);assert.equal(a[0].bytes,r.bytes);}
  assert.deepEqual(support.transitions.map(x=>x.path),['scripts/authored-additional-use-baseline.mjs','scripts/bidi-isolated-packed-evidence-requalification.mjs','tests/snack_exit_runtime_subject.mjs','compatibility/rc/api/export-name-allowlist.json']);assert.deepEqual(support.transitions.map(x=>x.steps.map(y=>y.source_commit)),[['547abe83d86c4682a173a6e01d2c783b6bb1d855'],['547abe83d86c4682a173a6e01d2c783b6bb1d855'],['fd372025ef5c37f523ef222a84e4a1c3a0f640ef'],['8f9f724615ede1b0af0e2c4c347449c5952710e5','fdcdadee28c4552e3500b5099de9f42e456adb5c']]);for(const row of support.transitions){let prior;for(const step of row.steps){assert.equal(step.before.path,row.path);const proof=transition(step.source_parent,step.source_commit,step.before,step.after,step.edits);if(prior)assert.ok(same(prior,proof.old));prior=proof.next;}if(row.path!=='scripts/authored-additional-use-baseline.mjs')assertHistoricalLiveSupportComparison(prior,row.steps.at(-1).after,comparison);}
  const authoredEpoch=JSON.parse(physical(authoredEpochRef.path));assert.equal(authoredEpoch.schema_version,1);assert.equal(authoredEpoch.role,'historical-repair-current-authored-epoch-v2-successor');assert.equal(authoredEpoch.source_parent,'252689f364aee65c5d755d4b16e91987f6e305a5');assert.equal(authoredEpoch.source_commit,'197d8ebb6527dff53e716bc08c63bb5afab8d054');assert.equal(authoredEpoch.source_only,true);assert.equal(authoredEpoch.historical_programs_executed,false);assert.equal(authoredEpoch.artifact_or_audit_admission_granted,false);assert.equal(authoredEpoch.g11_claim,'not-passed');assert.deepEqual(authoredEpoch.transitions.map(x=>x.path),['scripts/authored-additional-use-baseline.mjs','compatibility/f10/authored-dependency-current-dispositions.json']);assert.deepEqual(authoredEpoch.transitions[0].before,support.transitions[0].steps.at(-1).after);for(const ref of authoredEpoch.support){add(ref);assert.ok(same(git(['show',authoredEpoch.source_commit+':'+ref.path]),comparison(ref)),'authored committed support differs '+ref.path);}for(const step of authoredEpoch.transitions){const images=transition(authoredEpoch.source_parent,authoredEpoch.source_commit,step.before,step.after,step.edits);const current=authoredTab.qualify(step.after);add(step.after);if(current){assert.deepEqual(step.after,authoredTab.before);exact(images.next,authoredTab.before);exact(physical(step.path),current);}else assert.ok(same(images.next,comparison(step.after)));}
- const transitions=[...retainedProductTransitions,{before:earlySignature.before,after:signature.steps[1].after,accepted:[earlySignature.before,signature.steps[0].before,signature.steps[0].after,signature.steps[1].after]},{before:tab.before,after:project(tab.after),accepted:[tab.before,tab.after,...histories.get(tab.after.path).group.steps.map(s=>s.after)]},{before:f.before,after:project(f.after),accepted:[f.before,f.after,...histories.get(f.after.path).group.steps.map(s=>s.after)]},{before:authored.before,after:authored.after,accepted:[authored.before,authored.after]},...support.transitions.map(row=>{const successor=authoredEpoch.transitions.find(x=>x.path===row.path);return {before:row.steps[0].before,after:project(successor?.after??row.steps.at(-1).after)??successor?.after??row.steps.at(-1).after,accepted:[row.steps[0].before,...row.steps.map(step=>step.after),...(successor?[successor.after]:[]),...(histories.get(row.path)?.group.steps.map(s=>s.after)??[])]};}),{before:authoredEpoch.transitions[1].before,after:authoredTab.after,accepted:[authoredEpoch.transitions[1].before,authoredEpoch.transitions[1].after,authoredTab.after]},...sourceRouting.transitions.map(row=>({...row,accepted:[row.before,row.after]}))];
+ const transitions=[...retainedProductTransitions,...callerTransitions,{before:earlySignature.before,after:signature.steps[1].after,accepted:[earlySignature.before,signature.steps[0].before,signature.steps[0].after,signature.steps[1].after]},{before:tab.before,after:project(tab.after),accepted:[tab.before,tab.after,...histories.get(tab.after.path).group.steps.map(s=>s.after)]},{before:f.before,after:project(f.after),accepted:[f.before,f.after,...histories.get(f.after.path).group.steps.map(s=>s.after)]},{before:authored.before,after:authored.after,accepted:[authored.before,authored.after]},...support.transitions.map(row=>{const successor=authoredEpoch.transitions.find(x=>x.path===row.path);return {before:row.steps[0].before,after:project(successor?.after??row.steps.at(-1).after)??successor?.after??row.steps.at(-1).after,accepted:[row.steps[0].before,...row.steps.map(step=>step.after),...(successor?[successor.after]:[]),...(histories.get(row.path)?.group.steps.map(s=>s.after)??[])]};}),{before:authoredEpoch.transitions[1].before,after:authoredTab.after,accepted:[authoredEpoch.transitions[1].before,authoredEpoch.transitions[1].after,authoredTab.after]},...sourceRouting.transitions.map(row=>({...row,accepted:[row.before,row.after]}))];
  const sweep=()=>{authoredTab.assertCurrent();for(const r of bound.values())exact(physical(r.path),r);};
  const qualify=ref=>{assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);const d=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(d);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(d,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const descriptor of Object.values(d))assert.ok(Object.hasOwn(descriptor,'value')&&descriptor.enumerable);const path=d.path.value,row=transitions.find(x=>x.before.path===path);if(!row)return null;if(path===authoredTab.before.path)return qualifyHistoricalLiveAuthored(ref,authoredTab,authoredEpoch.transitions[1].before,sweep);const prior=row.accepted.find(x=>x.sha256===d.sha256.value);assert.ok(prior,'unknown live source identity');if(d.bytes)assert.equal(d.bytes.value,prior.bytes);sweep();return {path,sha256:row.after.sha256,...(d.bytes?{bytes:row.after.bytes}:{})};};
  sweep();return {bound:[...bound.values()].map(r=>({...r})),qualify,assertPhysical:sweep,signatureBefore:signature.steps[0].before,signatureAfter:signature.steps[1].after,tabBefore:tab.before,tabAfter:project(tab.after),formBefore:f.before,formAfter:project(f.after)};
