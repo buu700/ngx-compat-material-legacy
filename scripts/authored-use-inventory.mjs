@@ -104,6 +104,7 @@ import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {bidiWrapperPredecessors, inspectBidiEpoch} from './prepare-bidi-physical-epoch.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
+import {inspectA11yCallerReview} from './a11y-caller-reviews.mjs';
 const bidiOwnerRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bidiSeed = 'compatibility/f10/authored-dependency-inventory-seed.json';
 const bidiRoster = 'compatibility/f10/authored-dependency-dispositions.json';
@@ -179,6 +180,88 @@ function tabsSevenHistoricalEvidence() {
     keys.has(bidiKey(row))&&ref.path===reviewPath&&ref.sha256===reviewHash
       &&evidence.path===path&&evidence.sha256===priorHash ? Buffer.from(prior) : undefined;
   return {comparison,assertCurrent};
+}
+
+/** Bind the retained review records and the exact successors of their evidence. */
+function retainedHistoricalEvidence(scope) {
+  const inputs = new Map();
+  const read = ref => {
+    const bytes = physicalMember(ref.path);
+    need(bidiHash(bytes) === ref.sha256, 'changed retained review input ' + ref.path);
+    if (ref.bytes !== undefined) need(bytes.length === ref.bytes, 'changed retained review input size');
+    const previous = inputs.get(ref.path);
+    if (previous) need(bytes.equals(previous), 'changed retained review during read');
+    else inputs.set(ref.path, bytes);
+    return bytes;
+  };
+  const packet = JSON.parse(read({
+    path: 'compatibility/rc/main-frozen-form-field-a11y-evidence-v1.json',
+    sha256: '9bd3716d355ce22c05e143a0b05e188ed0d008f6b248b96407d8ff6b1eea76b2', bytes: 16803,
+  }));
+  need(packet.schema_version === 1 && packet.line === 'main' && packet.source_only
+    && packet.g11_claim === 'not-passed' && packet.archive_bytes_as_comparison_only
+    && packet.role === 'main-frozen-form-field-and-a11y-review-evidence-continuation', 'wrong retained review scope');
+  const rows = packet.rows.filter(row => row.scope === scope);
+  const paths = new Set(rows.flatMap(row => row.archived_evidence));
+  const isA11y = scope === 'a11y';
+  need(packet.rows.length === 24 && packet.transitions.length === 6
+    && rows.length === (isA11y ? 4 : 20) && paths.size === (isA11y ? 4 : 2), 'changed retained evidence population');
+  const archived = new Map();
+  for (const {path, base, commits, before, after} of packet.transitions) {
+    if (!paths.has(path)) continue;
+    need(path === before.path && path === after.path && !archived.has(path) && commits.length > 0,
+      'invalid retained proof transition');
+    bidiGit('merge-base', '--is-ancestor', base, 'HEAD');
+    const history = bidiGit('log', '--format=%H', '--reverse', base + '..HEAD', '--', path).toString().trim();
+    need(history === commits.join('\n'), 'changed retained proof history ' + path);
+    const previous = bidiGit('show', base + ':' + path);
+    need(previous.length === before.bytes && bidiHash(previous) === before.sha256, 'changed archived review producer');
+    need(read(after).equals(bidiGit('show', commits.at(-1) + ':' + path)), 'changed current review producer');
+    archived.set(path, {ref: before, bytes: previous});
+  }
+  need(archived.size === paths.size, 'changed retained producer population');
+  let a11y;
+  if (isA11y) {
+    a11y = inspectA11yCallerReview({root: bidiOwnerRoot, read: path => physicalMember(path)});
+    read(packet.a11y_review);
+    need(a11y.review_ref.sha256 === packet.a11y_review.sha256
+      && a11y.review_ref.path === packet.a11y_review.path, 'changed current accessibility validation');
+  }
+  const scopes = new Map();
+  for (const {key, original_review: ref, archived_evidence: evidencePaths} of rows) {
+    const id = JSON.stringify(key);
+    need(!scopes.has(id) && new Set(evidencePaths).size === evidencePaths.length, 'duplicate retained review identity');
+    const original = JSON.parse(read(ref)).reviews.filter(row => bidiKey(row) === id);
+    need(original.length === 1, 'changed retained review identity');
+    const row = original[0];
+    if (isA11y) {
+      const current = a11y.reviews.filter(item => bidiKey(item) === id);
+      need(current.length === 1 && current[0].conclusion === row.conclusion
+        && current[0].candidate_source_sha256 === row.candidate_source_sha256, 'changed accessibility judgment');
+      for (const evidence of current[0].independent_evidence) read(evidence);
+    } else {
+      need(scope === 'form-field' && row.file === 'legacy-form-field/form-field.ts', 'wrong Form Field review scope');
+    }
+    for (const path of evidencePaths) {
+      need(row.independent_evidence.some(item => item.path === path && item.sha256 === archived.get(path)?.ref.sha256),
+        'changed retained independent evidence reference');
+    }
+    scopes.set(id, {ref, evidencePaths});
+  }
+  need(scopes.size === rows.length, 'changed retained evidence population');
+  const comparison = (row, ref, evidence) => {
+    const scope = scopes.get(bidiKey(row));
+    if (!scope || scope.ref.path !== ref.path || scope.ref.sha256 !== ref.sha256 || !scope.evidencePaths.includes(evidence.path)) {
+      return undefined;
+    }
+    const image = archived.get(evidence.path);
+    return image.ref.sha256 === evidence.sha256 ? Buffer.from(image.bytes) : undefined;
+  };
+  const assertCurrent = () => {
+    for (const [path, bytes] of inputs) need(physicalMember(path).equals(bytes), 'late retained proof change ' + path);
+  };
+  assertCurrent();
+  return {comparison, assertCurrent};
 }
 
 function qualifyBidiProductEpoch() {
@@ -338,7 +421,13 @@ export function authoredUseReviewEvidencePhysical() {
     const guard=(row,review,ref,source)=>!protectedKeys.has(bidiKey(row))||source===null;
     let tabsEvidence;
     try {tabsEvidence=tabsSevenHistoricalEvidence();} catch { /* Keep unproved Tabs rows insufficient. */ }
-    const ordinary=()=>evaluateAuthoredUseReview(roster,'main',read,bidiHash,null,guard,tabsEvidence?.comparison);
+    const retainedEvidence = new Map();
+    for (const scope of ['form-field', 'a11y']) {
+      try { retainedEvidence.set(scope,retainedHistoricalEvidence(scope)); } catch { /* Keep unproved rows insufficient. */ }
+    }
+    const historical=(row,ref,evidence)=>tabsEvidence?.comparison(row,ref,evidence)
+      ?? retainedEvidence.get(row.module === '@angular/cdk/a11y' ? 'a11y' : 'form-field')?.comparison(row,ref,evidence);
+    const ordinary=()=>evaluateAuthoredUseReview(roster,'main',read,bidiHash,null,guard,historical);
     let bidiKeys=null,ngKeys=null;
     let epoch;
     try { epoch = qualifyBidiProductEpoch(); } catch { /* Keep both retirements insufficient. */ }
@@ -363,7 +452,7 @@ export function authoredUseReviewEvidencePhysical() {
           && (retiredBidi(row, ref) || retiredNgModule(row, ref)),
         guard,
         (row, ref, evidence) => retiredBidi(row, ref)
-          ? bidiHistoricalEvidence.get(evidence.path) : tabsEvidence?.comparison(row,ref,evidence));
+          ? bidiHistoricalEvidence.get(evidence.path) : historical(row,ref,evidence));
     };
     // Share the immutable product comparison across the two independently
     // checked retirement sets. Rebuild it from Git and disk after consumption.
@@ -382,6 +471,11 @@ export function authoredUseReviewEvidencePhysical() {
       catch{bidiKeys=null;ngKeys=null;evidence=ordinary();}
     }
     try { tabsEvidence?.assertCurrent(); } catch { tabsEvidence=null;evidence=evaluate(); }
+    let lostRetainedEvidence = false;
+    for (const [scope, retained] of retainedEvidence) {
+      try { retained.assertCurrent(); } catch { retainedEvidence.delete(scope);lostRetainedEvidence=true; }
+    }
+    if (lostRetainedEvidence) evidence=evaluate();
     need(realpathSync(bidiOwnerRoot)===bidiOwnerRoot&&lstatSync(bidiOwnerRoot).dev===anchor.dev&&lstatSync(bidiOwnerRoot).ino===anchor.ino,'physical owner root changed');
     need(bidiHash(physicalMember(bidiRoster))===bidiHash(rosterBytes),'roster changed during read');
     need(bidiHash(physicalMember(bidiSeed))===bidiHash(seedBytes),'seed changed during read');
