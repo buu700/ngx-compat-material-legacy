@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "Current main source review of seven upstream documentation changes",
+  "source_only": true,
+  "source_scope": "Original documentation patch, current owned component context and exact package asset paths",
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "bae953999407fd385b1d571e04350bf0f28abf05",
+      "subject": "docs: mat-error can only rendered if the input has touched and is invalid state (#27752)",
+      "diff_sha256": "6c2fcc633556cd35bd07e59f1c4c14c3dc708fcc3352bbf3c28d6dfebbe25931",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The upstream Markdown edit removes a redundant word in the explanation of error display after touch or parent submission. The current owned input provides MatLegacyFormFieldControl and its historical spec still covers touched-invalid input and both form submission routes. The exact upstream page is outside every configured additional asset path.",
+      "affected_upstream_paths": [
+        "src/material/input/input.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+        "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+        "bytes": 36215
+      },
+      "diff": "diff --git a/src/material/input/input.md b/src/material/input/input.md\nindex 4529bbe92..bde6aa86e 100644\n--- a/src/material/input/input.md\n+++ b/src/material/input/input.md\n@@ -50,7 +50,7 @@ element. In some cases that `<mat-form-field>` may use the placeholder as the la\n The `<mat-form-field>` allows you to\n [associate error messages](https://material.angular.io/components/form-field/overview#error-messages)\n with your `matNativeControl`. By default, these error messages are shown when the control is invalid and\n-either the user has interacted with (touched) the element or the parent form has been submitted. If\n+the user has interacted with (touched) the element or the parent form has been submitted. If\n you wish to override this behavior (e.g. to show the error as soon as the invalid control is dirty\n or when a parent form group is invalid), you can use the `errorStateMatcher` property of the\n `matNativeControl`. The property takes an instance of an `ErrorStateMatcher` object. An `ErrorStateMatcher`\n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+            "bytes": 94828
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/README.md",
+            "sha256": "18657b3cfba261f543702fe10e875a7bf17bcba8a8d97d1293742ebe7efab45a",
+            "bytes": 96
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
+            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
+            "bytes": 22557
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
+            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
+            "bytes": 77137
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+            "bytes": 36215
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "6c2fcc633556cd35bd07e59f1c4c14c3dc708fcc3352bbf3c28d6dfebbe25931",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Markdown edit removes a redundant word in the explanation of error display after touch or parent submission. The current owned input provides MatLegacyFormFieldControl and its historical spec still covers touched-invalid input and both form submission routes. The exact upstream page is outside every configured additional asset path."
+      }
+    },
+    {
+      "sha": "ae0b9e1c1bae5e937d039ea53652fe1656bc4623",
+      "subject": "docs(material/datepicker): recommend installing adapters through ng add",
+      "diff_sha256": "87708f1a29129d412fae91ec231066b4c0d79b11f7c84d3e3afc465ba246c0c1",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The three changed instructions concern the current peer DateFns, Luxon and Moment schematic installation, with one separate whitespace hunk. The current legacy core public entry point exports the owned native date adapter and native module aliases. None of the named adapter entry points or the historical upstream Markdown source is present in the add-on packaging scope.",
+      "affected_upstream_paths": [
+        "src/material/datepicker/datepicker.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
+        "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
+        "bytes": 96610
+      },
+      "diff": "diff --git a/src/material/datepicker/datepicker.md b/src/material/datepicker/datepicker.md\nindex 9783f8afc..8cec8afbb 100644\n--- a/src/material/datepicker/datepicker.md\n+++ b/src/material/datepicker/datepicker.md\n@@ -161,7 +161,7 @@ that point.\n \n <!-- example(datepicker-filter) -->\n \n-In this example the user cannot select any date that falls on a Saturday or Sunday, but all of the \n+In this example the user cannot select any date that falls on a Saturday or Sunday, but all of the\n dates which fall on other days of the week are selectable.\n \n Each validation property has a different error that can be checked:\n@@ -336,7 +336,7 @@ The easiest way to ensure this is to import one of the provided date modules:\n   </tbody>\n </table>\n \n-`MatDateFnsModule` (installed via `@angular/material-date-fns-adapter`)\n+`MatDateFnsModule` (installed via `ng add @angular/material-date-fns-adapter`)\n \n <table>\n   <tbody>\n@@ -359,7 +359,7 @@ The easiest way to ensure this is to import one of the provided date modules:\n   </tbody>\n </table>\n \n-`MatLuxonDateModule` (installed via `@angular/material-luxon-adapter`)\n+`MatLuxonDateModule` (installed via `ng add @angular/material-luxon-adapter`)\n \n <table>\n   <tbody>\n@@ -382,7 +382,7 @@ The easiest way to ensure this is to import one of the provided date modules:\n   </tbody>\n </table>\n \n-`MatMomentDateModule` (installed via `@angular/material-moment-adapter`)\n+`MatMomentDateModule` (installed via `ng add @angular/material-moment-adapter`)\n \n <table>\n   <tbody>\n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-docs-next-eight-v2r1.json",
+            "sha256": "1e3b47c2e037a5a2361979288f251de13e2f1a78de2e611a736cf668e8454e68",
+            "bytes": 43148
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-peer-context-docs-next-eight-v2r1.json",
+            "sha256": "9a05fb635f9e7aeed302eef60d05fd8892915d517c7693d397f8755e900a3a00",
+            "bytes": 4313
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-docs-next-eight-v2r1.json",
+            "sha256": "ceb2f3a21c154ae5d2ca8de7e6f6843f66739971b7756ac2a0507f6c7a6be853",
+            "bytes": 37935
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
+            "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
+            "bytes": 96610
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "87708f1a29129d412fae91ec231066b4c0d79b11f7c84d3e3afc465ba246c0c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The three changed instructions concern the current peer DateFns, Luxon and Moment schematic installation, with one separate whitespace hunk. The current legacy core public entry point exports the owned native date adapter and native module aliases. None of the named adapter entry points or the historical upstream Markdown source is present in the add-on packaging scope."
+      }
+    },
+    {
+      "sha": "22bd09a0e6cb156d3dfefc89f1d3a06afecea4b6",
+      "subject": "docs(cdk/scrolling): fix typo (#28549)",
+      "diff_sha256": "bf5d40be29ed52378b04f45855b33b3050c3c3a99ff87aaa3fc5c91fff952e64",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The only upstream change repairs grammar in window-scrolling documentation. Current legacy core exports _LegacyViewport for its own runtime integration and the published library delegates CDK virtual-scroll APIs to the current peer. The original CDK scrolling Markdown has no path in the add-on entry points or configured assets.",
+      "affected_upstream_paths": [
+        "src/cdk/scrolling/scrolling.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+        "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+        "bytes": 36215
+      },
+      "diff": "diff --git a/src/cdk/scrolling/scrolling.md b/src/cdk/scrolling/scrolling.md\nindex bc993cad9..40d430032 100644\n--- a/src/cdk/scrolling/scrolling.md\n+++ b/src/cdk/scrolling/scrolling.md\n@@ -140,7 +140,7 @@ element, apply `cdkVirtualScrollingElement` to the scrolling parent element.\n \n <!-- example(cdk-virtual-scroll-parent-scrolling) -->\n \n-Another common scenario is using the window itself as the scrolling element. This often a better\n+Another common scenario is using the window itself as the scrolling element. This is often a better\n user experience on mobile devices, as it allows the browser chrome to scroll away. To use the\n window as the scrolling element, add the `scrollWindow` attribute to the \n `cdk-virtual-scroll-viewport`.\n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+            "bytes": 3744
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
+            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
+            "bytes": 22557
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
+            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
+            "bytes": 77137
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+            "bytes": 36215
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "bf5d40be29ed52378b04f45855b33b3050c3c3a99ff87aaa3fc5c91fff952e64",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The only upstream change repairs grammar in window-scrolling documentation. Current legacy core exports _LegacyViewport for its own runtime integration and the published library delegates CDK virtual-scroll APIs to the current peer. The original CDK scrolling Markdown has no path in the add-on entry points or configured assets."
+      }
+    },
+    {
+      "sha": "d1128dd256943413ccd6761ba78879757ef20e06",
+      "subject": "docs(material/progress-bar): remove old MDC guide",
+      "diff_sha256": "c493c2c4d4bc0549dacb5afb6139a67502db054a075cd95bf7d3d9d9601ce92b",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The removed Markdown is an upstream MDC Web progress-bar installation and Sass guide. Main keeps its own MatLegacyProgressBar class, component README and legacy progress Sass theme. The reviewed upstream document path is outside the add-on source destinations and configured asset paths.",
+      "affected_upstream_paths": [
+        "src/material/progress-bar/README.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
+        "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
+        "bytes": 96610
+      },
+      "diff": "diff --git a/src/material/progress-bar/README.md b/src/material/progress-bar/README.md\nindex bc2f91504..01fc8153b 100644\n--- a/src/material/progress-bar/README.md\n+++ b/src/material/progress-bar/README.md\n@@ -1,65 +1 @@\n-This version of `<mat-progress-bar>` is built on top of\n-[MDC Web](https://github.com/material-components/material-components-web).\n-\n-## How to use\n-Assuming your application is already up and running using Angular Material, you can add this\n-component by following these steps:\n-\n-1. Install Angular Material & MDC WEB:\n-\n-   ```bash\n-   npm i material-components-web @angular/material\n-   ```\n-\n-2. In your `angular.json`, make sure `node_modules/` is listed as a Sass include path. This is\n-   needed for the Sass compiler to be able to find the MDC Web Sass files.\n-\n-   ```json\n-   ...\n-   \"styles\": [\n-     \"src/styles.scss\"\n-   ],\n-   \"stylePreprocessorOptions\": {\n-     \"includePaths\": [\n-       \"node_modules/\"\n-     ]\n-   },\n-   ...\n-   ```\n-\n-3. Import the `MatProgressBarModule` and add it to the module that declares your component:\n-\n-   ```ts\n-   import {MatProgressBarModule} from '@angular/material/progress-bar';\n-\n-   @NgModule({\n-     declarations: [MyComponent],\n-     imports: [MatProgressBarModule],\n-   })\n-   export class MyModule {}\n-   ```\n-\n-4. Add use `<mat-progress-bar>` in your component's template, just like you would the normal\n-   `<mat-progress-bar>`:\n-\n-   ```html\n-   <mat-progress-bar [value]=\"42\"></mat-progress-bar>\n-   ```\n-\n-5. Add the theme and typography mixins to your Sass:\n-\n-   ```scss\n-   @use '@angular/material' as mat;\n-\n-   $my-primary: mat.define-palette(mat.$indigo-palette);\n-   $my-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);\n-   $my-theme: mat.define-light-theme((\n-     color: (\n-       primary: $my-primary,\n-       accent: $my-accent\n-     )\n-   ));\n-\n-   @include mat.progress-bar-theme($my-theme);\n-   @include mat.progress-bar-typography($my-theme);\n-   ```\n+Please see the official documentation at https://material.angular.io/components/component/progress-bar\n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar-module.ts",
+            "sha256": "5ec2fbe0ae38f8b5c86ae7ca476abb471dc0aeb86f198dd1962d1f6c6459760b",
+            "bytes": 671
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/public-api.ts",
+            "sha256": "1410e0ce79d9a9ea765dc2f5da373c32ff422eec680be3494cb5a52050fd8841",
+            "bytes": 964
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/README.md",
+            "sha256": "a7274b9fa1178cc89f68b89b724a58a47c39b1afe6a2b92a98894b0cbfd28d7e",
+            "bytes": 102
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-docs-next-eight-v2r1.json",
+            "sha256": "1e3b47c2e037a5a2361979288f251de13e2f1a78de2e611a736cf668e8454e68",
+            "bytes": 43148
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-peer-context-docs-next-eight-v2r1.json",
+            "sha256": "9a05fb635f9e7aeed302eef60d05fd8892915d517c7693d397f8755e900a3a00",
+            "bytes": 4313
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-docs-next-eight-v2r1.json",
+            "sha256": "ceb2f3a21c154ae5d2ca8de7e6f6843f66739971b7756ac2a0507f6c7a6be853",
+            "bytes": 37935
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
+            "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
+            "bytes": 96610
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "c493c2c4d4bc0549dacb5afb6139a67502db054a075cd95bf7d3d9d9601ce92b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The removed Markdown is an upstream MDC Web progress-bar installation and Sass guide. Main keeps its own MatLegacyProgressBar class, component README and legacy progress Sass theme. The reviewed upstream document path is outside the add-on source destinations and configured asset paths."
+      }
+    },
+    {
+      "sha": "f4cb9f1526225cc6534742d3fa4f0b2bd5fedbde",
+      "subject": "docs(material/progress-spinner): remove legacy prefix (#29701)",
+      "diff_sha256": "564289e21e8929145ce188ea6a5baad050d49a5a196de34d088db0d28156ba30",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The Markdown content replaces MatLegacyProgressSpinner with MatProgressSpinner in an accessibility description. The current peer exposes MatProgressSpinner and the owned implementation still declares MatLegacyProgressSpinner with progressbar role. The add-on public entry point keeps MatLegacySpinner as its alias. The exact upstream documentation path is outside the current package asset globs.",
+      "affected_upstream_paths": [
+        "src/material/progress-spinner/progress-spinner.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
+        "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
+        "bytes": 96610
+      },
+      "diff": "diff --git a/src/material/progress-spinner/progress-spinner.md b/src/material/progress-spinner/progress-spinner.md\nindex 5b4d41110..0ca04cd24 100644\n--- a/src/material/progress-spinner/progress-spinner.md\n+++ b/src/material/progress-spinner/progress-spinner.md\n@@ -19,7 +19,7 @@ In \"indeterminate\" mode, the `value` property is ignored.\n \n ### Accessibility\n \n-`MatLegacyProgressSpinner` implements the ARIA `role=\"progressbar\"` pattern. By default, the spinner\n+`MatProgressSpinner` implements the ARIA `role=\"progressbar\"` pattern. By default, the spinner\n sets `aria-valuemin` to `0` and `aria-valuemax` to `100`. Avoid changing these values, as this may\n cause incompatibility with some assistive technology.\n \n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner-module.ts",
+            "sha256": "dd534b997529760f2682c06c6bd8b9055013aaafbb6335ddbf185ef2753fd36a",
+            "bytes": 690
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts",
+            "sha256": "65b6f439754da93a72a67de0bd544a33c23075c1429b26baa54fb78dc33a03a3",
+            "bytes": 1076
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/README.md",
+            "sha256": "0c409c4351bb2ac867c22dc66db49c728f87b8b0f433978411fb95d0027017f8",
+            "bytes": 106
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-docs-next-eight-v2r1.json",
+            "sha256": "1e3b47c2e037a5a2361979288f251de13e2f1a78de2e611a736cf668e8454e68",
+            "bytes": 43148
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-peer-context-docs-next-eight-v2r1.json",
+            "sha256": "9a05fb635f9e7aeed302eef60d05fd8892915d517c7693d397f8755e900a3a00",
+            "bytes": 4313
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-docs-next-eight-v2r1.json",
+            "sha256": "ceb2f3a21c154ae5d2ca8de7e6f6843f66739971b7756ac2a0507f6c7a6be853",
+            "bytes": 37935
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
+            "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
+            "bytes": 96610
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "564289e21e8929145ce188ea6a5baad050d49a5a196de34d088db0d28156ba30",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Markdown content replaces MatLegacyProgressSpinner with MatProgressSpinner in an accessibility description. The current peer exposes MatProgressSpinner and the owned implementation still declares MatLegacyProgressSpinner with progressbar role. The add-on public entry point keeps MatLegacySpinner as its alias. The exact upstream documentation path is outside the current package asset globs."
+      }
+    },
+    {
+      "sha": "e482240fc857e034e08af38fcfe7d6d5857c3aa7",
+      "subject": "docs: fix typo in autocomplete by removing redundant word (#30644)",
+      "diff_sha256": "aafa8d07d296fcd59f21927972c42cd0457e5adebe620a2d67d9262a9fc998c1",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The sole upstream Markdown hunk removes a duplicated word in requireSelection documentation. The owned autocomplete source and its current historical fixture retain the requireSelection API and cases. The current test provider adaptation leaves the contract covered. The original upstream Markdown is outside the add-on source and configured asset scope.",
+      "affected_upstream_paths": [
+        "src/material/autocomplete/autocomplete.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+        "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+        "bytes": 36215
+      },
+      "diff": "diff --git a/src/material/autocomplete/autocomplete.md b/src/material/autocomplete/autocomplete.md\nindex 5f8549c54..12306f3f9 100644\n--- a/src/material/autocomplete/autocomplete.md\n+++ b/src/material/autocomplete/autocomplete.md\n@@ -64,7 +64,7 @@ desired display value. Then bind it to the autocomplete's `displayWith` property\n ### Require an option to be selected\n \n By default, the autocomplete will accept the value that the user typed into the input field.\n-Instead, if you want to instead ensure that an option from the autocomplete was selected, you can\n+Instead, if you want to ensure that an option from the autocomplete was selected, you can\n enable the `requireSelection` input on `mat-autocomplete`. This will change the behavior of\n the autocomplete in the following ways:\n 1. If the user opens the autocomplete, changes its value, but doesn't select anything, the\n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
+            "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
+            "bytes": 1596
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/README.md",
+            "sha256": "c04a6da49a5a818cc5db7f9d504311f426d4fca6c81d84e17bdcb70c5835cf31",
+            "bytes": 73
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
+            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
+            "bytes": 22557
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
+            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
+            "bytes": 77137
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+            "bytes": 36215
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "aafa8d07d296fcd59f21927972c42cd0457e5adebe620a2d67d9262a9fc998c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The sole upstream Markdown hunk removes a duplicated word in requireSelection documentation. The owned autocomplete source and its current historical fixture retain the requireSelection API and cases. The current test provider adaptation leaves the contract covered. The original upstream Markdown is outside the add-on source and configured asset scope."
+      }
+    },
+    {
+      "sha": "01ec1e0e1e0a9d62c1f7d294bc91ed9e0e3c7e7d",
+      "subject": "docs(material/button): variants table not rendering (#31274)",
+      "diff_sha256": "9cdfb70b8fad763b62a0effe241e82a88c4467224d225fd86969fcaea30748f6",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The only new upstream line is spacing before the modern variants Markdown table. Main retains mat-button, mat-raised-button, mat-stroked-button, mat-flat-button, mat-icon-button, mat-fab and mat-mini-fab selectors in the current owned button. The original upstream Markdown path is outside the add-on packaging scope.",
+      "affected_upstream_paths": [
+        "src/material/button/button.md"
+      ],
+      "prior_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+        "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+        "bytes": 36215
+      },
+      "diff": "diff --git a/src/material/button/button.md b/src/material/button/button.md\nindex a06348334..6f9baa201 100644\n--- a/src/material/button/button.md\n+++ b/src/material/button/button.md\n@@ -9,6 +9,7 @@ is performed. An `<a>` element should be used whenever the user will _navigate_\n \n \n There are several button variants, each applied as an attribute:\n+\n | Attribute            | Description                                                              |\n |----------------------|--------------------------------------------------------------------------|\n | `matButton`          | Rectangular button that can contain text and icons                       |\n",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button-module.ts",
+            "sha256": "2764eab335357258b27424986419a951408b6e00a09f5d8d73002fe1b953da89",
+            "bytes": 709
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/README.md",
+            "sha256": "f483be59db8b7ad36b2358a14294478d25713d310a4b1e249cc785d10cb253ee",
+            "bytes": 96
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
+            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
+            "bytes": 22557
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
+            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
+            "bytes": 77137
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
+            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
+            "bytes": 36215
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "9cdfb70b8fad763b62a0effe241e82a88c4467224d225fd86969fcaea30748f6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The only new upstream line is spacing before the modern variants Markdown table. Main retains mat-button, mat-raised-button, mat-stroked-button, mat-flat-button, mat-icon-button, mat-fab and mat-mini-fab selectors in the current owned button. The original upstream Markdown path is outside the add-on packaging scope."
+      }
+    }
+  ]
+}
