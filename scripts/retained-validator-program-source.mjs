@@ -19,6 +19,8 @@ const LATEST_CONTEXT = {path: 'compatibility/rc/retained-validator-current-input
  sha256: '0b55741f0e74ec293144259510d7dfe7e7a26051d27b7eaa1e342e800862b656', bytes: 6647};
 const TEST_LEDGER = {path: 'compatibility/rc/main-test-ledger-program-continuation-v1.json',
  sha256: '495231d7037258e50bb7f62aa5343e2a514cd324a303133ef1dd070b6ef893f1', bytes: 3270};
+const SELECT_LAYOUT = {path: 'compatibility/rc/current-main-select-layout-program-source-v1.json',
+ sha256: '177066a7ef155438b817401983c7793fb3986c79c5e6c1e5a8bdea02230abedb', bytes: 6617};
 const AUTHORITY='1c4ace0fa7a0e7cc4d3e919f415e05ca5e46f3c0',INTERMEDIATE='4e6f608402e99da9fb550bb46040aa68a648440a',CURRENT='1b81670bc1390da94e7928c0fb24f361e1af08e8';
 const PATHS=['scripts/upstream-build-scope-evidence.mjs','scripts/upstream-test-consolidation-evidence.mjs','scripts/upstream-bazel-build-scope.mjs'];
 const sha=raw=>createHash('sha256').update(raw).digest('hex'),clean=ref=>({path:ref.path,sha256:ref.sha256,bytes:ref.bytes});
@@ -100,12 +102,19 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  assert.deepEqual(testLedger.programs.map(row=>row.path),testLedgerPaths);
  assert.equal(testLedger.tooltip_identity.path,testLedgerPaths[0]);
  assert.equal(testLedger.tooltip_identity.source_commit,'59d51bc9e708abeb4441a62d1929a768ca46c863');
+ const layoutRaw = physical(SELECT_LAYOUT.path);
+ exact(layoutRaw,SELECT_LAYOUT);
+ const layout = JSON.parse(layoutRaw);
+ assert.equal(layout.role,'current-main-select-layout-program-source');
+ assert.equal(layout.line,'main');
  const archivedBefore=new Map([...metadata.transitions,consolidation.transitions[1]].map(row=>[row.path,row.after]));
  const latestRefs=new Map();
  for(const {path,steps:previousSteps} of latest.programs){
   const isIdentity = path === testLedgerPaths[0];
   const next = testLedger.programs.find(row=>row.path===path);
-  const steps = [...previousSteps, ...(isIdentity ? [testLedger.tooltip_identity] : []), ...(next ? [next] : [])];
+  const layoutUpdate = layout.transitions.find(row=>row.path===path);
+  const steps = [...previousSteps, ...(isIdentity ? [testLedger.tooltip_identity] : []), ...(next ? [next] : []),
+   ...(layoutUpdate ? [layoutUpdate] : [])];
   const start=steps[0].source_parent;
   assert.deepEqual(git(['log','--format=%H','--reverse',start+'..HEAD','--',path]).toString().trim().split('\n'),
    steps.map(step=>step.source_commit));
@@ -133,7 +142,7 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  for(const ref of packet.support)add(latestRefs.get(ref.path)??(ref.path===build.transition.path?build.transition.after:ref));
  add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);for(const row of consolidation.support)add(row.reference);
  for(const row of metadata.transitions.slice(1))add(latestRefs.get(row.path));
- add(LATEST_CONTEXT);add(latest.product_context);add(latestRefs.get(testImportPath));add(TEST_LEDGER);
+ add(LATEST_CONTEXT);add(latest.product_context);add(latestRefs.get(testImportPath));add(TEST_LEDGER);add(SELECT_LAYOUT);
  let checking=false,reentered=false;
  const assertCurrent=()=>{
   if(checking){reentered=true;throw new Error('retained validator program reentry');}
