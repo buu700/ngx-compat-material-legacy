@@ -63,6 +63,7 @@ ACTIVE_RUN = None
 # runners while preventing any old fixed-path report from becoming fresh proof.
 FIXED_DETAILS = {
     "scripts/engine-free-consumer.mjs": ("engine-free-consumer", "compatibility/rc/reports/engine-free-consumer.json"),
+    "scripts/migration-cli-isolation.mjs": ("migration-packaged", "compatibility/rc/reports/migration-cli-ownership.json"),
     "scripts/sass-seal.mjs": ("sass-seal", "compatibility/rc/reports/sass-seal.json"),
     "scripts/check-companion-bridges.mjs": ("companion-bridge-tokens", "compatibility/rc/reports/companion-bridge-tokens.json"),
     "scripts/check-companion-computed-styles.mjs": ("companion-computed-styles", "compatibility/rc/reports/companion-computed-styles.json"),
@@ -83,7 +84,6 @@ SCRIPT_CHECKS = {
     "scripts/native-motion-acceptance.mjs": "native-motion",
     "scripts/csp-ssr-acceptance.mjs": "csp-ssr",
     "scripts/build-migrate-legacy-cli.mjs": "migration-packaged",
-    "scripts/migration-cli-isolation.mjs": "migration-packaged",
     "scripts/check-old-workspace-cli.mjs": "migration-packaged",
     "scripts/migration-transaction.mjs": "migration-packaged",
     "scripts/check-frontend-parity.mjs": "migration-packaged",
