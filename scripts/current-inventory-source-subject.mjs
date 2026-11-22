@@ -52,7 +52,7 @@ const SNACK_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-snack
 const ACTIVE_TABS_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-active-tabs-source-v1.json',
   sha256: '8a8e376b5dbccfd940c7d4a9551604af0be65380792a9ded99cc77d59b611009', bytes: 16864};
 const TOOLTIP_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-tooltip-and-spinner-source-v1.json',
- sha256: 'e00ff3d737566606267bcc10910707d448e8515c6b4583a0a43fe62a88055b67', bytes: 66487};
+ sha256: '23523342395193c1c8a60a561eb73256e5a273a9440e91338c24dc6aad448399', bytes: 67713};
 const LATE_PROGRAM_CONTINUATION = {path: 'compatibility/rc/current-inventory-late-program-source-v1.json',
   sha256: 'c06c054ccdd1cdaa2d16e06d7ddadb93ccbb83744fc83b9d772284daa7da8bb9', bytes: 3928};
 const RETAINED_BUILD_CONTINUATION = {path: 'compatibility/rc/current-inventory-retained-build-source-continuation-v1.json',
@@ -134,11 +134,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(tooltipSource);
  assert.deepEqual(tooltip.bidi_programs.map(row => row.path),
   ['scripts/authored-use-inventory.mjs', 'scripts/prepare-bidi-physical-epoch.mjs']);
+ assert.deepEqual(tooltip.bidi_fixtures.map(row => row.path),
+  ['tests/test_authored_f9_physical_successor.py', 'tests/test_prepare_bidi_physical_epoch.py']);
  const tooltipProgramImages = new Map();
- for (const step of tooltip.bidi_programs) {
+ for (const step of [...tooltip.bidi_programs, ...tooltip.bidi_fixtures]) {
   const {path, source_commit: commit, source_parent: parent, before, after} = step;
-  assert.equal(commit, '2f24ce4167b5a75f21a5bb881fa85e4a62f9b4a3');
-  assert.equal(parent, tooltipSource.transitions.at(-1).source_commit);
+  if (path.startsWith('scripts/')) {
+   assert.equal(commit, '2f24ce4167b5a75f21a5bb881fa85e4a62f9b4a3');
+   assert.equal(parent, tooltipSource.transitions.at(-1).source_commit);
+  } else {
+   assert.equal(commit, 'febb9651012e2abe2d97005587e375e59569a935');
+  }
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   assert.equal(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim(), commit);
   assert.equal(before.path, path);
@@ -563,15 +569,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(f9Fixture.path, 'tests/test_authored_f9_physical_successor.py');
  assert.equal(f9Fixture.after.path, f9Fixture.path);
  assert.equal(f9Fixture.source_parent, tabBase.transition.source_commit);
+ const continuedF9Fixture = tooltipProgramImages.get(f9Fixture.path);
  assert.equal(git(['rev-list', '--parents', '-n', '1', f9Fixture.source_commit]).toString().trim(),
    f9Fixture.source_commit + ' ' + f9Fixture.source_parent);
- assert.equal(git(['log', '--format=%H', f9Fixture.source_parent + '..HEAD', '--', f9Fixture.path])
-   .toString().trim(), f9Fixture.source_commit);
+ assert.equal(git(['log', '--format=%H', '--reverse', f9Fixture.source_parent + '..HEAD', '--', f9Fixture.path])
+   .toString().trim(), [f9Fixture.source_commit, continuedF9Fixture.source_commit].join('\n'));
  const f9FixtureBefore = git(['show', f9Fixture.source_parent + ':' + f9Fixture.path]);
  const f9FixtureAfter = git(['show', f9Fixture.source_commit + ':' + f9Fixture.path]);
  check(f9FixtureBefore, f9Fixture.before);
  check(f9FixtureAfter, f9Fixture.after);
- assert.ok(equal(physical(f9Fixture.path), f9FixtureAfter));
+ assert.deepEqual(continuedF9Fixture.before, f9Fixture.after);
+ assert.ok(equal(continuedF9Fixture.oldBytes, f9FixtureAfter));
+ assert.ok(equal(physical(f9Fixture.path), continuedF9Fixture.bytes));
  const f9SupportPaths=['scripts/datepicker-inherited-live-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs','scripts/table-inherited-live-evidence.mjs','testing/table-inherited/contracts.mjs','scripts/prepare-bidi-physical-epoch.mjs','compatibility/rc/bidi-product-epoch-f9-v1.json','compatibility/rc/bidi-product-epoch-f9-source-review-v1.json','compatibility/f10/authored-use-reviews/frozen-ngmodule-retired-source-f9-v1.json','tests/authored_f9_physical_successor_probe.mjs','tests/test_authored_f9_physical_successor.py','tests/test_bidi_physical_retirement.py','tests/test_prepare_bidi_physical_epoch.py'];assert.deepEqual(f9.support.map(r=>r.path),f9SupportPaths);for(let i=0;i<f9.support.length;i++){const ref=f9.support[i],cut=i<2?'4efde3a09297b36e126e547417a945bfd5709149':i<4?'d482c58c3fc2e342d736dfeaf091bbac844ec252':'0bb3b83cadead8e414ff1ca5538a237e8dce48e6',committed=git(['show',cut+':'+ref.path]);check(committed,ref);
   const successor = bidiWrapperMembers.get(ref.path);
   if (successor) assert.deepEqual(successor.before, ref);
@@ -582,7 +591,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   else assert.ok(equal(physical(ref.path),committed));
  }
  const currentF9Support = f9.support.map(ref => ref.path === f9Fixture.path
-   ? f9Fixture.after : bidiWrapperMembers.get(ref.path)?.after ?? ref);
+   ? continuedF9Fixture.after : bidiWrapperMembers.get(ref.path)?.after ?? ref);
  const finiteRef={path:'compatibility/rc/current-inventory-finite-reentry-source-v1.json',sha256:'def556dfe739de3bba316fc6c4c16478a7ff9b324546644fd35d171e52c7ba4c',bytes:11356},finiteRaw=physical(finiteRef.path);check(finiteRaw,finiteRef);const finite=JSON.parse(finiteRaw);
  assert.equal(finite.schema_version,1);assert.equal(finite.role,'current-inventory-finite-reentry-source-successor');assert.equal(finite.source_parent,'ecbb2126f24aab9eed97ba9082085c9c494787e9');assert.equal(finite.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2');for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(finite[key],value);assert.equal(finite.path,'scripts/inventory-finite-tool-successor.mjs');assert.equal(git(['rev-list','--parents','-n','1',finite.source_commit]).toString().trim(),finite.source_commit+' '+finite.source_parent);git(['merge-base','--is-ancestor',finite.source_commit,'HEAD']);const finiteRow=rows.get(finite.path);assert.deepEqual(finite.before,finiteRow.after);assert.equal(finite.after.path,finite.path);const finiteBefore=git(['show',finite.source_parent+':'+finite.path]),finiteAfter=git(['show',finite.source_commit+':'+finite.path]);check(finiteBefore,finite.before);check(finiteAfter,finite.after);assert.ok(finiteBefore.equals(finiteRow.images.get(finite.before.sha256).bytes));assert.equal(finite.edits.length,2);let finiteCursor=0;const finiteParts=[];for(const edit of finite.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=finiteCursor&&edit.offset<=finiteBefore.length);const old=Buffer.from(edit.before);assert.ok(finiteBefore.subarray(edit.offset,edit.offset+old.length).equals(old));finiteParts.push(finiteBefore.subarray(finiteCursor,edit.offset),Buffer.from(edit.after));finiteCursor=edit.offset+old.length;}finiteParts.push(finiteBefore.subarray(finiteCursor));assert.ok(Buffer.concat(finiteParts).equals(finiteAfter));assert.ok(physical(finite.path).equals(finiteAfter));finiteRow.after={...finite.after};finiteRow.images.set(finite.after.sha256,{ref:{...finite.after},bytes:Buffer.from(finiteAfter)});
  const proposalRef={path:'compatibility/rc/current-inventory-proposal-source-ecbb-v1.json',sha256:'2eac47c7f9c05d586ab4c9c7c015bd7b3bfe917d54052ce2f35df2a2ae8871ab',bytes:2635},proposalRaw=physical(proposalRef.path);check(proposalRaw,proposalRef);const proposal=JSON.parse(proposalRaw);
