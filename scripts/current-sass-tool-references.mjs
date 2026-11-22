@@ -767,7 +767,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(matrixGit(['rev-list', '--parents', '-n', '1', rosterCommit]).toString().trim(),
     `${rosterCommit} ${rosterParent}`);
   const tooltipMatrix = JSON.parse(member({path: 'compatibility/rc/current-tool-matrix-tooltip-owner-source-v1.json',
-   sha256: '35b761c66cdd1d888709b72c747d642394050814a5733a6e86f96e96bf5a31b6', bytes: 1495}));
+   sha256: '283625ee2979f2ca70fa3a105bb400ecbc1cc45472c3d3e18e652edfe34392e3', bytes: 2605}));
   assert.equal(tooltipMatrix.schema_version, 1);
   assert.equal(tooltipMatrix.role, 'current-matrix-tooltip-owner-source-continuation');
   assert.deepEqual(tooltipMatrix.previous, rosterSourceRef);
@@ -779,8 +779,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const {source_parent: tooltipMatrixParent, source_commit: tooltipMatrixCommit} = tooltipMatrix;
   assert.equal(matrixGit(['rev-list', '--parents', '-n', '1', tooltipMatrixCommit]).toString().trim(),
    tooltipMatrixCommit + ' ' + tooltipMatrixParent);
+  const {source_parent: reviewParent, source_commit: reviewCommit, owners: reviewOwners} = tooltipMatrix.review_owner;
+  assert.equal(matrixGit(['rev-list', '--parents', '-n', '1', reviewCommit]).toString().trim(),
+   reviewCommit + ' ' + reviewParent);
+  assert.deepEqual(reviewOwners.map(row => row.after.path), matrixPaths);
   const matrixImages = gitImages(root, [matrixNext.source_base, hintCommit, rosterParent, rosterCommit,
-    tooltipMatrixParent, tooltipMatrixCommit]
+    tooltipMatrixParent, tooltipMatrixCommit, reviewParent, reviewCommit]
     .flatMap(commit => matrixPaths.map(path => ({commit, path}))).concat({commit: rosterCommit, path: rosterSource.roster.path}));
   for (const [i, transition] of matrixNext.transitions.entries()) {
     const {path} = transition;
@@ -795,19 +799,24 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     const current = tooltipMatrix.owners[i];
     assert.deepEqual(current.before, after);
     assert.ok(equalBytes(matrixImages.get(`${rosterCommit}:${path}`), matrixImages.get(`${tooltipMatrixParent}:${path}`)));
-    assert.equal(matrixGit(['log', '--format=%H', rosterCommit + '..HEAD', '--', path]).toString().trim(),
-     tooltipMatrixCommit);
-    assert.ok(equalBytes(member(current.after), matrixImages.get(`${tooltipMatrixCommit}:${path}`)));
+    const tooltipBody = matrixImages.get(`${tooltipMatrixCommit}:${path}`);
+    matches(tooltipBody, current.after);
+    const review = reviewOwners[i];
+    assert.deepEqual(review.before, current.after);
+    assert.ok(equalBytes(tooltipBody, matrixImages.get(`${reviewParent}:${path}`)));
+    assert.deepEqual(matrixGit(['log', '--format=%H', '--reverse', rosterCommit + '..HEAD', '--', path])
+     .toString().trim().split('\n'), [tooltipMatrixCommit, reviewCommit]);
+    assert.ok(equalBytes(member(review.after), matrixImages.get(`${reviewCommit}:${path}`)));
   }
   assert.ok(equalBytes(member(rosterSource.roster), matrixImages.get(`${rosterCommit}:${rosterSource.roster.path}`)));
   assert.deepEqual(matrixNext.transitions[0].before, MATRIX_OWNER);
-  const matrixCurrent = tooltipMatrix.owners[0].after;
+  const matrixCurrent = reviewOwners[0].after;
   const ownFile = readFileSync(fileURLToPath(new URL('./current-tool-matrix-source.mjs', import.meta.url)));
   matches(ownFile, matrixCurrent);
   const loaded = requireLocal('./current-tool-matrix-source.mjs');
   assert.ok(Object.isFrozen(loaded.currentToolMatrixSourceLoadedImage));
   assert.deepEqual(loaded.currentToolMatrixSourceLoadedImage, matrixCurrent);
-  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), tooltipMatrix.factory_sha256);
+  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), tooltipMatrix.review_owner.factory_sha256);
   matrixOwner = loaded.currentToolMatrixSource({root, read});
   assert.equal(matrixOwner.line, 'main');
   const domain=JSON.parse(member(DOMAIN_PACKET));assert.equal(domain.schema_version,1);assert.equal(domain.role,'current-tool-domain-source-successor');assert.equal(domain.line,'main');assert.equal(domain.source_scope_only,true);assert.equal(domain.historical_programs_executed,false);assert.equal(domain.artifact_or_audit_admission_granted,false);

@@ -1494,7 +1494,7 @@ class CurrentSassToolReferences:
             assert parents == f'{roster_commit} {roster_parent}'
             tooltip_matrix = json.loads(self._member(dict(
                 path='compatibility/rc/current-tool-matrix-tooltip-owner-source-v1.json',
-                sha256='35b761c66cdd1d888709b72c747d642394050814a5733a6e86f96e96bf5a31b6', bytes=1495)))
+                sha256='283625ee2979f2ca70fa3a105bb400ecbc1cc45472c3d3e18e652edfe34392e3', bytes=2605)))
             assert tooltip_matrix['schema_version'] == 1
             assert tooltip_matrix['role'] == 'current-matrix-tooltip-owner-source-continuation'
             assert tooltip_matrix['previous'] == roster_source_ref
@@ -1506,13 +1506,20 @@ class CurrentSassToolReferences:
             parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
                 '-n', '1', tooltip_commit], cwd=self.root, env=matrix_env, text=True).split()
             assert parents == [tooltip_commit, tooltip_parent]
+            review_owner = tooltip_matrix['review_owner']
+            review_parent, review_commit = review_owner['source_parent'], review_owner['source_commit']
+            parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                '-n', '1', review_commit], cwd=self.root, env=matrix_env, text=True).split()
+            assert parents == [review_commit, review_parent]
+            assert [row['after']['path'] for row in review_owner['owners']] == matrix_paths
             roster_ref = roster_source['roster']
             matrix_images = _git_images(self.root, [dict(commit=commit, path=path)
-                for commit in (hint_base, hint_commit, roster_parent, roster_commit, tooltip_parent, tooltip_commit)
+                for commit in (hint_base, hint_commit, roster_parent, roster_commit, tooltip_parent, tooltip_commit,
+                               review_parent, review_commit)
                 for path in matrix_paths]
                 + [dict(commit=roster_commit, path=roster_ref['path'])])
-            for transition, owner, current in zip(matrix_next['transitions'], roster_source['owners'],
-                                                   tooltip_matrix['owners'], strict=True):
+            for transition, owner, current, review in zip(matrix_next['transitions'], roster_source['owners'],
+                    tooltip_matrix['owners'], review_owner['owners'], strict=True):
                 path = transition['path']
                 historical = matrix_images[hint_base, path]
                 _matches(historical, transition['before'])
@@ -1523,13 +1530,18 @@ class CurrentSassToolReferences:
                 _matches(matrix_images[roster_commit, path], owner['after'])
                 assert current['before'] == owner['after']
                 assert matrix_images[tooltip_parent, path] == matrix_images[roster_commit, path]
+                tooltip_body = matrix_images[tooltip_commit, path]
+                _matches(tooltip_body, current['after'])
+                assert review['before'] == current['after']
+                assert matrix_images[review_parent, path] == tooltip_body
                 history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    roster_commit + '..HEAD', '--', path], cwd=self.root, env=matrix_env, text=True).splitlines()
-                assert history == [tooltip_commit]
-                assert self._member(current['after']) == matrix_images[tooltip_commit, path]
+                    '--reverse', roster_commit + '..HEAD', '--', path],
+                    cwd=self.root, env=matrix_env, text=True).splitlines()
+                assert history == [tooltip_commit, review_commit]
+                assert self._member(review['after']) == matrix_images[review_commit, path]
             assert self._member(roster_ref) == matrix_images[roster_commit, roster_ref['path']]
             assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
-            matrix_current = tooltip_matrix['owners'][1]['after']
+            matrix_current = review_owner['owners'][1]['after']
             owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
             local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)
