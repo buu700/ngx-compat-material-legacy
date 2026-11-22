@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "progress-spinner-csp-nonce-source-and-focused-observations",
+  "current_source": {
+    "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+    "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+    "bytes": 12896,
+    "commit": "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+  },
+  "prior_review": {
+    "path": "compatibility/f10/authored-use-reviews/remaining-core-callers.json",
+    "sha256": "4670965443ab120d862efeb9f92b0b3a16e94bba04bd54a769f95d52f1cda54a",
+    "bytes": 72013
+  },
+  "source_review": {
+    "peer_module": "@angular/core",
+    "peer_symbol": "CSP_NONCE",
+    "constructor_parameter": "@Inject(CSP_NONCE) @Optional() private _nonce?: string | null",
+    "current_constructor_sha256": "a0a85d407426ebddf6f5510f053ad1e7926835d8730170ff41b35ade4c28a63e",
+    "prior_constructor_sha256": "2b1a32e13f069860495114ff329c9ff234b4edc24e9e008c543e731c8b538e66",
+    "constructor_delta": [
+      "Inject the owned legacy animation-mode token",
+      "Resolve the legacy animation mode before comparing it"
+    ],
+    "style_attachment_sha256": "21fb26e5d65039b695a5691f7ec5248a577e35b4d096cd67eb45024949000cd8",
+    "same_complete_style_attachment_method": true
+  },
+  "artifact_observations": {
+    "source": "ed48418972dced0093db69615bce795257d6b5c7",
+    "package_sha256": "20284bfd3d033867b78033e0a1c84a615ffffe5e41c98c22abbc894ac9d7a1a4",
+    "package_bytes": 1160516,
+    "browser": "Chromium 158.0.8127.36 system Snap with sandbox enabled",
+    "report_sha256": "0e9c069ba370391968b1b6a12a9df73bd5b6a66ebfabf045ab20962de7b6241a",
+    "report_bytes": 41023,
+    "total_report_cases": 84,
+    "cases": [
+      {
+        "id": "csp-ssr/main/chromium/nonce-and-negative/progress-spinner/correct-nonce",
+        "observation": {
+          "engine": "chromium",
+          "unsafeInline": false,
+          "clientOnly": false,
+          "hydration": false,
+          "opened": true,
+          "styleSrcViolations": 0,
+          "scriptSrcViolations": 0,
+          "stylesWithPolicyNonce": 3,
+          "spinnerNonce": "policy",
+          "spinnerRules": 1,
+          "rejectedStyles": 0
+        },
+        "problems": []
+      },
+      {
+        "id": "csp-ssr/main/chromium/nonce-and-negative/progress-spinner/missing-nonce",
+        "observation": {
+          "engine": "chromium",
+          "unsafeInline": false,
+          "clientOnly": false,
+          "hydration": false,
+          "opened": true,
+          "styleSrcViolations": 3,
+          "scriptSrcViolations": 0,
+          "stylesWithPolicyNonce": 0,
+          "spinnerNonce": "",
+          "spinnerRules": 0,
+          "rejectedStyles": 0
+        },
+        "problems": []
+      },
+      {
+        "id": "csp-ssr/main/chromium/nonce-and-negative/progress-spinner/wrong-nonce",
+        "observation": {
+          "engine": "chromium",
+          "unsafeInline": false,
+          "clientOnly": false,
+          "hydration": false,
+          "opened": true,
+          "styleSrcViolations": 3,
+          "scriptSrcViolations": 0,
+          "stylesWithPolicyNonce": 0,
+          "spinnerNonce": "wrong",
+          "spinnerRules": 0,
+          "rejectedStyles": 3
+        },
+        "problems": []
+      },
+      {
+        "id": "csp-ssr/main/server/dom-free-server-and-leaks/import/legacy-progress-spinner",
+        "observation": {
+          "serverImport": true,
+          "renderedOnServer": false,
+          "clientOnly": false,
+          "hydration": false,
+          "threw": false,
+          "documentBefore": "undefined",
+          "windowBefore": "undefined",
+          "documentAfter": "undefined",
+          "windowAfter": "undefined",
+          "timers": 0,
+          "exitCode": 0
+        },
+        "problems": []
+      },
+      {
+        "id": "csp-ssr/main/server/dom-free-server-and-leaks/testing/legacy-progress-spinner",
+        "observation": {
+          "serverImport": true,
+          "renderedOnServer": false,
+          "clientOnly": false,
+          "hydration": false,
+          "threw": false,
+          "documentBefore": "undefined",
+          "windowBefore": "undefined",
+          "documentAfter": "undefined",
+          "windowAfter": "undefined",
+          "timers": 0,
+          "exitCode": 0
+        },
+        "problems": []
+      },
+      {
+        "id": "csp-ssr/main/server/dom-free-server-and-leaks/render/progress-spinner",
+        "observation": {
+          "renderedOnServer": true,
+          "clientOnly": false,
+          "hydration": false,
+          "threw": false,
+          "marker": true,
+          "overlayOpened": false,
+          "documentBefore": "undefined",
+          "windowBefore": "undefined",
+          "documentAfter": "undefined",
+          "windowAfter": "undefined",
+          "timers": 0,
+          "exitCode": 0
+        },
+        "problems": []
+      }
+    ],
+    "coordinator_admission": false
+  },
+  "g11_claim": "not-passed"
+}
