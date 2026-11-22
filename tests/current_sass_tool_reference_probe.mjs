@@ -22,12 +22,21 @@ check('V3 current maintained dispatch',()=>{
  assert.equal(source.epoch,3);assert.deepEqual(historicalContractRepairReaderSubject({root}).transitions,source.transitions);
 });
 check('all original and latest identities qualify with exact comparison bytes',()=>{
- for(const row of source.transitions){
+ const rows=source.transitions;
+ for(let start=0;start<rows.length;start+=16){
+  const block=rows.slice(start,start+16);
+  const refs=block.flatMap(row=>[{path:row.path,...row.before},{path:row.path,...row.after}]);
+  const requests=refs.flatMap(reference=>[{kind:'qualify',reference},{kind:'comparison',reference}]);
+  const results=source.referenceBatch(requests);
+  for (const [i,ref] of refs.entries()){
+   const row=block[Math.floor(i/2)],after={path:row.path,...row.after};
+   assert.deepEqual(results[2*i],after);
+   assert.equal(hash(results[2*i+1]),ref.sha256);
+  }
+ }
+ for(const row of rows){
   const before={path:row.path,...row.before},after={path:row.path,...row.after};
-  assert.deepEqual(source.qualify(before),after);assert.deepEqual(source.qualify(after),after);
   assert.deepEqual(source.predecessorReference(after),before);
-  assert.equal(hash(source.comparisonBytes(before)),before.sha256);
-  assert.equal(hash(source.comparisonBytes(after)),after.sha256);
  }
 });
 check('all original 45/17 BEFORE and AFTER identities remain comparison data',()=>{
@@ -72,7 +81,7 @@ check('each V3 predecessor and literal successor is exact',()=>{
  }
 });
 if (continued.length) check('continued verification tools and their controls retain exact physical afterimages and archived comparisons', () => {
- assert.equal(continued.length, 10);
+ assert.equal(continued.length, 11);
  for (const {before,after} of continued) {
   assert.deepEqual(source.qualify(before), after);
   const archived = source.comparisonBytes(before);
