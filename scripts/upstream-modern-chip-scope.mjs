@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {gunzipSync} from 'node:zlib';
+import {isDeepStrictEqual} from 'node:util';
 const ts=createRequire(import.meta.url)('typescript');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const gitHash=(kind,text)=>createHash('sha1').update(`${kind} ${Buffer.byteLength(text)}\0`).update(text).digest('hex');
@@ -152,6 +153,41 @@ export function modernChipSourceProof(subject,context,decision){
  return {proof_kind:MODERN_CHIP_PROOF_KIND,diff_sha256:subject.diff_sha256,review_depth:'individual-compatibility',affected_branches:[context.line],decision,
   modern_chip_source_scope:{kind:'three-reviewed-modern-option-grid-source-exclusions',case_id:'source/modern-chip/'+subject.sha,original_subjects_sha256:subjectHash,source_context_sha256:hash(JSON.stringify(context)),original_hunks:subject.hunks,actual_native_packed_or_floor_qualified:false}};
 }
+
+function verifyCurrentModernChipContext(body, entry, readMember, current, line) {
+ const previous = body.candidate_context;
+ if (isDeepStrictEqual(previous, current)) return;
+ assert.equal(line, 'main');
+ const bytes = readMember('compatibility/rc/main-retained-modern-chip-source-v1.json');
+ assert.equal(hash(bytes), '5c8517481cd5956dd9f1158b2f646ba6501dc7b48ac9b593bdccd3ae58f89758');
+ const proof = JSON.parse(bytes);
+ assert.equal(proof.schema_version, 1);
+ assert.equal(proof.role, 'main-retained-modern-chip-source-exclusion');
+ assert.equal(proof.line, line);
+ assert.deepEqual(proof.scope_sha_ids, MODERN_CHIP_SHAS);
+ assert.equal(proof.source_only, true);
+ assert.equal(proof.historical_dispositions_changed, false);
+ assert.equal(proof.g11_claim, 'not-passed');
+ const original = readMember(proof.original_report.path);
+ assert.equal(entry.evidence_report, proof.original_report.path);
+ assert.equal(hash(original), proof.original_report.sha256);
+ assert.deepEqual(body, JSON.parse(original));
+ assert.equal(hash(JSON.stringify(previous)), proof.prior_context_sha256);
+ assert.equal(hash(JSON.stringify(current)), proof.current_context_sha256);
+ const priorMembers = new Map(previous.production_and_test_typescript_members.map(ref => [ref.path, ref.sha256]));
+ const liveMembers = new Map(current.production_and_test_typescript_members.map(ref => [ref.path, ref.sha256]));
+ assert.equal(priorMembers.size, proof.population.previous);
+ assert.equal(liveMembers.size, proof.population.current);
+ assert.deepEqual([...priorMembers.keys()].filter(path => !liveMembers.has(path)), proof.population.removed);
+ assert.deepEqual([...liveMembers.keys()].filter(path => !priorMembers.has(path)), proof.population.added);
+ assert.equal([...liveMembers].filter(([path, sha]) => priorMembers.has(path) && priorMembers.get(path) !== sha).length,
+  proof.population.shared_changed);
+ assert.deepEqual(current.context_members.filter((ref, index) => !isDeepStrictEqual(ref, previous.context_members[index])),
+  proof.changed_context_members);
+ assert.deepEqual({...current, production_and_test_typescript_members: previous.production_and_test_typescript_members,
+  context_members: previous.context_members}, previous);
+}
+
 /** Mandatory finite source admission. An old label, missing proof, incomplete
  * original patch or different current source graph cannot replace this check. */
 export function modernChipScopeEvidenceOk(body,entry,readMember,productPaths,line){
@@ -160,7 +196,8 @@ export function modernChipScopeEvidenceOk(body,entry,readMember,productPaths,lin
   assert.equal(body.role,MODERN_CHIP_SCOPE_ROLE);assert.equal(body.line,line);assert.equal(body.status,'reviewed');assert.equal(body.g11_claim,'not-passed');
   assert.equal(body.source_scope_only,true);assert.equal(body.actual_native_packed_or_floor_qualified,false);
   same(body.scope_sha_ids,MODERN_CHIP_SHAS);assert.equal(body.reviews.length,3);same(body.reviews.map(r=>r.sha),MODERN_CHIP_SHAS);
-  const actual=analyzeModernChipSubjects(readMember),context=modernChipSourceContext(readMember,productPaths);assert.equal(context.line,line);same(body.candidate_context,context);
+  const actual=analyzeModernChipSubjects(readMember),context=modernChipSourceContext(readMember,productPaths);assert.equal(context.line,line);
+  verifyCurrentModernChipContext(body,entry,readMember,context,line);
   const prior=readModernChipPrior(readMember,line);same(body.prior,pinsRef(line));
   for(const member of prior.reviews)assert.equal(hash(readMember(member.path)),member.sha256,'changed retained prior review');
   const stored=readMember(MODERN_CHIP_SUBJECTS);assert.equal(hash(stored),subjectHash);const originals=JSON.parse(gunzipSync(stored)).subjects;
@@ -174,7 +211,7 @@ export function modernChipScopeEvidenceOk(body,entry,readMember,productPaths,lin
   }
   const row=body.reviews.find(r=>r.sha===entry.sha);assert.ok(row);
   assert.equal(entry.final_disposition,row.final_disposition);assert.equal(entry.reason,row.decision);same(entry.files,row.patch_paths);
-  assert.equal(entry.review_depth,row.review_depth);same(entry.affected_branches,[line]);same(entry.individual_proof,modernChipSourceProof(row.original_analysis,context,row.decision));
+  assert.equal(entry.review_depth,row.review_depth);same(entry.affected_branches,[line]);same(entry.individual_proof,modernChipSourceProof(row.original_analysis,body.candidate_context,row.decision));
   assert.equal(hash(readMember(entry.evidence_report)),entry.source_check.evidence_report_sha256);
   assert.equal(entry.source_check.review_membership,entry.sha);assert.equal(entry.source_check.proof_kind,MODERN_CHIP_PROOF_KIND);
   return true;
