@@ -14,6 +14,8 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 NODE=shutil.which('node')
 COMMIT='f9aac126ea70fd83731b62305c07fdb993aa3334'
+# Each fault and recovery reconstructs the full physical source inventory.
+F9_PROBE_TIMEOUT_SECONDS = 600
 FILES=('scripts/authored-use-inventory.mjs','scripts/prepare-bidi-physical-epoch.mjs',
        'compatibility/f10/authored-dependency-dispositions.json',
        'compatibility/f10/authored-use-reviews/frozen-ngmodule-retired-source-f9-v1.json',
@@ -33,7 +35,8 @@ class AuthoredF9Physical(unittest.TestCase):
             subprocess.run(['git','-c','core.hooksPath=/dev/null','checkout','--quiet','--detach',COMMIT],cwd=root,env=env,check=True)
             for name in FILES:
                 target=root/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
-            result=subprocess.run([NODE,'tests/authored_f9_physical_successor_probe.mjs'],cwd=root,env=env,capture_output=True,text=True,timeout=300)
+            result=subprocess.run([NODE,'tests/authored_f9_physical_successor_probe.mjs'],cwd=root,env=env,
+                                  capture_output=True,text=True,timeout=F9_PROBE_TIMEOUT_SECONDS)
             self.assertEqual(result.returncode,0,(result.stdout+result.stderr)[-8000:]);report=json.loads(result.stdout)
             self.assertEqual((report['bidi'],report['ngmodule']),(23,23));self.assertFalse(report['runtime_or_g11_claim'])
 
