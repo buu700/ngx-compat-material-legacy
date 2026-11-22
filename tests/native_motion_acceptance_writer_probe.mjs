@@ -15,7 +15,7 @@ import {join, dirname, relative, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
-import {deriveMainRoster, samplePass, observationProblems, assertCase, SOURCE_LINE} from '../scripts/native-motion-roster.mjs';
+import {deriveMainRoster, samplePass, observationProblems, assertCase, ENGINES, SOURCE_LINE} from '../scripts/native-motion-roster.mjs';
 import {qualifyNativeMotionOutcomes} from '../scripts/native-motion-acceptance.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), read = path => readFileSync(join(root, path));
 const hash = value => createHash('sha256').update(value).digest('hex'), ts = createRequire(import.meta.url)('typescript');
@@ -29,7 +29,8 @@ const engines = {chromium: {launched: true, product: 'Chrome/128'}, firefox: {la
 const digest = 'c'.repeat(64), sourceCommit = 'a'.repeat(40), sourceTree = 'b'.repeat(40);
 const scenarios = [
   ['complete', {}, {exit: 0, discovered: 306, executed: 306, passed: 306, failed: 0, unresolved: 0}],
-  ['missing-engine', {missing: ['webkit']}, {exit: 1, discovered: 0, executed: 0, passed: 0, failed: 0, unresolved: 306}],
+  ['missing-engine', {missing: ['webkit']}, {exit: 1, discovered: 306, executed: 204, passed: 204, failed: 0, unresolved: 102}],
+  ['no-engine', {missing: ENGINES}, {exit: 1, discovered: 0, executed: 0, passed: 0, failed: 0, unresolved: 306}],
   ['empty-child', {outcomes: []}, {exit: 1, discovered: 0, executed: 0, passed: 0, failed: 0, unresolved: 306}],
   ['unobserved-child', {outcomes: all().map(({observation, ...row}) => ({...row, ok: false}))},
     {exit: 1, discovered: 306, executed: 0, passed: 0, failed: 0, unresolved: 306}],
@@ -64,11 +65,20 @@ async function exercise(text, qualify, selected = scenarios, count = true) {
           return encoding ? JSON.stringify(matrix) : Buffer.from(JSON.stringify(matrix));
         }
         return readFileSync(path, encoding);
-      }, writeFileSync, mkdirSync, join, relative, createHash, Buffer, console: {log() {}, error() {}}, SOURCE_LINE,
+      }, writeFileSync, mkdirSync, join, relative, createHash, Buffer, console: {log() {}, error() {}}, ENGINES, SOURCE_LINE,
         coordinatorRequest: () => request, deriveMainRoster, observationProblems, qualifyNativeMotionOutcomes: qualify,
         resolveLibraryFromRun: () => ({tarball: 'synthetic-not-a-package.tgz', digest, bytes: 1}),
         preflight: () => ({missing: input.missing ?? [], notes: []}),
-        executeNativeMotion: async () => {nativeCalls++; return {outcomes: structuredClone(input.outcomes ?? all()), engines: structuredClone(engines)};},
+        executeNativeMotion: async (_tarball, requested) => {
+          nativeCalls++;
+          assert.deepEqual(Array.from(requested), ENGINES.filter(engine => !input.missing?.includes(engine)));
+          const available = new Set(requested);
+          return {
+            outcomes: structuredClone(input.outcomes ?? all().map(row => available.has(row.id.split('/')[2])
+              ? row : {id: row.id, ok: false, evidence: 'Synthetic unavailable engine'})),
+            engines: structuredClone(Object.fromEntries(Object.entries(engines).filter(([engine]) => available.has(engine)))),
+          };
+        },
         gitValue: args => args[0] === 'status' ? (Object.hasOwn(input, 'status') ? input.status : '')
           : args[1] === 'HEAD' ? (input.commit ?? sourceCommit) : sourceTree};
       const exit = await runInNewContext('(' + text + ')', context)({runPath: 'synthetic.json'});
@@ -92,14 +102,14 @@ async function exercise(text, qualify, selected = scenarios, count = true) {
           const source = (input.outcomes ?? all()).find(value => value?.id === row.case_id); assert.deepEqual(row.observation, source.observation, name);
         }
       }
-      assert.equal(nativeCalls, ['missing-engine', 'wrong-line', 'wrong-matrix'].includes(name) ? 0 : 1, name);
+      assert.equal(nativeCalls, ['no-engine', 'wrong-line', 'wrong-matrix'].includes(name) ? 0 : 1, name);
       if (count) controls++;
     }
   } finally {rmSync(scratch, {recursive: true, force: true});}
 }
 await exercise(writer, qualifyNativeMotionOutcomes);
 const writerMutants = [
-  [writer.replace('discovered_case_ids: qualification.discovered', 'discovered_case_ids: roster.ids'), ['missing-engine']],
+  [writer.replace('discovered_case_ids: qualification.discovered', 'discovered_case_ids: roster.ids'), ['no-engine']],
   [writer.replace('executed_case_ids: qualification.executed', 'executed_case_ids: roster.ids'), ['empty-child']],
   [writer.replace('observation: qualification.byId.get(id)?.observation ?? null', 'observation: null'), ['complete']],
   [writer.replace("source_clean: request.binding.source_clean === true && status === ''", 'source_clean: request.binding.source_clean === true'), ['dirty-end']],
@@ -114,9 +124,22 @@ for (const [before, after, names] of [[' && !rawProblems.length', '', ['forged-c
   await assert.rejects(() => exercise(writer, mutant, scenarios.filter(row => names.includes(row[0])), false)); mutants++;
 }
 const prior = JSON.parse(gunzipSync(read('compatibility/rc/remaining-native-admission-native-motion-prior.json.gz')));
-const change = JSON.parse(read('compatibility/rc/remaining-native-admission-native-motion-change.json')); assert.equal(hash(raw), change.current_sha256);
+const change = JSON.parse(read('compatibility/rc/remaining-native-admission-native-motion-change.json'));
+const continuation = read('compatibility/rc/native-motion-available-engine-writer-source-v1.json');
+assert.equal(hash(continuation), 'f70f4c565ec460d5d428380fd8b177ca5172bb920ce936355feb72e375b8755a');
+const current = JSON.parse(continuation);
+assert.equal(current.path, change.path);
+assert.equal(current.line, SOURCE_LINE);
+assert.equal(current.before_sha256, change.current_sha256);
 let recovered = raw;
-for (const edit of [...change.edits].reverse()) {assert.equal(recovered.slice(edit.start, edit.end), edit.after); recovered = recovered.slice(0, edit.start) + edit.before + recovered.slice(edit.end);}
+for (const receipt of [current, change]) {
+  assert.equal(hash(recovered), receipt.current_sha256);
+  for (const edit of [...receipt.edits].reverse()) {
+    assert.equal(recovered.slice(edit.start, edit.end), edit.after);
+    recovered = recovered.slice(0, edit.start) + edit.before + recovered.slice(edit.end);
+  }
+  assert.equal(hash(recovered), receipt.before_sha256);
+}
 assert.equal(recovered, prior.members[0].text); assert.equal(hash(recovered), change.before_sha256);
 const report = {schema_version: 1, line: SOURCE_LINE, complete_actual_writer_scenarios: controls, actual_writer_and_qualifier_mutants_rejected: mutants,
   unchanged_roster: 306, complete_preceding_writer_recovered: true, raw_native_observations_preserved: true, empty_native_execution_reported_as_unresolved: true,

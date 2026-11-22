@@ -18,7 +18,7 @@ class NativeMotionAcceptanceWriterTests(unittest.TestCase):
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-8000:])
         report = json.loads(result.stdout.strip().splitlines()[-1])
-        self.assertEqual(report['complete_actual_writer_scenarios'], 16)
+        self.assertEqual(report['complete_actual_writer_scenarios'], 17)
         self.assertEqual(report['actual_writer_and_qualifier_mutants_rejected'], 6)
         self.assertEqual(report['unchanged_roster'], 306)
         self.assertTrue(report['complete_preceding_writer_recovered'])

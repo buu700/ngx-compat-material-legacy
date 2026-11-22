@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "path": "scripts/native-motion-acceptance.mjs",
+  "before_sha256": "0f9f032f249485cad9eec758a1c814870d09d9a3a3941c7cf9d7ae6a70026ffe",
+  "current_sha256": "477133de5c0f4a6eacdb3953223a8347e970590be14b96a2dc1f22e6fc169b8a",
+  "edits": [
+    {
+      "start": 815,
+      "end": 931,
+      "before": "import {deriveMainRoster, observationProblems, assertCase, SOURCE_LINE} from './native-motion-roster.mjs';\n",
+      "after": "import {deriveMainRoster, observationProblems, assertCase, ENGINES, SOURCE_LINE} from './native-motion-roster.mjs';\n"
+    },
+    {
+      "start": 3532,
+      "end": 3729,
+      "before": "  if (!process.env.DISPLAY) missing.push('webkit');\n",
+      "after": "  const xvfb = spawnSync('Xvfb', ['-help'], {encoding: 'utf8', timeout: 5000});\n  if (xvfb.error || xvfb.status !== 0) {\n    missing.push('webkit');\n    notes.push('Private Xvfb unavailable');\n  }\n"
+    },
+    {
+      "start": 6762,
+      "end": 6952,
+      "before": "  if (!matrixMismatch && request && !request.error && launch.missing.length === 0 && library && request.line === 'main') {\n",
+      "after": "  const runnable = ENGINES.filter(engine => !launch.missing.includes(engine));\n  if (!matrixMismatch && request && !request.error && runnable.length && library && request.line === 'main') {\n"
+    },
+    {
+      "start": 6962,
+      "end": 7039,
+      "before": "      const executed = await executeNativeMotion(library.tarball);\n",
+      "after": "      const executed = await executeNativeMotion(library.tarball, runnable);\n"
+    }
+  ]
+}

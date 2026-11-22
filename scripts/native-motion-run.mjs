@@ -380,7 +380,7 @@ async function runEngine(engine, runtime, origin, bucket, engines, zoneObservati
   }
 }
 
-export async function executeNativeMotion(tarball) {
+export async function executeNativeMotion(tarball, requestedEngines = ENGINES) {
   const roster = deriveMainRoster();
   const collected = {};
   for (const runtime of RUNTIMES) collected[runtime] = {};
@@ -392,7 +392,7 @@ export async function executeNativeMotion(tarball) {
     if (runtime === 'zoneless' && built.bundleHasZone) throw new Error('zoneless bundle contains Zone');
     const {server, origin} = await startServer(built.consumer);
     try {
-      for (const engine of ENGINES) {
+      for (const engine of requestedEngines) {
         const bucket = {};
         collected[runtime][engine] = bucket;
         await runEngine(engine, runtime, origin, bucket, engines, zoneObservations);
@@ -403,7 +403,7 @@ export async function executeNativeMotion(tarball) {
   }
   const outcomes = roster.ids.map(id => {
     const parts = id.split('/');
-    const observation = collected[parts[3]][parts[2]][parts.slice(5).join('/')];
+    const observation = collected[parts[3]][parts[2]]?.[parts.slice(5).join('/')];
     const problems = assertCase(id, observation);
     return {id, ok: problems.length === 0, observation, evidence: problems.length === 0 ? evidenceOf(observation) : problems.join('; ')};
   });

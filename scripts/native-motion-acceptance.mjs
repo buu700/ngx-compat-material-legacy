@@ -17,7 +17,7 @@ import {createHash} from 'node:crypto';
 import {dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {resolveLibraryFromRun} from './resolve-run-library.mjs';
-import {deriveMainRoster, observationProblems, assertCase, SOURCE_LINE} from './native-motion-roster.mjs';
+import {deriveMainRoster, observationProblems, assertCase, ENGINES, SOURCE_LINE} from './native-motion-roster.mjs';
 import {executeNativeMotion} from './native-motion-run.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,7 +60,11 @@ function preflight() {
     notes.push((version.stdout || version.stderr || '').trim());
     if (version.status !== 0) missing.push('firefox');
   }
-  if (!process.env.DISPLAY) missing.push('webkit');
+  const xvfb = spawnSync('Xvfb', ['-help'], {encoding: 'utf8', timeout: 5000});
+  if (xvfb.error || xvfb.status !== 0) {
+    missing.push('webkit');
+    notes.push('Private Xvfb unavailable');
+  }
   const probe = spawnSync('/usr/bin/python3', ['-c', 'import gi; gi.require_version("WebKit2", "4.1"); from gi.repository import WebKit2; print("%s.%s.%s" % (WebKit2.get_major_version(), WebKit2.get_minor_version(), WebKit2.get_micro_version()))'], {encoding: 'utf8', timeout: 30000});
   if (probe.status !== 0) {
     missing.push('webkit');
@@ -106,9 +110,10 @@ export async function runAcceptance({runPath}) {
   let outcomes = [];
   let engines = {};
   let launchError = '';
-  if (!matrixMismatch && request && !request.error && launch.missing.length === 0 && library && request.line === 'main') {
+  const runnable = ENGINES.filter(engine => !launch.missing.includes(engine));
+  if (!matrixMismatch && request && !request.error && runnable.length && library && request.line === 'main') {
     try {
-      const executed = await executeNativeMotion(library.tarball);
+      const executed = await executeNativeMotion(library.tarball, runnable);
       outcomes = executed.outcomes;
       engines = executed.engines;
     } catch (error) {
