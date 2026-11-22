@@ -19,6 +19,7 @@ import {originalCompilerFactoryContext, originalPublishedJitFactory} from './api
 import {settleInputHarness} from './api-input-harness-contract.mjs';
 import {historicalMenuFilter,settleMenuHarness,MENU_HARNESS} from './api-menu-harness-contract.mjs';
 import {settleOwnedMenuSignatures} from './api-menu-owned-signatures.mjs';
+import {settleOwnedTokenDeclaration} from './api-owned-token-declarations-21x.mjs';
 
 const require = createRequire(import.meta.url);
 let typescriptModule;
@@ -1714,6 +1715,7 @@ export function observeDeclarations(surface, dtsFiles, differences, allowlist, c
       if (symbol.symbol_id === MENU_HARNESS && sourceFile)
         signature = settleMenuHarness(symbol, sourceFile, signature);
       if (sourceFile) signature = settleOwnedMenuSignatures(symbol, sourceFile, signature, context);
+      if (sourceFile) signature = settleOwnedTokenDeclaration(symbol, sourceFile, signature, context);
       const exportIssue = exportProblems(symbol, present);
       const shapeIssue = shapeProblems(signature);
       observations.push({

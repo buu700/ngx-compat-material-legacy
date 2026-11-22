@@ -7,37 +7,14 @@
  */
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
-import {lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {readFileSync, realpathSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {menuDeclarationClosure, menuHarnessClosureFingerprint} from './api-menu-harness-contract.mjs';
-import {extractPackageArchive} from './safe-package-extract.mjs';
+import {exactApiPackage} from './api-exact-package.mjs';
 const req=createRequire(import.meta.url), hash=b=>createHash('sha256').update(b).digest('hex');
 const shapes={MAT_LEGACY_MENU_PANEL:'77d92fd00fb9a61a62310681d60a71f9ce7de6a40582e350943d98ed746a8f37',MatLegacyMenuPanel:'3bc100b697506f99f090575f7ebd6a2d4d642f92c0df3461760a8667ad4107be',MatLegacyMenuItem:'11b1e50dfdb99bbd00cc61a067f9d0b262edd43fec64452bdfc04defedd0056a'};
 const cases={MAT_LEGACY_MENU_PANEL:[["token MAT_MENU_PANEL 'MAT_MENU_PANEL'",null],[null,'const MAT_LEGACY_MENU_PANEL:InjectionToken<MatMenuPanel<any>>']],MatLegacyMenuPanel:[['public prop lazyContent:MatMenuContent?',null],[null,'public prop lazyContent:MatLegacyMenuContent?']],MatLegacyMenuItem:[[null,'public prop disableRipple:boolean'],[null,'public prop disabled:boolean']]};
 const packedImage = 'ee5320afb5ce045fa5d8891569d705695c2a12f832a7695cd12ab70b24e93405';
-
-function exactMenuArtifact({tarball, packageRoot}) {
-  if (!tarball || !packageRoot || hash(readFileSync(tarball)) !== packedImage) return false;
-  if (realpathSync(packageRoot) !== resolve(packageRoot)) return false;
-  const scratch = mkdtempSync(join(tmpdir(), 'menu-packed-declaration-'));
-  try {
-    const expected = extractPackageArchive(tarball, scratch);
-    const same = (actual, original) => {
-      const current = lstatSync(actual), archived = lstatSync(original);
-      if (archived.isFile()) {
-        return current.isFile() && current.nlink === 1 && readFileSync(actual).equals(readFileSync(original));
-      }
-      if (!current.isDirectory() || !archived.isDirectory()) return false;
-      const members = readdirSync(original).sort(), currentMembers = readdirSync(actual).sort();
-      return members.length === currentMembers.length && members.every((name, index) =>
-        name === currentMembers[index] && same(join(actual, name), join(original, name)));
-    };
-    return same(packageRoot, expected) && hash(readFileSync(tarball)) === packedImage;
-  } finally {
-    rmSync(scratch, {recursive: true});
-  }
-}
 
 function strictMenuConsumer(ts, file, options, expectedClosure) {
   const virtual = join(dirname(file.fileName), 'menu-owned-signature-consumer.ts');
@@ -68,7 +45,7 @@ void [disabled,ripple,content,token];`;
 }
 export function menuOwnedDeclarationProof(symbol,file,context,{transformSource}={}){
  try{
-  if(!context?.referenceRoot||!exactMenuArtifact(context)||realpathSync(file.fileName)!==realpathSync(resolve(context.packageRoot,'types/ngx-compat-material-legacy-legacy-menu.d.ts'))||!readFileSync(file.fileName).equals(Buffer.from(file.text,'utf8')))return null;
+  if(!context?.referenceRoot||!exactApiPackage(context, packedImage)||realpathSync(file.fileName)!==realpathSync(resolve(context.packageRoot,'types/ngx-compat-material-legacy-legacy-menu.d.ts'))||!readFileSync(file.fileName).equals(Buffer.from(file.text,'utf8')))return null;
   for(const [path,expected] of [['menu/menu-panel.ts','48ae888c7a12b733a45989cf0195bd42298203da9768e5354c31759004883b43'],['menu/menu-item.ts','cc176409b67585676aa97714145e5fad042a8ca7626c63a87527c5ed83372bd8'],['legacy-menu/menu-item.ts','70e16e9862f6b5c68ef4a32717c784017ab59c32cf4e7f3d2489d20985d5951c']])if(hash(readFileSync(join(context.referenceRoot,path)))!==expected)return null;
   const id=symbol?.name;if(symbol.symbol_id!=='legacy-menu/primary/'+id||!shapes[id]||hash(JSON.stringify(symbol.shape))!==shapes[id]||hash(file.text)!=='dcef7101ead3ad4dc01d48b4b29d1004cdd406fbc18ba2347877ebca00507e8d')return null;
   const ts=req('typescript');if(ts.version!=='5.9.2'||process.versions.node!=='24.21.0')return null;
