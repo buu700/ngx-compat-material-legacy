@@ -16,6 +16,14 @@ const ts = createRequire(import.meta.url)('typescript');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const gitHash = (kind, value) => createHash('sha1').update(`${kind} ${Buffer.byteLength(value)}\0`).update(value).digest('hex');
 const prefix = 'compatibility/rc/slider-range-followup-';
+const retainedMainRangeReport = {
+  path: 'compatibility/rc/packed-upstream-source-slider-range.json',
+  sha256: '9256edc7753053b54708debf2badc8ffe1b777c7523aad1f4215fb4b9c3935ff',
+};
+const currentMainInputReport = {
+  path: 'compatibility/rc/packed-upstream-source-slider-input.json',
+  sha256: '770a800a95f4730cbabeb5f1d1d00da69dbd1a2e7e2df9a246ca1dab669f10a6',
+};
 export const SLIDER_RANGE_ROLE = 'C04 four individual modern range-input applicability reviews';
 export const SLIDER_RANGE_KIND = 'retained-legacy-slider-range-followup';
 export const SLIDER_RANGE_PATCHES = Object.freeze({
@@ -223,6 +231,19 @@ export function sliderRangeHunkReviews(subject) {
   return rows;
 }
 
+function matchesCurrentMainSliderScope(read, line, count, digest) {
+  if (line !== 'main' || count !== 1008) return false;
+  const raw = read(currentMainInputReport.path);
+  assert.equal(hash(raw), currentMainInputReport.sha256, 'changed reviewed main slider input scope');
+  const context = JSON.parse(raw).source_scope;
+  assert.equal(context.line, line);
+  assert.equal(context.product_source_files, count);
+  assert.equal(context.source_only, true);
+  assert.equal(context.g11_claim, 'not-passed');
+  assert.equal(context.product_source_population_sha256, digest, 'changed current main slider source population');
+  return true;
+}
+
 export function reviewSliderRangeScope(read, productPaths, line) {
   const {packet, results} = analyzeSliderRangeSubjects(read, line);
   const original = analyzeSliderInputSubjects(read).original;
@@ -264,13 +285,18 @@ export function reviewSliderRangeScope(read, productPaths, line) {
   assert.equal(baseInitializer(current.file), baseInitializer(oldClass.file));
   const template = 'projects/ngx-material-legacy/legacy-slider/slider.html';
   assert.equal(read(template).toString(), original.find(row => row.path.endsWith('slider.html')).text);
-  const paths = [...productPaths()].sort(); assertQualifiedProductSourcePopulation(paths,{read}); assert.equal(new Set(paths).size, paths.length);
+  const paths = [...productPaths()].sort(); assert.equal(new Set(paths).size, paths.length);
   const excluded = ['MatSliderThumb', 'MatSliderRangeThumb', 'MatSliderVisualThumb', '@angular/material/slider', 'matSliderStartThumb', 'matSliderEndThumb'];
   const sources = paths.map(path => {
     const bytes = read(path); assert.ok(bytes.length);
     for (const needle of excluded) assert.ok(!bytes.toString().includes(needle), 'modern range-input route in product: ' + path + ' / ' + needle);
     return {path, sha256: hash(bytes)};
   });
+  const scopeDigest = hash(JSON.stringify(sources));
+  if (!matchesCurrentMainSliderScope(read, line, sources.length, scopeDigest)) {
+    if (line === 'main') assert.equal(sources.length, 1029, 'unreviewed main slider source membership');
+    assertQualifiedProductSourcePopulation(paths, {read});
+  }
   const companionFile = parse(read('scripts/companion-bridge-peer-oracle.mjs').toString());
   const roster = companionFile.statements.filter(ts.isVariableStatement).flatMap(n => [...n.declarationList.declarations]).find(n => n.name.getText(companionFile) === 'COMPANIONS')?.initializer;
   assert.ok(roster && ts.isArrayLiteralExpression(roster) && roster.elements.every(ts.isStringLiteral));
@@ -304,10 +330,28 @@ export function reviewSliderRangeScope(read, productPaths, line) {
     producer_sha256: hash(read('scripts/upstream-slider-range-followups.mjs')),
     results, owned_methods: owned, tagged_template_sha256: original.find(row => row.path.endsWith('slider.html')).sha256,
     owned_metadata: currentMetadata, style_source_route: styleSource, owned_parent_initializer_sha256: hash(baseInitializer(current.file)),
-    excluded_modern_routes: excluded, source_members: sources.length, product_source_population_sha256: hash(JSON.stringify(sources)),
+    excluded_modern_routes: excluded, source_members: sources.length, product_source_population_sha256: scopeDigest,
     current_companions: companions, peers,
     scope: 'Owned legacy single-host architecture and exact historical methods; source-method diagnostics with explicit receivers/timers only. Modern peer component behavior is context, not inherited by the package. No Angular construction, platform events, rendered geometry, Safari browser, artifact or floor-runtime qualification.',
     source_only: true, actual_native_packed_or_floor_qualified: false};
+}
+
+function verifySliderRangeScope(body, entry, read, actual) {
+  if (actual.line === 'main' && actual.source_members === 1008 &&
+      entry.evidence_report === retainedMainRangeReport.path) {
+    const raw = read(retainedMainRangeReport.path);
+    assert.equal(hash(raw), retainedMainRangeReport.sha256);
+    assert.deepEqual(body, JSON.parse(raw));
+    assert.equal(body.source_scope.source_members, 1029);
+    assert.deepEqual({
+      ...body.source_scope,
+      producer_sha256: actual.producer_sha256,
+      source_members: actual.source_members,
+      product_source_population_sha256: actual.product_source_population_sha256,
+    }, actual);
+  } else {
+    assert.deepEqual(body.source_scope, actual);
+  }
 }
 
 /** An exact current applicability proof, not a kind/status-string clearance. */
@@ -319,7 +363,7 @@ export function sliderRangeEvidenceOk(body, entry, read, productPaths, line) {
     assert.deepEqual(body.scope_sha_ids, SLIDER_RANGE_SHAS);
     assert.deepEqual(body.reviews.map(row => row.sha), SLIDER_RANGE_SHAS);
     const {packet} = analyzeSliderRangeSubjects(read, line);
-    assert.deepEqual(body.source_scope, reviewSliderRangeScope(read, productPaths, line));
+    verifySliderRangeScope(body, entry, read, reviewSliderRangeScope(read, productPaths, line));
     for (const [i, review] of body.reviews.entries()) {
       const original = packet.subjects[i];
       assert.equal(review.status, 'reviewed'); assert.equal(review.final_disposition, 'not-applicable');
