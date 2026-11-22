@@ -2,9 +2,11 @@
 # Copyright (c) 2026 Ryan Lester.
 # Use of this source code is governed by the MIT license in LICENSE.
 """V5 exact physical and comparison contracts on a disposable tool fixture."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,16 +20,16 @@ from test_current_sass_tool_references import current_tool_fixture
 
 NODE = 'node'
 MATRIX_ROSTER_OWNER = 'compatibility/rc/current-tool-matrix-roster-owner-source-v1.json'
-# The child constructs fresh subjects for each cold or callback rejection and
-# rechecks the bound checkout after every restored mutation.
-V5_NODE_TIMEOUT_SECONDS = 720
+V5_STAGE_TIMEOUT_SECONDS = 540
 
 class CaptureV5Tests(unittest.TestCase):
     def test_exact_transition_concordance_and_unknown_sources(self):
         if not (ROOT / V5_INPUTS['path']).is_file():
             self.skipTest('no main V5 packet')
         with tempfile.TemporaryDirectory(prefix='tool-v5-fixture-') as temp:
-            root = Path(temp)
+            base = Path(temp)
+            root = base / 'python'
+            root.mkdir()
             if current_tool_fixture(root) != 'main':
                 self.skipTest('main-line transition only')
             packet = json.loads((ROOT / V5_INPUTS['path']).read_bytes())
@@ -74,12 +76,33 @@ class CaptureV5Tests(unittest.TestCase):
                 finally:
                     file.write_bytes(saved)
                 live.assert_current()
-            child = subprocess.run(
-                [NODE, str(ROOT / 'tests/current_sass_tool_reference_v5_probe.mjs'), str(root)],
-                cwd=ROOT, capture_output=True, text=True, timeout=V5_NODE_TIMEOUT_SECONDS,
-            )
-            self.assertEqual(child.returncode, 0, child.stderr)
-            js = json.loads(child.stdout)
+            update_paths = [row['path'] for row in packet['updates']]
+            stages = [('compare',), ('physical',), ('late-callback',)]
+            stages.extend(('historical-callback', path) for path in update_paths)
+            cases = []
+            for index, stage in enumerate(stages):
+                fixture = base / f'node-{index}'
+                shutil.copytree(root, fixture)
+                cases.append((fixture, stage))
+
+            def run_stage(case):
+                fixture, stage = case
+                return subprocess.run(
+                    [NODE, str(ROOT / 'tests/current_sass_tool_reference_v5_probe.mjs'), str(fixture), *stage],
+                    cwd=ROOT, capture_output=True, text=True, timeout=V5_STAGE_TIMEOUT_SECONDS,
+                )
+
+            with ThreadPoolExecutor(max_workers=3) as executor:
+                children = list(executor.map(run_stage, cases))
+            reports = []
+            for stage, child in zip(stages, children):
+                self.assertEqual(child.returncode, 0, f'{stage}\n{child.stderr}')
+                reports.append(json.loads(child.stdout))
+            js, physical, callbacks, *historical = reports
+            self.assertEqual(js['compared'], update_paths)
+            self.assertEqual(physical, {'cold': paths, 'late': paths})
+            self.assertEqual(callbacks, {'callback': paths})
+            self.assertEqual(historical, [{'rejected': path} for path in update_paths])
             self.assertEqual(js['epoch'], source.epoch)
             self.assertEqual(js['transitions'], source.transitions)
             matrix_owner = json.loads((ROOT / MATRIX_ROSTER_OWNER).read_bytes())
@@ -92,6 +115,5 @@ class CaptureV5Tests(unittest.TestCase):
             js_bound = {r['path']: r for r in js['bound'] if r['path'] not in ('scripts/current-sass-tool-references.mjs',)}
             py_bound = {r['path']: r for r in source.bound if r['path'] not in ('scripts/current_sass_tool_references.py',)}
             self.assertEqual(js_bound, py_bound)
-            self.assertEqual((js['cold'], js['late'], js['callback']), (4, 4, 4))
 
 if __name__ == '__main__': unittest.main()
