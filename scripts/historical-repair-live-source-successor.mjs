@@ -40,12 +40,39 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const continuationRef={path:'compatibility/rc/historical-repair-live-physical-continuation-v1.json',sha256:'d7fdc4bfb4b5c3495b489244fc053d9b1de724a50602ec543d084418e033c2c4',bytes:15237},continuationRaw=physical(continuationRef.path);exact(continuationRaw,continuationRef);const continuation=JSON.parse(continuationRaw);
  assert.equal(continuation.schema_version,1);assert.equal(continuation.role,'finite-historical-repair-live-physical-continuation');assert.equal(continuation.source_only,true);assert.equal(continuation.historical_programs_executed,false);assert.equal(continuation.artifact_or_audit_admission_granted,false);assert.equal(continuation.g11_claim,'not-passed');
  const expected=[['projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts',['89c5be9ff19f10760112dedf15b11273dcdb3f33','ceb5ab6ff0b910436768384a622299f4b01d2da3']],['projects/ngx-material-legacy/legacy-form-field/form-field.ts',['7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad','ceb5ab6ff0b910436768384a622299f4b01d2da3']],['tests/form-field-subscript-motion/manual-probe.mjs',['7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad']],['scripts/authored-additional-use-baseline.mjs',['5d366f7a97e96dffa390d3b4da102e7d113066bf']],['scripts/form-field-retired-use.mjs',['5d366f7a97e96dffa390d3b4da102e7d113066bf']],['compatibility/rc/api/export-name-allowlist.json',['ceb5ab6ff0b910436768384a622299f4b01d2da3']]];
- assert.deepEqual(continuation.groups.map(g=>[g.path,g.steps.map(s=>s.commit)]),expected);const histories=new Map();
- for(const group of continuation.groups){let previous,previousCommit;const images=new Map();for(const step of group.steps){assert.equal(step.path,group.path);assert.equal(step.before.path,group.path);assert.equal(step.after.path,group.path);assert.equal(git(['rev-list','--parents','-n','1',step.commit]).toString().trim(),step.commit+' '+step.parent);if(previousCommit)git(['merge-base','--is-ancestor',previousCommit,step.parent]);git(['merge-base','--is-ancestor',step.commit,'HEAD']);const before=git(['show',step.parent+':'+step.path]),after=git(['show',step.commit+':'+step.path]);exact(before,step.before);exact(after,step.after);if(previous)assert.ok(same(before,previous));assert.ok(same(replay(before,step.edits),after));images.set(step.before.sha256,before);images.set(step.after.sha256,after);previous=after;previousCommit=step.commit;}assert.ok(same(physical(group.path),previous));histories.set(group.path,{group,images});}
+ assert.deepEqual(continuation.groups.map(g=>[g.path,g.steps.map(s=>s.commit)]),expected);
+ const fieldChecksRef = {path: 'compatibility/rc/historical-repair-live-form-field-checks-source-v1.json',
+  sha256: '2a56f2981451c185c561bd769e1d9ba93b59afa0aab4551ee1ff69d494e46aab', bytes: 6522};
+ const fieldChecksRaw = physical(fieldChecksRef.path);
+ exact(fieldChecksRaw, fieldChecksRef);
+ const fieldChecks = JSON.parse(fieldChecksRaw);
+ assert.equal(fieldChecks.schema_version, 1);
+ assert.equal(fieldChecks.role, 'historical-repair-live-form-field-checks-source-successor');
+ for (const [key, value] of Object.entries({source_only: true, historical_programs_executed: false,
+  historical_packets_rewritten: false, artifact_or_audit_admission_granted: false, g11_claim: 'not-passed'})) {
+  assert.equal(fieldChecks[key], value);
+ }
+ assert.deepEqual(fieldChecks.previous, continuationRef);
+ assert.deepEqual(fieldChecks.steps.map(step => step.path),
+  ['scripts/authored-additional-use-baseline.mjs', 'scripts/form-field-retired-use.mjs']);
+ const checksByPath = new Map();
+ for (const step of fieldChecks.steps) {
+  assert.equal(step.parent, 'd288fd592757b921a467f39417fc4eda80c857a7');
+  assert.equal(step.commit, '067a4c5abca84d845bcc02f2485fdf5f5107511d');
+  const group = continuation.groups.find(group => group.path === step.path);
+  assert.deepEqual(step.before, group.steps.at(-1).after);
+  checksByPath.set(step.path, step);
+ }
+ const currentGroups = continuation.groups.map(group => {
+  const step = checksByPath.get(group.path);
+  return step ? {...group, steps: [...group.steps, step]} : group;
+ });
+ const histories = new Map();
+ for (const group of currentGroups){let previous,previousCommit;const images=new Map();for(const step of group.steps){assert.equal(step.path,group.path);assert.equal(step.before.path,group.path);assert.equal(step.after.path,group.path);assert.equal(git(['rev-list','--parents','-n','1',step.commit]).toString().trim(),step.commit+' '+step.parent);if(previousCommit)git(['merge-base','--is-ancestor',previousCommit,step.parent]);git(['merge-base','--is-ancestor',step.commit,'HEAD']);const before=git(['show',step.parent+':'+step.path]),after=git(['show',step.commit+':'+step.path]);exact(before,step.before);exact(after,step.after);if(previous)assert.ok(same(before,previous));assert.ok(same(replay(before,step.edits),after));images.set(step.before.sha256,before);images.set(step.after.sha256,after);previous=after;previousCommit=step.commit;}assert.ok(same(physical(group.path),previous));histories.set(group.path,{group,images});}
  const project=ref=>{const history=histories.get(ref.path);if(!history)return null;const step=history.group.steps.find(s=>s.before.sha256===ref.sha256||s.after.sha256===ref.sha256);assert.ok(step,'unknown live continuation source');const known=step.before.sha256===ref.sha256?step.before:step.after;assert.deepEqual(ref,known);return history.group.steps.at(-1).after;};
  const comparison=ref=>{const history=histories.get(ref.path);if(!history)return physical(ref.path);project(ref);return Buffer.from(history.images.get(ref.sha256));};
  const add=historical=>{const ref=authoredTab.qualify(historical)??project(historical)??historical;const prior=bound.get(ref.path);if(prior){assert.deepEqual(prior,ref);return;}const bytes=physical(ref.path);exact(bytes,ref);bound.set(ref.path,{...ref});};
- add({path:SELF,sha256:hash(image),bytes:image.length});for(const r of refs)add(r);add(authoredEpochRef);add(continuationRef);for(const ref of [...authoredTab.bound,...sourceRouting.bound])add(ref);
+ add({path:SELF,sha256:hash(image),bytes:image.length});for(const r of refs)add(r);add(authoredEpochRef);add(continuationRef);add(fieldChecksRef);for(const ref of [...authoredTab.bound,...sourceRouting.bound])add(ref);
  const [signature,tab,form,authored,support]=refs.map(r=>JSON.parse(physical(r.path)));
  assert.equal(signature.role,'current-tool-signature-differences-live-source-successor');assert.equal(tab.role,'current-tool-tab-nav-live-source-successor');assert.equal(form.role,'current-tool-matrix-reviewed-live-product-source-successor');assert.equal(authored.role,'historical-repair-live-authored-use-source-successor');assert.equal(support.role,'historical-repair-live-support-source-successor');for(const p of [signature,tab,form,authored,support]){assert.equal(p.schema_version,1);assert.equal(p.source_only,true);assert.equal(p.historical_programs_executed,false);assert.equal(p.artifact_or_audit_admission_granted,false);}
  assert.deepEqual(signature.steps.map(s=>s.source_commit),['87ba1a73bfb5fad632b7232a7ed0e98f2ad7ad14','66875e0e810e0b2b7173c05fe4597a1809e57374']);assert.equal(tab.source_parent,'66875e0e810e0b2b7173c05fe4597a1809e57374');assert.equal(tab.source_commit,'35807fe63d87c22bd18d04ac406cb457d9058645');assert.equal(form.form_field.parent,'d0b99b5b6975859ca4eff8aa55dd97e4dfeb4749');assert.equal(form.form_field.commit,'a798ff9c58cdd539f115eda00b7cdd898d035353');assert.equal(authored.source_parent,'4c29be143432bcb5b2ca99d4f83ca6ff162b4554');assert.equal(authored.source_commit,'547abe83d86c4682a173a6e01d2c783b6bb1d855');

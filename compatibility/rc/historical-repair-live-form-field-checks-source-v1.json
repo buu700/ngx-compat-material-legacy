@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "role": "historical-repair-live-form-field-checks-source-successor",
+  "source_only": true,
+  "historical_programs_executed": false,
+  "historical_packets_rewritten": false,
+  "artifact_or_audit_admission_granted": false,
+  "g11_claim": "not-passed",
+  "previous": {
+    "path": "compatibility/rc/historical-repair-live-physical-continuation-v1.json",
+    "sha256": "d7fdc4bfb4b5c3495b489244fc053d9b1de724a50602ec543d084418e033c2c4",
+    "bytes": 15237
+  },
+  "steps": [
+    {
+      "path": "scripts/authored-additional-use-baseline.mjs",
+      "parent": "d288fd592757b921a467f39417fc4eda80c857a7",
+      "commit": "067a4c5abca84d845bcc02f2485fdf5f5107511d",
+      "before": {
+        "path": "scripts/authored-additional-use-baseline.mjs",
+        "sha256": "2d5cce4d4c21c636c08d85ae391385a7c302e3352a1643e0ee802ee88101afe1",
+        "bytes": 8149
+      },
+      "after": {
+        "path": "scripts/authored-additional-use-baseline.mjs",
+        "sha256": "1a4e61e8f06ddb1b9a94771561c1583dfbea59e368e04ca36f5f14d5c95c9641",
+        "bytes": 7995
+      },
+      "edits": [
+        {
+          "offset": 4534,
+          "before": "   assert.equal(fieldSource?.sha256,'e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6','unqualified form-field retirement source epoch');\n",
+          "after": ""
+        }
+      ]
+    },
+    {
+      "path": "scripts/form-field-retired-use.mjs",
+      "parent": "d288fd592757b921a467f39417fc4eda80c857a7",
+      "commit": "067a4c5abca84d845bcc02f2485fdf5f5107511d",
+      "before": {
+        "path": "scripts/form-field-retired-use.mjs",
+        "sha256": "e7d259f94de927659a1a4d5c1d597cf97a1f15eaae30316366d872224184ebec",
+        "bytes": 6698
+      },
+      "after": {
+        "path": "scripts/form-field-retired-use.mjs",
+        "sha256": "7cf9c870c327ccfedc695bc95f03b13fb70863c5c7013bc1a8dab2890299b091",
+        "bytes": 7778
+      },
+      "edits": [
+        {
+          "offset": 387,
+          "before": "import {readFileSync,lstatSync,realpathSync} from 'node:fs';\nimport {join} from 'node:path';\n",
+          "after": "import {realpathSync} from 'node:fs';\nimport {readEvidenceMember} from './upstream-packed-run-evidence.mjs';\n"
+        },
+        {
+          "offset": 1028,
+          "before": "",
+          "after": "const motion = {\n parent: 'c72d0ed6b9bbb918eb08b4c4efb37bcf89894707',\n commit: 'ceb5ab6ff0b910436768384a622299f4b01d2da3',\n sha256: 'e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931',\n diffSha256: '3f6a2cc4803c2395d7def3c5694a0f4c0f1ea7d15e1464be74e6bd1c804b9a93',\n};\nconst bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;\nconst equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);\n"
+        },
+        {
+          "offset": 1938,
+          "before": " const physical=p=>{assert.ok(typeof p==='string'&&!p.includes('\\\\'));const parts=p.split('/');assert.ok(parts.every(x=>x&&x!=='.'&&x!=='..'));let at=root;for(let i=0;i<parts.length;i++){at=join(at,parts[i]);const stat=lstatSync(at);assert.equal(stat.isSymbolicLink(),false);assert.ok(i===parts.length-1?stat.isFile():stat.isDirectory());}return readFileSync(at);};\n const sweep=()=>{assert.equal(realpathSync(root),root);assert.equal(hash(physical(path)),currentHash,'changed form-field source frame');assert.equal(hash(physical(proof.path)),proof.sha256,'changed form-field review frame');};\n const checked=(p,digest)=>{sweep();const value=physical(p),supplied=readMember(p);sweep();assert.ok(Buffer.isBuffer(supplied)&&value.equals(supplied));assert.equal(hash(value),digest);assert.ok(value.equals(physical(p)));return value;};\n",
+          "after": ""
+        },
+        {
+          "offset": 4455,
+          "before": "",
+          "after": " // The provider change only continues the evidence for the retired AfterViewChecked use.\n const later = git('log', '--format=%H', '--reverse', currentEpoch + '..HEAD', '--', path).toString().trim();\n let source = currentAfter;\n if (later) {\n  assert.equal(later, motion.commit, 'unqualified form-field retirement source epoch');\n  assert.equal(git('rev-parse', motion.commit + '^').toString().trim(), motion.parent);\n  assert.ok(equal(git('show', motion.parent + ':' + path), currentAfter));\n  assert.equal(hash(git('diff', '--no-ext-diff', '--full-index', motion.parent, motion.commit, '--', path)),\n    motion.diffSha256);\n  source = git('show', motion.commit + ':' + path);\n  assert.equal(hash(source), motion.sha256);\n }\n const sourceHash = hash(source);\n const physical = member => readEvidenceMember(root, member);\n const sweep = () => {\n  assert.equal(realpathSync(root), root);\n  assert.ok(equal(physical(path), source), 'changed form-field source frame');\n  assert.equal(hash(physical(proof.path)), proof.sha256, 'changed form-field review frame');\n };\n const checked = (member, digest) => {\n  sweep();\n  const actual = physical(member), supplied = readMember(member);\n  sweep();\n  assert.ok(equal(actual, supplied));\n  assert.equal(hash(actual), digest);\n  assert.ok(equal(actual, physical(member)));\n  return actual;\n };\n"
+        },
+        {
+          "offset": 4885,
+          "before": " const actual=checked(path,currentHash);assert.ok(actual.equals(currentAfter));\n const validateCurrent=()=>{assert.equal(current.source_files.filter(m=>m.path===path&&m.sha256===currentHash).length,1);assert.equal(current.symbol_uses.filter(equalRole).length,0);};validateCurrent();\n",
+          "after": " assert.ok(equal(checked(path, sourceHash), source));\n const validateCurrent = () => {\n  assert.equal(current.source_files.filter(member => member.path === path && member.sha256 === sourceHash).length,\n    1, 'unqualified form-field retirement source epoch');\n  assert.equal(current.symbol_uses.filter(equalRole).length, 0);\n };\n validateCurrent();\n"
+        },
+        {
+          "offset": 5419,
+          "before": " checked(path,currentHash);checked(proof.path,proof.sha256);sweep();validateCurrent();\n return {original:original[0],retired:{...FORM_FIELD_RETIRED_ROLE,candidate_source_sha256:currentHash,occurrences:[]},qualification:proof};\n",
+          "after": " checked(path, sourceHash);\n checked(proof.path, proof.sha256);\n sweep();\n validateCurrent();\n return {original: original[0], retired: {...FORM_FIELD_RETIRED_ROLE, candidate_source_sha256: sourceHash,\n  occurrences: []}, qualification: proof};\n"
+        }
+      ]
+    }
+  ]
+}
