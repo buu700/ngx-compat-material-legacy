@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "Current accessibility source evidence for the two retained common-module uses",
+  "current_review": {
+    "path": "compatibility/rc/a11y-caller-current-source-review-main-v2.json",
+    "sha256": "67d0b11256bc0dcaa982fc7d70ed10ffd1659e279bf3817cdc7ecbc874496a89"
+  },
+  "source_only": true,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "file": "legacy-core/internal/common-module.ts",
+      "module": "@angular/cdk/a11y",
+      "symbol": "A11yModule",
+      "conclusion": "stable-public-peer",
+      "candidate_source_sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+      "decision": "The owned common module imports the genuine public A11yModule together with BidiModule, leaving body-class setup and service lifecycle with the public peer instead of invoking a removed private detector method. The entire current module, sanity options and environment helper are semantically compiled and executed through the real public createApplication and injector APIs only at this source line's minimum. All three controlled contrast states produce the expected body classes; removing A11yModule from this actual source makes the specific initialization assertion fail normally. This validates the source import/initialization boundary with disclosed DOM/color/Reflect protocols, while native OS contrast changes, CSS rendering, SSR and generated/AOT consumers remain unqualified.",
+      "reviewer": "Current accessibility source and API review",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/a11y-callers-current-source-successor-v1.json",
+          "sha256": "e42f3e69ce47a68f2862ae00c970e7e0af72ae4c4eb5e8a698d9c0af7306ceab"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-current-source-review-main-v2.json",
+          "sha256": "67d0b11256bc0dcaa982fc7d70ed10ffd1659e279bf3817cdc7ecbc874496a89"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-prior.json.gz",
+          "sha256": "8f526b397123f93800d74ae0dd6a6643afa5759184bd2fc4b084fcb6617cab9f"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/a11y-callers.json",
+          "sha256": "6f96b8da1bfd27ebb3d231c19466631a8d1c50b4b412a5ff32b3099616953047"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-public-types-current-main-v2.json",
+          "sha256": "324149a6038ec6f68d253a146a34ebc879a7af4cc2bdd53e3eee0851acfef531"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-runtime-current-main-v2.json",
+          "sha256": "921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-public-subjects.json",
+          "sha256": "96fd41c101523111cc137059f3e3ea45685ba1ae8085d1f7e968d244ee28f613"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-decisions.json",
+          "sha256": "3a12e863aa818b7ab2036b71d1d9eda9cf7f9a279656156da6bee99286a11cac"
+        },
+        {
+          "path": "scripts/a11y-caller-contracts.mjs",
+          "sha256": "7272295b09e08905c262fe01ed7b15d69e020d3691b372b5516e271ce7cc782a"
+        },
+        {
+          "path": "scripts/a11y-caller-public-subjects.mjs",
+          "sha256": "9b0ad998d205cd785f33e2b7bf2b6842754446b80087fd68a4b54cc23bcbb21e"
+        },
+        {
+          "path": "scripts/a11y-caller-type-evidence.mjs",
+          "sha256": "45803448d431cfcbfdf3b3a35f1ac76f14636e040902ae7d4387592acd897f0d"
+        },
+        {
+          "path": "scripts/a11y-caller-runtime-evidence.mjs",
+          "sha256": "e70e8b785e63f0e6a6d04e15791a63b933cb5316dd2a77b77f26e69855b4dc8f"
+        },
+        {
+          "path": "scripts/a11y-caller-reviews.mjs",
+          "sha256": "db9957c11a5d468426a2eb5029662bd99928c8f07d9cead82c0d78702903aaba"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/a11y-callers-current-source-successor-v1.json",
+        "sha256": "e42f3e69ce47a68f2862ae00c970e7e0af72ae4c4eb5e8a698d9c0af7306ceab"
+      }
+    },
+    {
+      "file": "legacy-core/internal/common-module.ts",
+      "module": "@angular/cdk/a11y",
+      "symbol": "HighContrastModeDetector",
+      "conclusion": "stable-public-peer",
+      "candidate_source_sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+      "decision": "The owned common module preserves its public HighContrastModeDetector constructor token and deliberately leaves private body-class machinery to the imported genuine A11yModule. The constructor does not call a current private, compatibility-only or deprecated member. Genuine declarations identify the same unmarked current public class and all four complete owned modules compile without diagnostics. The real module factory/injector and detector are exercised for none, black-on-white and white-on-black protocol states, with enum values verified from each actual declaration rather than assuming a runtime enum exists in tagged16. This does not claim native high-contrast events, CSS detection fidelity, production AOT or consumer-floor qualification.",
+      "reviewer": "Current accessibility source and API review",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/a11y-callers-current-source-successor-v1.json",
+          "sha256": "e42f3e69ce47a68f2862ae00c970e7e0af72ae4c4eb5e8a698d9c0af7306ceab"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-current-source-review-main-v2.json",
+          "sha256": "67d0b11256bc0dcaa982fc7d70ed10ffd1659e279bf3817cdc7ecbc874496a89"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-prior.json.gz",
+          "sha256": "8f526b397123f93800d74ae0dd6a6643afa5759184bd2fc4b084fcb6617cab9f"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/a11y-callers.json",
+          "sha256": "6f96b8da1bfd27ebb3d231c19466631a8d1c50b4b412a5ff32b3099616953047"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-public-types-current-main-v2.json",
+          "sha256": "324149a6038ec6f68d253a146a34ebc879a7af4cc2bdd53e3eee0851acfef531"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-runtime-current-main-v2.json",
+          "sha256": "921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-public-subjects.json",
+          "sha256": "96fd41c101523111cc137059f3e3ea45685ba1ae8085d1f7e968d244ee28f613"
+        },
+        {
+          "path": "compatibility/rc/a11y-caller-decisions.json",
+          "sha256": "3a12e863aa818b7ab2036b71d1d9eda9cf7f9a279656156da6bee99286a11cac"
+        },
+        {
+          "path": "scripts/a11y-caller-contracts.mjs",
+          "sha256": "7272295b09e08905c262fe01ed7b15d69e020d3691b372b5516e271ce7cc782a"
+        },
+        {
+          "path": "scripts/a11y-caller-public-subjects.mjs",
+          "sha256": "9b0ad998d205cd785f33e2b7bf2b6842754446b80087fd68a4b54cc23bcbb21e"
+        },
+        {
+          "path": "scripts/a11y-caller-type-evidence.mjs",
+          "sha256": "45803448d431cfcbfdf3b3a35f1ac76f14636e040902ae7d4387592acd897f0d"
+        },
+        {
+          "path": "scripts/a11y-caller-runtime-evidence.mjs",
+          "sha256": "e70e8b785e63f0e6a6d04e15791a63b933cb5316dd2a77b77f26e69855b4dc8f"
+        },
+        {
+          "path": "scripts/a11y-caller-reviews.mjs",
+          "sha256": "db9957c11a5d468426a2eb5029662bd99928c8f07d9cead82c0d78702903aaba"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/a11y-callers-current-source-successor-v1.json",
+        "sha256": "e42f3e69ce47a68f2862ae00c970e7e0af72ae4c4eb5e8a698d9c0af7306ceab"
+      }
+    }
+  ]
+}
