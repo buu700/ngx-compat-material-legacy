@@ -101,12 +101,18 @@ export function dialogTitleReaderSubject({root=process.cwd(),read=path=>readFile
   };
   const result=action(metadata);assertCurrent();return result;
  };
- const currentReference=(member,side)=>{
-  const product=side==='after'?repairSources.qualify(member):repairSources.historicalReference(member);if(product)return product;
-  const tool=side==='after'?repairTools.qualify(member):repairTools.predecessorReference(member);if(tool)member=tool;
+ const titleReference=(member,side)=>{
   const image=images.find(row=>row.path===member.path);
   if(image&&member.sha256===image.middle.sha256){if(member.bytes!==undefined)assert.equal(member.bytes,image.middle.bytes);member={...member,sha256:image.after,...(member.bytes===undefined?{}:{bytes:image.after_bytes})};}
-  return qualify(images,member,side)??tool;
+  return qualify(images,member,side);
+ };
+ const currentReference=(member,side)=>{
+  // Notice attestations can predate the narrower shared inventory route.
+  const titleImage=images.find(row=>row.path===member.path);
+  if(titleImage&&[titleImage.before,titleImage.middle.sha256,titleImage.after].includes(member.sha256))return titleReference(member,side);
+  const product=side==='after'?repairSources.qualify(member):repairSources.historicalReference(member);if(product)return product;
+  const tool=side==='after'?repairTools.qualify(member):repairTools.predecessorReference(member);if(tool)member=tool;
+  return titleReference(member,side)??tool;
  };
  assertCurrent();return {line,bound,assertCurrent,qualify:member=>currentReference(member,'after'),historicalReference:member=>currentReference(member,'before'),withHistoricalToolMetadata,
   old_product_bytes_exposed:false,old_tool_bytes_exposed_as_current:false,historical_tool_metadata_only:true,canonical_decisions_changed:0,current_native_or_packed_or_full_source_qualified:false};
