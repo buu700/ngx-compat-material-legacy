@@ -8,15 +8,17 @@ import {retainedRulesJsBuildCurrentSource as make} from '../scripts/retained-rul
 const root=process.cwd(),physical=path=>readFileSync(join(root,path)),live=make({root,read:physical});
 live.assertFresh();
 const proposal=live.proposal,current=live.currentProposal;
-assert.equal(live.refs.length,1201);
+assert.equal(live.refs.length,1206);
 assert.equal(proposal.candidate_context.product_member_count,1142);
-assert.equal(current.candidate_context.product_member_count,1120);
+assert.equal(current.candidate_context.product_member_count,1121);
 assert.deepEqual(current.analysis,proposal.analysis);
 assert.deepEqual(current.individual_decisions,proposal.individual_decisions);
 assert.equal(current.analysis.original_file_occurrences,135);assert.equal(current.analysis.original_hunks,195);
 assert.equal(current.candidate_context.product_members.some(ref=>ref.path==='projects/ngx-material-legacy/legacy-tabs/tab-body-reversal.spec.ts'),true);
 assert.equal(current.candidate_context.product_members.filter(ref=>ref.path.endsWith('/internal/common-module.ts')).length,1);
 assert.throws(()=>make({root,read:physical,line:'21.x'}));
+const hintAllocator='projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts';
+assert.ok(current.candidate_context.product_members.some(ref=>ref.path===hintAllocator));
 const targets=[
  'scripts/retained-rules-js-current-source.mjs',
  'compatibility/rc/main-retained-rules-js-current-review-v1.json',
@@ -24,7 +26,7 @@ const targets=[
  'compatibility/rc/upstream-rules-js-build-subjects.json.gz',
  'scripts/upstream_rules_js_build_scope.py',
  '.bazelrc','BUILD.bazel','WORKSPACE','scripts/pack-library.mjs',
- 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',
+ 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts',hintAllocator,
 ];
 for(const target of targets){
  let bad=false;const read=path=>{const raw=physical(path);return path===target&&bad?Buffer.concat([raw,Buffer.from(' ')]):raw;};
@@ -59,7 +61,7 @@ try{
  assert.throws(()=>scope.assertCurrent());rmSync(retired);scope.assertCurrent();
 }finally{rmSync(scratch,{recursive:true,force:true});}
 console.log(JSON.stringify({result:'pass',individual_source_exclusions:3,original_file_occurrences:135,original_hunks:195,
- historical_members:1142,current_members:1120,bound:1201,cold_rejections:targets.length,late_rejections:targets.length,recoveries:targets.length,
+ historical_members:1142,current_members:1121,bound:1206,cold_rejections:targets.length,late_rejections:targets.length,recoveries:targets.length,
  fresh_complete_analysis_equal:true,public_metadata_isolated:true,historical_source_callback_rejected:true,
  physical_cross_member_mutation_rejected:true,peer_mutation_rejected:true,retired_member_reintroduction_rejected:true,
  runtime_artifact_floor_or_security_qualification:false,g11_claim:live.g11_claim}));
