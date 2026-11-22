@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
+import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 
 const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
@@ -812,7 +813,30 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.ok(tooltip);
  const frameChanges = git(['diff', '--name-status', '--no-renames', latestCut, 'HEAD', '--', ...framePaths])
   .toString().trim().split('\n');
- assert.deepEqual(frameChanges, tooltip.transitions.map(step => 'M\t' + step.path).sort());
+ const autocompletePath = 'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts';
+ const readLatest = path => clean(latestRefs.get(path) ?? priorRefs.get(path));
+ const autocomplete = verifyAutocompleteNoopTestSource({
+  physical, git, expected: readLatest(autocompletePath),
+ });
+ assert.equal(git(['log', '--format=%H', latestCut + '..HEAD', '--', autocompletePath]).toString().trim(),
+  autocomplete.commit);
+ const verifierPath = 'scripts/rc-verify.py';
+ const verifierChanges = ['19308f3c9b9606eeb00d1f7021b82a393e01fb06',
+  '63b4d9502d3c112d870b14dcbd9a4fe7de18edba', 'ef2525263a4fb0750d2754f23acdf7aa3254ed89'];
+ assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut + '..HEAD', '--', verifierPath])
+  .toString().trim().split('\n'), verifierChanges);
+ const verifierCommit = verifierChanges.at(-1);
+ const verifierBefore = git(['show', verifierCommit + '^:' + verifierPath]);
+ exact(verifierBefore, readLatest(verifierPath));
+ const verifierBytes = git(['show', verifierCommit + ':' + verifierPath]);
+ const anchor = '    "scripts/native-motion-acceptance.mjs": "native-motion",\n';
+ const statement = '    "scripts/run-browser-matrix-slice.mjs": "browser-matrix",\n';
+ const verifierText = verifierBefore.toString();
+ assert.equal(verifierText.split(anchor).length, 2);
+ assert.ok(verifierBytes.equals(Buffer.from(verifierText.replace(anchor, anchor + statement))));
+ const verifierRef = {path: verifierPath, sha256: sha(verifierBytes), bytes: verifierBytes.length};
+ assert.deepEqual(frameChanges, [...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath]
+  .map(path => 'M\t' + path).sort());
  for (const step of tooltip.transitions) {
   const {path, before, after, source_commit: commit} = step;
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
@@ -822,6 +846,11 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   latestRefs.set(path, after);
  }
  for (const ref of tooltip.refs) add(ref);
+ identity(readLatest(autocompletePath));
+ identity(readLatest(verifierPath));
+ latestRefs.set(autocompletePath, autocomplete.after);
+ latestRefs.set(verifierPath, verifierRef);
+ add(autocomplete.receipt);
  const products=currentProducts.map(ref=>latestRefs.get(ref.path)??ref);
  const inputs=metadataInputs.map(ref=>latestRefs.get(ref.path)??ref);
  for(const ref of intermediate)identity(ref);
