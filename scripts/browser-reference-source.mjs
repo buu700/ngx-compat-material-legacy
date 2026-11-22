@@ -27,6 +27,40 @@ function original(root,commit,path){
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:8*1024*1024});
 }
+function currentBrowserAuxiliarySources(root,line) {
+ if(line!=='main')return ()=>null;
+ const base='874969c2a1112b68b341d63cb913e40b732d613a';
+ const fixture='2efa04459b3099c7b8405ec5beaa4000a742b48d';
+ const rows=[
+  ['scripts/browser-matrix-acceptance.mjs','ef2525263a4fb0750d2754f23acdf7aa3254ed89',
+   '89825af639a7d8dfae33cfec9849035b913adecd165d5cfe94ac300350178142',17157,
+   '8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6',17018],
+  ['scripts/checkbox-timer-lifetime-fixture.mjs',fixture,
+   'ee8995392696b3faeb4082d621440f7fd47f4d772717ac18133bf6e30e47dda3',8239,
+   '33a9a0cbd59854bc74c204896d60463bef3ecced6cd497fb8d2c1aa35ecc0337',8319],
+  ['scripts/snack-motion-fixture.mjs',fixture,
+   '3bc719d7c977819fa4d203f876ba0d81022b15ef815520284e4c06bbd8cd9bdb',2704,
+   '1e286fa5743452a6b13f71ad799475c65fadf23e174f64c65024d55fc46ed59c',2881],
+ ];
+ const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
+ const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+ const refs=new Map();
+ for(const [path,commit,beforeHash,beforeBytes,afterHash,afterBytes] of rows){
+  assert.equal(git('log','--format=%H',base+'..HEAD','--',path),commit);
+  const before=original(root,base,path),after=original(root,commit,path);
+  assert.equal(hash(before),beforeHash);assert.equal(before.length,beforeBytes);
+  assert.equal(hash(after),afterHash);assert.equal(after.length,afterBytes);
+  refs.set(path,{beforeHash,beforeBytes,afterHash,afterBytes});
+ }
+ return ref=>{
+  const row=refs.get(ref.path);
+  if(!row)return null;
+  const before=ref.sha256===row.beforeHash;
+  assert.ok(before||ref.sha256===row.afterHash,'unknown browser fixture source '+ref.path);
+  if(ref.bytes!==undefined)assert.equal(ref.bytes,before?row.beforeBytes:row.afterBytes);
+  return {...ref,sha256:row.afterHash,...(ref.bytes===undefined?{}:{bytes:row.afterBytes})};
+ };
+}
 export const BROWSER_REFERENCE_PACKET='compatibility/rc/c04-browser-reference-proposal.json';
 export const BROWSER_REFERENCE_LEDGER='compatibility/f10/disposition-ledger/ledger.json';
 const PROPOSAL_SELF='scripts/browser-reference-proposal.mjs',VERIFIER='tests/browser_reference_source_probe.mjs';
@@ -109,6 +143,7 @@ function finishInspection(read){
  const surface=browserSurfaceSourceSuccessor({root,read,line});
  const formZone=browserFormZoneSourceSuccessor({root,read,line});
  const workflow=inventoryFiniteToolSuccessor({root,read,line});
+ const qualifyAuxiliary=currentBrowserAuxiliarySources(root,line);
  const suppliedPackage=read(packagePath);assert.ok(Buffer.isBuffer(suppliedPackage)&&suppliedPackage.equals(physicalPackage));assert.ok(readCheckerOwnerMember(root,packagePath).equals(physicalPackage));
  if(!tools)tools=browserOwnerSourceSubject({root,read});
  const bound=new Map([...tools.bound,...zone.bound,...surface.bound,...formZone.bound,...workflow.bound].map(ref=>[ref.path,{...ref}]));
@@ -121,7 +156,7 @@ function finishInspection(read){
  const peerAfter={path:peerPath,sha256:'0816108e3dbcfdb565acf53e2c4d584e17e5e71835b9eed594f743a91654d2e8',bytes:4719};
  const dialogPeerQualify=ref=>{if(line!=='main'||ref.path!==peerPath)return null;const prior=ref.sha256===peerBefore.sha256?peerBefore:ref.sha256===peerAfter.sha256?peerAfter:null;assert.ok(prior,'unknown browser peer test source');if(ref.bytes!==undefined)assert.equal(ref.bytes,prior.bytes);return {...ref,sha256:peerAfter.sha256,...(ref.bytes===undefined?{}:{bytes:peerAfter.bytes})};};
  const member=ref=>{
-  if(ref.sha256!==undefined)ref=dialogPeerQualify(ref)??dialogSliceQualify(ref)??workflow.qualify(ref)??zone.qualify(ref)??formZone.qualify(ref)??surface.qualify(ref)??tools.qualifyReference(ref);
+  if(ref.sha256!==undefined)ref=dialogPeerQualify(ref)??dialogSliceQualify(ref)??workflow.qualify(ref)??zone.qualify(ref)??formZone.qualify(ref)??surface.qualify(ref)??qualifyAuxiliary(ref)??tools.qualifyReference(ref);
   const physical=readCheckerOwnerMember(root,ref.path),raw=read(ref.path);assert.ok(Buffer.isBuffer(raw));assert.ok(raw.equals(physical),'noncurrent browser source '+ref.path);
   assert.ok(physical.equals(readCheckerOwnerMember(root,ref.path)),'browser source changed during callback '+ref.path);
   if(ref.sha256)assert.equal(hash(raw),ref.sha256,'changed browser source '+ref.path);
