@@ -232,7 +232,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: 'd99881e80e0f51e14d43c3b62871b62a5a652b3dcd2adf6a9d6e28da59ad4c19', bytes: 91560}));
+    sha256: '2e2dc9b9b8a02291f20d0f4708aff606fc96f65b5f4385bf07909765ce71eb12', bytes: 92878}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -369,7 +369,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const env={PATH:process.env.PATH,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',p.base_head,'HEAD'],{cwd:root,env});const originals=gitImages(root,paths.map(path=>({commit:p.base_head,path})));
   for(const update of p.updates){assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=originals.get(p.base_head+':'+update.path);matches(before,update.before);const after=edited(before,update.edits);matches(after,update.after);assert.ok(equalBytes(member(update.after),after));coldPrograms.set(update.path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});}
  }
- const coldData=ref=>{const c02=c02Images.get(ref.path);if(c02){
+ const inspectionScopePath='scripts/current-sass-inspection-scope.mjs';
+ const inspectionScopeContinuation=sassToolCurrent.get(inspectionScopePath);
+ const coldData=ref=>{
+  const continuation=[inspectionScopePath,'scripts/upstream-chip-lifecycle-admission.mjs'].includes(ref.path)
+   ?sassToolCurrent.get(ref.path):undefined;
+  if(continuation){
+   const {base,before,after}=continuation,live=member(after);
+   const selected=metadata(ref);
+   if(selected.sha256===after.sha256&&selected.bytes===after.bytes)return live;
+   assert.deepEqual(selected,before);
+   const old=gitImages(root,[{commit:base,path:ref.path}]).get(base+':'+ref.path);
+   matches(old,before);return Buffer.from(old);
+  }
+  const c02=c02Images.get(ref.path);if(c02){
   const current = sassToolCurrent.get(ref.path);
   member(current?.after ?? c02.update.after);
   if(JSON.stringify(ref)===JSON.stringify(c02.update.before))return Buffer.from(c02.before);
@@ -444,7 +457,19 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   for(const[key,value]of Object.entries({source_scope_only:true,historical_programs_executed:false,historical_packets_rewritten:false,original_ledger_metadata_recipe_changed:false,source_judgments_changed:0,theme_module_contract_changed:false,css_or_artifact_admission_granted:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(p[key],value);
   const env={PATH:process.env.PATH,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',p.base_head,'HEAD'],{cwd:root,env});
   const originals=gitImages(root,paths.map(path=>({commit:p.base_head,path})));
-  for(const update of p.updates){assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=originals.get(p.base_head+':'+update.path);matches(before,update.before);const after=edited(before,update.edits);matches(after,update.after);assert.ok(equalBytes(stageComparison(update.after),after));inspectionPrograms.set(update.path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});}
+  for(const update of p.updates){
+   assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);
+   const before=originals.get(p.base_head+':'+update.path);matches(before,update.before);
+   const after=edited(before,update.edits);matches(after,update.after);
+   assert.ok(equalBytes(stageComparison(update.after),after));
+   const identities=[{ref:update.before,bytes:before},{ref:update.after,bytes:after}];
+   const current=update.path===inspectionScopePath?inspectionScopeContinuation:null;
+   if(current){
+    assert.deepEqual(current.before,update.after);
+    identities.push({ref:current.after,bytes:member(current.after)});
+   }
+   inspectionPrograms.set(update.path,{update:current?{...update,after:current.after}:update,identities});
+  }
  }
  // Private historical program comparison only; every physical member and
  // supplied callback stays bound to the authenticated current afterimage.
@@ -1348,6 +1373,15 @@ assert.deepEqual(v4.product_paths,[]);
   addIdentity(row, before, old);
   addIdentity(row, after, current);
   row.after = {sha256: after.sha256, bytes: after.bytes};
+ }
+ const lifecycleAdmissionPath='scripts/upstream-chip-lifecycle-admission.mjs';
+ const lifecycleAdmission=sassToolCurrent.get(lifecycleAdmissionPath);
+ if(lifecycleAdmission){
+  const row=rows.get(lifecycleAdmissionPath),{before,after}=lifecycleAdmission;
+  assert.deepEqual(before,{path:lifecycleAdmissionPath,...row.after});
+  addIdentity(row,before,coldData(before));
+  addIdentity(row,after,member(after));
+  row.after={sha256:after.sha256,bytes:after.bytes};
  }
  for(const row of rows.values())member({path:row.path,...row.after});
  assert.deepEqual(bound.get(GUARD_PLAN.path),activePlanner,'current tool guard planner missing from finite bound');
