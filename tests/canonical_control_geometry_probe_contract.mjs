@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import ts from 'typescript';
 import {requiredProbeSource, candidateInstallSpec, candidateQualificationDefects} from '../scripts/browser-required-cells.mjs';
+import {rippleDelegationLifetimeFixture} from '../scripts/ripple-delegation-lifetime-fixture.mjs';
 const checkboxObservation = {actual_checkbox_created: true, initialized: true, unchecked_between_clicks: true, live_checked: true,
   old_cleanup_elapsed_ms: 1150, newest_cleanup_elapsed_at_sample_ms: 250, survives_old_cleanup: true,
   latest_cleanup_elapsed_ms: 1100, latest_cleanup: true, animation_name: 'mat-checkbox-unchecked-checked-checkmark-path',
@@ -111,6 +113,18 @@ function fixture(family, faults = {}, source = raw) {
     querySelector: () => ({disabled: !faults.noLabelEnabled,value: faults.noLabelWrongValue?'': 'off'}),
     querySelectorAll: () => faults.noLabelElement?[{}]:[]};
   window.__lab = {closeTransient() {},
+    runKeycode(kind) {
+      if (kind === 'tabs') {
+        return {cases: Object.fromEntries([13, 32].flatMap(key =>
+          ['enabled', 'disabled', 'no-panel'].map(state => [state + '-' + key, {
+            prevented: state === 'disabled', clicks: state === 'enabled' ? 1 : 0, active: state === 'enabled',
+          }])))};
+      }
+      assert.equal(kind, 'select');
+      const modified = Object.fromEntries(['alt', 'ctrl', 'shift', 'meta']
+        .map(flag => [flag, {prevented: false, open: true}]));
+      return {opened: true, prevented: true, closed: true, reopened: true, destroyed: true, modified};
+    },
     prepareRippleFrame: () => faults.ripplePrepareReject ? Promise.reject(new Error('child bootstrap failed')) :
       faults.ripplePreparePending ? new Promise(() => {}) : Promise.resolve(),
     scrollRippleFrame() {}, rippleFrameTargetBox: () => ({x:100,y:80,width:faults.rippleNoGeometry?0:200,height:100}),
@@ -127,6 +141,16 @@ function fixture(family, faults = {}, source = raw) {
         initialized: !faults.directionUninitialized, live_updates: faults.directionNoLive ? 0 : faults.directionBadCount ? 1.5 : 1,
         queued_updates_before_destroy: faults.directionImmediate ? 1 : 0, view_destroyed: !faults.directionNotDestroyed,
         host_removed: !faults.directionHostRetained, late_updates: faults.directionLate ? 2 : 0}),
+    runChipFocusLifecycle: () => Promise.resolve({
+      schema_version: 1, initial_native_focus_calls: 1, initial_focus_notifications: 1,
+      initial_notification_has_focus: true, initial_notification_dom_matches: true,
+      pending_before_has_focus: true, pending_before_dom_outside: true,
+      pending_native_focus_calls: 1, pending_focus_notifications: 1,
+      pending_notification_has_focus: true, pending_notification_dom_matches: true,
+      pending_after_has_focus: true, pending_after_dom_matches: true,
+      settled_has_focus: true, settled_dom_matches: true,
+      stale_blur_notifications: 0, focus_notifications_after_settling: 2,
+    }),
     readChipFormState: () => ({focused, touched}), resetChipFormState() {touched = !!faults.touchedBefore;}};
   if (faults.rippleMissingApi) delete window.__lab.prepareRippleFrame;
   if (faults.checkboxMissingApi) delete window.__lab.runCheckboxTimerLifetime;
@@ -147,7 +171,7 @@ function fixture(family, faults = {}, source = raw) {
       if (selector === '#p-tabs') return group;
       if (selector === '#p-pagination-tabs') return faults.noPagination ? null : pagination;
       if (selector === '#p-select .mat-select-trigger') return trigger;
-      if (selector === '#p-chip-list .mat-chip') return faults.noChip ? null : chip;
+      if (selector === '#wrap-chips mat-chip.mat-chip[data-chip-focus-lifecycle]') return faults.noChip ? null : chip;
       if (selector === '#p-field-input') return target;
       return null;
     },
@@ -188,7 +212,8 @@ function fixture(family, faults = {}, source = raw) {
 const cases = [];
 async function check(id, family, faults, expected) {
   const f = fixture(family, faults); f.begin(); await f.advance(family === 'core' ? 6200 : family === 'checkbox' ? 4700 : 1700);
-  assert.equal(f.status().done, true, id); assert.equal(f.status().ok, expected, id);
+  assert.equal(f.status().done, true, id);
+  assert.equal(f.status().ok, expected, `${id}: ${f.status().evidence}`);
   if (family === 'core' && !faults.rippleMissingApi) assert.equal(f.disposed.length,1,id+' must dispose owned frame');
   if (family === 'tabs' && expected) assert.deepEqual(f.clicked, [0, 1, 0, 'pointer']);
   if (family === 'form-field' && expected) assert.deepEqual(f.clicked, ['prefix', 'hide', 'show', 'rtl']);
@@ -254,6 +279,52 @@ await replacedCheckbox.advance(4700);
 assert.equal(replacedCheckbox.status().done, false, 'pending checkbox lifetime cannot complete replacement cell');
 cases.push({id:'checkbox-lifetime-timeout-cannot-complete-replacement-cell',result:'pass'});
 await check('core-owned-ripple-complete-native-observation','core',{},true);
+const frameClassStart = rippleDelegationLifetimeFixture.indexOf("\n@Component({standalone: false, selector: 'lab-ripple-frame'");
+assert.notEqual(frameClassStart, -1);
+const frameSource = rippleDelegationLifetimeFixture.slice(frameClassStart).replace('export class', 'class');
+async function prepareAcrossNavigation(source) {
+  const browser = ts.transpileModule(source + '\nRippleDelegationFrameLab;', {
+    compilerOptions: {target: ts.ScriptTarget.ES2022, experimentalDecorators: true},
+  }).outputText;
+  const jobs = new Map();
+  let now = 0, serial = 0, entered = 0, removed = 0;
+  const child = {document: {documentElement: {dataset: {}}, querySelector: () => null}};
+  const frame = {style: {}, contentWindow: child, get contentDocument() {return child.document;},
+    scrollIntoView() {}, remove() {removed++;}};
+  const FrameLab = runInNewContext(browser, {
+    Component: () => cls => cls, ViewChild: () => () => {}, ElementRef: class {},
+    signal: () => ({set() {}}), URL, location: {href: 'https://fixture.test/'},
+    document: {createElement: () => frame}, performance: {now: () => now},
+    setTimeout(callback) {const id = ++serial; jobs.set(id, callback); return id;},
+    clearTimeout: id => jobs.delete(id),
+  });
+  const instance = new FrameLab();
+  instance.mount = {nativeElement: {appendChild: value => assert.equal(value, frame)}};
+  const started = instance.prepare();
+  const tick = () => {
+    const next = jobs.entries().next();
+    if (next.done) return;
+    const [id, fn] = next.value;
+    jobs.delete(id);
+    now += 20;
+    fn();
+  };
+  child.document.documentElement = null;
+  tick();
+  child.document.documentElement = {dataset: {labReady: '1'}};
+  child.__lab = {prepareRippleDelegation() {entered++;}, disposeRippleDelegation() {}};
+  tick();
+  await started;
+  assert.equal(entered, 1);
+  instance.dispose();
+  assert.equal(removed, 1);
+  assert.equal(jobs.size, 0);
+}
+await prepareAcrossNavigation(frameSource);
+cases.push({id:'core-owned-ripple-navigating-child-without-document-root',result:'pass'});
+const uncheckedChildRoot = frameSource.replace('doc?.documentElement?.dataset', 'child?.document.documentElement.dataset');
+assert.notEqual(uncheckedChildRoot, frameSource);
+await assert.rejects(() => prepareAcrossNavigation(uncheckedChildRoot), {name: 'TypeError', message: /null.*dataset/});
 for (const field of Object.keys(rippleObservation)) {
   await check('core-ripple-reject-missing-'+field,'core',{rippleObservation:{[field]:undefined}},false);
 }
@@ -286,7 +357,7 @@ const bypassFont = raw.replace('return legacySelectFontNativeOkay(observation) ?
 assert.notEqual(bypassFont, raw);
 const exposed = fixture('select', {paneFont: '16px'}, bypassFont); exposed.begin(); await exposed.advance(1700);
 assert.equal(exposed.status().ok, true, 'removing the font gate must expose the former presence-only pass');
-const bypassChip = raw.replace('finish(legacyChipBlurNativeOkay(observation),', 'finish(true,');
+const bypassChip = raw.replace('finish(legacyChipBlurNativeOkay(observation) &&', 'finish(true &&');
 assert.notEqual(bypassChip, raw);
 const wrongFocus = fixture('chips', {noDomFocusMove: true}, bypassChip); wrongFocus.begin(); await wrongFocus.advance(1700);
 assert.equal(wrongFocus.status().ok, true, 'removing the complete blur observation gate must expose a false pass');
@@ -328,8 +399,8 @@ for (const zoneless of [false, true]) {
   assert.ok(spec.labSource.includes(JSON.stringify('style="font-size:20px"').slice(1, -1)));
   generated.push({zoneless, source_sha256: hash(spec.labSource)});
 }
-const report = {schema_version: 1, cases, mutation_rejections: 6, generated,
+const report = {schema_version: 1, cases, mutation_rejections: 7, generated,
   complete_probe_sha256: hash(raw), native_executed: false, actual_legacy_or_forms_executed: false,
   scope: 'Complete canonical default tabs/select/chips/form-field/checkbox/core browser probe under explicit DOM/style/geometry/control/timer protocols. Shared actual predicates and DOM readers execute; no browser, Angular/forms/legacy instances, packed artifact, AOT or consumer floors are qualified.'};
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
-console.log(JSON.stringify({cases: cases.length, mutation_rejections: 6, native_executed: false}));
+console.log(JSON.stringify({cases: cases.length, mutation_rejections: 7, native_executed: false}));

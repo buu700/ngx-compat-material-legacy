@@ -195,15 +195,23 @@ export class RippleDelegationFrameLab {
       this.child = await new Promise<RippleChildAPI>((resolve, reject) => {
         const deadline = performance.now() + 2000;
         const poll = () => {
-          const child = frame.contentWindow as (Window & {__lab?: RippleChildAPI}) | null;
-          if (child?.document.querySelector('#bootstrap-error')) {reject(new Error('ripple child bootstrap failed')); return;}
-          if (child?.document.documentElement.dataset.labReady === '1' && child.__lab) {resolve(child.__lab); return;}
+          try {
+            const child = frame.contentWindow as (Window & {__lab?: RippleChildAPI}) | null;
+            const doc = frame.contentDocument;
+            if (doc?.querySelector('#bootstrap-error')) {reject(new Error('ripple child bootstrap failed')); return;}
+            // Navigation can expose a document before its root node exists.
+            if (doc?.documentElement?.dataset.labReady === '1' && child?.__lab) {resolve(child.__lab); return;}
+          } catch (error) {
+            reject(error);
+            return;
+          }
           if (performance.now() >= deadline) {reject(new Error('ripple child bootstrap deadline exceeded')); return;}
           const timer = setTimeout(() => {this.timers.delete(timer); poll();}, 20); this.timers.add(timer);
         };
         poll();
       });
-      await this.child.prepareRippleDelegation(); this.result.set('ready');
+      await this.child.prepareRippleDelegation();
+      this.result.set('ready');
     } catch (error) {this.dispose(); throw error;}
   }
   scrollIntoView() {this.frame?.scrollIntoView({block: 'center'});}
