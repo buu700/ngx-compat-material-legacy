@@ -372,12 +372,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='35871c5dc2578a54f24562f3e417be4481d90fd17a627f8de8171cb39002af56', bytes=99832)))
+                sha256='49ec2183ed83adb8f0cf93a64800f029dc13902913dc0072e5d21ebc83e8302c', bytes=100986)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 30
+            assert [row['path'] for row in history] == [owner_path] * 31
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -421,9 +421,12 @@ class CurrentSassToolReferences:
             assert list(tooltip_programs) == ['scripts/authored-use-inventory.mjs', 'scripts/prepare-bidi-physical-epoch.mjs']
             tabs_helper = owner_source['tabs_review_helper']
             tabs_helper_path = owner_source['live'][1]['path']
+            frozen_helper = owner_source['frozen_review_helper']
+            frozen_proof = frozen_helper['evidence']
             assert tabs_helper['before'] == tooltip_programs[tabs_helper_path]['after']
-            assert tabs_helper['after'] == reference_at(owner_source['live'][1])
-            assert tabs_helper['commit'] == owner_source['live'][1]['commit']
+            assert tabs_helper['after'] == frozen_helper['before']
+            assert frozen_helper['after'] == reference_at(owner_source['live'][1])
+            assert frozen_helper['commit'] == owner_source['live'][1]['commit']
             tabs_parent, tabs_commit = tabs_helper['parent'], tabs_helper['commit']
             actual_tabs_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
                 '-n', '1', tabs_commit], cwd=self.root, env=bidi_env, text=True).split()
@@ -434,6 +437,19 @@ class CurrentSassToolReferences:
             tabs_before = _git_images(self.root, [dict(commit=tabs_parent, path=tabs_helper_path)])[
                 tabs_parent, tabs_helper_path]
             _matches(tabs_before, tabs_helper['before'])
+            frozen_parent, frozen_commit = frozen_helper['parent'], frozen_helper['commit']
+            actual_frozen_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                '-n', '1', frozen_commit], cwd=self.root, env=bidi_env, text=True).split()
+            assert actual_frozen_parent == [frozen_commit, frozen_parent]
+            frozen_changes = subprocess.check_output(['git', '--no-replace-objects', 'diff', '--name-only',
+                '--no-renames', frozen_parent, frozen_commit], cwd=self.root, env=bidi_env, text=True).splitlines()
+            assert frozen_changes == [frozen_proof['path'], tabs_helper_path]
+            frozen_inputs = _git_images(self.root, [dict(commit=commit, path=path) for commit, path in
+                ((tabs_commit, tabs_helper_path), (frozen_parent, tabs_helper_path), (frozen_commit, frozen_proof['path']))])
+            tabs_after = frozen_inputs[tabs_commit, tabs_helper_path]
+            _matches(tabs_after, tabs_helper['after'])
+            assert tabs_after == frozen_inputs[frozen_parent, tabs_helper_path]
+            assert self._member(frozen_proof) == frozen_inputs[frozen_commit, frozen_proof['path']]
             tooltip_fixtures = {row['path']: row for row in tooltip_and_spinner['bidi_fixtures']}
             assert list(tooltip_fixtures) == ['tests/test_authored_f9_physical_successor.py',
                                               'tests/test_prepare_bidi_physical_epoch.py']
@@ -447,12 +463,12 @@ class CurrentSassToolReferences:
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     '--reverse', parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
-                assert path_history == ([commit, tabs_commit] if path == tabs_helper_path else [commit])
+                assert path_history == ([commit, tabs_commit, frozen_commit] if path == tabs_helper_path else [commit])
                 frames = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(frames[parent, path], row['before'])
                 if path == tabs_helper_path:
                     assert tabs_before == frames[commit, path]
-                    assert self._member(tabs_helper['after']) == committed_at(owner_source['live'][1])
+                    assert self._member(frozen_helper['after']) == committed_at(owner_source['live'][1])
                 else:
                     assert self._member(row['after']) == frames[commit, path]
             late_program = json.loads(self._member(owner_source['late_program_successor']))
@@ -803,6 +819,7 @@ class CurrentSassToolReferences:
             domain_overlays[bidi_helper['path']] = ({**bidi_helper, 'after': helper_current},
                 [(bidi_helper['before'], helper_before), (bidi_helper['after'], helper_after),
                  (tabs_helper['before'], tabs_before),
+                 (tabs_helper['after'], tabs_after),
                  (helper_current, self._member(helper_current))])
             domain_overlays[owner_path] = (dict(path=owner_path, before=bidi_owner['before'], after=owner_current),
                 [(bidi_owner['before'], bidi_owner_before), (bidi_owner['after'], bidi_owner_after)]
