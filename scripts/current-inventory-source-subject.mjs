@@ -54,6 +54,13 @@ const ACTIVE_TABS_CONTINUATION = {path: 'compatibility/rc/current-inventory-main
   sha256: '8a8e376b5dbccfd940c7d4a9551604af0be65380792a9ded99cc77d59b611009', bytes: 16864};
 const TOOLTIP_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-tooltip-and-spinner-source-v1.json',
  sha256: '23523342395193c1c8a60a561eb73256e5a273a9440e91338c24dc6aad448399', bytes: 67713};
+const TABS_REVIEW_HELPER = {
+ path: 'scripts/authored-use-inventory.mjs',
+ sha256: '725e448bc78ef67e09e29fb65dc1bec7a8c37523f9d76241843bf62b7c9b3ce7',
+ bytes: 31514,
+};
+const TABS_REVIEW_HELPER_PARENT = 'af2b219281eb3b4abfce150fc93025ad9bc88b64';
+const TABS_REVIEW_HELPER_COMMIT = '3993d8aa218ac118b8c236ae8e3636c52c6f3ce1';
 const LATE_PROGRAM_CONTINUATION = {path: 'compatibility/rc/current-inventory-late-program-source-v1.json',
   sha256: 'c06c054ccdd1cdaa2d16e06d7ddadb93ccbb83744fc83b9d772284daa7da8bb9', bytes: 3928};
 const RETAINED_BUILD_CONTINUATION = {path: 'compatibility/rc/current-inventory-retained-build-source-continuation-v1.json',
@@ -140,6 +147,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const tooltipProgramImages = new Map();
  for (const step of [...tooltip.bidi_programs, ...tooltip.bidi_fixtures]) {
   const {path, source_commit: commit, source_parent: parent, before, after} = step;
+  const hasTabsSuccessor = path === TABS_REVIEW_HELPER.path;
   if (path.startsWith('scripts/')) {
    assert.equal(commit, '2f24ce4167b5a75f21a5bb881fa85e4a62f9b4a3');
    assert.equal(parent, tooltipSource.transitions.at(-1).source_commit);
@@ -147,14 +155,27 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    assert.equal(commit, 'febb9651012e2abe2d97005587e375e59569a935');
   }
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  assert.equal(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim(), commit);
+  const history = hasTabsSuccessor ? [commit, TABS_REVIEW_HELPER_COMMIT] : [commit];
+  assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
+   history.join('\n'));
   assert.equal(before.path, path);
   assert.equal(after.path, path);
   const oldBytes = git(['show', parent + ':' + path]), bytes = git(['show', commit + ':' + path]);
   check(oldBytes, before);
   check(bytes, after);
-  assert.ok(equal(physical(path), bytes));
-  tooltipProgramImages.set(path, {...step, oldBytes, bytes});
+  let current = {ref: after, bytes};
+  if (hasTabsSuccessor) {
+   assert.equal(git(['rev-list', '--parents', '-n', '1', TABS_REVIEW_HELPER_COMMIT]).toString().trim(),
+    TABS_REVIEW_HELPER_COMMIT + ' ' + TABS_REVIEW_HELPER_PARENT);
+   assert.equal(git(['diff', '--name-only', '--no-renames', TABS_REVIEW_HELPER_PARENT, TABS_REVIEW_HELPER_COMMIT])
+    .toString().trim(), path);
+   assert.ok(equal(git(['show', TABS_REVIEW_HELPER_PARENT + ':' + path]), bytes));
+   const tabsBytes = git(['show', TABS_REVIEW_HELPER_COMMIT + ':' + path]);
+   check(tabsBytes, TABS_REVIEW_HELPER);
+   current = {ref: TABS_REVIEW_HELPER, bytes: tabsBytes};
+  }
+  assert.ok(equal(physical(path), current.bytes));
+  tooltipProgramImages.set(path, {...step, oldBytes, bytes, current});
  }
  const retainedBidiRaw = physical(RETAINED_BIDI_CONTINUATION.path);
  check(retainedBidiRaw, RETAINED_BIDI_CONTINUATION);
@@ -203,16 +224,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
        previousCommit = revision;
      }
      assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
-      [successor && previousCommit, continued?.source_commit].filter(Boolean).join('\n'));
+      [successor && previousCommit, continued?.source_commit,
+       path === TABS_REVIEW_HELPER.path && TABS_REVIEW_HELPER_COMMIT].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
       assert.ok(equal(continued.oldBytes, previousBytes));
      }
-     const current = continued?.bytes ?? previousBytes;
+     const current = continued?.current.bytes ?? previousBytes;
      assert.ok(equal(physical(path), current));
-     bidiWrapperMembers.set(path, {...member, after: continued?.after ?? previousRef, bytes: current,
+     bidiWrapperMembers.set(path, {...member, after: continued?.current.ref ?? previousRef, bytes: current,
       archived: [...(successor || continued ? [{ref: after, bytes}] : []),
-       ...(successor && continued ? [{ref: previousRef, bytes: previousBytes}] : [])]});
+       ...(successor && continued ? [{ref: previousRef, bytes: previousBytes}] : []),
+       ...(path === TABS_REVIEW_HELPER.path ? [{ref: continued.after, bytes: continued.bytes}] : [])]});
    }
  }
  assert.equal(f9.schema_version,1);assert.equal(f9.role,'current-inventory-f9-physical-owner-roster-successor');for(const [k,v] of Object.entries({source_scope_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(f9[k],v);
@@ -642,7 +665,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
  assert.deepEqual(git(['log','--format=%H','--reverse',windowPacket.source_parent+'..HEAD','--','scripts/check-upstream-audit-disposition.mjs']).toString().trim().split('\n'),[windowPacket.source_commit,'4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252',sassChecker.source_commit]);
- assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--','scripts/authored-use-inventory.mjs']).toString().trim().split('\n'),['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit, tooltip.bidi_programs[0].source_commit]);
+ assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--',TABS_REVIEW_HELPER.path]).toString().trim().split('\n'),
+  ['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit,
+   tooltip.bidi_programs[0].source_commit, TABS_REVIEW_HELPER_COMMIT]);
  assert.deepEqual(f9.source_updates[0],caller.transitions.find(u=>u.path==='scripts/check-upstream-audit-disposition.mjs'));
  for(const update of f9.source_updates.slice(1)){const prior=callerImages.get(update.path)??bidiImages.get(update.path);assert.ok(prior);assert.deepEqual(prior.update.after,update.before);assert.equal(update.after.path,update.path);assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);assert.ok(equal(before,prior.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(equal(before.subarray(edit.offset,edit.offset+old.length),old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(equal(Buffer.concat(parts),after));
   const successor = bidiWrapperMembers.get(update.path);
