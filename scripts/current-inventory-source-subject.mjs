@@ -13,6 +13,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 const SELF='scripts/current-inventory-source-subject.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const PACKET={path:'compatibility/rc/main-current-inventory-source-routing-v2.json',sha256:'3815beb1e21779e54deaee5da2bf7bb316732e98a3dc9938ef6d2fdf18707280',bytes:24306};
 const CONTINUATION={path:'compatibility/rc/main-current-inventory-source-routing-v3.json',sha256:'d533e0e694d406ec9968b4748fb9da4a846a88df413fa800bae384403ea3402b',bytes:13219};
@@ -50,6 +51,8 @@ const SNACK_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-snack
   sha256: '2f8e2c186a81c7fe59c7d4f0cbd08ca3f50cb9ccbe784cf572ee9df5a21dea7a', bytes: 4914};
 const ACTIVE_TABS_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-active-tabs-source-v1.json',
   sha256: '8a8e376b5dbccfd940c7d4a9551604af0be65380792a9ded99cc77d59b611009', bytes: 16864};
+const TOOLTIP_CONTINUATION = {path: 'compatibility/rc/current-inventory-main-tooltip-and-spinner-source-v1.json',
+ sha256: 'e00ff3d737566606267bcc10910707d448e8515c6b4583a0a43fe62a88055b67', bytes: 66487};
 const LATE_PROGRAM_CONTINUATION = {path: 'compatibility/rc/current-inventory-late-program-source-v1.json',
   sha256: 'c06c054ccdd1cdaa2d16e06d7ddadb93ccbb83744fc83b9d772284daa7da8bb9', bytes: 3928};
 const RETAINED_BUILD_CONTINUATION = {path: 'compatibility/rc/current-inventory-retained-build-source-continuation-v1.json',
@@ -116,6 +119,36 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(bidiWrapper.transitions.length, bidiWrapperPaths.length);
  assert.equal(bidiWrapper.transitions[1].source_parent, bidiWrapper.transitions[0].source_commit);
  const bidiWrapperMembers = new Map();
+ const tooltipRaw = physical(TOOLTIP_CONTINUATION.path);
+ check(tooltipRaw, TOOLTIP_CONTINUATION);
+ const tooltip = JSON.parse(tooltipRaw);
+ assert.equal(tooltip.schema_version, 1);
+ assert.equal(tooltip.role, 'current-inventory-main-tooltip-and-spinner-source-successor');
+ assert.deepEqual(tooltip.previous, ACTIVE_TABS_CONTINUATION);
+ for (const [key, value] of Object.entries({source_scope_only:true, historical_programs_executed:false,
+   historical_packets_rewritten:false, artifact_or_audit_admission_granted:false, g11_claim:'not-passed'})) {
+  assert.equal(tooltip[key], value);
+ }
+ for (const ref of [tooltip.product_helper, tooltip.product_packet]) check(physical(ref.path), ref);
+ const tooltipSource = mainTooltipRoutingSource(root);
+ assert.ok(tooltipSource);
+ assert.deepEqual(tooltip.bidi_programs.map(row => row.path),
+  ['scripts/authored-use-inventory.mjs', 'scripts/prepare-bidi-physical-epoch.mjs']);
+ const tooltipProgramImages = new Map();
+ for (const step of tooltip.bidi_programs) {
+  const {path, source_commit: commit, source_parent: parent, before, after} = step;
+  assert.equal(commit, '2f24ce4167b5a75f21a5bb881fa85e4a62f9b4a3');
+  assert.equal(parent, tooltipSource.transitions.at(-1).source_commit);
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
+  assert.equal(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim(), commit);
+  assert.equal(before.path, path);
+  assert.equal(after.path, path);
+  const oldBytes = git(['show', parent + ':' + path]), bytes = git(['show', commit + ':' + path]);
+  check(oldBytes, before);
+  check(bytes, after);
+  assert.ok(equal(physical(path), bytes));
+  tooltipProgramImages.set(path, {...step, oldBytes, bytes});
+ }
  const retainedBidiRaw = physical(RETAINED_BIDI_CONTINUATION.path);
  check(retainedBidiRaw, RETAINED_BIDI_CONTINUATION);
  const retainedBidi = JSON.parse(retainedBidiRaw);
@@ -148,21 +181,31 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
      const bytes = git(['show', `${commit}:${path}`]);
      check(bytes, after);
      const successor = retainedBidi.programs.find(row => row.path === path);
+     const continued = tooltipProgramImages.get(path);
+     let previousCommit = commit;
+     let previousRef = after, previousBytes = bytes;
      if (successor) {
        const {source_parent: parent, source_commit: revision} = successor;
        assert.deepEqual(successor.before, after);
        assert.equal(successor.after.path, path);
        assert.equal(git(['rev-list', '--parents', '-n', '1', revision]).toString().trim(), `${revision} ${parent}`);
-       assert.equal(git(['log', '--format=%H', `${commit}..HEAD`, '--', path]).toString().trim(), revision);
        assert.ok(equal(git(['show', `${parent}:${path}`]), bytes));
-       const current = git(['show', `${revision}:${path}`]);
-       check(current, successor.after);
-       assert.ok(equal(physical(path), current));
-       bidiWrapperMembers.set(path, {...member, after: successor.after, bytes: current});
-     } else {
-       assert.ok(equal(physical(path), bytes));
-       bidiWrapperMembers.set(path, {...member, bytes});
+       previousBytes = git(['show', `${revision}:${path}`]);
+       check(previousBytes, successor.after);
+       previousRef = successor.after;
+       previousCommit = revision;
      }
+     assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
+      [successor && previousCommit, continued?.source_commit].filter(Boolean).join('\n'));
+     if (continued) {
+      assert.deepEqual(continued.before, previousRef);
+      assert.ok(equal(continued.oldBytes, previousBytes));
+     }
+     const current = continued?.bytes ?? previousBytes;
+     assert.ok(equal(physical(path), current));
+     bidiWrapperMembers.set(path, {...member, after: continued?.after ?? previousRef, bytes: current,
+      archived: [...(successor || continued ? [{ref: after, bytes}] : []),
+       ...(successor && continued ? [{ref: previousRef, bytes: previousBytes}] : [])]});
    }
  }
  assert.equal(f9.schema_version,1);assert.equal(f9.role,'current-inventory-f9-physical-owner-roster-successor');for(const [k,v] of Object.entries({source_scope_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(f9[k],v);
@@ -286,6 +329,15 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   peerRoleTransitions.push(next.transition);
   peerEvidence.push(ref);
  }
+ assert.deepEqual(tooltip.transitions.map(step => step.rows.length), [49, 1, 1]);
+ assert.deepEqual(tooltip.transitions.map(step => step.source_commit), [
+  '31ce2973f765738748f26876aaa8c161f0ca1f11', 'f56b16de424f30010dd6d64a8793f8ebcdd5fe1f',
+  'e5b123e81872c2cfe882c7a9d16c79b26ddea080']);
+ for (const step of tooltip.transitions) {
+  assert.deepEqual(step.before, peerRoleTransitions.at(-1).after);
+  peerRoleTransitions.push(step);
+ }
+ peerEvidence.push(TOOLTIP_CONTINUATION, ...tooltipSource.refs);
  for (const step of peerRoleTransitions) {
   const ref = step.evidence;
   const committed = git(['show', step.source_commit + ':' + ref.path]);
@@ -489,7 +541,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
  assert.deepEqual(git(['log','--format=%H','--reverse',windowPacket.source_parent+'..HEAD','--','scripts/check-upstream-audit-disposition.mjs']).toString().trim().split('\n'),[windowPacket.source_commit,'4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252']);
- assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--','scripts/authored-use-inventory.mjs']).toString().trim().split('\n'),['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit]);
+ assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--','scripts/authored-use-inventory.mjs']).toString().trim().split('\n'),['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit, tooltip.bidi_programs[0].source_commit]);
  assert.deepEqual(f9.source_updates[0],caller.transitions.find(u=>u.path==='scripts/check-upstream-audit-disposition.mjs'));
  for(const update of f9.source_updates.slice(1)){const prior=callerImages.get(update.path)??bidiImages.get(update.path);assert.ok(prior);assert.deepEqual(prior.update.after,update.before);assert.equal(update.after.path,update.path);assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);assert.ok(equal(before,prior.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(equal(before.subarray(edit.offset,edit.offset+old.length),old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(equal(Buffer.concat(parts),after));
   const successor = bidiWrapperMembers.get(update.path);
@@ -497,6 +549,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   if (successor) {
    assert.deepEqual(successor.before, update.after);
    prior.intermediates.push({ref: {...update.after}, bytes: Buffer.from(after)});
+   prior.intermediates.push(...successor.archived);
    prior.update = {...prior.update, after: {...successor.after}};
    prior.after = successor.bytes;
   } else {
@@ -562,6 +615,13 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   ...retainedBuild.updates.map(row=>[row.path,row.steps]),
  ]);
  assert.equal(retainedBuildSteps.size,8);
+ const retainedTooltip = tooltip.retained_context;
+ assert.equal(retainedTooltip.path, 'scripts/retained-current-context-identity.mjs');
+ assert.equal(retainedTooltip.source_commit, '59d51bc9e708abeb4441a62d1929a768ca46c863');
+ const retainedContextSteps = retainedBuildSteps.get(retainedTooltip.path);
+ assert.deepEqual(cleanRetainedRef(retainedContextSteps.at(-1).after), retainedTooltip.before);
+ retainedContextSteps.push(retainedTooltip);
+ function cleanRetainedRef({path, sha256, bytes}) { return {path, sha256, bytes}; }
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context];
  for(const ref of retainedBuildSupport) check(physical(ref.path),ref);
@@ -577,7 +637,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  for(const ref of validatorCurrent.support){const committed=git(['show',validatorCurrent.source_commit+':'+ref.path]);check(committed,ref);assert.ok(physical(ref.path).equals(committed));}
  const metadataRef={path:'compatibility/rc/current-inventory-metadata-context-source-v1.json',sha256:'c19fe588e75301e4286b1a45d8454c98dffd666dfdad9f1fffd48cc7ecbca544',bytes:20031},metadataRaw=physical(metadataRef.path);check(metadataRaw,metadataRef);const metadata=JSON.parse(metadataRaw);
  assert.equal(metadata.schema_version,1);assert.equal(metadata.role,'current-inventory-metadata-context-source-successor');for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(metadata[key],value);assert.deepEqual(metadata.transitions.map(row=>row.path),[...retainedPaths,'testing/legacy-runner/historical-inventory.json']);assert.deepEqual(metadata.transitions.map(row=>row.source_commit),['a0b778d5b3268bb6cb218f0487b7ce5e28d6ac1f',...Array(3).fill('266129da55a620f1df8525654b4ce5827e0062ca'),'ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab']);assert.deepEqual(metadata.transitions.map(row=>row.source_parent),['42d16b15d9e852a9c959506f67046cf531faa6f4',...Array(3).fill('a0b778d5b3268bb6cb218f0487b7ce5e28d6ac1f'),'cd7830f9f2feeeb639ac0dd99efcd3dc610a22c2']);assert.deepEqual(metadata.transitions.map(row=>row.edits.length),[2,3,7,1,14]);assert.deepEqual(metadata.support.map(row=>row.path),['compatibility/rc/retained-validator-context-successor-a0b77.json']);const metadataImages=new Map();
- for(const update of metadata.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const previous=retainedImages.get(update.path);if(previous)assert.deepEqual(previous.update.after,update.before);else{assert.equal(update.path,'testing/legacy-runner/historical-inventory.json');assert.deepEqual(JSON.parse(anchorRaw).support.find(x=>x.path===update.path),update.before);assert.deepEqual(git(['log','--format=%H','--reverse',JSON.parse(anchorRaw).support_commit+'..HEAD','--',update.path]).toString().trim().split('\n'),[update.source_commit,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','105e605b5af64f1226202b6e0c9c08d3757cfe5b']);}const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(previous)assert.ok(before.equals(previous.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!retainedPaths.slice(1).includes(update.path)&&update.path!=='testing/legacy-runner/historical-inventory.json'&&!retainedBuildSteps.has(update.path))assert.ok(physical(update.path).equals(after));metadataImages.set(update.path,{update,before,after});if(previous){previous.additional={ref:{...update.before},bytes:Buffer.from(previous.after)};previous.update={...previous.update,after:{...update.after}};previous.after=after;}}
+ for(const update of metadata.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const previous=retainedImages.get(update.path);if(previous)assert.deepEqual(previous.update.after,update.before);else{assert.equal(update.path,'testing/legacy-runner/historical-inventory.json');assert.deepEqual(JSON.parse(anchorRaw).support.find(x=>x.path===update.path),update.before);assert.deepEqual(git(['log','--format=%H','--reverse',JSON.parse(anchorRaw).support_commit+'..HEAD','--',update.path]).toString().trim().split('\n'),[update.source_commit,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c','105e605b5af64f1226202b6e0c9c08d3757cfe5b',tooltipSource.transitions.at(-1).source_commit]);}const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(previous)assert.ok(before.equals(previous.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!retainedPaths.slice(1).includes(update.path)&&update.path!=='testing/legacy-runner/historical-inventory.json'&&!retainedBuildSteps.has(update.path))assert.ok(physical(update.path).equals(after));metadataImages.set(update.path,{update,before,after});if(previous){previous.additional={ref:{...update.before},bytes:Buffer.from(previous.after)};previous.update={...previous.update,after:{...update.after}};previous.after=after;}}
  for(const ref of metadata.support){const committed=git(['show','266129da55a620f1df8525654b4ce5827e0062ca:'+ref.path]);check(committed,ref);assert.ok(physical(ref.path).equals(committed));}
  // Bind input and option metadata to their real committed regression-source
  // transitions while preserving all previous row histories and execution state.
@@ -585,7 +645,32 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  for(let i=0;i<f9.metadata_updates.length;i++){const update=f9.metadata_updates[i],sourceCommit=['20130e561440b9f44554035b83e5ea3a757f94f9','f9aac126ea70fd83731b62305c07fdb993aa3334'][i],candidate=['projects/ngx-material-legacy/legacy-input/input.spec.ts','projects/ngx-material-legacy/legacy-core/option/option.spec.ts'][i],rowIndex=[20,13][i];assert.equal(update.path,inventoryState.update.path);assert.deepEqual(update.before,inventoryState.update.after);assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);assert.ok(equal(before,inventoryState.after));const edit=update.edits[0];assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=0&&edit.offset<=before.length);const previous=Buffer.from(edit.before);assert.ok(equal(before.subarray(edit.offset,edit.offset+previous.length),previous));assert.ok(equal(Buffer.concat([before.subarray(0,edit.offset),Buffer.from(edit.after),before.subarray(edit.offset+previous.length)]),after));
   const a=JSON.parse(before),b=JSON.parse(after);assert.equal(a.rows.length,57);assert.equal(b.rows.length,57);assert.deepEqual({...b,rows:a.rows},a);let changed=0;for(let n=0;n<57;n++){const old=a.rows[n],now=b.rows[n];if(isDeepStrictEqualMetadata(old,now))continue;assert.equal(n,rowIndex);assert.equal(old.candidate,candidate);assert.equal(now.candidate,candidate);const oldHistory=old.prior_candidate_snapshots??[],newHistory=now.prior_candidate_snapshots;assert.equal(newHistory.length,oldHistory.length+1);assert.deepEqual(newHistory.slice(0,-1),oldHistory);const saved=newHistory.at(-1);assert.equal(saved.candidate_sha256,old.candidate_sha256);assert.equal(saved.adaptation,old.adaptation);assert.deepEqual(saved.execution,old.execution);assert.equal(saved.current_source_binding,false);assert.deepEqual({...now,candidate_sha256:old.candidate_sha256,prior_candidate_snapshots:old.prior_candidate_snapshots},old);assert.equal(hash(git(['show',sourceCommit+'^:'+candidate])),old.candidate_sha256);assert.equal(hash(git(['show',sourceCommit+':'+candidate])),now.candidate_sha256);assert.equal(hash(physical(candidate)),now.candidate_sha256);changed++;}assert.equal(changed,1);(inventoryState.intermediates??=[]).push({ref:{...update.before},bytes:Buffer.from(before)});inventoryState.update={...inventoryState.update,after:{...update.after}};inventoryState.after=after;
  }
- assert.ok(equal(physical(inventoryState.update.path),inventoryState.after));
+ const tooltipInventory = tooltipSource.transitions.at(-1);
+ assert.deepEqual(tooltipInventory.before, inventoryState.update.after);
+ const tooltipInventoryNow = physical(tooltipInventory.path);
+ check(tooltipInventoryNow, tooltipInventory.after);
+ const oldTooltipInventory = JSON.parse(inventoryState.after);
+ const newTooltipInventory = JSON.parse(tooltipInventoryNow);
+ const priorTooltipCase = oldTooltipInventory.rows[56], currentTooltipCase = newTooltipInventory.rows[56];
+ assert.deepEqual(newTooltipInventory.rows.filter((_, index) => index !== 56),
+  oldTooltipInventory.rows.filter((_, index) => index !== 56));
+ assert.deepEqual({...newTooltipInventory, rows: oldTooltipInventory.rows}, oldTooltipInventory);
+ const tooltipSpec = tooltipSource.transitions[1];
+ assert.equal(priorTooltipCase.candidate, tooltipSpec.path);
+ assert.equal(currentTooltipCase.candidate, tooltipSpec.path);
+ assert.equal(priorTooltipCase.candidate_sha256, tooltipSpec.before.sha256);
+ assert.equal(currentTooltipCase.candidate_sha256, tooltipSpec.after.sha256);
+ assert.deepEqual(currentTooltipCase.prior_candidate_snapshots.slice(0, -1),
+  priorTooltipCase.prior_candidate_snapshots ?? []);
+ const priorTooltipSnapshot = currentTooltipCase.prior_candidate_snapshots.at(-1);
+ assert.equal(priorTooltipSnapshot.candidate_sha256, priorTooltipCase.candidate_sha256);
+ assert.equal(priorTooltipSnapshot.adaptation, priorTooltipCase.adaptation);
+ assert.deepEqual(priorTooltipSnapshot.execution, priorTooltipCase.execution);
+ assert.equal(priorTooltipSnapshot.current_source_binding, false);
+ assert.equal(currentTooltipCase.execution.bound_to_current_head, false);
+ (inventoryState.intermediates ??= []).push({ref: tooltipInventory.before, bytes: inventoryState.after});
+ inventoryState.update = {...inventoryState.update, after: tooltipInventory.after};
+ inventoryState.after = tooltipInventoryNow;
  const metadataSupportPaths=['projects/ngx-material-legacy/legacy-input/input.spec.ts','projects/ngx-material-legacy/legacy-core/option/option.spec.ts','compatibility/rc/matrices/full-verify.json','tests/input_firstcheck_inventory_matrix_probe.mjs','tests/test_input_firstcheck_inventory_matrix.py','tests/option_plain_input_inventory_matrix_probe.mjs','tests/test_option_plain_input_inventory_matrix.py','tests/historical_eight_matrix_roster_probe.mjs','tests/test_historical_eight_matrix_roster.py'];assert.deepEqual(f9.metadata_support.map(r=>r.path),metadataSupportPaths);for(const ref of f9.metadata_support){const committed=git(['show',f9.end_commit+':'+ref.path]);check(committed,ref);assert.ok(equal(physical(ref.path),committed));}
 
  const buildRef={path:'compatibility/rc/current-inventory-retained-build-source-3ac-v1.json',sha256:'511ae3df5297135b98f5bbd35862ad2bb21d091601e671ce105d4e59c7558cd3',bytes:6274},buildRaw=physical(buildRef.path);check(buildRaw,buildRef);const build=JSON.parse(buildRaw);
