@@ -7,6 +7,7 @@
 | Artifact | Role |
 | --- | --- |
 | `../inventories/upstream-delta-inventory-16.2.14-to-v22.2.0.json` | Raw SHA list (1697 commits) `16.2.14` → `v22.2.0` research head |
+| `../inventories/upstream-delta-inventory-v22.2.0-to-v22.3.0.json` | Main's compatible-peer cutoff supplement with 140 added SHAs and 10 retained prior-cutoff SHAs |
 | `upstream-sha-risk-bootstrap.json` | Heuristic risk buckets (not dispositions): {"behavior-semantic": 1040, "needs-triage": 407, "security-deep": 6, "docs-build-batch-candidate": 62, "test-only-batch-candidate": 182} |
 | `authored-dependency-inventory-seed.json` | Static import/symbol seed |
 | `authored-dependency-current-dispositions.json` | Separate dispositions for current peer uses absent from the frozen seed; open inventory records are not review evidence |
@@ -19,6 +20,8 @@
 Baseline `16.2.14` = `df60e733c60e572ba538f6ad0ceff3e63e527b53`.
 Research head `v22.2.0` = `68d65c247310ba2617dae290baaff2b83669d68e`.
 Installed peer baseline remains aged Angular/Material `22.1.7` (see `compatibility/peers-22.proposed.json`).
+
+The published Material and CDK 22.3.0 tarballs identify the same source tree as the `v22.3.0` tag. The [current peer review](upstream-current-peer-review.md) records the cutoff evidence and the dispositions examined at that cutoff. The 1697-row frozen population remains in scope.
 
 ## Required next steps (blocking G11)
 
