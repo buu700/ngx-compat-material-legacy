@@ -14,6 +14,45 @@ export const SLIDER_TOKEN_SHA='b13c6aa194cf560a304213961ae28725f8d0a4e2';
 export const SLIDER_TOKEN_ROLE='C04 individual modern slider token rewrite versus complete frozen Sass export scope';
 const patchHash='5745eadda9bcee6dd8ba3863a3875cde57c13746d5670337aca241009b4927eb';
 const identityHash='324762d77a76762518b1a1b4328a4abaf2c388597fd03b1ef4323d736441ddbe';
+const historicalDiagnostic='compatibility/rc/slider-token-historical-sass-diagnostic.json.gz';
+const mainDiagnostic='compatibility/rc/main-slider-token-current-sass-diagnostic.json.gz';
+const retainedMain={
+ review:{path:'compatibility/f10/disposition-ledger/evidence/closeout-slider-token-frozen-sass-review.json',
+  sha256:'de0d302fdb55647dae686b58d2852e011bee7f96653d6cee3aee8f4ce5d16156',bytes:10537},
+ diagnostic:{path:historicalDiagnostic,sha256:'5c6a3a7a86bfc55cdcbcd5011f8a362bc34f8d311bb516c64c20c742248fbeea',bytes:49829},
+ source_scope_only:true,actual_native_packed_or_floor_qualified:false,g11_claim:'not-passed',
+};
+const readDiagnostic=(read,path)=>JSON.parse(gunzipSync(read(path)));
+
+function currentSliderTokenDiagnostic(body,read,line){
+ if(body.source_requalification===undefined)return readDiagnostic(read,historicalDiagnostic);
+ assert.equal(line,'main');
+ assert.deepEqual(body.source_requalification,retainedMain);
+ for(const ref of [retainedMain.review,retainedMain.diagnostic]){
+  const bytes=read(ref.path);
+  assert.equal(hash(bytes),ref.sha256);
+  assert.equal(bytes.length,ref.bytes);
+ }
+ const oldBody=JSON.parse(read(retainedMain.review.path));
+ const {source_requalification,evidence,...review}=body;
+ const {evidence:oldEvidence,...oldReview}=oldBody;
+ assert.deepEqual(review,oldReview);
+ assert.deepEqual(evidence.map(ref=>ref.path),oldEvidence.map(ref=>ref.path===historicalDiagnostic?mainDiagnostic:ref.path));
+ const changed=new Set([mainDiagnostic,'scripts/upstream-slider-token-evidence.mjs',
+  'scripts/sass-mixin-arguments.mjs','tests/test_upstream_slider_token_evidence.py']);
+ for(const [i,ref] of evidence.entries()){
+  if(!changed.has(ref.path))assert.deepEqual(ref,oldEvidence[i]);
+ }
+ const source=read(mainDiagnostic);
+ assert.equal(hash(source),'c0c2d725d3512d6ef9bdbbc75199a7dd97329c4511daa3ac4960d141513f9830');
+ assert.equal(source.length,49836);
+ const before=readDiagnostic(read,historicalDiagnostic),current=JSON.parse(gunzipSync(source));
+ const {node,rows,source_sets,...common}=current;
+ assert.equal(node,'v24.21.0');
+ assert.deepEqual(common,Object.fromEntries(Object.entries(before).filter(([key])=>!['node','rows','source_sets'].includes(key))));
+ assert.deepEqual(rows.map(({actual,...row})=>row),before.rows.map(({actual,...row})=>row));
+ return current;
+}
 // Independently compiled from the authenticated untouched16 source, never the candidate.
 const originalCss={
  'legacy-slider-color':['78dd429f69a8c928e4298a3773023dcd39da2a8fa4ccb8dc05d98e7077680b8d','78dd429f69a8c928e4298a3773023dcd39da2a8fa4ccb8dc05d98e7077680b8d'],
@@ -40,7 +79,7 @@ export function sliderTokenEvidenceOk(body,entry,readRepo,line){
   assert.ok(Array.isArray(body.evidence));assert.equal(new Set(body.evidence.map(r=>r.path)).size,body.evidence.length);
   for(const e of body.evidence){const bytes=readRepo(e.path);assert.equal(hash(bytes),e.sha256);assert.equal(bytes.length,e.bytes);}
   for(const p of ['scripts/review-upstream-slider-token-sass.mjs','scripts/upstream-slider-token-evidence.mjs','fixtures/sass/mixin-argument-contracts.json','fixtures/sass/default-companion-contracts.json','compatibility/rc/original16-sass-source-diagnostic-identity.json','compatibility/handoff/codex-closeout/reference/companion-contract.csv'])assert.ok(body.evidence.some(e=>e.path===p));
-  const data=JSON.parse(gunzipSync(readRepo('compatibility/rc/slider-token-historical-sass-diagnostic.json.gz')));
+  const data=currentSliderTokenDiagnostic(body,readRepo,line);
   assert.equal(data.producer_sha256,hash(readRepo('scripts/review-upstream-slider-token-sass.mjs')));
   assert.equal(data.line,line);assert.equal(data.source_only,true);assert.equal(data.production_source_changes,false);assert.equal(data.required_consumer_HTML_CSS_SCSS_changes,false);
   assert.equal(data.packed_artifact_used,false);assert.equal(data.native_execution,false);assert.equal(data.full_651_or_498_executed,false);assert.equal(data.g11_claim,'not-passed');assert.equal(data.negative_controls,14);

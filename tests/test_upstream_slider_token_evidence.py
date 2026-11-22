@@ -21,7 +21,8 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import {sliderTokenEvidenceOk,SLIDER_TOKEN_SHA} from './scripts/upstream-slider-token-evidence.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),read=p=>readFileSync(p);
 const entry=JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json')).entries.find(r=>r.sha===SLIDER_TOKEN_SHA);
-const body=JSON.parse(read(entry.evidence_report)),diagnostic='compatibility/rc/slider-token-historical-sass-diagnostic.json.gz';
+const body=JSON.parse(read(entry.evidence_report));
+const diagnostic=body.evidence.find(ref=>ref.path.endsWith('sass-diagnostic.json.gz')).path;
 function observe(changeBody=()=>{},changes={},line=body.line){
  const e=structuredClone(entry),b=structuredClone(body);changeBody(b,e);
  for(const ref of b.evidence)if(Object.hasOwn(changes,ref.path)){ref.sha256=hash(changes[ref.path]);ref.bytes=changes[ref.path].length;}
