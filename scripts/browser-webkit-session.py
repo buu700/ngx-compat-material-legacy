@@ -24,13 +24,18 @@ def reply(payload: dict) -> None:
     sys.stdout.flush()
 
 
+context = WebKit2.WebContext.get_default()
+context.set_sandbox_enabled(True)
+if not context.get_sandbox_enabled():
+    raise RuntimeError('WebKitGTK did not enable its web-process sandbox')
+
 window = Gtk.Window(title='ngx-required-webkit')
 window.set_default_size(1280, 900)
 if os.environ.get('WEBKIT_REDUCED_MOTION') == '1':
     gtk_settings = Gtk.Settings.get_default()
     if gtk_settings is not None:
         gtk_settings.set_property('gtk-enable-animations', False)
-view = WebKit2.WebView()
+view = WebKit2.WebView.new_with_context(context)
 settings = view.get_settings()
 settings.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.NEVER)
 settings.set_enable_javascript(True)
@@ -106,6 +111,7 @@ def on_stdin(_source, _condition) -> bool:
             'minor': WebKit2.get_minor_version(),
             'micro': WebKit2.get_micro_version(),
             'safari_certification': False,
+            'process_sandbox_enabled': context.get_sandbox_enabled(),
             'reduced_motion': os.environ.get('WEBKIT_REDUCED_MOTION') == '1',
         })
         return True
