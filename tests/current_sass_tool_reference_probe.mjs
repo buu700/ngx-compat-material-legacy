@@ -81,7 +81,7 @@ check('each V3 predecessor and literal successor is exact',()=>{
  }
 });
 if (continued.length) check('continued verification tools and their controls retain exact physical afterimages and archived comparisons', () => {
- assert.equal(continued.length, 11);
+ assert.equal(continued.length, 12);
  for (const {before,after} of continued) {
   assert.deepEqual(source.qualify(before), after);
   const archived = source.comparisonBytes(before);

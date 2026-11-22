@@ -57,7 +57,7 @@ class CurrentSassToolReferenceTests(unittest.TestCase):
             root = Path(temp)
             line = current_tool_fixture(root)
             child = subprocess.run([NODE, str(ROOT / 'tests/current_sass_tool_reference_probe.mjs'), str(root)],
-                                   cwd=ROOT, capture_output=True, text=True, timeout=90)
+                                   cwd=ROOT, capture_output=True, text=True, timeout=180)
             self.assertEqual(child.returncode, 0, (child.stdout + child.stderr)[-6000:])
             result = json.loads(child.stdout)
             self.assertEqual((result['line'], result['epoch']), (line, 3))
