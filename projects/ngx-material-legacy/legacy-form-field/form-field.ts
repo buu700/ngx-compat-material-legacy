@@ -22,14 +22,19 @@ import {
   Component,
   ContentChild,
   ContentChildren,
+  effect,
+  EffectRef,
   ElementRef,
   Inject,
   inject,
   Injector,
   Input,
+  isSignal,
   NgZone,
   Optional,
   QueryList,
+  Signal,
+  untracked,
   ViewChild,
   ViewEncapsulation,
   OnDestroy,
@@ -147,14 +152,14 @@ export const MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS =
     '[class.mat-form-field-appearance-fill]': 'appearance == "fill"',
     '[class.mat-form-field-appearance-outline]': 'appearance == "outline"',
     '[class.mat-form-field-appearance-legacy]': 'appearance == "legacy"',
-    '[class.mat-form-field-invalid]': '_control.errorState',
+    '[class.mat-form-field-invalid]': '_readControlValue(_control.errorState)',
     '[class.mat-form-field-can-float]': '_canLabelFloat()',
     '[class.mat-form-field-should-float]': '_shouldLabelFloat()',
     '[class.mat-form-field-has-label]': '_hasFloatingLabel()',
     '[class.mat-form-field-hide-placeholder]': '_hideControlPlaceholder()',
-    '[class.mat-form-field-disabled]': '_control.disabled',
-    '[class.mat-form-field-autofilled]': '_control.autofilled',
-    '[class.mat-focused]': '_control.focused',
+    '[class.mat-form-field-disabled]': '_readControlValue(_control.disabled)',
+    '[class.mat-form-field-autofilled]': '_readControlValue(_control.autofilled)',
+    '[class.mat-focused]': '_readControlValue(_control.focused)',
     '[class.ng-untouched]': '_shouldForward("untouched")',
     '[class.ng-touched]': '_shouldForward("touched")',
     '[class.ng-pristine]': '_shouldForward("pristine")',
@@ -295,6 +300,7 @@ export class MatLegacyFormField
   private _previousControl: MatFormFieldControl<unknown> | null = null;
   private _previousControlValidatorFn: ValidatorFn | null = null;
   private _stateChanges: Subscription | undefined;
+  private _controlDescriptionEffect: EffectRef | undefined;
   private _valueChanges: Subscription | undefined;
   /** Hint/error IDs last assigned by `_syncDescribedByIds`. */
   private readonly _describedByIds = new WeakMap<MatFormFieldControl<unknown>, string[]>();
@@ -487,6 +493,7 @@ export class MatLegacyFormField
     }
     this._directionFrames.clear();
     this._stateChanges?.unsubscribe();
+    this._controlDescriptionEffect?.destroy();
     this._valueChanges?.unsubscribe();
     this._destroyed.next();
     this._destroyed.complete();
@@ -509,10 +516,15 @@ export class MatLegacyFormField
     return !!(this._labelChildNonStatic || this._labelChildStatic);
   }
 
+  /** Newer peers allow controls to expose their state as signals. */
+  protected _readControlValue<T>(value: T | Signal<T>): T {
+    return isSignal(value) ? value() : value;
+  }
+
   _shouldLabelFloat(): boolean {
     return (
       this._canLabelFloat() &&
-      ((this._control && this._control.shouldLabelFloat) || this._shouldAlwaysFloat())
+      (this._readControlValue(this._control?.shouldLabelFloat) || this._shouldAlwaysFloat())
     );
   }
 
@@ -531,7 +543,8 @@ export class MatLegacyFormField
 
   /** Determines whether to display hints or errors. */
   _getDisplayedMessages(): 'error' | 'hint' {
-    return this._errorChildren && this._errorChildren.length > 0 && this._control.errorState
+    return this._errorChildren && this._errorChildren.length > 0 &&
+      this._readControlValue(this._control.errorState)
       ? 'error'
       : 'hint';
   }
@@ -613,12 +626,9 @@ export class MatLegacyFormField
     if (this._control) {
       let ids: string[] = [];
 
-      // TODO(wagnermaciel): Remove the type check when we find the root cause of this bug.
-      if (
-        this._control.userAriaDescribedBy &&
-        typeof this._control.userAriaDescribedBy === 'string'
-      ) {
-        ids.push(...this._control.userAriaDescribedBy.split(' '));
+      const userDescribedBy = this._readControlValue(this._control.userAriaDescribedBy);
+      if (typeof userDescribedBy === 'string' && userDescribedBy) {
+        ids.push(...userDescribedBy.split(' '));
       }
 
       if (this._getDisplayedMessages() === 'hint') {
@@ -674,11 +684,26 @@ export class MatLegacyFormField
     // Subscribe to changes in the child control state in order to update the form field UI.
     // Initial validation runs outside subscribe so RxJS does not swallow synchronous throws.
     this._stateChanges?.unsubscribe();
-    this._stateChanges = control.stateChanges.subscribe(() => {
+    this._stateChanges = control.stateChanges?.subscribe(() => {
       this._validatePlaceholders();
       this._syncDescribedByIds();
       this._changeDetectorRef.markForCheck();
     });
+    this._controlDescriptionEffect?.destroy();
+    this._controlDescriptionEffect = undefined;
+    const {errorState, userAriaDescribedBy} = control;
+    if (this._injector && (isSignal(errorState) || isSignal(userAriaDescribedBy))) {
+      this._controlDescriptionEffect = effect(() => {
+        // Keep aria-describedby in sync even if a control has no stateChanges observable.
+        this._readControlValue(errorState);
+        this._readControlValue(userAriaDescribedBy);
+        untracked(() => {
+          if (this._control === control) {
+            this._syncDescribedByIds();
+          }
+        });
+      }, {injector: this._injector});
+    }
     this._validatePlaceholders();
 
     this._syncDescribedByIds();

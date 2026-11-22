@@ -40,8 +40,8 @@
             [id]="_labelId"
             [attr.for]="_control.id"
             [attr.aria-owns]="_control.id"
-            [class.mat-empty]="_control.empty && !_shouldAlwaysFloat()"
-            [class.mat-form-field-empty]="_control.empty && !_shouldAlwaysFloat()"
+            [class.mat-empty]="_readControlValue(_control.empty) && !_shouldAlwaysFloat()"
+            [class.mat-form-field-empty]="_readControlValue(_control.empty) && !_shouldAlwaysFloat()"
             [class.mat-accent]="color == 'accent'"
             [class.mat-warn]="color == 'warn'"
             #label>
@@ -61,7 +61,8 @@
             }
 
           <!-- @breaking-change 8.0.0 remove `mat-placeholder-required` class -->
-            @if (!hideRequiredMarker && _control.required && !_control.disabled) {
+            @if (!hideRequiredMarker && _readControlValue(_control.required) &&
+                !_readControlValue(_control.disabled)) {
               <span
                 class="mat-placeholder-required mat-form-field-required-marker"
                 aria-hidden="true">&#32;*</span>
