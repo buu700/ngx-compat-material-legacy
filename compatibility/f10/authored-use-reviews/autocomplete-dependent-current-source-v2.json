@@ -1,0 +1,754 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Ten exact unchanged trigger source roles with independently verified form-field and core export context.",
+  "reviews": [
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/common",
+      "symbol": "DOCUMENT",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The trigger keeps the optional public DOCUMENT token on its constructor. Its injected document is the target for click, auxiliary-click and touchend subscriptions and supplies the current view when present. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The constructor retains the optional public Directionality type, and the exact _getOverlayConfig body supplies that object as the direction option when available. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/portal",
+      "symbol": "TemplatePortal",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The trigger retains the TemplatePortal field and the exact constructor call in _attachOverlay. The portal receives the autocomplete template, the injected ViewContainerRef, and the form-field label ID in its context. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/scrolling",
+      "symbol": "ViewportRuler",
+      "conclusion": "owned-replacement",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The constructor keeps the package-owned _LegacyViewport alias. The exact _attachOverlay method subscribes to change() and updates the open panel width. The core barrel still reexports the same owned viewport file. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2"
+          },
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+          "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "FlexibleConnectedPositionStrategy",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The public flexible positioning type is retained on the cached strategy and the position setter parameter. The exact strategy setup and positions continue to use the current public Overlay position builder. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "Overlay",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The public overlay service remains both the explicit factory dependency for the reposition scroll strategy and the trigger constructor dependency for panel creation and positioning. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "OverlayConfig",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The typed _getOverlayConfig method constructs the public configuration with the existing position strategy, scroll strategy, width, direction and panel class. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "OverlayRef",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The three public OverlayRef type references remain on the cached overlay, overlay change subject and per-overlay pointer state. The complete trigger source retains the overlay reference lifecycle and the exact panel creation path. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "PositionStrategy",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The return type of _getOverlayPosition is the public PositionStrategy. The current method creates the same flexible strategy from the connected element and returns that strategy unchanged. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/overlay",
+      "symbol": "ScrollStrategy",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "decision": "The public ScrollStrategy remains the type of the callable reposition-provider result and the trigger strategy field, whose value supplies the overlay configuration during creation. The exact trigger source matches the prior review. The form field now optionally injects the owned legacy animation mode instead of the retiring Angular hint, so applications using only the old provider can observe a different animation mode. The unchanged trigger source does not establish current label motion, injector or overlay lifecycle behavior. Previous executions retain their original subjects.",
+      "prior_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      },
+      "changed_evidence": [
+        {
+          "previous": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6"
+          },
+          "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        }
+      ],
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-independent-source-v2.json",
+          "sha256": "e6f4f957223f91d75b71add9d267b804ff44b51516b9f5b45bd9f03686a6680e",
+          "bytes": 9536
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-base-trigger-role-source-v3.json",
+          "sha256": "c16359cd7d3efcffe6438eebafb0e68e684e6cf42320bc845393e4e6620cfc31"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-frozen-v2.json",
+          "sha256": "fca7a0b27ed2ea8a0f6c6f065dde9a0ce4ff8bd99415ac3b654d0afae30f1d5f"
+        },
+        {
+          "path": "compatibility/rc/frozen-autocomplete-peer-reference-sources-v1.tar.gz",
+          "sha256": "08c1c6f482f20ef724929b513ce76c46572bf582ea58fe6a0fa76441c1b2722c"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"
+        },
+        {
+          "path": "package.json",
+          "sha256": "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+          "sha256": "160c30388347d5bf00f075de3423e969e6e4ce8f7fe32c7d4dafe4e17dcc4028"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+          "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+        },
+        {
+          "path": "compatibility/rc/autocomplete-dependent-current-v2.json",
+          "sha256": "36f99c9f541b3c8476fad46af9c682083cbdaccc20ff2e784539c90145f52674"
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-autocomplete-base-trigger-roles-v3.json",
+        "sha256": "721ac1eb1e52ff3af58efda7201573d3683cca39e411edc4c420e2eeacd940e7"
+      }
+    }
+  ],
+  "g11_claim": "not-passed"
+}
