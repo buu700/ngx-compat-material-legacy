@@ -121,7 +121,7 @@ function finishInspection(read){
  const peerAfter={path:peerPath,sha256:'0816108e3dbcfdb565acf53e2c4d584e17e5e71835b9eed594f743a91654d2e8',bytes:4719};
  const dialogPeerQualify=ref=>{if(line!=='main'||ref.path!==peerPath)return null;const prior=ref.sha256===peerBefore.sha256?peerBefore:ref.sha256===peerAfter.sha256?peerAfter:null;assert.ok(prior,'unknown browser peer test source');if(ref.bytes!==undefined)assert.equal(ref.bytes,prior.bytes);return {...ref,sha256:peerAfter.sha256,...(ref.bytes===undefined?{}:{bytes:peerAfter.bytes})};};
  const member=ref=>{
-  if(ref.sha256!==undefined)ref=dialogPeerQualify(ref)??dialogSliceQualify(ref)??workflow.qualify(ref)??formZone.qualify(ref)??surface.qualify(ref)??tools.qualifyReference(ref);
+  if(ref.sha256!==undefined)ref=dialogPeerQualify(ref)??dialogSliceQualify(ref)??workflow.qualify(ref)??zone.qualify(ref)??formZone.qualify(ref)??surface.qualify(ref)??tools.qualifyReference(ref);
   const physical=readCheckerOwnerMember(root,ref.path),raw=read(ref.path);assert.ok(Buffer.isBuffer(raw));assert.ok(raw.equals(physical),'noncurrent browser source '+ref.path);
   assert.ok(physical.equals(readCheckerOwnerMember(root,ref.path)),'browser source changed during callback '+ref.path);
   if(ref.sha256)assert.equal(hash(raw),ref.sha256,'changed browser source '+ref.path);
@@ -155,10 +155,12 @@ function finishInspection(read){
   const old=original(root,row.before.commit,row.path);assert.equal(hash(old),row.before.sha256);assert.equal(old.length,row.before.bytes);
   assert.ok(gunzipSync(member(row.before.capture)).equals(old),'capture differs from untouched Git source');
   const zoneTransition=row.path===zone.after.path,surfaceTransition=row.path===surface.after.path,formTransition=row.path===formZone.after.path;
-  const current=zoneTransition||surfaceTransition||formTransition?original(root,packet.source_parent,row.path):member(row.after);
+  const probeBefore=zone.previousProbe(),probeTransition=row.path===probeBefore?.path;
+  const current=zoneTransition||surfaceTransition||formTransition||probeTransition?original(root,packet.source_parent,row.path):member(row.after);
   if(zoneTransition){assert.deepEqual(row.after,zone.before);assert.equal(hash(current),zone.before.sha256);assert.equal(current.length,zone.before.bytes);zone.assertCurrent();}
   else if(surfaceTransition){assert.deepEqual(row.after,surface.before);assert.equal(hash(current),surface.before.sha256);assert.equal(current.length,surface.before.bytes);member(surface.after);surface.assertCurrent();}
   else if(formTransition){assert.deepEqual(row.after,formZone.before);assert.equal(hash(current),formZone.before.sha256);assert.equal(current.length,formZone.before.bytes);member(formZone.after);formZone.assertCurrent();}
+  else if(probeTransition){assert.deepEqual(row.after,probeBefore);assert.equal(hash(current),probeBefore.sha256);assert.equal(current.length,probeBefore.bytes);member(probeBefore);zone.assertCurrent();}
   else assert.ok(original(root,packet.source_parent,row.path).equals(current),'current source differs from reviewed parent');
   let expected=old.toString();for(const edit of row.literal_edits){assert.equal(expected.split(edit.before).length,2,'ambiguous browser source edit');expected=expected.replace(edit.before,edit.after);}
   assert.equal(current.toString(),expected,'unreviewed browser helper transition');
@@ -212,16 +214,18 @@ function finishProducer(read){
  if(!tools)tools=browserOwnerSourceSubject({root,read});
  const source=finishInspection(read),pin=PROPOSAL_PINS[line];assert.ok(pin);assert.equal(source.report.line,line);
  const bound=new Map([...source.bound,...zone.bound].map(ref=>[ref.path,{...ref}])),member=ref=>{
-  ref=source.qualifyFormReference(ref)??source.qualifySurfaceReference(ref)??tools.qualifyReference(ref);
+  ref=zone.qualify(ref)??source.qualifyFormReference(ref)??source.qualifySurfaceReference(ref)??tools.qualifyReference(ref);
   const physical=readCheckerOwnerMember(root,ref.path),raw=read(ref.path);assert.ok(Buffer.isBuffer(raw));assert.ok(raw.equals(physical),'noncurrent browser proposal source '+ref.path);assert.ok(physical.equals(readCheckerOwnerMember(root,ref.path)),'browser proposal source changed during callback '+ref.path);
   assert.equal(hash(raw),ref.sha256,'changed browser proposal source '+ref.path);if(ref.bytes!==undefined)assert.equal(raw.length,ref.bytes);
   bound.set(ref.path,{path:ref.path,sha256:hash(raw),bytes:raw.length});return raw;
  };
  const packet=JSON.parse(member({path:BROWSER_REFERENCE_PACKET,sha256:pin.packet}));assert.equal(packet.source_parent,pin.parent);
  member({path:PROPOSAL_SELF,sha256:hash(proposalImage),bytes:proposalImage.length});for(const ref of packet.source_members)member(ref);
+ const probeBefore=zone.previousProbe();
  const sources=new Map(packet.source_transitions.map(row=>{
   if(row.path===source.formBefore.path){assert.deepEqual(row.current,source.formBefore);member(row.current);const previous=proposalOriginal(root,pin.parent,row.path);assert.equal(hash(previous),source.formBefore.sha256);assert.equal(previous.length,source.formBefore.bytes);source.assertCurrent();return [row.path,previous];}
   if(row.path===source.surfaceBefore.path){assert.deepEqual(row.current,source.surfaceBefore);member(row.current);const previous=proposalOriginal(root,pin.parent,row.path);assert.equal(hash(previous),source.surfaceBefore.sha256);assert.equal(previous.length,source.surfaceBefore.bytes);source.assertCurrent();return [row.path,previous];}
+  if(row.path===probeBefore?.path){assert.deepEqual(row.current,probeBefore);member(probeBefore);const previous=proposalOriginal(root,pin.parent,row.path);assert.equal(hash(previous),probeBefore.sha256);assert.equal(previous.length,probeBefore.bytes);zone.assertCurrent();return [row.path,previous];}
   if(row.path!==zone.before.path)return [row.path,member(row.current)];
   assert.deepEqual(row.current,zone.before);const previous=proposalOriginal(root,pin.parent,row.path);
   assert.equal(hash(previous),zone.before.sha256);assert.equal(previous.length,zone.before.bytes);zone.assertCurrent();return [row.path,previous];

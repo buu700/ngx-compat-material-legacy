@@ -14,6 +14,11 @@ import {readCheckerOwnerMember} from './checker-owner-source.mjs';
 const SELF='scripts/browser-zone-source-successor.mjs';
 const PACKET='compatibility/rc/parent-zone-binder-finite-transition-v1.json';
 const PACKET_HASH='4ab8f480bd816ef901133e5e3e397ccda61e6add95859e696a660447103afe0c';
+const MAIN_REQUIRED='compatibility/rc/main-browser-required-current-source-v1.json';
+const MAIN_REQUIRED_HASH='c7270e4b6f021243cb5fa6ea34d4199c0032ab24e9b87a7d36c9728dc20e4a17';
+const SANDBOX_MAIN_COMMIT='8e9e7316806fe9266373865b0784e9917659e5e8';
+const SANDBOX_MAIN_CELLS={path:'scripts/browser-required-cells.mjs',
+ sha256:'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2',bytes:64913};
 const image=readFileSync(fileURLToPath(import.meta.url));
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const equals=Buffer.prototype.equals;
@@ -22,6 +27,67 @@ function git(root,commit,path){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
  for(const key of Object.keys(env))if(key.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(key))delete env[key];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],{cwd:root,env,maxBuffer:2*1024*1024});
+}
+export function mainRequiredSources(root) {
+ const physical=path=>readCheckerOwnerMember(root,path);
+ const packetRaw=physical(MAIN_REQUIRED);
+ assert.equal(hash(packetRaw),MAIN_REQUIRED_HASH);
+ const packet=JSON.parse(packetRaw);
+ assert.equal(packet.role,'main-browser-required-current-source');
+ assert.equal(packet.base,SANDBOX_MAIN_COMMIT);
+ assert.deepEqual(packet.initial[0],SANDBOX_MAIN_CELLS);
+ const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
+ const gitText=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+ const image=(commit,ref)=>{
+  const raw=git(root,commit,ref.path);
+  assert.equal(hash(raw),ref.sha256);
+  assert.equal(raw.length,ref.bytes);
+  return raw;
+ };
+ const from=new Map(packet.initial.map(ref=>[ref.path,ref]));
+ const terminal=new Map(from);
+ const identities=new Map(packet.initial.map(ref=>[ref.path,[ref]]));
+ for(const ref of from.values()) image(packet.base,ref);
+ let previous=packet.base;
+ for(const {parent,commit,changes} of packet.steps){
+  assert.equal(gitText('rev-list','--parents','-n','1',commit),commit+' '+parent);
+  gitText('merge-base','--is-ancestor',previous,parent);
+  for(const {before,after} of changes){
+   assert.deepEqual(terminal.get(before.path),before);
+   assert.equal(after.path,before.path);
+   image(parent,before);
+   image(commit,after);
+   terminal.set(after.path,after);
+   identities.get(after.path).push(after);
+  }
+  previous=commit;
+ }
+ assert.equal(previous,packet.source_commit);
+ gitText('merge-base','--is-ancestor',previous,'HEAD');
+ assert.deepEqual([...terminal.values()],packet.terminal);
+ for(const ref of terminal.values()) image(previous,ref);
+ const collaborators=packet.collaborators.map(({commit,reference,prior})=>{
+  gitText('merge-base','--is-ancestor',commit,packet.source_commit);
+  image(commit,reference);
+  if(prior){
+   assert.equal(prior.reference.path,reference.path);
+   gitText('merge-base','--is-ancestor',prior.commit,commit);
+   image(prior.commit,prior.reference);
+  }
+  return reference;
+ });
+ const qualify=ref=>{
+  const candidates=identities.get(ref?.path);
+  if(!candidates)return null;
+  const previous=candidates.find(candidate=>candidate.sha256===ref.sha256);
+  assert.ok(previous,'unknown browser fixture predecessor '+ref.path);
+  if(ref.bytes!==undefined)assert.equal(ref.bytes,previous.bytes);
+  const next=terminal.get(ref.path);
+  return {...ref,sha256:next.sha256,...(ref.bytes===undefined?{}:{bytes:next.bytes})};
+ };
+ return {from,terminal,qualify,bound:[
+  {path:MAIN_REQUIRED,sha256:MAIN_REQUIRED_HASH,bytes:packetRaw.length},...terminal.values(),...collaborators,
+ ]};
 }
 export function browserZoneSourceSuccessor({root,read,line}){
  assert.ok(line==='21.x'||line==='main');assert.equal(typeof read,'function');
@@ -37,9 +103,9 @@ export function browserZoneSourceSuccessor({root,read,line}){
  const row=packet.browser[line],path='scripts/browser-required-cells.mjs';assert.equal(row.path,path);assert.equal(row.before.path,path);assert.equal(row.after.path,path);
  // The later main launcher fix removes exactly one sandbox-disabling flag.
  // Retain the zone transition as historical data and authenticate its successor.
- let terminal={...row.after};
+ let terminal={...row.after},currentSources;
  if(line==='main'){
-  const parent='fdcdadee28c4552e3500b5099de9f42e456adb5c',commit='8e9e7316806fe9266373865b0784e9917659e5e8';
+  const parent='fdcdadee28c4552e3500b5099de9f42e456adb5c',commit=SANDBOX_MAIN_COMMIT;
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   assert.equal(execFileSync('git',['--no-replace-objects','rev-list','--parents','-n','1',commit],{cwd:root,env,encoding:'utf8'}).trim(),commit+' '+parent);
   execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',commit,'HEAD'],{cwd:root,env});
@@ -47,10 +113,12 @@ export function browserZoneSourceSuccessor({root,read,line}){
   assert.equal(hash(prior),row.after.sha256);assert.equal(prior.length,row.after.bytes);
   const text=prior.toString('utf8'),needle="    '--no-sandbox',\n";
   assert.equal(text.split(needle).length,2);assert.ok(equal(Buffer.from(text.replace(needle,'')),next));
-  assert.equal(hash(next),'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2');assert.equal(next.length,64913);
-  terminal={path,sha256:hash(next),bytes:next.length};
+  assert.equal(hash(next),SANDBOX_MAIN_CELLS.sha256);assert.equal(next.length,SANDBOX_MAIN_CELLS.bytes);
+  currentSources=mainRequiredSources(root);
+  terminal=currentSources.terminal.get(path);
  }
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PACKET_HASH,bytes:packetRaw.length},terminal];
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PACKET_HASH,bytes:packetRaw.length},
+  ...(currentSources?.bound??[terminal])];
  const physicalSweep=()=>{for(const ref of bound){const raw=physical(ref.path);assert.equal(hash(raw),ref.sha256,'changed physical browser zone successor '+ref.path);assert.equal(raw.length,ref.bytes);}assert.ok(equal(physical(SELF),image),'changed loaded browser zone successor');};
  physicalSweep();
  const before=git(root,row.old_commit,path),committed=git(root,row.new_commit,path);
@@ -60,5 +128,19 @@ export function browserZoneSourceSuccessor({root,read,line}){
  for(const edit of row.edits){const offset=edit.offset,old=Buffer.from(edit.before),replacement=Buffer.from(edit.after);assert.ok(Number.isSafeInteger(offset)&&offset>=cursor);assert.ok(equal(before.subarray(offset,offset+old.length),old));parts.push(before.subarray(cursor,offset),replacement);cursor=offset+old.length;}
  parts.push(before.subarray(cursor));assert.ok(equal(Buffer.concat(parts),committed),'browser zone literal successor differs');
  const assertCurrent=()=>{physicalSweep();for(const ref of bound){const raw=current(ref.path);assert.equal(hash(raw),ref.sha256,'changed browser zone successor '+ref.path);assert.equal(raw.length,ref.bytes);}physicalSweep();};
- assertCurrent();return {before:{...row.before},after:{...terminal},bound:structuredClone(bound),assertCurrent,assertPhysical:physicalSweep};
+ const qualify=ref=>{
+  if(!currentSources)return null;
+  if(ref?.path===path){
+   const archived=[row.before,row.after].find(item=>item.sha256===ref.sha256);
+   if(archived){
+    if(ref.bytes!==undefined)assert.equal(ref.bytes,archived.bytes);
+    return {...ref,sha256:terminal.sha256,...(ref.bytes===undefined?{}:{bytes:terminal.bytes})};
+   }
+  }
+  if(ref?.path==='scripts/browser-required-probe.js'||ref?.path==='scripts/ripple-delegation-lifetime-fixture.mjs'||ref?.path===path)
+   return currentSources.qualify(ref);
+  return null;
+ };
+ const previousProbe=()=>structuredClone(currentSources?.from.get('scripts/browser-required-probe.js')??null);
+ assertCurrent();return {before:{...row.before},after:{...terminal},bound:structuredClone(bound),qualify,previousProbe,assertCurrent,assertPhysical:physicalSweep};
 }

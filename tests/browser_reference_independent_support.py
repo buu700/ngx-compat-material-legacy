@@ -8,6 +8,8 @@ from pathlib import Path
 ZONE_PACKET='compatibility/rc/parent-zone-binder-finite-transition-v1.json'
 ZONE_HASH='4ab8f480bd816ef901133e5e3e397ccda61e6add95859e696a660447103afe0c'
 ZONE_PATH='scripts/browser-required-cells.mjs'
+MAIN_REQUIRED='compatibility/rc/main-browser-required-current-source-v1.json'
+MAIN_REQUIRED_HASH='c7270e4b6f021243cb5fa6ea34d4199c0032ab24e9b87a7d36c9728dc20e4a17'
 LEDGER='compatibility/f10/disposition-ledger/ledger.json'
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def match(raw,ref):
@@ -42,8 +44,6 @@ def git_data(root,commit,path):
     return subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],cwd=root,env=env)
 
 def _verify_main_terminal(root,row):
-    # This is the sole later main image: Git establishes the exact lineage and
-    # bytes; the separately read live file must match that same terminal image.
     parent='fdcdadee28c4552e3500b5099de9f42e456adb5c'
     commit='8e9e7316806fe9266373865b0784e9917659e5e8'
     env={k:v for k,v in os.environ.items() if not k.startswith('GIT_')}
@@ -55,10 +55,50 @@ def _verify_main_terminal(root,row):
     match(previous,row['after'])
     needle=b"    '--no-sandbox',\n"
     assert previous.count(needle)==1 and previous.replace(needle,b'')==terminal
-    match(terminal,{'sha256':'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2','bytes':64913})
-    physical=(root/ZONE_PATH).read_bytes()
-    match(physical,{'sha256':'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2','bytes':64913})
-    assert physical==terminal
+    anchor={'path':ZONE_PATH,'sha256':'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2','bytes':64913}
+    match(terminal,anchor)
+    raw=(root/MAIN_REQUIRED).read_bytes()
+    assert digest(raw)==MAIN_REQUIRED_HASH
+    packet=json.loads(raw)
+    assert packet['role']=='main-browser-required-current-source' and packet['base']==commit
+    initial={r['path']:r for r in packet['initial']}
+    assert initial[ZONE_PATH]==anchor
+    def git(*args):
+        return subprocess.check_output(['git','--no-replace-objects',*args],cwd=root,env=env)
+    def show(ref,at):
+        assert re.fullmatch(r'[0-9a-f]{40}',at)
+        value=git('show',at+':'+ref['path'])
+        match(value,ref)
+        return value
+    for ref in initial.values():
+        show(ref,commit)
+    current=initial.copy()
+    for step in packet['steps']:
+        next_commit=step['commit']
+        assert git('rev-list','--parents','-n','1',next_commit).decode().split()==[next_commit,step['parent']]
+        git('merge-base','--is-ancestor',commit,step['parent'])
+        for change in step['changes']:
+            old,new=change['before'],change['after']
+            assert old==current[old['path']] and old['path']==new['path']
+            show(old,step['parent'])
+            show(new,next_commit)
+            current[new['path']]=new
+        commit=next_commit
+    assert commit==packet['source_commit']
+    git('merge-base','--is-ancestor',commit,'HEAD')
+    assert list(current.values())==packet['terminal']
+    for ref in current.values():
+        assert (root/ref['path']).read_bytes()==show(ref,commit)
+    for collaborator in packet['collaborators']:
+        ref=collaborator['reference']
+        if 'prior' in collaborator:
+            prior=collaborator['prior']
+            assert prior['reference']['path']==ref['path']
+            git('merge-base','--is-ancestor',prior['commit'],collaborator['commit'])
+            show(prior['reference'],prior['commit'])
+        git('merge-base','--is-ancestor',collaborator['commit'],packet['source_commit'])
+        assert (root/ref['path']).read_bytes()==show(ref,collaborator['commit'])
+    return initial
 
 SURFACE_PATH='scripts/browser-surface-families.mjs'
 FORM_PATH='scripts/browser-form-families.mjs'
@@ -71,7 +111,7 @@ def _git_helper_data(root,commit,path):
     env.update(GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
     return subprocess.check_output(['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',commit+':'+path],cwd=root,env=env)
 
-def _verify_main_surface(root,historical_after):
+def _verify_main_surface(root,historical_after,current_initial):
     raw=(root/SURFACE_PACKET).read_bytes()
     assert digest(raw)=='e4f5c029f3c2b88359920ac3aad5d344e86e163fcc323b407d413e7e35d08e4e'
     packet=json.loads(raw)
@@ -88,9 +128,10 @@ def _verify_main_surface(root,historical_after):
     match(before,row['before']);match(middle,row['intermediate'])
     assert replay(before,row['before_to_intermediate'])==middle
     after=replay(middle,row['intermediate_to_after']);match(after,row['after'])
-    physical=(root/SURFACE_PATH).read_bytes();match(physical,row['after']);assert physical==after
+    assert current_initial[SURFACE_PATH]==row['after']
+    assert _git_helper_data(root,'8e9e7316806fe9266373865b0784e9917659e5e8',SURFACE_PATH)==after
 
-def _verify_main_form(root,historical_after):
+def _verify_main_form(root,historical_after,current_initial):
     raw=(root/FORM_PACKET).read_bytes()
     assert digest(raw)=='a900cfaad6fd64bbb77b2fa5ab2326d99191de8af9dd4e410d4ba22f28c9e63f'
     packet=json.loads(raw)
@@ -113,9 +154,9 @@ def _verify_main_form(root,historical_after):
     match(previous,row['after']);assert reconstructed==previous
     needle=b"  '--no-sandbox',\n"
     assert previous.count(needle)==1 and previous.replace(needle,b'')==terminal
-    terminal_ref={'sha256':'afee71948187d5aebcd2a42fa3f1bb16e0e2241edbce8aaa3421c3110c874a04','bytes':21567}
+    terminal_ref={'path':FORM_PATH,'sha256':'afee71948187d5aebcd2a42fa3f1bb16e0e2241edbce8aaa3421c3110c874a04','bytes':21567}
     match(terminal,terminal_ref)
-    physical=(root/FORM_PATH).read_bytes();match(physical,terminal_ref);assert physical==terminal
+    assert current_initial[FORM_PATH]==terminal_ref
 
 def verify_helpers(root,line,transitions):
     assert len(transitions)==4 and ZONE_PATH in transitions
@@ -124,15 +165,17 @@ def verify_helpers(root,line,transitions):
     old=git_data(root,row['old_commit'],ZONE_PATH);new=git_data(root,row['new_commit'],ZONE_PATH)
     if line=='main':
         checked=_verify_zone_history(raw,line,transitions[ZONE_PATH]['after'],old,new)
-        _verify_main_terminal(root,checked)
+        current_initial=_verify_main_terminal(root,checked)
     else:
         verify_zone_data(raw,line,transitions[ZONE_PATH]['after'],old,new,(root/ZONE_PATH).read_bytes())
     if line=='main':
         assert SURFACE_PATH in transitions and FORM_PATH in transitions
-        _verify_main_surface(root,transitions[SURFACE_PATH]['after'])
-        _verify_main_form(root,transitions[FORM_PATH]['after'])
+        _verify_main_surface(root,transitions[SURFACE_PATH]['after'],current_initial)
+        _verify_main_form(root,transitions[FORM_PATH]['after'],current_initial)
         for path,transition in transitions.items():
-            if path not in (ZONE_PATH,SURFACE_PATH,FORM_PATH):match((root/path).read_bytes(),transition['after'])
+            if path in (ZONE_PATH,SURFACE_PATH,FORM_PATH):continue
+            if path in current_initial:assert current_initial[path]=={'path':path,**transition['after']}
+            else:match((root/path).read_bytes(),transition['after'])
     else:
         verify_other_helpers(root,transitions)
 
