@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='c203acd5459ce0afa6785a29f6659475f46be7a0a72689ba851746c60ac55d86', bytes=72526)))
+                sha256='e206a4498512280a76c4f5cfdd9efe76ddef403015a7c38486dfcfe83e2c4341', bytes=74484)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 11
+            assert [row['path'] for row in history] == [owner_path] * 12
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -377,6 +377,45 @@ class CurrentSassToolReferences:
             assert len({ref['path'] for ref in inventory_support}) == len(inventory_support)
             for ref in inventory_support:
                 self._member(ref)
+            retained_build = json.loads(self._member(owner_source['retained_build_successor']))
+            assert retained_build['schema_version'] == 1
+            assert retained_build['role'] == 'current-inventory-retained-build-source-continuation'
+            assert retained_build['source_only'] is True
+            assert retained_build['historical_programs_executed'] is False
+            assert retained_build['historical_packets_rewritten'] is False
+            assert retained_build['artifact_or_audit_admission_granted'] is False
+            assert retained_build['g11_claim'] == 'not-passed'
+            self._member(retained_build['previous'])
+            context = retained_build['context']
+            context_image = _git_images(self.root, [context])[context['commit'], context['path']]
+            assert self._member(reference_at(context)) == context_image
+            retained_context = json.loads(context_image)
+            assert retained_context['role'] == 'retained-validator-current-input-option-sources'
+            self._member(retained_context['product_context'])
+            programs = retained_context['programs'] + [
+                dict(path=update['path'], steps=[update]) for update in retained_build['updates']]
+            assert len({program['path'] for program in programs}) == len(programs) == 8
+            for program in programs:
+                member, steps = program['path'], program['steps']
+                refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
+                history_start = refs[0][0]
+                actual = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                    '--reverse', history_start + '..HEAD', '--', member],
+                    cwd=self.root, env=bidi_env, text=True).splitlines()
+                assert actual == [commit for _, _, commit, _ in refs]
+                previous_after = None
+                for parent, before, commit, after in refs:
+                    assert before['path'] == after['path'] == member
+                    if previous_after is not None:
+                        assert before == previous_after
+                    actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                        '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).strip()
+                    assert actual_parent == commit + ' ' + parent
+                    images = _git_images(self.root, [dict(commit=revision, path=member) for revision in (parent, commit)])
+                    _matches(images[parent, member], before)
+                    _matches(images[commit, member], after)
+                    previous_after = after
+                assert self._member(previous_after) == images[commit, member]
             bidi_live = {row['path']: reference_at(row) for row in owner_source['live']}
             for row in current_inputs:
                 assert self._member(reference_at(row)) == committed_at(row)
