@@ -243,6 +243,7 @@ class CurrentSassToolReferences:
         self._prebound = prebound is not None
         self._consuming = False
         self._strict_callbacks = False
+        self._browser_readers = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
         def bind_image(path, raw):
@@ -299,6 +300,29 @@ class CurrentSassToolReferences:
         version = json.loads(package_image)['version']
         self.line = '21.x' if version.startswith('21.') else 'main' if version.startswith('22.') else None
         assert self.line is not None
+        if self.line == 'main':
+            packet = json.loads(self._member(dict(path='compatibility/rc/main-browser-fixture-reader-continuation-v1.json',
+                sha256='a293f5539eda3f03c815daf673668d801b0a19351411ba7abab74520ee8a6c92', bytes=2887)))
+            assert packet['role'] == 'main-current-browser-fixture-reader-continuation'
+            parent, commit, updates = packet['parent'], packet['commit'], packet['updates']
+            env = dict(PATH=os.environ['PATH'], GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1', GIT_TERMINAL_PROMPT='0')
+            def git(*args):
+                return subprocess.check_output(
+                    ['git', '--no-replace-objects', *args], cwd=self.root, env=env, text=True).strip()
+            git('merge-base', '--is-ancestor', parent, commit)
+            git('merge-base', '--is-ancestor', commit, 'HEAD')
+            source = _git_images(self.root, [dict(commit=revision, path=update[key]['path'])
+                for update in updates for key, revision in (('before', parent), ('after', commit))])
+            for update in updates:
+                before, after = update['before'], update['after']
+                path = before['path']
+                assert path == after['path']
+                assert git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).splitlines() == update['commits']
+                old, current = source[parent, path], source[commit, path]
+                _matches(old, before)
+                _matches(current, after)
+                assert self._member(after) == current
+                self._browser_readers[path] = (before, after, old, current)
         planner_before = None
         planner_old = dict(path='scripts/canonical-source-guard-plan.mjs', sha256='4f632a3fe97975804edf5b89c1cc5abadc002ef78fe16c3a40edbadde460fc9f', bytes=4609)
         planner_current = dict(path=planner_old['path'], sha256='3a3663ce06af2107f55c410fff458100a808593fa9a968e18a94d8490c7fc664', bytes=5014)
@@ -2482,6 +2506,14 @@ class CurrentSassToolReferences:
             self._add(row, before, cold_data(before))
             self._add(row, after, self._member(after))
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
+        for path, (before, after, old, current) in self._browser_readers.items():
+            row = self._rows.get(path)
+            if row is None:
+                continue
+            assert before == dict(path=path, **row['after'])
+            self._add(row, before, old)
+            self._add(row, after, current)
+            row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 7 if self.line == 'main' else 3
@@ -2513,6 +2545,13 @@ class CurrentSassToolReferences:
 
     def _member(self, ref):
         raw = self._read(ref['path'])
+        reader = self._browser_readers.get(ref['path'])
+        # An archived comparison still binds the actual current file in _read.
+        if reader is not None and ref['sha256'] == reader[0]['sha256']:
+            _, after, old, _ = reader
+            _matches(old, ref)
+            _matches(raw, after)
+            return old
         _matches(raw, ref)
         return raw
 

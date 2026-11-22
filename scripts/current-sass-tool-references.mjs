@@ -162,6 +162,7 @@ export function currentSassToolReferenceSubject(options={}){
 function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,captureBound,captureReader){
  let providedRead=initialRead,sealed=prebound!==undefined,consuming=false,batching=false,strictCallbacks=false;
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map(prebound?.bound??[]),images=new Map(prebound?.images??[]);let scratch=Buffer.allocUnsafe(1);
+ const browserReaders=new Map();
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -170,7 +171,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   if(providedRead!==undefined){if(strictCallbacks||(!consuming&&!batching))assertPhysical();assert.ok(equalBytes(actual,providedRead(path)),'nonphysical current tool input '+path);toolTransaction.check(root);if(strictCallbacks||(!consuming&&!batching))assertPhysical();}
   assert.ok(equalBytes(actual,readEvidenceMember(root,path)),'current tool changed during callback '+path);return actual;
  };
- const member=ref=>{const raw=read(ref.path);matches(raw,ref);return raw;};
+ const member=ref=>{
+  const raw=read(ref.path),reader=browserReaders.get(ref.path);
+  // An archived comparison still binds the actual current file in read().
+  if(reader&&ref.sha256===reader.before.sha256){
+   matches(reader.old,ref);
+   matches(raw,reader.after);
+   return Buffer.from(reader.old);
+  }
+  matches(raw,ref);return raw;
+ };
  // Every sweep opens and fully rereads each physical member. Scratch and
  // directory deduplication save allocation/syscalls; no validity is retained.
  const assertPhysical=()=>{
@@ -192,6 +202,26 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  };
  const packagePath='projects/ngx-material-legacy/package.json',packageImage=readEvidenceMember(root,packagePath);
  const version=JSON.parse(packageImage).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
+ const loadBrowserReaders=()=>{
+  const packet=JSON.parse(member({path:'compatibility/rc/main-browser-fixture-reader-continuation-v1.json',
+   sha256:'a293f5539eda3f03c815daf673668d801b0a19351411ba7abab74520ee8a6c92',bytes:2887}));
+  assert.equal(packet.role,'main-current-browser-fixture-reader-continuation');
+  const {parent,commit,updates}=packet;
+  const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
+  const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+  git('merge-base','--is-ancestor',parent,commit);
+  git('merge-base','--is-ancestor',commit,'HEAD');
+  const source=gitImages(root,updates.flatMap(({before,after})=>[{commit:parent,path:before.path},{commit,path:after.path}]));
+  for(const {before,after,commits} of updates){
+   const path=before.path;
+   assert.equal(path,after.path);
+   assert.deepEqual(git('log','--format=%H','--reverse',parent+'..HEAD','--',path).split('\n'),commits);
+   const old=source.get(parent+':'+path),current=source.get(commit+':'+path);
+   matches(old,before);matches(current,after);
+   assert.ok(equalBytes(member(after),current));
+   browserReaders.set(path,{before,after,old,current});
+  }
+ };
  const activePlanner=line==='main'?CURRENT_GUARD_PLAN:GUARD_PLAN;
  const assertPlanner=()=>{
   assert.equal(composeCanonicalSourceGuards,loadedComposeCanonicalSourceGuards,'changed current tool guard planner');
@@ -201,7 +231,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  };
  // Authenticate the loaded planner and its physical image before caller reads.
  assertPlanner();
- if(line==='main')assert.ok(equalBytes(read(packagePath),packageImage),'package line changed during planner selection');
+ if(line==='main'){
+  assert.ok(equalBytes(read(packagePath),packageImage),'package line changed during planner selection');
+  loadBrowserReaders();
+ }
  let plannerBefore;
  if(line==='main'){
   const plan=JSON.parse(member(PLANNER_PACKET));assert.equal(plan.schema_version,1);assert.equal(plan.role,'current-tool-planner-source-successor');assert.equal(plan.source_parent,PLANNER_PARENT);assert.equal(plan.source_commit,PLANNER_COMMIT);assert.equal(plan.historical_programs_executed,false);assert.deepEqual(plan.before,GUARD_PLAN);assert.deepEqual(plan.after,CURRENT_GUARD_PLAN);
@@ -1407,6 +1440,13 @@ assert.deepEqual(v4.product_paths,[]);
   assert.deepEqual(before,{path,...row.after});
   addIdentity(row,before,coldData(before));
   addIdentity(row,after,member(after));
+  row.after={sha256:after.sha256,bytes:after.bytes};
+ }
+ for(const [path,{before,after,old,current}] of browserReaders){
+  const row=rows.get(path);
+  if(!row)continue;
+  assert.deepEqual(before,{path,...row.after});
+  addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
  for(const row of rows.values())member({path:row.path,...row.after});
