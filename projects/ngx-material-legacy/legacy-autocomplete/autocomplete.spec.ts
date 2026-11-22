@@ -47,7 +47,6 @@ import {MatLegacyOption, MatLegacyOptionSelectionChange} from '@ngx-compat/mater
 import {MatLegacyFormField, MatLegacyFormFieldModule} from '@ngx-compat/material-legacy/legacy-form-field';
 import {By} from '@angular/platform-browser';
 import {LEGACY_NOOP_ANIMATIONS} from '../internal/testing/owned-animation-modules';
-import {NoopAnimationsModule} from '@angular/platform-browser/animations';
 import {BehaviorSubject, EMPTY, Observable, of, Subject, Subscription} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
 
@@ -4279,7 +4278,7 @@ class EarlyOpenOptionsHost {
 describe('autocomplete content-query lifecycle', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],
+      imports: [CommonModule, MatLegacyAutocompleteModule],
       providers: [LEGACY_NOOP_ANIMATIONS],
       declarations: [LifecycleHost, DynamicHost, OpenDuringChangesDirective, OpenDuringChangesHost, EarlyOpenOptionsHost],
     }).compileComponents();
