@@ -82,3 +82,11 @@ within the claimed grant period. This does not revoke a verified human grant or
 clear the advisory: it prevents the repository claim from being treated as one.
 The existing 2026-11-04 expiry is unchanged. Reproduction, triage and full
 dependency/security review remain outstanding.
+
+## Current main dependency review on 2026-11-22
+
+GitHub withdrew GHSA-vfj7-8cjw-p6xm on 2026-10-23. Exact npm package-version queries for braces 3.0.3 returned no matching advisory from OSV or npm Bulk on 2026-11-22. The CVE issuer, VulnCheck, still publishes CVE-2026-93687 with braces through 3.0.3 listed as affected. NVD lists the record as awaiting analysis. The npm registry still names 3.0.3 as the latest version. Keep the discrepancy open. The recorded temporary exception expired on 2026-11-04. [GitHub advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) · [CVE Services record](https://cveawg.mitre.org/api/cve/CVE-2026-93687) · [NVD record](https://nvd.nist.gov/vuln/detail/CVE-2026-93687)
+
+The current lock reaches braces through Karma 6.4.4 directly and through Karma's Chokidar 3.6.0 dependency. The installed Karma code calls braces from its watcher, and the Chokidar route is loaded by that watcher. The repository's historical test configuration sets `autoWatch: false` and `singleRun: true`. The tested RC0 library archive contains no Karma, Chokidar, or braces files, and its manifest declares tslib as its sole direct runtime dependency. This reachability assessment covers the published add-on and the maintained historical test command on main.
+
+The separate source-map-js finding names 1.2.2 as the patched version, which is the version in the current main lock. [GitHub advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q)
