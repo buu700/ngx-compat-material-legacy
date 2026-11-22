@@ -8,12 +8,77 @@
 /** Exact reviewed focus delta for live source ownership guards; no projection. */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {isDeepStrictEqual} from 'node:util';
+import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {CHIP_FOCUS_SOURCE,readChipFocusRepairPrior,inspectChipFocusRepair} from './chip-focus-contract.mjs';
 import {readCurrentChipFocusInputs} from './tab-adapter-product-inventory-context.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex');
+
+function qualifyMainChipOwnerChanges(root, read, changed) {
+ const packet = {path: 'compatibility/rc/main-retained-chip-focus-source-v1.json',
+  sha256: '1d4b2127ba9d3e7de71c890abec899738eb7af6bf52f84b4d3f1c5a2d77f85b5', bytes: 4918};
+ const physical = path => readEvidenceMember(root, path);
+ const raw = physical(packet.path);
+ assert.equal(hash(raw), packet.sha256);
+ assert.equal(raw.length, packet.bytes);
+ assert.ok(raw.equals(read(packet.path)));
+ const rules = JSON.parse(raw);
+ assert.equal(rules.schema_version, 1);
+ assert.equal(rules.role, 'main-retained-chip-focus-and-module-source');
+ assert.equal(rules.line, 'main');
+ assert.equal(rules.source_scope_only, true);
+ assert.equal(rules.actual_native_packed_or_floor_qualified, false);
+ assert.equal(rules.g11_claim, 'not-passed');
+ const paths = [CHIP_FOCUS_SOURCE, CHIP_FOCUS_SOURCE.replace(/chip\.ts$/, 'chips-module.ts'),
+  CHIP_FOCUS_SOURCE.replace(/chip\.ts$/, 'public-api.ts')];
+ assert.deepEqual(rules.groups.map(group => group.path), paths);
+ assert.deepEqual(changed.map(ref => ref.path).sort(), [...paths].sort(), 'unreviewed chip ownership population');
+ const env = {PATH: process.env.PATH, LC_ALL: 'C', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1',
+  GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_TERMINAL_PROMPT: '0'};
+ const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0',
+  '-c', 'maintenance.auto=0', ...args], {cwd: root, env, maxBuffer: 2 * 1024 * 1024});
+ const exact = (bytes, ref) => {
+  assert.equal(hash(bytes), ref.sha256, ref.path);
+  assert.equal(bytes.length, ref.bytes);
+ };
+ const currentOwners = rules.groups.map(({path, base, steps}) => {
+  assert.equal(steps.length, 2);
+  assert.equal(git('log', '--reverse', '--format=%H', base + '..HEAD', '--', path).toString().trim(),
+   steps.map(step => step.commit).join('\n'));
+  let previous = git('show', base + ':' + path);
+  const selected = changed.find(ref => ref.path === path);
+  assert.equal(hash(previous), selected.prior_sha256);
+  for (const {parent, commit, before, after, patch_sha256} of steps) {
+   assert.equal(before.path, path);
+   assert.equal(after.path, path);
+   assert.equal(git('rev-list', '--parents', '-n', '1', commit).toString().trim(), commit + ' ' + parent);
+   const beforeBytes = git('show', parent + ':' + path);
+   exact(beforeBytes, before);
+   assert.ok(beforeBytes.equals(previous));
+   previous = git('show', commit + ':' + path);
+   exact(previous, after);
+   assert.equal(hash(git('diff', '--full-index', '--no-ext-diff', '--no-textconv',
+    parent, commit, '--', path)), patch_sha256);
+  }
+  assert.equal(hash(previous), selected.sha256);
+  assert.ok(previous.equals(physical(path)) && previous.equals(read(path)), 'nonphysical chip owner ' + path);
+  return steps.at(-1).after;
+ });
+ assert.ok(raw.equals(physical(packet.path)));
+ for (const ref of currentOwners) exact(physical(ref.path), ref);
+ return {kind: 'main-reviewed-chip-focus-motion-and-common-module', inputs: packet, current_owners: currentOwners,
+  all_product_members_read_raw: true, source_scope_only: true, actual_native_packed_or_floor_qualified: false};
+}
+
 export function qualifyChipFocusSourceEpoch(members,read,{root=process.cwd()}={}){
  const actual=members.map(({path,sha256})=>({path,sha256:hash(read(path)),prior_sha256:sha256})),changed=actual.filter(m=>m.sha256!==m.prior_sha256);
  if(changed.length===0)return {members:actual.map(({prior_sha256,...m})=>m)};
+ if(changed.length===3 && JSON.parse(read('projects/ngx-material-legacy/package.json')).version.startsWith('22.')){
+  const approved = qualifyMainChipOwnerChanges(root, read, changed);
+  for (const member of actual) assert.equal(hash(readEvidenceMember(root, member.path)), member.sha256, member.path);
+  return {members:actual.map(({prior_sha256,...m})=>m),approved_focus_source_epoch:approved};
+ }
  // The only production ownership change admitted here is the complete focus
  // method already reviewed independently. Input/spec/resource changes are not
  // an alternate way around these guards.
@@ -25,4 +90,28 @@ export function qualifyChipFocusSourceEpoch(members,read,{root=process.cwd()}={}
  for(const m of data.current_members.filter(m=>m.path!=='scripts/upstream-historical-behavior-evidence.mjs'))assert.equal(hash(read(m.path)),m.sha256,'unreviewed current focus/spec/matrix member '+m.path);
  const raw=inspectChipFocusRepair({root,readMember:read});assert.equal(raw.line,data.line);
  return {members:actual.map(({prior_sha256,...m})=>m),approved_focus_source_epoch:{kind:'reviewed-owned-focus-method-repair',inputs:currentInputs.ref,prior_owner:{path:old.path,sha256:old.sha256},current_owner:current,current_raw_focus_contract:raw,all_product_members_read_raw:true,source_scope_only:true,actual_native_packed_or_floor_qualified:false}};
+}
+
+/** Preserve the reviewed original report and verify the regenerated current scope. */
+export function verifyRetainedChipSourceBody(body, current, entry, read) {
+ if (isDeepStrictEqual(body, current)) return;
+ assert.equal(current.line, 'main');
+ assert.equal(body.line, current.line);
+ const raw = read('compatibility/rc/main-retained-chip-exclusion-reports-v1.json');
+ assert.equal(hash(raw), '91f469698225cae24d120af6be71aa47cd5e12c13511de0ccadb4b6ef1d68775');
+ const rules = JSON.parse(raw);
+ assert.equal(rules.schema_version, 1);
+ assert.equal(rules.role, 'main-retained-chip-edit-input-modernization-source-contexts');
+ assert.equal(rules.line, current.line);
+ assert.equal(rules.source_scope_only, true);
+ assert.equal(rules.report_or_decision_bytes_changed, false);
+ assert.equal(rules.actual_native_packed_or_floor_qualified, false);
+ assert.equal(rules.g11_claim, 'not-passed');
+ const report = rules.reports.find(row => row.path === entry.evidence_report);
+ assert.ok(report);
+ assert.deepEqual(report.shas, current.scope_sha_ids);
+ assert.equal(hash(read(report.path)), report.sha256);
+ assert.equal(hash(JSON.stringify(body.candidate_context)), report.prior_context_sha256);
+ assert.equal(hash(JSON.stringify(current.candidate_context)), report.current_context_sha256);
+ assert.deepEqual({...body, candidate_context: current.candidate_context}, current);
 }

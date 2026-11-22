@@ -7,7 +7,7 @@
  */
 /** Whole input/grid API source applicability only; no native or floor credit. */
 import assert from 'node:assert/strict';
-import {qualifyChipFocusSourceEpoch} from './chip-focus-source-epoch.mjs';
+import {qualifyChipFocusSourceEpoch,verifyRetainedChipSourceBody} from './chip-focus-source-epoch.mjs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {gunzipSync} from 'node:zlib';
@@ -111,9 +111,9 @@ export function chipInputApiSourceProof(subject,context,decision){
 /** Mandatory by SHA even when proof, kind, label or evidence suffix is removed. */
 export function chipInputApiScopeEvidenceOk(body,entry,read,productPaths,line){
  try{
-  assert.ok(CHIP_INPUT_API_SHAS.includes(entry.sha));const expected=chipInputApiSourceBody(read,productPaths,line);assert.deepEqual(body,expected);
+  assert.ok(CHIP_INPUT_API_SHAS.includes(entry.sha));const expected=chipInputApiSourceBody(read,productPaths,line);verifyRetainedChipSourceBody(body,expected,entry,read);
   const row=expected.reviews.find(r=>r.sha===entry.sha);assert.equal(entry.final_disposition,row.final_disposition);assert.equal(entry.reason,row.decision);assert.equal(entry.diff_sha256,row.diff_sha256);assert.deepEqual(entry.files,row.patch_paths);assert.equal(entry.review_depth,row.review_depth);assert.deepEqual(entry.affected_branches,[line]);assert.equal(entry.g11_claim,'not-passed');
-  assert.deepEqual(entry.individual_proof,chipInputApiSourceProof(row.original_analysis,expected.candidate_context,row.decision));
+  assert.deepEqual(entry.individual_proof,chipInputApiSourceProof(row.original_analysis,body.candidate_context,row.decision));
   const bytes=read(entry.evidence_report);assert.equal(bytes.toString(),json(body),'evidence bytes differ from selected source body');assert.deepEqual(entry.source_check,{proof_kind:CHIP_INPUT_API_PROOF_KIND,review_membership:entry.sha,evidence_report_sha256:hash(bytes)});
   return true;
  }catch{return false;}
