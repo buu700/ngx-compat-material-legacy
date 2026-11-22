@@ -14,6 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 NODE=shutil.which('node')
 SOURCE='c22d3446936d25a34503881b96c0d16bf5be5793'
 SCRIPT='scripts/prepare-bidi-physical-epoch.mjs'
+TOOLTIP_ROUTING='scripts/tooltip-material16-routing-epoch.mjs'
 
 class ProvisionalBidiEpoch(unittest.TestCase):
     @classmethod
@@ -27,6 +28,7 @@ class ProvisionalBidiEpoch(unittest.TestCase):
         subprocess.run(['git','clone','--shared','--quiet','--no-checkout',str(ROOT),str(cls.root)],check=True,env=cls.env)
         subprocess.run(['git','-c','core.hooksPath=/dev/null','checkout','--quiet','--detach',SOURCE],cwd=cls.root,check=True,env=cls.env)
         shutil.copyfile(ROOT/SCRIPT,cls.root/SCRIPT)
+        shutil.copyfile(ROOT/TOOLTIP_ROUTING,cls.root/TOOLTIP_ROUTING)
 
     @classmethod
     def tearDownClass(cls): cls.tmp.cleanup()
@@ -78,7 +80,8 @@ assert.deepEqual([...bidiWrapperPredecessors().keys()], [
 '''
         with tempfile.TemporaryDirectory(prefix='ngx-bidi-wrapper-fixture-') as temp:
             root = Path(temp).resolve()
-            for path in (SCRIPT, probe, helper, 'tests/test_bidi_module_public.py'):
+            for path in (SCRIPT, TOOLTIP_ROUTING, 'scripts/upstream-packed-run-evidence.mjs',
+                         'scripts/packed-consumer-evidence.mjs', probe, helper, 'tests/test_bidi_module_public.py'):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, target)

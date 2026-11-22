@@ -17,6 +17,7 @@ COMMIT='f9aac126ea70fd83731b62305c07fdb993aa3334'
 # Each fault and recovery reconstructs the full physical source inventory.
 F9_PROBE_TIMEOUT_SECONDS = 600
 FILES=('scripts/authored-use-inventory.mjs','scripts/prepare-bidi-physical-epoch.mjs',
+       'scripts/tooltip-material16-routing-epoch.mjs',
        'compatibility/f10/authored-dependency-dispositions.json',
        'compatibility/f10/authored-use-reviews/frozen-ngmodule-retired-source-f9-v1.json',
        'compatibility/rc/bidi-product-epoch-f9-v1.json',
