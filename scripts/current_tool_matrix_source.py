@@ -27,7 +27,7 @@ CURRENT_SPEC_INVENTORY_PARENT = 'd699763812243a06c6bf8eaade81d84afbc8e81d'
 CURRENT_SPEC_INVENTORY = dict(path='testing/legacy-runner/historical-inventory.json',
     sha256='2d769fc9e41f390e3ec1eeee83a16b4d04faca4222e4d8b901640a798783b8c0', bytes=121089)
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='61b937798fc6824d5311ef0e0a45de72ab0c5efe99b0996ee1f63b9c7e362fc9', bytes=3477)
+    sha256='e0329798339400d4fe9b29d1bf7652a9d0bc3f939020cdf72c039399bf767c90', bytes=3567)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -256,6 +256,7 @@ class CurrentToolMatrixSource:
                 'bb12252e5cecfabe00ad4a293a3730a5d1085717',
         }
         changed = []
+        current_specs = []
         for prior, current in zip(previous['rows'], normalized['rows']):
             if prior == current:
                 continue
@@ -267,6 +268,7 @@ class CurrentToolMatrixSource:
                      == source_commit)
             source = hint_git('show', source_commit + ':' + path)
             _require(_hash(source) == current['candidate_sha256'] and _physical(self.root, path) == source)
+            current_specs.append(dict(path=path, sha256=current['candidate_sha256'], bytes=len(source)))
             saved = current['prior_candidate_snapshots'].pop()
             _require(saved['candidate_sha256'] == prior['candidate_sha256'])
             _require(saved['adaptation'] == prior['adaptation'] and saved['execution'] == prior['execution'])
@@ -300,6 +302,9 @@ class CurrentToolMatrixSource:
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
         for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref,window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
+        for ref in current_specs:
+            prior = self._bound.setdefault(ref['path'], ref)
+            _require(prior == ref)
         self._member(hint_ref); self._member(motion_ref);self._member(window_ref);self._member(auto_ref);self._member(inv_ref);self._member(follow_ref);self._member(hint['source_review'])
         for t in hint['transitions']: self._member(current_ref(t['after']))
         if not json.loads(self._read('projects/ngx-material-legacy/package.json'))['version'].startswith('22.'):

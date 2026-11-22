@@ -37,17 +37,17 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   const previous = JSON.parse(previousBytes), current = JSON.parse(currentBytes);
   assert.equal(previous.rows.length, 57);
   assert.deepEqual(current.rows.map(row => row.candidate), previous.rows.map(row => row.candidate));
-  const changes = [];
+  const sources = [];
   for (const [index, row] of current.rows.entries()) {
     const prior = previous.rows[index];
     if (JSON.stringify(row) === JSON.stringify(prior)) continue;
-    changes.push(row.candidate);
     const sourceCommit = sourceCommits.get(row.candidate);
     assert.ok(sourceCommit, row.candidate);
     assert.equal(git(['log', '-1', '--format=%H', parent, '--', row.candidate]).toString().trim(), sourceCommit);
     const source = git(['show', sourceCommit + ':' + row.candidate]);
     assert.equal(hash(source), row.candidate_sha256, row.candidate);
     assert.ok(physical(row.candidate).equals(source));
+    sources.push({path: row.candidate, sha256: row.candidate_sha256, bytes: source.length});
     const saved = row.prior_candidate_snapshots.pop();
     assert.equal(saved.candidate_sha256, prior.candidate_sha256);
     assert.equal(saved.adaptation, prior.adaptation);
@@ -56,8 +56,8 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
     assert.ok(saved.reason);
     row.candidate_sha256 = prior.candidate_sha256;
   }
-  assert.deepEqual(changes, [...sourceCommits.keys()]);
+  assert.deepEqual(sources.map(ref => ref.path), [...sourceCommits.keys()]);
   assert.deepEqual(current, previous);
-  return {before: {...before}, after: {...after}, previousBytes, currentBytes,
+  return {before: {...before}, after: {...after}, previousBytes, currentBytes, sources,
     helper: {path: helperPath, sha256: hash(image), bytes: image.length}};
 }

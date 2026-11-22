@@ -74,7 +74,8 @@ export function mainTooltipRoutingSource(root) {
   assert.equal(commit, data.inventory_change.source_parent);
   exact(git('show', commit + ':' + proof.path), proof);
   const refs = [{path: sourcePath, sha256: hash(image), bytes: image.length}, packet,
-    proof, ...data.product_changes.map(row => row.after), currentInventory.helper, currentInventory.after];
+    proof, ...data.product_changes.map(row => row.after), currentInventory.helper, currentInventory.after,
+    ...currentInventory.sources];
   const assertCurrent = () => {
     assert.ok(physical(sourcePath).equals(image));
     for (const ref of refs) exact(physical(ref.path), ref);
