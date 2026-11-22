@@ -6,13 +6,16 @@ import {dirname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {retainedValidatorProgramSource as make} from '../scripts/retained-validator-program-source.mjs';
 const root=process.cwd(),physical=path=>readFileSync(join(root,path)),live=make({root,read:physical});
-assert.equal(live.transitions.length,3);assert.equal(live.bound.length,34);
+assert.equal(live.transitions.length,3);assert.equal(live.bound.length,37);
 const receipt=JSON.parse(physical('compatibility/rc/retained-validator-context-successor-149de.json'));
 const metadataReceipt=JSON.parse(physical('compatibility/rc/retained-validator-context-successor-a0b77.json'));
 const buildReceipt=JSON.parse(physical('compatibility/rc/retained-validator-build-context-successor-3ac.json'));
 const consolidationReceipt=JSON.parse(physical('compatibility/rc/retained-validator-consolidation-source-fd55-v1.json'));
+const currentReceiptPath='compatibility/rc/retained-validator-current-input-option-sources-v1.json';
+const currentReceipt=JSON.parse(physical(currentReceiptPath));
 const originalPacket=JSON.parse(physical('compatibility/rc/main-retained-validator-programs-v1.json'));
 const expectedPaths=new Set(['scripts/retained-validator-program-source.mjs','compatibility/rc/main-retained-validator-programs-v1.json',originalPacket.source_input.path,...originalPacket.programs.map(row=>row.path),...originalPacket.support.map(row=>row.path),'compatibility/rc/retained-validator-context-successor-4015.json','compatibility/rc/retained-validator-context-successor-149de.json','compatibility/rc/retained-validator-context-successor-a0b77.json','compatibility/rc/retained-validator-build-context-successor-3ac.json','compatibility/rc/retained-validator-consolidation-source-fd55-v1.json',...consolidationReceipt.support.map(row=>row.reference.path),...receipt.transitions.map(row=>row.path)]);
+for(const path of [currentReceiptPath,currentReceipt.product_context.path,...currentReceipt.programs.map(row=>row.path)]) expectedPaths.add(path);
 assert.deepEqual(new Set(live.bound.map(row=>row.path)),expectedPaths);
 for(const row of live.transitions)for(const ref of [row.before,row.intermediate,row.current]){
  assert.deepEqual(live.qualifyMetadata(ref),row.current);
@@ -62,6 +65,18 @@ try{
   assert.throws(()=>make({root:scratch,read:scratchRead}),undefined,'cold predecessor '+row.path);
   writeFileSync(path,current);physicalScope.assertCurrent();
  }
+ for(const {path,steps} of currentReceipt.programs){
+  const current=scratchRead(path),target=join(scratch,path);
+  for(const step of steps){
+   const before=execFileSync('git',['--no-replace-objects','show',step.source_parent+':'+path],{cwd:root});
+   try{
+    writeFileSync(target,before);
+    assert.throws(()=>physicalScope.assertCurrent(),undefined,'late current-context predecessor '+path);
+    assert.throws(()=>make({root:scratch,read:scratchRead}),undefined,'cold current-context predecessor '+path);
+   }finally{writeFileSync(target,current);}
+   physicalScope.assertCurrent();
+  }
+ }
  const target=original.path,last=live.bound.at(-1).path,raw=readFileSync(join(scratch,target));let mutate=false;
  const read=path=>{const value=readFileSync(join(scratch,path));if(mutate&&path===last)writeFileSync(join(scratch,target),Buffer.concat([raw,Buffer.from(' ')]));return value;};
  const scope=make({root:scratch,read});mutate=true;assert.throws(()=>scope.assertCurrent());
@@ -69,7 +84,7 @@ try{
 }finally{rmSync(scratch,{recursive:true,force:true});}
 assert.equal(live.current_read_route_returned,false);assert.equal(live.artifact_or_audit_admission_granted,false);
 assert.equal(live.source_judgments_changed,0);assert.equal(live.g11_claim,'not-passed');
-console.log(JSON.stringify({result:'pass',programs:3,bound:34,cold_rejections:34,late_rejections:34,recoveries:34,whole_predecessor_bodies_rejected_and_recovered:true,exact_program_source_union:true,self_source_physical_rejected_and_recovered:true,
+console.log(JSON.stringify({result:'pass',programs:3,bound:live.bound.length,cold_rejections:live.bound.length,late_rejections:live.bound.length,recoveries:live.bound.length,whole_predecessor_bodies_rejected_and_recovered:true,exact_program_source_union:true,self_source_physical_rejected_and_recovered:true,
  caught_reentry_rejected_and_recovered:true,
  unknown_hash_rejected:true,wrong_length_rejected:true,accessor_not_invoked:true,public_metadata_isolated:true,
  physical_cross_member_mutation_rejected:true,historical_code_executed_or_exposed:false,artifact_or_audit_admission_granted:false}));
