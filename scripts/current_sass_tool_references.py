@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='40af06cbce907a4a9eae5aa878f0adfb9ada339ab0f34f601fe41173262eeb80', bytes=97122)))
+                sha256='0f33b327443adef866d07d8166201f6dff13ed17ebb695e9e6d1710202be550f', bytes=98020)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 27
+            assert [row['path'] for row in history] == [owner_path] * 28
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -416,10 +416,22 @@ class CurrentSassToolReferences:
             assert late_program['schema_version'] == 1
             assert late_program['role'] == 'current-inventory-late-program-source-successor'
             self._member(late_program['previous'])
+            autocomplete_readers_ref = next(ref for ref in inventory_support
+                if ref['path'] == 'compatibility/rc/current-inventory-autocomplete-test-readers-v1.json')
+            autocomplete_readers = json.loads(self._member(autocomplete_readers_ref))
+            assert autocomplete_readers['role'] == 'main-current-autocomplete-test-readers'
+            assert autocomplete_readers['prior'] == owner_source['late_program_successor']
+            autocomplete_updates = {row['path']: row for row in autocomplete_readers['transitions']}
             for row in late_program['updates']:
                 transition = {key: val for key, val in row.items() if key != 'source_parent'}
-                assert transition == next(item for item in owner_source['domain_tool_history']
-                                          if item['path'] == row['path'])
+                declared = next(item for item in owner_source['domain_tool_history'] if item['path'] == row['path'])
+                autocomplete_update = autocomplete_updates.get(row['path'])
+                if autocomplete_update is not None:
+                    assert autocomplete_update['before'] == transition['after']
+                    assert declared == {**transition, 'after': autocomplete_update['after'],
+                        'commits': [*transition['commits'], autocomplete_readers['commit']]}
+                else:
+                    assert declared == transition
                 commit, = row['commits']
                 revs = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
                     '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).split()
@@ -429,7 +441,9 @@ class CurrentSassToolReferences:
                 before = images[row['base'], row['path']]
                 _matches(before, row['before'])
                 assert before == images[row['source_parent'], row['path']]
-                assert self._member(row['after']) == images[commit, row['path']]
+                _matches(images[commit, row['path']], row['after'])
+                if autocomplete_update is None:
+                    assert self._member(row['after']) == images[commit, row['path']]
             retained_build = json.loads(self._member(owner_source['retained_build_successor']))
             assert retained_build['schema_version'] == 1
             assert retained_build['role'] == 'current-inventory-retained-build-source-continuation'
@@ -1514,9 +1528,10 @@ class CurrentSassToolReferences:
             parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents', '-n', '1',
                                                roster_commit], cwd=self.root, env=matrix_env, text=True).strip()
             assert parents == f'{roster_commit} {roster_parent}'
-            tooltip_matrix = json.loads(self._member(dict(
+            tooltip_matrix_ref = dict(
                 path='compatibility/rc/current-tool-matrix-tooltip-owner-source-v1.json',
-                sha256='283625ee2979f2ca70fa3a105bb400ecbc1cc45472c3d3e18e652edfe34392e3', bytes=2605)))
+                sha256='283625ee2979f2ca70fa3a105bb400ecbc1cc45472c3d3e18e652edfe34392e3', bytes=2605)
+            tooltip_matrix = json.loads(self._member(tooltip_matrix_ref))
             assert tooltip_matrix['schema_version'] == 1
             assert tooltip_matrix['role'] == 'current-matrix-tooltip-owner-source-continuation'
             assert tooltip_matrix['previous'] == roster_source_ref
@@ -1534,14 +1549,27 @@ class CurrentSassToolReferences:
                 '-n', '1', review_commit], cwd=self.root, env=matrix_env, text=True).split()
             assert parents == [review_commit, review_parent]
             assert [row['after']['path'] for row in review_owner['owners']] == matrix_paths
+            autocomplete_matrix = json.loads(self._member(dict(
+                path='compatibility/rc/current-tool-matrix-autocomplete-test-owner-source-v1.json',
+                sha256='7551041cc37362c2a8132e0db649a80cccc51c85e736aefb5b255145558df0df', bytes=1525)))
+            assert autocomplete_matrix['schema_version'] == 1
+            assert autocomplete_matrix['role'] == 'current-matrix-autocomplete-test-owner-source'
+            assert autocomplete_matrix['g11_claim'] == 'not-passed'
+            assert autocomplete_matrix['previous'] == tooltip_matrix_ref
+            assert [row['after']['path'] for row in autocomplete_matrix['owners']] == matrix_paths
+            autocomplete_parent, autocomplete_commit = autocomplete_matrix['parent'], autocomplete_matrix['commit']
+            parents = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                '-n', '1', autocomplete_commit], cwd=self.root, env=matrix_env, text=True).split()
+            assert parents == [autocomplete_commit, autocomplete_parent]
+            self._member(autocomplete_matrix['support'])
             roster_ref = roster_source['roster']
             matrix_images = _git_images(self.root, [dict(commit=commit, path=path)
                 for commit in (hint_base, hint_commit, roster_parent, roster_commit, tooltip_parent, tooltip_commit,
-                               review_parent, review_commit)
+                               review_parent, review_commit, autocomplete_parent, autocomplete_commit)
                 for path in matrix_paths]
                 + [dict(commit=roster_commit, path=roster_ref['path'])])
-            for transition, owner, current, review in zip(matrix_next['transitions'], roster_source['owners'],
-                    tooltip_matrix['owners'], review_owner['owners'], strict=True):
+            for transition, owner, current, review, autocomplete in zip(matrix_next['transitions'], roster_source['owners'],
+                    tooltip_matrix['owners'], review_owner['owners'], autocomplete_matrix['owners'], strict=True):
                 path = transition['path']
                 historical = matrix_images[hint_base, path]
                 _matches(historical, transition['before'])
@@ -1556,14 +1584,18 @@ class CurrentSassToolReferences:
                 _matches(tooltip_body, current['after'])
                 assert review['before'] == current['after']
                 assert matrix_images[review_parent, path] == tooltip_body
+                assert autocomplete['before'] == review['after']
+                reviewed = matrix_images[review_commit, path]
+                _matches(reviewed, review['after'])
+                assert reviewed == matrix_images[autocomplete_parent, path]
                 history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     '--reverse', roster_commit + '..HEAD', '--', path],
                     cwd=self.root, env=matrix_env, text=True).splitlines()
-                assert history == [tooltip_commit, review_commit]
-                assert self._member(review['after']) == matrix_images[review_commit, path]
+                assert history == [tooltip_commit, review_commit, autocomplete_commit]
+                assert self._member(autocomplete['after']) == matrix_images[autocomplete_commit, path]
             assert self._member(roster_ref) == matrix_images[roster_commit, roster_ref['path']]
             assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
-            matrix_current = review_owner['owners'][1]['after']
+            matrix_current = autocomplete_matrix['owners'][1]['after']
             owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
             local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)
