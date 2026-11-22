@@ -162,7 +162,7 @@ export function currentSassToolReferenceSubject(options={}){
 function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,captureBound,captureReader){
  let providedRead=initialRead,sealed=prebound!==undefined,consuming=false,batching=false,strictCallbacks=false;
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map(prebound?.bound??[]),images=new Map(prebound?.images??[]);let scratch=Buffer.allocUnsafe(1);
- const browserReaders=new Map();
+ const browserReaders=new Map(), formFieldComparisons=new Map();
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -172,7 +172,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.ok(equalBytes(actual,readEvidenceMember(root,path)),'current tool changed during callback '+path);return actual;
  };
  const member=ref=>{
-  const raw=read(ref.path),reader=browserReaders.get(ref.path);
+  const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path);
   // An archived comparison still binds the actual current file in read().
   if(reader&&ref.sha256===reader.before.sha256){
    matches(reader.old,ref);
@@ -258,7 +258,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  assert.deepEqual(packet.product_paths,[]);assert.equal(packet.historical_programs_executed,false);assert.equal(packet.historical_reports_rewritten,0);assert.equal(packet.artifact_or_audit_admission_granted,false);
  assert.ok(equalBytes(read(packagePath),packageImage),'package line changed');
  let matrixOwner;const domainOverlays=new Map(),tooltipPrograms=new Map(),lateResourcePrograms=new Map(),retainedTestBefore=new Map(),inspectionPrograms=new Map(),stagePrograms=new Map(),retainedStageBefore=new Map(),guardTestPrograms=new Map(),checkerComparisonPrograms=new Map(),checkerOwnerBefore=new Map(),checkerContextPrograms=new Map(),checkerContextBefore=new Map(),browserOwnerPrograms=new Map(),independentPrograms=new Map(),coldPrograms=new Map();
- let bidiOwner,bidiInventory,bidiChecker,bidiHelper,specInventoryMatrix;
+ let bidiOwner,bidiInventory,bidiChecker,bidiHelper,specInventoryMatrix,formFieldPeer;
+ const formFieldPrograms=new Map();
  const sassToolCurrent = new Map();
   const selectLayoutImages = new Map();
  const inventorySupportCurrent = new Map();
@@ -266,7 +267,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   bidiOwner=JSON.parse(member({path:'compatibility/rc/main-bidi-current-inventory-owner-source-v2.json',sha256:'33979b1cbf7f7fcf86004ac808d79960d263b91e16e99df948119d8528642daa',bytes:14334}));assert.equal(bidiOwner.schema_version,1);assert.equal(bidiOwner.role,'main-bidi-current-inventory-owner-source-successor');assert.equal(bidiOwner.source_scope_only,true);assert.equal(bidiOwner.historical_programs_executed,false);assert.equal(bidiOwner.artifact_or_audit_admission_granted,false);assert.equal(bidiOwner.g11_claim,'not-passed');assert.equal(bidiOwner.source_base,'39192f29e224da08cc0f883401208fc8ac88d7c9');assert.equal(bidiOwner.before.path,'scripts/current-inventory-source-subject.mjs');assert.equal(bidiOwner.after.path,bidiOwner.before.path);const ownerEnv={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',bidiOwner.source_base,'HEAD'],{cwd:root,env:ownerEnv});const ownerOld=gitImages(root,[{commit:bidiOwner.source_base,path:bidiOwner.before.path}]).get(bidiOwner.source_base+':'+bidiOwner.before.path);matches(ownerOld,bidiOwner.before);const ownerNew=edited(ownerOld,bidiOwner.edits);matches(ownerNew,bidiOwner.after);const owner38=JSON.parse(member({path:'compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256:'453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes:7908}));assert.equal(owner38.schema_version,1);assert.equal(owner38.role,'current-inventory-frozen-38-owner-source-successor');assert.equal(owner38.source_base,'5b6aa9a1dba79b52d63c712c261aa5914bba2f2a');assert.equal(owner38.source_only,true);assert.equal(owner38.historical_programs_executed,false);assert.equal(owner38.artifact_or_audit_admission_granted,false);assert.equal(owner38.g11_claim,'not-passed');assert.deepEqual(owner38.before,bidiOwner.after);execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',owner38.source_base,'HEAD'],{cwd:root,env:ownerEnv});assert.ok(equalBytes(gitImages(root,[{commit:owner38.source_base,path:owner38.before.path}]).get(owner38.source_base+':'+owner38.before.path),ownerNew));const owner38Bytes=edited(ownerNew,owner38.edits);matches(owner38Bytes,owner38.after);member(owner38.roster_packet);
   const currentInventory = JSON.parse(member({path: 'compatibility/rc/current-sass-inventory-owner-source-v1.json',
-    sha256: '8986c82816c988cd15d6c4bb8c67f2e6d99ce431fb299b9c20b296d8a959f5a4', bytes: 110672}));
+    sha256: '2591f05e899f847148710d7f47b1d15b1a6975aecd8312ae4187bcede5b733af', bytes: 111337}));
   assert.equal(currentInventory.schema_version, 1);
   assert.equal(currentInventory.role, 'current-sass-inventory-owner-source');
   assert.equal(currentInventory.source_only, true);
@@ -275,7 +276,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
   const history = currentInventory.owner_history;
-  assert.equal(history.length, 34);
+  assert.equal(history.length, 35);
   assert.deepEqual(history.map(row => row.path), Array(history.length).fill(ownerPath));
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'), history.map(row => row.commit));
@@ -307,6 +308,59 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(inventoryBound.get(retainedBuild.path), retainedBuild);
   const testLedger = currentInventory.test_ledger_tool_successor;
   assert.deepEqual(inventoryBound.get(testLedger.path), testLedger);
+  const peerRef = currentInventory.form_field_peer_programs;
+  assert.deepEqual(inventoryBound.get(peerRef.path), peerRef);
+  formFieldPeer = JSON.parse(member(peerRef));
+  assert.equal(formFieldPeer.schema_version, 1);
+  assert.equal(formFieldPeer.role, 'main-current-form-field-peer-state-programs');
+  assert.equal(formFieldPeer.line, 'main');
+  assert.equal(formFieldPeer.source_only, true);
+  assert.equal(formFieldPeer.historical_programs_executed, false);
+  assert.equal(formFieldPeer.release_admission_granted, false);
+  assert.equal(formFieldPeer.g11_claim, 'not-passed');
+  assert.equal(formFieldPeer.parent, 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a');
+  assert.equal(formFieldPeer.commit, 'df139355c43977f4676cc5e2cf0c9ea0802a9a2f');
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',formFieldPeer.commit]).toString().trim(),
+   formFieldPeer.commit + ' ' + formFieldPeer.parent);
+  inventoryGit(['merge-base', '--is-ancestor', formFieldPeer.commit, 'HEAD']);
+  const expectedPeerPaths = ['scripts/current-sass-source.mjs', 'scripts/current_sass_source.py',
+   'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py',
+   'scripts/main-sass-graph-successor-v2.mjs', 'scripts/main_sass_graph_successor_v2.py'];
+  assert.deepEqual(formFieldPeer.transitions.map(row => row.path), expectedPeerPaths);
+  for (const row of formFieldPeer.transitions) {
+   assert.equal(row.path, row.before.path);
+   assert.equal(row.path, row.after.path);
+   const before = inventoryGit(['show', formFieldPeer.parent + ':' + row.path]);
+   const bytes = inventoryGit(['show', formFieldPeer.commit + ':' + row.path]);
+   matches(before, row.before);
+   matches(bytes, row.after);
+   assert.ok(equalBytes(member(row.after), bytes));
+   formFieldPrograms.set(row.path, {...row, bytes, previous: before});
+   formFieldComparisons.set(row.path, {before: row.before, after: row.after, old: before});
+  }
+  for (const ref of formFieldPeer.support) {
+   const bytes = inventoryGit(['show', formFieldPeer.commit + ':' + ref.path]);
+   matches(bytes, ref);
+   assert.ok(equalBytes(member(ref), bytes));
+  }
+  const productRef = formFieldPeer.support.find(ref => ref.path ===
+   'compatibility/rc/current-main-form-field-peer-state-source-v1.json');
+  const product = JSON.parse(member(productRef));
+  assert.equal(product.commit, formFieldPeer.parent);
+  assert.equal(product.parent, 'adac06a848dae9e39412f6f321b70379b555c7d1');
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',product.commit]).toString().trim(),
+   product.commit + ' ' + product.parent);
+  assert.deepEqual(product.transitions.map(row => row.path), [
+   'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+   'projects/ngx-material-legacy/legacy-form-field/form-field.html']);
+  for (const {path, before, after} of product.transitions) {
+   const old = inventoryGit(['show', product.parent + ':' + path]);
+   matches(old, before);
+   const current = inventoryGit(['show', product.commit + ':' + path]);
+   matches(current, after);
+   assert.ok(equalBytes(member(after), current));
+   formFieldComparisons.set(path, {before, after, old});
+  }
   const selectLayout = currentInventory.select_layout_program_successor;
   assert.deepEqual(inventoryBound.get(selectLayout.path),selectLayout);
   const selectLayoutProof = JSON.parse(member(selectLayout));
@@ -315,12 +369,19 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   for (const step of [...selectLayoutProof.transitions,...currentInventory.select_layout_sass_successor]) {
    const {path,source_parent:parent,source_commit:commit}=step;
    assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
-   assert.equal(inventoryGit(['log','--format=%H',parent+'..HEAD','--',path]).toString().trim(),commit);
+   const peer = formFieldPrograms.get(path);
+   const history = peer ? [formFieldPeer.commit, commit] : [commit];
+   assert.deepEqual(inventoryGit(['log','--format=%H',parent+'..HEAD','--',path])
+    .toString().trim().split('\n'), history);
    const clean = ({path,sha256,bytes}) => ({path,sha256,bytes});
    const before = clean(step.before), after = clean(step.after);
    matches(inventoryGit(['show',parent+':'+path]),before);
    const image=inventoryGit(['show',commit+':'+path]);
-   assert.ok(equalBytes(member(after),image));
+   matches(image, after);
+   if (peer) {
+    assert.deepEqual(after, peer.before);
+    assert.ok(equalBytes(image, peer.previous));
+   } else assert.ok(equalBytes(member(after),image));
    assert.ok(!selectLayoutImages.has(path));
    selectLayoutImages.set(path,{before,after,bytes:image});
   }
@@ -661,6 +722,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      identities.push({ref:layout.after,bytes:layout.bytes});
      live=layout.after;
     }
+    const peer = formFieldPrograms.get(update.path);
+    if (peer) {
+     assert.deepEqual(live, peer.before);
+     assert.ok(equalBytes(identities.at(-1).bytes, peer.previous));
+     identities.push({ref: peer.after, bytes: peer.bytes});
+     live = peer.after;
+    }
     assert.ok(equalBytes(layout?member(live):inspectionComparison(live),identities.at(-1).bytes));
     lateResourcePrograms.set(update.path, {update: {...update, after: live}, identities});
    }
@@ -954,18 +1022,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.ok(equalBytes(afterAutocomplete, matrixImages.get(`${specInventoryMatrix.parent}:${path}`)));
     assert.deepEqual(matrixGit(['log', '--format=%H', '--reverse', rosterCommit + '..HEAD', '--', path])
      .toString().trim().split('\n'), [tooltipMatrixCommit, reviewCommit, autocompleteMatrix.commit,
-      specInventoryMatrix.intermediate_commit, specInventoryMatrix.commit]);
-    assert.ok(equalBytes(member(live.after), matrixImages.get(`${specInventoryMatrix.commit}:${path}`)));
+      specInventoryMatrix.intermediate_commit, specInventoryMatrix.commit, formFieldPeer.commit]);
+    const peer = formFieldPrograms.get(path);
+    assert.deepEqual(peer.before, live.after);
+    assert.ok(equalBytes(peer.previous, matrixImages.get(`${specInventoryMatrix.commit}:${path}`)));
+    assert.ok(equalBytes(member(peer.after), peer.bytes));
   }
   assert.ok(equalBytes(member(rosterSource.roster), matrixImages.get(`${rosterCommit}:${rosterSource.roster.path}`)));
   assert.deepEqual(matrixNext.transitions[0].before, MATRIX_OWNER);
-  const matrixCurrent = specInventoryMatrix.owners[0].after;
+  const matrixCurrent = formFieldPrograms.get(matrixPaths[0]).after;
   const ownFile = readFileSync(fileURLToPath(new URL('./current-tool-matrix-source.mjs', import.meta.url)));
   matches(ownFile, matrixCurrent);
   const loaded = requireLocal('./current-tool-matrix-source.mjs');
   assert.ok(Object.isFrozen(loaded.currentToolMatrixSourceLoadedImage));
   assert.deepEqual(loaded.currentToolMatrixSourceLoadedImage, matrixCurrent);
-  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), specInventoryMatrix.factory_sha256);
+  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), formFieldPeer.matrix_factory_sha256);
   matrixOwner = loaded.currentToolMatrixSource({root, read});
   assert.equal(matrixOwner.line, 'main');
   const domain=JSON.parse(member(DOMAIN_PACKET));assert.equal(domain.schema_version,1);assert.equal(domain.role,'current-tool-domain-source-successor');assert.equal(domain.line,'main');assert.equal(domain.source_scope_only,true);assert.equal(domain.historical_programs_executed,false);assert.equal(domain.artifact_or_audit_admission_granted,false);

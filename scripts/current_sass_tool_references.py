@@ -244,6 +244,7 @@ class CurrentSassToolReferences:
         self._consuming = False
         self._strict_callbacks = False
         self._browser_readers = {}
+        self._form_field_readers = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
         def bind_image(path, raw):
@@ -373,12 +374,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='8986c82816c988cd15d6c4bb8c67f2e6d99ce431fb299b9c20b296d8a959f5a4', bytes=110672)))
+                sha256='2591f05e899f847148710d7f47b1d15b1a6975aecd8312ae4187bcede5b733af', bytes=111337)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 34
+            assert [row['path'] for row in history] == [owner_path] * 35
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -403,6 +404,62 @@ class CurrentSassToolReferences:
             assert len({ref['path'] for ref in inventory_support}) == len(inventory_support)
             for ref in inventory_support:
                 self._member(ref)
+            peer_ref = owner_source['form_field_peer_programs']
+            assert peer_ref in inventory_support
+            form_field_peer = json.loads(self._member(peer_ref))
+            assert form_field_peer['schema_version'] == 1
+            assert form_field_peer['role'] == 'main-current-form-field-peer-state-programs'
+            assert form_field_peer['line'] == 'main' and form_field_peer['source_only'] is True
+            assert form_field_peer['historical_programs_executed'] is False
+            assert form_field_peer['release_admission_granted'] is False
+            assert form_field_peer['g11_claim'] == 'not-passed'
+            peer_parent, peer_commit = form_field_peer['parent'], form_field_peer['commit']
+            assert peer_parent == 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a'
+            assert peer_commit == 'df139355c43977f4676cc5e2cf0c9ea0802a9a2f'
+
+            def peer_git(*args):
+                return subprocess.check_output(['git', '--no-replace-objects', *args],
+                                               cwd=self.root, env=bidi_env)
+
+            assert peer_git('rev-list', '--parents', '-n', '1', peer_commit).decode().split() == [peer_commit, peer_parent]
+            peer_git('merge-base', '--is-ancestor', peer_commit, 'HEAD')
+            expected_peer_paths = ['scripts/current-sass-source.mjs', 'scripts/current_sass_source.py',
+                                   'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py',
+                                   'scripts/main-sass-graph-successor-v2.mjs', 'scripts/main_sass_graph_successor_v2.py']
+            assert [row['path'] for row in form_field_peer['transitions']] == expected_peer_paths
+            form_field_programs = {}
+            for row in form_field_peer['transitions']:
+                path = row['path']
+                assert path == row['before']['path'] == row['after']['path']
+                old = peer_git('show', peer_parent + ':' + path)
+                current = peer_git('show', peer_commit + ':' + path)
+                _matches(old, row['before'])
+                _matches(current, row['after'])
+                assert self._member(row['after']) == current
+                form_field_programs[path] = ({**row}, old, current)
+                self._form_field_readers[path] = (row['before'], row['after'], old, current)
+            for ref in form_field_peer['support']:
+                raw = peer_git('show', peer_commit + ':' + ref['path'])
+                _matches(raw, ref)
+                assert self._member(ref) == raw
+
+            product_ref = next(ref for ref in form_field_peer['support']
+                               if ref['path'] == 'compatibility/rc/current-main-form-field-peer-state-source-v1.json')
+            product = json.loads(self._member(product_ref))
+            assert product['commit'] == peer_parent
+            assert product['parent'] == 'adac06a848dae9e39412f6f321b70379b555c7d1'
+            assert peer_git('rev-list', '--parents', '-n', '1', product['commit']).decode().split() == [product['commit'], product['parent']]
+            assert [row['path'] for row in product['transitions']] == [
+                'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+                'projects/ngx-material-legacy/legacy-form-field/form-field.html']
+            for row in product['transitions']:
+                path = row['path']
+                old = peer_git('show', product['parent'] + ':' + path)
+                current = peer_git('show', product['commit'] + ':' + path)
+                _matches(old, row['before'])
+                _matches(current, row['after'])
+                assert self._member(row['after']) == current
+                self._form_field_readers[path] = (row['before'], row['after'], old, current)
             tooltip_and_spinner = json.loads(self._member(owner_source['tooltip_and_spinner_successor']))
             assert tooltip_and_spinner['schema_version'] == 1
             assert tooltip_and_spinner['role'] == 'current-inventory-main-tooltip-and-spinner-source-successor'
@@ -563,10 +620,16 @@ class CurrentSassToolReferences:
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
-                assert path_history == [commit]
+                peer = form_field_programs.get(path)
+                assert path_history == ([peer_commit, commit] if peer else [commit])
                 images = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(images[parent, path], step['before'])
-                assert self._member(reference_at(step['after'])) == images[commit, path]
+                _matches(images[commit, path], step['after'])
+                if peer:
+                    assert reference_at(step['after']) == peer[0]['before']
+                    assert peer[1] == images[commit, path]
+                else:
+                    assert self._member(reference_at(step['after'])) == images[commit, path]
                 assert path not in select_layout_images
                 select_layout_images[path] = (reference_at(step['before']), reference_at(step['after']), images[commit, path])
             assert len(select_layout_images) == 10
@@ -1382,6 +1445,12 @@ class CurrentSassToolReferences:
                         assert layout[0] == live
                         live = layout[1]
                         identities.append((live, layout[2]))
+                    peer = form_field_programs.get(path)
+                    if peer:
+                        peer_update, peer_before, peer_after = peer
+                        assert live == peer_update['before'] and identities[-1][1] == peer_before
+                        live = peer_update['after']
+                        identities.append((live, peer_after))
                     assert (self._member(live) if layout else inspection_comparison(live)) == identities[-1][1]
                     assert path not in late_resource_programs
                     late_resource_programs[path] = ({**update, 'after': live}, identities)
@@ -1743,11 +1812,13 @@ class CurrentSassToolReferences:
                     '--reverse', roster_commit + '..HEAD', '--', path],
                     cwd=self.root, env=matrix_env, text=True).splitlines()
                 assert history == [tooltip_commit, review_commit, autocomplete_commit,
-                                   spec_inventory_matrix['intermediate_commit'], new_commit]
-                assert self._member(live['after']) == matrix_images[new_commit, path]
+                                   spec_inventory_matrix['intermediate_commit'], new_commit, peer_commit]
+                peer_update, peer_before, peer_after = form_field_programs[path]
+                assert peer_update['before'] == live['after'] and peer_before == matrix_images[new_commit, path]
+                assert self._member(peer_update['after']) == peer_after
             assert self._member(roster_ref) == matrix_images[roster_commit, roster_ref['path']]
             assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
-            matrix_current = spec_inventory_matrix['owners'][1]['after']
+            matrix_current = form_field_programs[matrix_paths[1]][0]['after']
             owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
             local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)
@@ -2678,7 +2749,7 @@ class CurrentSassToolReferences:
 
     def _member(self, ref):
         raw = self._read(ref['path'])
-        reader = self._browser_readers.get(ref['path'])
+        reader = self._browser_readers.get(ref['path']) or self._form_field_readers.get(ref['path'])
         # An archived comparison still binds the actual current file in _read.
         if reader is not None and ref['sha256'] == reader[0]['sha256']:
             _, after, old, _ = reader
