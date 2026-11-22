@@ -18,6 +18,9 @@ const FINAL_PACKET=Object.freeze({path:'compatibility/rc/current-tool-matrix-fin
 const LIVE_PACKET=Object.freeze({path:'compatibility/rc/current-tool-matrix-live-product-successor-v1.json',sha256:'5a3b9139f2916d38c8bce7d3305c284abd501df137ddec7c2d469d78ce17c268',bytes:4563});
 const TOOLTIP_PACKET = {path: 'compatibility/rc/tooltip-material16-product-source-v1.json',
  sha256: '3b97f7086ae56fd67909a4261fa301ec8310f5e4160db862fcf9fa3ae701ce45', bytes: 2854};
+const TOOLTIP_REVIEW = {path: 'tests/historical_eight_matrix_roster_probe.mjs',
+ sha256: 'd28214543bc8a95b7eebbd693b622cb57b5798810475db0fb8e69f25538e831a', bytes: 9774};
+const TOOLTIP_REVIEW_COMMIT = '65bd2d31068c7341461b9d7e3a53f9439b997fd0';
 const parent='aec05d8f6baf3dfdd92581504291309992abcb89',commit='1e26eefba6fa380b520ae05cb6f9ff3ea734545a',pointerParent='d648f9de6d325aab1f858130d0cb8d93e5e5adaa',pointerCommit='45bbb3016f631296c08cf0eaa5f54a0e61455cf1';
 const newCase='historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179';
 const match=(raw,ref)=>{assert.equal(hash(raw),ref.sha256);assert.equal(raw.length,ref.bytes);};
@@ -81,7 +84,22 @@ export function currentToolMatrixSource(options={}){
  assert.deepEqual(changedRows,candidates);assert.equal(beforeInventory.rows.length-changedRows.length,50);assert.deepEqual(restoredInventory,beforeInventory,'inventory continuation changed historical metadata or execution');
  const FOLLOW_PACKET={path:'compatibility/rc/current-tool-matrix-roster-current-v1.json',sha256:'14a0621c52e0c7479f03f7de0a0ddcd9ecd688407d566a2e3c8655214d029440',bytes:16224};
  const followRaw=readEvidenceMember(root,FOLLOW_PACKET.path);match(followRaw,FOLLOW_PACKET);const follow=JSON.parse(followRaw);assert.equal(follow.schema_version,1);assert.equal(follow.role,'finite-current-tool-matrix-roster-continuation');assert.equal(follow.source_only,true);assert.equal(follow.historical_programs_executed,false);assert.equal(follow.artifact_or_audit_admission_granted,false);assert.equal(follow.g11_claim,'not-passed');
- assert.equal(follow.review_test_commit,'105e605b5af64f1226202b6e0c9c08d3757cfe5b');assert.deepEqual(follow.review_tests.map(r=>r.path),['tests/input_firstcheck_inventory_matrix_probe.mjs', 'tests/test_input_firstcheck_inventory_matrix.py', 'tests/historical_eight_matrix_roster_probe.mjs', 'tests/test_historical_eight_matrix_roster.py', 'tests/option_plain_input_inventory_matrix_probe.mjs', 'tests/test_option_plain_input_inventory_matrix.py']);for(const ref of follow.review_tests){const raw=hintGit(['show',follow.review_test_commit+':'+ref.path]);match(raw,ref);match(readEvidenceMember(root,ref.path),ref);}
+ assert.equal(follow.review_test_commit,'105e605b5af64f1226202b6e0c9c08d3757cfe5b');assert.deepEqual(follow.review_tests.map(r=>r.path),['tests/input_firstcheck_inventory_matrix_probe.mjs', 'tests/test_input_firstcheck_inventory_matrix.py', 'tests/historical_eight_matrix_roster_probe.mjs', 'tests/test_historical_eight_matrix_roster.py', 'tests/option_plain_input_inventory_matrix_probe.mjs', 'tests/test_option_plain_input_inventory_matrix.py']);
+ const reviewTests = follow.review_tests.map(ref => {
+  const archived = hintGit(['show', follow.review_test_commit + ':' + ref.path]);
+  match(archived, ref);
+  let current = ref;
+  if (ref.path === TOOLTIP_REVIEW.path) {
+   assert.equal(hintGit(['log', '--format=%H', follow.review_test_commit + '..HEAD', '--', ref.path])
+    .toString().trim(), TOOLTIP_REVIEW_COMMIT);
+   const previous = hintGit(['show', TOOLTIP_REVIEW_COMMIT + '^:' + ref.path]);
+   assert.ok(sameBytes(previous, archived));
+   current = TOOLTIP_REVIEW;
+   match(hintGit(['show', TOOLTIP_REVIEW_COMMIT + ':' + ref.path]), current);
+  }
+  match(readEvidenceMember(root, ref.path), current);
+  return current;
+ });
  const expectedEdges=[['projects/ngx-material-legacy/legacy-input/input.spec.ts','20130e561440b9f44554035b83e5ea3a757f94f9'],['projects/ngx-material-legacy/legacy-input/input.ts','20130e561440b9f44554035b83e5ea3a757f94f9'],[win.path,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c'],[inventory.path,'2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c'],[win.path,'aa34d99a64b6c02f0b267ccbcb9407f4f9139592'],['projects/ngx-material-legacy/legacy-core/option/option.spec.ts','f9aac126ea70fd83731b62305c07fdb993aa3334'],['projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts','f9aac126ea70fd83731b62305c07fdb993aa3334'],[win.path,'105e605b5af64f1226202b6e0c9c08d3757cfe5b'],[inventory.path,'105e605b5af64f1226202b6e0c9c08d3757cfe5b']];assert.deepEqual(follow.transitions.map(t=>[t.path,t.commit]),expectedEdges);
  const sourceFrames = new Map();
  const transitionImages = new Map();
@@ -188,7 +206,7 @@ export function currentToolMatrixSource(options={}){
  // physically bound separately below to avoid a circular hash.
  const rosterRef={path:'compatibility/rc/current-tool-matrix-live-frame-roster-v1.json',sha256:'a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4',bytes:7180};
  const rosterRaw=readEvidenceMember(root,rosterRef.path);match(rosterRaw,rosterRef);const roster=JSON.parse(rosterRaw);assert.equal(roster.schema_version,1);assert.equal(roster.role,'current-tool-matrix-live-frame-roster');assert.equal(roster.source_only,true);assert.equal(roster.refs.length,35);assert.equal(new Set(roster.refs.map(x=>x.path)).size,35);
- const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,rosterRef,HINT_PACKET,MOTION_PACKET,WINDOW_PACKET,AUTO_PACKET,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...follow.review_tests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
+ const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,rosterRef,HINT_PACKET,MOTION_PACKET,WINDOW_PACKET,AUTO_PACKET,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
  const read = path => {
    const raw = readEvidenceMember(root, path);
    const ref = {path, sha256: hash(raw), bytes: raw.length};
