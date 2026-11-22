@@ -348,12 +348,12 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='8af2f851582799e8b86bd4585cfad2f7759271bac34ad21ca3477f9a6b1e2749', bytes=69223)))
+                sha256='9b32273f02dfab82d48cc8778aa84b7b4a4cac1bd3aef643e4ae3307188b74ac', bytes=71042)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
-            assert [row['path'] for row in history] == [owner_path] * 9
+            assert [row['path'] for row in history] == [owner_path] * 10
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -422,9 +422,18 @@ class CurrentSassToolReferences:
             frozen_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', base + '..HEAD', '--', roster_path], cwd=self.root, env=bidi_env,
                 text=True).splitlines()
-            assert frozen_history == [step['source_commit'] for step in frozen_steps]
+            retained_bidi = json.loads(self._member(owner_source['retained_bidi_successor']))
+            assert retained_bidi['schema_version'] == 1
+            assert retained_bidi['role'] == 'current-inventory-main-retained-bidi-source-successor'
+            assert retained_bidi['previous_roster'] == owner_source['frozen_roster_successor']
+            for property in ('source_scope_only', 'historical_programs_executed', 'historical_packets_rewritten',
+                             'artifact_or_audit_admission_granted', 'g11_claim'):
+                assert retained_bidi[property] == frozen_roster[property]
+            retained_bidi_step = retained_bidi['roster']
+            assert retained_bidi_step['before'] == frozen_steps[-1]['after']
+            assert frozen_history == [step['source_commit'] for step in [*frozen_steps, retained_bidi_step]]
             previous_after = roster_step['after']
-            for step in frozen_steps:
+            for step in [*frozen_steps, retained_bidi_step]:
                 step_parent, step_commit = step['source_parent'], step['source_commit']
                 assert step['before'] == previous_after and step['after']['path'] == roster_path
                 actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
@@ -435,6 +444,56 @@ class CurrentSassToolReferences:
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
             assert previous_after == bidi_live[roster_path]
+            retained_bidi_commit = retained_bidi_step['source_commit']
+            retained_bidi_parent = retained_bidi_step['source_parent']
+            retained_bidi_images = _git_images(self.root, [
+                dict(commit=revision, path=roster_path) for revision in (retained_bidi_parent, retained_bidi_commit)])
+            bidi_before, bidi_after = [json.loads(retained_bidi_images[revision, roster_path])
+                                      for revision in (retained_bidi_parent, retained_bidi_commit)]
+            before_rows, after_rows = bidi_before['symbol_uses'], bidi_after['symbol_uses']
+            assert len(before_rows) == len(after_rows) == 1736
+            assert {**bidi_after, 'symbol_uses': before_rows} == bidi_before
+            changed_bidi = [(index, old, new) for index, (old, new) in enumerate(zip(before_rows, after_rows))
+                            if old != new]
+            assert len(changed_bidi) == len(retained_bidi_step['rows']) == 2
+            assert [row['key'] for row in retained_bidi_step['rows']] == [
+                ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
+                ['legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts', '@angular/cdk/bidi', 'BidiModule']]
+            for (index, old, new), row in zip(changed_bidi, retained_bidi_step['rows']):
+                assert row['index'] == index and row['key'] == [old['file'], old['module'], old['symbol']]
+                assert row['before_review'] == old['source_review'] and row['after_review'] == new['source_review']
+                assert row['appended_history']['prior_source_review'] == old['source_review']
+                assert new['source_review_history'] == [row['appended_history']]
+                normalized = {**new, 'source_review': old['source_review']}
+                del normalized['source_review_history']
+                assert normalized == old
+            for ref in [*retained_bidi_step['support'], retained_bidi['evidence']]:
+                raw = _git_images(self.root, [dict(commit=retained_bidi_commit, path=ref['path'])])
+                assert self._member(ref) == raw[retained_bidi_commit, ref['path']]
+            bidi_wrapper = json.loads(self._member(retained_bidi['previous_wrapper']))
+            wrapper_members = {member['path']: (transition['source_commit'], member['after'])
+                               for transition in bidi_wrapper['transitions'] for member in transition['members']}
+            retained_bidi_programs = retained_bidi['programs']
+            assert [row['path'] for row in retained_bidi_programs] == [
+                'tests/test_bidi_module_public.py', 'scripts/prepare-bidi-physical-epoch.mjs']
+            assert retained_bidi_programs[0]['source_commit'] == retained_bidi_commit
+            assert retained_bidi_programs[1]['source_parent'] == retained_bidi_commit
+            for row in retained_bidi_programs:
+                path, source_parent, source_commit = row['path'], row['source_parent'], row['source_commit']
+                archived_commit, archived = wrapper_members[path]
+                assert row['before'] == archived and row['after']['path'] == path
+                actual_parent = subprocess.check_output(['git', '--no-replace-objects', 'rev-list', '--parents',
+                    '-n', '1', source_commit], cwd=self.root, env=bidi_env, text=True).strip()
+                assert actual_parent == source_commit + ' ' + source_parent
+                program_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
+                    archived_commit + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).strip()
+                assert program_history == source_commit
+                images = _git_images(self.root, [dict(commit=revision, path=path)
+                    for revision in (archived_commit, source_parent, source_commit)])
+                archived_bytes = images[archived_commit, path]
+                _matches(archived_bytes, archived)
+                assert images[source_parent, path] == archived_bytes
+                assert self._member(row['after']) == images[source_commit, path]
             bidi=json.loads(self._member(bidi_owner['bidi_packet']));assert bidi['schema_version']==1 and bidi['role']=='main-bidi-current-inventory-source-routing' and bidi['source_scope_only'] is True and bidi['historical_programs_executed'] is False and bidi['historical_packets_rewritten'] is False and bidi['artifact_or_audit_admission_granted'] is False and bidi['g11_claim']=='not-passed'
             assert subprocess.check_output(['git','--no-replace-objects','rev-list','--parents','-n','1',bidi['source_commit']],cwd=self.root,env=bidi_env,text=True).strip()==bidi['source_commit']+' '+bidi['source_parent'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',bidi['source_commit'],'HEAD'],cwd=self.root,env=bidi_env)
             assert [x['path'] for x in bidi['updates']]==['scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs'];bidi_checker,bidi_helper=bidi['updates']
