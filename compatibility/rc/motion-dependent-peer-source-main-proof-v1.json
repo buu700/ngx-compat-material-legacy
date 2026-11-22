@@ -1,0 +1,1449 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "motion-dependent-public-peer-source-proof",
+  "product_checkpoint": "c3d2c29d8fc59ba56aef123d7194e40f5949fa33",
+  "node": "v24.21.0",
+  "typescript": "6.0.3",
+  "angular_minimum": {
+    "core": "22.1.7",
+    "cdk": "22.1.7",
+    "material": "22.1.7"
+  },
+  "reviewed_peer_roles": [
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "transition": {
+        "before_commit": "7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad",
+        "before_sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-form-field/form-field.ts b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\nindex aff83b932..ed01890da 100644\n--- a/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n+++ b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n@@ -7,6 +7,8 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {Directionality} from '@angular/cdk/bidi';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n type BooleanInput = string | boolean | null | undefined;\n@@ -47,7 +49,7 @@ import {Platform} from '@angular/cdk/platform';\n import {afterFormFieldRender} from './internal/after-form-field-render';\n import {nextLegacyHintId} from './internal/hint-id';\n import {AbstractControlDirective, ValidatorFn} from '@angular/forms';\n-import {ANIMATION_MODULE_TYPE} from '@angular/core';\n+\n import {MatFormFieldControl} from '@angular/material/form-field';\n import {\n   MAT_LEGACY_ERROR as MAT_ERROR,\n@@ -317,7 +319,7 @@ export class MatLegacyFormField\n     private _defaults: MatLegacyFormFieldDefaultOptions,\n     private _platform: Platform,\n     private _ngZone: NgZone,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n     private _injector?: Injector,\n   ) {\n     super(elementRef);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/_bidi-module-chunk.d.ts",
+          "text_sha256": "7dcb298cb7963e8d20e3fb54da6847b67a020c77ec0809321f855cf93d5f3722"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 311,
+          "member_sha256": "3dc91da80058025736f87d3b1b37b1542ebf017524db97e06c06a059292789d9",
+          "reasons": [
+            "Core:Directionality"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 358,
+          "member_sha256": "a0515567004bccab986ecfb89078279ec48cb51518b77403cc6132f619379fac",
+          "reasons": [
+            "this._dir"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentInit",
+          "text": "ngAfterContentInit() {\n    this._validateControlChild();\n    // Control initialization (type class + subscriptions) happens in\n    // ngAfterContentChecked so a swapped projected control is re-wired.\n\n    // Note that we have to run outside of the `NgZone` explicitly,\n    // in order to avoid throwing users into an infinite loop\n    // if `zone-patch-rxjs` is included.\n    this._ngZone.runOutsideAngular(() => {\n      afterFormFieldRender(this._ngZone, this._injector)\n        .pipe(takeUntil(this._destroyed)).subscribe(() => {\n          if (this._outlineGapCalculationNeededOnStable) {\n            this.updateOutlineGap();\n          }\n          this.#updateSubscriptMotion();\n        });\n    });\n\n    // Run change detection and update the outline if the suffix or prefix changes.\n    merge(this._prefixChildren.changes, this._suffixChildren.changes).subscribe(() => {\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    });\n\n    // Re-validate when the number of hints changes.\n    this._hintChildren.changes.subscribe(() => {\n      this._processHints();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._processHints();\n\n    // Update the aria-described by when the number of errors changes.\n    this._errorChildren.changes.subscribe(() => {\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._syncDescribedByIds();\n\n    if (this._dir) {\n      this._dir.change.pipe(takeUntil(this._destroyed)).subscribe(() => {\n        if (this._formFieldDestroyed) {\n          return;\n        }\n        if (typeof requestAnimationFrame === 'function') {\n          this._ngZone.runOutsideAngular(() => {\n            const frameId = requestAnimationFrame(() => {\n              this._directionFrames.delete(frameId);\n              if (!this._formFieldDestroyed) {\n                this.updateOutlineGap();\n              }\n            });\n            this._directionFrames.add(frameId);\n          });\n        } else {\n          this.updateOutlineGap();\n        }\n      });\n    }\n  }"
+        },
+        {
+          "line": 777,
+          "member_sha256": "098443581931bf73c8fe4826aa1b99f40cf4d9de42680be1c4afc65081c9d859",
+          "reasons": [
+            "this._dir"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_getStartEnd",
+          "text": "private _getStartEnd(rect: ClientRect): number {\n    return this._dir && this._dir.value === 'rtl' ? rect.right : rect.left;\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 313,
+          "member_sha256": "53932e5a9488d1b835d752843187e9308a4fbf6f1af1ab54017cc1f48a130bdb",
+          "reasons": [
+            "Core:Directionality"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 360,
+          "member_sha256": "a0515567004bccab986ecfb89078279ec48cb51518b77403cc6132f619379fac",
+          "reasons": [
+            "this._dir"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentInit",
+          "text": "ngAfterContentInit() {\n    this._validateControlChild();\n    // Control initialization (type class + subscriptions) happens in\n    // ngAfterContentChecked so a swapped projected control is re-wired.\n\n    // Note that we have to run outside of the `NgZone` explicitly,\n    // in order to avoid throwing users into an infinite loop\n    // if `zone-patch-rxjs` is included.\n    this._ngZone.runOutsideAngular(() => {\n      afterFormFieldRender(this._ngZone, this._injector)\n        .pipe(takeUntil(this._destroyed)).subscribe(() => {\n          if (this._outlineGapCalculationNeededOnStable) {\n            this.updateOutlineGap();\n          }\n          this.#updateSubscriptMotion();\n        });\n    });\n\n    // Run change detection and update the outline if the suffix or prefix changes.\n    merge(this._prefixChildren.changes, this._suffixChildren.changes).subscribe(() => {\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    });\n\n    // Re-validate when the number of hints changes.\n    this._hintChildren.changes.subscribe(() => {\n      this._processHints();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._processHints();\n\n    // Update the aria-described by when the number of errors changes.\n    this._errorChildren.changes.subscribe(() => {\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._syncDescribedByIds();\n\n    if (this._dir) {\n      this._dir.change.pipe(takeUntil(this._destroyed)).subscribe(() => {\n        if (this._formFieldDestroyed) {\n          return;\n        }\n        if (typeof requestAnimationFrame === 'function') {\n          this._ngZone.runOutsideAngular(() => {\n            const frameId = requestAnimationFrame(() => {\n              this._directionFrames.delete(frameId);\n              if (!this._formFieldDestroyed) {\n                this.updateOutlineGap();\n              }\n            });\n            this._directionFrames.add(frameId);\n          });\n        } else {\n          this.updateOutlineGap();\n        }\n      });\n    }\n  }"
+        },
+        {
+          "line": 779,
+          "member_sha256": "098443581931bf73c8fe4826aa1b99f40cf4d9de42680be1c4afc65081c9d859",
+          "reasons": [
+            "this._dir"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_getStartEnd",
+          "text": "private _getStartEnd(rect: ClientRect): number {\n    return this._dir && this._dir.value === 'rtl' ? rect.right : rect.left;\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "before_commit": "c051c2d66d97969d9ecd31e01c4103a10e1f4bb3",
+            "before_sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6",
+            "current_sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\nindex bd27911aa..99638f92a 100644\n--- a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n@@ -4280,6 +4280,7 @@ describe('autocomplete content-query lifecycle', () => {\n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n       imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\n+      providers: [LEGACY_NOOP_ANIMATIONS],\n       declarations: [LifecycleHost, DynamicHost, OpenDuringChangesDirective, OpenDuringChangesHost, EarlyOpenOptionsHost],\n     }).compileComponents();\n   });\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33",
+            "current_sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.spec.ts b/projects/ngx-material-legacy/legacy-input/input.spec.ts\nindex 80c24cd66..863290f19 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.spec.ts\n@@ -403,6 +403,31 @@ describe('MatInput without forms', () => {\n     expect(labelEl.nativeElement.textContent).toContain('Enter a name');\n   }));\n \n+  it('removes a static native placeholder promoted to a legacy label on first check', () => {\n+    const fixture = createComponent(MatInputStaticPromotedPlaceholder);\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    expect(input.hasAttribute('placeholder')).toBe(false);\n+    expect(input.getAttribute('data-placeholder')).toBe('Static hint');\n+    expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');\n+  });\n+\n+  it('keeps bound promoted placeholders out of the native attribute through changes', () => {\n+    const fixture = createComponent(MatInputPlaceholderAttrTestComponent);\n+    fixture.componentInstance.placeholder = 'First hint';\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    for (const value of ['First hint', 'Next hint', '', 'Restored hint']) {\n+      fixture.componentInstance.placeholder = value;\n+      fixture.detectChanges();\n+      expect(input.hasAttribute('placeholder')).toBe(false);\n+      expect(input.getAttribute('data-placeholder')).toBe(value);\n+    }\n+    input.setAttribute('placeholder', 'Consumer write');\n+    fixture.detectChanges();\n+    expect(input.getAttribute('placeholder')).toBe('Consumer write');\n+  });\n+\n   it('supports placeholder element', fakeAsync(() => {\n     const fixture = createComponent(MatInputPlaceholderElementTestComponent);\n     fixture.detectChanges();\n@@ -1961,6 +1986,11 @@ class MatInputWithFormControl {\n   formControl = new FormControl('');\n }\n \n+@Component({\n+  template: `<mat-form-field appearance=\"legacy\"><input matInput placeholder=\"Static hint\"></mat-form-field>`,\n+})\n+class MatInputStaticPromotedPlaceholder {}\n+\n @Component({\n   template: `<mat-form-field><input matInput [placeholder]=\"placeholder\"></mat-form-field>`,\n })\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532",
+            "current_sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.ts b/projects/ngx-material-legacy/legacy-input/input.ts\nindex 53f1b65dd..54fb9430e 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.ts\n@@ -52,6 +52,7 @@ import {\n export class MatLegacyInput extends BaseMatInput {\n   private _legacyFormField = inject<MatLegacyFormField>(MAT_LEGACY_FORM_FIELD, {optional: true});\n   private readonly _legacyElement = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>>(ElementRef);\n+  private _legacyPlaceholderChecked = false;\n   /** @docs-private Host binding preserves the consumer-supplied aria-disabled value. */\n   protected _legacyAriaDisabled: string | null = null;\n \n@@ -59,6 +60,14 @@ export class MatLegacyInput extends BaseMatInput {\n     // The frozen legacy control has always been natively disabled.\n     this.disabledInteractive = false;\n     super.ngDoCheck();\n+    // The peer initializes its placeholder cache to null. The historical peer's\n+    // first check also removed an authored placeholder promoted to a label.\n+    if (!this._legacyPlaceholderChecked) {\n+      this._legacyPlaceholderChecked = true;\n+      if (this._legacyFormField?.appearance === 'legacy' && !this._legacyFormField._hasLabel?.()) {\n+        this._legacyElement.nativeElement.removeAttribute('placeholder');\n+      }\n+    }\n     this._legacyAriaDisabled = this._legacyElement.nativeElement.getAttribute('aria-disabled');\n   }\n \n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-form-hint-roles-v1.json",
+        "sha256": "dd468d6f448e70cfb9d290634faff83768b153d87f1ebe58f33709bbb26d8057",
+        "bytes": 372636
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "ChangeDetectorRef",
+      "transition": {
+        "before_commit": "7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad",
+        "before_sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-form-field/form-field.ts b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\nindex aff83b932..ed01890da 100644\n--- a/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n+++ b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n@@ -7,6 +7,8 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {Directionality} from '@angular/cdk/bidi';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n type BooleanInput = string | boolean | null | undefined;\n@@ -47,7 +49,7 @@ import {Platform} from '@angular/cdk/platform';\n import {afterFormFieldRender} from './internal/after-form-field-render';\n import {nextLegacyHintId} from './internal/hint-id';\n import {AbstractControlDirective, ValidatorFn} from '@angular/forms';\n-import {ANIMATION_MODULE_TYPE} from '@angular/core';\n+\n import {MatFormFieldControl} from '@angular/material/form-field';\n import {\n   MAT_LEGACY_ERROR as MAT_ERROR,\n@@ -317,7 +319,7 @@ export class MatLegacyFormField\n     private _defaults: MatLegacyFormFieldDefaultOptions,\n     private _platform: Platform,\n     private _ngZone: NgZone,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n     private _injector?: Injector,\n   ) {\n     super(elementRef);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+core@22.1.7_@angular+compiler@22.1.7_rxjs@7.8.2_zone.js@0.16.3/node_modules/@angular/core/types/_debug_node-chunk.d.ts",
+          "text_sha256": "b4d4ec62415c4e359e19e2168a57d77854e51839de96ac2bba571c02cece90af"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 264,
+          "member_sha256": "4ed44a1ef989371c524a2ca266a9c33f3d5877b11975bccba472e65b5b6438b7",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:SetAccessor:floatLabel",
+          "text": "set floatLabel(value: LegacyFloatLabelType) {\n    if (value !== this._floatLabel) {\n      this._floatLabel = value || this._getDefaultFloatLabelState();\n      this._changeDetectorRef.markForCheck();\n    }\n  }"
+        },
+        {
+          "line": 311,
+          "member_sha256": "3dc91da80058025736f87d3b1b37b1542ebf017524db97e06c06a059292789d9",
+          "reasons": [
+            "Core:ChangeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 358,
+          "member_sha256": "a0515567004bccab986ecfb89078279ec48cb51518b77403cc6132f619379fac",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentInit",
+          "text": "ngAfterContentInit() {\n    this._validateControlChild();\n    // Control initialization (type class + subscriptions) happens in\n    // ngAfterContentChecked so a swapped projected control is re-wired.\n\n    // Note that we have to run outside of the `NgZone` explicitly,\n    // in order to avoid throwing users into an infinite loop\n    // if `zone-patch-rxjs` is included.\n    this._ngZone.runOutsideAngular(() => {\n      afterFormFieldRender(this._ngZone, this._injector)\n        .pipe(takeUntil(this._destroyed)).subscribe(() => {\n          if (this._outlineGapCalculationNeededOnStable) {\n            this.updateOutlineGap();\n          }\n          this.#updateSubscriptMotion();\n        });\n    });\n\n    // Run change detection and update the outline if the suffix or prefix changes.\n    merge(this._prefixChildren.changes, this._suffixChildren.changes).subscribe(() => {\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    });\n\n    // Re-validate when the number of hints changes.\n    this._hintChildren.changes.subscribe(() => {\n      this._processHints();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._processHints();\n\n    // Update the aria-described by when the number of errors changes.\n    this._errorChildren.changes.subscribe(() => {\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._syncDescribedByIds();\n\n    if (this._dir) {\n      this._dir.change.pipe(takeUntil(this._destroyed)).subscribe(() => {\n        if (this._formFieldDestroyed) {\n          return;\n        }\n        if (typeof requestAnimationFrame === 'function') {\n          this._ngZone.runOutsideAngular(() => {\n            const frameId = requestAnimationFrame(() => {\n              this._directionFrames.delete(frameId);\n              if (!this._formFieldDestroyed) {\n                this.updateOutlineGap();\n              }\n            });\n            this._directionFrames.add(frameId);\n          });\n        } else {\n          this.updateOutlineGap();\n        }\n      });\n    }\n  }"
+        },
+        {
+          "line": 418,
+          "member_sha256": "00ee6daa6d2b56a171c28ecc2e4f4f356f4138929bf1e340a57d360ee847773a",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentChecked",
+          "text": "ngAfterContentChecked() {\n    this._validateControlChild();\n\n    if (this._control !== this._previousControl) {\n      this._initializeControl(this._previousControl);\n\n      if (this._control.ngControl && this._control.ngControl.control) {\n        this._previousControlValidatorFn = this._control.ngControl.control.validator;\n      } else {\n        this._previousControlValidatorFn = null;\n      }\n\n      this._previousControl = this._control;\n    }\n\n    if (this._control.ngControl && this._control.ngControl.control) {\n      const validatorFn = this._control.ngControl.control.validator;\n      if (validatorFn !== this._previousControlValidatorFn) {\n        this._previousControlValidatorFn = validatorFn;\n        this._changeDetectorRef.markForCheck();\n      }\n    }\n\n    if (this._outlineGapCalculationNeededImmediately) {\n      this.updateOutlineGap();\n    }\n  }"
+        },
+        {
+          "line": 473,
+          "member_sha256": "c1026e4034bc6d39c57fe71d54c6ce59b62cf0be221185d28813ec7b24c3e607",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterViewInit",
+          "text": "ngAfterViewInit() {\n    // Avoid animations on load.\n    this._subscriptAnimationState = 'enter';\n    this._changeDetectorRef.detectChanges();\n  }"
+        },
+        {
+          "line": 538,
+          "member_sha256": "cc6efa981e7459c3a065eafcec6d63f7961994ed709482049116efdd8d17233a",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_animateAndLockLabel",
+          "text": "_animateAndLockLabel(): void {\n    if (this._hasFloatingLabel() && this._canLabelFloat()) {\n      // If animations are disabled, we shouldn't go in here,\n      // because the `transitionend` will never fire.\n      if (this._animationsEnabled && this._label) {\n        this._showAlwaysAnimate = true;\n\n        fromEvent(this._label.nativeElement, 'transitionend')\n          .pipe(take(1))\n          .subscribe(() => {\n            this._showAlwaysAnimate = false;\n          });\n      }\n\n      this.floatLabel = 'always';\n      this._changeDetectorRef.markForCheck();\n    }\n  }"
+        },
+        {
+          "line": 660,
+          "member_sha256": "c89914b2d2cff4ab12346975927f1ffa9632a96a6a1e00d1c311a1bed3407b1c",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_initializeControl",
+          "text": "private _initializeControl(previousControl: MatFormFieldControl<unknown> | null) {\n    const control = this._control;\n    const classPrefix = 'mat-form-field-type-';\n\n    if (previousControl?.controlType) {\n      this._elementRef.nativeElement.classList.remove(classPrefix + previousControl.controlType);\n    }\n\n    if (control.controlType) {\n      this._elementRef.nativeElement.classList.add(classPrefix + control.controlType);\n    }\n\n    // Subscribe to changes in the child control state in order to update the form field UI.\n    // Initial validation runs outside subscribe so RxJS does not swallow synchronous throws.\n    this._stateChanges?.unsubscribe();\n    this._stateChanges = control.stateChanges.subscribe(() => {\n      this._validatePlaceholders();\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._validatePlaceholders();\n\n    this._syncDescribedByIds();\n\n    this._valueChanges?.unsubscribe();\n    if (control.ngControl && control.ngControl.valueChanges) {\n      this._valueChanges = control.ngControl.valueChanges\n        .pipe(takeUntil(this._destroyed))\n        .subscribe(() => this._changeDetectorRef.markForCheck());\n    }\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 266,
+          "member_sha256": "4ed44a1ef989371c524a2ca266a9c33f3d5877b11975bccba472e65b5b6438b7",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:SetAccessor:floatLabel",
+          "text": "set floatLabel(value: LegacyFloatLabelType) {\n    if (value !== this._floatLabel) {\n      this._floatLabel = value || this._getDefaultFloatLabelState();\n      this._changeDetectorRef.markForCheck();\n    }\n  }"
+        },
+        {
+          "line": 313,
+          "member_sha256": "53932e5a9488d1b835d752843187e9308a4fbf6f1af1ab54017cc1f48a130bdb",
+          "reasons": [
+            "Core:ChangeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 360,
+          "member_sha256": "a0515567004bccab986ecfb89078279ec48cb51518b77403cc6132f619379fac",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentInit",
+          "text": "ngAfterContentInit() {\n    this._validateControlChild();\n    // Control initialization (type class + subscriptions) happens in\n    // ngAfterContentChecked so a swapped projected control is re-wired.\n\n    // Note that we have to run outside of the `NgZone` explicitly,\n    // in order to avoid throwing users into an infinite loop\n    // if `zone-patch-rxjs` is included.\n    this._ngZone.runOutsideAngular(() => {\n      afterFormFieldRender(this._ngZone, this._injector)\n        .pipe(takeUntil(this._destroyed)).subscribe(() => {\n          if (this._outlineGapCalculationNeededOnStable) {\n            this.updateOutlineGap();\n          }\n          this.#updateSubscriptMotion();\n        });\n    });\n\n    // Run change detection and update the outline if the suffix or prefix changes.\n    merge(this._prefixChildren.changes, this._suffixChildren.changes).subscribe(() => {\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    });\n\n    // Re-validate when the number of hints changes.\n    this._hintChildren.changes.subscribe(() => {\n      this._processHints();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._processHints();\n\n    // Update the aria-described by when the number of errors changes.\n    this._errorChildren.changes.subscribe(() => {\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._syncDescribedByIds();\n\n    if (this._dir) {\n      this._dir.change.pipe(takeUntil(this._destroyed)).subscribe(() => {\n        if (this._formFieldDestroyed) {\n          return;\n        }\n        if (typeof requestAnimationFrame === 'function') {\n          this._ngZone.runOutsideAngular(() => {\n            const frameId = requestAnimationFrame(() => {\n              this._directionFrames.delete(frameId);\n              if (!this._formFieldDestroyed) {\n                this.updateOutlineGap();\n              }\n            });\n            this._directionFrames.add(frameId);\n          });\n        } else {\n          this.updateOutlineGap();\n        }\n      });\n    }\n  }"
+        },
+        {
+          "line": 420,
+          "member_sha256": "00ee6daa6d2b56a171c28ecc2e4f4f356f4138929bf1e340a57d360ee847773a",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentChecked",
+          "text": "ngAfterContentChecked() {\n    this._validateControlChild();\n\n    if (this._control !== this._previousControl) {\n      this._initializeControl(this._previousControl);\n\n      if (this._control.ngControl && this._control.ngControl.control) {\n        this._previousControlValidatorFn = this._control.ngControl.control.validator;\n      } else {\n        this._previousControlValidatorFn = null;\n      }\n\n      this._previousControl = this._control;\n    }\n\n    if (this._control.ngControl && this._control.ngControl.control) {\n      const validatorFn = this._control.ngControl.control.validator;\n      if (validatorFn !== this._previousControlValidatorFn) {\n        this._previousControlValidatorFn = validatorFn;\n        this._changeDetectorRef.markForCheck();\n      }\n    }\n\n    if (this._outlineGapCalculationNeededImmediately) {\n      this.updateOutlineGap();\n    }\n  }"
+        },
+        {
+          "line": 475,
+          "member_sha256": "c1026e4034bc6d39c57fe71d54c6ce59b62cf0be221185d28813ec7b24c3e607",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterViewInit",
+          "text": "ngAfterViewInit() {\n    // Avoid animations on load.\n    this._subscriptAnimationState = 'enter';\n    this._changeDetectorRef.detectChanges();\n  }"
+        },
+        {
+          "line": 540,
+          "member_sha256": "cc6efa981e7459c3a065eafcec6d63f7961994ed709482049116efdd8d17233a",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_animateAndLockLabel",
+          "text": "_animateAndLockLabel(): void {\n    if (this._hasFloatingLabel() && this._canLabelFloat()) {\n      // If animations are disabled, we shouldn't go in here,\n      // because the `transitionend` will never fire.\n      if (this._animationsEnabled && this._label) {\n        this._showAlwaysAnimate = true;\n\n        fromEvent(this._label.nativeElement, 'transitionend')\n          .pipe(take(1))\n          .subscribe(() => {\n            this._showAlwaysAnimate = false;\n          });\n      }\n\n      this.floatLabel = 'always';\n      this._changeDetectorRef.markForCheck();\n    }\n  }"
+        },
+        {
+          "line": 662,
+          "member_sha256": "c89914b2d2cff4ab12346975927f1ffa9632a96a6a1e00d1c311a1bed3407b1c",
+          "reasons": [
+            "this._changeDetectorRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_initializeControl",
+          "text": "private _initializeControl(previousControl: MatFormFieldControl<unknown> | null) {\n    const control = this._control;\n    const classPrefix = 'mat-form-field-type-';\n\n    if (previousControl?.controlType) {\n      this._elementRef.nativeElement.classList.remove(classPrefix + previousControl.controlType);\n    }\n\n    if (control.controlType) {\n      this._elementRef.nativeElement.classList.add(classPrefix + control.controlType);\n    }\n\n    // Subscribe to changes in the child control state in order to update the form field UI.\n    // Initial validation runs outside subscribe so RxJS does not swallow synchronous throws.\n    this._stateChanges?.unsubscribe();\n    this._stateChanges = control.stateChanges.subscribe(() => {\n      this._validatePlaceholders();\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._validatePlaceholders();\n\n    this._syncDescribedByIds();\n\n    this._valueChanges?.unsubscribe();\n    if (control.ngControl && control.ngControl.valueChanges) {\n      this._valueChanges = control.ngControl.valueChanges\n        .pipe(takeUntil(this._destroyed))\n        .subscribe(() => this._changeDetectorRef.markForCheck());\n    }\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "before_commit": "c051c2d66d97969d9ecd31e01c4103a10e1f4bb3",
+            "before_sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6",
+            "current_sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\nindex bd27911aa..99638f92a 100644\n--- a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n@@ -4280,6 +4280,7 @@ describe('autocomplete content-query lifecycle', () => {\n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n       imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\n+      providers: [LEGACY_NOOP_ANIMATIONS],\n       declarations: [LifecycleHost, DynamicHost, OpenDuringChangesDirective, OpenDuringChangesHost, EarlyOpenOptionsHost],\n     }).compileComponents();\n   });\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33",
+            "current_sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.spec.ts b/projects/ngx-material-legacy/legacy-input/input.spec.ts\nindex 80c24cd66..863290f19 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.spec.ts\n@@ -403,6 +403,31 @@ describe('MatInput without forms', () => {\n     expect(labelEl.nativeElement.textContent).toContain('Enter a name');\n   }));\n \n+  it('removes a static native placeholder promoted to a legacy label on first check', () => {\n+    const fixture = createComponent(MatInputStaticPromotedPlaceholder);\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    expect(input.hasAttribute('placeholder')).toBe(false);\n+    expect(input.getAttribute('data-placeholder')).toBe('Static hint');\n+    expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');\n+  });\n+\n+  it('keeps bound promoted placeholders out of the native attribute through changes', () => {\n+    const fixture = createComponent(MatInputPlaceholderAttrTestComponent);\n+    fixture.componentInstance.placeholder = 'First hint';\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    for (const value of ['First hint', 'Next hint', '', 'Restored hint']) {\n+      fixture.componentInstance.placeholder = value;\n+      fixture.detectChanges();\n+      expect(input.hasAttribute('placeholder')).toBe(false);\n+      expect(input.getAttribute('data-placeholder')).toBe(value);\n+    }\n+    input.setAttribute('placeholder', 'Consumer write');\n+    fixture.detectChanges();\n+    expect(input.getAttribute('placeholder')).toBe('Consumer write');\n+  });\n+\n   it('supports placeholder element', fakeAsync(() => {\n     const fixture = createComponent(MatInputPlaceholderElementTestComponent);\n     fixture.detectChanges();\n@@ -1961,6 +1986,11 @@ class MatInputWithFormControl {\n   formControl = new FormControl('');\n }\n \n+@Component({\n+  template: `<mat-form-field appearance=\"legacy\"><input matInput placeholder=\"Static hint\"></mat-form-field>`,\n+})\n+class MatInputStaticPromotedPlaceholder {}\n+\n @Component({\n   template: `<mat-form-field><input matInput [placeholder]=\"placeholder\"></mat-form-field>`,\n })\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532",
+            "current_sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.ts b/projects/ngx-material-legacy/legacy-input/input.ts\nindex 53f1b65dd..54fb9430e 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.ts\n@@ -52,6 +52,7 @@ import {\n export class MatLegacyInput extends BaseMatInput {\n   private _legacyFormField = inject<MatLegacyFormField>(MAT_LEGACY_FORM_FIELD, {optional: true});\n   private readonly _legacyElement = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>>(ElementRef);\n+  private _legacyPlaceholderChecked = false;\n   /** @docs-private Host binding preserves the consumer-supplied aria-disabled value. */\n   protected _legacyAriaDisabled: string | null = null;\n \n@@ -59,6 +60,14 @@ export class MatLegacyInput extends BaseMatInput {\n     // The frozen legacy control has always been natively disabled.\n     this.disabledInteractive = false;\n     super.ngDoCheck();\n+    // The peer initializes its placeholder cache to null. The historical peer's\n+    // first check also removed an authored placeholder promoted to a label.\n+    if (!this._legacyPlaceholderChecked) {\n+      this._legacyPlaceholderChecked = true;\n+      if (this._legacyFormField?.appearance === 'legacy' && !this._legacyFormField._hasLabel?.()) {\n+        this._legacyElement.nativeElement.removeAttribute('placeholder');\n+      }\n+    }\n     this._legacyAriaDisabled = this._legacyElement.nativeElement.getAttribute('aria-disabled');\n   }\n \n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-form-hint-roles-v1.json",
+        "sha256": "dd468d6f448e70cfb9d290634faff83768b153d87f1ebe58f33709bbb26d8057",
+        "bytes": 372636
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "transition": {
+        "before_commit": "7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad",
+        "before_sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-form-field/form-field.ts b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\nindex aff83b932..ed01890da 100644\n--- a/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n+++ b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n@@ -7,6 +7,8 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {Directionality} from '@angular/cdk/bidi';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n type BooleanInput = string | boolean | null | undefined;\n@@ -47,7 +49,7 @@ import {Platform} from '@angular/cdk/platform';\n import {afterFormFieldRender} from './internal/after-form-field-render';\n import {nextLegacyHintId} from './internal/hint-id';\n import {AbstractControlDirective, ValidatorFn} from '@angular/forms';\n-import {ANIMATION_MODULE_TYPE} from '@angular/core';\n+\n import {MatFormFieldControl} from '@angular/material/form-field';\n import {\n   MAT_LEGACY_ERROR as MAT_ERROR,\n@@ -317,7 +319,7 @@ export class MatLegacyFormField\n     private _defaults: MatLegacyFormFieldDefaultOptions,\n     private _platform: Platform,\n     private _ngZone: NgZone,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n     private _injector?: Injector,\n   ) {\n     super(elementRef);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+core@22.1.7_@angular+compiler@22.1.7_rxjs@7.8.2_zone.js@0.16.3/node_modules/@angular/core/types/_debug_node-chunk.d.ts",
+          "text_sha256": "56c9bf5f3aa09a7c97b1eca9ecc1d8cf02cb02497eb38eb68a12d536f854de8e"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 81,
+          "member_sha256": "43123948dd6024f78bbea397b5d5cedb14d4f2b7bcf7ccc65a63088147f0189c",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "top:FirstStatement:",
+          "text": "const _MatFormFieldBase = mixinColor(\n  class {\n    constructor(public _elementRef: ElementRef) {}\n  },\n  'primary',\n);"
+        },
+        {
+          "line": 278,
+          "member_sha256": "f5945030c2e32e319e44c96e3d265e30f77cfe982717ee8fb140f4c87c2c9892",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:PropertyDeclaration:_connectionContainerRef",
+          "text": "@ViewChild('connectionContainer', {static: true}) _connectionContainerRef: ElementRef;"
+        },
+        {
+          "line": 279,
+          "member_sha256": "012b8ac93ba6cf370e0fd99facd2f06df1d72055ccffdf67105967434142d491",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:PropertyDeclaration:_inputContainerRef",
+          "text": "@ViewChild('inputContainer') _inputContainerRef: ElementRef;"
+        },
+        {
+          "line": 280,
+          "member_sha256": "94d28d731d95950bf9eb5004105a3a06bb42664e23df7ed9ebb158bf85b71713",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:PropertyDeclaration:_label",
+          "text": "@ViewChild('label') private _label: ElementRef<HTMLElement>;"
+        },
+        {
+          "line": 311,
+          "member_sha256": "3dc91da80058025736f87d3b1b37b1542ebf017524db97e06c06a059292789d9",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 354,
+          "member_sha256": "218fe9a0aa9a39d4d82a444570f0ba010c4f097205f3bcbdc32d27aa7064bcb9",
+          "reasons": [
+            "Core:ElementRef",
+            "this._connectionContainerRef",
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:getConnectedOverlayOrigin",
+          "text": "getConnectedOverlayOrigin(): ElementRef {\n    return this._connectionContainerRef || this._elementRef;\n  }"
+        },
+        {
+          "line": 446,
+          "member_sha256": "135621faeda904a9ee6675f4de592e7785e93f47e9fa292a3ce48d06973ec5e4",
+          "reasons": [
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:#updateSubscriptMotion",
+          "text": "#updateSubscriptMotion() {\n    const messageKind = this._getDisplayedMessages();\n    const changed = this._previousMessageKind !== undefined && this._previousMessageKind !== messageKind;\n    if (changed) {\n      this._messageAnimation?.cancel();\n      this._messageAnimation = null;\n    }\n    if ((changed || this._previousMessageKind === undefined) && this._platform.isBrowser &&\n        this._subscriptAnimationState === 'enter') {\n      const message: HTMLElement | null = this._elementRef.nativeElement.querySelector(\n        ':scope > .mat-form-field-wrapper > .mat-form-field-subscript-wrapper > div',\n      );\n      if (message) {\n        // Match the historical enter state's resting inline styles without retaining an effect.\n        message.style.opacity = '1';\n        message.style.transform = 'translateY(0%)';\n        if (changed && this._animationsEnabled && typeof message.animate === 'function') {\n          this._messageAnimation = message.animate(\n            [{opacity: 0, transform: 'translateY(-5px)'}, {opacity: 1, transform: 'translateY(0%)'}],\n            {duration: 300, easing: 'cubic-bezier(0.55, 0, 0.55, 0.2)'},\n          );\n        }\n      }\n    }\n    this._previousMessageKind = messageKind;\n  }"
+        },
+        {
+          "line": 538,
+          "member_sha256": "cc6efa981e7459c3a065eafcec6d63f7961994ed709482049116efdd8d17233a",
+          "reasons": [
+            "this._label"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_animateAndLockLabel",
+          "text": "_animateAndLockLabel(): void {\n    if (this._hasFloatingLabel() && this._canLabelFloat()) {\n      // If animations are disabled, we shouldn't go in here,\n      // because the `transitionend` will never fire.\n      if (this._animationsEnabled && this._label) {\n        this._showAlwaysAnimate = true;\n\n        fromEvent(this._label.nativeElement, 'transitionend')\n          .pipe(take(1))\n          .subscribe(() => {\n            this._showAlwaysAnimate = false;\n          });\n      }\n\n      this.floatLabel = 'always';\n      this._changeDetectorRef.markForCheck();\n    }\n  }"
+        },
+        {
+          "line": 660,
+          "member_sha256": "c89914b2d2cff4ab12346975927f1ffa9632a96a6a1e00d1c311a1bed3407b1c",
+          "reasons": [
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_initializeControl",
+          "text": "private _initializeControl(previousControl: MatFormFieldControl<unknown> | null) {\n    const control = this._control;\n    const classPrefix = 'mat-form-field-type-';\n\n    if (previousControl?.controlType) {\n      this._elementRef.nativeElement.classList.remove(classPrefix + previousControl.controlType);\n    }\n\n    if (control.controlType) {\n      this._elementRef.nativeElement.classList.add(classPrefix + control.controlType);\n    }\n\n    // Subscribe to changes in the child control state in order to update the form field UI.\n    // Initial validation runs outside subscribe so RxJS does not swallow synchronous throws.\n    this._stateChanges?.unsubscribe();\n    this._stateChanges = control.stateChanges.subscribe(() => {\n      this._validatePlaceholders();\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._validatePlaceholders();\n\n    this._syncDescribedByIds();\n\n    this._valueChanges?.unsubscribe();\n    if (control.ngControl && control.ngControl.valueChanges) {\n      this._valueChanges = control.ngControl.valueChanges\n        .pipe(takeUntil(this._destroyed))\n        .subscribe(() => this._changeDetectorRef.markForCheck());\n    }\n  }"
+        },
+        {
+          "line": 703,
+          "member_sha256": "e5e511a3bff8f59c2d59506e773dc66bcf18a2eaf6412ceae545d720b94819cf",
+          "reasons": [
+            "this._label",
+            "this._connectionContainerRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:updateOutlineGap",
+          "text": "updateOutlineGap() {\n    const labelEl = this._label ? this._label.nativeElement : null;\n    const container = this._connectionContainerRef.nativeElement;\n    const outlineStartSelector = '.mat-form-field-outline-start';\n    const outlineGapSelector = '.mat-form-field-outline-gap';\n\n    // getBoundingClientRect isn't available on the server.\n    if (this.appearance !== 'outline' || !this._platform.isBrowser) {\n      return;\n    }\n\n    // If there is no content, set the gap elements to zero.\n    if (!labelEl || !labelEl.children.length || !labelEl.textContent!.trim()) {\n      const gapElements = container.querySelectorAll(\n        `${outlineStartSelector}, ${outlineGapSelector}`,\n      );\n      for (let i = 0; i < gapElements.length; i++) {\n        gapElements[i].style.width = '0';\n      }\n      return;\n    }\n\n    // If the element is not present in the DOM, the outline gap will need to be calculated\n    // the next time it is checked and in the DOM.\n    if (!this._isAttachedToDOM()) {\n      this._outlineGapCalculationNeededImmediately = true;\n      return;\n    }\n\n    let startWidth = 0;\n    let gapWidth = 0;\n\n    const startEls = container.querySelectorAll(outlineStartSelector);\n    const gapEls = container.querySelectorAll(outlineGapSelector);\n\n    if (this._label && this._label.nativeElement.children.length) {\n      const containerRect = container.getBoundingClientRect();\n\n      // If the container's width and height are zero, it means that the element is\n      // invisible and we can't calculate the outline gap. Mark the element as needing\n      // to be checked the next time the zone stabilizes. We can't do this immediately\n      // on the next change detection, because even if the element becomes visible,\n      // the `ClientRect` won't be recalculated immediately. We reset the\n      // `_outlineGapCalculationNeededImmediately` flag some we don't run the checks twice.\n      if (containerRect.width === 0 && containerRect.height === 0) {\n        this._outlineGapCalculationNeededOnStable = true;\n        this._outlineGapCalculationNeededImmediately = false;\n        return;\n      }\n\n      const containerStart = this._getStartEnd(containerRect);\n      const labelChildren = labelEl.children;\n      const labelStart = this._getStartEnd(labelChildren[0].getBoundingClientRect());\n      let labelWidth = 0;\n\n      for (let i = 0; i < labelChildren.length; i++) {\n        labelWidth += (labelChildren[i] as HTMLElement).offsetWidth;\n      }\n      startWidth = Math.abs(labelStart - containerStart) - outlineGapPadding;\n      gapWidth = labelWidth > 0 ? labelWidth * floatingLabelScale + outlineGapPadding * 2 : 0;\n    }\n\n    for (let i = 0; i < startEls.length; i++) {\n      startEls[i].style.width = `${startWidth}px`;\n    }\n    for (let i = 0; i < gapEls.length; i++) {\n      gapEls[i].style.width = `${gapWidth}px`;\n    }\n\n    this._outlineGapCalculationNeededOnStable = this._outlineGapCalculationNeededImmediately =\n      false;\n  }"
+        },
+        {
+          "line": 782,
+          "member_sha256": "e042e29dce626f511002428762690bc32fee59ed3abe105a1f934b8d075e590c",
+          "reasons": [
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_isAttachedToDOM",
+          "text": "private _isAttachedToDOM(): boolean {\n    const element: HTMLElement = this._elementRef.nativeElement;\n\n    if (element.getRootNode) {\n      const rootNode = element.getRootNode();\n      // If the element is inside the DOM the root node will be either the document\n      // or the closest shadow root, otherwise it'll be the element itself.\n      return rootNode && rootNode !== element;\n    }\n\n    // Otherwise fall back to checking if it's in the document. This doesn't account for\n    // shadow DOM, however browser that support shadow DOM should support `getRootNode` as well.\n    return document.documentElement!.contains(element);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 83,
+          "member_sha256": "43123948dd6024f78bbea397b5d5cedb14d4f2b7bcf7ccc65a63088147f0189c",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "top:FirstStatement:",
+          "text": "const _MatFormFieldBase = mixinColor(\n  class {\n    constructor(public _elementRef: ElementRef) {}\n  },\n  'primary',\n);"
+        },
+        {
+          "line": 280,
+          "member_sha256": "f5945030c2e32e319e44c96e3d265e30f77cfe982717ee8fb140f4c87c2c9892",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:PropertyDeclaration:_connectionContainerRef",
+          "text": "@ViewChild('connectionContainer', {static: true}) _connectionContainerRef: ElementRef;"
+        },
+        {
+          "line": 281,
+          "member_sha256": "012b8ac93ba6cf370e0fd99facd2f06df1d72055ccffdf67105967434142d491",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:PropertyDeclaration:_inputContainerRef",
+          "text": "@ViewChild('inputContainer') _inputContainerRef: ElementRef;"
+        },
+        {
+          "line": 282,
+          "member_sha256": "94d28d731d95950bf9eb5004105a3a06bb42664e23df7ed9ebb158bf85b71713",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:PropertyDeclaration:_label",
+          "text": "@ViewChild('label') private _label: ElementRef<HTMLElement>;"
+        },
+        {
+          "line": 313,
+          "member_sha256": "53932e5a9488d1b835d752843187e9308a4fbf6f1af1ab54017cc1f48a130bdb",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 356,
+          "member_sha256": "218fe9a0aa9a39d4d82a444570f0ba010c4f097205f3bcbdc32d27aa7064bcb9",
+          "reasons": [
+            "Core:ElementRef",
+            "this._connectionContainerRef",
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:getConnectedOverlayOrigin",
+          "text": "getConnectedOverlayOrigin(): ElementRef {\n    return this._connectionContainerRef || this._elementRef;\n  }"
+        },
+        {
+          "line": 448,
+          "member_sha256": "135621faeda904a9ee6675f4de592e7785e93f47e9fa292a3ce48d06973ec5e4",
+          "reasons": [
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:#updateSubscriptMotion",
+          "text": "#updateSubscriptMotion() {\n    const messageKind = this._getDisplayedMessages();\n    const changed = this._previousMessageKind !== undefined && this._previousMessageKind !== messageKind;\n    if (changed) {\n      this._messageAnimation?.cancel();\n      this._messageAnimation = null;\n    }\n    if ((changed || this._previousMessageKind === undefined) && this._platform.isBrowser &&\n        this._subscriptAnimationState === 'enter') {\n      const message: HTMLElement | null = this._elementRef.nativeElement.querySelector(\n        ':scope > .mat-form-field-wrapper > .mat-form-field-subscript-wrapper > div',\n      );\n      if (message) {\n        // Match the historical enter state's resting inline styles without retaining an effect.\n        message.style.opacity = '1';\n        message.style.transform = 'translateY(0%)';\n        if (changed && this._animationsEnabled && typeof message.animate === 'function') {\n          this._messageAnimation = message.animate(\n            [{opacity: 0, transform: 'translateY(-5px)'}, {opacity: 1, transform: 'translateY(0%)'}],\n            {duration: 300, easing: 'cubic-bezier(0.55, 0, 0.55, 0.2)'},\n          );\n        }\n      }\n    }\n    this._previousMessageKind = messageKind;\n  }"
+        },
+        {
+          "line": 540,
+          "member_sha256": "cc6efa981e7459c3a065eafcec6d63f7961994ed709482049116efdd8d17233a",
+          "reasons": [
+            "this._label"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_animateAndLockLabel",
+          "text": "_animateAndLockLabel(): void {\n    if (this._hasFloatingLabel() && this._canLabelFloat()) {\n      // If animations are disabled, we shouldn't go in here,\n      // because the `transitionend` will never fire.\n      if (this._animationsEnabled && this._label) {\n        this._showAlwaysAnimate = true;\n\n        fromEvent(this._label.nativeElement, 'transitionend')\n          .pipe(take(1))\n          .subscribe(() => {\n            this._showAlwaysAnimate = false;\n          });\n      }\n\n      this.floatLabel = 'always';\n      this._changeDetectorRef.markForCheck();\n    }\n  }"
+        },
+        {
+          "line": 662,
+          "member_sha256": "c89914b2d2cff4ab12346975927f1ffa9632a96a6a1e00d1c311a1bed3407b1c",
+          "reasons": [
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_initializeControl",
+          "text": "private _initializeControl(previousControl: MatFormFieldControl<unknown> | null) {\n    const control = this._control;\n    const classPrefix = 'mat-form-field-type-';\n\n    if (previousControl?.controlType) {\n      this._elementRef.nativeElement.classList.remove(classPrefix + previousControl.controlType);\n    }\n\n    if (control.controlType) {\n      this._elementRef.nativeElement.classList.add(classPrefix + control.controlType);\n    }\n\n    // Subscribe to changes in the child control state in order to update the form field UI.\n    // Initial validation runs outside subscribe so RxJS does not swallow synchronous throws.\n    this._stateChanges?.unsubscribe();\n    this._stateChanges = control.stateChanges.subscribe(() => {\n      this._validatePlaceholders();\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._validatePlaceholders();\n\n    this._syncDescribedByIds();\n\n    this._valueChanges?.unsubscribe();\n    if (control.ngControl && control.ngControl.valueChanges) {\n      this._valueChanges = control.ngControl.valueChanges\n        .pipe(takeUntil(this._destroyed))\n        .subscribe(() => this._changeDetectorRef.markForCheck());\n    }\n  }"
+        },
+        {
+          "line": 705,
+          "member_sha256": "e5e511a3bff8f59c2d59506e773dc66bcf18a2eaf6412ceae545d720b94819cf",
+          "reasons": [
+            "this._label",
+            "this._connectionContainerRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:updateOutlineGap",
+          "text": "updateOutlineGap() {\n    const labelEl = this._label ? this._label.nativeElement : null;\n    const container = this._connectionContainerRef.nativeElement;\n    const outlineStartSelector = '.mat-form-field-outline-start';\n    const outlineGapSelector = '.mat-form-field-outline-gap';\n\n    // getBoundingClientRect isn't available on the server.\n    if (this.appearance !== 'outline' || !this._platform.isBrowser) {\n      return;\n    }\n\n    // If there is no content, set the gap elements to zero.\n    if (!labelEl || !labelEl.children.length || !labelEl.textContent!.trim()) {\n      const gapElements = container.querySelectorAll(\n        `${outlineStartSelector}, ${outlineGapSelector}`,\n      );\n      for (let i = 0; i < gapElements.length; i++) {\n        gapElements[i].style.width = '0';\n      }\n      return;\n    }\n\n    // If the element is not present in the DOM, the outline gap will need to be calculated\n    // the next time it is checked and in the DOM.\n    if (!this._isAttachedToDOM()) {\n      this._outlineGapCalculationNeededImmediately = true;\n      return;\n    }\n\n    let startWidth = 0;\n    let gapWidth = 0;\n\n    const startEls = container.querySelectorAll(outlineStartSelector);\n    const gapEls = container.querySelectorAll(outlineGapSelector);\n\n    if (this._label && this._label.nativeElement.children.length) {\n      const containerRect = container.getBoundingClientRect();\n\n      // If the container's width and height are zero, it means that the element is\n      // invisible and we can't calculate the outline gap. Mark the element as needing\n      // to be checked the next time the zone stabilizes. We can't do this immediately\n      // on the next change detection, because even if the element becomes visible,\n      // the `ClientRect` won't be recalculated immediately. We reset the\n      // `_outlineGapCalculationNeededImmediately` flag some we don't run the checks twice.\n      if (containerRect.width === 0 && containerRect.height === 0) {\n        this._outlineGapCalculationNeededOnStable = true;\n        this._outlineGapCalculationNeededImmediately = false;\n        return;\n      }\n\n      const containerStart = this._getStartEnd(containerRect);\n      const labelChildren = labelEl.children;\n      const labelStart = this._getStartEnd(labelChildren[0].getBoundingClientRect());\n      let labelWidth = 0;\n\n      for (let i = 0; i < labelChildren.length; i++) {\n        labelWidth += (labelChildren[i] as HTMLElement).offsetWidth;\n      }\n      startWidth = Math.abs(labelStart - containerStart) - outlineGapPadding;\n      gapWidth = labelWidth > 0 ? labelWidth * floatingLabelScale + outlineGapPadding * 2 : 0;\n    }\n\n    for (let i = 0; i < startEls.length; i++) {\n      startEls[i].style.width = `${startWidth}px`;\n    }\n    for (let i = 0; i < gapEls.length; i++) {\n      gapEls[i].style.width = `${gapWidth}px`;\n    }\n\n    this._outlineGapCalculationNeededOnStable = this._outlineGapCalculationNeededImmediately =\n      false;\n  }"
+        },
+        {
+          "line": 784,
+          "member_sha256": "e042e29dce626f511002428762690bc32fee59ed3abe105a1f934b8d075e590c",
+          "reasons": [
+            "this._elementRef"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:_isAttachedToDOM",
+          "text": "private _isAttachedToDOM(): boolean {\n    const element: HTMLElement = this._elementRef.nativeElement;\n\n    if (element.getRootNode) {\n      const rootNode = element.getRootNode();\n      // If the element is inside the DOM the root node will be either the document\n      // or the closest shadow root, otherwise it'll be the element itself.\n      return rootNode && rootNode !== element;\n    }\n\n    // Otherwise fall back to checking if it's in the document. This doesn't account for\n    // shadow DOM, however browser that support shadow DOM should support `getRootNode` as well.\n    return document.documentElement!.contains(element);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "before_commit": "c051c2d66d97969d9ecd31e01c4103a10e1f4bb3",
+            "before_sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6",
+            "current_sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\nindex bd27911aa..99638f92a 100644\n--- a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n@@ -4280,6 +4280,7 @@ describe('autocomplete content-query lifecycle', () => {\n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n       imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\n+      providers: [LEGACY_NOOP_ANIMATIONS],\n       declarations: [LifecycleHost, DynamicHost, OpenDuringChangesDirective, OpenDuringChangesHost, EarlyOpenOptionsHost],\n     }).compileComponents();\n   });\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33",
+            "current_sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.spec.ts b/projects/ngx-material-legacy/legacy-input/input.spec.ts\nindex 80c24cd66..863290f19 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.spec.ts\n@@ -403,6 +403,31 @@ describe('MatInput without forms', () => {\n     expect(labelEl.nativeElement.textContent).toContain('Enter a name');\n   }));\n \n+  it('removes a static native placeholder promoted to a legacy label on first check', () => {\n+    const fixture = createComponent(MatInputStaticPromotedPlaceholder);\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    expect(input.hasAttribute('placeholder')).toBe(false);\n+    expect(input.getAttribute('data-placeholder')).toBe('Static hint');\n+    expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');\n+  });\n+\n+  it('keeps bound promoted placeholders out of the native attribute through changes', () => {\n+    const fixture = createComponent(MatInputPlaceholderAttrTestComponent);\n+    fixture.componentInstance.placeholder = 'First hint';\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    for (const value of ['First hint', 'Next hint', '', 'Restored hint']) {\n+      fixture.componentInstance.placeholder = value;\n+      fixture.detectChanges();\n+      expect(input.hasAttribute('placeholder')).toBe(false);\n+      expect(input.getAttribute('data-placeholder')).toBe(value);\n+    }\n+    input.setAttribute('placeholder', 'Consumer write');\n+    fixture.detectChanges();\n+    expect(input.getAttribute('placeholder')).toBe('Consumer write');\n+  });\n+\n   it('supports placeholder element', fakeAsync(() => {\n     const fixture = createComponent(MatInputPlaceholderElementTestComponent);\n     fixture.detectChanges();\n@@ -1961,6 +1986,11 @@ class MatInputWithFormControl {\n   formControl = new FormControl('');\n }\n \n+@Component({\n+  template: `<mat-form-field appearance=\"legacy\"><input matInput placeholder=\"Static hint\"></mat-form-field>`,\n+})\n+class MatInputStaticPromotedPlaceholder {}\n+\n @Component({\n   template: `<mat-form-field><input matInput [placeholder]=\"placeholder\"></mat-form-field>`,\n })\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532",
+            "current_sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.ts b/projects/ngx-material-legacy/legacy-input/input.ts\nindex 53f1b65dd..54fb9430e 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.ts\n@@ -52,6 +52,7 @@ import {\n export class MatLegacyInput extends BaseMatInput {\n   private _legacyFormField = inject<MatLegacyFormField>(MAT_LEGACY_FORM_FIELD, {optional: true});\n   private readonly _legacyElement = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>>(ElementRef);\n+  private _legacyPlaceholderChecked = false;\n   /** @docs-private Host binding preserves the consumer-supplied aria-disabled value. */\n   protected _legacyAriaDisabled: string | null = null;\n \n@@ -59,6 +60,14 @@ export class MatLegacyInput extends BaseMatInput {\n     // The frozen legacy control has always been natively disabled.\n     this.disabledInteractive = false;\n     super.ngDoCheck();\n+    // The peer initializes its placeholder cache to null. The historical peer's\n+    // first check also removed an authored placeholder promoted to a label.\n+    if (!this._legacyPlaceholderChecked) {\n+      this._legacyPlaceholderChecked = true;\n+      if (this._legacyFormField?.appearance === 'legacy' && !this._legacyFormField._hasLabel?.()) {\n+        this._legacyElement.nativeElement.removeAttribute('placeholder');\n+      }\n+    }\n     this._legacyAriaDisabled = this._legacyElement.nativeElement.getAttribute('aria-disabled');\n   }\n \n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-form-hint-roles-v1.json",
+        "sha256": "dd468d6f448e70cfb9d290634faff83768b153d87f1ebe58f33709bbb26d8057",
+        "bytes": 372636
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "transition": {
+        "before_commit": "7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad",
+        "before_sha256": "e645f8b92ccb57518eb9fac6ab3a20c35db6bd9f19a301fcb659ffe58911cfb6",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-form-field/form-field.ts b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\nindex aff83b932..ed01890da 100644\n--- a/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n+++ b/projects/ngx-material-legacy/legacy-form-field/form-field.ts\n@@ -7,6 +7,8 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {Directionality} from '@angular/cdk/bidi';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n type BooleanInput = string | boolean | null | undefined;\n@@ -47,7 +49,7 @@ import {Platform} from '@angular/cdk/platform';\n import {afterFormFieldRender} from './internal/after-form-field-render';\n import {nextLegacyHintId} from './internal/hint-id';\n import {AbstractControlDirective, ValidatorFn} from '@angular/forms';\n-import {ANIMATION_MODULE_TYPE} from '@angular/core';\n+\n import {MatFormFieldControl} from '@angular/material/form-field';\n import {\n   MAT_LEGACY_ERROR as MAT_ERROR,\n@@ -317,7 +319,7 @@ export class MatLegacyFormField\n     private _defaults: MatLegacyFormFieldDefaultOptions,\n     private _platform: Platform,\n     private _ngZone: NgZone,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n     private _injector?: Injector,\n   ) {\n     super(elementRef);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+core@22.1.7_@angular+compiler@22.1.7_rxjs@7.8.2_zone.js@0.16.3/node_modules/@angular/core/types/_debug_node-chunk.d.ts",
+          "text_sha256": "2d655278d6ddcdc0fb59a0ef75e21c2c5c9fdb1b8b5e7c0c50d5fbd753e02620"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 311,
+          "member_sha256": "3dc91da80058025736f87d3b1b37b1542ebf017524db97e06c06a059292789d9",
+          "reasons": [
+            "Core:NgZone"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 358,
+          "member_sha256": "a0515567004bccab986ecfb89078279ec48cb51518b77403cc6132f619379fac",
+          "reasons": [
+            "this._ngZone"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentInit",
+          "text": "ngAfterContentInit() {\n    this._validateControlChild();\n    // Control initialization (type class + subscriptions) happens in\n    // ngAfterContentChecked so a swapped projected control is re-wired.\n\n    // Note that we have to run outside of the `NgZone` explicitly,\n    // in order to avoid throwing users into an infinite loop\n    // if `zone-patch-rxjs` is included.\n    this._ngZone.runOutsideAngular(() => {\n      afterFormFieldRender(this._ngZone, this._injector)\n        .pipe(takeUntil(this._destroyed)).subscribe(() => {\n          if (this._outlineGapCalculationNeededOnStable) {\n            this.updateOutlineGap();\n          }\n          this.#updateSubscriptMotion();\n        });\n    });\n\n    // Run change detection and update the outline if the suffix or prefix changes.\n    merge(this._prefixChildren.changes, this._suffixChildren.changes).subscribe(() => {\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    });\n\n    // Re-validate when the number of hints changes.\n    this._hintChildren.changes.subscribe(() => {\n      this._processHints();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._processHints();\n\n    // Update the aria-described by when the number of errors changes.\n    this._errorChildren.changes.subscribe(() => {\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._syncDescribedByIds();\n\n    if (this._dir) {\n      this._dir.change.pipe(takeUntil(this._destroyed)).subscribe(() => {\n        if (this._formFieldDestroyed) {\n          return;\n        }\n        if (typeof requestAnimationFrame === 'function') {\n          this._ngZone.runOutsideAngular(() => {\n            const frameId = requestAnimationFrame(() => {\n              this._directionFrames.delete(frameId);\n              if (!this._formFieldDestroyed) {\n                this.updateOutlineGap();\n              }\n            });\n            this._directionFrames.add(frameId);\n          });\n        } else {\n          this.updateOutlineGap();\n        }\n      });\n    }\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 313,
+          "member_sha256": "53932e5a9488d1b835d752843187e9308a4fbf6f1af1ab54017cc1f48a130bdb",
+          "reasons": [
+            "Core:NgZone"
+          ],
+          "id": "MatLegacyFormField:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    private _changeDetectorRef: ChangeDetectorRef,\n    @Optional() private _dir: Directionality,\n    @Optional()\n    @Inject(MAT_LEGACY_FORM_FIELD_DEFAULT_OPTIONS)\n    private _defaults: MatLegacyFormFieldDefaultOptions,\n    private _platform: Platform,\n    private _ngZone: NgZone,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) _animationMode: string,\n    private _injector?: Injector,\n  ) {\n    super(elementRef);\n\n    if (this._injector === undefined) {\n      this._injector = legacyFormFieldInjector();\n    }\n    this.floatLabel = this._getDefaultFloatLabelState();\n    this._legacyAnimationsDisabled = legacyAnimationsDisabled();\n    this._animationsEnabled =\n      !this._legacyAnimationsDisabled && _animationMode !== 'NoopAnimations';\n\n    // Set the default through here so we invoke the setter on the first run.\n    this.appearance = _defaults?.appearance || 'legacy';\n    if (_defaults) {\n      this._hideRequiredMarker = Boolean(_defaults.hideRequiredMarker);\n      if (_defaults.color) {\n        this.color = this.defaultColor = _defaults.color;\n      }\n    }\n  }"
+        },
+        {
+          "line": 360,
+          "member_sha256": "a0515567004bccab986ecfb89078279ec48cb51518b77403cc6132f619379fac",
+          "reasons": [
+            "this._ngZone"
+          ],
+          "id": "MatLegacyFormField:MethodDeclaration:ngAfterContentInit",
+          "text": "ngAfterContentInit() {\n    this._validateControlChild();\n    // Control initialization (type class + subscriptions) happens in\n    // ngAfterContentChecked so a swapped projected control is re-wired.\n\n    // Note that we have to run outside of the `NgZone` explicitly,\n    // in order to avoid throwing users into an infinite loop\n    // if `zone-patch-rxjs` is included.\n    this._ngZone.runOutsideAngular(() => {\n      afterFormFieldRender(this._ngZone, this._injector)\n        .pipe(takeUntil(this._destroyed)).subscribe(() => {\n          if (this._outlineGapCalculationNeededOnStable) {\n            this.updateOutlineGap();\n          }\n          this.#updateSubscriptMotion();\n        });\n    });\n\n    // Run change detection and update the outline if the suffix or prefix changes.\n    merge(this._prefixChildren.changes, this._suffixChildren.changes).subscribe(() => {\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    });\n\n    // Re-validate when the number of hints changes.\n    this._hintChildren.changes.subscribe(() => {\n      this._processHints();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._processHints();\n\n    // Update the aria-described by when the number of errors changes.\n    this._errorChildren.changes.subscribe(() => {\n      this._syncDescribedByIds();\n      this._changeDetectorRef.markForCheck();\n    });\n    this._syncDescribedByIds();\n\n    if (this._dir) {\n      this._dir.change.pipe(takeUntil(this._destroyed)).subscribe(() => {\n        if (this._formFieldDestroyed) {\n          return;\n        }\n        if (typeof requestAnimationFrame === 'function') {\n          this._ngZone.runOutsideAngular(() => {\n            const frameId = requestAnimationFrame(() => {\n              this._directionFrames.delete(frameId);\n              if (!this._formFieldDestroyed) {\n                this.updateOutlineGap();\n              }\n            });\n            this._directionFrames.add(frameId);\n          });\n        } else {\n          this.updateOutlineGap();\n        }\n      });\n    }\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "before_commit": "c051c2d66d97969d9ecd31e01c4103a10e1f4bb3",
+            "before_sha256": "b831b4d3ac6f17f0a9de9d0cd5594f6154ab5fe2b479e9a3b5289dbc1aeed1b6",
+            "current_sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\nindex bd27911aa..99638f92a 100644\n--- a/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts\n@@ -4280,6 +4280,7 @@ describe('autocomplete content-query lifecycle', () => {\n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n       imports: [CommonModule, MatLegacyAutocompleteModule, NoopAnimationsModule],\n+      providers: [LEGACY_NOOP_ANIMATIONS],\n       declarations: [LifecycleHost, DynamicHost, OpenDuringChangesDirective, OpenDuringChangesHost, EarlyOpenOptionsHost],\n     }).compileComponents();\n   });\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "b6698d0bc2d680b0d2732736d2386199b1c499693fbc1c645350ab29d5036a33",
+            "current_sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.spec.ts b/projects/ngx-material-legacy/legacy-input/input.spec.ts\nindex 80c24cd66..863290f19 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.spec.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.spec.ts\n@@ -403,6 +403,31 @@ describe('MatInput without forms', () => {\n     expect(labelEl.nativeElement.textContent).toContain('Enter a name');\n   }));\n \n+  it('removes a static native placeholder promoted to a legacy label on first check', () => {\n+    const fixture = createComponent(MatInputStaticPromotedPlaceholder);\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    expect(input.hasAttribute('placeholder')).toBe(false);\n+    expect(input.getAttribute('data-placeholder')).toBe('Static hint');\n+    expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');\n+  });\n+\n+  it('keeps bound promoted placeholders out of the native attribute through changes', () => {\n+    const fixture = createComponent(MatInputPlaceholderAttrTestComponent);\n+    fixture.componentInstance.placeholder = 'First hint';\n+    fixture.detectChanges();\n+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;\n+    for (const value of ['First hint', 'Next hint', '', 'Restored hint']) {\n+      fixture.componentInstance.placeholder = value;\n+      fixture.detectChanges();\n+      expect(input.hasAttribute('placeholder')).toBe(false);\n+      expect(input.getAttribute('data-placeholder')).toBe(value);\n+    }\n+    input.setAttribute('placeholder', 'Consumer write');\n+    fixture.detectChanges();\n+    expect(input.getAttribute('placeholder')).toBe('Consumer write');\n+  });\n+\n   it('supports placeholder element', fakeAsync(() => {\n     const fixture = createComponent(MatInputPlaceholderElementTestComponent);\n     fixture.detectChanges();\n@@ -1961,6 +1986,11 @@ class MatInputWithFormControl {\n   formControl = new FormControl('');\n }\n \n+@Component({\n+  template: `<mat-form-field appearance=\"legacy\"><input matInput placeholder=\"Static hint\"></mat-form-field>`,\n+})\n+class MatInputStaticPromotedPlaceholder {}\n+\n @Component({\n   template: `<mat-form-field><input matInput [placeholder]=\"placeholder\"></mat-form-field>`,\n })\n"
+          }
+        },
+        {
+          "reference": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532"
+          },
+          "comparison_source": {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "before_commit": "6b88db228feff1f1598b50fbc00bc17e45d6c899",
+            "before_sha256": "aaa55d58b06ef58c6dfca26053854696526e3529e7ed15ba3ef382ec323e8532",
+            "current_sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "20130e561440b9f44554035b83e5ea3a757f94f9"
+            ],
+            "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-input/input.ts b/projects/ngx-material-legacy/legacy-input/input.ts\nindex 53f1b65dd..54fb9430e 100644\n--- a/projects/ngx-material-legacy/legacy-input/input.ts\n+++ b/projects/ngx-material-legacy/legacy-input/input.ts\n@@ -52,6 +52,7 @@ import {\n export class MatLegacyInput extends BaseMatInput {\n   private _legacyFormField = inject<MatLegacyFormField>(MAT_LEGACY_FORM_FIELD, {optional: true});\n   private readonly _legacyElement = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>>(ElementRef);\n+  private _legacyPlaceholderChecked = false;\n   /** @docs-private Host binding preserves the consumer-supplied aria-disabled value. */\n   protected _legacyAriaDisabled: string | null = null;\n \n@@ -59,6 +60,14 @@ export class MatLegacyInput extends BaseMatInput {\n     // The frozen legacy control has always been natively disabled.\n     this.disabledInteractive = false;\n     super.ngDoCheck();\n+    // The peer initializes its placeholder cache to null. The historical peer's\n+    // first check also removed an authored placeholder promoted to a label.\n+    if (!this._legacyPlaceholderChecked) {\n+      this._legacyPlaceholderChecked = true;\n+      if (this._legacyFormField?.appearance === 'legacy' && !this._legacyFormField._hasLabel?.()) {\n+        this._legacyElement.nativeElement.removeAttribute('placeholder');\n+      }\n+    }\n     this._legacyAriaDisabled = this._legacyElement.nativeElement.getAttribute('aria-disabled');\n   }\n \n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-form-hint-roles-v1.json",
+        "sha256": "dd468d6f448e70cfb9d290634faff83768b153d87f1ebe58f33709bbb26d8057",
+        "bytes": 372636
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-group.ts",
+      "module": "@angular/material/tabs",
+      "symbol": "MAT_TABS_CONFIG",
+      "transition": {
+        "before_commit": "6145f010441ca001be29a9a6b58ccb7423edcf8c",
+        "before_sha256": "f4bf197d8dd5f7048e75b8c91655423fe6ed6b6d180866b152100cfb5a04da69",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-group.ts b/projects/ngx-material-legacy/legacy-tabs/tab-group.ts\nindex f38f1386d..4c5fcc428 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-group.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-group.ts\n@@ -7,8 +7,9 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {\n-  ANIMATION_MODULE_TYPE,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n   Component,\n@@ -65,7 +66,7 @@ export class MatLegacyTabGroup extends _MatTabGroupBase {\n     elementRef: ElementRef,\n     changeDetectorRef: ChangeDetectorRef,\n     @Inject(MAT_TABS_CONFIG) @Optional() defaultConfig?: MatTabsConfig,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, changeDetectorRef, defaultConfig, animationMode);\n   }\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/types/tabs.d.ts",
+          "text_sha256": "8594cfb346777e6d7ff992dcb7a78729207fde7164ba0337ca2265e4b593d504"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 64,
+          "member_sha256": "8c4ed7009c0fe6d3b0526d911c030bfd8b10ddfd6cd7f86fdb33b782ea087be0",
+          "reasons": [
+            "Core:MAT_TABS_CONFIG"
+          ],
+          "id": "MatLegacyTabGroup:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    changeDetectorRef: ChangeDetectorRef,\n    @Inject(MAT_TABS_CONFIG) @Optional() defaultConfig?: MatTabsConfig,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, changeDetectorRef, defaultConfig, animationMode);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 65,
+          "member_sha256": "d2501799fa20b3d3b87db439b9c35996ef2bde2003767aea632a1edcae3b4173",
+          "reasons": [
+            "Core:MAT_TABS_CONFIG"
+          ],
+          "id": "MatLegacyTabGroup:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    changeDetectorRef: ChangeDetectorRef,\n    @Inject(MAT_TABS_CONFIG) @Optional() defaultConfig?: MatTabsConfig,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, changeDetectorRef, defaultConfig, animationMode);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/api-tab-token-contract.mjs",
+            "sha256": "a7261b2d6f025423884e60a35b27fcbac058a76e5b4f158a174dc8473a90174e"
+          },
+          "comparison_source": {
+            "path": "scripts/api-tab-token-contract.mjs",
+            "before_commit": "797f889d8d3874bbcd43a3f89356d4757180f431",
+            "before_sha256": "a7261b2d6f025423884e60a35b27fcbac058a76e5b4f158a174dc8473a90174e",
+            "current_sha256": "57c1755953b831a795ccf81e2afb866e775605140031568ebcd65227a86cd964",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "a97bbbee501eb38c4a852115acc002facbe14b5b"
+            ],
+            "full_diff": "diff --git a/scripts/api-tab-token-contract.mjs b/scripts/api-tab-token-contract.mjs\nindex 191c2aa69..a764c287c 100644\n--- a/scripts/api-tab-token-contract.mjs\n+++ b/scripts/api-tab-token-contract.mjs\n@@ -1,3 +1,4 @@\n+import {combinedTokenSignatureProof} from './api-combined-token-signatures.mjs';\n /**\n  * @license\n  * Copyright Google LLC All Rights Reserved.\n@@ -107,7 +108,7 @@ export function tabTokenProof(symbol,file,context){\n  }catch{return null;}\n }\n export function settleTabToken(symbol,file,signature,context){\n- const proof=tabTokenProof(symbol,file,context);if(!proof)return signature;\n+ const proof=tabTokenProof(symbol,file,context)||combinedTokenSignatureProof(symbol,file,context);if(!proof)return signature;\n  const expected=new Set([JSON.stringify([\"token MAT_TAB 'MAT_TAB'\",null]),JSON.stringify([null,'const MAT_LEGACY_TAB:InjectionToken<any>'])]);\n  const rows=(signature.rows||[]).filter(r=>r.status==='mismatch'&&expected.has(JSON.stringify([r.historical,r.owned])));\n  if(rows.length!==2||new Set(rows.map(r=>JSON.stringify([r.historical,r.owned]))).size!==2||signature.blocking.length!==2||!signature.blocking.includes(\"token MAT_TAB 'MAT_TAB'\")||!signature.blocking.includes('const MAT_LEGACY_TAB:InjectionToken<any>'))return signature;\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-tabs-eight-api-producer-continuation-v1.json",
+        "sha256": "24c43023ba68e0e4276e7e0a1de64777428aedc8d0d7f3b3dda5fb4dea4478cb",
+        "bytes": 63413
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-group.ts",
+      "module": "@angular/material/tabs",
+      "symbol": "MatTabsConfig",
+      "transition": {
+        "before_commit": "6145f010441ca001be29a9a6b58ccb7423edcf8c",
+        "before_sha256": "f4bf197d8dd5f7048e75b8c91655423fe6ed6b6d180866b152100cfb5a04da69",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-group.ts b/projects/ngx-material-legacy/legacy-tabs/tab-group.ts\nindex f38f1386d..4c5fcc428 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-group.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-group.ts\n@@ -7,8 +7,9 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n+\n import {\n-  ANIMATION_MODULE_TYPE,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n   Component,\n@@ -65,7 +66,7 @@ export class MatLegacyTabGroup extends _MatTabGroupBase {\n     elementRef: ElementRef,\n     changeDetectorRef: ChangeDetectorRef,\n     @Inject(MAT_TABS_CONFIG) @Optional() defaultConfig?: MatTabsConfig,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, changeDetectorRef, defaultConfig, animationMode);\n   }\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/types/tabs.d.ts",
+          "text_sha256": "a0057d2671b7287431e1722c9f4b9df3d33bb93a4f4654239a767b37b11b0165"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 64,
+          "member_sha256": "8c4ed7009c0fe6d3b0526d911c030bfd8b10ddfd6cd7f86fdb33b782ea087be0",
+          "reasons": [
+            "Core:MatTabsConfig"
+          ],
+          "id": "MatLegacyTabGroup:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    changeDetectorRef: ChangeDetectorRef,\n    @Inject(MAT_TABS_CONFIG) @Optional() defaultConfig?: MatTabsConfig,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, changeDetectorRef, defaultConfig, animationMode);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 65,
+          "member_sha256": "d2501799fa20b3d3b87db439b9c35996ef2bde2003767aea632a1edcae3b4173",
+          "reasons": [
+            "Core:MatTabsConfig"
+          ],
+          "id": "MatLegacyTabGroup:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    changeDetectorRef: ChangeDetectorRef,\n    @Inject(MAT_TABS_CONFIG) @Optional() defaultConfig?: MatTabsConfig,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, changeDetectorRef, defaultConfig, animationMode);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/api-tab-token-contract.mjs",
+            "sha256": "a7261b2d6f025423884e60a35b27fcbac058a76e5b4f158a174dc8473a90174e"
+          },
+          "comparison_source": {
+            "path": "scripts/api-tab-token-contract.mjs",
+            "before_commit": "797f889d8d3874bbcd43a3f89356d4757180f431",
+            "before_sha256": "a7261b2d6f025423884e60a35b27fcbac058a76e5b4f158a174dc8473a90174e",
+            "current_sha256": "57c1755953b831a795ccf81e2afb866e775605140031568ebcd65227a86cd964",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "a97bbbee501eb38c4a852115acc002facbe14b5b"
+            ],
+            "full_diff": "diff --git a/scripts/api-tab-token-contract.mjs b/scripts/api-tab-token-contract.mjs\nindex 191c2aa69..a764c287c 100644\n--- a/scripts/api-tab-token-contract.mjs\n+++ b/scripts/api-tab-token-contract.mjs\n@@ -1,3 +1,4 @@\n+import {combinedTokenSignatureProof} from './api-combined-token-signatures.mjs';\n /**\n  * @license\n  * Copyright Google LLC All Rights Reserved.\n@@ -107,7 +108,7 @@ export function tabTokenProof(symbol,file,context){\n  }catch{return null;}\n }\n export function settleTabToken(symbol,file,signature,context){\n- const proof=tabTokenProof(symbol,file,context);if(!proof)return signature;\n+ const proof=tabTokenProof(symbol,file,context)||combinedTokenSignatureProof(symbol,file,context);if(!proof)return signature;\n  const expected=new Set([JSON.stringify([\"token MAT_TAB 'MAT_TAB'\",null]),JSON.stringify([null,'const MAT_LEGACY_TAB:InjectionToken<any>'])]);\n  const rows=(signature.rows||[]).filter(r=>r.status==='mismatch'&&expected.has(JSON.stringify([r.historical,r.owned])));\n  if(rows.length!==2||new Set(rows.map(r=>JSON.stringify([r.historical,r.owned]))).size!==2||signature.blocking.length!==2||!signature.blocking.includes(\"token MAT_TAB 'MAT_TAB'\")||!signature.blocking.includes('const MAT_LEGACY_TAB:InjectionToken<any>'))return signature;\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/frozen-tabs-eight-api-producer-continuation-v1.json",
+        "sha256": "24c43023ba68e0e4276e7e0a1de64777428aedc8d0d7f3b3dda5fb4dea4478cb",
+        "bytes": 63413
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/cdk/a11y",
+      "symbol": "FocusMonitor",
+      "transition": {
+        "before_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c",
+        "before_sha256": "89e91390739e518a2a3e9dbdd8d75ff09dfcaa94bfe4bccc73d86f1e577c206c",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\nindex 6e6d07336..ddede6910 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,12 +6,13 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n+\n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {Platform} from '@angular/cdk/platform';\n import {_LegacyViewport as ViewportRuler} from '@ngx-compat/material-legacy/legacy-core';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -78,7 +79,7 @@ export class MatLegacyTabNav extends _MatTabNavBase {\n     changeDetectorRef: ChangeDetectorRef,\n     viewportRuler: ViewportRuler,\n     platform: Platform,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n   }\n@@ -119,7 +120,7 @@ export class MatLegacyTabLink extends _MatTabLinkBase implements OnDestroy {\n     @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n     @Attribute('tabindex') tabIndex: string,\n     focusMonitor: FocusMonitor,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n     this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/_focus-monitor-chunk.d.ts",
+          "text_sha256": "323e1459f6ac46f29c1f151df196e72d53702ad35ed0680ab25e2b20cdcf2a08"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 114,
+          "member_sha256": "05776d0f92937dc66a31ef1cb880e2b7468f6dc3c8fff7ceb1639584924732de",
+          "reasons": [
+            "Core:FocusMonitor"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 115,
+          "member_sha256": "a56c04eae957c4042c7c4d81f9b1ef04390387eb8b1137b5b50d45ee28ce2f95",
+          "reasons": [
+            "Core:FocusMonitor"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794"
+          },
+          "comparison_source": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "before_commit": "d757ee1c1e0623a194c3ade482ae1977144d631c",
+            "before_sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+            "current_sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+            ],
+            "full_diff": "diff --git a/scripts/bidi-isolated-packed-evidence-requalification.mjs b/scripts/bidi-isolated-packed-evidence-requalification.mjs\nindex 03c90789e..b4103128d 100644\n--- a/scripts/bidi-isolated-packed-evidence-requalification.mjs\n+++ b/scripts/bidi-isolated-packed-evidence-requalification.mjs\n@@ -186,7 +186,7 @@ export function inspectBidiIsolatedRequalification({root = rootDefault, readMemb\n   const frozen = JSON.parse(writes.get(roles.stores[0].path)), current = JSON.parse(writes.get(roles.stores[1].path));\n   const frozenEvidence = authoredUseReviewEvidence(frozen, line, afterRead, hash);\n   assert.equal(frozenEvidence.reviewed, 1446); assert.equal(frozenEvidence.insufficient, 0);\n-  const currentAdmission = currentAuthoredUseAdmission({current: scanCurrentAuthoredUses({root, readSource: read}),\n+  const currentAdmission = currentAuthoredUseAdmission({root,current: scanCurrentAuthoredUses({root, readSource: read}),\n     frozen: frozen.symbol_uses, candidate: current, line, readMember: afterRead});\n   assert.equal(currentAdmission.source_snapshot_valid, true); assert.equal(currentAdmission.review_evidence.reviewed, 178);\n   assert.equal(currentAdmission.review_evidence.insufficient, 0); assert.equal(currentAdmission.inventory.open, 130);\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "Directionality",
+      "transition": {
+        "before_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c",
+        "before_sha256": "89e91390739e518a2a3e9dbdd8d75ff09dfcaa94bfe4bccc73d86f1e577c206c",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\nindex 6e6d07336..ddede6910 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,12 +6,13 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n+\n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {Platform} from '@angular/cdk/platform';\n import {_LegacyViewport as ViewportRuler} from '@ngx-compat/material-legacy/legacy-core';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -78,7 +79,7 @@ export class MatLegacyTabNav extends _MatTabNavBase {\n     changeDetectorRef: ChangeDetectorRef,\n     viewportRuler: ViewportRuler,\n     platform: Platform,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n   }\n@@ -119,7 +120,7 @@ export class MatLegacyTabLink extends _MatTabLinkBase implements OnDestroy {\n     @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n     @Attribute('tabindex') tabIndex: string,\n     focusMonitor: FocusMonitor,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n     this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/_bidi-module-chunk.d.ts",
+          "text_sha256": "7dcb298cb7963e8d20e3fb54da6847b67a020c77ec0809321f855cf93d5f3722"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 74,
+          "member_sha256": "df3c28894b64074c6cdab70ac19c23c424928f4650f5ceb3afb954c933d7fd7d",
+          "reasons": [
+            "Core:Directionality"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 75,
+          "member_sha256": "944fe743f71bf469ef0077849054a22d46e3aa4934e3e3ed75e6f6815968ba79",
+          "reasons": [
+            "Core:Directionality"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794"
+          },
+          "comparison_source": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "before_commit": "d757ee1c1e0623a194c3ade482ae1977144d631c",
+            "before_sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+            "current_sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+            ],
+            "full_diff": "diff --git a/scripts/bidi-isolated-packed-evidence-requalification.mjs b/scripts/bidi-isolated-packed-evidence-requalification.mjs\nindex 03c90789e..b4103128d 100644\n--- a/scripts/bidi-isolated-packed-evidence-requalification.mjs\n+++ b/scripts/bidi-isolated-packed-evidence-requalification.mjs\n@@ -186,7 +186,7 @@ export function inspectBidiIsolatedRequalification({root = rootDefault, readMemb\n   const frozen = JSON.parse(writes.get(roles.stores[0].path)), current = JSON.parse(writes.get(roles.stores[1].path));\n   const frozenEvidence = authoredUseReviewEvidence(frozen, line, afterRead, hash);\n   assert.equal(frozenEvidence.reviewed, 1446); assert.equal(frozenEvidence.insufficient, 0);\n-  const currentAdmission = currentAuthoredUseAdmission({current: scanCurrentAuthoredUses({root, readSource: read}),\n+  const currentAdmission = currentAuthoredUseAdmission({root,current: scanCurrentAuthoredUses({root, readSource: read}),\n     frozen: frozen.symbol_uses, candidate: current, line, readMember: afterRead});\n   assert.equal(currentAdmission.source_snapshot_valid, true); assert.equal(currentAdmission.review_evidence.reviewed, 178);\n   assert.equal(currentAdmission.review_evidence.insufficient, 0); assert.equal(currentAdmission.inventory.open, 130);\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/cdk/platform",
+      "symbol": "Platform",
+      "transition": {
+        "before_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c",
+        "before_sha256": "89e91390739e518a2a3e9dbdd8d75ff09dfcaa94bfe4bccc73d86f1e577c206c",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\nindex 6e6d07336..ddede6910 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,12 +6,13 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n+\n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {Platform} from '@angular/cdk/platform';\n import {_LegacyViewport as ViewportRuler} from '@ngx-compat/material-legacy/legacy-core';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -78,7 +79,7 @@ export class MatLegacyTabNav extends _MatTabNavBase {\n     changeDetectorRef: ChangeDetectorRef,\n     viewportRuler: ViewportRuler,\n     platform: Platform,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n   }\n@@ -119,7 +120,7 @@ export class MatLegacyTabLink extends _MatTabLinkBase implements OnDestroy {\n     @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n     @Attribute('tabindex') tabIndex: string,\n     focusMonitor: FocusMonitor,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n     this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/_platform-chunk.d.ts",
+          "text_sha256": "caf106dde9cfd06311c6b49e9d76e9d4d835b9fa3642d1e821465bd17c5e99ad"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 74,
+          "member_sha256": "df3c28894b64074c6cdab70ac19c23c424928f4650f5ceb3afb954c933d7fd7d",
+          "reasons": [
+            "Core:Platform"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        },
+        {
+          "line": 114,
+          "member_sha256": "05776d0f92937dc66a31ef1cb880e2b7468f6dc3c8fff7ceb1639584924732de",
+          "reasons": [
+            "Core:Platform"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 75,
+          "member_sha256": "944fe743f71bf469ef0077849054a22d46e3aa4934e3e3ed75e6f6815968ba79",
+          "reasons": [
+            "Core:Platform"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        },
+        {
+          "line": 115,
+          "member_sha256": "a56c04eae957c4042c7c4d81f9b1ef04390387eb8b1137b5b50d45ee28ce2f95",
+          "reasons": [
+            "Core:Platform"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794"
+          },
+          "comparison_source": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "before_commit": "d757ee1c1e0623a194c3ade482ae1977144d631c",
+            "before_sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+            "current_sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+            ],
+            "full_diff": "diff --git a/scripts/bidi-isolated-packed-evidence-requalification.mjs b/scripts/bidi-isolated-packed-evidence-requalification.mjs\nindex 03c90789e..b4103128d 100644\n--- a/scripts/bidi-isolated-packed-evidence-requalification.mjs\n+++ b/scripts/bidi-isolated-packed-evidence-requalification.mjs\n@@ -186,7 +186,7 @@ export function inspectBidiIsolatedRequalification({root = rootDefault, readMemb\n   const frozen = JSON.parse(writes.get(roles.stores[0].path)), current = JSON.parse(writes.get(roles.stores[1].path));\n   const frozenEvidence = authoredUseReviewEvidence(frozen, line, afterRead, hash);\n   assert.equal(frozenEvidence.reviewed, 1446); assert.equal(frozenEvidence.insufficient, 0);\n-  const currentAdmission = currentAuthoredUseAdmission({current: scanCurrentAuthoredUses({root, readSource: read}),\n+  const currentAdmission = currentAuthoredUseAdmission({root,current: scanCurrentAuthoredUses({root, readSource: read}),\n     frozen: frozen.symbol_uses, candidate: current, line, readMember: afterRead});\n   assert.equal(currentAdmission.source_snapshot_valid, true); assert.equal(currentAdmission.review_evidence.reviewed, 178);\n   assert.equal(currentAdmission.review_evidence.insufficient, 0); assert.equal(currentAdmission.inventory.open, 130);\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/core",
+      "symbol": "ChangeDetectorRef",
+      "transition": {
+        "before_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c",
+        "before_sha256": "89e91390739e518a2a3e9dbdd8d75ff09dfcaa94bfe4bccc73d86f1e577c206c",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\nindex 6e6d07336..ddede6910 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,12 +6,13 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n+\n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {Platform} from '@angular/cdk/platform';\n import {_LegacyViewport as ViewportRuler} from '@ngx-compat/material-legacy/legacy-core';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -78,7 +79,7 @@ export class MatLegacyTabNav extends _MatTabNavBase {\n     changeDetectorRef: ChangeDetectorRef,\n     viewportRuler: ViewportRuler,\n     platform: Platform,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n   }\n@@ -119,7 +120,7 @@ export class MatLegacyTabLink extends _MatTabLinkBase implements OnDestroy {\n     @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n     @Attribute('tabindex') tabIndex: string,\n     focusMonitor: FocusMonitor,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n     this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+core@22.1.7_@angular+compiler@22.1.7_rxjs@7.8.2_zone.js@0.16.3/node_modules/@angular/core/types/_debug_node-chunk.d.ts",
+          "text_sha256": "b4d4ec62415c4e359e19e2168a57d77854e51839de96ac2bba571c02cece90af"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 74,
+          "member_sha256": "df3c28894b64074c6cdab70ac19c23c424928f4650f5ceb3afb954c933d7fd7d",
+          "reasons": [
+            "Core:ChangeDetectorRef"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 75,
+          "member_sha256": "944fe743f71bf469ef0077849054a22d46e3aa4934e3e3ed75e6f6815968ba79",
+          "reasons": [
+            "Core:ChangeDetectorRef"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794"
+          },
+          "comparison_source": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "before_commit": "d757ee1c1e0623a194c3ade482ae1977144d631c",
+            "before_sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+            "current_sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+            ],
+            "full_diff": "diff --git a/scripts/bidi-isolated-packed-evidence-requalification.mjs b/scripts/bidi-isolated-packed-evidence-requalification.mjs\nindex 03c90789e..b4103128d 100644\n--- a/scripts/bidi-isolated-packed-evidence-requalification.mjs\n+++ b/scripts/bidi-isolated-packed-evidence-requalification.mjs\n@@ -186,7 +186,7 @@ export function inspectBidiIsolatedRequalification({root = rootDefault, readMemb\n   const frozen = JSON.parse(writes.get(roles.stores[0].path)), current = JSON.parse(writes.get(roles.stores[1].path));\n   const frozenEvidence = authoredUseReviewEvidence(frozen, line, afterRead, hash);\n   assert.equal(frozenEvidence.reviewed, 1446); assert.equal(frozenEvidence.insufficient, 0);\n-  const currentAdmission = currentAuthoredUseAdmission({current: scanCurrentAuthoredUses({root, readSource: read}),\n+  const currentAdmission = currentAuthoredUseAdmission({root,current: scanCurrentAuthoredUses({root, readSource: read}),\n     frozen: frozen.symbol_uses, candidate: current, line, readMember: afterRead});\n   assert.equal(currentAdmission.source_snapshot_valid, true); assert.equal(currentAdmission.review_evidence.reviewed, 178);\n   assert.equal(currentAdmission.review_evidence.insufficient, 0); assert.equal(currentAdmission.inventory.open, 130);\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "transition": {
+        "before_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c",
+        "before_sha256": "89e91390739e518a2a3e9dbdd8d75ff09dfcaa94bfe4bccc73d86f1e577c206c",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\nindex 6e6d07336..ddede6910 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,12 +6,13 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n+\n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {Platform} from '@angular/cdk/platform';\n import {_LegacyViewport as ViewportRuler} from '@ngx-compat/material-legacy/legacy-core';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -78,7 +79,7 @@ export class MatLegacyTabNav extends _MatTabNavBase {\n     changeDetectorRef: ChangeDetectorRef,\n     viewportRuler: ViewportRuler,\n     platform: Platform,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n   }\n@@ -119,7 +120,7 @@ export class MatLegacyTabLink extends _MatTabLinkBase implements OnDestroy {\n     @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n     @Attribute('tabindex') tabIndex: string,\n     focusMonitor: FocusMonitor,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n     this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+core@22.1.7_@angular+compiler@22.1.7_rxjs@7.8.2_zone.js@0.16.3/node_modules/@angular/core/types/_debug_node-chunk.d.ts",
+          "text_sha256": "56c9bf5f3aa09a7c97b1eca9ecc1d8cf02cb02497eb38eb68a12d536f854de8e"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 68,
+          "member_sha256": "533781d52d0d559cd500209642d4719652cafd500a85425dd46f2b27b997cada",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_tabListContainer",
+          "text": "@ViewChild('tabListContainer', {static: true}) _tabListContainer: ElementRef;"
+        },
+        {
+          "line": 69,
+          "member_sha256": "e65ee8ce70e5655a07555e3563e1fedd0f384038c3f2775b6906b2192aed8393",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_tabList",
+          "text": "@ViewChild('tabList', {static: true}) _tabList: ElementRef;"
+        },
+        {
+          "line": 70,
+          "member_sha256": "aab8ad9d57c3674efa1de1dc8bf3d63784235ef41bb21a7c78bff62ab196c2bc",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_tabListInner",
+          "text": "@ViewChild('tabListInner', {static: true}) _tabListInner: ElementRef;"
+        },
+        {
+          "line": 71,
+          "member_sha256": "f0528b953b52a67c2878ee276b05db208f6c301e2f5f8779eca7c51a693a9ca3",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_nextPaginator",
+          "text": "@ViewChild('nextPaginator') _nextPaginator: ElementRef<HTMLElement>;"
+        },
+        {
+          "line": 72,
+          "member_sha256": "cb55d93ae52af14087f604f2f2f9d776930038ecd19cefb5ebb558b0bab8d278",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_previousPaginator",
+          "text": "@ViewChild('previousPaginator') _previousPaginator: ElementRef<HTMLElement>;"
+        },
+        {
+          "line": 74,
+          "member_sha256": "df3c28894b64074c6cdab70ac19c23c424928f4650f5ceb3afb954c933d7fd7d",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        },
+        {
+          "line": 114,
+          "member_sha256": "05776d0f92937dc66a31ef1cb880e2b7468f6dc3c8fff7ceb1639584924732de",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 69,
+          "member_sha256": "533781d52d0d559cd500209642d4719652cafd500a85425dd46f2b27b997cada",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_tabListContainer",
+          "text": "@ViewChild('tabListContainer', {static: true}) _tabListContainer: ElementRef;"
+        },
+        {
+          "line": 70,
+          "member_sha256": "e65ee8ce70e5655a07555e3563e1fedd0f384038c3f2775b6906b2192aed8393",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_tabList",
+          "text": "@ViewChild('tabList', {static: true}) _tabList: ElementRef;"
+        },
+        {
+          "line": 71,
+          "member_sha256": "aab8ad9d57c3674efa1de1dc8bf3d63784235ef41bb21a7c78bff62ab196c2bc",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_tabListInner",
+          "text": "@ViewChild('tabListInner', {static: true}) _tabListInner: ElementRef;"
+        },
+        {
+          "line": 72,
+          "member_sha256": "f0528b953b52a67c2878ee276b05db208f6c301e2f5f8779eca7c51a693a9ca3",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_nextPaginator",
+          "text": "@ViewChild('nextPaginator') _nextPaginator: ElementRef<HTMLElement>;"
+        },
+        {
+          "line": 73,
+          "member_sha256": "cb55d93ae52af14087f604f2f2f9d776930038ecd19cefb5ebb558b0bab8d278",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:PropertyDeclaration:_previousPaginator",
+          "text": "@ViewChild('previousPaginator') _previousPaginator: ElementRef<HTMLElement>;"
+        },
+        {
+          "line": 75,
+          "member_sha256": "944fe743f71bf469ef0077849054a22d46e3aa4934e3e3ed75e6f6815968ba79",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        },
+        {
+          "line": 115,
+          "member_sha256": "a56c04eae957c4042c7c4d81f9b1ef04390387eb8b1137b5b50d45ee28ce2f95",
+          "reasons": [
+            "Core:ElementRef"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794"
+          },
+          "comparison_source": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "before_commit": "d757ee1c1e0623a194c3ade482ae1977144d631c",
+            "before_sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+            "current_sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+            ],
+            "full_diff": "diff --git a/scripts/bidi-isolated-packed-evidence-requalification.mjs b/scripts/bidi-isolated-packed-evidence-requalification.mjs\nindex 03c90789e..b4103128d 100644\n--- a/scripts/bidi-isolated-packed-evidence-requalification.mjs\n+++ b/scripts/bidi-isolated-packed-evidence-requalification.mjs\n@@ -186,7 +186,7 @@ export function inspectBidiIsolatedRequalification({root = rootDefault, readMemb\n   const frozen = JSON.parse(writes.get(roles.stores[0].path)), current = JSON.parse(writes.get(roles.stores[1].path));\n   const frozenEvidence = authoredUseReviewEvidence(frozen, line, afterRead, hash);\n   assert.equal(frozenEvidence.reviewed, 1446); assert.equal(frozenEvidence.insufficient, 0);\n-  const currentAdmission = currentAuthoredUseAdmission({current: scanCurrentAuthoredUses({root, readSource: read}),\n+  const currentAdmission = currentAuthoredUseAdmission({root,current: scanCurrentAuthoredUses({root, readSource: read}),\n     frozen: frozen.symbol_uses, candidate: current, line, readMember: afterRead});\n   assert.equal(currentAdmission.source_snapshot_valid, true); assert.equal(currentAdmission.review_evidence.reviewed, 178);\n   assert.equal(currentAdmission.review_evidence.insufficient, 0); assert.equal(currentAdmission.inventory.open, 130);\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    },
+    {
+      "file": "legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "transition": {
+        "before_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c",
+        "before_sha256": "89e91390739e518a2a3e9dbdd8d75ff09dfcaa94bfe4bccc73d86f1e577c206c",
+        "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+        "current_sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "commits": [
+          "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+        ],
+        "full_diff": "diff --git a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\nindex 6e6d07336..ddede6910 100644\n--- a/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,12 +6,13 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n+\n+import {LEGACY_ANIMATION_MODE} from '@ngx-compat/material-legacy/legacy-core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {Platform} from '@angular/cdk/platform';\n import {_LegacyViewport as ViewportRuler} from '@ngx-compat/material-legacy/legacy-core';\n import {\n-  ANIMATION_MODULE_TYPE,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -78,7 +79,7 @@ export class MatLegacyTabNav extends _MatTabNavBase {\n     changeDetectorRef: ChangeDetectorRef,\n     viewportRuler: ViewportRuler,\n     platform: Platform,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n   }\n@@ -119,7 +120,7 @@ export class MatLegacyTabLink extends _MatTabLinkBase implements OnDestroy {\n     @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n     @Attribute('tabindex') tabIndex: string,\n     focusMonitor: FocusMonitor,\n-    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n+    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n   ) {\n     super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n     this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n"
+      },
+      "minimum_public_declarations": [
+        {
+          "path": "node_modules/.pnpm/@angular+core@22.1.7_@angular+compiler@22.1.7_rxjs@7.8.2_zone.js@0.16.3/node_modules/@angular/core/types/_debug_node-chunk.d.ts",
+          "text_sha256": "2d655278d6ddcdc0fb59a0ef75e21c2c5c9fdb1b8b5e7c0c50d5fbd753e02620"
+        }
+      ],
+      "prior_members": [
+        {
+          "line": 74,
+          "member_sha256": "df3c28894b64074c6cdab70ac19c23c424928f4650f5ceb3afb954c933d7fd7d",
+          "reasons": [
+            "Core:NgZone"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        },
+        {
+          "line": 114,
+          "member_sha256": "05776d0f92937dc66a31ef1cb880e2b7468f6dc3c8fff7ceb1639584924732de",
+          "reasons": [
+            "Core:NgZone"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "current_members": [
+        {
+          "line": 75,
+          "member_sha256": "944fe743f71bf469ef0077849054a22d46e3aa4934e3e3ed75e6f6815968ba79",
+          "reasons": [
+            "Core:NgZone"
+          ],
+          "id": "MatLegacyTabNav:Constructor:constructor",
+          "text": "constructor(\n    elementRef: ElementRef,\n    @Optional() dir: Directionality,\n    ngZone: NgZone,\n    changeDetectorRef: ChangeDetectorRef,\n    viewportRuler: ViewportRuler,\n    platform: Platform,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(elementRef, dir, ngZone, changeDetectorRef, viewportRuler, platform, animationMode);\n  }"
+        },
+        {
+          "line": 115,
+          "member_sha256": "a56c04eae957c4042c7c4d81f9b1ef04390387eb8b1137b5b50d45ee28ce2f95",
+          "reasons": [
+            "Core:NgZone"
+          ],
+          "id": "MatLegacyTabLink:Constructor:constructor",
+          "text": "constructor(\n    tabNavBar: MatLegacyTabNav,\n    elementRef: ElementRef,\n    ngZone: NgZone,\n    platform: Platform,\n    @Optional() @Inject(MAT_RIPPLE_GLOBAL_OPTIONS) globalRippleOptions: RippleGlobalOptions | null,\n    @Attribute('tabindex') tabIndex: string,\n    focusMonitor: FocusMonitor,\n    @Optional() @Inject(LEGACY_ANIMATION_MODE) animationMode?: string,\n  ) {\n    super(tabNavBar, elementRef, globalRippleOptions, tabIndex, focusMonitor, animationMode);\n    this._tabLinkRipple = new RippleRenderer(this, ngZone, elementRef, platform);\n    this._tabLinkRipple.setupTriggerEvents(elementRef.nativeElement);\n  }"
+        }
+      ],
+      "historical_support": [
+        {
+          "reference": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794"
+          },
+          "comparison_source": {
+            "path": "scripts/bidi-isolated-packed-evidence-requalification.mjs",
+            "before_commit": "d757ee1c1e0623a194c3ade482ae1977144d631c",
+            "before_sha256": "cfe4a91ab31cb5c3db1db81648ccd5b57623cba736745ea4abb25a8b85b59794",
+            "current_sha256": "78c95f9fa130adc675e1400462ea429562031edc1f57ddb5b04f6c19965f13d1",
+            "current_commit": "9a5fac0b285f5663d1b8e00f9df3ef34b7c26a4c",
+            "commits": [
+              "547abe83d86c4682a173a6e01d2c783b6bb1d855"
+            ],
+            "full_diff": "diff --git a/scripts/bidi-isolated-packed-evidence-requalification.mjs b/scripts/bidi-isolated-packed-evidence-requalification.mjs\nindex 03c90789e..b4103128d 100644\n--- a/scripts/bidi-isolated-packed-evidence-requalification.mjs\n+++ b/scripts/bidi-isolated-packed-evidence-requalification.mjs\n@@ -186,7 +186,7 @@ export function inspectBidiIsolatedRequalification({root = rootDefault, readMemb\n   const frozen = JSON.parse(writes.get(roles.stores[0].path)), current = JSON.parse(writes.get(roles.stores[1].path));\n   const frozenEvidence = authoredUseReviewEvidence(frozen, line, afterRead, hash);\n   assert.equal(frozenEvidence.reviewed, 1446); assert.equal(frozenEvidence.insufficient, 0);\n-  const currentAdmission = currentAuthoredUseAdmission({current: scanCurrentAuthoredUses({root, readSource: read}),\n+  const currentAdmission = currentAuthoredUseAdmission({root,current: scanCurrentAuthoredUses({root, readSource: read}),\n     frozen: frozen.symbol_uses, candidate: current, line, readMember: afterRead});\n   assert.equal(currentAdmission.source_snapshot_valid, true); assert.equal(currentAdmission.review_evidence.reviewed, 178);\n   assert.equal(currentAdmission.review_evidence.insufficient, 0); assert.equal(currentAdmission.inventory.open, 130);\n"
+          }
+        }
+      ],
+      "previous_review": {
+        "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+        "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+      }
+    }
+  ],
+  "source_controls": {
+    "node": "v24.21.0",
+    "rows": 17,
+    "constructor_and_source_mutations_rejected": 37,
+    "scope": "peer role and explicit constructor source transition only"
+  },
+  "scope": "Twelve retained named peer source roles in form field, tab group, and public tab navigation wrappers. Historical supporting bytes for changed sources are Git comparison data. The owned mode policy and tab-nav base behavior are separate qualifications.",
+  "g11_claim": "not-passed"
+}
