@@ -348,7 +348,7 @@ class CurrentSassToolReferences:
             bidi_owner_before=_git_images(self.root,[dict(commit=bidi_owner['source_base'],path=bidi_owner['before']['path'])])[(bidi_owner['source_base'],bidi_owner['before']['path'])];_matches(bidi_owner_before,bidi_owner['before']);bidi_owner_after=_edited(bidi_owner_before,bidi_owner['edits']);_matches(bidi_owner_after,bidi_owner['after'])
             owner38=json.loads(self._member(dict(path='compatibility/rc/current-inventory-frozen-38-owner-source-v1.json',sha256='453ba175383681f16a03a568039a298da916c79bd6b20b7a3592e90a68220aad',bytes=7908)));assert owner38['schema_version']==1 and owner38['role']=='current-inventory-frozen-38-owner-source-successor' and owner38['source_base']=='5b6aa9a1dba79b52d63c712c261aa5914bba2f2a' and owner38['source_only'] is True and owner38['historical_programs_executed'] is False and owner38['artifact_or_audit_admission_granted'] is False and owner38['g11_claim']=='not-passed' and owner38['before']==bidi_owner['after'];subprocess.check_call(['git','--no-replace-objects','merge-base','--is-ancestor',owner38['source_base'],'HEAD'],cwd=self.root,env=bidi_env);assert _git_images(self.root,[dict(commit=owner38['source_base'],path=owner38['before']['path'])])[(owner38['source_base'],owner38['before']['path'])]==bidi_owner_after;owner38_bytes=_edited(bidi_owner_after,owner38['edits']);_matches(owner38_bytes,owner38['after']);self._member(owner38['roster_packet'])
             owner_source = json.loads(self._member(dict(path='compatibility/rc/current-sass-inventory-owner-source-v1.json',
-                sha256='2e2dc9b9b8a02291f20d0f4708aff606fc96f65b5f4385bf07909765ce71eb12', bytes=92878)))
+                sha256='687077fb033c2362a0595cdbc7869d54aa2a821f4d3104737db56bbe9dcd3e1c', bytes=93480)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             owner_path = bidi_owner['before']['path']
@@ -846,7 +846,7 @@ class CurrentSassToolReferences:
         inspection_scope_path = 'scripts/current-sass-inspection-scope.mjs'
         inspection_scope_continuation = tool_history.get(inspection_scope_path)
         def cold_data(ref):
-            if ref['path'] in (inspection_scope_path, 'scripts/upstream-chip-lifecycle-admission.mjs') and ref['path'] in tool_history:
+            if ref['path'] in (inspection_scope_path, 'scripts/upstream-chip-lifecycle-admission.mjs', 'compatibility/rc/fixed-report-catalog.json') and ref['path'] in tool_history:
                 transition, _ = tool_history[ref['path']]
                 live = self._member(transition['after'])
                 selected = _metadata(ref)
@@ -2095,7 +2095,7 @@ class CurrentSassToolReferences:
             assert len(v5['authored_support']) == 1 and v5['authored_support'][0]['path'] == 'compatibility/rc/current-native-tab-downstream-source-epochs-v5.json'
             self._member(v5['authored_support'][0])
             ref = v5['additional_inputs'][0]
-            assert self._member(ref) == images[(V5_COMMIT, ref['path'])]
+            assert cold_data(ref) == images[(V5_COMMIT, ref['path'])]
 
         # Historical comparison bytes are never returned by the physical reader.
         def v4_comparison(ref):
