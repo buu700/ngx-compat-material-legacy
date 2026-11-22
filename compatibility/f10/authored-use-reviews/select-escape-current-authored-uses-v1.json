@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "Current authored Select Escape source uses",
+  "source_scope_only": true,
+  "reviews": [
+    {
+      "file": "legacy-select/internal/select-base.ts",
+      "module": "@angular/cdk/keycodes",
+      "symbol": "ESCAPE",
+      "candidate_source_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Select Escape source review",
+      "decision": "CDK 22.1.7 exports ESCAPE as the keycode constant. The owned overlay subscription compares KeyboardEvent.keyCode and checks modifiers before preventing default and requesting the select close. Close completion and interruption timing require their own packed overlay evidence.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/select-escape-20-source-v1.json",
+          "sha256": "a7e12b97ff6e0831bd109411ed544edb75c8fae5113dc8a7556d60194ed64c4a",
+          "bytes": 1443340
+        },
+        {
+          "path": "compatibility/rc/keycode-peer-sources/cdk-22.1.7-keycodes.d.ts",
+          "sha256": "351a9bd10d8ff460f6dc4b5c459a4c6d8b98d5f0792e4d0b47e9ef123a4be950",
+          "bytes": 4586
+        }
+      ]
+    },
+    {
+      "file": "legacy-select/internal/select-base.ts",
+      "module": "@angular/core",
+      "symbol": "AfterViewInit",
+      "candidate_source_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Select Escape source review",
+      "decision": "Angular Core 22.1.7 exposes the AfterViewInit lifecycle interface. The class implements its public method to subscribe after the overlay query resolves, with guards for teardown, a missing overlay, and an existing subscription. The interface introduces no injection token and does not establish runtime dispatch.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/select-escape-20-source-v1.json",
+          "sha256": "a7e12b97ff6e0831bd109411ed544edb75c8fae5113dc8a7556d60194ed64c4a",
+          "bytes": 1443340
+        },
+        {
+          "path": "compatibility/rc/peer-type-sources/core-22.1.7.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+          "bytes": 379836
+        }
+      ]
+    },
+    {
+      "file": "legacy-select/internal/select-base.ts",
+      "module": "@angular/core",
+      "symbol": "Injector",
+      "candidate_source_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Select Escape source review",
+      "decision": "The optional constructor field still uses Angular Core’s public Injector type. The Escape source transition does not use this injector in its overlay subscription or alter the constructor parameter. Existing DI and compatibility evidence retains its original scope.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/select-escape-20-source-v1.json",
+          "sha256": "a7e12b97ff6e0831bd109411ed544edb75c8fae5113dc8a7556d60194ed64c4a",
+          "bytes": 1443340
+        },
+        {
+          "path": "compatibility/rc/peer-type-sources/core-22.1.7.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+          "bytes": 379836
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-use-sixteen-v1.json",
+          "sha256": "0691792db641a0aac707a6e745f7891ee6b428be547969f751e123fc235043d4",
+          "bytes": 18053
+        },
+        {
+          "path": "compatibility/rc/current-authored-use-sixteen-source-evidence-v1.json",
+          "sha256": "dafe1f9f671606a533814f53ec1ac71fc3ef1ce33b8a057ed8138f0b9ea7fb8e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/packed-cva-current-source-boundaries.json",
+          "sha256": "84f609ff5cec53d6ce94da5dffd365df09aeea79f59776378d277574d0191295"
+        }
+      ]
+    },
+    {
+      "file": "legacy-select/internal/select-base.ts",
+      "module": "@angular/core",
+      "symbol": "signal",
+      "candidate_source_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Select Escape source review",
+      "decision": "The owned select retains the Angular Core signal that stores the disableRipple value behind the existing accessor pair. The new Escape handler does not read or write that signal. This continuation preserves the original public-source judgment and its independently scoped runtime obligations.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/select-escape-20-source-v1.json",
+          "sha256": "a7e12b97ff6e0831bd109411ed544edb75c8fae5113dc8a7556d60194ed64c4a",
+          "bytes": 1443340
+        },
+        {
+          "path": "compatibility/rc/peer-type-sources/core-22.1.7.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+          "bytes": 379836
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-use-new-routes-v1.json",
+          "sha256": "b502f3d735fb4b327edc87ea2badcc511fc579f06e707f2b9d7a934362fe03d7",
+          "bytes": 7854
+        },
+        {
+          "path": "compatibility/rc/current-authored-use-new-routes-source-evidence-v1.json",
+          "sha256": "ce4d574f99338b535e596c84564f88bf49d994139fe298c3b5820ef020eb618e"
+        }
+      ]
+    },
+    {
+      "file": "legacy-select/internal/select-base.ts",
+      "module": "@angular/material/select",
+      "symbol": "MAT_SELECT_CONFIG",
+      "candidate_source_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Select Escape source review",
+      "decision": "The optional Material select configuration token and typed constructor parameter remain the same. The new view hook handles an existing overlay and does not read or modify the provider. Existing token identity and DI compatibility evidence retains its original scope.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/select-escape-20-source-v1.json",
+          "sha256": "a7e12b97ff6e0831bd109411ed544edb75c8fae5113dc8a7556d60194ed64c4a",
+          "bytes": 1443340
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-use-sixteen-v1.json",
+          "sha256": "0691792db641a0aac707a6e745f7891ee6b428be547969f751e123fc235043d4",
+          "bytes": 18053
+        },
+        {
+          "path": "compatibility/rc/current-authored-use-sixteen-source-evidence-v1.json",
+          "sha256": "dafe1f9f671606a533814f53ec1ac71fc3ef1ce33b8a057ed8138f0b9ea7fb8e"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/component-config-callers.json",
+          "sha256": "24cb5555d22af0f57332d6c1eb236c6afb30aaaf12dfe884d54009b5c5ee097e"
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed",
+  "artifact_or_audit_admission_granted": false
+}
