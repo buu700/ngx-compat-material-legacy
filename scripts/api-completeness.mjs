@@ -37,6 +37,7 @@ import {tableDefinitionContract,tableDefinitionObservationProblems} from './api-
 import {TAB_PORTAL_SYMBOL,tabPortalObservationProblems} from './api-tab-portal-context.mjs';
 import {tabBodyObservationProblems} from './api-tab-body-context.mjs';
 import {ownedMotionProfile,ownedSelectMotionProblems} from './api-owned-motion-context.mjs';
+import {formInjectorObservationProblems} from './api-form-injector-21x.mjs';
 import {MENU_ITEM_SYMBOL, approvedMenuItemContract} from './menu-item-construction-contract.mjs';
 import {TABLE_SYMBOL, approvedTableContract, tableConstructionObservationComplete} from './table-construction-contract.mjs';
 import {RIPPLE_SYMBOL,approvedRippleContract} from './ripple-construction-contract.mjs';
@@ -448,11 +449,11 @@ if (isMain) {
   const extracted = extractLibraryPackage(tarball, {parentDir: join(root, 'artifacts/local/api-di-consumer')});
   const differences = loadDifferences();
   const allowlist = JSON.parse(readFileSync(allowlistPath, 'utf8'));
-  const declared = observeDeclarations(surface, readDts(extracted.packageRoot), differences, allowlist,
-    {tarball, packageRoot: extracted.packageRoot, referenceRoot: refRoot});
-  const diRows = await observeRuntimeDi(extracted.packageRoot, surface.symbols);
+  const context = {tarball, packageRoot: extracted.packageRoot, referenceRoot: refRoot};
+  const declared = observeDeclarations(surface, readDts(extracted.packageRoot), differences, allowlist, context);
+  const diRows = await observeRuntimeDi(extracted.packageRoot, surface.symbols, [], undefined, context);
   const diRecords = JSON.parse(readFileSync(join(root, 'compatibility/rc/api/di-differences.json'), 'utf8')).differences || [];
-  const diSettled = diRows.map(row => settleDi(row, diRecords));
+  const diSettled = diRows.map(row => settleDi(row, diRecords, context));
   const summary = summarizeDiscrepancies(declared.observations);
   const exportFails = [
     ...declared.entryResults.filter(item => item.result !== 'pass'),
@@ -515,7 +516,7 @@ if (isMain) {
   }
 }
 
-export function settleDi(row, records) {
+export function settleDi(row, records, context) {
   row={...row,problems:[...row.problems,...publicParentTokenRoleObservationProblems(row),...requiredParentContextObservationProblems(row),...callerConfigObservationProblems(row),...ownedDialogFocusObservationProblems(row),...menuContentObservationProblems(row),...simpleSnackObservationProblems(row),...dialogOpenerObservationProblems(row),...autocompleteObservationProblems(row),...tabBodyObservationProblems(row),...tabPortalObservationProblems(row),...tableDefinitionObservationProblems(row),...inputObservationProblems(row)]};
   if(row.symbol.symbol_id===RIPPLE_SYMBOL){
     const contract=approvedRippleContract(row.symbol),problems=[...row.problems,...rippleFactoryObservationProblems(row,contract)];
@@ -526,6 +527,7 @@ export function settleDi(row, records) {
 
   if(ownedMotionProfile(row.symbol.symbol_id))
     row={...row,problems:[...row.problems,...ownedSelectMotionProblems(row.factory_owned_motion_context,row.symbol.symbol_id)]};
+  row = {...row, problems: [...row.problems, ...formInjectorObservationProblems(row, context)]};
   if(['legacy-tabs/primary/MatLegacyTabLink','legacy-tabs/primary/_MatLegacyTabLinkBase'].includes(row.symbol.symbol_id)){
     const parent=row.factory_parent_construction;
     const original=originalFactoryContract('/original/src/material/legacy-tabs/tab-nav-bar/tab-nav-bar.ts','MatLegacyTabNav');

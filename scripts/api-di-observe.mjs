@@ -12,6 +12,7 @@ import {createPublicFactoryContext} from './api-public-node-context.mjs';
 import {attributeFactoryContract,executeAttributeFactory,challengeAttributeDetectorScopes} from './api-attribute-factory.mjs';
 import {partitionPublicConstructorRequests} from './api-public-constructor-internals.mjs';
 import {ownedMotionProfile,partitionOwnedSelectMotion} from './api-owned-motion-context.mjs';
+import {FORM_INJECTOR_21X, partitionFormInjector} from './api-form-injector-21x.mjs';
 import {originalPublicParentTokenRole} from './api-public-parent-token-role.mjs';
 import {captureFactoryConstructorInputs} from './api-factory-constructor-inputs.mjs';
 import {requiredParentFactoryProfile,observeRequiredParentInputs} from './api-required-parent-context.mjs';
@@ -80,8 +81,8 @@ function isOriginalModule(symbol){
     ||factory.declaration_kind==='published-jit-decorators'&&/\bNgModule\(/.test(factory.declaration)));
 }
 
-export async function observePublicNodeFactory(value,core,packageRoot,symbol,symbols,importModule,{providers=[],constructorFactory,tableParentKind='legacy',inputParentKind='legacy'}={}){
-  let fixture,factory,parentExecution,requiredParent,requiredParentType,requiredParentToken,requiredParentCapture;
+export async function observePublicNodeFactory(value,core,packageRoot,symbol,symbols,importModule,{providers=[],constructorFactory,tableParentKind='legacy',inputParentKind='legacy',artifactContext}={}){
+  let fixture,factory,parentExecution,requiredParent,requiredParentType,requiredParentToken,requiredParentCapture,originalFormCapture;
   let requiredParentDestroyed=false,parentLifetimeSubscription;
   let callerConfig,menuContentState,simpleSnack,dialogOpener,autocompleteCapture,tabPortalParent,tabPortalState,tableDefinitionCapture,inputLifetime,inputBehavior;
   const menuContent=menuContentContract(symbol);
@@ -244,6 +245,15 @@ export async function observePublicNodeFactory(value,core,packageRoot,symbol,sym
       autocompleteCapture?.restore();
       if((requiredParent||callerConfig||captureMotionMode||menuContent||simpleSnack||dialogOpener||autocompleteCapture||tabBody||tabPortal||tableDefinition||input)&&factory.outcome==='returned'){
         requiredParentCapture=factory.value;factory.value=requiredParentCapture.value;
+        if (symbol.symbol_id === FORM_INJECTOR_21X) {
+          const form = partitionFormInjector({symbol, Type: value, core, fixture, captured: requiredParentCapture,
+            requests: factory.requests, context: artifactContext});
+          if (form) {
+            factory.requests = form.requests;
+            factory.formInjectorContext = form.observation;
+            originalFormCapture = form.originalCapture;
+          }
+        }
         if(requiredParent)factory.requiredParentContext=observeRequiredParentInputs(requiredParent,requiredParentCapture,
           fixture,requiredParentType,requiredParentToken,core);
         if(callerConfig)factory.callerConfigContext=observeCallerConfigInputs(callerConfig,requiredParentCapture,fixture,core);
@@ -290,7 +300,8 @@ export async function observePublicNodeFactory(value,core,packageRoot,symbol,sym
         {core:resolve(packageRoot,'fesm2022/ngx-compat-material-legacy-legacy-core.mjs'),
          caller:resolve(packageRoot,'fesm2022',`ngx-compat-material-legacy-${ownedMotionProfile(symbol.symbol_id).family}.mjs`)},
         runFactory,fixture.element.injector,factory.value,symbol.symbol_id,
-        {familyExports:await loadRuntimeModule(packageRoot,symbol.family,'primary'),originalSymbol:symbol,constructorCapture:requiredParentCapture});
+        {familyExports:await loadRuntimeModule(packageRoot,symbol.family,'primary'),originalSymbol:symbol,
+          constructorCapture:originalFormCapture??requiredParentCapture});
       factory.requests=partition.requests;factory.ownedMotionContext=partition.observation;
     }
     if(tabPortal&&factory.outcome==='returned'){
@@ -563,7 +574,7 @@ export function injectionTokenMatches(value, InjectionToken, expectedDescription
   return value instanceof InjectionToken && String(value) === `InjectionToken ${expectedDescription}`;
 }
 
-export async function observeRuntimeDi(packageRoot, symbols, differences = [], importModule = spec => import(spec)) {
+export async function observeRuntimeDi(packageRoot, symbols, differences = [], importModule = spec => import(spec), artifactContext) {
   const core=await importModule('@angular/core');
   const {Injector, InjectionToken, runInInjectionContext, isDevMode}=core;
   await importModule('@angular/compiler');
@@ -598,7 +609,7 @@ export async function observeRuntimeDi(packageRoot, symbols, differences = [], i
       ? await observeTableFactory(value, loaded, importModule) : symbol.symbol_id===RIPPLE_SYMBOL
       ? await observeRippleFactory(value,loaded,importModule,runFactory) : await observeMenuItemFactory(value, loaded, importModule)
       : originalKind==='invalid' ? runFactory(value.ɵfac,Injector,runInInjectionContext)
-      : await observePublicNodeFactory(value,core,packageRoot,symbol,symbols,importModule);
+      : await observePublicNodeFactory(value,core,packageRoot,symbol,symbols,importModule,{artifactContext});
     const observed = factory.requests;
     const publicNodeRequests=[];
     const runtimeRequests=[];
@@ -641,7 +652,7 @@ export async function observeRuntimeDi(packageRoot, symbols, differences = [], i
         }
       }
     }
-    results.push({symbol, problems, runtime_context, factory_unresolved_provider_labels:observed.filter(request=>request.unresolved).map(request=>request.label), factory_outcome:factory.outcome, factory_error:factory.error, factory_error_stack:factory.errorStack||null, original_factory_kind:symbol.shape.originalFactory?.deps_kind ?? null, original_inherited_factory:symbol.shape.originalFactory?.inherited_factory?.name ?? null, effective_original_factory_kind:originalKind ?? null, factory_context:factory.context, factory_context_modules:factory.callerModules || [], factory_node_kind:factory.nodeKind || null, factory_constructor_evidence:factory.constructorEvidence || [], factory_compiler_observation:factory.compilerObservation || null, factory_peer_constructor_partition:factory.peerConstructorPartition || null, factory_parent_construction:factory.parentConstruction || null, factory_required_parent_context:factory.requiredParentContext || null, factory_caller_config_context:factory.callerConfigContext || null, factory_owned_dialog_focus_context:factory.ownedDialogFocusContext || null, factory_menu_content_context:factory.menuContentContext || null, factory_simple_snack_context:factory.simpleSnackContext || null, factory_dialog_opener_context:factory.dialogOpenerContext || null, factory_autocomplete_context:factory.autocompleteContext || null, factory_tab_body_context:factory.tabBodyContext || null, factory_tab_portal_parent_context:factory.tabPortalParentContext || null, factory_tab_portal_context:factory.tabPortalContext || null, factory_table_definition_context:factory.tableDefinitionContext || null, factory_input_context:factory.inputContext || null, factory_owned_motion_context:factory.ownedMotionContext || null, runtime_requests:observed.map((request,index)=>({...runtimeRequests[index],observation_evidence:request.evidence || 'public Injector request trace',observed_label:request.label,optional:Boolean(request.optional),self:Boolean(request.self),skipSelf:Boolean(request.skipSelf),host:Boolean(request.host),unresolved:Boolean(request.unresolved)})), factory_returned_owned_instance:factory.outcome==='returned' && (construction ? factory.behaviorProblems.length===0 : factory.value instanceof value), constructor_attributes:[...new Set(symbol.shape.originalFactoryContext ? symbol.shape.originalFactoryContext.factory_parameters?.filter(param=>param.attribute).map(param=>param.attribute) || [] : [...(symbol.shape.originalFactory?.inherited_factory?.attributes || []),...(symbol.shape.diParams || []).filter(param=>param.attribute).map(param=>param.attribute)])], observed: observed.map(item => `${item.label}${item.optional ? '?' : ''}`),
+    results.push({symbol, problems, runtime_context, factory_unresolved_provider_labels:observed.filter(request=>request.unresolved).map(request=>request.label), factory_outcome:factory.outcome, factory_error:factory.error, factory_error_stack:factory.errorStack||null, original_factory_kind:symbol.shape.originalFactory?.deps_kind ?? null, original_inherited_factory:symbol.shape.originalFactory?.inherited_factory?.name ?? null, effective_original_factory_kind:originalKind ?? null, factory_context:factory.context, factory_context_modules:factory.callerModules || [], factory_node_kind:factory.nodeKind || null, factory_constructor_evidence:factory.constructorEvidence || [], factory_compiler_observation:factory.compilerObservation || null, factory_peer_constructor_partition:factory.peerConstructorPartition || null, factory_parent_construction:factory.parentConstruction || null, factory_required_parent_context:factory.requiredParentContext || null, factory_caller_config_context:factory.callerConfigContext || null, factory_owned_dialog_focus_context:factory.ownedDialogFocusContext || null, factory_menu_content_context:factory.menuContentContext || null, factory_simple_snack_context:factory.simpleSnackContext || null, factory_dialog_opener_context:factory.dialogOpenerContext || null, factory_autocomplete_context:factory.autocompleteContext || null, factory_tab_body_context:factory.tabBodyContext || null, factory_tab_portal_parent_context:factory.tabPortalParentContext || null, factory_tab_portal_context:factory.tabPortalContext || null, factory_table_definition_context:factory.tableDefinitionContext || null, factory_input_context:factory.inputContext || null, factory_owned_motion_context:factory.ownedMotionContext || null, factory_form_injector_context:factory.formInjectorContext || null, runtime_requests:observed.map((request,index)=>({...runtimeRequests[index],observation_evidence:request.evidence || 'public Injector request trace',observed_label:request.label,optional:Boolean(request.optional),self:Boolean(request.self),skipSelf:Boolean(request.skipSelf),host:Boolean(request.host),unresolved:Boolean(request.unresolved)})), factory_returned_owned_instance:factory.outcome==='returned' && (construction ? factory.behaviorProblems.length===0 : factory.value instanceof value), constructor_attributes:[...new Set(symbol.shape.originalFactoryContext ? symbol.shape.originalFactoryContext.factory_parameters?.filter(param=>param.attribute).map(param=>param.attribute) || [] : [...(symbol.shape.originalFactory?.inherited_factory?.attributes || []),...(symbol.shape.diParams || []).filter(param=>param.attribute).map(param=>param.attribute)])], observed: observed.map(item => `${item.label}${item.optional ? '?' : ''}`),
       ...(construction ? {approved_construction: {profile_id: construction.profile_id,
         contract_sha256: construction.contract_sha256, context: factory.context,
         behavior_problems: factory.behaviorProblems, counts: factory.counts,
