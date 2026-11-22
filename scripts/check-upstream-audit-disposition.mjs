@@ -19,7 +19,7 @@
  *   node scripts/check-upstream-audit-disposition.mjs --admission --line main
  */
 import {createHash} from 'node:crypto';
-import {existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {authoredUseInventory, authoredUseReviewEvidence, authoredUseReviewEvidencePhysical} from './authored-use-inventory.mjs';
@@ -204,7 +204,7 @@ function evidenceClass(entry) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return 'unreadable';
     if (rulesJsBuildScope && !rulesJsBuildEntryEvidenceOk({root,read:readRegularRepoBytes,entry,body,
       line:line||body.line})) return 'invalid-rules-js-build-scope';
-    if (sassInspectionScope && !sassInspectionEntryEvidenceOk({root,read:readRegularRepoBytes,entry,body,
+    if (sassInspectionScope && !sassInspectionEntryEvidenceOk({root,read:readSassInspectionSource,entry,body,
       line:line||body.line})) return 'invalid-sass-inspection-scope';
     if (requiresChipLifecycleScope(entry,entry.individual_proof) || body.role === CHIP_LIFECYCLE_SCOPE_ROLE) {
       const readMember = rel => {const member=regularRepoMember(rel);return member?readFileSync(member):null;};
@@ -300,6 +300,29 @@ function readRegularRepoBytes(rel) {
   }
   if (!stat.isFile()) throw new Error('source member is not a regular file');
   return readFileSync(file);
+}
+
+function readSassInspectionSource(rel) {
+  if (typeof rel !== 'string') return readRegularRepoBytes(rel);
+  const peer = /^node_modules\/(@angular\/(?:cdk|core|material)|@angular\/compiler|rxjs|sass)\/(.+)$/.exec(rel);
+  if (!peer) return readRegularRepoBytes(rel);
+
+  const [, name, member] = peer;
+  if ((name === '@angular/compiler' || name === 'rxjs') && member !== 'package.json') {
+    throw new Error('unregistered Sass inspection peer member');
+  }
+  if (name === 'sass' && !['package.json', 'sass.node.js', 'sass.dart.js'].includes(member)) {
+    throw new Error('unregistered Sass inspection compiler member');
+  }
+  const modules = join(root, 'node_modules');
+  const parent = name.startsWith('@angular/') ? join(modules, '@angular') : modules;
+  if (!lstatSync(modules).isDirectory() || !lstatSync(parent).isDirectory()) {
+    throw new Error('invalid Sass inspection dependency directory');
+  }
+  const packageRoot = realpathSync(join(modules, name));
+  const manifest = readEvidenceMember(packageRoot, 'package.json');
+  if (JSON.parse(manifest).name !== name) throw new Error('wrong Sass inspection dependency identity');
+  return member === 'package.json' ? manifest : readEvidenceMember(packageRoot, member);
 }
 
 function individualPatchBound(entry, proof) {
