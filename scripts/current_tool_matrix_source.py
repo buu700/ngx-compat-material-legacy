@@ -142,6 +142,16 @@ class CurrentToolMatrixSource:
                 for value in x.values():remove_case(value)
         remove_case(b);_require(len(removed)==1 and b==a)
         auto=auto_packet['transition'];_require(auto['path']=='projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts' and auto['parent']==change['parent'] and auto['commit']==change['commit']);auto_before,auto_after=exact(auto);_require(len(auto['edits'])==1 and auto['edits'][0]['before']=='' and auto['edits'][0]['after']=='      providers: [LEGACY_NOOP_ANIMATIONS],\n')
+        noop_ref = dict(path='compatibility/rc/main-autocomplete-noop-test-source-v1.json',
+            sha256='0d4427b863595f505d7cdaf8fc7a6fe1fa648eb7f3df2e98dacd332e8d0f437a', bytes=1238)
+        noop_raw = _physical(self.root, noop_ref['path'])
+        _match(noop_raw, noop_ref)
+        noop = json.loads(noop_raw)
+        _require(noop['schema_version'] == 1 and noop['role'] == 'main-autocomplete-owned-noop-test-source'
+            and noop['source_only'] is True and noop['line'] == 'main' and noop['g11_claim'] == 'not-passed')
+        _require(noop['before'] == auto['after'])
+        noop_before, noop_after = exact(dict(noop, path=auto['path']))
+        _require(noop_before == auto_after and _physical(self.root, auto['path']) == noop_after)
         _require(inv['candidate_before_commit']=='768dfecc21b297e9c4d89940283c63c31a03dab2' and inv['candidate_after_commit']=='2c51dc4e31c4dd08d2ec15af0c360bfdddd676ce');inventory=inv['transition'];_require(inventory['path']=='testing/legacy-runner/historical-inventory.json' and inventory['parent']=='cd7830f9f2feeeb639ac0dd99efcd3dc610a22c2' and inventory['commit']=='ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab');hint_git('merge-base','--is-ancestor',inv['candidate_before_commit'],inv['candidate_after_commit']);hint_git('merge-base','--is-ancestor',inv['candidate_after_commit'],inventory['parent']);inventory_before,inventory_after=exact(inventory)
         candidates=['projects/ngx-material-legacy/'+p for p in ['legacy-autocomplete/autocomplete.spec.ts','legacy-core/option/option.spec.ts','legacy-menu/menu.spec.ts','legacy-select/select.spec.ts','legacy-table/table.spec.ts','legacy-tabs/tab-header.spec.ts','legacy-tooltip/tooltip.spec.ts']];_require([r['path'] for r in inv['changed']]==candidates)
         a,b=json.loads(inventory_before),json.loads(inventory_after);_require(len(a['rows'])==len(b['rows'])==57 and len(a['shared_suite_shims'])==21);changed=[]
@@ -237,7 +247,7 @@ class CurrentToolMatrixSource:
             if ref['path']==win['path']:
                 _require(ref==win['before']);return frames[win['path']]['last']
             if ref['path']==auto['path']:
-                _require(ref==auto['before']);return auto['after']
+                _require(ref==auto['before']);return noop['after']
             frame=frames.get(ref['path'])
             if frame:
                 _require(ref in (frame['first'],frame['last']));return frame['last']
@@ -249,7 +259,7 @@ class CurrentToolMatrixSource:
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, roster_ref, hint_ref, motion_ref,window_ref,auto_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, roster_ref, hint_ref, motion_ref,window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         self._member(hint_ref); self._member(motion_ref);self._member(window_ref);self._member(auto_ref);self._member(inv_ref);self._member(follow_ref);self._member(hint['source_review'])
         for t in hint['transitions']: self._member(current_ref(t['after']))
