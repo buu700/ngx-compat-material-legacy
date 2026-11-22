@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "Current authored component source contexts",
+  "source_only": true,
+  "reviews": [
+    {
+      "file": "internal/testing/owned-animation-modules.ts",
+      "module": "@angular/core",
+      "symbol": "Provider",
+      "candidate_source_sha256": "f79c4f255706e1d031d58826853031df863f2975a2e8f5f73cd12afe5bc3614c",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "Angular Core Provider still types the two fixture providers with their existing string values. The edited provide member uses the owned LEGACY_ANIMATION_MODE token. The source type review leaves token selection and old-token-only behavior in the fixture and motion tests.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/provider-annotation-types.json",
+          "sha256": "5d8bbbe3001b51e60caf5f4e677f4195c5b6719788ea1a1e5cb1a4671203fadc",
+          "bytes": 10335
+        },
+        {
+          "path": "compatibility/rc/provider-annotation-type-diagnostic.json",
+          "sha256": "131979ae40985fbe58957e1918a20a22cfcb6f4cc0e765019e282744759c5383"
+        },
+        {
+          "path": "compatibility/rc/provider-declaration-subjects.json",
+          "sha256": "f2af58ac1259d7c2fe11f9e2a75ab4a9500fbd5a038d00c02909bc01c765b65d"
+        },
+        {
+          "path": "scripts/provider-annotation-type-review.mjs",
+          "sha256": "e3b0a33344dbd7d93961872b25c99817d5a7f3b7b61d29946ca61097de204761"
+        },
+        {
+          "path": "tests/provider_annotation_type_probe.mjs",
+          "sha256": "61fbf76e9137969b2760e9f3bee5796155f020e6378b56362f7be65df3e1627d"
+        },
+        {
+          "path": "reference/material-16.2.14/environment-package-lock.json",
+          "sha256": "ad2f9d62bf04758f87650cae408f805e667236f992cd6d8e481c5577c939d130"
+        },
+        {
+          "path": "reference/material-16.2.14/framework-type-sources/core-16.2.12.d.ts",
+          "sha256": "9fedfcf08d61d0709a96f157bab028ce05c7fe27a0c179e12e19b00922052fab"
+        },
+        {
+          "path": "compatibility/rc/peer-type-sources/core-22.1.7.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/provider-type-sources/core-22.1.7-provider.d.ts.gz",
+          "sha256": "008061ba7a1446f132d69e710441d010714909ba859d49f616a6e0e46af4c070"
+        },
+        {
+          "path": "compatibility/rc/peer-type-sources/core-21.2.23.d.ts",
+          "sha256": "b5bad26c29a5dc40bf2c0fefc94574dc0c5a2e158c47e56040c7bd5c7b3334df"
+        },
+        {
+          "path": "compatibility/rc/provider-type-sources/core-21.2.23-provider.d.ts.gz",
+          "sha256": "1c7ffa947a5f0ffe2cac4cdb51ec99c8e5a39cbad7043eff4806edbffbb6f036"
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/internal/legacy-animations.ts",
+      "module": "@angular/core",
+      "symbol": "assertInInjectionContext",
+      "candidate_source_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "The existing Angular Core context assertion still guards legacyAnimationsDisabled before it reads injection-backed policy. The new mode resolver calls that predicate and retains its outside-DI fallback. Provider policy has its own packed motion checks.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/historical-menu-requalified-injection-context-boundaries.json",
+          "sha256": "ce39dbd015a7834cac846bfcc0a8c64acd0e1d9816fb1adba3098e22e3523859",
+          "bytes": 47680
+        },
+        {
+          "path": "compatibility/rc/historical-menu-import-requalification-proof.json",
+          "sha256": "259b948fecd3920629aab127d03d388882cc52753adecbd3ae4017bd01a16e0a"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-import-requalification-inputs.json",
+          "sha256": "a2cb2a361fce6ad71af5722c3c1b58ed22ef6dc3965f4b4e0d1b1e9fe68e499b"
+        },
+        {
+          "path": "scripts/historical-menu-import-requalification.mjs",
+          "sha256": "44fd6fe1c9e4718177a5aa50e28b328823d211ed41befddb172f6208a58da92a"
+        },
+        {
+          "path": "tests/historical_menu_import_requalification_probe.mjs",
+          "sha256": "67413d330344def22f8559901714c2943328a7d1e83e2c41afb6ec78a4b7382b"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-implementation-decision.json",
+          "sha256": "3d0c87a6a9e02ef6d72fd8777db3385672e3f4edad4e50db0ae875df4d992a80"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-minimum-api-diagnostic.json",
+          "sha256": "d839e740a4ea8628d075dc50cd89e182e1fd5d81464a1ee5475d825a5da873fc"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-runtime-diagnostic.json",
+          "sha256": "ac1ae2ac0c9ef82f9fc156c7871a7d1268e2864f965ff1ca676e8e4324e4aeb8"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-cyph-sanity.json",
+          "sha256": "8ed9960741767b26652f3ddb045a0308556f5e743c67cad022aa29616d59ce69"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-current-context-requalification.json",
+          "sha256": "793198474791acceedbc9f7d5630fa0d8f892de46d9e951cb56b15b7ceaa6f22"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-injection-context-boundaries.json",
+          "sha256": "778ae78ed06b8e70a9a0edeb5a0650b3473437024cf5849ac624b146a000d57f"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "Inject",
+      "candidate_source_sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "Angular Core Inject still requests the constructor animation-mode value. The requested token changes to the owned LEGACY_ANIMATION_MODE, and the disabled-input edit leaves this parameter intact. The source use is public and the provider decision remains independently scoped.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/historical-menu-requalified-property-and-parameter-boundaries.json",
+          "sha256": "14731e904f3cf178315fa7bb605230be16c30c4fcfbacaef2c6784096edfdb57",
+          "bytes": 955296
+        },
+        {
+          "path": "compatibility/rc/historical-menu-annotation-requalification-inputs.json",
+          "sha256": "7f7318df1160f89229f031063f3a4805016ddc8d73056f84f0b60872481f08fb"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-annotation-requalification-proof.json",
+          "sha256": "ea8dc87da895fd5a28083cb3cb8078464a3e275106cdda04819d1d9ca6c1fa21"
+        },
+        {
+          "path": "scripts/historical-menu-annotation-requalification.mjs",
+          "sha256": "c4bc82cf6f70c9cad63e3df3bef47e39416247bebacdb29311e715e7b15f89f9"
+        },
+        {
+          "path": "tests/historical_menu_annotation_requalification_probe.mjs",
+          "sha256": "20a270fba9620a4d409459bb25e5b8431e663b82e5b64a77520e27cb03837c75"
+        },
+        {
+          "path": "compatibility/rc/parameter-decorator-minimum-source-diagnostic.json",
+          "sha256": "f04908a6f8299592abc32543cab9dd49b1d2142f2e8074064772ad0d3f1f2252"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-parameter-requalification-diagnostic.json",
+          "sha256": "4333c38d6887e131db7cb69c9f952c1f6265acc869faf44886a830ff36859132"
+        },
+        {
+          "path": "scripts/parameter-decorator-use-review.mjs",
+          "sha256": "2ef7e3f797444d9c5e77dcfcdf1e0966bb31edbd66f657426046947db1a0a4b1"
+        },
+        {
+          "path": "tests/parameter_decorator_use_probe.mjs",
+          "sha256": "60c1b5e0da93f411f38ddd5d1dbb71de8d592d306e0080206ed9c2b570b65469"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/public-parameter-decorator-boundary.json",
+          "sha256": "28abb161f15a56f675fbd87a476bf29d30b685233f657a2d237f209631dd05e1"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-parameter-decorators.json",
+          "sha256": "91f8ae6a40a2412603f3787d48a07825a66d50557f47eefb3ed4f11c436b7bdc"
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "Optional",
+      "candidate_source_sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "Angular Core Optional still permits the constructor animation-mode provider to be absent. The provider token changes to the owned LEGACY_ANIMATION_MODE. The disabled-input edit leaves the decorator intact, and provider behavior keeps its own runtime proof.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/historical-menu-requalified-property-and-parameter-boundaries.json",
+          "sha256": "14731e904f3cf178315fa7bb605230be16c30c4fcfbacaef2c6784096edfdb57",
+          "bytes": 955296
+        },
+        {
+          "path": "compatibility/rc/historical-menu-annotation-requalification-inputs.json",
+          "sha256": "7f7318df1160f89229f031063f3a4805016ddc8d73056f84f0b60872481f08fb"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-annotation-requalification-proof.json",
+          "sha256": "ea8dc87da895fd5a28083cb3cb8078464a3e275106cdda04819d1d9ca6c1fa21"
+        },
+        {
+          "path": "scripts/historical-menu-annotation-requalification.mjs",
+          "sha256": "c4bc82cf6f70c9cad63e3df3bef47e39416247bebacdb29311e715e7b15f89f9"
+        },
+        {
+          "path": "tests/historical_menu_annotation_requalification_probe.mjs",
+          "sha256": "20a270fba9620a4d409459bb25e5b8431e663b82e5b64a77520e27cb03837c75"
+        },
+        {
+          "path": "compatibility/rc/parameter-decorator-minimum-source-diagnostic.json",
+          "sha256": "f04908a6f8299592abc32543cab9dd49b1d2142f2e8074064772ad0d3f1f2252"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-parameter-requalification-diagnostic.json",
+          "sha256": "4333c38d6887e131db7cb69c9f952c1f6265acc869faf44886a830ff36859132"
+        },
+        {
+          "path": "scripts/parameter-decorator-use-review.mjs",
+          "sha256": "2ef7e3f797444d9c5e77dcfcdf1e0966bb31edbd66f657426046947db1a0a4b1"
+        },
+        {
+          "path": "tests/parameter_decorator_use_probe.mjs",
+          "sha256": "60c1b5e0da93f411f38ddd5d1dbb71de8d592d306e0080206ed9c2b570b65469"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/public-parameter-decorator-boundary.json",
+          "sha256": "28abb161f15a56f675fbd87a476bf29d30b685233f657a2d237f209631dd05e1"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-parameter-decorators.json",
+          "sha256": "91f8ae6a40a2412603f3787d48a07825a66d50557f47eefb3ed4f11c436b7bdc"
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+      "module": "@angular/core",
+      "symbol": "assertInInjectionContext",
+      "candidate_source_sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "Angular Core assertInInjectionContext continues to guard reads of injection-backed policy while preserving the direct-construction fallback. The two committed edits change the animation token and disabled input while leaving this context check intact.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/historical-menu-requalified-injection-context-boundaries.json",
+          "sha256": "ce39dbd015a7834cac846bfcc0a8c64acd0e1d9816fb1adba3098e22e3523859",
+          "bytes": 47680
+        },
+        {
+          "path": "compatibility/rc/historical-menu-import-requalification-proof.json",
+          "sha256": "259b948fecd3920629aab127d03d388882cc52753adecbd3ae4017bd01a16e0a"
+        },
+        {
+          "path": "compatibility/rc/historical-menu-import-requalification-inputs.json",
+          "sha256": "a2cb2a361fce6ad71af5722c3c1b58ed22ef6dc3965f4b4e0d1b1e9fe68e499b"
+        },
+        {
+          "path": "scripts/historical-menu-import-requalification.mjs",
+          "sha256": "44fd6fe1c9e4718177a5aa50e28b328823d211ed41befddb172f6208a58da92a"
+        },
+        {
+          "path": "tests/historical_menu_import_requalification_probe.mjs",
+          "sha256": "67413d330344def22f8559901714c2943328a7d1e83e2c41afb6ec78a4b7382b"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-implementation-decision.json",
+          "sha256": "3d0c87a6a9e02ef6d72fd8777db3385672e3f4edad4e50db0ae875df4d992a80"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-minimum-api-diagnostic.json",
+          "sha256": "d839e740a4ea8628d075dc50cd89e182e1fd5d81464a1ee5475d825a5da873fc"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-runtime-diagnostic.json",
+          "sha256": "ac1ae2ac0c9ef82f9fc156c7871a7d1268e2864f965ff1ca676e8e4324e4aeb8"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-cyph-sanity.json",
+          "sha256": "8ed9960741767b26652f3ddb045a0308556f5e743c67cad022aa29616d59ce69"
+        },
+        {
+          "path": "compatibility/rc/owned-menu-item-current-context-requalification.json",
+          "sha256": "793198474791acceedbc9f7d5630fa0d8f892de46d9e951cb56b15b7ceaa6f22"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-injection-context-boundaries.json",
+          "sha256": "778ae78ed06b8e70a9a0edeb5a0650b3473437024cf5849ac624b146a000d57f"
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "assertInInjectionContext",
+      "candidate_source_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "The legacyFormFieldInjector helper still calls Angular Core assertInInjectionContext before reading an injector and retains its outside-context fallback. The animation edit changes the optional motion provider. Form-field injection, layout, and rendering retain their existing test scopes.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-hint-epoch-review-v2.json",
+          "sha256": "b2cd8f8569fa99e013d9994530742ab2538b9c24be67146ec0ec00731aaf021d",
+          "bytes": 76707
+        },
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+          "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-subclass-role-source-context-v2.json",
+          "sha256": "8af64329753cfd019a9c596bf5418ad43575c0d2c421ff12ed737375e36768fe"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        }
+      ]
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "inject",
+      "candidate_source_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "The existing legacyFormFieldInjector function still calls Angular Core inject with Injector after the context check. The motion provider changes at a separate constructor parameter. The injector lookup keeps its role, and provider behavior requires its own qualification.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-hint-epoch-review-v2.json",
+          "sha256": "b2cd8f8569fa99e013d9994530742ab2538b9c24be67146ec0ec00731aaf021d",
+          "bytes": 76707
+        },
+        {
+          "path": "compatibility/rc/current-authored-hint-epoch-source-v2.json",
+          "sha256": "c26b87095b3acf969464a7ac6fbd31956a9a921d73108db63b03d9d8580de358"
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+          "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+        },
+        {
+          "path": "compatibility/rc/worksheets/legacy-hint-id-uniqueness-integration-v1.md",
+          "sha256": "079b0e6dec2255ca9df0cf5f6c740ef5f7f11766c510390fd76f77b130d6ea16"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/form-field-render-subclass-role-source-context-v2.json",
+          "sha256": "8af64329753cfd019a9c596bf5418ad43575c0d2c421ff12ed737375e36768fe"
+        },
+        {
+          "path": "compatibility/rc/parent-main-form-field-render-subclass-v2.json",
+          "sha256": "24fd486804e95e8201f158573fa259c59560a9f5420fd826c45bd545c8b31b79"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/manual-probe.mjs",
+          "sha256": "0a45401d053aec66eea149484f2f1acb974423d394d354907d8df9e700800ac9"
+        },
+        {
+          "path": "tests/form-field-subscript-motion/subclass-probe.mjs",
+          "sha256": "09927afeb0de61ee888bf14d2d0f88b1eea7b8e782f8c7006021657d4f69cc0e"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/tab-nav-bar-base.ts",
+      "module": "@angular/core",
+      "symbol": "WritableSignal",
+      "candidate_source_sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "Angular Core WritableSignal still describes focused state in the existing WeakMap and its accessor helper. The two deltas change link activation and ripple configuration elsewhere. The focused-state type retains its existing role and previously scoped evidence.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/tab-nav-focus-signals-current-v1.json",
+          "sha256": "8248d1735d1101ce68096e4eaf1bfaed3cb99e94ab2c584df89b65fd0c6a8ebf",
+          "bytes": 5780
+        },
+        {
+          "path": "compatibility/rc/tab-nav-focus-role-source-context-v1.json",
+          "sha256": "9e7fc80c7066af6639aaa4140d46519abea0b3ac35e87f51e1ea4d79fbe447da"
+        },
+        {
+          "path": "compatibility/rc/tab-nav-focus-authored-role-scan-v1.json",
+          "sha256": "96e1137e988a768eb315019a49648711c242ef1fd5e0f40900144ef4b09e15f0"
+        },
+        {
+          "path": "compatibility/rc/parent-main-tab-nav-enabled-focus-v1.json",
+          "sha256": "5f0a255187640f84f8b20c44d0e7526342ef03979264decab28d41e2fc2a38eb"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/angular-core-22-1-7-signal-declarations-v1.d.ts.txt",
+          "sha256": "1ac581e22272aa978a1d265ddd1d49b82883c1faafe13b6d6ad3329a1dff3a58"
+        },
+        {
+          "path": "tests/tab_nav_focus/native_probe.mjs",
+          "sha256": "fb70d2addd448a81d6af11c24cb40a3fe961e02d788259c993acdadccbde2abb"
+        },
+        {
+          "path": "tests/tab_nav_focus/source_probe.mjs",
+          "sha256": "075a1c8f9bc9d5305bcbd5cebf8dea4d66568d6a502b4d73890ac90d66952c95"
+        }
+      ]
+    },
+    {
+      "file": "legacy-tabs/internal/tab-nav-bar-base.ts",
+      "module": "@angular/core",
+      "symbol": "signal",
+      "candidate_source_sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current authored component source review",
+      "decision": "Angular Core signal still initializes per-navigation focused-item state to null in the existing helper. The committed keyboard and animation changes do not alter this initialization. Activation, focus and animation behavior retain their own evidence requirements.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/current-authored-component-context-source-v1.json",
+          "sha256": "b02e0b2d08ca772d0b0709bec3c6ee804ec77420304a3052c50eee8bb998a3f4",
+          "bytes": 14744
+        },
+        {
+          "path": "compatibility/rc/bidi-product-epoch-f9-source-review-v1.json",
+          "sha256": "b0cea442074ea95c08eb90d55fb19c895582ed764ee371ff9eb7edefd089098e",
+          "bytes": 26683
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/tab-nav-focus-signals-current-v1.json",
+          "sha256": "8248d1735d1101ce68096e4eaf1bfaed3cb99e94ab2c584df89b65fd0c6a8ebf",
+          "bytes": 5780
+        },
+        {
+          "path": "compatibility/rc/tab-nav-focus-role-source-context-v1.json",
+          "sha256": "9e7fc80c7066af6639aaa4140d46519abea0b3ac35e87f51e1ea4d79fbe447da"
+        },
+        {
+          "path": "compatibility/rc/tab-nav-focus-authored-role-scan-v1.json",
+          "sha256": "96e1137e988a768eb315019a49648711c242ef1fd5e0f40900144ef4b09e15f0"
+        },
+        {
+          "path": "compatibility/rc/parent-main-tab-nav-enabled-focus-v1.json",
+          "sha256": "5f0a255187640f84f8b20c44d0e7526342ef03979264decab28d41e2fc2a38eb"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-public.d.ts",
+          "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+        },
+        {
+          "path": "compatibility/rc/final-product-evidence-v1/angular-core-package.json",
+          "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf"
+        },
+        {
+          "path": "compatibility/rc/angular-core-22-1-7-signal-declarations-v1.d.ts.txt",
+          "sha256": "1ac581e22272aa978a1d265ddd1d49b82883c1faafe13b6d6ad3329a1dff3a58"
+        },
+        {
+          "path": "tests/tab_nav_focus/native_probe.mjs",
+          "sha256": "fb70d2addd448a81d6af11c24cb40a3fe961e02d788259c993acdadccbde2abb"
+        },
+        {
+          "path": "tests/tab_nav_focus/source_probe.mjs",
+          "sha256": "075a1c8f9bc9d5305bcbd5cebf8dea4d66568d6a502b4d73890ac90d66952c95"
+        }
+      ]
+    }
+  ],
+  "artifact_or_audit_admission_granted": false,
+  "g11_claim": "not-passed"
+}
