@@ -63,6 +63,23 @@ const roster=deriveHistoricalRoster(root);
 assert.equal(roster.ids.length,line==='21.x'?2265:2231);
 assert.equal(roster.paths.length,57);
 assert.equal(roster.discovery_negative_ids.length,5);
+if (line === '21.x') {
+ const path = 'compatibility/rc/matrices/full-verify.json';
+ const groups = matrix => matrix.checks.find(row => row.check_id === 'historical-legacy-artifact')
+  .acceptance.cases_by_line['21.x'];
+ const priorMatrix = JSON.parse(gitSpec('d98e732384c17ff82f09f357ee2820a44b6c4e47', path));
+ const currentMatrix = JSON.parse(read(path));
+ const prior = groups(priorMatrix)['original-and-shared-cases'];
+ const current = groups(currentMatrix)['original-and-shared-cases'];
+ const priorIds = new Set(prior);
+ assert.equal(priorIds.size, 2231);
+ assert.equal(current.length, roster.ids.length);
+ assert.deepEqual(new Set(current), new Set(roster.ids));
+ assert.deepEqual(current.filter(id => priorIds.has(id)), prior);
+ assert.deepEqual(groups(currentMatrix)['discovery-negatives'], roster.discovery_negative_ids);
+ groups(priorMatrix)['original-and-shared-cases'] = current;
+ assert.deepEqual(currentMatrix, priorMatrix);
+}
 const callbacks=cases(current);
 assert.equal(callbacks.length,173);
 assert.equal(spec.packet.insertions.length,5);
