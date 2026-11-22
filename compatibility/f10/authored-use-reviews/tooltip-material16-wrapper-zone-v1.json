@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Unchanged Tooltip wrapper NgZone constructor forwarding.",
+  "reviews": [
+    {
+      "file": "legacy-tooltip/tooltip.ts",
+      "module": "@angular/core",
+      "symbol": "NgZone",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "candidate_source_sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+      "decision": "The unchanged Tooltip wrapper forwards the public NgZone parameter at index four to the base constructor at the same position. The parsed base constructor is identical across the routing change. The new evidence covers this binding and exact forwarding; the previous scheduling and runtime observations retain their original scope.",
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/ng-zone-forwarding-current-5628-refresh.json",
+        "sha256": "7496c6d90f30920b074a589f60c17cb17de6cf264c0aa849bf9fe13429e1edaa"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/tooltip-material16-wrapper-zone-proof-v1.json",
+          "sha256": "144c8c067a1640a56e57f0b4a5bbf2268eeb2877929128137f31b21ee0f84ffe",
+          "bytes": 1119
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/ng-zone-forwarding-current-5628-refresh.json",
+          "sha256": "7496c6d90f30920b074a589f60c17cb17de6cf264c0aa849bf9fe13429e1edaa",
+          "bytes": 264668
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}
