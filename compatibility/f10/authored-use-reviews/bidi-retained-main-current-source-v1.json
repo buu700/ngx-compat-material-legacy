@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Two retained BidiModule import and reexport roles on the main product source.",
+  "reviews": [
+    {
+      "file": "legacy-core/internal/common-module.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "BidiModule",
+      "candidate_source_sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "decision": "The exact local MatCommonModule wraps the public CDK BidiModule as an NgModule import and reexport. A11yModule shares the imports list but has a separate role. The current TypeScript check resolves both BidiModule references to the same public value import and rejects changed import paths, type-only imports, missing entries, extra runtime references and shadowing. The product-hosted probe exercises exact public peer module export identity and scoped Dir behavior within its recorded subjects. This decision covers the finite BidiModule dependency and leaves native, packed and broader common-module behavior outside this evidence.",
+      "metadata_binding": {
+        "module": "@angular/cdk/bidi",
+        "symbol": "BidiModule",
+        "file": "legacy-core/internal/common-module.ts",
+        "status": "inventory-seed",
+        "disposition": "open",
+        "candidate_source_sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+        "local_name": "BidiModule",
+        "import_line": 11,
+        "references": [
+          {
+            "line": 31,
+            "role": "imports"
+          },
+          {
+            "line": 32,
+            "role": "exports"
+          }
+        ]
+      },
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/public-bidi-module-boundary.json",
+        "sha256": "63b2265f6296d54dec0d8f7d76aedece8821348682a46e86158acdce9fe297fc"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/bidi-retained-main-current-source-proof-v1.json",
+          "sha256": "8f56a4901769505862214551f5bda55daed4e60e4e1b36d525ca38e3edad38fa",
+          "bytes": 2751
+        },
+        {
+          "path": "tests/common-module-evidence/current-bidi-retained-source.mjs",
+          "sha256": "517ee1c71bd4a27ae4600d5e8159fd5ba808b7473529c5bdeea76aacac2d00bf",
+          "bytes": 3982
+        },
+        {
+          "path": "scripts/bidi-module-use-review.mjs",
+          "sha256": "df80a15e0cc0657e07d44ce9a9eb88247aab84690ebc010b2a3c76f3083c2aee",
+          "bytes": 4854
+        },
+        {
+          "path": "tests/bidi_module_public_probe.mjs",
+          "sha256": "7a6bafc7c82da2f1425f965cdecc1a67104de6263bd8211bbbd6f1a51e9cbabb",
+          "bytes": 8351
+        },
+        {
+          "path": "tests/bidi_module_public_subject.mjs",
+          "sha256": "181b8e5d31f024e3d72055a8d55fe1a63bdeb2ceed434f81ca68b94a7b845f48",
+          "bytes": 3972
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3",
+          "bytes": 481700
+        },
+        {
+          "path": "compatibility/rc/qualification/frozen-public-bidi-source-v2/reviewed-per-use.json",
+          "sha256": "9d1925881b4480ddcedb47b0c7a49d28b86d95d06295b4b8a3414011f63d1ac7",
+          "bytes": 150510
+        }
+      ]
+    },
+    {
+      "file": "legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts",
+      "module": "@angular/cdk/bidi",
+      "symbol": "BidiModule",
+      "candidate_source_sha256": "11512cc4728417252cb1d24b98be7e9e11992d90817e2f9da64cf54f20b2e48b",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current source review",
+      "decision": "The exact local MatLegacyPseudoCheckboxModule imports and reexports the public value BidiModule alongside MatLegacyPseudoCheckbox. The current TypeScript check resolves the two module entries to the same public import and rejects removing either entry. The product-hosted probe exercises exact public peer module export identity and scoped Dir behavior within its recorded subjects. This decision covers the finite BidiModule dependency and leaves pseudo-checkbox behavior, native rendering and packed behavior outside this evidence.",
+      "metadata_binding": {
+        "module": "@angular/cdk/bidi",
+        "symbol": "BidiModule",
+        "file": "legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts",
+        "status": "inventory-seed",
+        "disposition": "open",
+        "candidate_source_sha256": "11512cc4728417252cb1d24b98be7e9e11992d90817e2f9da64cf54f20b2e48b",
+        "local_name": "BidiModule",
+        "import_line": 9,
+        "references": [
+          {
+            "line": 14,
+            "role": "imports"
+          },
+          {
+            "line": 15,
+            "role": "exports"
+          }
+        ]
+      },
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/public-bidi-module-boundary.json",
+        "sha256": "63b2265f6296d54dec0d8f7d76aedece8821348682a46e86158acdce9fe297fc"
+      },
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/bidi-retained-main-current-source-proof-v1.json",
+          "sha256": "8f56a4901769505862214551f5bda55daed4e60e4e1b36d525ca38e3edad38fa",
+          "bytes": 2751
+        },
+        {
+          "path": "tests/common-module-evidence/current-bidi-retained-source.mjs",
+          "sha256": "517ee1c71bd4a27ae4600d5e8159fd5ba808b7473529c5bdeea76aacac2d00bf",
+          "bytes": 3982
+        },
+        {
+          "path": "scripts/bidi-module-use-review.mjs",
+          "sha256": "df80a15e0cc0657e07d44ce9a9eb88247aab84690ebc010b2a3c76f3083c2aee",
+          "bytes": 4854
+        },
+        {
+          "path": "tests/bidi_module_public_probe.mjs",
+          "sha256": "7a6bafc7c82da2f1425f965cdecc1a67104de6263bd8211bbbd6f1a51e9cbabb",
+          "bytes": 8351
+        },
+        {
+          "path": "tests/bidi_module_public_subject.mjs",
+          "sha256": "181b8e5d31f024e3d72055a8d55fe1a63bdeb2ceed434f81ca68b94a7b845f48",
+          "bytes": 3972
+        },
+        {
+          "path": "compatibility/rc/material-public-subjects.json",
+          "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3",
+          "bytes": 481700
+        },
+        {
+          "path": "compatibility/rc/qualification/frozen-public-bidi-source-v2/reviewed-per-use.json",
+          "sha256": "9d1925881b4480ddcedb47b0c7a49d28b86d95d06295b4b8a3414011f63d1ac7",
+          "bytes": 150510
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}

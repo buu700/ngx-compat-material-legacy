@@ -80,7 +80,7 @@ const fixtureCommit='ad6423dedecd68d323e61d7fbeefc96fdaf300b5';
 execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',fixtureCommit,'HEAD']);
 const immutable=new Map(),historical=p=>{if(!immutable.has(p))immutable.set(p,execFileSync('git',['--no-replace-objects','-c','gc.auto=0','show',fixtureCommit+':'+p],{env:{...process.env,GIT_NO_LAZY_FETCH:'1'}}));return Buffer.from(immutable.get(p));};
 import {createHash} from 'node:crypto';
-import {authoredUseInventory,authoredUseReviewEvidence} from './scripts/authored-use-inventory.mjs';
+import {authoredUseInventory,authoredUseReviewEvidence,authoredUseReviewEvidencePhysical} from './scripts/authored-use-inventory.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const ledger=JSON.parse(historical('compatibility/f10/authored-dependency-dispositions.json'));
 const seed=JSON.parse(historical('compatibility/f10/authored-dependency-inventory-seed.json'));
@@ -96,7 +96,32 @@ for(const e of report.reviews[0].independent_evidence)assert.equal(observe({[e.p
 assert.equal(observe({},ledger.line==='main'?'21.x':'main').insufficient,25);
 assert.equal(observe({[rows[0].source_review.path]:Buffer.from('changed review')}).insufficient,25);
 
-const currentLedger=JSON.parse(readFileSync('compatibility/f10/authored-dependency-dispositions.json')),currentRows=currentLedger.symbol_uses.filter(r=>r.module==='@angular/cdk/bidi'&&r.symbol==='BidiModule');assert.equal(currentRows.length,25);const live=authoredUseReviewEvidence({symbol_uses:currentRows},currentLedger.line,p=>readFileSync(p),hash);assert.equal(live.reviewed,0);assert.equal(live.insufficient,25);console.log(JSON.stringify({result:'pass',fixture_commit:fixtureCommit,historical_bindings:25,current_old_reviews_rejected:25,current_or_g11_admission:false}));
+const bidi = row => row.module === '@angular/cdk/bidi' && row.symbol === 'BidiModule';
+const retained = new Set(['legacy-core/internal/common-module.ts', 'legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts']);
+const currentLedger = JSON.parse(readFileSync('compatibility/f10/authored-dependency-dispositions.json'));
+const currentRows = currentLedger.symbol_uses.filter(bidi);
+assert.equal(currentRows.length, 25);
+const evaluate = (symbol_uses, changes = {}) => authoredUseReviewEvidence(
+    {symbol_uses}, currentLedger.line, path => changes[path] ?? readFileSync(path), hash);
+assert.equal(evaluate(rows).insufficient, 25);
+const current = evaluate(currentRows);
+assert.equal(current.reviewed, 2);
+assert.equal(current.insufficient, 23);
+assert.deepEqual(current.insufficient_uses.map(row => row.file),
+    currentRows.filter(row => !retained.has(row.file)).map(row => row.file));
+for (const row of currentRows.filter(row => retained.has(row.file))) {
+  assert.equal(evaluate([row], {['projects/ngx-material-legacy/' + row.file]: Buffer.from('changed source')}).insufficient, 1);
+  const review = JSON.parse(readFileSync(row.source_review.path)).reviews.find(item => item.file === row.file);
+  for (const ref of review.independent_evidence) {
+    assert.equal(evaluate([row], {[ref.path]: Buffer.from('changed evidence')}).insufficient, 1);
+  }
+}
+const physical = authoredUseReviewEvidencePhysical();
+assert.equal(physical.inventory.complete, true);
+assert.deepEqual(physical.review_evidence.insufficient_uses.filter(bidi), []);
+console.log(JSON.stringify({result:'pass', fixture_commit:fixtureCommit, historical_bindings:25,
+  current_old_reviews_rejected:25, current_retained_reviews:2, physically_qualified_retirements:23,
+  g11_admission:false}));
 '''
         result = subprocess.run(['node', '--input-type=module', '-e', code],
             cwd=ROOT, capture_output=True, text=True)
