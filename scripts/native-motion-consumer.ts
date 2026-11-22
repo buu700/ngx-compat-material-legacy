@@ -643,31 +643,48 @@ export class MotionRoot {
   }
 
   private async snackInterrupt(): Promise<unknown> {
-    let notifications = 0;
-    const ref = this.snack.open('Saved', 'OK', {duration: 30000});
-    ref.afterOpened().subscribe(() => { notifications += 1; });
-    await this.waitFor(() => !!document.querySelector('snack-bar-container'));
-    const host = document.querySelector('snack-bar-container') as HTMLElement;
-    const child = host.firstElementChild as HTMLElement;
-    child.dispatchEvent(new AnimationEvent('animationend', {animationName: 'mat-legacy-snack-bar-enter', bubbles: true}));
-    await this.wait(40);
-    const descendantIgnored = notifications === 0;
-    host.style.setProperty('animation', 'none');
-    await this.waitFor(() => notifications >= 1, 800);
-    const observation = {descendantIgnored, completions: notifications, detectChangesCalls: 0};
-    ref.dismiss();
-    await this.wait(200);
-    return {
-      results: {
-        'snack-bar/descendant-end': observation,
-        'snack-bar/fallback-without-end-event': {
-          endEventDispatched: false,
-          fallbackCompleted: notifications === 1,
-          completions: notifications,
-          detectChangesCalls: 0,
+    const suppressAnimation = document.createElement('style');
+    suppressAnimation.textContent = 'snack-bar-container { animation: none !important; }';
+    document.head.append(suppressAnimation);
+    try {
+      let notifications = 0;
+      const ref = this.snack.open('Saved', 'OK', {duration: 30000});
+      ref.afterOpened().subscribe(() => { notifications += 1; });
+      await this.waitFor(() => !!document.querySelector('snack-bar-container'));
+      const host = document.querySelector('snack-bar-container') as HTMLElement;
+      const child = host.firstElementChild as HTMLElement;
+      const animationName = 'mat-legacy-snack-bar-enter';
+      const descendantEnd = new AnimationEvent('animationend', {animationName, bubbles: true});
+      let descendantReachedHost = false;
+      let hostEnterEnded = false;
+      host.addEventListener('animationend', event => {
+        if (event === descendantEnd) {
+          descendantReachedHost = true;
+        } else if (event.target === host && event.animationName === animationName) {
+          hostEnterEnded = true;
+        }
+      }, true);
+      // The host's animation handler and afterOpened notification run synchronously.
+      const beforeDescendant = notifications;
+      child.dispatchEvent(descendantEnd);
+      const descendantIgnored = descendantReachedHost && beforeDescendant === 0 && notifications === 0;
+      await this.waitFor(() => notifications >= 1, 800);
+      return {
+        results: {
+          'snack-bar/descendant-end': {descendantIgnored, completions: notifications, detectChangesCalls: 0},
+          'snack-bar/fallback-without-end-event': {
+            endEventDispatched: hostEnterEnded,
+            fallbackCompleted: descendantIgnored && !hostEnterEnded && notifications === 1,
+            completions: notifications,
+            detectChangesCalls: 0,
+          },
         },
-      },
-    };
+      };
+    } finally {
+      suppressAnimation.remove();
+      this.snack.dismiss();
+      await this.wait(200);
+    }
   }
 
   private async menuDuplicate(): Promise<unknown> {
