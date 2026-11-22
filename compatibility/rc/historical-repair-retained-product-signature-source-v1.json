@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "role": "current-historical-retained-constructor-and-signature-source",
+  "source_only": true,
+  "historical_execution_reattributed": false,
+  "g11_claim": "not-passed",
+  "product_transitions": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+      "parent": "ed2cb5f984f67d60febcefa3a032899038e000a1",
+      "commit": "d7d9eb02c1eabae1b14ad1e7ce331c58ee333286",
+      "before_sha256": "293baf9806cc7bc0c53ab5a68c745536d79e40e3e2a82928b9515361dbdf302f",
+      "after_sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+      "parsed_program_identical_without_comments": true,
+      "before": {
+        "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+        "sha256": "293baf9806cc7bc0c53ab5a68c745536d79e40e3e2a82928b9515361dbdf302f",
+        "bytes": 11168
+      },
+      "after": {
+        "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+        "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+        "bytes": 11168
+      },
+      "edits": [
+        {
+          "offset": 8562,
+          "before": "    // Subscribe before enter() so noop-animation sync _onEnter still arms duration.\n",
+          "after": "    // Subscribe before enter() so the opening notification arms the duration timer.\n"
+        }
+      ]
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+      "parent": "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707",
+      "commit": "ceb5ab6ff0b910436768384a622299f4b01d2da3",
+      "before_sha256": "739dd3b4acb9c0d9eba8039d47c0d8e7f07d045c6880cfecda4df5168ec28ff3",
+      "after_sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+      "unchanged_methods": 3,
+      "constructor_delta": "Use the owned legacy animation-mode token and resolve it during construction.",
+      "before": {
+        "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+        "sha256": "739dd3b4acb9c0d9eba8039d47c0d8e7f07d045c6880cfecda4df5168ec28ff3",
+        "bytes": 2296
+      },
+      "after": {
+        "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+        "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+        "bytes": 2457
+      },
+      "edits": [
+        {
+          "offset": 238,
+          "before": "",
+          "after": "import {LEGACY_ANIMATION_MODE, resolveLegacyAnimationMode} from '@ngx-compat/material-legacy/legacy-core';\n\n"
+        },
+        {
+          "offset": 247,
+          "before": "  ANIMATION_MODULE_TYPE,\n",
+          "after": ""
+        },
+        {
+          "offset": 999,
+          "before": "    @Optional() @Inject(ANIMATION_MODULE_TYPE) public _animationMode?: string,\n  ) {}\n",
+          "after": "    @Optional() @Inject(LEGACY_ANIMATION_MODE) public _animationMode?: string,\n  ) {\n    this._animationMode = resolveLegacyAnimationMode(this._animationMode);\n  }\n"
+        }
+      ]
+    }
+  ],
+  "earlier_signature": {
+    "path": "compatibility/rc/api/signature-differences.json",
+    "parent": "c394ef616bfae381e0676c8f84af01e0553cad1d",
+    "commit": "68606c1ee64a6f529ef71b4576cc13c7863dbc85",
+    "before_sha256": "ab78e5d35b56a8ce552054ac36ed35aa6e136d3b58bff9534474a5020fd698d0",
+    "after_sha256": "fc44b0d7b587556a6124440c4918ed52f2bd1db35442c8d1cbe5cc9a6010fb9b",
+    "added_signature": "legacy-table/primary/MatLegacyColumnDef",
+    "before": {
+      "path": "compatibility/rc/api/signature-differences.json",
+      "sha256": "ab78e5d35b56a8ce552054ac36ed35aa6e136d3b58bff9534474a5020fd698d0",
+      "bytes": 49850
+    },
+    "after": {
+      "path": "compatibility/rc/api/signature-differences.json",
+      "sha256": "fc44b0d7b587556a6124440c4918ed52f2bd1db35442c8d1cbe5cc9a6010fb9b",
+      "bytes": 50554
+    },
+    "edits": [
+      {
+        "offset": 189,
+        "before": "",
+        "after": "    {\n      \"symbol_id\": \"legacy-table/primary/MatLegacyColumnDef\",\n      \"classification\": \"intentional-legacy-difference\",\n      \"historical_signature\": \"protected method _updateColumnCssClassName():*\",\n      \"owned_signature\": null,\n      \"rationale\": \"The historical class declared this protected override; the owned class delegates class application to its cells and does not declare the override. At the 22.1.7 minimum peer the hook remains inherited and a strict subclass calling super compiled and dispatched; rendered legacy and mixed CDK cells retained both historical class prefixes. This records only the missing own declaration and does not introduce reliance on a private peer API.\"\n    },\n"
+      }
+    ]
+  },
+  "ink_bar_motion_provider": {
+    "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+    "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+    "bytes": 3909
+  }
+}
