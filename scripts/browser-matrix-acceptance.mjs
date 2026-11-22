@@ -7,7 +7,7 @@
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {dirname, join, relative} from 'node:path';
+import {dirname, join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {resolveLibraryFromRun} from './resolve-run-library.mjs';
 import {coordinatorRequest} from './packed-consumer-evidence.mjs';
@@ -18,7 +18,6 @@ import {loadMainReleaseRoster, observationProblems} from './browser-matrix-roste
 import {executeIds, fixtureQualificationDefects, fixtureQualificationDefectsFromTarball} from './browser-required-cells.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const detailPath = join(root, 'compatibility/rc/reports/browser-matrix-slice.json');
 
 function gitValue(args) {
   const result = spawnSync('git', ['-c', 'gc.auto=0', '-c', 'maintenance.auto=0', ...args], {cwd: root, encoding: 'utf8'});
@@ -54,9 +53,12 @@ function preflight() {
   return {missing: [...new Set(missing)], notes, chrome, firefox};
 }
 
-function writeDetail(payload) {
-  mkdirSync(dirname(detailPath), {recursive: true});
-  writeFileSync(detailPath, `${JSON.stringify(payload, null, 2)}\n`);
+function writeEvidence(request, filename, payload) {
+  const path = join(request.outputDir, filename);
+  const bytes = Buffer.from(`${JSON.stringify(payload)}\n`);
+  writeFileSync(path, bytes, {flag: 'wx'});
+  return {path: relative(request.runDir, path).split(sep).join('/'),
+    sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length};
 }
 
 /**
@@ -181,9 +183,10 @@ export async function runAcceptance({tarball, runPath}) {
     qualificationDefects = ['candidate qualification unreadable'];
   }
   const qualifiedFixture = qualificationDefects.length === 0;
-  if (qualifiedFixture && !matrixMismatch && request && !request.error && launch.missing.length === 0 && library && request.line === 'main') {
+  const runnable = roster.ids.filter(id => !launch.missing.includes(id.split('/')[2]));
+  if (qualifiedFixture && !matrixMismatch && runnable.length && library && request.line === 'main') {
     try {
-      const executed = await executeIds(library.tarball || tarball, roster.ids);
+      const executed = await executeIds(library.tarball || tarball, runnable);
       outcomes = executed.outcomes;
       engines = executed.engines;
     } catch (error) {
@@ -244,7 +247,7 @@ export async function runAcceptance({tarball, runPath}) {
   const failedSet = new Set(qualification.failed_case_ids);
   const passedSet = new Set(qualification.passed_case_ids);
   const caseResult = id => (passedSet.has(id) ? 'pass' : failedSet.has(id) ? 'fail' : 'unresolved');
-  writeDetail({
+  const detail = writeEvidence(request, 'browser-diagnostics.json', {
     schema_version: 1,
     role: 'diagnostic browser-matrix detail; acceptance is the coordinator report',
     closeout_diagnostic:closeoutDiagnostics.zoneful,
@@ -290,15 +293,7 @@ export async function runAcceptance({tarball, runPath}) {
       };
     }),
   };
-  const assertionPath = join(request.outputDir, 'browser-observations.json');
-  const assertionBytes = Buffer.from(`${JSON.stringify(assertion)}\n`);
-  writeFileSync(assertionPath, assertionBytes);
-  const relativeAssertion = relative(request.runDir, assertionPath).split('\\').join('/');
-  const output = {
-    path: relativeAssertion,
-    sha256: createHash('sha256').update(assertionBytes).digest('hex'),
-    bytes: assertionBytes.length,
-  };
+  const output = writeEvidence(request, 'browser-observations.json', assertion);
   const report = {
     schema_version: 1,
     template: false,
@@ -324,12 +319,12 @@ export async function runAcceptance({tarball, runPath}) {
     passed: qualification.passed_case_ids.length,
     failed: qualification.failed_case_ids.length,
     skipped: 0,
-    outputs: [output],
+    outputs: [output, detail],
     case_results: roster.ids.map(id => ({
       case_id: id,
       result: caseResult(id),
       kind: passedSet.has(id) || failedSet.has(id) ? 'assertion' : 'not-executed',
-      output_paths: [relativeAssertion],
+      output_paths: [output.path],
     })),
     command: ['node', 'scripts/run-browser-matrix-slice.mjs', '--run', request.runId],
     limitations: accepted ? [

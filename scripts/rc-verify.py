@@ -81,6 +81,7 @@ SCRIPT_CHECKS = {
     "scripts/packed-consumer-aot-smoke.mjs": "packed-consumer",
     "scripts/motion-lifecycle-smoke.mjs": "motion-smoke",
     "scripts/native-motion-acceptance.mjs": "native-motion",
+    "scripts/run-browser-matrix-slice.mjs": "browser-matrix",
     "scripts/csp-ssr-acceptance.mjs": "csp-ssr",
     "scripts/build-migrate-legacy-cli.mjs": "migration-packaged",
     "scripts/migration-cli-isolation.mjs": "migration-packaged",

@@ -72,7 +72,7 @@ class CoordinatorTests(unittest.TestCase):
         self.run_patch = patch.object(verify, 'ACTIVE_RUN', self.run)
         self.run_patch.start()
         self.addCleanup(self.run_patch.stop)
-        self.fixed = self.root / 'compatibility/rc/reports/browser-matrix-slice.json'
+        self.fixed = self.root / 'compatibility/rc/reports/api-completeness.json'
         write_json(self.fixed, {'result': 'pass', 'age': 'old'})
         self.old = self.fixed.read_bytes()
 
@@ -156,9 +156,9 @@ class CoordinatorTests(unittest.TestCase):
     def test_missing_detail_after_zero_exit_becomes_failure(self):
         with patch.object(verify.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)):
             with contextlib.redirect_stderr(io.StringIO()):
-                code = verify.run_node('scripts/run-browser-matrix-slice.mjs', ['--run', 'synthetic.json'])
+                code = verify.run_node('scripts/api-completeness.mjs', ['--run', 'synthetic.json'])
         self.assertNotEqual(code, 0)
-        self.assertNotEqual(self.run.exit_codes['browser-matrix'], 0)
+        self.assertNotEqual(self.run.exit_codes['api-completeness'], 0)
         self.assertEqual(self.fixed.read_bytes(), self.old)
 
     def test_nonzero_child_with_passing_json_stays_nonzero(self):
@@ -168,9 +168,9 @@ class CoordinatorTests(unittest.TestCase):
             self.assertTrue(kwargs['env']['RC_INVOCATION_ID'])
             return subprocess.CompletedProcess([], 7)
         with patch.object(verify.subprocess, 'run', side_effect=child):
-            code = verify.run_node('scripts/run-browser-matrix-slice.mjs', [])
+            code = verify.run_node('scripts/api-completeness.mjs', [])
         self.assertEqual(code, 7)
-        self.assertEqual(self.run.exit_codes['browser-matrix'], 7)
+        self.assertEqual(self.run.exit_codes['api-completeness'], 7)
         self.assertEqual(self.fixed.read_bytes(), self.old)
 
     def test_success_detail_is_run_local_and_hashed(self):
@@ -178,10 +178,28 @@ class CoordinatorTests(unittest.TestCase):
             write_json(self.fixed, {'result': 'pass'})
             return subprocess.CompletedProcess([], 0)
         with patch.object(verify.subprocess, 'run', side_effect=child):
-            self.assertEqual(verify.run_node('scripts/run-browser-matrix-slice.mjs', []), 0)
-        record = self.run.outputs['browser-matrix'][0]
+            self.assertEqual(verify.run_node('scripts/api-completeness.mjs', []), 0)
+        record = self.run.outputs['api-completeness'][0]
         acceptance.checked_file(self.f.run_dir, record, 'detail')
         self.assertEqual(self.fixed.read_bytes(), self.old)
+
+    def test_browser_coordinator_preserves_checkout_diagnostic_during_execution(self):
+        detail = self.fixed.with_name('browser-matrix-slice.json')
+        write_json(detail, {'role': 'standalone browser diagnostic'})
+        original = detail.read_bytes()
+
+        def child(*args, **kwargs):
+            self.assertEqual(detail.read_bytes(), original)
+            self.assertFalse(list(detail.parent.glob('.saved-browser-matrix-*')))
+            output = Path(kwargs['env']['RC_ASSERTION_OUTPUT_DIR'])
+            self.assertEqual(output.parent.name, 'browser-matrix')
+            self.assertEqual(output.name, kwargs['env']['RC_INVOCATION_ID'])
+            return subprocess.CompletedProcess([], 1)
+
+        with patch.object(verify.subprocess, 'run', side_effect=child):
+            self.assertEqual(verify.run_node('scripts/run-browser-matrix-slice.mjs', ['--run', 'synthetic.json']), 1)
+        self.assertEqual(detail.read_bytes(), original)
+        self.assertEqual(self.run.exit_codes['browser-matrix'], 1)
 
     def test_source_smoke_is_not_labeled_as_library_consumption(self):
         path = self.f.run_dir / 'reports/motion-smoke.json'
