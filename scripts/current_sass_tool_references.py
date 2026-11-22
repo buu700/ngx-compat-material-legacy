@@ -158,6 +158,45 @@ def _edited(before, edits):
     return b''.join([*parts, before[cursor:]])
 
 
+def _current_21x_verification_tools(root, member):
+    ref = dict(path='compatibility/rc/21x-verification-tool-reference-continuation-v1.json',
+               sha256='68f0ab0b48068ecf2d368cf925eff393b8b3e8aa3145deba59d89689017da45a', bytes=6087)
+    packet = json.loads(member(ref))
+    assert packet['schema_version'] == 1 and packet['line'] == '21.x'
+    assert packet['role'] == 'current-21x-verification-tool-reference-continuation'
+    assert packet['historical_programs_executed'] is False and packet['historical_reports_rewritten'] == 0
+    assert packet['artifact_or_audit_admission_granted'] is False and packet['product_paths'] == []
+    parent, commit = packet['source_parent'], packet['source_commit']
+    env = dict(PATH=os.environ['PATH'], LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_SYSTEM='/dev/null',
+               GIT_TERMINAL_PROMPT='0', GIT_NO_REPLACE_OBJECTS='1', GIT_NO_LAZY_FETCH='1')
+
+    def git(*args):
+        return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, env=env, text=True).strip()
+
+    git('merge-base', '--is-ancestor', parent, commit)
+    git('merge-base', '--is-ancestor', commit, 'HEAD')
+    assert git('rev-parse', commit + '^{tree}') == packet['source_tree']
+    transitions, inputs = packet['transitions'], packet['additional_inputs']
+    assert len({row['before']['path'] for row in transitions}) == 11
+    assert [ref['path'] for ref in inputs] == ['compatibility/rc/fixed-report-catalog.json']
+    requests = [dict(commit=tip, path=row['before']['path']) for row in transitions for tip in (parent, commit)]
+    requests.extend(dict(commit=commit, path=ref['path']) for ref in inputs)
+    images = _git_images(root, requests)
+    for ref in inputs:
+        assert member(ref) == images[(commit, ref['path'])]
+    result = {}
+    for row in transitions:
+        before, after = row['before'], row['after']
+        path = before['path']
+        assert path == after['path']
+        archived, live = images[(parent, path)], images[(commit, path)]
+        _matches(archived, before)
+        assert member(after) == live
+        assert git('log', '--format=%H', '--reverse', parent + '..' + commit, '--', path).splitlines() == row['commits']
+        result[path] = (before, after, archived, live)
+    return result
+
+
 class CurrentSassToolReferences:
     def __init__(self, root, *, read=None):
         self.root = Path(root).absolute()
@@ -182,6 +221,17 @@ class CurrentSassToolReferences:
         version = json.loads(self._read('projects/ngx-material-legacy/package.json'))['version']
         self.line = '21.x' if version.startswith('21.') else 'main' if version.startswith('22.') else None
         assert self.line is not None
+        continued = _current_21x_verification_tools(self.root, self._member) if self.line == '21.x' else {}
+
+        def v3_member(ref):
+            change = continued.get(ref['path'])
+            if change is None:
+                return self._member(ref)
+            before, after, archived, live = change
+            assert {key: ref[key] for key in ('path', 'sha256', 'bytes')} == before
+            assert self._member(after) == live
+            return archived
+
         branch = packet['branches'][self.line]
         prior_branch = previous['branches'][self.line]
         next_branch = successor['branches'][self.line]
@@ -201,16 +251,16 @@ class CurrentSassToolReferences:
             _matches(before, update['before'])
             after = _edited(before, update['edits'])
             _matches(after, update['after'])
-            assert self._member(update['after']) == after
+            assert v3_member(update['after']) == after
             overlays[path] = (update, before, after)
 
         def v2_member(ref):
             overlay = overlays.get(ref['path'])
             if overlay is None:
-                return self._member(ref)
+                return v3_member(ref)
             update, before, after = overlay
             assert {key: ref[key] for key in ('path', 'sha256', 'bytes')} == update['before'], 'unknown V2 predecessor identity'
-            assert self._member(update['after']) == after
+            assert v3_member(update['after']) == after
             return before
 
         assert branch['previous_epoch_source_parent'] == CHECKPOINTS[self.line]
@@ -326,7 +376,17 @@ class CurrentSassToolReferences:
         for ref in next_branch['additional_inputs']:
             assert _tool_path(ref['path']) or ref['path'].startswith('compatibility/rc/')
             assert ref['path'] not in (SELF, 'scripts/current-sass-tool-references.mjs')
-            self._member(ref)
+            v3_member(ref)
+        for path, (before, after, archived, live) in continued.items():
+            row = self._rows.get(path)
+            if row is None:
+                row = dict(path=path, before=dict(sha256=before['sha256'], bytes=before['bytes']), identities={})
+                self._add(row, before, archived)
+                self._rows[path] = row
+            else:
+                assert before == dict(path=path, **row['after'])
+            self._add(row, after, live)
+            row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 3

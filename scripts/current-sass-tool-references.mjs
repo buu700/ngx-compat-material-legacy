@@ -117,6 +117,40 @@ function edited(before,edits){
  parts.push(before.subarray(cursor));return Buffer.concat(parts);
 }
 
+function current21xVerificationTools(root, member) {
+ const input = {path:'compatibility/rc/21x-verification-tool-reference-continuation-v1.json',
+  sha256:'68f0ab0b48068ecf2d368cf925eff393b8b3e8aa3145deba59d89689017da45a', bytes:6087};
+ const packet = JSON.parse(member(input));
+ assert.equal(packet.schema_version, 1);
+ assert.equal(packet.line, '21.x');
+ assert.equal(packet.role, 'current-21x-verification-tool-reference-continuation');
+ assert.equal(packet.historical_programs_executed, false);
+ assert.equal(packet.historical_reports_rewritten, 0);
+ assert.equal(packet.artifact_or_audit_admission_granted, false);
+ assert.deepEqual(packet.product_paths, []);
+ const {source_parent: parent, source_commit: commit, source_tree: tree, transitions, additional_inputs: inputs} = packet;
+ const env = {PATH:process.env.PATH, LC_ALL:'C', GIT_CONFIG_GLOBAL:'/dev/null', GIT_CONFIG_SYSTEM:'/dev/null',
+  GIT_TERMINAL_PROMPT:'0', GIT_NO_REPLACE_OBJECTS:'1', GIT_NO_LAZY_FETCH:'1'};
+ const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {cwd:root, env, encoding:'utf8'}).trim();
+ git('merge-base', '--is-ancestor', parent, commit);
+ git('merge-base', '--is-ancestor', commit, 'HEAD');
+ assert.equal(git('rev-parse', commit + '^{tree}'), tree);
+ assert.equal(new Set(transitions.map(({before}) => before.path)).size, 11);
+ assert.deepEqual(inputs.map(ref => ref.path), ['compatibility/rc/fixed-report-catalog.json']);
+ const requests = [...transitions.flatMap(({before}) => [parent, commit].map(id => ({commit:id,path:before.path}))),
+  ...inputs.map(ref => ({commit,path:ref.path}))];
+ const images = gitImages(root, requests);
+ for (const ref of inputs) assert.ok(equalBytes(member(ref), images.get(commit + ':' + ref.path)));
+ return new Map(transitions.map(({before, after, commits}) => {
+  assert.equal(before.path, after.path);
+  const {path} = before, archived = images.get(parent + ':' + path), live = images.get(commit + ':' + path);
+  matches(archived, before);
+  assert.ok(equalBytes(member(after), live));
+  assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..' + commit, '--', path).split('\n'), commits);
+  return [path, {before, after, archived, live}];
+ }));
+}
+
 export function currentSassToolReferenceSubject({root=process.cwd(),read:providedRead}={}){
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map();
  const read=path=>{
@@ -144,6 +178,14 @@ export function currentSassToolReferenceSubject({root=process.cwd(),read:provide
  assert.equal(previous.schema_version,1);assert.equal(previous.role,packet.role);
  assert.deepEqual(packet.product_paths,[]);assert.equal(packet.historical_programs_executed,false);assert.equal(packet.historical_reports_rewritten,0);assert.equal(packet.artifact_or_audit_admission_granted,false);
  const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
+ const continued = line === '21.x' ? current21xVerificationTools(root, member) : new Map();
+ const v3Member = ref => {
+  const change = continued.get(ref.path);
+  if (!change) return member(ref);
+  assert.deepEqual(metadata(ref), change.before);
+  assert.ok(equalBytes(member(change.after), change.live));
+  return Buffer.from(change.archived);
+ };
  const branch=packet.branches[line],priorBranch=previous.branches[line];assert.ok(branch&&priorBranch);const archived=branch.historical_registry;
  const nextBranch=successor.branches[line];assert.ok(nextBranch);assert.equal(nextBranch.source_parent,V3_CHECKPOINTS[line]);
  const previousGitV2=gitImages(root,[{commit:V3_CHECKPOINTS[line],path:V2_INPUTS.path}]).get(V3_CHECKPOINTS[line]+':'+V2_INPUTS.path);
@@ -155,15 +197,15 @@ export function currentSassToolReferenceSubject({root=process.cwd(),read:provide
   assert.deepEqual(Object.keys(update).sort(),['after','before','edits','path']);assert.ok((toolPath(update.path)||update.path==='compatibility/rc/consumer-floor-plan.json')&&update.path!==SELF&&update.path!=='scripts/current_sass_tool_references.py');
   assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);assert.ok(Number.isSafeInteger(update.before.bytes));assert.ok(Number.isSafeInteger(update.after.bytes));
   const before=successorImages.get(V3_CHECKPOINTS[line]+':'+update.path);matches(before,update.before);
-  const after=edited(before,update.edits);matches(after,update.after);assert.ok(equalBytes(member(update.after),after));
+  const after=edited(before,update.edits);matches(after,update.after);assert.ok(equalBytes(v3Member(update.after),after));
   overlays.set(update.path,{update,before,after});
  }
  // Only complete, authenticated predecessor identities select private comparison
  // DATA. Every physical read above/below remains the exact latest source image.
  const v2Member=ref=>{
-  const overlay=overlays.get(ref.path);if(!overlay)return member(ref);
+  const overlay=overlays.get(ref.path);if(!overlay)return v3Member(ref);
   assert.deepEqual(metadata(ref),overlay.update.before,'unknown V2 predecessor identity '+ref.path);
-  assert.ok(equalBytes(member(overlay.update.after),overlay.after));return Buffer.from(overlay.before);
+  assert.ok(equalBytes(v3Member(overlay.update.after),overlay.after));return Buffer.from(overlay.before);
  };
  assert.equal(branch.previous_epoch_source_parent,CHECKPOINTS[line]);assert.deepEqual(archived,priorBranch.historical_registry);
  assert.deepEqual(branch.intermediate_inputs,priorBranch.intermediate_inputs);
@@ -243,7 +285,17 @@ export function currentSassToolReferenceSubject({root=process.cwd(),read:provide
   }
   addIdentity(row,update.before,before);addIdentity(row,update.after,after);row.after={sha256:update.after.sha256,bytes:update.after.bytes};
  }
- for(const input of nextBranch.additional_inputs){assert.ok(toolPath(input.path)||input.path.startsWith('compatibility/rc/'));assert.ok(input.path!==SELF&&input.path!=='scripts/current_sass_tool_references.py');member(input);}
+ for(const input of nextBranch.additional_inputs){assert.ok(toolPath(input.path)||input.path.startsWith('compatibility/rc/'));assert.ok(input.path!==SELF&&input.path!=='scripts/current_sass_tool_references.py');v3Member(input);}
+ for (const [path, change] of continued) {
+  let row = rows.get(path);
+  if (!row) {
+   row = {path, before:{sha256:change.before.sha256,bytes:change.before.bytes}, identities:new Map()};
+   addIdentity(row, change.before, change.archived);
+   rows.set(path, row);
+  } else assert.deepEqual(change.before, {path, ...row.after});
+  addIdentity(row, change.after, change.live);
+  row.after = {sha256: change.after.sha256, bytes: change.after.bytes};
+ }
  for(const row of rows.values())member({path:row.path,...row.after});
  assert.deepEqual(bound.get(GUARD_PLAN.path),GUARD_PLAN,'current tool guard planner missing from finite bound');
  let consuming=false,batching=false;
