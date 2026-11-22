@@ -163,12 +163,64 @@ const {apply} = Reflect;
 const {isBuffer} = Buffer;
 const compareBytes = Buffer.prototype.equals;
 const equalBytes = (actual, supplied) => isBuffer(supplied) && apply(compareBytes, actual, [supplied]);
+const OWNED_SETUP_CONTINUATIONS = new Map([
+  ['1c605257faf3f2bb2f19ce31ef26be55794c834a', [
+    // The tooltip keeps its public AriaDescriber route. This file changes the
+    // optional animation token, outside the upstream test-provider decision.
+    {path: 'projects/ngx-material-legacy/legacy-tooltip/tooltip.ts',
+      before: '58093db5f98ca98d8d8489fd2c0fbc5e8151c844',
+      commits: ['ceb5ab6ff0b910436768384a622299f4b01d2da3'],
+      sha256: 'f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911'},
+  ]],
+  ['c07b524e34e8b3978645d698ebe40812f6701349', [
+    // The owned viewport import and explicit test provider remain in place.
+    // The header changes the optional animation token and the spec adds one
+    // small-overflow keyboard case. Execution remains a separate check.
+    {path: 'projects/ngx-material-legacy/legacy-tabs/tab-header.ts',
+      before: '6145f010441ca001be29a9a6b58ccb7423edcf8c',
+      commits: ['ceb5ab6ff0b910436768384a622299f4b01d2da3'],
+      sha256: '552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88'},
+    {path: 'projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts',
+      before: '6188b09caa2f8120ff4394eb38dfe317eb61cf55',
+      commits: ['c72d0ed6b9bbb918eb08b4c4efb37bcf89894707'],
+      sha256: '552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8'},
+  ]],
+]);
+
+function rosterGit(...args) {
+  const env = {PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_TERMINAL_PROMPT: '0'};
+  return execFileSync('git', ['--no-replace-objects', ...args], {cwd: sourceRoot, env});
+}
+
+function assertCurrentSetupScope(prior, current, readMember, continued) {
+  const updates = continued ? OWNED_SETUP_CONTINUATIONS.get(prior.sha) : undefined;
+  if (!updates) {
+    assert.deepEqual(prior, current);
+    return;
+  }
+  const expected = new Map(prior.owned_context.map(ref => [ref.path, ref]));
+  const bound = [];
+  for (const {path, before, commits, sha256} of updates) {
+    const original = rosterGit('show', before + ':' + path);
+    assert.equal(hash(original), expected.get(path).sha256);
+    assert.deepEqual(rosterGit('log', '--format=%H', '--reverse', before + '..HEAD', '--', path)
+      .toString().trim().split('\n'), commits);
+    const committed = rosterGit('show', ROSTER_CUT + ':' + path);
+    const physical = readEvidenceMember(sourceRoot, path);
+    assert.equal(hash(committed), sha256);
+    assert.ok(equalBytes(committed, physical));
+    assert.ok(equalBytes(physical, readMember(path)));
+    expected.set(path, {path, sha256});
+    bound.push({path, physical});
+  }
+  assert.deepEqual(current, {...prior, owned_context: [...expected.values()]});
+  for (const {path, physical} of bound) assert.ok(equalBytes(physical, readEvidenceMember(sourceRoot, path)));
+}
 
 function assertCurrentMainRosterContext(context, readMember, line) {
   const root = sourceRoot, physical = path => readEvidenceMember(root, path);
-  const env = {PATH: process.env.PATH, GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1',
-    GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_TERMINAL_PROMPT: '0'};
-  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env});
+  const git = rosterGit;
   git('merge-base', '--is-ancestor', ROSTER_BASE, ROSTER_CUT);
   git('merge-base', '--is-ancestor', ROSTER_CUT, 'HEAD');
   assert.deepEqual(git('log', '--format=%H', '--reverse', ROSTER_BASE + '..HEAD', '--', ROSTER_INVENTORY)
@@ -248,7 +300,8 @@ function rosterSuccessorBound(body, readMember, line) {
 export function testImportBatchOk(body, readMember, line) {
   try {
     assert.equal(body.role, TEST_IMPORT_ROLE); assert.equal(body.line, line); assert.equal(body.g11_claim, 'not-passed');
-    if (Object.hasOwn(body, 'current_roster_context_successor')) {
+    const continued = Object.hasOwn(body, 'current_roster_context_successor');
+    if (continued) {
       assert.ok(rosterSuccessorBound(body, readMember, line));
     } else {
       assert.deepEqual(body.ownership_context, testImportOwnershipContext(readMember, line));
@@ -263,7 +316,8 @@ export function testImportBatchOk(body, readMember, line) {
       if (review.individual_setup_source_review) {
         assert.ok(!source.accepted && TEST_SETUP_PROFILES[source.sha] && !review.individual_retained_test_source_review);
         const subject = subjects[i];
-        assert.deepEqual(review.individual_setup_source_review, individualTestSetupScope(source.sha, subject, readMember, line));
+        assertCurrentSetupScope(review.individual_setup_source_review,
+          individualTestSetupScope(source.sha, subject, readMember, line), readMember, continued);
         assert.equal(review.diff, subject.diff);
         assert.equal(review.final_disposition, 'not-applicable');
         assert.equal(review.review_depth, 'individual-compatibility');
