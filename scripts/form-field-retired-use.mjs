@@ -24,6 +24,7 @@ const motion = {
  diffSha256: '3f6a2cc4803c2395d7def3c5694a0f4c0f1ea7d15e1464be74e6bd1c804b9a93',
 };
 const peerStateCommit = 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a';
+const labelLifetimeCommit = 'ddc0f75cf2fcd47845529cb29b39e7b6d9225177';
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const parent='d0b99b5b6975859ca4eff8aa55dd97e4dfeb4749',commit='a798ff9c58cdd539f115eda00b7cdd898d035353';
@@ -52,20 +53,24 @@ function qualify({root,current,readMember}){
  let peerState;
  let source = currentAfter;
  if (later.length) {
-  assert.deepEqual(later, later.includes(peerStateCommit) ? [motion.commit, peerStateCommit] : [motion.commit],
-   'unqualified form-field retirement source epoch');
+  const epochs = [motion.commit, peerStateCommit, labelLifetimeCommit];
+  assert.deepEqual(later, epochs.slice(0, later.length), 'unqualified form-field retirement source epoch');
   assert.equal(git('rev-parse', motion.commit + '^').toString().trim(), motion.parent);
   assert.ok(equal(git('show', motion.parent + ':' + path), currentAfter));
   assert.equal(hash(git('diff', '--no-ext-diff', '--full-index', motion.parent, motion.commit, '--', path)),
     motion.diffSha256);
   source = git('show', motion.commit + ':' + path);
   assert.equal(hash(source), motion.sha256);
-  if (later.length === 2) {
+  if (later.includes(peerStateCommit)) {
    peerState = currentMainFormFieldPeerStateSource(root);
    const transition = peerState.getTransition(path);
    assert.deepEqual(transition.before, {path, sha256: hash(source), bytes: source.length});
    source = git('show', peerStateCommit + ':' + path);
    assert.deepEqual(transition.after, {path, sha256: hash(source), bytes: source.length});
+   if (later.includes(labelLifetimeCommit)) {
+    source = git('show', labelLifetimeCommit + ':' + path);
+    assert.deepEqual(peerState.getCurrent(path), {path, sha256: hash(source), bytes: source.length});
+   }
   }
  }
  const sourceHash = hash(source);

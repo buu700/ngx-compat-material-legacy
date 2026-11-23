@@ -225,8 +225,9 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   const transition = formSource.getTransition(ref.path);
   if (transition) {
    assert.deepEqual(ref, transition.before);
-   check(physical(ref.path), transition.after);
-   return transition.after;
+   const current = formSource.getCurrent(ref.path);
+   check(physical(ref.path), current);
+   return current;
   }
   assert.ok(equal(physical(ref.path), committed));
   return ref;
