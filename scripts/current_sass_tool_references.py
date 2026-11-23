@@ -624,7 +624,26 @@ class CurrentSassToolReferences:
             assert review_step['changed_sha_ids'] == [row['sha'] for row in reviewed_proofs['reviews']]
             assert admission_git('diff','--name-only','--no-renames',review_step['parent'],review_step['commit']).splitlines() == [
                 review_ref['path'],review_ledger['before']['path']]
-            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step,factory_step,review_step])
+            initialization_ledger = json.loads(self._member(dict(
+                path='compatibility/rc/main-current-initialization-and-tab-focus-ledger-source-v1.json',
+                sha256='9e03ae472a19dd79edd559ce9695dc2a7ac98b13d37431c9b596401945b22dee',bytes=1204)))
+            assert initialization_ledger['schema_version'] == 1 and initialization_ledger['line'] == 'main'
+            assert initialization_ledger['role'] == 'main-current-initialization-and-tab-focus-ledger-transition'
+            assert initialization_ledger['source_only'] is True and initialization_ledger['artifact_or_audit_admission_granted'] is False
+            assert initialization_ledger['before'] == review_step['after']
+            initialization_step = initialization_ledger['step']
+            assert len(initialization_step['evidence']) == 1
+            initialization_ref = initialization_step['evidence'][0]
+            assert initialization_ref['path'] == 'compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json'
+            initialization_reviews = json.loads(self._member(initialization_ref))
+            assert initialization_reviews['role'] == 'Current individual initialization and tab navigation source reviews'
+            assert initialization_reviews['source_conclusion_only'] is True
+            assert initialization_reviews['source_commit'] == initialization_step['parent']
+            assert len(initialization_reviews['reviews']) == 4
+            assert initialization_step['changed_sha_ids'] == [row['sha'] for row in initialization_reviews['reviews']]
+            assert admission_git('diff','--name-only','--no-renames',initialization_step['parent'],initialization_step['commit']).splitlines() == [
+                initialization_ref['path'], initialization_ledger['before']['path']]
+            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step,factory_step,review_step,initialization_step])
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
