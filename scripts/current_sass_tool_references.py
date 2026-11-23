@@ -476,7 +476,14 @@ class CurrentSassToolReferences:
             assert [update['path'] for update in ledger_continuations['updates']] == [
                 'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/f10/authored-dependency-current-dispositions.json',
                 'scripts/inventory-reference-live-source-epoch.mjs']
-            for update in ledger_continuations['updates']:
+            matrix_control = json.loads(self._member(dict(path='compatibility/rc/main-current-matrix-control-owner-v1.json',
+                sha256='b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26', bytes=1759)))
+            assert matrix_control['schema_version'] == 1 and matrix_control['line'] == 'main'
+            assert matrix_control['role'] == 'main-current-autocomplete-control-matrix-source-owner'
+            assert matrix_control['source_scope_only'] is True and matrix_control['artifact_or_audit_admission_granted'] is False
+            assert [update['path'] for update in matrix_control['updates']] == [
+                'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py']
+            for update in [*ledger_continuations['updates'], *matrix_control['updates']]:
                 path, base, before, steps = (update[key] for key in ('path', 'base', 'before', 'steps'))
                 assert before['path'] == path and steps and path not in self._terminal_sass_readers
                 commits = [step['commit'] for step in steps]
@@ -2190,7 +2197,7 @@ class CurrentSassToolReferences:
                 _matches(autocomplete_after, live['before'])
                 assert autocomplete_after == matrix_images[new_parent, path]
                 history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    '--reverse', roster_commit + '..HEAD', '--', path],
+                    '--reverse', roster_commit + '..' + self._tool_history_end(path), '--', path],
                     cwd=self.root, env=matrix_env, text=True).splitlines()
                 assert history == [tooltip_commit, review_commit, autocomplete_commit,
                                    spec_inventory_matrix['intermediate_commit'], new_commit, peer_commit]
@@ -2199,7 +2206,8 @@ class CurrentSassToolReferences:
                 assert self._member(peer_update['after']) == peer_after
             assert self._member(roster_ref) == matrix_images[roster_commit, roster_ref['path']]
             assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
-            matrix_current = form_field_programs[matrix_paths[1]][0]['after']
+            matrix_before, matrix_current, _, _, _ = self._terminal_sass_readers[matrix_paths[1]]
+            assert matrix_before == form_field_programs[matrix_paths[1]][0]['after']
             owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
             local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)

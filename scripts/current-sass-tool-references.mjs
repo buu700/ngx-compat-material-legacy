@@ -165,6 +165,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map(), nodeApiReaders=new Map(), nodeSassReaders=new Map();
  const nodeReader = path => nodeApiReaders.get(path) ?? nodeSassReaders.get(path);
  const terminalSassReaders = new Map();
+ let matrixControl;
  const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? 'HEAD';
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
@@ -379,21 +380,28 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(ledgerContinuations.g11_claim,'not-passed');
   assert.deepEqual(ledgerContinuations.updates.map(({path})=>path),['compatibility/f10/disposition-ledger/ledger.json',
    'compatibility/f10/authored-dependency-current-dispositions.json','scripts/inventory-reference-live-source-epoch.mjs']);
-  for(const {path,base,before,steps} of ledgerContinuations.updates){
+  matrixControl=JSON.parse(member({path:'compatibility/rc/main-current-matrix-control-owner-v1.json',
+   sha256:'b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26',bytes:1759}));
+  assert.equal(matrixControl.schema_version,1);
+  assert.equal(matrixControl.role,'main-current-autocomplete-control-matrix-source-owner');
+  assert.equal(matrixControl.line,'main');
+  assert.equal(matrixControl.source_scope_only,true);
+  assert.equal(matrixControl.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(matrixControl.updates.map(({path})=>path),['scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py']);
+  for(const {path,base,before,steps} of [...ledgerContinuations.updates,...matrixControl.updates]){
    assert.equal(before.path,path);
    assert.ok(steps.length);
    assert.ok(!terminalSassReaders.has(path));
    const commits=steps.map(({commit})=>commit);
    assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',base+'..HEAD','--',path])
     .toString().trim().split('\n'),commits);
-   const images=gitImages(root,[{commit:base,path},...steps.flatMap(({commit,parent,evidence})=>[
-    {commit:parent,path},{commit,path},...evidence.map(ref=>({commit,path:ref.path}))])]);
-   const old=images.get(base+':'+path);
+   const old=gitImages(root,[{commit:base,path}]).get(base+':'+path);
    matches(old,before);
    let current=old;
    for(const {commit,parent,after,evidence} of steps){
     assert.equal(after.path,path);
     assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+    const images=gitImages(root,[{commit:parent,path},{commit,path},...evidence.map(ref=>({commit,path:ref.path}))]);
     assert.ok(equalBytes(images.get(parent+':'+path),current));
     current=images.get(commit+':'+path);
     matches(current,after);
@@ -1441,7 +1449,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     const afterAutocomplete = matrixImages.get(`${autocompleteMatrix.commit}:${path}`);
     matches(afterAutocomplete, live.before);
     assert.ok(equalBytes(afterAutocomplete, matrixImages.get(`${specInventoryMatrix.parent}:${path}`)));
-    assert.deepEqual(matrixGit(['log', '--format=%H', '--reverse', rosterCommit + '..HEAD', '--', path])
+    assert.deepEqual(matrixGit(['log', '--format=%H', '--reverse', rosterCommit + '..'+toolHistoryEnd(path), '--', path])
      .toString().trim().split('\n'), [tooltipMatrixCommit, reviewCommit, autocompleteMatrix.commit,
       specInventoryMatrix.intermediate_commit, specInventoryMatrix.commit, formFieldPeer.commit]);
     const peer = formFieldPrograms.get(path);
@@ -1451,13 +1459,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   assert.ok(equalBytes(member(rosterSource.roster), matrixImages.get(`${rosterCommit}:${rosterSource.roster.path}`)));
   assert.deepEqual(matrixNext.transitions[0].before, MATRIX_OWNER);
-  const matrixCurrent = formFieldPrograms.get(matrixPaths[0]).after;
+  const matrixProgram=terminalSassReaders.get(matrixPaths[0]);
+  assert.deepEqual(matrixProgram.before,formFieldPrograms.get(matrixPaths[0]).after);
+  const matrixCurrent=matrixProgram.after;
   const ownFile = readFileSync(fileURLToPath(new URL('./current-tool-matrix-source.mjs', import.meta.url)));
   matches(ownFile, matrixCurrent);
   const loaded = requireLocal('./current-tool-matrix-source.mjs');
   assert.ok(Object.isFrozen(loaded.currentToolMatrixSourceLoadedImage));
   assert.deepEqual(loaded.currentToolMatrixSourceLoadedImage, matrixCurrent);
-  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), formFieldPeer.matrix_factory_sha256);
+  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), matrixControl.js_factory_sha256);
   matrixOwner = loaded.currentToolMatrixSource({root, read});
   assert.equal(matrixOwner.line, 'main');
   const domain=JSON.parse(member(DOMAIN_PACKET));assert.equal(domain.schema_version,1);assert.equal(domain.role,'current-tool-domain-source-successor');assert.equal(domain.line,'main');assert.equal(domain.source_scope_only,true);assert.equal(domain.historical_programs_executed,false);assert.equal(domain.artifact_or_audit_admission_granted,false);
