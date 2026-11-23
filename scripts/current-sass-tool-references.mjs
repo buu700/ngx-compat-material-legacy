@@ -279,6 +279,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac',bytes:5790};
   const dialogDensityRef={path:'compatibility/rc/main-current-dialog-density-readers-v1.json',
    sha256:'83993a3ced08cfcc33221569a8df7e4700dd75345df6051b550f3a6e11e50e79',bytes:6073};
+  const dialogControlsRef={path:'compatibility/rc/main-current-dialog-sass-control-readers-v1.json',
+   sha256:'f50acff242fbb75bc43c1a2e47d75d70c98fc9c810b7f0238c056823b1f0e5c2',bytes:3208};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -524,6 +526,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/select_program_transition_source_v2.py',
     ],
     ['compatibility/rc/main-current-dialog-density-source-v1.json','scripts/current-inventory-source-subject.mjs'],
+   ]],
+   [dialogControlsRef,'main current Dialog Sass control reader transitions',[
+    [
+     'scripts/sass-ordinary-control-gate.mjs',
+     'scripts/sass-private-card-gate.mjs',
+     'scripts/sass_ordinary_control_gate.py',
+     'scripts/sass_private_card_gate.py',
+    ],
+    ['scripts/sass_private_card_gate.py'],
    ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
