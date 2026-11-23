@@ -388,7 +388,25 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(matrixControl.source_scope_only,true);
   assert.equal(matrixControl.artifact_or_audit_admission_granted,false);
   assert.deepEqual(matrixControl.updates.map(({path})=>path),['scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py']);
-  for(const {path,base,before,steps} of [...ledgerContinuations.updates,...matrixControl.updates]){
+  const frozenInventoryOwner=JSON.parse(member({path:'compatibility/rc/main-current-frozen-inventory-programs-v1.json',
+   sha256:'b7ea8de9181558302fe7aae674b431bf097dd3a77b691b66d3c35f9054a9abbf',bytes:1195}));
+  assert.equal(frozenInventoryOwner.schema_version,1);
+  assert.equal(frozenInventoryOwner.role,'main-current-frozen-inventory-programs');
+  assert.equal(frozenInventoryOwner.line,'main');
+  assert.equal(frozenInventoryOwner.source_only,true);
+  assert.equal(frozenInventoryOwner.artifact_or_audit_admission_granted,false);
+  member(frozenInventoryOwner.previous);
+  const frozenCurrentPeer=JSON.parse(member(frozenInventoryOwner.frozen));
+  assert.equal(frozenCurrentPeer.role,'main-current-frozen-peer-source-continuation');
+  assert.deepEqual(frozenCurrentPeer.programs.map(row=>row.path),['scripts/authored-use-inventory.mjs','scripts/prepare-bidi-physical-epoch.mjs']);
+  const frozenProgramUpdates=frozenCurrentPeer.programs.map(({path,source_parent,source_commit,before,after})=>
+   ({path,base:source_parent,before,steps:[{parent:source_parent,commit:source_commit,after,evidence:[]}]}));
+  const frozenRosterSteps=frozenCurrentPeer.transitions;
+  const frozenRosterUpdate={path:'compatibility/f10/authored-dependency-dispositions.json',
+   base:frozenRosterSteps[0].source_parent,before:frozenRosterSteps[0].before,
+   steps:frozenRosterSteps.map(({source_parent,source_commit,after,evidence,support})=>
+    ({parent:source_parent,commit:source_commit,after,evidence:[...evidence,...support]}))};
+  for(const {path,base,before,steps} of [...ledgerContinuations.updates,...matrixControl.updates,...frozenProgramUpdates,frozenRosterUpdate]){
    assert.equal(before.path,path);
    assert.ok(steps.length);
    assert.ok(!terminalSassReaders.has(path));
@@ -611,9 +629,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(ownerTerminal.previous,{path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
    sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772});
   assert.equal(ownerTerminal.steps.length,2);
+  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step];
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'),
-   [...history.map(row => row.commit),ownerRuntime.commit,...ownerTerminal.steps.map(row=>row.commit)]);
+   [...history.map(row => row.commit),ownerRuntime.commit,...ownerTransitions.map(row=>row.commit)]);
   const sourceSupport = [...currentInventory.live, ...currentInventory.authored_tool_support,
    currentInventory.ordinary_density_source, ...currentInventory.isolated_density_sources];
   const committed = gitImages(root, [...history, ...sourceSupport]);
@@ -630,7 +649,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   matches(currentOwner,ownerRuntime.after);
   let ownerCurrent=ownerRuntime.after;
   const ownerSteps=[{ref:ownerCurrent,bytes:currentOwner}];
-  for(const {commit,parent,before,after} of ownerTerminal.steps){
+  for(const {commit,parent,before,after} of ownerTransitions){
    assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
    assert.equal(after.path,ownerPath);
    assert.deepEqual(before,ownerCurrent);
@@ -645,11 +664,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
   assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),ownerTerminal.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),frozenInventoryOwner.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size, ownerTerminal.bound_inputs);
+  assert.equal(inventoryBound.size, frozenInventoryOwner.bound_inputs);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
   for (const ref of currentInventory.live_owner_support) {
@@ -791,13 +810,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(bidi.role, 'main-bidi-current-inventory-source-routing');
   assert.equal(bidi.g11_claim, 'not-passed');
   [bidiChecker, bidiHelper] = bidi.updates;
-  const [currentChecker, currentHelper] = currentInventory.live.map(referenceAt);
+  const [currentChecker, priorHelper] = currentInventory.live.map(referenceAt);
+  const helperContinuation=frozenCurrentPeer.programs.find(row=>row.path===priorHelper.path);
+  assert.deepEqual(helperContinuation.before,priorHelper);
+  const currentHelper=helperContinuation.after;
   const tabsHelper = currentInventory.tabs_review_helper;
   const frozenHelper = currentInventory.frozen_review_helper;
   const tooltipProgram = JSON.parse(member(tooltipAndSpinner)).bidi_programs.find(row => row.path === currentHelper.path);
   assert.deepEqual(tabsHelper.before, tooltipProgram.after);
   assert.deepEqual(tabsHelper.after, frozenHelper.before);
-  assert.deepEqual(frozenHelper.after, currentHelper);
+  assert.deepEqual(frozenHelper.after, priorHelper);
   assert.equal(frozenHelper.commit, currentInventory.live[1].commit);
   assert.deepEqual(inventoryBound.get(frozenHelper.evidence.path),frozenHelper.evidence);
   for (const step of [tabsHelper,frozenHelper]) {
@@ -810,7 +832,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(bidiHelper.path, currentHelper.path);
   assert.deepEqual(bidiInventory.qualify(bidiChecker.before), currentChecker);
   assert.deepEqual(bidiInventory.qualify(bidiHelper.before), currentHelper);
-  const helperIdentities = [bidiHelper.before, bidiHelper.after, tabsHelper.before, frozenHelper.before].map(ref => ({ref,
+  const helperIdentities = [bidiHelper.before, bidiHelper.after, tabsHelper.before, frozenHelper.before,priorHelper].map(ref => ({ref,
     bytes: bidiInventory.comparisonBytes(ref)}));
   helperIdentities.push({ref: currentHelper, bytes: member(currentHelper)});
   domainOverlays.set(bidiHelper.path, {update: {...bidiHelper, after: currentHelper}, identities: helperIdentities});

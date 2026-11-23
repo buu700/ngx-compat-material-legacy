@@ -483,7 +483,26 @@ class CurrentSassToolReferences:
             assert matrix_control['source_scope_only'] is True and matrix_control['artifact_or_audit_admission_granted'] is False
             assert [update['path'] for update in matrix_control['updates']] == [
                 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py']
-            for update in [*ledger_continuations['updates'], *matrix_control['updates']]:
+            frozen_inventory_owner = json.loads(self._member(dict(path='compatibility/rc/main-current-frozen-inventory-programs-v1.json',
+                sha256='b7ea8de9181558302fe7aae674b431bf097dd3a77b691b66d3c35f9054a9abbf', bytes=1195)))
+            assert frozen_inventory_owner['schema_version'] == 1 and frozen_inventory_owner['line'] == 'main'
+            assert frozen_inventory_owner['role'] == 'main-current-frozen-inventory-programs'
+            assert frozen_inventory_owner['source_only'] is True and frozen_inventory_owner['artifact_or_audit_admission_granted'] is False
+            self._member(frozen_inventory_owner['previous'])
+            frozen_current_peer = json.loads(self._member(frozen_inventory_owner['frozen']))
+            assert frozen_current_peer['role'] == 'main-current-frozen-peer-source-continuation'
+            frozen_current_programs = {row['path']: row for row in frozen_current_peer['programs']}
+            assert list(frozen_current_programs) == ['scripts/authored-use-inventory.mjs','scripts/prepare-bidi-physical-epoch.mjs']
+            frozen_updates = [dict(path=row['path'],base=row['source_parent'],before=row['before'],
+                steps=[dict(parent=row['source_parent'],commit=row['source_commit'],after=row['after'],evidence=[])])
+                for row in frozen_current_programs.values()]
+            frozen_roster_steps = frozen_current_peer['transitions']
+            assert [len(row['rows']) for row in frozen_roster_steps] == [62,33,24]
+            frozen_updates.append(dict(path='compatibility/f10/authored-dependency-dispositions.json',
+                base=frozen_roster_steps[0]['source_parent'],before=frozen_roster_steps[0]['before'],
+                steps=[dict(parent=row['source_parent'],commit=row['source_commit'],after=row['after'],
+                            evidence=[*row['evidence'], *row['support']]) for row in frozen_roster_steps]))
+            for update in [*ledger_continuations['updates'], *matrix_control['updates'], *frozen_updates]:
                 path, base, before, steps = (update[key] for key in ('path', 'base', 'before', 'steps'))
                 assert before['path'] == path and steps and path not in self._terminal_sass_readers
                 commits = [step['commit'] for step in steps]
@@ -648,11 +667,12 @@ class CurrentSassToolReferences:
             assert owner_terminal['previous'] == dict(path='compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
                 sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)
             assert len(owner_terminal['steps']) == 2
+            owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step']]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
             assert actual_history == [*[row['commit'] for row in history], owner_commit,
-                *[row['commit'] for row in owner_terminal['steps']]]
+                *[row['commit'] for row in owner_transitions]]
             assert [row['path'] for row in owner_source['live']] == ['scripts/check-upstream-audit-disposition.mjs',
                 'scripts/authored-use-inventory.mjs', 'compatibility/f10/authored-dependency-dispositions.json']
             current_inputs = [*owner_source['live'], *owner_source['authored_tool_support'],
@@ -674,7 +694,7 @@ class CurrentSassToolReferences:
             owner_current = owner_runtime['after']
             _matches(current_owner_bytes, owner_current)
             owner_steps = [(owner_current, current_owner_bytes)]
-            for step in owner_terminal['steps']:
+            for step in owner_transitions:
                 step_commit, step_parent = step['commit'], step['parent']
                 assert admission_git('rev-list', '--parents', '-n', '1', step_commit).split() == [step_commit, step_parent]
                 assert step['before'] == owner_current and step['after']['path'] == owner_path
@@ -846,7 +866,8 @@ class CurrentSassToolReferences:
                     '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).split()
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    '--reverse', parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
+                    '--reverse', parent + '..' + (self._tool_history_end(path) if path in frozen_current_programs else 'HEAD'),
+                    '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 frames = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(frames[parent, path], row['before'])
                 if path == tabs_helper_path:
@@ -1136,6 +1157,8 @@ class CurrentSassToolReferences:
                 '31ce2973f765738748f26876aaa8c161f0ca1f11', 'f56b16de424f30010dd6d64a8793f8ebcdd5fe1f',
                 'e5b123e81872c2cfe882c7a9d16c79b26ddea080']
             final_steps.extend(tooltip_steps)
+            assert frozen_roster_steps[0]['before'] == bidi_live[roster_path]
+            final_steps.extend(frozen_roster_steps)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -1148,7 +1171,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == bidi_live[roster_path]
+            assert previous_after == frozen_roster_steps[-1]['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -1168,16 +1191,17 @@ class CurrentSassToolReferences:
                 for (index, old, new), row in zip(changed_rows, step['rows']):
                     assert row['index'] == index and row['key'] == [old['file'], old['module'], old['symbol']]
                     assert row['before_review'] == old['source_review'] and row['after_review'] == new['source_review']
-                    assert row['appended_history']['prior_source_review'] == old['source_review']
-                    assert new['source_review_history'] == [*old.get('source_review_history', []), row['appended_history']]
                     normalized = {**new, 'source_review': old['source_review']}
-                    if 'source_review_history' in old:
-                        normalized['source_review_history'] = old['source_review_history']
-                    else:
-                        del normalized['source_review_history']
+                    if step not in frozen_roster_steps:
+                        assert row['appended_history']['prior_source_review'] == old['source_review']
+                        assert new['source_review_history'] == [*old.get('source_review_history', []), row['appended_history']]
+                        if 'source_review_history' in old:
+                            normalized['source_review_history'] = old['source_review_history']
+                        else:
+                            del normalized['source_review_history']
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
-                for ref in [*step['support'], evidence]:
+                for ref in [*step['support'], *(evidence if step in frozen_roster_steps else [evidence])]:
                     raw = _git_images(self.root, [dict(commit=step_commit, path=ref['path'])])
                     assert self._member(ref) == raw[step_commit, ref['path']]
             bidi_wrapper = json.loads(self._member(retained_bidi['previous_wrapper']))
@@ -1199,7 +1223,7 @@ class CurrentSassToolReferences:
                 assert actual_parent == source_commit + ' ' + source_parent
                 continuation = tooltip_programs.get(path)
                 program_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    '--reverse', archived_commit + '..HEAD', '--', path],
+                    '--reverse', archived_commit + '..' + (self._tool_history_end(path) if path in frozen_current_programs else 'HEAD'), '--', path],
                     cwd=self.root, env=bidi_env, text=True).splitlines()
                 assert program_history == [source_commit, *([continuation['source_commit']] if continuation else [])]
                 images = _git_images(self.root, [dict(commit=revision, path=path)
@@ -1246,12 +1270,16 @@ class CurrentSassToolReferences:
             next_review=json.loads(self._member(bidi['support'][3]));independent=json.loads(self._member(bidi['support'][4]));assert next_review['schema_version']==1 and next_review['line']=='main' and next_review['status']=='reviewed' and len(next_review['reviews'])==23 and independent['line']=='main' and independent['status']=='reviewed-finite-source-dispositions' and len(independent['reviews'])==25
             for key in changed:
                 old=next(r for r in roster_a['symbol_uses'] if [r['file'],r['module'],r['symbol']]==key);rr=[r for r in next_review['reviews'] if [r['file'],r['module'],r['symbol']]==key];proof=[r for r in independent['reviews'] if [r['file'],r['module'],r['symbol']]==key];assert len(rr)==len(proof)==1 and rr[0]['conclusion']==proof[0]['conclusion']=='removed-use' and proof[0]['prior_row']==old and rr[0]['candidate_source_sha256']==proof[0]['historical_source']['sha256'] and all(rr[0][f]==proof[0][f] for f in ('file','module','symbol','conclusion','reviewer','decision'))
-            helper_current = bidi_live[bidi_helper['path']]
+            helper_prior = bidi_live[bidi_helper['path']]
+            helper_continuation = frozen_current_programs[bidi_helper['path']]
+            assert helper_continuation['before'] == helper_prior
+            helper_current = helper_continuation['after']
             _, helper_before, helper_after = bidi_programs[bidi_helper['path']]
             domain_overlays[bidi_helper['path']] = ({**bidi_helper, 'after': helper_current},
                 [(bidi_helper['before'], helper_before), (bidi_helper['after'], helper_after),
                  (tabs_helper['before'], tabs_before),
                  (tabs_helper['after'], tabs_after),
+                 (helper_prior, self._member(helper_prior)),
                  (helper_current, self._member(helper_current))])
             domain_overlays[owner_path] = (dict(path=owner_path, before=bidi_owner['before'], after=owner_current),
                 [(bidi_owner['before'], bidi_owner_before), (bidi_owner['after'], bidi_owner_after)]
