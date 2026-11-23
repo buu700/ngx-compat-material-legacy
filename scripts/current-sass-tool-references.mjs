@@ -299,6 +299,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const historicalMatrixRef={path:'compatibility/rc/main-current-historical-matrix-readers-v1.json',sha256:'134d98612629f22a387f918638e203c2fdc6d57b09e624017bec366e506b4043',bytes:1672};
   const tabMotionRef={path:'compatibility/rc/main-current-tab-completion-readers-v1.json',sha256:'d6d844983b7c850281763786d36233cbe37bf304d5287e995232fa6960a3b917',bytes:1527};
   const historicalInventoryRef={path:'compatibility/rc/main-current-historical-inventory-reader-v1.json',sha256:'ec14b11564681e675349003ff4bb3db57f300b1fb69ced70ca2116ca780bae85',bytes:1223};
+  const portalAliasRef={path:'compatibility/rc/main-current-portal-retired-alias-readers-v1.json',sha256:'44c4cb0d42f94db59c07de80d8fb1b7d31f9ead14f3fb284aa42ee2a39583ff3',bytes:2092};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -608,8 +609,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [historicalInventoryRef,'main current historical inventory reader transition',[
     ['scripts/current-inventory-source-subject.mjs'],
    ]],
+   [portalAliasRef,'main current retired Portal alias source inventory transition',[
+    ['compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/03c5d34dbd684a37a608cf9d33e20c293163919c.json',
+     'compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/11599f808f823b38e7c3eca99fb5bbf1b48ad922.json',
+     'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/03c5d34dbd684a37a608cf9d33e20c293163919c.json',
+   'compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/11599f808f823b38e7c3eca99fb5bbf1b48ad922.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-tab-completion-behavior-v2.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v3.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-style-behavior-v2.json',
