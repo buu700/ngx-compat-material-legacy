@@ -1,0 +1,73 @@
+{
+  "schema_version": "triage-finding/v0",
+  "repository": {
+    "path": "ngx-compat-material-legacy",
+    "revision": "a9d5c6d79de40680fd158a81079b35f6e21b1e6c"
+  },
+  "findings": [
+    {
+      "triage_item_id": "triage-013",
+      "input_id": "GHSA-q2hr-2g5m-vwhr",
+      "source_type": "advisory",
+      "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+      "normalized_input": {
+        "vulnerable_component": "npm/brace-expansion@5.0.7",
+        "claimed_source": "Glob expression supplied through tool arguments or a package/workspace manifest",
+        "claimed_sink": "brace-expansion expansion/recursive parsing",
+        "claimed_control": "minimatch64KiB length check and expansion limits",
+        "affected_version_or_path": "npm/brace-expansion@5.0.7",
+        "preconditions": [
+          "A supported lower-trust source must reach enabled brace expansion.",
+          "The crafted pattern must fit caller limits while triggering the exact advisory mechanism."
+        ],
+        "impact": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+        "references": [
+          "https://api.osv.dev/v1/vulns/GHSA-q2hr-2g5m-vwhr"
+        ]
+      },
+      "verdict": "not_actionable",
+      "confidence": "high",
+      "affected_locations": [
+        {
+          "label": "Private npm options",
+          "path": "scripts/npm-tooling-options.mjs",
+          "lines": "30-73",
+          "detail": "The maintained dispatcher constrains argv, cwd, config and workspace discovery."
+        },
+        {
+          "label": "Added packed Autocomplete caller",
+          "path": "scripts/autocomplete-main-packed-admission-fixture.mjs",
+          "lines": "102-118",
+          "detail": "The only new application install runs from a generated manifest with a packed archive and uses the same constrained options."
+        }
+      ],
+      "reachable_path": [
+        "The quadratic rewrite requires a selected lower-trust pattern reaching expansion.",
+        "The maintained npm entrypoints use an authored working directory, a generated archive or a repository-owned local pack source.",
+        "The supported caller chain supplies the exact matched arguments to the common isolation helper."
+      ],
+      "boundary_assessment": {
+        "product_surface": "MCP/tooling",
+        "source_trust": "trusted_developer_config",
+        "boundary_crossed": false,
+        "policy_basis": "SECURITY.md distinguishes build-tool findings from shipped runtime exposure. The current reviewed caller context binds the private commands."
+      },
+      "exploitability_stack_rank": {
+        "rank_queue": null,
+        "rank": null,
+        "rationale": "The required lower-trust pattern source is outside the scoped maintained commands.",
+        "drivers": []
+      },
+      "evidence": [
+        "Current exact source boundary c13d78d3e613bde44205bc8998c74f6310d95462dd85467c581ba2f84311efe7.",
+        "Current advisory payload confirmed its fixed version 5.0.12."
+      ],
+      "counterevidence": [
+        "The pinned upstream package contains the affected mechanism. The earlier archived validation remains applicable to the mechanism."
+      ],
+      "proof_gaps": [],
+      "recommended_next_step": "Reassess on changes to the private tool pin, caller arguments, privilege boundary, archive input type or npm configuration.",
+      "fix_finding_handoff": null
+    }
+  ]
+}
