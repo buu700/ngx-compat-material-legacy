@@ -308,6 +308,7 @@ export class MatLegacyFormField
   @ContentChild(MatLegacyLabel) _labelChildNonStatic: MatLegacyLabel;
   @ContentChild(MatLegacyLabel, {static: true}) _labelChildStatic: MatLegacyLabel;
   @ContentChild(MatLegacyPlaceholder) _placeholderChild: MatLegacyPlaceholder;
+  #previousProjectedLabel: boolean | undefined;
 
   @ContentChildren(MAT_ERROR, {descendants: true}) _errorChildren: QueryList<MatLegacyError>;
   @ContentChildren(_MAT_LEGACY_HINT, {descendants: true}) _hintChildren: QueryList<MatLegacyHint>;
@@ -425,6 +426,14 @@ export class MatLegacyFormField
 
   ngAfterContentChecked() {
     this._validateControlChild();
+
+    const hasProjectedLabel = this._hasLabel();
+    if (hasProjectedLabel !== this.#previousProjectedLabel) {
+      this.#previousProjectedLabel = hasProjectedLabel;
+      // Changes to projected queries also affect the OnPush template and outline.
+      this._outlineGapCalculationNeededOnStable = true;
+      this._changeDetectorRef.markForCheck();
+    }
 
     if (this._control !== this._previousControl) {
       this._initializeControl(this._previousControl);
