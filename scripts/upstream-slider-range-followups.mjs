@@ -240,7 +240,23 @@ function matchesCurrentMainSliderScope(read, line, count, digest) {
   assert.equal(context.product_source_files, count);
   assert.equal(context.source_only, true);
   assert.equal(context.g11_claim, 'not-passed');
-  assert.equal(context.product_source_population_sha256, digest, 'changed current main slider source population');
+  if (context.product_source_population_sha256 === digest) return true;
+  const continuationRaw = read('compatibility/rc/main-current-slider-source-continuation-v1.json');
+  assert.equal(hash(continuationRaw), '4e6a993386aad4c9cd5fce814fd17384415be6e9ad115f63852e7e03346fa965');
+  const continuation = JSON.parse(continuationRaw);
+  assert.equal(continuation.schema_version, 1);
+  assert.equal(continuation.role, 'main-current-slider-population-continuation');
+  assert.equal(continuation.line, line);
+  assert.equal(continuation.source_only, true);
+  assert.equal(continuation.g11_claim, 'not-passed');
+  assert.deepEqual(continuation.source_population, {before: context.product_source_population_sha256, after: digest, members: count});
+  assert.deepEqual(continuation.prior_input_review, {...currentMainInputReport, bytes: raw.length});
+  for (const {path, after} of continuation.changes) {
+    assert.equal(after.path, path);
+    const bytes = read(path);
+    assert.equal(bytes.length, after.bytes);
+    assert.equal(hash(bytes), after.sha256);
+  }
   return true;
 }
 
