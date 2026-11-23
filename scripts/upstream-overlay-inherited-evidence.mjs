@@ -34,16 +34,20 @@ const members=new Map([
  ['compatibility/rc/overlay-inherited-hunk-accountability.json','3241e714a8758583f6fe70231de5df5c49034834850ed69ff67b069c27fb8f8e'],
  ['compatibility/rc/overlay-inherited-deps-main.json','ddaada5e1426b6b0025a23a9f21a90bd8b56a84f475bdf0d29d712402a0fb54e'],
  ['compatibility/rc/main-overlay-current-owned-caller-source-v1.json','444d8f2240f9520215ad6385f53b143d90ec7ec3595a02729c81d701b52c4f33'],
- ['scripts/overlay-inherited-native-run.mjs','dcf7514332a0abe43284e5c63a32973a631160c09d7f37decaae9d4986f6862c'],
+ ['scripts/overlay-inherited-native-run.mjs','a47057faee42f40be9e679ba949ab5f85d6e9b1c9ca5ac5c2b1e9cf06b20da99'],
  ['scripts/overlay-inherited-browser.mjs','8719f90c0c9df68f75f1ce1b2e53d87199897f0ea4142a82195c0de403277df4'],
- ['testing/overlay-inherited/consumer.ts','b3543c3a8fdfebd3514151df0c9eb7757bf80e0e23ed1d9a1eecb9d16fe8da17'],
- ['testing/overlay-inherited/contracts-fixture.mjs','fc60987f26405cfa35f642aa42b94e8210b4e3bfecb36a01c4e2949980c91516'],
+ ['testing/overlay-inherited/consumer.ts','2266c62fe923f542429eb181c47384e28aaf27481ce5a272f5842edd6bf53729'],
+ ['testing/overlay-inherited/contracts-fixture.mjs','3001e5e775f7fbc4ce6c0c14135c5db6b6454458d23332854d6b6c7d878bae89'],
  ['projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts','129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9'],
  ['projects/ngx-material-legacy/legacy-select/internal/select-base.ts','66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00'],
  ['projects/ngx-material-legacy/legacy-select/select.html','9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2'],
  ['scripts/upstream-packed-run-evidence.mjs','4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac'],
 ]);
 const kind='main-overlay-inherited-native';const cache=new Map(), hash=x=>createHash('sha256').update(x).digest('hex');const demand=(x,m)=>{if(!x)throw Error(m)};
+const tooltipAriaSha='fd416a30e8de0e741ac45f3fb45e695abecf5ded';
+const tooltipAriaKind='artifact-required-individual-behavior';
+const tooltipAriaPatch='ff1c3cd690931ea8a1ae13696153d3f7256d35339ff3a484c305abb922f9ae33';
+const tooltipAriaReviewBase='compatibility/rc/tooltip-disabled-aria-original-patch/'+tooltipAriaSha;
 const stable=x=>Array.isArray(x)?'['+x.map(stable).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}':JSON.stringify(x);
 function verifyCurrentCallers(root){
  const path='compatibility/rc/main-overlay-current-owned-caller-source-v1.json';
@@ -88,6 +92,39 @@ export function validateOverlayInherited({root,entry,proof,request,line}){
   const scope=overlayInheritedRequirements(entry?.sha,line);demand(scope&&proof?.proof_kind===kind&&proof.diff_sha256===scope.patch&&isDeepStrictEqual(proof.affected_branches,['main']),'wrong overlay subject scope');
   verifyPrior(root,entry,scope);
   demand(proof.reachable_behavior?.kind==='executed-delegation'&&proof.reachable_behavior.id==='overlay-inherited-native/'+entry.sha,'wrong overlay delegation');
+  const live=observePackedOverlay({root,request,sha:entry.sha});
+  return {ok:true,detail:'Fixed producer reexecuted on the current packed artifact; bounded Chromium overlay behavior observed. Fixture negatives are not upstream mutations; full browser, security and G11 gates remain separate.',execution:'live-packed-native-overlay',...live};
+ }catch(error){return {ok:false,detail:error.message}}
+}
+
+export function requiresTooltipDisabledAria(entry){
+ return entry?.sha===tooltipAriaSha;
+}
+
+export function validateTooltipDisabledAria({root,entry,proof,request,line}){
+ try {
+  demand((request?.line??line??proof?.affected_branches?.[0])==='main'&&entry.sha===tooltipAriaSha&&
+   proof.proof_kind===tooltipAriaKind&&entry.final_disposition==='already-adapted'&&
+   entry.diff_sha256===tooltipAriaPatch&&proof.diff_sha256===tooltipAriaPatch&&
+   isDeepStrictEqual(proof.affected_branches,['main']),'wrong Tooltip ARIA subject scope');
+  demand(isDeepStrictEqual(proof.reachable_behavior,{kind:'executed-owned-behavior',id:'tooltip-disabled-aria-native/'+entry.sha}),
+   'wrong Tooltip ARIA behavior');
+  demand(entry.evidence_report===tooltipAriaReviewBase+'.json'&&
+   hash(readEvidenceMember(root,tooltipAriaReviewBase+'.patch'))===tooltipAriaPatch,'wrong complete Tooltip ARIA patch');
+  const bytes=readEvidenceMember(root,entry.evidence_report);
+  demand(hash(bytes)==='05ca870f2be9d69f01f57f3114e94e9f0a39f1dd185336968b757e07529bc50f','wrong Tooltip ARIA review');
+  const review=JSON.parse(bytes);
+  demand(entry.prior_disposition_record&&hash(Buffer.from(stable(entry.prior_disposition_record)))===
+   review.prior_entry_canonical_sha256&&isDeepStrictEqual(proof,review.individual_proof)&&
+   isDeepStrictEqual(entry.files,review.upstream_paths)&&entry.reason===review.decision,'wrong Tooltip ARIA ledger binding');
+  demand(members.get(review.source_member.path)===review.source_member.sha256,'wrong Tooltip ARIA source identity');
+  const live=observePackedOverlay({root,request,sha:entry.sha});
+  return {ok:true,detail:'The packed legacy Tooltip removed its description when disabled, suppressed message updates while disabled and restored the current description when re-enabled. The fixture with re-enable withheld failed that assertion.',
+   execution:'live-packed-native-tooltip-disabled-aria',...live};
+ }catch(error){return {ok:false,detail:error.message}}
+}
+
+function observePackedOverlay({root,request,sha}){
   for(const [path,digest] of members)demand(hash(readEvidenceMember(root,path))===digest,'overlay source identity changed: '+path);
   verifyCurrentCallers(root);
   const runtime=validatePackedConsumerRun({root,request});demand(runtime.ok,'packed run not accepted: '+runtime.detail);
@@ -103,7 +140,6 @@ export function validateOverlayInherited({root,entry,proof,request,line}){
    demand(Object.values(observation.results).every(x=>x.result.nonce===nonce&&/^Chrome\/\d+\./.test(x.browser.product)),'wrong live browser identity');
    const output=`overlay-live-${nonce}.json`,bytes=Buffer.from(JSON.stringify({run_id:request.runId,invocation_id:request.invocation,...observation})+'\n');writeFileSync(join(request.outputDir,output),bytes,{flag:'wx'});live={output,sha256:hash(bytes),nonce,run_id:request.runId,invocation_id:request.invocation,library:runtime.library,contracts:verified.results};cache.set(key,live);
   }
-  const selected=live.contracts.find(x=>x.sha===entry.sha);demand(selected?.baseline===true&&selected.fault_accepted===false,'overlay contract failed');
-  return {ok:true,detail:'Fixed producer reexecuted on the current packed artifact; bounded Chromium overlay behavior observed. Fixture negatives are not upstream mutations; full browser, security and G11 gates remain separate.',execution:'live-packed-native-overlay',...live};
- }catch(error){return {ok:false,detail:error.message}}
+  const selected=live.contracts.find(x=>x.sha===sha);demand(selected?.baseline===true&&selected.fault_accepted===false,'overlay contract failed');
+  return live;
 }

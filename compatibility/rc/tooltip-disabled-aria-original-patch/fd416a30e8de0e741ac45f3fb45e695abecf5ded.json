@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "sha": "fd416a30e8de0e741ac45f3fb45e695abecf5ded",
+  "patch_file": "compatibility/rc/tooltip-disabled-aria-original-patch/fd416a30e8de0e741ac45f3fb45e695abecf5ded.patch",
+  "diff_sha256": "ff1c3cd690931ea8a1ae13696153d3f7256d35339ff3a484c305abb922f9ae33",
+  "upstream_paths": [
+    "src/material/tooltip/tooltip.spec.ts",
+    "src/material/tooltip/tooltip.ts"
+  ],
+  "source_member": {
+    "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+    "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+  },
+  "final_disposition": "already-adapted",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The owned legacy Tooltip clears its ARIA description on disable, keeps the updated message undescribed while disabled, and describes the current message after re-enable. Its deferred description preserves the peer AriaDescriber’s handling of a matching bound aria-label.",
+  "individual_proof": {
+    "proof_kind": "artifact-required-individual-behavior",
+    "diff_sha256": "ff1c3cd690931ea8a1ae13696153d3f7256d35339ff3a484c305abb922f9ae33",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The owned legacy Tooltip clears its ARIA description on disable, keeps the updated message undescribed while disabled, and describes the current message after re-enable. Its deferred description preserves the peer AriaDescriber’s handling of a matching bound aria-label.",
+    "reachable_behavior": {
+      "kind": "executed-owned-behavior",
+      "id": "tooltip-disabled-aria-native/fd416a30e8de0e741ac45f3fb45e695abecf5ded"
+    }
+  },
+  "prior_entry_canonical_sha256": "91f16346f346faf5dc3e4068b20bf1c7bfc34da586687292bb1081e664821181",
+  "hunks": [
+    {
+      "path": "src/material/tooltip/tooltip.spec.ts",
+      "review": "The original tests advance deferred setup, retain the matching bound aria-label case, and add disabled description removal and restoration. The packed browser exercises the owned enabled/disabled sequence and adds a message change while disabled. Historical Tooltip specs retain same-label coverage."
+    },
+    {
+      "path": "src/material/tooltip/tooltip.ts",
+      "review": "The owned directive synchronizes the description from both setters, removes the previous description before deferring, and adds the current description only if enabled and populated. It retains AriaDescriber delegation and its own pending, teardown and pointer-listener handling."
+    }
+  ]
+}

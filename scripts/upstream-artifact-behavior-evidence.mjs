@@ -8,6 +8,7 @@
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {readEvidenceMember, validatePackedConsumerRun} from './upstream-packed-run-evidence.mjs';
+import {requiresTooltipDisabledAria, validateTooltipDisabledAria} from './upstream-overlay-inherited-evidence.mjs';
 import {SELECT_FOCUS_CLICK_CASE_ID, packedSelectFocusClickCase} from './select-focus-click-packed-contract.mjs';
 import {SELECT_DETACH_CASE_ID, packedSelectDetachCase} from './select-detach-packed-contract.mjs';
 import {TABLE_ONPUSH_CASE_ID, packedTableOnPushCase} from './table-onpush-packed-contract.mjs';
@@ -180,12 +181,13 @@ function originalChipKeyboardSource(root){
 
 /** Registered subjects cannot fall back to a generic proof kind. */
 export function requiresArtifactBehavior(entry, proof) {
-  return scopes.has(entry?.sha) || proof?.proof_kind === ARTIFACT_BEHAVIOR_KIND
+  return requiresTooltipDisabledAria(entry) || scopes.has(entry?.sha) || proof?.proof_kind === ARTIFACT_BEHAVIOR_KIND
     || (object(proof) && Object.hasOwn(proof, 'artifact_behavior'));
 }
 
 /** Finite source-reviewed case requirements; no caller-defined case predicate. */
 export function validateArtifactBehavior({root, entry, proof, request}) {
+  if (requiresTooltipDisabledAria(entry)) return validateTooltipDisabledAria({root, entry, proof, request});
   try {
     const registered = scopes.get(entry?.sha);
     demand(registered && proof?.proof_kind === ARTIFACT_BEHAVIOR_KIND

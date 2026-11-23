@@ -43,8 +43,31 @@ class ProbeRoot {
  private overlay=inject(Overlay);private injector=inject(Injector);private vcr=inject(ViewContainerRef);private dispatcher=inject(ScrollDispatcher);private zone=inject(NgZone);
  ngAfterViewInit(){(window as any).probe=this;document.documentElement.dataset.ready='yes'}
  execute(){return this.zone.run(()=>this.run())}
+ private async observeDisabledTooltipDescription() {
+  const descriptions = () => (this.origin.nativeElement.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? null);
+
+  await wait(0);
+  const initialDescription = descriptions();
+  this.tooltip.disabled = true;
+  await wait(0);
+  const whileDisabled = descriptions();
+  this.tooltip.message = 'Replacement while disabled';
+  await wait(0);
+  const afterDisabledMessage = descriptions();
+
+  if (fault !== 'aria') this.tooltip.disabled = false;
+  await wait(0);
+  const afterEnable = descriptions();
+
+  this.tooltip.disabled = false;
+  this.tooltip.message = 'clip-test';
+  await wait(0);
+  return {initialDescription, whileDisabled, afterDisabledMessage, afterEnable};
+ }
  async run(){
   const out:any={nonce:new URLSearchParams(location.search).get('nonce')};const events=new Subject<Event>();const target={getElementRef:()=>this.box,elementScrolled:()=>events.asObservable()};if(fault!=='target')this.dispatcher.register(target);
+  out.tooltipDisabledAria = await this.observeDisabledTooltipDescription();
   let scrolled=0;let sub=this.dispatcher.scrolled(0).subscribe(e=>{if(e===target)scrolled++});
   const ancestors=this.dispatcher.getAncestorScrollContainers(this.origin);out.customTarget={registered:ancestors.includes(target),before:scrolled};events.next(new Event('scroll'));await wait(20);out.customTarget.after=scrolled;
   const strategy=this.overlay.position().flexibleConnectedTo(this.origin).withFlexibleDimensions(false).withPush(false).withScrollableContainers([target]).withPositions([{originX:'start',originY:'bottom',overlayX:'start',overlayY:'top'}]);
