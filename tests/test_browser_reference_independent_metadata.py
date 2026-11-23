@@ -35,16 +35,34 @@ class MetadataEvidenceTests(unittest.TestCase):
   parent='fdcdadee28c4552e3500b5099de9f42e456adb5c';commit='8e9e7316806fe9266373865b0784e9917659e5e8'
   previous=h.git_data(root,parent,h.ZONE_PATH);terminal=h.git_data(root,commit,h.ZONE_PATH)
   with tempfile.TemporaryDirectory() as temp:
-   fixture=Path(temp);(fixture/'scripts').mkdir();target=fixture/h.ZONE_PATH
+   fixture=Path(temp);target=fixture/h.ZONE_PATH
    gitdir=subprocess.check_output(['git','rev-parse','--absolute-git-dir'],cwd=root,text=True).strip()
-   (fixture/'.git').write_text('gitdir: '+gitdir+'\n');target.write_bytes(terminal)
+   (fixture/'.git').write_text('gitdir: '+gitdir+'\n')
+   required=json.loads((root/h.MAIN_REQUIRED).read_bytes())
+   transport=json.loads((root/h.CHROMIUM_TRANSPORT).read_bytes())
+   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,transport['transport_test']['path']]
+   paths.extend(ref['path'] for ref in required['terminal'])
+   paths.extend(row['reference']['path'] for row in required['collaborators'])
+   for path in paths:
+    dest=fixture/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes((root/path).read_bytes())
+   current=target.read_bytes()
    h._verify_main_terminal(fixture,row)
-   for bad in (previous,terminal+b' ',terminal.replace(b"'--no-sandbox'",b"'--other'"),terminal.replace(b"    '--disable-dev-shm-usage',\n",b'')):
-    # The last case must really differ, independently of the launcher's contents.
-    if bad==terminal:bad=terminal[:-1]
+   for bad in (previous,terminal,current+b' ',current[:-1]):
     target.write_bytes(bad)
     with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
-   target.write_bytes(terminal)
+   target.write_bytes(current)
+   for path in (h.SURFACE_PATH,h.FORM_PATH):
+    helper=fixture/path;original=helper.read_bytes()
+    earlier=h._git_helper_data(root,commit,path)
+    for bad in (earlier,original+b' ',original[:-1]):
+     if bad==original:continue
+     helper.write_bytes(bad)
+     with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
+    helper.write_bytes(original)
+   transport_packet=fixture/h.CHROMIUM_TRANSPORT;transport_raw=transport_packet.read_bytes()
+   transport_packet.write_bytes(transport_raw+b' ')
+   with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
+   transport_packet.write_bytes(transport_raw)
    original=h.subprocess.check_output
    def wrong_parent(args,**kwargs):
     if 'rev-list' in args:return (commit+' '+'0'*40+'\n').encode()
@@ -70,6 +88,7 @@ class MetadataEvidenceTests(unittest.TestCase):
   if 'main' not in ROOTS:self.skipTest('main-only successor transitions')
   root=ROOTS['main'];source=json.loads((root/'compatibility/rc/c04-browser-reference-source-inputs.json').read_bytes())
   transitions={row['path']:row for row in source['transitions']}
+  initial={ref['path']:ref for ref in json.loads((root/h.MAIN_REQUIRED).read_bytes())['initial']}
   gitdir=subprocess.check_output(['git','rev-parse','--absolute-git-dir'],cwd=root,text=True).strip()
   with tempfile.TemporaryDirectory() as temp:
    fixture=Path(temp);(fixture/'.git').write_text('gitdir: '+gitdir+'\n')
@@ -77,31 +96,26 @@ class MetadataEvidenceTests(unittest.TestCase):
     dest=fixture/path;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes((root/path).read_bytes())
    for name,fn,path,packet in (('surface',h._verify_main_surface,h.SURFACE_PATH,h.SURFACE_PACKET),('form',h._verify_main_form,h.FORM_PATH,h.FORM_PACKET)):
     with self.subTest(helper=name):
-     historical=transitions[path]['after'];fn(fixture,historical)
-     physical=fixture/path;original=physical.read_bytes();old=h._git_helper_data(root,source['source_parent'],path)
-     for bad in (old,original+b' ',original[:-1]):
-      physical.write_bytes(bad)
-      with self.assertRaises(AssertionError):fn(fixture,historical)
-     physical.write_bytes(original)
+     historical=transitions[path]['after'];fn(fixture,historical,initial)
      packet_path=fixture/packet;packet_raw=packet_path.read_bytes();packet_path.write_bytes(packet_raw+b' ')
-     with self.assertRaises(AssertionError):fn(fixture,historical)
+     with self.assertRaises(AssertionError):fn(fixture,historical,initial)
      packet_path.write_bytes(packet_raw)
      wrong=copy.deepcopy(historical);wrong['sha256']='0'*64
-     with self.assertRaises(AssertionError):fn(fixture,wrong)
+     with self.assertRaises(AssertionError):fn(fixture,wrong,initial)
      real_git=h._git_helper_data
      def corrupt_git(where,commit,member):return real_git(where,commit,member)+b' '
      with mock.patch.object(h,'_git_helper_data',side_effect=corrupt_git):
-      with self.assertRaises(AssertionError):fn(fixture,historical)
-     fn(fixture,historical)
+      with self.assertRaises(AssertionError):fn(fixture,historical,initial)
+     fn(fixture,historical,initial)
    form=transitions[h.FORM_PATH]['after'];original=h.subprocess.check_output
    def wrong_parent(args,**kwargs):
     if 'rev-list' in args:return b'incorrect lineage\n'
     return original(args,**kwargs)
    with mock.patch.object(h.subprocess,'check_output',side_effect=wrong_parent):
-    with self.assertRaises(AssertionError):h._verify_main_form(fixture,form)
+    with self.assertRaises(AssertionError):h._verify_main_form(fixture,form,initial)
    ref=fixture/'compatibility/rc/c04-browser-reference-source-inputs.json';saved=ref.read_bytes();ref.write_bytes(saved+b' ')
-   with self.assertRaises(AssertionError):h._verify_main_form(fixture,form)
-   ref.write_bytes(saved);h._verify_main_form(fixture,form)
+   with self.assertRaises(AssertionError):h._verify_main_form(fixture,form,initial)
+   ref.write_bytes(saved);h._verify_main_form(fixture,form,initial)
  def test_real_four_helpers(self):
   for line,root in ROOTS.items():
    source=json.loads((root/'compatibility/rc/c04-browser-reference-source-inputs.json').read_bytes())

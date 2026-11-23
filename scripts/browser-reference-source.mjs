@@ -44,21 +44,40 @@ function currentBrowserAuxiliarySources(root,line) {
  ];
  const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
  const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
+ const timing={
+  path:'scripts/checkbox-timer-lifetime-fixture.mjs',
+  parent:'508cdcf8beced29ffec1142412c6a5d4d3c98df5',
+  commit:'f6762b176085f9ad8901ec2dbec7377eccabf3bd',
+  sha256:'9eb16d9b41daaf6aaa987632f7cd10fce5288069afa64d4fcc05a295daa153cd',
+  bytes:8611,
+ };
+ assert.equal(git('rev-list','--parents','-n','1',timing.commit),timing.commit+' '+timing.parent);
+ assert.equal(git('diff','--name-only','--no-renames',timing.parent,timing.commit),timing.path);
  const refs=new Map();
  for(const [path,commit,beforeHash,beforeBytes,afterHash,afterBytes] of rows){
-  assert.equal(git('log','--format=%H',base+'..HEAD','--',path),commit);
+  const commits=path===timing.path?[commit,timing.commit]:[commit];
+  assert.deepEqual(git('log','--format=%H','--reverse',base+'..HEAD','--',path).split('\n'),commits);
   const before=original(root,base,path),after=original(root,commit,path);
   assert.equal(hash(before),beforeHash);assert.equal(before.length,beforeBytes);
   assert.equal(hash(after),afterHash);assert.equal(after.length,afterBytes);
-  refs.set(path,{beforeHash,beforeBytes,afterHash,afterBytes});
+  const known=[{sha256:beforeHash,bytes:beforeBytes},{sha256:afterHash,bytes:afterBytes}];
+  if(path===timing.path){
+   assert.ok(original(root,timing.parent,path).equals(after));
+   const current=original(root,timing.commit,path);
+   assert.equal(hash(current),timing.sha256);
+   assert.equal(current.length,timing.bytes);
+   known.push({sha256:timing.sha256,bytes:timing.bytes});
+  }
+  refs.set(path,known);
  }
  return ref=>{
-  const row=refs.get(ref.path);
-  if(!row)return null;
-  const before=ref.sha256===row.beforeHash;
-  assert.ok(before||ref.sha256===row.afterHash,'unknown browser fixture source '+ref.path);
-  if(ref.bytes!==undefined)assert.equal(ref.bytes,before?row.beforeBytes:row.afterBytes);
-  return {...ref,sha256:row.afterHash,...(ref.bytes===undefined?{}:{bytes:row.afterBytes})};
+  const candidates=refs.get(ref.path);
+  if(!candidates)return null;
+  const prior=candidates.find(candidate=>candidate.sha256===ref.sha256);
+  assert.ok(prior,'unknown browser fixture source '+ref.path);
+  if(ref.bytes!==undefined)assert.equal(ref.bytes,prior.bytes);
+  const current=candidates.at(-1);
+  return {...ref,sha256:current.sha256,...(ref.bytes===undefined?{}:{bytes:current.bytes})};
  };
 }
 export const BROWSER_REFERENCE_PACKET='compatibility/rc/c04-browser-reference-proposal.json';

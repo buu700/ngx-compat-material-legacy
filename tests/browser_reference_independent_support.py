@@ -10,6 +10,8 @@ ZONE_HASH='4ab8f480bd816ef901133e5e3e397ccda61e6add95859e696a660447103afe0c'
 ZONE_PATH='scripts/browser-required-cells.mjs'
 MAIN_REQUIRED='compatibility/rc/main-browser-required-current-source-v1.json'
 MAIN_REQUIRED_HASH='c7270e4b6f021243cb5fa6ea34d4199c0032ab24e9b87a7d36c9728dc20e4a17'
+CHROMIUM_TRANSPORT='compatibility/rc/main-browser-chromium-transport-source-v1.json'
+CHROMIUM_TRANSPORT_HASH='7c2ded68f238f07432fccc8c5f674bc3630228d6fc29c997c57e723d974a1868'
 LEDGER='compatibility/f10/disposition-ledger/ledger.json'
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def match(raw,ref):
@@ -87,8 +89,27 @@ def _verify_main_terminal(root,row):
     assert commit==packet['source_commit']
     git('merge-base','--is-ancestor',commit,'HEAD')
     assert list(current.values())==packet['terminal']
+    transport_raw=(root/CHROMIUM_TRANSPORT).read_bytes()
+    assert digest(transport_raw)==CHROMIUM_TRANSPORT_HASH
+    transport=json.loads(transport_raw)
+    assert transport['schema_version']==1 and transport['role']=='main-chromium-browser-transport-source-transition'
+    assert transport['line']=='main' and transport['source_only'] is True
+    assert transport['artifact_or_audit_admission_granted'] is False
+    assert transport['previous']==dict(path=MAIN_REQUIRED,sha256=MAIN_REQUIRED_HASH,bytes=len(raw))
+    before, after, test = (transport[key] for key in ('browser_before','browser_after','transport_test'))
+    parent, next_commit = (transport[key] for key in ('source_parent','source_commit'))
+    assert current[ZONE_PATH]==before and after['path']==ZONE_PATH
+    assert test['path']=='tests/browser-required-chromium-transport.mjs'
+    assert git('rev-list','--parents','-n','1',next_commit).decode().split()==[next_commit,parent]
+    git('merge-base','--is-ancestor',commit,parent)
+    git('merge-base','--is-ancestor',next_commit,'HEAD')
+    assert git('diff','--name-only','--no-renames',parent,next_commit).decode().splitlines()==[ZONE_PATH,test['path']]
+    assert show(before,parent)==show(before,commit)
+    assert (root/ZONE_PATH).read_bytes()==show(after,next_commit)
+    assert (root/test['path']).read_bytes()==show(test,next_commit)
     for ref in current.values():
-        assert (root/ref['path']).read_bytes()==show(ref,commit)
+        if ref['path']!=ZONE_PATH:
+            assert (root/ref['path']).read_bytes()==show(ref,commit)
     for collaborator in packet['collaborators']:
         ref=collaborator['reference']
         if 'prior' in collaborator:

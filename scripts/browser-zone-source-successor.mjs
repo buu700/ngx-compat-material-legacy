@@ -16,6 +16,8 @@ const PACKET='compatibility/rc/parent-zone-binder-finite-transition-v1.json';
 const PACKET_HASH='4ab8f480bd816ef901133e5e3e397ccda61e6add95859e696a660447103afe0c';
 const MAIN_REQUIRED='compatibility/rc/main-browser-required-current-source-v1.json';
 const MAIN_REQUIRED_HASH='c7270e4b6f021243cb5fa6ea34d4199c0032ab24e9b87a7d36c9728dc20e4a17';
+const CHROMIUM_TRANSPORT='compatibility/rc/main-browser-chromium-transport-source-v1.json';
+const CHROMIUM_TRANSPORT_HASH='7c2ded68f238f07432fccc8c5f674bc3630228d6fc29c997c57e723d974a1868';
 const SANDBOX_MAIN_COMMIT='8e9e7316806fe9266373865b0784e9917659e5e8';
 const SANDBOX_MAIN_CELLS={path:'scripts/browser-required-cells.mjs',
  sha256:'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2',bytes:64913};
@@ -76,6 +78,30 @@ export function mainRequiredSources(root) {
   }
   return reference;
  });
+ const transportRaw=physical(CHROMIUM_TRANSPORT);
+ assert.equal(hash(transportRaw),CHROMIUM_TRANSPORT_HASH);
+ const transport=JSON.parse(transportRaw);
+ assert.equal(transport.schema_version,1);
+ assert.equal(transport.role,'main-chromium-browser-transport-source-transition');
+ assert.equal(transport.line,'main');
+ assert.equal(transport.source_only,true);
+ assert.equal(transport.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(transport.previous,{path:MAIN_REQUIRED,sha256:MAIN_REQUIRED_HASH,bytes:packetRaw.length});
+ const {source_parent:parent,source_commit:commit,browser_before:before,browser_after:after,transport_test:test}=transport;
+ assert.equal(before.path,SANDBOX_MAIN_CELLS.path);
+ assert.equal(after.path,before.path);
+ assert.equal(test.path,'tests/browser-required-chromium-transport.mjs');
+ assert.deepEqual(terminal.get(before.path),before);
+ assert.equal(gitText('rev-list','--parents','-n','1',commit),commit+' '+parent);
+ gitText('merge-base','--is-ancestor',previous,parent);
+ gitText('merge-base','--is-ancestor',commit,'HEAD');
+ assert.deepEqual(gitText('diff','--name-only','--no-renames',parent,commit).split('\n'),[before.path,test.path]);
+ image(parent,before);
+ image(commit,after);
+ image(commit,test);
+ terminal.set(after.path,after);
+ identities.get(after.path).push(after);
+ collaborators.push({path:CHROMIUM_TRANSPORT,sha256:CHROMIUM_TRANSPORT_HASH,bytes:transportRaw.length},test);
  const qualify=ref=>{
   const candidates=identities.get(ref?.path);
   if(!candidates)return null;
