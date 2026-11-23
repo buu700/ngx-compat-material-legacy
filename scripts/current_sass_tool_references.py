@@ -337,6 +337,8 @@ class CurrentSassToolReferences:
             registered_evidence_ref = dict(path='compatibility/rc/main-current-registered-native-evidence-source-v1.json',sha256='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10',bytes=12288)
             dialog_close_ref = dict(path='compatibility/rc/main-current-dialog-close-aria-source-v1.json',
                 sha256='8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e', bytes=7727)
+            dialog_bidi_inventory_ref = dict(path='compatibility/rc/main-current-dialog-bidi-inventory-source-v1.json',
+                sha256='83b52b04d02d6b46e7aca5fd52ecacadc48722c29b8b061abd9363530db34af3', bytes=1226)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -531,6 +533,8 @@ class CurrentSassToolReferences:
                      'scripts/api-form-field-peer-state-image.mjs',
                     ],
                 ]),
+                (dialog_bidi_inventory_ref,'main current Dialog Bidi inventory source transition',[
+                    ['scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
