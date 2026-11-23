@@ -753,7 +753,7 @@ def private_npm_source_paths(root: Path) -> set[str]:
 NPM_CURRENT_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json"
 # Sealed only after complete current source and command preconditions are reviewed.
 # An absent or unsealed profile fails closed during development.
-NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "6cc850dd1f1b97895eecf98e669cd95d0fd56b517bae05dca4311a09514859f6"
+NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "0cc2ce8ec97dbd06bf570643af39995718e9a3b896ba689d920d9bd39892c8b0"
 
 
 NPM_HISTORICAL_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v1.json"
@@ -1216,8 +1216,8 @@ MAIN_NATIVE_PNPM_12_21_PROOF = {
     "bytes": 99342,
 }
 MAIN_PRIVATE_NPM_GLOB_PROOF = {
-    "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v2.json",
-    "sha256": "61c4cdfcee225025982ab16b60d1b2913d83bbdc3c6ff9a2706fe371ec2f003c",
+    "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v3.json",
+    "sha256": "0519e1209d30dc9a6a482806f651df41167882f6046bba2b5e441fa04cfc6780",
     "bytes": 19084,
 }
 
