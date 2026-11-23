@@ -1,38 +1,73 @@
 {
   "schema_version": 1,
   "status": "bootstrap-verified-local",
-  "instructions": "Evidence captured during local bootstrap on the implementation box. Registry timestamps and artifact integrity verified before install; tools executed and version-checked.",
+  "instructions": "Registry archive integrity and Node release signatures and Linux archive checksums were verified. The pinned tools ran in the x86_64 Linux Nix shell.",
   "tools": {
     "node": {
-      "version": "24.21.0",
-      "published_at": "2026-09-08T00:00:00Z",
-      "source": "https://nodejs.org/dist/v24.21.0/SHASUMS256.txt",
-      "artifact": "node-v24.21.0-linux-x64.tar.gz",
-      "artifact_integrity": "sha256-6e1db87ef58b8819e5d5402eff1536491b18edd8eb7bee5ef7897876e88dc5ff",
+      "version": "24.22.3",
+      "published_at": "2026-11-11T16:44:08Z",
+      "source": "https://nodejs.org/dist/v24.22.3/SHASUMS256.txt",
+      "artifact": "node-v24.22.3-linux-x64.tar.xz",
+      "artifact_integrity": "sha256-TysXWm1TpcYXqA26JnYjigaIzvKMbaTro1x9hE5m/Ps=",
       "verified": true,
-      "executed_version": "v24.21.0"
+      "executed_version": "v24.22.3",
+      "signed_checksums_sha256": "06d17307d84ec057dd2783863f12cb228c9273f9424b330532e4e3699f5d47c9",
+      "signature_fingerprint": "5BE8A3F6C8A5C01D106C0AD820B1A390B168D356",
+      "release_keyring_sha256": "140f2ad5260fd62773b6243ce8e1d3009645d558f121b8262c55e383dc285932",
+      "linux_archives": {
+        "x86_64-linux": {
+          "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz",
+          "sha256": "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb",
+          "integrity": "sha256-TysXWm1TpcYXqA26JnYjigaIzvKMbaTro1x9hE5m/Ps=",
+          "bytes": 32064292
+        },
+        "aarch64-linux": {
+          "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-arm64.tar.xz",
+          "sha256": "6e51a2ada00f0011cc266f65d98922b403d7ad88f809ca2aa615a5fe1ce6e86c",
+          "integrity": "sha256-blGiraAPABHMJm9l2YkitAPXrYj4CcoqphWl/hzm6Gw=",
+          "bytes": 30991864
+        }
+      }
     },
     "pnpm": {
-      "version": "12.4.2",
-      "published_at": "2026-09-15T10:48:29.923Z",
-      "source": "https://registry.npmjs.org/pnpm",
-      "artifact_integrity": "sha512-CK3GYTGAJ1x8ntraOdzwjJxhrU5+rzMKTzRh8QKw+QdCNFTRF/mOctR/7wYWBwZE17/8lzpqV/UJCm18NosHyQ==",
+      "version": "12.21.0",
+      "published_at": "2026-11-13T21:01:11.515Z",
+      "source": "https://registry.npmjs.org/pnpm/12.21.0",
+      "artifact": "pnpm-12.21.0.tgz",
+      "artifact_integrity": "sha512-Zv2CeO4ok1zpUXktNDZ/869cQyonVkRYIwKVM4NbjaUpu+C+UTCv1W7QcT+4eJ5Hutgtk71a4v5UsVVi1idu8A==",
       "verified": true,
-      "executed_version": "12.4.2"
+      "executed_version": "12.21.0",
+      "native_linux_x64": {
+        "published_at": "2026-11-13T21:00:28.143Z",
+        "url": "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.21.0.tgz",
+        "integrity": "sha512-8eufCjHXspKbNS/kh8q4Q0gqJoOuvC4Q5pgos6XS8By/nAMtP+jf8F1Cw9er840kfAX+PJ/ts+A9qnLE91rvXQ==",
+        "archive_sha256": "5e853227a4fa387a95cf6f61400a83d1fc7e3164943c00e275f8756b75939de2"
+      },
+      "native_linux_arm64": {
+        "published_at": "2026-11-13T21:00:43.093Z",
+        "url": "https://registry.npmjs.org/@pnpm/exe.linux-arm64/-/exe.linux-arm64-12.21.0.tgz",
+        "integrity": "sha512-4Oj/iF2TDCe2lcH0n4TupPR5sSdrNLclJB6xBElLMPCUOAvBhdf2rRlSaO5M4erJ6g4Fyy7YTXTpcmfFsKyxEA==",
+        "archive_sha256": "0726f98c09f0f0fe6fb91e376c4d3e7793a544c1f1ec3e20baaeb2bb91c47e1f",
+        "executed": false
+      }
     },
     "npm": {
-      "version": "11.19.0",
-      "published_at": "2026-07-29T20:24:07.500Z",
-      "source": "https://registry.npmjs.org/npm",
-      "artifact_integrity": "sha512-SDd/hHg3KqHE5Ht2NHWxNYNtqCQ2pXAPLl6OtQhPyED5PHsRfrOtO199MZTIG2cQoQ1ZRI9t28shrD+2cr3AAw==",
+      "version": "11.21.2",
+      "published_at": "2026-11-04T22:39:06.269Z",
+      "source": "https://registry.npmjs.org/npm/11.21.2",
+      "artifact": "npm-11.21.2.tgz",
+      "artifact_integrity": "sha512-7HPApk+AflMUavSseL1Pm6CnYqMIHk53x+KmuhqmTDqPkjPMgxIpTPcTqsE91EKNw4gFBJV9fnXiSdGm1DXq9A==",
       "verified": true,
-      "executed_version": "11.19.0",
-      "note": "Bundled with official Node 24.21.0 linux-x64 tarball; registry tarball integrity also verified via npm pack."
+      "executed_version": "11.21.2"
     }
   },
   "bootstrap_host": {
-    "prior_system_node": "v20.19.2",
-    "install_prefix": "/home/box/.local/node-v24.21.0",
-    "pnpm_entry": "/home/box/.local/lib/node_modules/pnpm/bin/pnpm.mjs"
+    "current_provider": "repository Nix devShell on linux-x64",
+    "executed_tools": [
+      "Node 24.22.3",
+      "npm 11.21.2",
+      "npx 11.21.2",
+      "native pnpm 12.21.0"
+    ]
   }
 }

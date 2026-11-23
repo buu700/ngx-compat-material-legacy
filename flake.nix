@@ -39,6 +39,24 @@
               tar -xJf $src -C $out --strip-components=1
             '';
           };
+          npm = pkgs.stdenvNoCC.mkDerivation {
+            pname = "npm";
+            version = sources.npm.version;
+            src = pkgs.fetchurl {
+              inherit (sources.npm) url hash;
+            };
+            nativeBuildInputs = [ pkgs.gzip pkgs.gnutar ];
+            dontUnpack = true;
+            dontConfigure = true;
+            dontBuild = true;
+            dontFixup = true;
+            installPhase = ''
+              mkdir -p $out/bin $out/lib/node_modules/npm
+              tar -xzf $src -C $out/lib/node_modules/npm --strip-components=1
+              ln -s ../lib/node_modules/npm/bin/npm-cli.js $out/bin/npm
+              ln -s ../lib/node_modules/npm/bin/npx-cli.js $out/bin/npx
+            '';
+          };
           pnpm = pkgs.stdenvNoCC.mkDerivation {
             pname = "pnpm";
             version = sources.pnpm.version;
@@ -64,6 +82,7 @@
             NIX_NO_SELF_RPATH = "1";
             packages = [
               node
+              npm
               pnpm
               pkgs.python3
               pkgs.git
@@ -86,7 +105,7 @@
               mkdir -p "$PNPM_HOME" "$PNPM_STORE_DIR"
               export npm_config_store_dir="$PNPM_STORE_DIR"
               export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-              export PATH="${node}/bin:${pnpm}/bin:$PNPM_HOME:$PWD/node_modules/.bin:$PATH"
+              export PATH="${npm}/bin:${node}/bin:${pnpm}/bin:$PNPM_HOME:$PWD/node_modules/.bin:$PATH"
             '';
           };
         });
