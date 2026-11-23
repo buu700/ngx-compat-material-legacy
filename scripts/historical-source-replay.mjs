@@ -184,8 +184,14 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  };
  const before=git(root,['show',data.current_frame.commit+':'+checkerSealPath]);assert.equal(blobHash(before),member.blob,'checker before program is not frame Gitblob');
  const beforeText=before.toString('utf8');assert.ok(checkerSealEqual(before,Buffer.from(beforeText)));
- const paths=[...beforeText.matchAll(/^NPM_CURRENT_PRIVATE_PROFILE_PATH = "([^"]+)"$/gm)];assert.equal(paths.length,1);
- const version=Object.keys(checkerSealProfiles).find(v=>checkerSealProfiles[v]===paths[0][1]);assert.ok(version,'unregistered checker profile handoff');
+ const paths=[...beforeText.matchAll(/^NPM_CURRENT_PRIVATE_PROFILE_PATH = "([^"]+)"$/gm)];
+ const earlierMainFrame = paths.length === 0 && data.line === 'main' &&
+  data.current_frame.commit === '91674721699fb3706658ba325f57202e843f6a22' &&
+  member.blob === '3b95527292ef9177fd736d7813ffc07bb5f307c5' &&
+  hash(before) === '137da75df855bcc90f048c56293ce5d629b217335c9f7510feae590a7eaa2b6f';
+ assert.ok(earlierMainFrame || paths.length===1,'unregistered checker profile handoff');
+ const version=earlierMainFrame ? 'v3' : Object.keys(checkerSealProfiles).find(v=>checkerSealProfiles[v]===paths[0][1]);
+ assert.ok(version,'unregistered checker profile handoff');
  const checkerSealProfile=checkerSealProfiles[version],[checkerSealBegin,checkerSealEnd]=checkerSealMarkers[version];
  if(version==='v3')assert.equal(git(root,['ls-tree','-z',data.current_frame.commit,'--',checkerSealProfile]).length,0,'v3 profile must be absent from source frame');
  const document=current(checkerSealDocument),headDocument=git(root,['show',toolingCommit+':'+checkerSealDocument]);
@@ -197,6 +203,7 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  const block=text.slice(begin,end).match(/^\n```json\n([\s\S]+)\n```\n$/);assert.ok(block,'checker seal descriptor must be one JSON block');
  const descriptor=JSON.parse(block[1]);assert.equal(block[1],JSON.stringify(descriptor,null,2),'checker seal descriptor must be canonical JSON');
  const mainCurrent = descriptor.schema_version === 2 && Object.hasOwn(descriptor, 'checker_body');
+ if (earlierMainFrame) assert.equal(mainCurrent,true,'main frame requires reviewed checker body');
  checkerSealObject(descriptor, mainCurrent
   ? ['schema_version','line','profile','checker_body','brace_manifest'] : ['schema_version','line','profile']);
  assert.equal(descriptor.line,data.line,'foreign checker seal line');
