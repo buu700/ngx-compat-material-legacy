@@ -40,7 +40,7 @@ class MetadataEvidenceTests(unittest.TestCase):
    (fixture/'.git').write_text('gitdir: '+gitdir+'\n')
    required=json.loads((root/h.MAIN_REQUIRED).read_bytes())
    transport=json.loads((root/h.CHROMIUM_TRANSPORT).read_bytes())
-   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,transport['transport_test']['path']]
+   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,h.RELEASE_SESSIONS,transport['transport_test']['path']]
    paths.extend(ref['path'] for ref in required['terminal'])
    paths.extend(row['reference']['path'] for row in required['collaborators'])
    for path in paths:

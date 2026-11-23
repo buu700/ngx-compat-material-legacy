@@ -18,6 +18,8 @@ const MAIN_REQUIRED='compatibility/rc/main-browser-required-current-source-v1.js
 const MAIN_REQUIRED_HASH='c7270e4b6f021243cb5fa6ea34d4199c0032ab24e9b87a7d36c9728dc20e4a17';
 const CHROMIUM_TRANSPORT='compatibility/rc/main-browser-chromium-transport-source-v1.json';
 const CHROMIUM_TRANSPORT_HASH='7c2ded68f238f07432fccc8c5f674bc3630228d6fc29c997c57e723d974a1868';
+const RELEASE_SESSIONS='compatibility/rc/main-browser-release-session-source-v1.json';
+const RELEASE_SESSIONS_HASH='598ce0ffaf4d4f6354eadcbe67689b7a3df2bb7892c76582f64f0e5762b6834d';
 const SANDBOX_MAIN_COMMIT='8e9e7316806fe9266373865b0784e9917659e5e8';
 const SANDBOX_MAIN_CELLS={path:'scripts/browser-required-cells.mjs',
  sha256:'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2',bytes:64913};
@@ -101,7 +103,29 @@ export function mainRequiredSources(root) {
  image(commit,test);
  terminal.set(after.path,after);
  identities.get(after.path).push(after);
- collaborators.push({path:CHROMIUM_TRANSPORT,sha256:CHROMIUM_TRANSPORT_HASH,bytes:transportRaw.length},test);
+ const transportRef={path:CHROMIUM_TRANSPORT,sha256:CHROMIUM_TRANSPORT_HASH,bytes:transportRaw.length};
+ collaborators.push(transportRef,test);
+ const sessionsRaw=physical(RELEASE_SESSIONS);
+ assert.equal(hash(sessionsRaw),RELEASE_SESSIONS_HASH);
+ const sessions=JSON.parse(sessionsRaw);
+ assert.equal(sessions.schema_version,1);
+ assert.equal(sessions.role,'main-browser-release-session-source-transition');
+ assert.equal(sessions.line,'main');
+ assert.equal(sessions.source_only,true);
+ assert.equal(sessions.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(sessions.previous,transportRef);
+ const {source_parent:sessionsParent,source_commit:sessionsCommit,browser_before:sessionsBefore,browser_after:sessionsAfter}=sessions;
+ assert.deepEqual(sessionsBefore,after);
+ assert.equal(sessionsAfter.path,after.path);
+ assert.equal(gitText('rev-list','--parents','-n','1',sessionsCommit),sessionsCommit+' '+sessionsParent);
+ gitText('merge-base','--is-ancestor',commit,sessionsParent);
+ gitText('merge-base','--is-ancestor',sessionsCommit,'HEAD');
+ assert.equal(gitText('diff','--name-only','--no-renames',sessionsParent,sessionsCommit),after.path);
+ image(sessionsParent,sessionsBefore);
+ image(sessionsCommit,sessionsAfter);
+ terminal.set(after.path,sessionsAfter);
+ identities.get(after.path).push(sessionsAfter);
+ collaborators.push({path:RELEASE_SESSIONS,sha256:RELEASE_SESSIONS_HASH,bytes:sessionsRaw.length});
  const qualify=ref=>{
   const candidates=identities.get(ref?.path);
   if(!candidates)return null;

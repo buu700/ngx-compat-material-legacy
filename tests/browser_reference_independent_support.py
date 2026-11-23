@@ -12,6 +12,8 @@ MAIN_REQUIRED='compatibility/rc/main-browser-required-current-source-v1.json'
 MAIN_REQUIRED_HASH='c7270e4b6f021243cb5fa6ea34d4199c0032ab24e9b87a7d36c9728dc20e4a17'
 CHROMIUM_TRANSPORT='compatibility/rc/main-browser-chromium-transport-source-v1.json'
 CHROMIUM_TRANSPORT_HASH='7c2ded68f238f07432fccc8c5f674bc3630228d6fc29c997c57e723d974a1868'
+RELEASE_SESSIONS='compatibility/rc/main-browser-release-session-source-v1.json'
+RELEASE_SESSIONS_HASH='598ce0ffaf4d4f6354eadcbe67689b7a3df2bb7892c76582f64f0e5762b6834d'
 LEDGER='compatibility/f10/disposition-ledger/ledger.json'
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def match(raw,ref):
@@ -105,8 +107,24 @@ def _verify_main_terminal(root,row):
     git('merge-base','--is-ancestor',next_commit,'HEAD')
     assert git('diff','--name-only','--no-renames',parent,next_commit).decode().splitlines()==[ZONE_PATH,test['path']]
     assert show(before,parent)==show(before,commit)
-    assert (root/ZONE_PATH).read_bytes()==show(after,next_commit)
+    transport_bytes=show(after,next_commit)
     assert (root/test['path']).read_bytes()==show(test,next_commit)
+    sessions_raw=(root/RELEASE_SESSIONS).read_bytes()
+    assert digest(sessions_raw)==RELEASE_SESSIONS_HASH
+    sessions=json.loads(sessions_raw)
+    assert sessions['schema_version']==1 and sessions['role']=='main-browser-release-session-source-transition'
+    assert sessions['line']=='main' and sessions['source_only'] is True
+    assert sessions['artifact_or_audit_admission_granted'] is False
+    assert sessions['previous']==dict(path=CHROMIUM_TRANSPORT,sha256=CHROMIUM_TRANSPORT_HASH,bytes=len(transport_raw))
+    prior, revised = (sessions[key] for key in ('browser_before','browser_after'))
+    session_parent, session_commit = (sessions[key] for key in ('source_parent','source_commit'))
+    assert prior==after and revised['path']==ZONE_PATH
+    assert git('rev-list','--parents','-n','1',session_commit).decode().split()==[session_commit,session_parent]
+    git('merge-base','--is-ancestor',next_commit,session_parent)
+    git('merge-base','--is-ancestor',session_commit,'HEAD')
+    assert git('diff','--name-only','--no-renames',session_parent,session_commit).decode().splitlines()==[ZONE_PATH]
+    assert show(prior,session_parent)==transport_bytes
+    assert (root/ZONE_PATH).read_bytes()==show(revised,session_commit)
     for ref in current.values():
         if ref['path']!=ZONE_PATH:
             assert (root/ref['path']).read_bytes()==show(ref,commit)
