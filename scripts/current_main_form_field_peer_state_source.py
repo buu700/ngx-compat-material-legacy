@@ -11,13 +11,18 @@ import subprocess
 SELF = 'scripts/current_main_form_field_peer_state_source.py'
 JS_READER = {
     'path': 'scripts/current-main-form-field-peer-state-source.mjs',
-    'sha256': 'dca1ab6a25135787d0f27f6f2e35cd9ece1f857d12280c888489772d17085983',
-    'bytes': 4178,
+    'sha256': '35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3',
+    'bytes': 6357,
 }
 PACKET = {
     'path': 'compatibility/rc/current-main-form-field-peer-state-source-v1.json',
     'sha256': 'eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b',
     'bytes': 6316,
+}
+LABEL_SOURCE = {
+    'path': 'compatibility/rc/current-main-form-field-label-lifetime-source-v1.json',
+    'sha256': '41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c',
+    'bytes': 1723,
 }
 PARENT = 'adac06a848dae9e39412f6f321b70379b555c7d1'
 COMMIT = 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a'
@@ -74,17 +79,10 @@ def current_main_form_field_peer_state_source(root):
 
     assert git('rev-list', '--parents', '-n', '1', COMMIT).decode().split() == [COMMIT, PARENT]
     git('merge-base', '--is-ancestor', COMMIT, 'HEAD')
-    bound = [dict(PACKET), dict(JS_READER), ref(SELF, _IMAGE)]
-    transitions = {}
-    for row in packet['transitions']:
-        path = row['path']
-        before = git('show', PARENT + ':' + path)
-        after = git('show', COMMIT + ':' + path)
-        assert git_ref(path, before) == row['before']
-        assert git_ref(path, after) == row['after']
+    def verify_edits(edits, before, after):
         cursor = 0
         chunks = []
-        for edit in row['edits']:
+        for edit in edits:
             offset = edit['offset']
             deleted = edit['before'].encode()
             inserted = edit['after'].encode()
@@ -93,8 +91,45 @@ def current_main_form_field_peer_state_source(root):
             chunks.extend((before[cursor:offset], inserted))
             cursor = offset + len(deleted)
         assert b''.join([*chunks, before[cursor:]]) == after
+
+    bound = [dict(PACKET), dict(JS_READER), ref(SELF, _IMAGE)]
+    transitions = {}
+    for row in packet['transitions']:
+        path = row['path']
+        before = git('show', PARENT + ':' + path)
+        after = git('show', COMMIT + ':' + path)
+        assert git_ref(path, before) == row['before']
+        assert git_ref(path, after) == row['after']
+        verify_edits(row['edits'], before, after)
         transitions[path] = {'before': ref(path, before), 'after': ref(path, after)}
         bound.append(ref(path, after))
+
+    if (root / LABEL_SOURCE['path']).exists():
+        raw = physical(LABEL_SOURCE['path'])
+        assert ref(LABEL_SOURCE['path'], raw) == LABEL_SOURCE
+        label = json.loads(raw)
+        assert label['schema_version'] == 1 and label['line'] == 'main'
+        assert label['role'] == 'finite-current-main-form-field-label-lifetime-source'
+        assert label['source_only'] is True and label['release_admission_granted'] is False
+        assert label['previous'] == PACKET
+        parent, commit = label['parent'], label['commit']
+        assert (parent, commit) == ('783944041ed607e2c50d3aa9d9da08acb1fe64ea', 'ddc0f75cf2fcd47845529cb29b39e7b6d9225177')
+        field = SOURCES[0]
+        step = label['transition']
+        assert step['path'] == field and len(step['edits']) == 2
+        assert git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent]
+        git('merge-base', '--is-ancestor', COMMIT, parent)
+        git('merge-base', '--is-ancestor', commit, 'HEAD')
+        assert git('diff', '--name-only', '--no-renames', parent, commit).decode().strip() == field
+        assert git('log', '--format=%H', parent + '..HEAD', '--', field).decode().strip() == commit
+        before = git('show', parent + ':' + field)
+        after = git('show', commit + ':' + field)
+        assert ref(field, before) == transitions[field]['after']
+        assert git_ref(field, before) == step['before'] and git_ref(field, after) == step['after']
+        verify_edits(step['edits'], before, after)
+        index, = (i for i, item in enumerate(bound) if item['path'] == field)
+        bound[index] = ref(field, after)
+        bound.append(dict(LABEL_SOURCE))
 
     for row in bound:
         assert ref(row['path'], physical(row['path'])) == row

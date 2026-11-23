@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "finite-current-main-form-field-label-lifetime-source",
+  "source_only": true,
+  "release_admission_granted": false,
+  "previous": {
+    "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+    "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+    "bytes": 6316
+  },
+  "parent": "783944041ed607e2c50d3aa9d9da08acb1fe64ea",
+  "commit": "ddc0f75cf2fcd47845529cb29b39e7b6d9225177",
+  "transition": {
+    "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+    "before": {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+      "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
+      "bytes": 29688,
+      "git_blob": "9407efe142776b14255815e5fcd620b9209dd9c5"
+    },
+    "after": {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+      "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "bytes": 30094,
+      "git_blob": "35fdbd509e5d443f944b1b8de518e5fe2b16b06a"
+    },
+    "edits": [
+      {
+        "offset": 11268,
+        "before": "",
+        "after": "  #previousProjectedLabel: boolean | undefined;\n"
+      },
+      {
+        "offset": 15365,
+        "before": "",
+        "after": "\n    const hasProjectedLabel = this._hasLabel();\n    if (hasProjectedLabel !== this.#previousProjectedLabel) {\n      this.#previousProjectedLabel = hasProjectedLabel;\n      // Changes to projected queries also affect the OnPush template and outline.\n      this._outlineGapCalculationNeededOnStable = true;\n      this._changeDetectorRef.markForCheck();\n    }\n"
+      }
+    ]
+  }
+}
