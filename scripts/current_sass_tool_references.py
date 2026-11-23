@@ -984,6 +984,9 @@ class CurrentSassToolReferences:
             append_component_review(('modules-and-selectors',
                 '6e05332183c8d4e4a53c96755207ec4a10f71b59fbe2e2c2f92767082645b7b5',1541,
                 'Current source reviews for legacy modules and peer selectors',11))
+            append_component_review(('tooltip-event-routing',
+                '5bb8837d03024813dafba4aa03e5068865cfa4ac83d38d1759b364d3ae996bf7',1040,
+                'Current source decision for the legacy Tooltip keyboard and pointer boundary',1))
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
