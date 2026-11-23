@@ -197,6 +197,7 @@ DATEPICKER_LOADED_FILES = frozenset({
     "tests/browser_reference_owned_process.py", "scripts/rc_acceptance.py",
     "testing/datepicker-inherited/contracts-fixture.mjs", "compatibility/rc/inherited-native-profiles.json",
     "compatibility/rc/overlay-inherited-toolchain-main.json", "compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json",
+    "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
     "compatibility/rc/datepicker-inherited-sass-toolchain-main.json", "compatibility/rc/datepicker-inherited-source-proposals-original.json",
     *["compatibility/rc/datepicker-inherited-original-patches/" + n + ".diff" for n in (
         "0d36e863ba6752596b6cee5810b5d953d536a9a9", "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
@@ -280,6 +281,7 @@ TABLE_LOADED_FILES = frozenset({
     'scripts/packed-consumer-evidence.mjs',
     'compatibility/rc/inherited-native-profiles.json',
     'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json',
+    'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json',
     'compatibility/rc/overlay-inherited-toolchain-main.json',
     'compatibility/rc/table-inherited-deps-main.json',
     'compatibility/rc/table-inherited-review/27dae25a420e76817a1209f373326084ae6dd11c.patch',
