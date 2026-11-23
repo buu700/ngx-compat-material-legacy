@@ -505,6 +505,14 @@ class CurrentSassToolReferences:
             assert tooltip_ledger['before'] == slider_ledger['step']['after']
             assert len(tooltip_ledger['step']['changed_sha_ids']) == 5
             disposition_ledger['steps'].append(tooltip_ledger['step'])
+            tooltip_css_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-tooltip-css-ledger-continuation-v1.json',
+                sha256='1fc2aa8768fcf09af80b63b4a006c75d3a62b033c58e401f66b0ceef2c38b883', bytes=1282)))
+            assert tooltip_css_ledger['schema_version'] == 1 and tooltip_css_ledger['line'] == 'main'
+            assert tooltip_css_ledger['role'] == 'main-current-tooltip-css-ledger-continuation'
+            assert tooltip_css_ledger['source_only'] is True and tooltip_css_ledger['artifact_or_audit_admission_granted'] is False
+            assert tooltip_css_ledger['before'] == tooltip_ledger['step']['after']
+            assert len(tooltip_css_ledger['step']['changed_sha_ids']) == 2
+            disposition_ledger['steps'].append(tooltip_css_ledger['step'])
             current_review_ref = dict(path='compatibility/rc/main-current-build-and-test-review-programs-v1.json',
                 sha256='b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71', bytes=3455)
             current_review_raw = self._member(current_review_ref)
