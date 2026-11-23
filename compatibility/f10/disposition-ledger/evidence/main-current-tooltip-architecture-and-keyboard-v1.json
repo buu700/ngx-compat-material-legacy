@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Five complete original Tooltip changes compared with the owned Material 16 routes",
+  "status": "reviewed",
+  "source_only": true,
+  "actual_runtime_admission_granted": false,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "7bd5121e0d0244e120017349c729f21cae79f99e",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original patch spans the modern tooltip and two modern specs. The tests and several fields receive definite-assignment assertions, while the overlay, tooltip instance and pending description fields receive executable initializers. The retained product build permits the historical deferred fields, excludes the upstream specs and already initializes the description guard locally. Adopting the new public lifecycle field values would change the pre-show state of the owned Material 16 directive.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+          "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+          "bytes": 62969
+        },
+        {
+          "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+          "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+          "bytes": 1585
+        },
+        {
+          "path": "projects/ngx-material-legacy/ng-package.json",
+          "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+          "bytes": 492
+        }
+      ],
+      "upstream_commit_object": "tree 9f4a2d338d1638e2709f3e09a9d066f96e6b30d2\nparent 126faaa38be980ec5e8bc8a4af99f1ffa650938e\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1765879592 +0200\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1765899513 +0200\n\nrefactor(material/tooltip): fix strict property initialization errors\n\nUpdates the code to be compatible with strict property initialization.\n",
+      "diff": "diff --git a/src/material/tooltip/tooltip.spec.ts b/src/material/tooltip/tooltip.spec.ts\nindex 3c515043f1918f73051faf6fb6827c6d329f60b0..c64d1445f9b6497ecee3e979dc96ea21291bb73a 100644\n--- a/src/material/tooltip/tooltip.spec.ts\n+++ b/src/material/tooltip/tooltip.spec.ts\n@@ -1575,8 +1575,8 @@ class BasicTooltipDemo {\n   showTooltipClass = false;\n   tooltipDisabled = false;\n   touchGestures: TooltipTouchGestures = 'auto';\n-  @ViewChild(MatTooltip) tooltip: MatTooltip;\n-  @ViewChild('button') button: ElementRef<HTMLButtonElement>;\n+  @ViewChild(MatTooltip) tooltip!: MatTooltip;\n+  @ViewChild('button') button!: ElementRef<HTMLButtonElement>;\n }\n \n @Component({\n@@ -1596,7 +1596,7 @@ class ScrollableTooltipDemo {\n   message: string = initialTooltipMessage;\n   showButton: boolean = true;\n \n-  @ViewChild(CdkScrollable) scrollingContainer: CdkScrollable;\n+  @ViewChild(CdkScrollable) scrollingContainer!: CdkScrollable;\n \n   scrollDown() {\n     const scrollingContainerEl = this.scrollingContainer.getElementRef().nativeElement;\n@@ -1658,8 +1658,8 @@ class DataBoundAriaLabelTooltip {\n   imports: [MatTooltipModule, OverlayModule],\n })\n class TooltipOnTextFields {\n-  @ViewChild('input') input: ElementRef<HTMLInputElement>;\n-  @ViewChild('textarea') textarea: ElementRef<HTMLTextAreaElement>;\n+  @ViewChild('input') input!: ElementRef<HTMLInputElement>;\n+  @ViewChild('textarea') textarea!: ElementRef<HTMLTextAreaElement>;\n   touchGestures: TooltipTouchGestures = 'auto';\n }\n \n@@ -1674,7 +1674,7 @@ class TooltipOnTextFields {\n   imports: [MatTooltipModule, OverlayModule],\n })\n class TooltipOnDraggableElement {\n-  @ViewChild('button') button: ElementRef;\n+  @ViewChild('button') button!: ElementRef;\n   touchGestures: TooltipTouchGestures = 'auto';\n }\n \n@@ -1684,8 +1684,8 @@ class TooltipOnDraggableElement {\n })\n class TooltipDemoWithoutPositionBinding {\n   message: string = initialTooltipMessage;\n-  @ViewChild(MatTooltip) tooltip: MatTooltip;\n-  @ViewChild('button') button: ElementRef<HTMLButtonElement>;\n+  @ViewChild(MatTooltip) tooltip!: MatTooltip;\n+  @ViewChild('button') button!: ElementRef<HTMLButtonElement>;\n }\n \n @Component({\n@@ -1694,8 +1694,8 @@ class TooltipDemoWithoutPositionBinding {\n })\n class TooltipDemoWithoutTooltipClassBinding {\n   message = initialTooltipMessage;\n-  @ViewChild(MatTooltip) tooltip: MatTooltip;\n-  @ViewChild('button') button: ElementRef<HTMLButtonElement>;\n+  @ViewChild(MatTooltip) tooltip!: MatTooltip;\n+  @ViewChild('button') button!: ElementRef<HTMLButtonElement>;\n }\n \n @Component({\n@@ -1706,8 +1706,8 @@ class TooltipDemoWithoutTooltipClassBinding {\n })\n class TooltipDemoWithTooltipClassBinding {\n   message: string = initialTooltipMessage;\n-  @ViewChild(MatTooltip) tooltip: MatTooltip;\n-  @ViewChild('button') button: ElementRef<HTMLButtonElement>;\n+  @ViewChild(MatTooltip) tooltip!: MatTooltip;\n+  @ViewChild('button') button!: ElementRef<HTMLButtonElement>;\n }\n \n @Component({\n@@ -1717,8 +1717,8 @@ class TooltipDemoWithTooltipClassBinding {\n })\n class WideTooltipDemo {\n   message = 'Test';\n-  @ViewChild(MatTooltip) tooltip: MatTooltip;\n-  @ViewChild('button') button: ElementRef<HTMLButtonElement>;\n+  @ViewChild(MatTooltip) tooltip!: MatTooltip;\n+  @ViewChild('button') button!: ElementRef<HTMLButtonElement>;\n }\n \n /** Asserts whether a tooltip directive has a tooltip instance. */\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 7f15dfd637218db4884a42950735facdcb27b30f..be6dbbcb79bcb35cde1901bcebf334bb542c792c 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -195,22 +195,22 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     optional: true,\n   });\n \n-  _overlayRef: OverlayRef | null;\n-  _tooltipInstance: TooltipComponent | null;\n+  _overlayRef: OverlayRef | null = null;\n+  _tooltipInstance: TooltipComponent | null = null;\n   _overlayPanelClass: string[] | undefined; // Used for styling internally.\n \n-  private _portal: ComponentPortal<TooltipComponent>;\n+  private _portal!: ComponentPortal<TooltipComponent>;\n   private _position: TooltipPosition = 'below';\n   private _positionAtOrigin: boolean = false;\n   private _disabled: boolean = false;\n-  private _tooltipClass: string | string[] | Set<string> | {[key: string]: unknown};\n+  private _tooltipClass!: string | string[] | Set<string> | {[key: string]: unknown};\n   private _viewInitialized = false;\n   private _pointerExitEventsInitialized = false;\n   private readonly _tooltipComponent = TooltipComponent;\n   private _viewportMargin = 8;\n-  private _currentPosition: TooltipPosition;\n+  private _currentPosition!: TooltipPosition;\n   private readonly _cssClassPrefix: string = 'mat-mdc';\n-  private _ariaDescriptionPending: boolean;\n+  private _ariaDescriptionPending = false;\n   private _dirSubscribed = false;\n \n   /** Allows the user to define the position of the tooltip relative to the parent element */\n@@ -279,7 +279,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     this._showDelay = coerceNumberProperty(value);\n   }\n \n-  private _showDelay: number;\n+  private _showDelay!: number;\n \n   /** The default delay in ms before hiding the tooltip after hide is called */\n   @Input('matTooltipHideDelay')\n@@ -295,7 +295,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     }\n   }\n \n-  private _hideDelay: number;\n+  private _hideDelay!: number;\n \n   /**\n    * How touch gestures should be handled by the tooltip. On touch devices the tooltip directive\n@@ -970,10 +970,10 @@ export class TooltipComponent implements OnDestroy {\n   _isMultiline = false;\n \n   /** Message to display in the tooltip */\n-  message: string;\n+  message!: string;\n \n   /** Classes to be added to the tooltip. Supports the same syntax as `ngClass`. */\n-  tooltipClass: string | string[] | Set<string> | {[key: string]: unknown};\n+  tooltipClass!: string | string[] | Set<string> | {[key: string]: unknown};\n \n   /** The timeout ID of any current timer set to show the tooltip */\n   private _showTimeoutId: ReturnType<typeof setTimeout> | undefined;\n@@ -982,10 +982,10 @@ export class TooltipComponent implements OnDestroy {\n   private _hideTimeoutId: ReturnType<typeof setTimeout> | undefined;\n \n   /** Element that caused the tooltip to open. */\n-  _triggerElement: HTMLElement;\n+  _triggerElement!: HTMLElement;\n \n   /** Amount of milliseconds to delay the closing sequence. */\n-  _mouseLeaveHideDelay: number;\n+  _mouseLeaveHideDelay!: number;\n \n   /** Whether animations are currently disabled. */\n   private _animationsDisabled = _animationsDisabled();\n@@ -996,7 +996,7 @@ export class TooltipComponent implements OnDestroy {\n     // the DOM which can happen before `ngAfterViewInit`.\n     static: true,\n   })\n-  _tooltip: ElementRef<HTMLElement>;\n+  _tooltip!: ElementRef<HTMLElement>;\n \n   /** Whether interactions on the page should close the tooltip */\n   private _closeOnInteraction = false;\ndiff --git a/src/material/tooltip/tooltip.zone.spec.ts b/src/material/tooltip/tooltip.zone.spec.ts\nindex c6b5007612d149aa9c0dc6cc2897ad323a14240f..c9d9698a5bb9567d7d3c24eeb82229eb58e70d3b 100644\n--- a/src/material/tooltip/tooltip.zone.spec.ts\n+++ b/src/material/tooltip/tooltip.zone.spec.ts\n@@ -72,7 +72,7 @@ class ScrollableTooltipDemo {\n   message: string = initialTooltipMessage;\n   showButton: boolean = true;\n \n-  @ViewChild(CdkScrollable) scrollingContainer: CdkScrollable;\n+  @ViewChild(CdkScrollable) scrollingContainer!: CdkScrollable;\n \n   scrollDown() {\n     const scrollingContainerEl = this.scrollingContainer.getElementRef().nativeElement;\n",
+      "diff_sha256": "4e6c2505b0428213d6ece0d0a784b2630843b5da7f23839b4da35590307ed12d",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.spec.ts",
+        "src/material/tooltip/tooltip.ts",
+        "src/material/tooltip/tooltip.zone.spec.ts"
+      ],
+      "prior_disposition": "do-not-adopt",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7bd5121e0d0244e120017349c729f21cae79f99e.json"
+    },
+    {
+      "sha": "7b22da4a921147d2a821fc0bff8664c33cc5e111",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete modern Tooltip patch transfers its passive enter, leave, wheel and touch listeners from native event registration to Renderer2 and stores teardown callbacks. The legacy directive owns a different constructor and retains its directly registered passive listeners, symmetrical native teardown, long-press cancellation, wheel hit testing and callback zone behavior in its base class. The modern directive is outside this execution route. Existing legacy trigger and lifecycle assertions remain in the retained spec.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+          "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+          "bytes": 62969
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+          "bytes": 4056
+        }
+      ],
+      "upstream_commit_object": "tree 373101ef61a3e973230473c62711154010a12f15\nparent 008aa7ac768f9cb713d911c86ddbc3a7d3f002d8\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1768381058 +0100\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1768416160 +0100\n\nrefactor(material/tooltip): move more event registrations to renderer\n\nSwitches over the tooltip's event registration to go through the renderer like the rest of the repo.\n",
+      "diff": "diff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex ee15859de17056546f87808ca3ea2180c50b9fde..cda69cd18575dabc8f32d20d5b1d374d25101c58 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -31,9 +31,10 @@ import {\n   afterNextRender,\n   Injector,\n   DOCUMENT,\n+  Renderer2,\n } from '@angular/core';\n import {NgClass} from '@angular/common';\n-import {normalizePassiveListenerOptions, Platform} from '@angular/cdk/platform';\n+import {Platform} from '@angular/cdk/platform';\n import {AriaDescriber, FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {\n@@ -167,7 +168,7 @@ export const TOOLTIP_PANEL_CLASS = 'mat-mdc-tooltip-panel';\n const PANEL_CLASS = 'tooltip-panel';\n \n /** Options used to bind passive event listeners. */\n-const passiveListenerOptions = normalizePassiveListenerOptions({passive: true});\n+const passiveListenerOptions = {passive: true};\n \n // These constants were taken from MDC's `numbers` object. We can't import them from MDC,\n // because they have some top-level references to `window` which break during SSR.\n@@ -200,6 +201,8 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   private _injector = inject(Injector);\n   private _viewContainerRef = inject(ViewContainerRef);\n   private _mediaMatcher = inject(MediaMatcher);\n+  private _document = inject(DOCUMENT);\n+  private _renderer = inject(Renderer2);\n   private _animationsDisabled = _animationsDisabled();\n   private _defaultOptions = inject<MatTooltipDefaultOptions>(MAT_TOOLTIP_DEFAULT_OPTIONS, {\n     optional: true,\n@@ -363,8 +366,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   }\n \n   /** Manually-bound passive event listeners. */\n-  private readonly _passiveListeners: (readonly [string, EventListenerOrEventListenerObject])[] =\n-    [];\n+  private readonly _eventCleanups: (() => void)[] = [];\n \n   /** Timer started at the last `touchstart` event. */\n   private _touchstartTimeout: null | ReturnType<typeof setTimeout> = null;\n@@ -438,17 +440,11 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       this._tooltipInstance = null;\n     }\n \n-    // Clean up the event listeners set in the constructor\n-    this._passiveListeners.forEach(([event, listener]) => {\n-      nativeElement.removeEventListener(event, listener, passiveListenerOptions);\n-    });\n-    this._passiveListeners.length = 0;\n-\n+    this._eventCleanups.forEach(cleanup => cleanup());\n+    this._eventCleanups.length = 0;\n     this._destroyed.next();\n     this._destroyed.complete();\n-\n     this._isDestroyed = true;\n-\n     this._ariaDescriber.removeDescription(nativeElement, this.message, 'tooltip');\n     this._focusMonitor.stopMonitoring(nativeElement);\n   }\n@@ -783,54 +779,40 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   /** Binds the pointer events to the tooltip trigger. */\n   private _setupPointerEnterEventsIfNeeded() {\n     // Optimization: Defer hooking up events if there's no message or the tooltip is disabled.\n-    if (\n-      this._disabled ||\n-      !this.message ||\n-      !this._viewInitialized ||\n-      this._passiveListeners.length\n-    ) {\n+    if (this._disabled || !this.message || !this._viewInitialized || this._eventCleanups.length) {\n       return;\n     }\n \n     // The mouse events shouldn't be bound on mobile devices, because they can prevent the\n     // first tap from firing its click event or can cause the tooltip to open for clicks.\n     if (!this._isTouchPlatform()) {\n-      this._passiveListeners.push([\n-        'mouseenter',\n-        event => {\n-          this._setupPointerExitEventsIfNeeded();\n-          let point = undefined;\n-          if ((event as MouseEvent).x !== undefined && (event as MouseEvent).y !== undefined) {\n-            point = event as MouseEvent;\n-          }\n-          this.show(undefined, point);\n-        },\n-      ]);\n+      this._addListener('mouseenter', (event: MouseEvent) => {\n+        this._setupPointerExitEventsIfNeeded();\n+        let point = undefined;\n+        if (event.x !== undefined && event.y !== undefined) {\n+          point = event;\n+        }\n+        this.show(undefined, point);\n+      });\n     } else if (this.touchGestures !== 'off') {\n       this._disableNativeGesturesIfNecessary();\n+      this._addListener('touchstart', (event: TouchEvent) => {\n+        const touch = event.targetTouches?.[0];\n+        const origin = touch ? {x: touch.clientX, y: touch.clientY} : undefined;\n+        // Note that it's important that we don't `preventDefault` here,\n+        // because it can prevent click events from firing on the element.\n+        this._setupPointerExitEventsIfNeeded();\n+        if (this._touchstartTimeout) {\n+          clearTimeout(this._touchstartTimeout);\n+        }\n \n-      this._passiveListeners.push([\n-        'touchstart',\n-        event => {\n-          const touch = (event as TouchEvent).targetTouches?.[0];\n-          const origin = touch ? {x: touch.clientX, y: touch.clientY} : undefined;\n-          // Note that it's important that we don't `preventDefault` here,\n-          // because it can prevent click events from firing on the element.\n-          this._setupPointerExitEventsIfNeeded();\n-          if (this._touchstartTimeout) {\n-            clearTimeout(this._touchstartTimeout);\n-          }\n-\n-          const DEFAULT_LONGPRESS_DELAY = 500;\n-          this._touchstartTimeout = setTimeout(() => {\n-            this._touchstartTimeout = null;\n-            this.show(undefined, origin);\n-          }, this._defaultOptions?.touchLongPressShowDelay ?? DEFAULT_LONGPRESS_DELAY);\n-        },\n-      ]);\n+        const DEFAULT_LONGPRESS_DELAY = 500;\n+        this._touchstartTimeout = setTimeout(() => {\n+          this._touchstartTimeout = null;\n+          this.show(undefined, origin);\n+        }, this._defaultOptions?.touchLongPressShowDelay ?? DEFAULT_LONGPRESS_DELAY);\n+      });\n     }\n-\n-    this._addListeners(this._passiveListeners);\n   }\n \n   private _setupPointerExitEventsIfNeeded() {\n@@ -839,20 +821,28 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     }\n     this._pointerExitEventsInitialized = true;\n \n-    const exitListeners: (readonly [string, EventListenerOrEventListenerObject])[] = [];\n     if (!this._isTouchPlatform()) {\n-      exitListeners.push(\n-        [\n-          'mouseleave',\n-          event => {\n-            const newTarget = (event as MouseEvent).relatedTarget as Node | null;\n-            if (!newTarget || !this._overlayRef?.overlayElement.contains(newTarget)) {\n-              this.hide();\n-            }\n-          },\n-        ],\n-        ['wheel', event => this._wheelListener(event as WheelEvent)],\n-      );\n+      this._addListener('mouseleave', (event: MouseEvent) => {\n+        const newTarget = event.relatedTarget as Node | null;\n+        if (!newTarget || !this._overlayRef?.overlayElement.contains(newTarget)) {\n+          this.hide();\n+        }\n+      });\n+\n+      this._addListener('wheel', (event: WheelEvent) => {\n+        if (this._isTooltipVisible()) {\n+          const elementUnderPointer = this._document.elementFromPoint(event.clientX, event.clientY);\n+          const element = this._elementRef.nativeElement;\n+\n+          // On non-touch devices we depend on the `mouseleave` event to close the tooltip, but it\n+          // won't fire if the user scrolls away using the wheel without moving their cursor. We\n+          // work around it by finding the element under the user's cursor and closing the tooltip\n+          // if it's not the trigger.\n+          if (elementUnderPointer !== element && !element.contains(elementUnderPointer)) {\n+            this.hide();\n+          }\n+        }\n+      });\n     } else if (this.touchGestures !== 'off') {\n       this._disableNativeGesturesIfNecessary();\n       const touchendListener = () => {\n@@ -862,17 +852,15 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n         this.hide(this._defaultOptions?.touchendHideDelay);\n       };\n \n-      exitListeners.push(['touchend', touchendListener], ['touchcancel', touchendListener]);\n+      this._addListener('touchend', touchendListener);\n+      this._addListener('touchcancel', touchendListener);\n     }\n-\n-    this._addListeners(exitListeners);\n-    this._passiveListeners.push(...exitListeners);\n   }\n \n-  private _addListeners(listeners: (readonly [string, EventListenerOrEventListenerObject])[]) {\n-    listeners.forEach(([event, listener]) => {\n-      this._elementRef.nativeElement.addEventListener(event, listener, passiveListenerOptions);\n-    });\n+  private _addListener<T extends Event>(name: string, listener: (event: T) => void) {\n+    this._eventCleanups.push(\n+      this._renderer.listen(this._elementRef.nativeElement, name, listener, passiveListenerOptions),\n+    );\n   }\n \n   private _isTouchPlatform(): boolean {\n@@ -890,24 +878,6 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     );\n   }\n \n-  /** Listener for the `wheel` event on the element. */\n-  private _wheelListener(event: WheelEvent) {\n-    if (this._isTooltipVisible()) {\n-      const elementUnderPointer = this._injector\n-        .get(DOCUMENT)\n-        .elementFromPoint(event.clientX, event.clientY);\n-      const element = this._elementRef.nativeElement;\n-\n-      // On non-touch devices we depend on the `mouseleave` event to close the tooltip, but it\n-      // won't fire if the user scrolls away using the wheel without moving their cursor. We\n-      // work around it by finding the element under the user's cursor and closing the tooltip\n-      // if it's not the trigger.\n-      if (elementUnderPointer !== element && !element.contains(elementUnderPointer)) {\n-        this.hide();\n-      }\n-    }\n-  }\n-\n   /** Disables the native browser gestures, based on how the tooltip has been configured. */\n   private _disableNativeGesturesIfNecessary() {\n     const gestures = this.touchGestures;\n",
+      "diff_sha256": "0fcb9b43d2f75dda01ca71a12a48aeae349bd354ab678f47e9f68bd59e940666",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7b22da4a921147d2a821fc0bff8664c33cc5e111.json"
+    },
+    {
+      "sha": "06750e02e42283f7cdf84772da76ef3d9426b5ab",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete upstream patch moves the Escape filter from the modern Tooltip subscriber into the CDK overlay event predicate, allowing unrelated keys and modified Escape to reach an underlying overlay. Main retains the maintainer-selected Material 16 top Tooltip routing. The owned overlay subscribes without an event predicate and filters unmodified Escape inside the subscription, and keeps the outside-pointer subscription. The historical fixture covers both classes of keys, plain Escape, and outside pointer routing.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+          "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+          "bytes": 62969
+        }
+      ],
+      "upstream_commit_object": "tree 3a47a0018f96299965c3e8016a8ebc117862927a\nparent b8eb7ec7efb39490b77ad990e8bf56ec30e65f8a\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1770729239 +0100\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1770752535 +0100\n\nfix(material/tooltip): do not block events to other overlays\n\nFixes that the tooltip was blocking keyboard events to other overlays, even if it doesn't care about them.\n\nFixes #32760.\n",
+      "diff": "diff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 885ae2d08cb8bf0d2e3b27f21304618d1df70a40..221b4199c4e8dc29de278574e368154ebce6da60 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -543,6 +543,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       panelClass: this._overlayPanelClass ? [...this._overlayPanelClass, panelClass] : panelClass,\n       scrollStrategy: this._injector.get(MAT_TOOLTIP_SCROLL_STRATEGY)(),\n       disableAnimations: this._animationsDisabled,\n+      eventPredicate: this._overlayEventPredicate,\n     });\n \n     this._updatePosition(this._overlayRef);\n@@ -561,11 +562,10 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       .keydownEvents()\n       .pipe(takeUntil(this._destroyed))\n       .subscribe(event => {\n-        if (this._isTooltipVisible() && event.keyCode === ESCAPE && !hasModifierKey(event)) {\n-          event.preventDefault();\n-          event.stopPropagation();\n-          this._ngZone.run(() => this.hide(0));\n-        }\n+        // Note: we don't check the `keyCode` since it's covered by the `eventPredicate` above.\n+        event.preventDefault();\n+        event.stopPropagation();\n+        this._ngZone.run(() => this.hide(0));\n       });\n \n     if (this._defaultOptions?.disableTooltipInteractivity) {\n@@ -935,6 +935,18 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       );\n     }\n   }\n+\n+  /** Determines which events should be routed to the tooltip overlay. */\n+  private _overlayEventPredicate = (event: Event) => {\n+    if (event.type === 'keydown') {\n+      return (\n+        this._isTooltipVisible() &&\n+        (event as KeyboardEvent).keyCode === ESCAPE &&\n+        !hasModifierKey(event as KeyboardEvent)\n+      );\n+    }\n+    return true;\n+  };\n }\n \n /**\n",
+      "diff_sha256": "47fb5ff44f557c81126909bbeaa45b39b21f42687d6ae9c7c768bfeb50e18dc9",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/06750e02e42283f7cdf84772da76ef3d9426b5ab.json"
+    },
+    {
+      "sha": "ff7d697ec5ed280d3e28029571bc86d7c0c2c3a8",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The whole one-file patch moves the modern M3 tooltip-container-shape token from the color map to the base map. The packed legacy tooltip uses its own fixed 4px border radius and owned Material 2 theme, and its current Material references are configuration tokens, types and harness filters. The modern component M3 token is outside the owned tooltip style and render inputs.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+          "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+          "bytes": 4129
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss",
+          "sha256": "71de982631421fb0f488cee8a04f475f11e2c54fbc1c689af98fad79476a2733",
+          "bytes": 1788
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+          "bytes": 4056
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        }
+      ],
+      "upstream_commit_object": "tree 4d55f75856666f61100bd5562b7d7638cda068d8\nparent 3bd561e9997830170551707cb4fa71e1ad8c60af\nauthor Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1774384140 +0100\ncommitter GitHub <noreply@github.com> 1774384140 +0100\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n wsFcBAABCAAQBQJpwvQMCRC1aQ7uu5UhlAAASQwQADkWG4fZXitlrXs59mokc3gP\n t5EwRd3YfN0BgbfnuDcmW8Ma5hwNfDRtogvO9zSr9CCPSpdnhU0VTQk8Dhs6dEtf\n EBabIqC4BCaVOqkrfCMmmCqLl9An1z+MTCQi4MJST0dqHjlyNncPlTvDf2V+xcfy\n 4xXiW9hegchLiP69GA7Hkb/feoybLy6Fbd9+x9672oM2F08on/j9HohfpyNe9L8E\n AQpYcGPM1RwYWSQW/ABfbf8WBYEDumaOR6ka2ZHZJNoM3XPaUJNX5wrHCCIP4f1n\n yfHgAXW1aCNGT1n7TwEKlbPg4B0Uimw2WyEu3xGXt8EWCuzScP7CJ0ubBhGgw+h5\n XWozTbiCJ70eUFwodAkVqJjfGdtxDTY6NM/gNP9hWAaAhQ1u23Orr5lra4yiBKF1\n xeDKkYynuo8+OcG4+mPU7WKucTiHmimu6D7PGJxikQIbO//mRojpV2kTqKJpDDsz\n Mw5y8bTjFIGXL3NTKetSLRh+VaDprjHvhaVxxingro7NTH/WFdwtVJhsEYtLGJi8\n IIvdJDUEWvZXFi8g1BGEDdgZ1E3T3lsYzqo4w5Qh3JwnU1ZyMhBnPl3GjyCm5FJk\n Zzre7Up6amVnxsifnnKS2w+uz46sjJ4MiJ2ADEQ7oJG0g1ycLbCzJKMuwhDhJMYu\n EETT9WEDWZrtfuOgysSZ\n =7cK3\n -----END PGP SIGNATURE-----\n \n\nfix(material/tooltip): wrong type for shape token (#32968)\n\nFixes that the `container-shape` token was categorized as `color`, even though it should be `base`.\n\nFixes #32929.",
+      "diff": "diff --git a/src/material/tooltip/_m3-tooltip.scss b/src/material/tooltip/_m3-tooltip.scss\nindex ead229a8620c3349de3e57fbcd0d9d17ddd6e965..7bbfa2be067bce701d63a1e9a5fcd4229c23899e 100644\n--- a/src/material/tooltip/_m3-tooltip.scss\n+++ b/src/material/tooltip/_m3-tooltip.scss\n@@ -7,10 +7,11 @@\n   $system: m3-utils.get-system($theme);\n \n   @return (\n-    base: (),\n+    base: (\n+      tooltip-container-shape: map.get($system, corner-extra-small),\n+    ),\n     color: (\n       tooltip-container-color: map.get($system, inverse-surface),\n-      tooltip-container-shape: map.get($system, corner-extra-small),\n       tooltip-supporting-text-color: map.get($system, inverse-on-surface),\n     ),\n     typography: (\n",
+      "diff_sha256": "53aa3fc2089bf585fabd8613e3ae4287a33c6b72f9e2f1451ecd3465b8185166",
+      "complete_patch_paths": [
+        "src/material/tooltip/_m3-tooltip.scss"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ff7d697ec5ed280d3e28029571bc86d7c0c2c3a8.json"
+    },
+    {
+      "sha": "fd00e5f5f9763a69870fbab75860f60e0d52179b",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete patch removes explicit OnPush configuration from the modern Tooltip component and its corresponding test fixture. The owned legacy component still declares OnPush and its base marks the view for changes to message, class and animation visibility. The retained OnPush fixture exercises that route. Main preserves the explicit owned view scheduling contract and mixed consumers continue to use their current Material component independently.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+          "bytes": 4056
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+          "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+          "bytes": 62969
+        }
+      ],
+      "upstream_commit_object": "tree ee3d9658b922369c036e4c6d78c35de56908f750\nparent 8e8f3c5019ee93a965a22397ab69b6b142f2c126\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1778151790 +0200\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1778297874 +0200\n\nrefactor(material/tooltip): remove explicit change detection\n\nNow that `OnPush` is the default, we can remove it from the metadata.\n",
+      "diff": "diff --git a/src/material/tooltip/tooltip.spec.ts b/src/material/tooltip/tooltip.spec.ts\nindex 248555811dab9f55153d7e0416d5914956e2b321..14d35e1128334277162f9522111a9e455c767a2b 100644\n--- a/src/material/tooltip/tooltip.spec.ts\n+++ b/src/material/tooltip/tooltip.spec.ts\n@@ -1607,7 +1607,6 @@ class ScrollableTooltipDemo {\n             [matTooltipPosition]=\"position\">\n       Button\n     </button>`,\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n   imports: [MatTooltipModule, OverlayModule],\n })\n class OnPushTooltipDemo {\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 4c15b145e839e706b94b4686607846d0b2921d56..e6d9a41eb346af6b5da87154ccb1de1a3a2a7ab0 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -15,7 +15,6 @@ import {\n import {ESCAPE, hasModifierKey} from '@angular/cdk/keycodes';\n import {\n   AfterViewInit,\n-  ChangeDetectionStrategy,\n   ChangeDetectorRef,\n   Component,\n   Directive,\n@@ -961,7 +960,6 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   templateUrl: 'tooltip.html',\n   styleUrl: 'tooltip.css',\n   encapsulation: ViewEncapsulation.None,\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n   host: {\n     '(mouseleave)': '_handleMouseLeave($event)',\n     'aria-hidden': 'true',\n",
+      "diff_sha256": "f2bb9bcbdf85b772b9d770679ff8739c37d2d0a9e8805a25cc20c529cbbc1a15",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.spec.ts",
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "do-not-adopt",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fd00e5f5f9763a69870fbab75860f60e0d52179b.json"
+    }
+  ]
+}

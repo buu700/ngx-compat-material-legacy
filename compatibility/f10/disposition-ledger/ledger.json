@@ -152408,14 +152408,75 @@
         "src/material/tooltip/tooltip.ts",
         "src/material/tooltip/tooltip.zone.spec.ts"
       ],
-      "diff_sha256": "b464678f6ab1fbfe0b61566397ff614c7c981e34d32301fc0cde69624d6d292d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7bd5121e0d0244e120017349c729f21cae79f99e.json",
+      "diff_sha256": "4e6c2505b0428213d6ece0d0a784b2630843b5da7f23839b4da35590307ed12d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-architecture-and-keyboard-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/tooltip/tooltip.spec.ts changes `@ViewChild(MatTooltip) tooltip: MatTooltip;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "complete-original-tooltip-source-review",
+      "reason": "The original patch spans the modern tooltip and two modern specs. The tests and several fields receive definite-assignment assertions, while the overlay, tooltip instance and pending description fields receive executable initializers. The retained product build permits the historical deferred fields, excludes the upstream specs and already initializes the description guard locally. Adopting the new public lifecycle field values would change the pre-show state of the owned Material 16 directive.",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "7bd5121e0d0244e120017349c729f21cae79f99e",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/tooltip): fix strict property initialization errors",
+        "files": [
+          "src/material/tooltip/tooltip.spec.ts",
+          "src/material/tooltip/tooltip.ts",
+          "src/material/tooltip/tooltip.zone.spec.ts"
+        ],
+        "diff_sha256": "b464678f6ab1fbfe0b61566397ff614c7c981e34d32301fc0cde69624d6d292d",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7bd5121e0d0244e120017349c729f21cae79f99e.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "retained-legacy-differs",
+        "reason": "The diff in src/material/tooltip/tooltip.spec.ts changes `@ViewChild(MatTooltip) tooltip: MatTooltip;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          }
+        ],
+        "diff_sha256": "4e6c2505b0428213d6ece0d0a784b2630843b5da7f23839b4da35590307ed12d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch spans the modern tooltip and two modern specs. The tests and several fields receive definite-assignment assertions, while the overlay, tooltip instance and pending description fields receive executable initializers. The retained product build permits the historical deferred fields, excludes the upstream specs and already initializes the description guard locally. Adopting the new public lifecycle field values would change the pre-show state of the owned Material 16 directive."
+      },
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "7bd5121e0d0244e120017349c729f21cae79f99e",
+        "evidence_report_sha256": "82329d5d995f485a904e414231a521b3a4c42296e574797ecc2f4503d361c8e1"
+      }
     },
     {
       "sha": "045f12630ee07cc3f05cc4911bffa8ac91822620",
@@ -157883,19 +157944,79 @@
       "files": [
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "c2dd643c10701b777b28809093501b2c0cc84fc0b1f5bbfead77684da304bb9d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7b22da4a921147d2a821fc0bff8664c33cc5e111.json",
+      "diff_sha256": "0fcb9b43d2f75dda01ca71a12a48aeae349bd354ab678f47e9f68bd59e940666",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-architecture-and-keyboard-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `Renderer2,`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "complete-original-tooltip-source-review",
+      "reason": "The complete modern Tooltip patch transfers its passive enter, leave, wheel and touch listeners from native event registration to Renderer2 and stores teardown callbacks. The legacy directive owns a different constructor and retains its directly registered passive listeners, symmetrical native teardown, long-press cancellation, wheel hit testing and callback zone behavior in its base class. The modern directive is outside this execution route. Existing legacy trigger and lifecycle assertions remain in the retained spec.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "7b22da4a921147d2a821fc0bff8664c33cc5e111",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/tooltip): move more event registrations to renderer",
+        "files": [
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "c2dd643c10701b777b28809093501b2c0cc84fc0b1f5bbfead77684da304bb9d",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7b22da4a921147d2a821fc0bff8664c33cc5e111.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `Renderer2,`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          }
+        ],
+        "diff_sha256": "0fcb9b43d2f75dda01ca71a12a48aeae349bd354ab678f47e9f68bd59e940666",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete modern Tooltip patch transfers its passive enter, leave, wheel and touch listeners from native event registration to Renderer2 and stores teardown callbacks. The legacy directive owns a different constructor and retains its directly registered passive listeners, symmetrical native teardown, long-press cancellation, wheel hit testing and callback zone behavior in its base class. The modern directive is outside this execution route. Existing legacy trigger and lifecycle assertions remain in the retained spec."
+      },
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "7b22da4a921147d2a821fc0bff8664c33cc5e111",
+        "evidence_report_sha256": "82329d5d995f485a904e414231a521b3a4c42296e574797ecc2f4503d361c8e1"
       }
     },
     {
@@ -158200,19 +158321,74 @@
       "files": [
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "5655b6f6afc86ff4a2fa1cd38032740957d17e5434c0f11b3a0b8b90d42ea0ac",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/06750e02e42283f7cdf84772da76ef3d9426b5ab.json",
+      "diff_sha256": "47fb5ff44f557c81126909bbeaa45b39b21f42687d6ae9c7c768bfeb50e18dc9",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-architecture-and-keyboard-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `eventPredicate: this._overlayEventPredicate,`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "complete-original-tooltip-source-review",
+      "reason": "The complete upstream patch moves the Escape filter from the modern Tooltip subscriber into the CDK overlay event predicate, allowing unrelated keys and modified Escape to reach an underlying overlay. Main retains the maintainer-selected Material 16 top Tooltip routing. The owned overlay subscribes without an event predicate and filters unmodified Escape inside the subscription, and keeps the outside-pointer subscription. The historical fixture covers both classes of keys, plain Escape, and outside pointer routing.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "06750e02e42283f7cdf84772da76ef3d9426b5ab",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): do not block events to other overlays",
+        "files": [
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "5655b6f6afc86ff4a2fa1cd38032740957d17e5434c0f11b3a0b8b90d42ea0ac",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/06750e02e42283f7cdf84772da76ef3d9426b5ab.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `eventPredicate: this._overlayEventPredicate,`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          }
+        ],
+        "diff_sha256": "47fb5ff44f557c81126909bbeaa45b39b21f42687d6ae9c7c768bfeb50e18dc9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete upstream patch moves the Escape filter from the modern Tooltip subscriber into the CDK overlay event predicate, allowing unrelated keys and modified Escape to reach an underlying overlay. Main retains the maintainer-selected Material 16 top Tooltip routing. The owned overlay subscribes without an event predicate and filters unmodified Escape inside the subscription, and keeps the outside-pointer subscription. The historical fixture covers both classes of keys, plain Escape, and outside pointer routing."
+      },
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "06750e02e42283f7cdf84772da76ef3d9426b5ab",
+        "evidence_report_sha256": "82329d5d995f485a904e414231a521b3a4c42296e574797ecc2f4503d361c8e1"
       }
     },
     {
@@ -158883,19 +159059,84 @@
       "files": [
         "src/material/tooltip/_m3-tooltip.scss"
       ],
-      "diff_sha256": "3b02f708ddc6a47f6aae9c79cd3a6e1b22fb67d7e24f6c3d7138fb9f551d71b1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ff7d697ec5ed280d3e28029571bc86d7c0c2c3a8.json",
+      "diff_sha256": "53aa3fc2089bf585fabd8613e3ae4287a33c6b72f9e2f1451ecd3465b8185166",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-architecture-and-keyboard-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/_m3-tooltip.scss changes `base: (),`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "complete-original-tooltip-source-review",
+      "reason": "The whole one-file patch moves the modern M3 tooltip-container-shape token from the color map to the base map. The packed legacy tooltip uses its own fixed 4px border radius and owned Material 2 theme, and its current Material references are configuration tokens, types and harness filters. The modern component M3 token is outside the owned tooltip style and render inputs.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "ff7d697ec5ed280d3e28029571bc86d7c0c2c3a8",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): wrong type for shape token (#32968)",
+        "files": [
+          "src/material/tooltip/_m3-tooltip.scss"
+        ],
+        "diff_sha256": "3b02f708ddc6a47f6aae9c79cd3a6e1b22fb67d7e24f6c3d7138fb9f551d71b1",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ff7d697ec5ed280d3e28029571bc86d7c0c2c3a8.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/_m3-tooltip.scss changes `base: (),`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+            "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+            "bytes": 4129
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss",
+            "sha256": "71de982631421fb0f488cee8a04f475f11e2c54fbc1c689af98fad79476a2733",
+            "bytes": 1788
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          }
+        ],
+        "diff_sha256": "53aa3fc2089bf585fabd8613e3ae4287a33c6b72f9e2f1451ecd3465b8185166",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The whole one-file patch moves the modern M3 tooltip-container-shape token from the color map to the base map. The packed legacy tooltip uses its own fixed 4px border radius and owned Material 2 theme, and its current Material references are configuration tokens, types and harness filters. The modern component M3 token is outside the owned tooltip style and render inputs."
+      },
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "ff7d697ec5ed280d3e28029571bc86d7c0c2c3a8",
+        "evidence_report_sha256": "82329d5d995f485a904e414231a521b3a4c42296e574797ecc2f4503d361c8e1"
       }
     },
     {
@@ -160482,14 +160723,69 @@
         "src/material/tooltip/tooltip.spec.ts",
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "4b581a7ee1a49642233d7e6a79559c4a599580c8bdbde3e9abbbe3614be51263",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fd00e5f5f9763a69870fbab75860f60e0d52179b.json",
+      "diff_sha256": "f2bb9bcbdf85b772b9d770679ff8739c37d2d0a9e8805a25cc20c529cbbc1a15",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-architecture-and-keyboard-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/tooltip/tooltip.spec.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "complete-original-tooltip-source-review",
+      "reason": "The complete patch removes explicit OnPush configuration from the modern Tooltip component and its corresponding test fixture. The owned legacy component still declares OnPush and its base marks the view for changes to message, class and animation visibility. The retained OnPush fixture exercises that route. Main preserves the explicit owned view scheduling contract and mixed consumers continue to use their current Material component independently.",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "fd00e5f5f9763a69870fbab75860f60e0d52179b",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/tooltip): remove explicit change detection",
+        "files": [
+          "src/material/tooltip/tooltip.spec.ts",
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "4b581a7ee1a49642233d7e6a79559c4a599580c8bdbde3e9abbbe3614be51263",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fd00e5f5f9763a69870fbab75860f60e0d52179b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "retained-legacy-differs",
+        "reason": "The diff in src/material/tooltip/tooltip.spec.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          }
+        ],
+        "diff_sha256": "f2bb9bcbdf85b772b9d770679ff8739c37d2d0a9e8805a25cc20c529cbbc1a15",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete patch removes explicit OnPush configuration from the modern Tooltip component and its corresponding test fixture. The owned legacy component still declares OnPush and its base marks the view for changes to message, class and animation visibility. The retained OnPush fixture exercises that route. Main preserves the explicit owned view scheduling contract and mixed consumers continue to use their current Material component independently."
+      },
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "fd00e5f5f9763a69870fbab75860f60e0d52179b",
+        "evidence_report_sha256": "82329d5d995f485a904e414231a521b3a4c42296e574797ecc2f4503d361c8e1"
+      }
     },
     {
       "sha": "2edcb4c6d1035b82ba8f351f24eb9f5a1049f240",
