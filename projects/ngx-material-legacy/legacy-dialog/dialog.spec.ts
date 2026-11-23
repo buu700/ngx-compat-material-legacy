@@ -1764,13 +1764,25 @@ describe('MatDialog', () => {
 
     function runContentElementTests() {
       it('should close the dialog when clicking on the close button', fakeAsync(() => {
-        expect(overlayContainerElement.querySelectorAll('.mat-dialog-container').length).toBe(1);
+        const button = overlayContainerElement.querySelector<HTMLButtonElement>(
+          'button[mat-dialog-close]',
+        )!;
+        const dialogContainer = () => overlayContainerElement.querySelector('.mat-dialog-container');
+        expect(dialogContainer()).not.toBeNull();
 
-        (overlayContainerElement.querySelector('button[mat-dialog-close]') as HTMLElement).click();
+        button.setAttribute('aria-disabled', 'true');
+        button.click();
         viewContainerFixture.detectChanges();
         flush();
 
-        expect(overlayContainerElement.querySelectorAll('.mat-dialog-container').length).toBe(0);
+        expect(dialogContainer()).not.toBeNull();
+
+        button.setAttribute('aria-disabled', 'false');
+        button.click();
+        viewContainerFixture.detectChanges();
+        flush();
+
+        expect(dialogContainer()).toBeNull();
       }));
 
       it('should not close if [mat-dialog-close] is applied on a non-button node', () => {
