@@ -668,6 +668,31 @@ class CurrentSassToolReferences:
             assert admission_git('diff','--name-only','--no-renames',review_step['parent'],review_step['commit']).splitlines() == [
                 review_ref['path'],review_ledger['before']['path']]
             disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step,factory_step,review_step])
+            component_reviews = (
+                ('initialization-and-tab-focus','9e03ae472a19dd79edd559ce9695dc2a7ac98b13d37431c9b596401945b22dee',1204,
+                 'Current individual initialization and tab navigation source reviews',4),
+                ('explicit-change-detection','67a588bc15756911ca930cafe5ec7ffdaaf892ef19b0c789b1fee98867871811',1848,
+                 'current explicit change detection source reviews',17),
+            )
+            for subject, sha256, size, role, count in component_reviews:
+                name = 'main-current-'+subject
+                ledger_packet = json.loads(self._member(dict(
+                    path='compatibility/rc/'+name+'-ledger-source-v1.json',sha256=sha256,bytes=size)))
+                assert ledger_packet['schema_version'] == 1 and ledger_packet['line'] == 'main'
+                assert ledger_packet['role'] == name+'-ledger-transition'
+                assert ledger_packet['source_only'] is True and ledger_packet['artifact_or_audit_admission_granted'] is False
+                assert ledger_packet['before'] == disposition_ledger['steps'][-1]['after']
+                step = ledger_packet['step']
+                assert len(step['evidence']) == 1
+                ref = step['evidence'][0]
+                assert ref['path'] == 'compatibility/f10/disposition-ledger/evidence/'+name+'-source-v1.json'
+                review = json.loads(self._member(ref))
+                assert review['role'] == role and review['source_conclusion_only'] is True
+                assert review['source_commit'] == step['parent'] and len(review['reviews']) == count
+                assert step['changed_sha_ids'] == [row['sha'] for row in review['reviews']]
+                assert admission_git('diff','--name-only','--no-renames',step['parent'],step['commit']).splitlines() == [
+                    ref['path'], ledger_packet['before']['path']]
+                disposition_ledger['steps'].append(step)
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
