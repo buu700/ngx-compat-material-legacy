@@ -291,6 +291,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'16b4e0a9367253eb96d4b727be97d3ddfa7b816bac65bf02324db14f8651845f',bytes:5060};
   const chipScopeRef={path:'compatibility/rc/main-current-chip-scope-readers-v1.json',
    sha256:'fdd055b25a25ca1adf924f457743966ca225658f40b78dde2cab5855d833c506',bytes:3375};
+  const browserHoverRef={path:'compatibility/rc/main-current-browser-hover-readers-v1.json',sha256:'ef65a0477a07744455f124dd23f35bb6d3f44d4f27c3d06bc9397ab9e4977184',bytes:2153};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -572,6 +573,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['compatibility/rc/main-retained-chip-exclusion-reports-v3.json','compatibility/rc/main-retained-modern-chip-source-v3.json',
      'scripts/chip-focus-source-epoch.mjs','scripts/upstream-modern-chip-scope.mjs'],
     ['compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v3.json'],
+   ]],
+   [browserHoverRef,'main current browser hover source verifier transition',[
+    ['scripts/browser-zone-source-successor.mjs','tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'],
    ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
