@@ -586,7 +586,26 @@ class CurrentSassToolReferences:
                 *[row['after'] for row in package_review['affected_subjects'].values()]]
             assert admission_git('diff','--name-only','--no-renames',package_step['parent'],package_step['commit']).splitlines() == [
                 package_review_ref['path'],package_ledger['before']['path']]
-            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step])
+            factory_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-legacy-factory-ledger-source-v1.json',
+                sha256='c23e8e7af5cee97f1b22c78050e9e755f291415e2a0d342b219b3b3fa9f1bf83', bytes=1194)))
+            assert factory_ledger['schema_version'] == 1 and factory_ledger['line'] == 'main'
+            assert factory_ledger['role'] == 'main-current-legacy-factory-source-ledger-transition'
+            assert factory_ledger['source_only'] is True and factory_ledger['artifact_or_audit_admission_granted'] is False
+            assert factory_ledger['before'] == package_step['after']
+            factory_step = factory_ledger['step']
+            assert len(factory_step['evidence']) == 1
+            factory_review_ref = factory_step['evidence'][0]
+            assert factory_review_ref['path'] == 'compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json'
+            factory_review = json.loads(self._member(factory_review_ref))
+            assert factory_review['role'] == 'current packed legacy factory and CDK comment review'
+            assert factory_review['source_conclusion_only'] is True
+            assert len(factory_review['reviews']) == 4
+            assert factory_step['changed_sha_ids'] == [row['sha'] for row in factory_review['reviews']]
+            assert not admission_git('diff','--name-only','--no-renames',factory_review['source_commit'],factory_step['parent'],
+                '--','projects','migration')
+            assert admission_git('diff','--name-only','--no-renames',factory_step['parent'],factory_step['commit']).splitlines() == [
+                factory_review_ref['path'],factory_ledger['before']['path']]
+            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step,factory_step])
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]

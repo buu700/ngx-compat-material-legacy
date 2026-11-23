@@ -517,7 +517,27 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ...Object.values(packageReview.affected_subjects).map(row=>row.after)]);
   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',packageStep.parent,packageStep.commit])
    .toString().trim().split('\n'),[packageReviewRef.path,packageLedger.before.path]);
-  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep,packageStep);
+  const factoryLedger=JSON.parse(member({path:'compatibility/rc/main-current-legacy-factory-ledger-source-v1.json',
+   sha256:'c23e8e7af5cee97f1b22c78050e9e755f291415e2a0d342b219b3b3fa9f1bf83',bytes:1194}));
+  assert.equal(factoryLedger.schema_version,1);
+  assert.equal(factoryLedger.role,'main-current-legacy-factory-source-ledger-transition');
+  assert.equal(factoryLedger.line,'main');
+  assert.equal(factoryLedger.source_only,true);
+  assert.equal(factoryLedger.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(factoryLedger.before,packageStep.after);
+  const {step:factoryStep}=factoryLedger;
+  assert.equal(factoryStep.evidence.length,1);
+  const [factoryReviewRef]=factoryStep.evidence;
+  assert.equal(factoryReviewRef.path,'compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json');
+  const factoryReview=JSON.parse(member(factoryReviewRef));
+  assert.equal(factoryReview.role,'current packed legacy factory and CDK comment review');
+  assert.equal(factoryReview.source_conclusion_only,true);
+  assert.equal(factoryReview.reviews.length,4);
+  assert.deepEqual(factoryStep.changed_sha_ids,factoryReview.reviews.map(row=>row.sha));
+  assert.equal(inventoryGit(['diff','--name-only','--no-renames',factoryReview.source_commit,factoryStep.parent,'--','projects','migration']).length,0);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',factoryStep.parent,factoryStep.commit])
+   .toString().trim().split('\n'),[factoryReviewRef.path,factoryLedger.before.path]);
+  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep,packageStep,factoryStep);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
