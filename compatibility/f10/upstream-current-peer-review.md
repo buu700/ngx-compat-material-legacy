@@ -129,3 +129,7 @@ The shared CDK observer now filters each emitted batch before replay. When two e
 ## CDK portal anchor placement
 
 CDK 22.3.0 inserts a moved DOM node or externally created component at the template outlet's comment anchor. Chromium 151 observed both placements between the surrounding siblings at 22.3.0 and after both siblings at 22.1.7. Restoring append behavior in the 22.3.0 test bundle reproduced the floor placement. Element outlets appended content and detaching the DOM portal restored the original node to its original position on both peers. The packed Legacy Dialog and Snack Bar also opened and dismissed their template content in the same app at both peer versions and in both Angular modes. [Portal outlet change](https://github.com/angular/components/commit/e59fce84bf725602ca237e3c55019c2942227248).
+
+## Reopening menus after data changes
+
+CDK 22.3.0 creates a fresh menu portal when the data object changes. In Chromium 151, both CDK button and context menus reopened with the initial message at 22.1.7 and the updated message at 22.3.0. Restoring the earlier cache condition reproduced the initial message on reopen. The packed Legacy Menu attaches the current data to its own lazy template and displayed the updated message on both peers. These results held in both Angular modes. [CDK menu data change](https://github.com/angular/components/commit/94fc67886dc073c390a4fe310806771b6eabc73e).
