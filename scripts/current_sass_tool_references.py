@@ -334,6 +334,7 @@ class CurrentSassToolReferences:
             chip_execution_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
                 sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
             chip_matrix_readers_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-matrix-source-v1.json',sha256='86807d267b14f2bcb851c7a1da5aaa509dbc05489b2b2eb254323efb9e411815',bytes=3520)
+            registered_evidence_ref = dict(path='compatibility/rc/main-current-registered-native-evidence-source-v1.json',sha256='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10',bytes=12288)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -477,6 +478,40 @@ class CurrentSassToolReferences:
                     ['scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py'],
                     ['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py'],
                 ]),
+                (registered_evidence_ref,'main registered native evidence and Datepicker release exception transitions',[
+                    [
+                     'compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json',
+                     'compatibility/f10/disposition-ledger/ledger.json',
+                    ],
+                    [
+                     'compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json',
+                     'compatibility/f10/disposition-ledger/ledger.json',
+                    ],
+                    [
+                     'scripts/upstream-progress-csp-evidence.mjs',
+                     'tests/test_upstream_progress_csp.py',
+                     'tests/upstream/progress-csp-admission.mjs',
+                    ],
+                    ['scripts/browser-surface-families.mjs'],
+                    [
+                     'README.md',
+                     'compatibility/rc/datepicker-range-end-main-rc0-exception.json',
+                     'scripts/datepicker-inherited-peers.mjs',
+                     'scripts/datepicker-range-end-release-exception.mjs',
+                     'scripts/rc_acceptance.py',
+                     'scripts/revalidate-datepicker-inherited.mjs',
+                     'scripts/upstream-datepicker-inherited-evidence.mjs',
+                     'tests/datepicker-inherited/README.md',
+                     'tests/datepicker-range-end-release-exception.test.mjs',
+                     'tests/test_datepicker_inherited_seal.py',
+                    ],
+                    ['scripts/upstream-bidi-evidence.mjs'],
+                    [
+                     'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json',
+                     'compatibility/f10/disposition-ledger/ledger.json',
+                    ],
+                    ['README.md'],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -492,7 +527,12 @@ class CurrentSassToolReferences:
                 'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json',
                 'compatibility/rc/current-inventory-historical-repair-source-v8.json',
                 'compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json',
-                'compatibility/rc/main-current-retained-and-sass-programs-v1.json'}
+                'compatibility/rc/main-current-retained-and-sass-programs-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json',
+                'compatibility/rc/datepicker-range-end-main-rc0-exception.json',
+                'scripts/datepicker-range-end-release-exception.mjs',
+                'tests/datepicker-range-end-release-exception.test.mjs',
+                'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
