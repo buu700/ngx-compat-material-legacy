@@ -396,6 +396,8 @@ let rippleColorBinding = null;
 let contentObserver = null;
 
 let version = null;
+// Use the shared Chromium desktop input settings so hover media queries and
+// pointer events observe the same device capabilities.
 await withChromium(join(consumer, 'dist'), async ({send, browser}) => {
   version = {Browser: browser};
   const evaluate = async (expression) => {
@@ -616,7 +618,7 @@ try {
 } catch (err) {
   error = String(err);
 }
-}, {debugPort: Number(process.env.CDP_PORT || '0'), chromiumArgs: [], requireAnnouncedEndpoint: true,
+}, {debugPort: Number(process.env.CDP_PORT || '0'), requireAnnouncedEndpoint: true,
   responseHeaders: {'content-security-policy': PEER_ICON_TT_CSP + "; img-src 'none'"}});
 
 const runtime = zoneless ? 'zoneless' : 'zoneful';
