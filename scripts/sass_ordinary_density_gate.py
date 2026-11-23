@@ -50,14 +50,30 @@ def _read_select_density_source(root):
     return {step['path']: step for step in packet['transitions']}
 
 
+_CURRENT_DENSITY_PROGRAMS = {
+    'scripts/current-sass-source.mjs': ('fb4395c867538ab9bbe01c4b7eaf00b77008d49a',
+        'df139355c43977f4676cc5e2cf0c9ea0802a9a2f', '50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283', 34281),
+    'scripts/current_sass_source.py': ('fb4395c867538ab9bbe01c4b7eaf00b77008d49a',
+        'df139355c43977f4676cc5e2cf0c9ea0802a9a2f', 'b50a6bc23eaf4cabb82e8cf652ae55e15aa39dd6a071493a18fdb16da38a02d5', 32695),
+    'scripts/current-sass-spinner-snack-contract.mjs': ('1df3ff1b24e578efea8fc7f60884ab106d2a7fbf',
+        '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'ed78143616dc6467e70aebebfabd53fe1835f7f4bdec5a356fad7aad058dd2ef', 33073),
+    'scripts/current_sass_spinner_snack_admission.py': ('1df3ff1b24e578efea8fc7f60884ab106d2a7fbf',
+        '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'd7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7', 32679),
+}
+
+
 def _continue_select_density_source(step, preceding, preceding_ref, git, git_command):
     path, commit, parent = step['path'], step['source_commit'], step['source_parent']
+    next_parent, next_commit, digest, size = _CURRENT_DENSITY_PROGRAMS[path]
     assert preceding_ref == step['before'] and git(parent, path) == preceding, path
     assert git_command('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent], path
-    assert git_command('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == [commit], path
+    assert git_command('rev-list', '--parents', '-n', '1', next_commit).decode().split() == [next_commit, next_parent], path
+    assert git_command('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).decode().split() == [commit, next_commit], path
     current, ref = git(commit, path), step['after']
     assert ref['path'] == path and (_hash(current), len(current)) == (ref['sha256'], ref['bytes']), path
-    return current, ref
+    next_source = git(next_commit, path)
+    assert git(next_parent, path) == current and (_hash(next_source), len(next_source)) == (digest, size), path
+    return next_source, dict(path=path, sha256=digest, bytes=size)
 
 
 def _checked_density_continuations(root):
