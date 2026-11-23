@@ -233,10 +233,15 @@ function currentLedgerHistory(root, source, ledgerOwner, live) {
  match(bytes, owner);
  const histories = JSON.parse(bytes).domain_tool_history.filter(row => row.path === LEDGER);
  assert.equal(histories.length, 1);
- const [history] = histories;
+ const [original] = histories;
+ const history = ledgerOwner.ledgerHistory;
+ assert.ok(history, 'missing authenticated ledger history');
  // The inventory owner already verifies the complete Git path history and its physical after-image.
  assert.equal(history.base, DE40_COMMIT);
  assert.deepEqual(history.before, DE40_LEDGER);
+ assert.equal(history.base, original.base);
+ assert.deepEqual(history.before, original.before);
+ assert.deepEqual(history.commits.slice(0, original.commits.length), original.commits);
  assert.deepEqual(history.after, verified.get(LEDGER));
  match(live, history.after);
  return history;
