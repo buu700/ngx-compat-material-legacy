@@ -3121,7 +3121,10 @@ class CurrentSassToolReferences:
             row = self._rows.get(path)
             if row is None:
                 continue
-            assert dict(path=path, **row['after']) in (before, after), 'Node runtime input continuity ' + path
+            later = self._terminal_sass_readers.get(path)
+            if later:
+                assert later[0] == after, 'terminal source must continue the Node runtime input ' + path
+            assert dict(path=path, **row['after']) in (before, after, later[1] if later else None), 'Node runtime input continuity ' + path
             self._add(row, before, old)
             self._add(row, after, current)
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])

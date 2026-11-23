@@ -2036,7 +2036,9 @@ assert.deepEqual(v4.product_paths,[]);
   const row=rows.get(path);
   if(!row)continue;
   const prior={path,...row.after};
-  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Node runtime input continuity '+path);
+  const later=terminalSassReaders.get(path);
+  if(later)assert.deepEqual(later.before,after,'terminal source must continue the Node runtime input '+path);
+  assert.ok([before,after,later?.after].some(ref=>isDeepStrictEqual(prior,ref)),'Node runtime input continuity '+path);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
