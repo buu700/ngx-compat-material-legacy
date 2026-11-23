@@ -972,6 +972,9 @@ class CurrentSassToolReferences:
             append_component_review(('scrolling-boundary',
                 'f80f9bec926c05537c031c9ac57a8ae69917e0bdeed3629f038b6921fab8b923',1786,
                 'Current scrolling peer and owned source boundary reviews',16))
+            append_component_review(('historical-fixture-semantics',
+                '784ca4985ed5d9f0ae1961449a7e12550d94b4bfbd41d226ee47bf233210ae28',1655,
+                'Current historical fixture and private scheduler source reviews',13))
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
