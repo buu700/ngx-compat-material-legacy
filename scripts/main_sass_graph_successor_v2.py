@@ -61,7 +61,9 @@ class MainSassGraphSuccessor:
   mb=git('show',motion['parent']+':'+SUPPORT[1]);ma=git('show',motion['commit']+':'+SUPPORT[1]);assert ref(SUPPORT[1],mb)==motion['before'] and ref(SUPPORT[1],ma)==motion['after'] and self._surface[SUPPORT[1]][0]['after']==motion['before'] and self._surface[SUPPORT[1]][1]==mb
   assert motion['insertion']=='  LEGACY_ANIMATION_MODE,\n  resolveLegacyAnimationMode,\n' and type(motion['offset']) is int and 0<=motion['offset']<=len(mb) and mb[:motion['offset']]+motion['insertion'].encode()+mb[motion['offset']:]==ma
   form_field_bound, form_field_transitions = current_main_form_field_peer_state_source(self._root)
-  self._form_field = form_field_transitions[PATHS[0]]
+  form_field = form_field_transitions[PATHS[0]]
+  current_field, = (row for row in form_field_bound if row['path'] == PATHS[0])
+  self._form_field = {**form_field, 'current': current_field}
   assert self._form_field['before'] == {k: p['transitions'][0]['after'][k] for k in ('path', 'sha256', 'bytes')}
   def add(path,b):
    item=self._surface.get(path)
@@ -72,7 +74,7 @@ class MainSassGraphSuccessor:
    if path == self._form_field['before']['path']:
     assert (sha(b), len(b)) == (self._form_field['before']['sha256'], self._form_field['before']['bytes'])
     b = physical(self._root, path)
-    assert (sha(b), len(b)) == (self._form_field['after']['sha256'], self._form_field['after']['bytes'])
+    assert (sha(b), len(b)) == (self._form_field['current']['sha256'], self._form_field['current']['bytes'])
    assert physical(self._root,path)==b
    if read is not None:
     supplied=read(path);assert type(supplied) is bytes and supplied==b
@@ -124,8 +126,8 @@ class MainSassGraphSuccessor:
   if r is None and n is None:return None
   candidates=([r['before'],r['after']] if r else [])+([n['before'],n['after']] if n else [])
   if row['path']==self._motion['before']['path']:candidates += [self._motion['before'],self._motion['after']]
-  if row['path'] == self._form_field['after']['path']: candidates.append(self._form_field['after'])
+  if row['path'] == self._form_field['after']['path']: candidates.extend((self._form_field['after'], self._form_field['current']))
   chosen=next((x for x in candidates if x and x['sha256']==row['sha256']),None);assert chosen is not None and row.get('bytes',chosen['bytes'])==chosen['bytes']
   after=self._motion['after'] if row['path']==self._motion['before']['path'] else n['after'] if n else r['after']
-  if row['path'] == self._form_field['after']['path']: after = self._form_field['after']
+  if row['path'] == self._form_field['after']['path']: after = self._form_field['current']
   return None if after is None else {k:after[k] for k in ('path','sha256','bytes')}
