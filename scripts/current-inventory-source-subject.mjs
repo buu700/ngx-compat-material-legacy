@@ -958,8 +958,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(labelRepair.commit,'b59ce9e06e01801df238ff60d16eca86c8df7352');
  assert.deepEqual(labelRepair.support.map(ref=>ref.path),
   ['compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json']);
+ const a11yFormFieldRepairRef = {path: 'compatibility/rc/current-inventory-historical-repair-source-v9.json',
+  sha256: 'a237b162355959a705bed41a978a79443d7c5daae01df23d07400bb6fa942f79', bytes: 1183};
+ const a11yFormFieldRepairRaw = physical(a11yFormFieldRepairRef.path);
+ check(a11yFormFieldRepairRaw, a11yFormFieldRepairRef);
+ const a11yFormFieldRepair = JSON.parse(a11yFormFieldRepairRaw);
+ for (const key of ['schema_version','role','source_only','historical_programs_executed',
+  'historical_packets_rewritten','artifact_or_audit_admission_granted','g11_claim']) {
+  assert.equal(a11yFormFieldRepair[key],repair[key]);
+ }
+ assert.deepEqual(a11yFormFieldRepair.prior,labelRepairRef);
+ assert.deepEqual(a11yFormFieldRepair.before,labelRepair.after);
+ assert.equal(a11yFormFieldRepair.after.path,repairPath);
+ assert.equal(a11yFormFieldRepair.commit,'2abe015890544b36b622764bb2d05c423e85209b');
+ assert.deepEqual(a11yFormFieldRepair.support.map(ref=>ref.path),
+  ['compatibility/rc/historical-repair-a11y-caller-current-source-v3.json']);
  const repairEpochs = [repair, latestRepair, retainedRepair, callerRepair, binaryRepair, a11yRepair,
-  formFieldRepair,labelRepair];
+  formFieldRepair,labelRepair,a11yFormFieldRepair];
  const sassCheckerRef = {path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
   sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601};
  const sassCheckerRaw = physical(sassCheckerRef.path);
@@ -1041,7 +1056,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   currentRepair = after;
  }
  assert.ok(equal(physical(repairPath), currentRepair));
- previousRepair.update = {...previousRepair.update, after: labelRepair.after};
+ previousRepair.update = {...previousRepair.update, after: a11yFormFieldRepair.after};
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
@@ -1551,7 +1566,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(nodeRuntimeRef.path,nodeRuntimeRef);
  unique.set(terminalSassRef.path,terminalSassRef);
  unique.set(autocompleteControlRef.path,autocompleteControlRef);
- for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
+ for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,formFieldRepairRef,...formFieldRepair.support,labelRepairRef,...labelRepair.support,a11yFormFieldRepairRef,...a11yFormFieldRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,labelInput.receipt,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
  const bound=[...unique.values()];
