@@ -57,7 +57,7 @@ _OWNER_NATIVE=(_native_owner,_native_owner.__code__,_native_owner.__defaults__,_
 
 def _run_select_owner(root,read,*,native=_OWNER_NATIVE):
     for path in ('compatibility/rc/current-main-select-density-program-v1.json','scripts/select-program-transition-source.mjs','scripts/select_program_transition_source.py'):read(path)
-    for path,pin in (('scripts/select-program-transition-source-v2.mjs','7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df'),('scripts/select_program_transition_source_v2.py','290c1f525e82164f673f2e02e18d552694d11735a2f0ad5e6c6ae311f712f097')):
+    for path,pin in (('scripts/select-program-transition-source-v2.mjs','40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),('scripts/select_program_transition_source_v2.py','b7090ec2de960701f2b0c8e9d09f03012cbef1763492bc54c279b0fbf758b57c')):
         if hashlib.sha256(read(path)).hexdigest()!=pin:raise ValueError('changed current select successor')
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,path,dup2,close_action,nohang,launcher=native;current=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current is not mapping or tuple(current.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
@@ -133,6 +133,10 @@ def _verify_private_js_owner(root):
         '7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df',
         '290c1f525e82164f673f2e02e18d552694d11735a2f0ad5e6c6ae311f712f097')))
     assert command('rev-list', '--parents', '-n', '1', select_commit).decode().split() == [select_commit, select_parent]
+    current_select = {
+        'scripts/select-program-transition-source-v2.mjs': (['08a22e759abb7f863209f850cdf008f21a8b91d2', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5'], '40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),
+        'scripts/select_program_transition_source_v2.py': (['6127613a1d438c79df5a0914f94f2386a0a4555a', '08a22e759abb7f863209f850cdf008f21a8b91d2', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5'], 'b7090ec2de960701f2b0c8e9d09f03012cbef1763492bc54c279b0fbf758b57c'),
+    }
     for item in successor['support']:
         member = item['path']
         data = command('show', successor['commit'] + ':' + member)
@@ -140,9 +144,12 @@ def _verify_private_js_owner(root):
         if member in select_pins:
             assert command('show', select_parent + ':' + member) == data
             history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', member).decode().split()
-            assert history == [select_commit]
-            data = command('show', select_commit + ':' + member)
-            assert _hash(data) == select_pins[member]
+            current_commits, current_hash = current_select[member]
+            assert history == [*current_commits, select_commit]
+            historical = command('show', select_commit + ':' + member)
+            assert _hash(historical) == select_pins[member]
+            data = command('show', current_commits[0] + ':' + member)
+            assert _hash(data) == current_hash
         assert _read(root,member)==data
     update=successor['update'];assert update['path']==name and update['before']==r['after'] and git(successor['parent'])==result;at=0;parts=[]
     for e in update['edits']:
@@ -151,9 +158,11 @@ def _verify_private_js_owner(root):
     gate_commit = '7d052b865fa4249f189f142136bb085a5efec6d1'
     assert command('rev-list', '--parents', '-n', '1', gate_commit).decode().split() == [gate_commit, select_commit]
     history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', name).decode().split()
-    assert history == [gate_commit] and git(select_commit) == current
-    current = git(gate_commit)
-    assert _hash(current) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
+    current_gate_commits = ['6127613a1d438c79df5a0914f94f2386a0a4555a', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5']
+    assert history == [*current_gate_commits, gate_commit] and git(select_commit) == current
+    assert _hash(git(gate_commit)) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
+    current = git(current_gate_commits[0])
+    assert _hash(current) == 'c5322a9cfcdd1610df140da6674cf8246b2c66659ce48f0f4269e5d5501b71ff'
     assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
     return _hash(current)
