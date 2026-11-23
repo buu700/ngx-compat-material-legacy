@@ -35,9 +35,10 @@ export async function runWindowConsumer(consumer,env){
 }
 export async function executeWindowSsr(tarball,expectedSha,nonce){
  if(!/^[0-9a-f]{64}$/.test(expectedSha||'')||!/^[0-9a-f]{32}$/.test(nonce||'')||hash(readFileSync(tarball))!==expectedSha)throw Error('unbound artifact or nonce');
- if(process.versions.node!=='24.21.0')throw Error('wrong Node toolchain');
+ const toolchain=JSON.parse(readFileSync(join(root,'toolchain-lock.json'),'utf8'));
+ if(process.versions.node!==toolchain.repository.node)throw Error('wrong Node toolchain');
  const npm=spawnSync('npm',['--version'],npmToolingOptions({cwd:root,env:process.env,encoding:'utf8'},['--version']));
- if(npm.status!==0||npm.stdout.trim()!=='11.19.0')throw Error('wrong npm toolchain');
+ if(npm.status!==0||npm.stdout.trim()!==toolchain.release.npm)throw Error('wrong npm toolchain');
  const {consumer,env}=await installConsumer(tarball);
  for(const name of ['cdk','common','compiler','compiler-cli','core','forms','material','platform-browser','platform-browser-dynamic','platform-server']){
   const version=JSON.parse(readFileSync(join(consumer,'node_modules/@angular',name,'package.json'),'utf8')).version;
