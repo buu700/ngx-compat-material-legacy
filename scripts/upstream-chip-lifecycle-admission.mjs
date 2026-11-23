@@ -127,7 +127,7 @@ function retainedMainLifecycleContract(root,read){
  for(const ref of allSources)member(ref);
  member(retainedMain);
  return {line:'main',current_main_source:retainedMain,raw_spec_and_matrix_members:allSources,
-  full_historical_case_count:witness.positives+witness.negatives,
+  full_historical_case_count:roster.ids.length+roster.discovery_negative_ids.length,
   historical_foundation_review:original.candidate_context.historical_foundation_review,
   current_minimum_key_manager_sources:witness.key_manager_sources,
   current_product_read_uses_historical_projection:false,required_consumer_HTML_CSS_SCSS_changes:0,
