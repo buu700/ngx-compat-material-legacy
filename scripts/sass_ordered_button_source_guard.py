@@ -10,6 +10,34 @@ _ROOT=Path(__file__).resolve().parents[1]
 _TOOL_PATH=os.environ.get('PATH','');_NODE=shutil.which('node',path=_TOOL_PATH);_GIT=shutil.which('git',path=_TOOL_PATH)
 _SELF=Path(__file__).read_bytes()
 _HASHES={'21.x':'1a3ad05466e55fe0b5779a9d38956871b2759a1e1d1c34e4f42e8dfb30234b42','main':'f746c5da35afa3a4cfe124026bd908768402c9b668fe4ec3def38fee922250d6'}
+def _continue_select_density_sources(result, density_paths, env):
+    def git(*args):
+        return subprocess.check_output(
+            [_GIT, '--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0', *args],
+            cwd=_ROOT, env=env,
+        )
+    transitions = (
+        ('083074b97170d59ad268baaae16e9919f0c46444', '00ed37eb19006d00fdfa6efc51beceba635c0533', (
+            ('dff33623b5f7eb91c3863b6af7a1cefb78a3f0549f11f70342ee6b80f4a093e0', 25040),
+            ('c008d929a06618c4d1f4f092ffdb7a0a6c324e82f36e1a6f3d92797362382af7', 22415),
+        )),
+        ('29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', '8048f3ffa71d7d627f09508fdd7e1cfb7562be1d', (
+            ('1a14b1b67132c59b88b328bff5aa52c5244af42fce4ac2f6f5920122bab6ff3c', 26375),
+            ('6df0f2a95c029f5dcd2edb871be52f292a6d05b9e9572450381b9199d440411f', 23752),
+        )),
+    )
+    for parent, commit, identities in transitions:
+        if git('rev-list', '--parents', '-n', '1', commit).decode().strip() != f'{commit} {parent}':
+            raise ValueError('ordered density source parent')
+        git('merge-base', '--is-ancestor', commit, 'HEAD')
+        for path, (digest, size) in zip(density_paths, identities, strict=True):
+            before = git('show', f'{parent}:{path}')
+            after = git('show', f'{commit}:{path}')
+            if (result[path] != dict(path=path, sha256=hashlib.sha256(before).hexdigest(), bytes=len(before))
+                    or (hashlib.sha256(after).hexdigest(), len(after)) != (digest, size)):
+                raise ValueError('ordered density source transition ' + path)
+            result[path] = dict(path=path, sha256=digest, bytes=size)
+
 def _successors(line,rows):
     if line!='main':return {}
     path=_ROOT
@@ -98,6 +126,7 @@ def _successors(line,rows):
             data=subprocess.check_output([_GIT,'--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',rev+':'+row['path']],cwd=_ROOT,env=env)
             if (hashlib.sha256(data).hexdigest(),len(data))!=(image['sha256'],image['bytes']):raise ValueError('consumer image')
         result[row['path']]=row['after']
+    _continue_select_density_sources(result, names[2:], env)
     if (_ROOT/'scripts').is_symlink() or (_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').is_symlink():raise ValueError('linked successor helper')
     if hashlib.sha256((_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').read_bytes()).hexdigest()!='76af116336b7c0669f32a9ca3caeaad17c32391da54e79fae1074cddf9e5026b':raise ValueError('successor helper changed')
     return result
