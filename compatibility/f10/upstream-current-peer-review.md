@@ -10,6 +10,8 @@ Replaying all 150 parent edges confirmed 668 raw path records. Sixteen new commi
 
 The installation-link change also reached the retained schematics guide. Its old fragment no longer existed in the local getting-started guide. The repaired link resolves to that guide's Install Angular Material heading. [Upstream patch](https://github.com/angular/components/commit/00f35c4eda2732de53db5a6af551656d9b853160), [retained guide](../../guides/schematics.md).
 
+Seventeen cutoff commits change only the Angular Components documentation website. They cover site routing, fixture setup, animations, signals, styles and StackBlitz export templates. The exact replay checked 53 changed path occurrences. The packed legacy library contains zero matching site-source files. [StackBlitz template change](https://github.com/angular/components/commit/6a203b73fa794faae51d56e3eddce6f09796d1f8) · [Documentation routing change](https://github.com/angular/components/commit/38ec2d0c4e30be87156e7457127721585866d68a)
+
 ## Generated component tests and Google Maps
 
 The current CDK and Material schematics remove `waitForAsync` from six generated component spec templates. The packed legacy collection exposes only `migrate-legacy`. The library and migration CLI contain zero component-generation templates. [Upstream schematic change](https://github.com/angular/components/commit/8239d0445b5849205f07574c7e46e8b2e28dab37)
