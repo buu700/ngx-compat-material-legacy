@@ -709,6 +709,38 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(!verifierPrograms.has(row.path));
    verifierPrograms.set(row.path,row);
   }
+  const overlaySealRef={path:'compatibility/rc/main-current-overlay-seal-source-v1.json',
+   sha256:'0e5f86334c80b79f9c6e0a419a0dabc0c7ed0e11d6496325c890cb2fd18bf005',bytes:2330};
+  const overlaySeal=JSON.parse(member(overlaySealRef));
+  assert.equal(overlaySeal.schema_version,1);
+  assert.equal(overlaySeal.role,'main-current-overlay-seal-source-programs');
+  assert.equal(overlaySeal.line,'main');
+  assert.equal(overlaySeal.source_only,true);
+  assert.equal(overlaySeal.artifact_or_audit_admission_granted,false);
+  const {source_commit:overlayCommit,source_parent:overlayParent}=overlaySeal;
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',overlayCommit]).toString().trim(),overlayCommit+' '+overlayParent);
+  const overlayPaths=['scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py',
+   'scripts/revalidate-overlay-inherited.mjs','scripts/upstream-overlay-inherited-evidence.mjs'];
+  assert.deepEqual(overlaySeal.programs.map(row=>row.path),overlayPaths);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',overlayParent,overlayCommit])
+   .toString().trim().split('\n'),overlayPaths);
+  for(const {path,before,after,patch_sha256:patch} of overlaySeal.programs){
+   assert.equal(after.path,path);
+   assert.equal(hash(inventoryGit(['diff','--full-index','--no-ext-diff','--no-textconv',overlayParent,overlayCommit,
+    '--',path])),patch);
+   if(before===null){
+    assert.equal(path,'scripts/revalidate-overlay-inherited.mjs');
+    assert.equal(inventoryGit(['ls-tree','-z',overlayParent,'--',path]).length,0);
+    assert.equal(inventoryGit(['log','--format=%H',overlayParent+'..HEAD','--',path]).toString().trim(),overlayCommit);
+    assert.ok(equalBytes(member(after),gitImages(root,[{commit:overlayCommit,path}]).get(overlayCommit+':'+path)));
+    continue;
+   }
+   assert.equal(before.path,path);
+   const previous=verifierPrograms.get(path);
+   if(previous)assert.deepEqual(previous.steps.at(-1).after,before);
+   const step={commit:overlayCommit,parent:overlayParent,before,after};
+   verifierPrograms.set(path,{path,before:previous?.before??before,steps:[...(previous?.steps??[]),step]});
+  }
   const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
   assert.ok(!verifierPrograms.has(historicalPath));
   verifierPrograms.set(historicalPath,{path:historicalPath,before:historicalBefore,
@@ -908,7 +940,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(ownerTerminal.previous,{path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
    sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772});
   assert.equal(ownerTerminal.steps.length,2);
-  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step,historicalReader.step,nativeSeal.owner];
+  const overlayOwner=JSON.parse(member({path:'compatibility/rc/main-current-overlay-seal-owner-v1.json',
+   sha256:'8ad50c00ef97fc18c814cb0576980943d538839adc52091c38d906d39fbf2fb7',bytes:996}));
+  assert.equal(overlayOwner.schema_version,1);
+  assert.equal(overlayOwner.role,'main-current-overlay-seal-inventory-owner');
+  assert.equal(overlayOwner.line,'main');
+  assert.equal(overlayOwner.source_only,true);
+  assert.equal(overlayOwner.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(overlayOwner.source_programs,overlaySealRef);
+  assert.deepEqual(overlayOwner.owner.before,nativeSeal.owner.after);
+  assert.equal(overlayOwner.bound_inputs,nativeSeal.owner_bound_inputs+1);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',overlayOwner.owner.parent,overlayOwner.owner.commit])
+   .toString().trim().split('\n'),[overlaySealRef.path,ownerPath]);
+  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step,
+   historicalReader.step,nativeSeal.owner,overlayOwner.owner];
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'),
    [...history.map(row => row.commit),ownerRuntime.commit,...ownerTransitions.map(row=>row.commit)]);
@@ -943,13 +988,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
   assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),nativeSeal.owner_factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),overlayOwner.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size,nativeSeal.owner_bound_inputs);
+  assert.equal(inventoryBound.size,overlayOwner.bound_inputs);
   for(const ref of historicalSupport)assert.deepEqual(inventoryBound.get(ref.path),ref);
   assert.deepEqual(inventoryBound.get(nativeSeal.support[0].path),nativeSeal.support[0]);
+  assert.deepEqual(inventoryBound.get(overlaySealRef.path),overlaySealRef);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
   for (const ref of currentInventory.live_owner_support) {
@@ -1093,7 +1139,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(bidi.role, 'main-bidi-current-inventory-source-routing');
   assert.equal(bidi.g11_claim, 'not-passed');
   [bidiChecker, bidiHelper] = bidi.updates;
-  const [currentChecker, priorHelper] = currentInventory.live.map(referenceAt);
+  const [priorChecker, priorHelper] = currentInventory.live.map(referenceAt);
+  const checkerContinuation=verifierSassReaders.get(priorChecker.path);
+  assert.deepEqual(checkerContinuation.before,priorChecker);
+  const currentChecker=checkerContinuation.after;
   const helperContinuation=frozenCurrentPeer.programs.find(row=>row.path===priorHelper.path);
   assert.deepEqual(helperContinuation.before,priorHelper);
   const currentHelper=helperContinuation.after;
@@ -1858,14 +1907,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(bidiInventory.qualify(bidiChecker.after), checkerCurrent.after);
   const sassCallback = JSON.parse(member({path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
     sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601}));
-  assert.deepEqual(sassCallback.after, checkerCurrent.after);
+  const checkerSeal=verifierSassReaders.get(checkerPath);
+  assert.deepEqual(sassCallback.after,checkerSeal.before);
   const intermediateChecker = bidiInventory.comparisonBytes(sassCallback.before);
   matches(intermediateChecker, sassCallback.before);
-  assert.ok(equalBytes(edited(intermediateChecker, sassCallback.edits), checkerCurrent.bytes));
+  assert.ok(equalBytes(edited(intermediateChecker,sassCallback.edits),checkerSeal.old));
   epochMember(liveChecker.helper);
   checkerIdentities.push({ref: liveChecker.after, bytes: liveCheckerBytes},
     {ref: bidiChecker.after, bytes: bidiCheckerBytes}, {ref: sassCallback.before, bytes: intermediateChecker},
-    {ref: checkerCurrent.after, bytes: checkerCurrent.bytes});
+    {ref:checkerSeal.before,bytes:checkerSeal.old},{ref: checkerCurrent.after, bytes: checkerCurrent.bytes});
   domainOverlays.set(checkerPath, {update: {...checker, after: checkerCurrent.after,
     path: checkerPath, domain: 'reviewed checker dispatch source'}, identities: checkerIdentities});
   // The independently reviewed root propagation changes this one call site.

@@ -780,6 +780,37 @@ class CurrentSassToolReferences:
             for native_program in native_seal['programs']:
                 assert native_program['path'] not in verifier_programs
                 verifier_programs[native_program['path']] = native_program
+            overlay_ref = dict(path='compatibility/rc/main-current-overlay-seal-source-v1.json',
+                sha256='0e5f86334c80b79f9c6e0a419a0dabc0c7ed0e11d6496325c890cb2fd18bf005', bytes=2330)
+            overlay_seal = json.loads(self._member(overlay_ref))
+            assert overlay_seal['schema_version'] == 1 and overlay_seal['line'] == 'main'
+            assert overlay_seal['role'] == 'main-current-overlay-seal-source-programs'
+            assert overlay_seal['source_only'] is True and overlay_seal['artifact_or_audit_admission_granted'] is False
+            overlay_commit, overlay_parent = overlay_seal['source_commit'], overlay_seal['source_parent']
+            assert admission_git('rev-list','--parents','-n','1',overlay_commit).split() == [overlay_commit, overlay_parent]
+            overlay_paths = ['scripts/check-upstream-audit-disposition.mjs', 'scripts/rc_acceptance.py',
+                'scripts/revalidate-overlay-inherited.mjs', 'scripts/upstream-overlay-inherited-evidence.mjs']
+            assert [row['path'] for row in overlay_seal['programs']] == overlay_paths
+            assert admission_git('diff','--name-only','--no-renames',overlay_parent,overlay_commit).splitlines() == overlay_paths
+            for row in overlay_seal['programs']:
+                path, before, after = row['path'], row['before'], row['after']
+                assert after['path'] == path
+                patch = admission_git('diff','--full-index','--no-ext-diff','--no-textconv',overlay_parent,overlay_commit,'--',path)
+                assert hashlib.sha256(patch.encode()).hexdigest() == row['patch_sha256']
+                if before is None:
+                    assert path == 'scripts/revalidate-overlay-inherited.mjs'
+                    assert not admission_git('ls-tree','-z',overlay_parent,'--',path)
+                    assert admission_git('log','--format=%H',overlay_parent+'..HEAD','--',path).strip() == overlay_commit
+                    actual = _git_images(self.root,[dict(commit=overlay_commit,path=path)])[overlay_commit,path]
+                    assert self._member(after) == actual
+                    continue
+                assert before['path'] == path
+                previous = verifier_programs.get(path)
+                if previous:
+                    assert previous['steps'][-1]['after'] == before
+                step = dict(commit=overlay_commit,parent=overlay_parent,before=before,after=after)
+                verifier_programs[path] = dict(path=path,before=previous['before'] if previous else before,
+                    steps=[*(previous['steps'] if previous else []),step])
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,
@@ -922,8 +953,18 @@ class CurrentSassToolReferences:
             assert owner_terminal['previous'] == dict(path='compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
                 sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)
             assert len(owner_terminal['steps']) == 2
+            overlay_owner = json.loads(self._member(dict(path='compatibility/rc/main-current-overlay-seal-owner-v1.json',
+                sha256='8ad50c00ef97fc18c814cb0576980943d538839adc52091c38d906d39fbf2fb7', bytes=996)))
+            assert overlay_owner['schema_version'] == 1 and overlay_owner['line'] == 'main'
+            assert overlay_owner['role'] == 'main-current-overlay-seal-inventory-owner'
+            assert overlay_owner['source_only'] is True and overlay_owner['artifact_or_audit_admission_granted'] is False
+            assert overlay_owner['source_programs'] == overlay_ref
+            assert overlay_owner['owner']['before'] == native_seal['owner']['after']
+            assert overlay_owner['bound_inputs'] == native_seal['owner_bound_inputs'] + 1
+            assert admission_git('diff','--name-only','--no-renames',overlay_owner['owner']['parent'],
+                overlay_owner['owner']['commit']).splitlines() == [overlay_ref['path'],owner_path]
             owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step'],
-                build_inventory_owner['step'], historical_reader['step'], native_seal['owner']]
+                build_inventory_owner['step'], historical_reader['step'], native_seal['owner'],overlay_owner['owner']]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -1276,6 +1317,11 @@ class CurrentSassToolReferences:
                 if followup:
                     assert reference_at(row) == followup[0]['before']
                     assert committed_at(row) == followup[1]
+                elif row['path'] == overlay_paths[0]:
+                    before, after, older, current, *_ = self._verifier_sass_readers[row['path']]
+                    assert reference_at(row) == before and committed_at(row) == older
+                    assert self._member(after) == current
+                    bidi_live[row['path']] = after
                 else:
                     assert self._member(reference_at(row)) == committed_at(row)
             roster_packet = json.loads(self._member(owner_source['roster_successor']))
@@ -2624,16 +2670,17 @@ class CurrentSassToolReferences:
             sass_callback = json.loads(self._member(dict(
                 path='compatibility/rc/main-sass-checker-callback-source-v1.json',
                 sha256='50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes=2601)))
-            assert sass_callback['after'] == checker_current['after']
+            seal_before,_,seal_old,*_ = self._verifier_sass_readers[checker_path]
+            assert sass_callback['after'] == seal_before
             intermediate_key = (sass_callback['source_parent'], checker_path)
             intermediate_checker = _git_images(
                 self.root, [dict(commit=intermediate_key[0], path=checker_path)])[intermediate_key]
             _matches(intermediate_checker, sass_callback['before'])
-            assert _edited(intermediate_checker, sass_callback['edits']) == checker_current_bytes
+            assert _edited(intermediate_checker, sass_callback['edits']) == seal_old
             epoch_member(live_checker['helper'])
             identities.extend([(live_checker['after'], live_bytes), (bidi_checker['after'], bidi_checker_bytes),
                                (sass_callback['before'], intermediate_checker),
-                               (checker_current['after'], checker_current_bytes)])
+                               (seal_before, seal_old), (checker_current['after'], checker_current_bytes)])
             domain_overlays[checker_path] = ({**checker, 'after': checker_current['after'],
                 'path': checker_path, 'domain': 'reviewed checker dispatch source'}, identities)
             cva_path = 'scripts/packed-cva-source-requalification.mjs'
