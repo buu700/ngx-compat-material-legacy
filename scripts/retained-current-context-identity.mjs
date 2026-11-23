@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
+import {historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 
@@ -19,6 +20,8 @@ const SELF='scripts/retained-current-context-identity.mjs',image=readFileSync(fi
 const PACKET={path:'compatibility/rc/main-retained-current-context-v1.json',sha256:'d47e05229546ccceec4e84d6cdffc5a430a2db2a0b019094b491878a8645af60',bytes:1351942};
 const PRODUCT_CONTINUATION = {path: 'compatibility/rc/retained-current-context-product-continuation-v1.json',
  sha256: '28b681a7aec237d7a8fa89b3398cc60a50456bac20892bbb8d233ec905f9b977', bytes: 7302};
+const CURRENT_BUILD_FRAME = {path: 'compatibility/rc/main-retained-build-current-source-frame-v1.json',
+ sha256: '9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169', bytes: 9428};
 const BASE='4e6f608402e99da9fb550bb46040aa68a648440a';
 const SUCCESSOR='5064419bd6dd267bb26fe4562c36c40c3aa3bd5d';
 const SUCCESSOR_TREE='11504a891db8b74b8f52bae92c085fbcde210888';
@@ -838,15 +841,47 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.ok(verifierBytes.equals(Buffer.from(verifierText.replace(anchor, anchor + statement))));
  const verifierRef = {path: verifierPath, sha256: sha(verifierBytes), bytes: verifierBytes.length};
  const repositionedTests = selectPositioning ? [selectPositioning.transition.path] : [];
- assert.deepEqual(frameChanges, [...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, ...repositionedTests]
-  .map(path => 'M\t' + path).sort());
+ const currentFrame = JSON.parse(member(CURRENT_BUILD_FRAME));
+ add(CURRENT_BUILD_FRAME);
+ assert.equal(currentFrame.schema_version, 1);
+ assert.equal(currentFrame.role, 'main-retained-build-current-source-frame');
+ assert.equal(currentFrame.line, 'main');
+ assert.equal(currentFrame.source_only, true);
+ assert.equal(currentFrame.original_dispositions_changed, false);
+ assert.equal(currentFrame.runtime_artifact_floor_or_audit_pass, false);
+ assert.equal(currentFrame.source_parent, latestCut);
+ const currentFrameTip = currentFrame.source_commit;
+ git(['merge-base', '--is-ancestor', latestCut, currentFrameTip]);
+ git(['merge-base', '--is-ancestor', currentFrameTip, 'HEAD']);
+ assert.equal(git(['rev-parse', currentFrameTip+'^{tree}']).toString().trim(), currentFrame.source_tree);
+ const frameUpdates = [...currentFrame.updated_tool_inputs, ...currentFrame.updated_product_members].sort();
+ assert.equal(new Set(frameUpdates).size, 12);
+ assert.deepEqual(currentFrame.transitions.map(row=>row.path), frameUpdates);
+ assert.deepEqual(frameChanges, [...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath,
+  ...repositionedTests, ...frameUpdates].map(path => 'M\t' + path).sort());
+ verifyGit(latestCut, currentFrame.transitions.map(row=>row.before), latestCut);
+ verifyGit(currentFrameTip, [...currentFrame.transitions.map(row=>row.after), ...currentFrame.support], currentFrameTip);
+ for (const {path, before, after, commits} of currentFrame.transitions) {
+  assert.equal(before.path, path);
+  assert.equal(after.path, path);
+  assert.deepEqual(readLatest(path), clean(before));
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..HEAD', '--', path])
+   .toString().trim().split('\n'), commits);
+  identity(before);
+  latestRefs.set(path, after);
+ }
+ for (const ref of currentFrame.support) { member(ref); add(ref); }
  for (const step of tooltip.transitions) {
   const {path, before, after, source_commit: commit} = step;
+  const inventory = tooltip.currentInventory;
+  const currentSpecInventory = path === inventory.after.path;
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
-  assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim(), commit);
+  assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim().split('\n'),
+   currentSpecInventory ? [historicalSpecInventoryCommit, commit] : [commit]);
   identity(before);
   identity(after);
-  latestRefs.set(path, after);
+  if (currentSpecInventory) assert.deepEqual(after, inventory.before);
+  latestRefs.set(path, currentSpecInventory ? inventory.after : after);
  }
  for (const ref of tooltip.refs) add(ref);
  if (selectPositioning) {
@@ -909,6 +944,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   get bound(){return structuredClone([...bound.values()]);},
   get products(){return structuredClone(products.map(clean));},
   get inputs(){return structuredClone(inputs.map(clean));},
+  get updatedBuildInputs(){return [...currentFrame.updated_tool_inputs];},
   get beforeContexts(){return structuredClone(packet.before_contexts.map(profile=>({report:profile.report,products:profile.products.map(clean),inputs:profile.inputs.map(clean),retired_paths:profile.retired_paths,added_paths:profile.added_paths})));},
   // Pure finite descriptor lookup. A caller must bracket consumption with the
   // physical guard and compare fresh reads. This returns no read capability.

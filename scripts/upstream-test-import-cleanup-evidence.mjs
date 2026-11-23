@@ -15,6 +15,7 @@ import {UNUSED_FIXTURE_PROFILES, unusedModernFixtureScope} from './upstream-unus
 import {TEST_SETUP_PROFILES, individualTestSetupScope} from './upstream-individual-test-setup-scope.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
+import {historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
 export const TEST_IMPORT_ROLE = 'C04 complete31 test import cleanup predicate and residual reviews';
 export const TEST_IMPORT_CAPSULE = 'compatibility/rc/upstream-test-import-cleanup-subjects.json.gz';
 export const TEST_IMPORT_SHAS = Object.freeze([
@@ -228,18 +229,20 @@ function assertCurrentMainRosterContext(context, readMember, line) {
     assert.ok(transition);
     assert.equal(transition.before.sha256, ROSTER_INVENTORY_SHA);
   }
+  const historicalInventory = tooltip?.currentInventory;
   git('merge-base', '--is-ancestor', ROSTER_BASE, ROSTER_CUT);
   git('merge-base', '--is-ancestor', ROSTER_CUT, 'HEAD');
   assert.deepEqual(git('log', '--format=%H', '--reverse', ROSTER_BASE + '..HEAD', '--', ROSTER_INVENTORY)
-    .toString().trim().split('\n'), transition ? [...ROSTER_HISTORY, transition.source_commit] : ROSTER_HISTORY);
+    .toString().trim().split('\n'), transition ?
+    [...ROSTER_HISTORY, transition.source_commit, historicalSpecInventoryCommit] : ROSTER_HISTORY);
 
   const original = git('show', ROSTER_BASE + ':' + ROSTER_INVENTORY);
   const reviewed = git('show', ROSTER_CUT + ':' + ROSTER_INVENTORY);
   assert.equal(hash(reviewed), ROSTER_INVENTORY_SHA);
   const live = physical(ROSTER_INVENTORY);
-  const liveSha = transition?.after.sha256 ?? ROSTER_INVENTORY_SHA;
+  const liveSha = historicalInventory?.after.sha256 ?? ROSTER_INVENTORY_SHA;
   assert.equal(hash(live), liveSha);
-  assert.ok(equalBytes(live, transition ? git('show', transition.source_commit + ':' + ROSTER_INVENTORY) : reviewed));
+  assert.ok(equalBytes(live, historicalInventory?.currentBytes ?? reviewed));
   const {rows: oldRows, ...oldHeader} = JSON.parse(original);
   const {rows, ...header} = JSON.parse(reviewed);
   assert.deepEqual(header, oldHeader);

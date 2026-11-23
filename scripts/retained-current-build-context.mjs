@@ -55,9 +55,22 @@ function createRetainedCurrentBuildContext({root,read,body,currentProductPaths})
  const paths=['flake.nix','scripts/packed-consumer-aot-smoke.mjs','scripts/run-legacy-tests.mjs','testing/legacy-runner/karma.conf.cjs'];
  assert.deepEqual(continuation.transitions.map(row=>row.path),paths);
  assert.deepEqual(git(['diff','--name-status','--no-renames',continuation.source_parent,continuation.source_commit,'--',...profile.inputs.map(ref=>ref.path)]).toString().trim().split('\n'),paths.map(path=>'M\t'+path));
- for(const row of continuation.transitions){assert.equal(row.before.path,row.path);assert.equal(row.current.path,row.path);gitBody(continuation.source_parent,row.before);gitBody(continuation.source_commit,row.current);assert.deepEqual({path:row.path,sha256:row.current.sha256,bytes:row.current.bytes},byPath.get(row.path));}
+ for(const row of continuation.transitions){
+  assert.equal(row.before.path,row.path);
+  assert.equal(row.current.path,row.path);
+  gitBody(continuation.source_parent,row.before);
+  gitBody(continuation.source_commit,row.current);
+  const recorded={path:row.path,sha256:row.current.sha256,bytes:row.current.bytes};
+  const live=byPath.get(row.path);
+  if(sources.updatedBuildInputs.includes(row.path)){
+   assert.deepEqual(sources.resolveReference(recorded),{kind:'current',reference:live});
+  } else {
+   assert.deepEqual(recorded,live);
+  }
+ }
  const changed=profile.inputs.filter(ref=>byPath.get(ref.path).sha256!==ref.sha256).map(ref=>ref.path).sort();
- assert.deepEqual(changed,[...review.changed_main_context_inputs,'scripts/run-legacy-tests.mjs'].sort());
+ const expectedChanges=new Set([...review.changed_main_context_inputs,'scripts/run-legacy-tests.mjs',...sources.updatedBuildInputs]);
+ assert.deepEqual(changed,[...expectedChanges].sort());
  assert.deepEqual(sources.products.map(ref=>ref.path),currentProductPaths);
  assert.ok(currentProductPaths.every(path=>!path.endsWith('.bazel')&&!path.endsWith('.bzl')&&!['WORKSPACE','.bazelrc'].includes(path.split('/').at(-1))));
  const pkg=JSON.parse(check('package.json',byPath.get('package.json').sha256));
