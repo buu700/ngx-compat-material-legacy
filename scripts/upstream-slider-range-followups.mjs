@@ -241,21 +241,42 @@ function matchesCurrentMainSliderScope(read, line, count, digest) {
   assert.equal(context.source_only, true);
   assert.equal(context.g11_claim, 'not-passed');
   if (context.product_source_population_sha256 === digest) return true;
-  const continuationRaw = read('compatibility/rc/main-current-slider-source-continuation-v1.json');
-  assert.equal(hash(continuationRaw), '4e6a993386aad4c9cd5fce814fd17384415be6e9ad115f63852e7e03346fa965');
-  const continuation = JSON.parse(continuationRaw);
-  assert.equal(continuation.schema_version, 1);
-  assert.equal(continuation.role, 'main-current-slider-population-continuation');
-  assert.equal(continuation.line, line);
-  assert.equal(continuation.source_only, true);
-  assert.equal(continuation.g11_claim, 'not-passed');
-  assert.deepEqual(continuation.source_population, {before: context.product_source_population_sha256, after: digest, members: count});
-  assert.deepEqual(continuation.prior_input_review, {...currentMainInputReport, bytes: raw.length});
-  for (const {path, after} of continuation.changes) {
-    assert.equal(after.path, path);
+  const continuations = [
+    {path: 'compatibility/rc/main-current-slider-source-continuation-v1.json', sha256: '4e6a993386aad4c9cd5fce814fd17384415be6e9ad115f63852e7e03346fa965', bytes: 3805},
+    {path: 'compatibility/rc/main-current-slider-source-continuation-v2.json', sha256: 'fc17d87fc445bda3b828e0ab0dcbe2c100969d3ea7ec49daf9fd57b6e6c92200', bytes: 3363},
+  ];
+  let previous;
+  let population = context.product_source_population_sha256;
+  const currentMembers = new Map();
+  for (const ref of continuations) {
+    const contents = read(ref.path);
+    assert.equal(hash(contents), ref.sha256);
+    assert.equal(contents.length, ref.bytes);
+    const continuation = JSON.parse(contents);
+    assert.equal(continuation.schema_version, 1);
+    assert.equal(continuation.role, 'main-current-slider-population-continuation');
+    assert.equal(continuation.line, line);
+    assert.equal(continuation.source_only, true);
+    assert.equal(continuation.g11_claim, 'not-passed');
+    assert.deepEqual(continuation.previous, previous);
+    assert.equal(continuation.source_population.before, population);
+    assert.equal(continuation.source_population.members, count);
+    assert.deepEqual(continuation.prior_input_review, {...currentMainInputReport, bytes: raw.length});
+    for (const {path, before, after} of continuation.changes) {
+      assert.equal(before.path, path);
+      assert.equal(after.path, path);
+      if (currentMembers.has(path)) assert.deepEqual(currentMembers.get(path), before);
+      currentMembers.set(path, after);
+    }
+    population = continuation.source_population.after;
+    if (population === digest) break;
+    previous = ref;
+  }
+  assert.equal(population, digest);
+  for (const [path, expected] of currentMembers) {
     const bytes = read(path);
-    assert.equal(bytes.length, after.bytes);
-    assert.equal(hash(bytes), after.sha256);
+    assert.equal(bytes.length, expected.bytes);
+    assert.equal(hash(bytes), expected.sha256);
   }
   return true;
 }
