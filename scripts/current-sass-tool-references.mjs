@@ -287,6 +287,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'f909123a88d1178b93ba5ea46901b9f4947992a26e5724d3e07bdfb1f608111a',bytes:1928};
   const authoredRoleReaderRef={path:'compatibility/rc/main-current-authored-role-reader-source-v1.json',sha256:'146376ec5b9afc8e813f3482cb42391b71febb7d8c6b1a4c2c62d907fdfe8fdc',bytes:1487};
   const sliderScopeReaderRef={path:'compatibility/rc/main-current-slider-scope-readers-v1.json',sha256:'32b5d305fd6223cf7289043eda6edb0e8ae16e2099252e5f130035c2f401f613',bytes:2780};
+  const dialogConsolidationRef={path:'compatibility/rc/main-current-dialog-consolidation-readers-v1.json',
+   sha256:'16b4e0a9367253eb96d4b727be97d3ddfa7b816bac65bf02324db14f8651845f',bytes:5060};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -556,6 +558,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [sliderScopeReaderRef,'main current Slider source scope verifier transition',[
     ['compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/main-current-slider-source-continuation-v2.json','compatibility/rc/packed-upstream-source-slider-destroy-main-current-v3.json','compatibility/rc/packed-upstream-source-slider-input-main-current-v3.json','scripts/upstream-slider-range-followups.mjs'],
    ]],
+   [dialogConsolidationRef,'main current Dialog consolidation verifier transitions',[
+    ['scripts/retained-current-consolidation-context.mjs'],
+    ['scripts/retained-validator-program-source.mjs','tests/retained_validator_program_source_probe.mjs',
+     'tests/test_retained_validator_program_source.py'],
+    ['scripts/current-inventory-source-subject.mjs'],
+    ['tests/test_retained_validator_program_source.py'],
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
    'compatibility/rc/main-current-slider-source-continuation-v2.json',
@@ -617,7 +627,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
-    dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef].includes(ref)){
+    dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
+    dialogConsolidationRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
@@ -1897,6 +1908,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(selectLayoutImages.size,10);
   const layoutValidator = currentInventory.select_layout_validator_successor;
   assert.deepEqual(inventoryBound.get(layoutValidator.path),
+   verifierSassReaders.get(layoutValidator.path)?.after ??
    terminalSassReaders.get(layoutValidator.path)?.after ?? layoutValidator.after);
   const viewportMotion = currentInventory.viewport_motion_successor;
   assert.deepEqual(inventoryBound.get(viewportMotion.path), viewportMotion);

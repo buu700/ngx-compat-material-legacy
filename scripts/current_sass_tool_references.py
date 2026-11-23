@@ -357,6 +357,8 @@ class CurrentSassToolReferences:
                 sha256='f909123a88d1178b93ba5ea46901b9f4947992a26e5724d3e07bdfb1f608111a', bytes=1928)
             authored_role_reader_ref = dict(path='compatibility/rc/main-current-authored-role-reader-source-v1.json',sha256='146376ec5b9afc8e813f3482cb42391b71febb7d8c6b1a4c2c62d907fdfe8fdc', bytes=1487)
             slider_scope_reader_ref = dict(path='compatibility/rc/main-current-slider-scope-readers-v1.json',sha256='32b5d305fd6223cf7289043eda6edb0e8ae16e2099252e5f130035c2f401f613', bytes=2780)
+            dialog_consolidation_ref = dict(path='compatibility/rc/main-current-dialog-consolidation-readers-v1.json',
+                sha256='16b4e0a9367253eb96d4b727be97d3ddfa7b816bac65bf02324db14f8651845f', bytes=5060)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -628,6 +630,14 @@ class CurrentSassToolReferences:
                 ]),
                 (slider_scope_reader_ref,'main current Slider source scope verifier transition',[
                     ['compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/main-current-slider-source-continuation-v2.json','compatibility/rc/packed-upstream-source-slider-destroy-main-current-v3.json','compatibility/rc/packed-upstream-source-slider-input-main-current-v3.json','scripts/upstream-slider-range-followups.mjs'],
+                ]),
+                (dialog_consolidation_ref,'main current Dialog consolidation verifier transitions',[
+                    ['scripts/retained-current-consolidation-context.mjs'],
+                    ['scripts/retained-validator-program-source.mjs','tests/retained_validator_program_source_probe.mjs',
+                     'tests/test_retained_validator_program_source.py'],
+                    ['scripts/current-inventory-source-subject.mjs'],
+                    ['tests/test_retained_validator_program_source.py'],
+                    ['scripts/current-inventory-source-subject.mjs'],
                 ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
@@ -2035,7 +2045,7 @@ class CurrentSassToolReferences:
                 refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
                 history_start = refs[0][0]
                 history_end = 'HEAD'
-                if member in {row['path'] for row in proof['programs']}:
+                if member in self._verifier_sass_readers:
                     current_program = self._verifier_sass_readers[member]
                     assert reference_at(refs[-1][3]) == current_program[0], member
                     history_end = current_program[4]
