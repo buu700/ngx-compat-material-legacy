@@ -209,7 +209,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   updates.map(row=>({...row,source_parent:parent,source_commit:commit})));
  const activeProgramSteps=new Map();
  const chipProgram={...chipUpdate,source_parent:chipStep.parent,source_commit:chipStep.commit};
- for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,...dialogPrograms,dialogProductProgram,
+ const namedHistoricalRef={path:'compatibility/rc/main-current-historical-runtime-readers-v1.json',
+  sha256:'8973aaf89c46c46f789dd1d90f9cabf89de63a7c2331e7943a95189145eaeae4',bytes:3431};
+ const namedHistoricalRaw=physical(namedHistoricalRef.path);
+ check(namedHistoricalRaw,namedHistoricalRef);
+ const namedHistoricalPacket=JSON.parse(namedHistoricalRaw);
+ assert.equal(namedHistoricalPacket.role,'main current named historical review source inventory transition');
+ assert.equal(namedHistoricalPacket.line,'main');
+ assert.equal(namedHistoricalPacket.source_scope_only,true);
+ const [namedHistoricalStep]=namedHistoricalPacket.steps;
+ const [namedHistoricalUpdate]=namedHistoricalStep.updates;
+ assert.equal(namedHistoricalStep.updates.length,1);
+ assert.equal(namedHistoricalUpdate.path,chipProgram.path);
+ assert.deepEqual(namedHistoricalUpdate.before,chipProgram.after);
+ git(['merge-base','--is-ancestor',chipStep.commit,namedHistoricalStep.parent]);
+ const namedHistoricalProgram={...namedHistoricalUpdate,
+  source_parent:namedHistoricalStep.parent,source_commit:namedHistoricalStep.commit};
+ for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...dialogSassPrograms,
   ...dialogDensityPrograms]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
@@ -1267,7 +1283,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
-  reviewedProgramsRef,chipExecutionRef,dialogSassRef,dialogDensityRef];
+  reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
@@ -1550,10 +1566,14 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(equal(physical(controlPath),afterControl));
  assert.ok(!lateImages.has(controlPath));
  lateImages.set(controlPath,{update:{path:controlPath,before:controlBefore,after:controlAfter},before:beforeControl,after:afterControl});
- const [chipImages]=activeProgramSteps.get(chipUpdate.path);
+ const chipHistory=activeProgramSteps.get(chipUpdate.path);
+ assert.equal(chipHistory.length,2);
+ const [chipImages,namedHistoricalImages]=chipHistory;
+ assert.ok(chipImages.current.equals(namedHistoricalImages.old));
  assert.deepEqual(late.support.find(ref=>ref.path===chipUpdate.path),chipUpdate.before);
  assert.ok(!lateImages.has(chipUpdate.path));
- lateImages.set(chipUpdate.path,{update:chipUpdate,before:chipImages.old,after:chipImages.current});
+ lateImages.set(chipUpdate.path,{update:{...chipUpdate,after:namedHistoricalUpdate.after},
+  before:chipImages.old,after:namedHistoricalImages.current});
  for(const ref of late.support){const comparison=supportComparison(ref);check(comparison,ref);const committed=git(['show',late.support_commit+':'+ref.path]);check(committed,ref);assert.ok(committed.equals(comparison));}
 
  const identityRaw=physical(IDENTITY_CONTINUATION.path);check(identityRaw,IDENTITY_CONTINUATION);const identity=JSON.parse(identityRaw);
