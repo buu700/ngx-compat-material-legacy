@@ -38,6 +38,7 @@ import {reviewMetadataComplete,individualReviewScopeOk} from './upstream-individ
 import {requiresArtifactBehavior,validateArtifactBehavior} from './upstream-artifact-behavior-evidence.mjs';
 import {validateInheritedExecution} from './upstream-inherited-execution-evidence.mjs';
 import {datepickerOutputRecords} from './datepicker-inherited-live-evidence.mjs';
+import {overlayOutputRecords} from './upstream-overlay-inherited-evidence.mjs';
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {requiresRulesJsBuild,rulesJsBuildEntryEvidenceOk,rulesJsBuildOriginalPatch} from './upstream-rules-js-build-admission.mjs';
@@ -769,7 +770,12 @@ function writeAcceptance(request) {
     sha256: createHash('sha256').update(assertionBytes).digest('hex'),
     bytes: assertionBytes.length,
   };
-  const liveOutputs = [...datepickerOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation), ...tableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation)];
+  const overlayRows = [...report.inherited_execution_evidence, ...report.artifact_behavior_evidence];
+  const liveOutputs = [
+    ...datepickerOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...overlayOutputRecords(overlayRows, request.runId, request.invocation),
+    ...tableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
+  ];
   for (const item of liveOutputs) {
     const bytes = readEvidenceMember(request.runDir, item.path);
     if (bytes.length !== item.bytes || createHash('sha256').update(bytes).digest('hex') !== item.sha256) throw Error('inherited live evidence changed');

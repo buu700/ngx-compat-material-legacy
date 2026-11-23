@@ -12,7 +12,7 @@ import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {gunzipSync} from 'node:zlib';
 import {readEvidenceMember,validatePackedConsumerRun} from './upstream-packed-run-evidence.mjs';
-import {verify} from '../testing/overlay-inherited/contracts-fixture.mjs';
+import {faults,verify} from '../testing/overlay-inherited/contracts-fixture.mjs';
 import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
 const subjects=new Map([
  ['01cc6f3265903cc6c3a58ea4ae5e03c917597e8f','8f6e7ec15882069bba4b10e5ab483b61c6a4b73098cc43100000d36830c4c964'],
@@ -120,6 +120,46 @@ export function requiresOwnedTooltipNative(entry){
  return ownedTooltipSubjects.has(entry?.sha);
 }
 
+export function overlayPinnedMembers(){
+ return [...members].map(([path,sha256])=>({path,sha256}));
+}
+
+export function overlayToolchainRecord(profile){
+ const path=profile.id==='linux-x64-nix-node24.22.3-chromium151'?'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json':
+  profile.arch==='arm64'?'compatibility/rc/overlay-inherited-toolchain-main.json':'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json';
+ return {path,sha256:members.get(path)};
+}
+
+export function verifyOverlayObservation(observation,{nonce,library,profile}){
+ const expectedCases=['none',...Object.values(faults)].sort();
+ demand(observation?.schema_version===1&&observation.kind==='overlay-inherited-live-native'&&
+  observation.nonce===nonce&&observation.artifact_sha256===library.sha256&&
+  observation.fixture_faults_are_upstream_mutations===false&&observation.toolchain_verified_before_and_after===true&&
+  observation.toolchain_profile===profile.id&&observation.toolchain_record_sha256===overlayToolchainRecord(profile).sha256&&
+  observation.fixture_sha256===members.get('testing/overlay-inherited/consumer.ts'),'wrong live overlay observation');
+ demand(isDeepStrictEqual(Object.keys(observation.results??{}).sort(),expectedCases)&&
+  Object.values(observation.results).every(x=>x.result.nonce===nonce&&x.browser.product===profile.browser_product),
+  'wrong live overlay browser identity or case roster');
+ const verified=verify(observation);
+ demand(verified.pass&&isDeepStrictEqual(verified.results,observation.contracts),'wrong live overlay contracts');
+ return verified.results;
+}
+
+export function overlayOutputRecords(rows,runId,invocation){
+ const records=new Map();
+ for(const row of rows){
+  if(row?.execution!=='live-packed-native-overlay'&&row?.execution!=='live-packed-native-owned-tooltip')continue;
+  demand(typeof row.nonce==='string'&&/^[a-f0-9]{32}$/.test(row.nonce)&&row.output==='overlay-live-'+row.nonce+'.json'&&
+   row.run_id===runId&&row.invocation_id===invocation&&typeof row.sha256==='string'&&/^[a-f0-9]{64}$/.test(row.sha256)&&
+   Number.isSafeInteger(row.bytes)&&row.bytes>0,'wrong live overlay output identity');
+  const path='evidence/upstream-audit-disposition/'+invocation+'/'+row.output;
+  const record={path,sha256:row.sha256,bytes:row.bytes}, prior=records.get(path);
+  demand(!prior||isDeepStrictEqual(prior,record),'conflicting live overlay output');
+  records.set(path,record);
+ }
+ return [...records.values()];
+}
+
 export function validateOwnedTooltipNative({root,entry,proof,request}){
  try {
   const subject=ownedTooltipSubjects.get(entry?.sha);
@@ -149,17 +189,18 @@ function observePackedOverlay({root,request,sha}){
   verifyCurrentCallers(root);
   const runtime=validatePackedConsumerRun({root,request});demand(runtime.ok,'packed run not accepted: '+runtime.detail);
   const profile=selectInheritedNativeProfile(root);
-  const recordPath=profile.id==='linux-x64-nix-node24.22.3-chromium151'?'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json':
-   profile.arch==='arm64'?'compatibility/rc/overlay-inherited-toolchain-main.json':'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json';
   const key=JSON.stringify([profile.id,request.runDir,request.runId,runtime.library.sha256,request.invocation]);let live=cache.get(key);
   if(!live){const run=JSON.parse(readEvidenceMember(request.runDir,'run.json'));const lib=run.artifacts.find(x=>x.id==='library');const nonce=randomBytes(16).toString('hex');const archive=join(request.runDir,lib.path);
    const env={PATH:process.env.PATH,HOME:process.env.HOME,CHROME_BIN:process.env.CHROME_BIN,NODE_OPTIONS:'',LANG:'C.UTF-8'};
    const child=spawnSync(process.execPath,[join(root,'scripts/overlay-inherited-native-run.mjs'),archive,runtime.library.sha256,request.outputDir,nonce],{cwd:root,env,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
-   demand(child.status===0&&!child.error&&!child.signal,'overlay producer failed: '+String(child.error?.message||child.stderr||child.status).slice(-800));const observation=JSON.parse(child.stdout);const verified=verify({results:observation.results});
-   demand(observation.kind==='overlay-inherited-live-native'&&observation.nonce===nonce&&observation.artifact_sha256===runtime.library.sha256&&observation.fixture_faults_are_upstream_mutations===false&&observation.toolchain_verified_before_and_after===true&&observation.toolchain_profile===profile.id&&observation.toolchain_record_sha256===members.get(recordPath)&&verified.pass&&isDeepStrictEqual(verified.results,observation.contracts),'wrong live overlay observation');
-   demand(observation.fixture_sha256===members.get('testing/overlay-inherited/consumer.ts'),'wrong live overlay consumer identity');
-   demand(Object.values(observation.results).every(x=>x.result.nonce===nonce&&/^Chrome\/\d+\./.test(x.browser.product)),'wrong live browser identity');
-   const output=`overlay-live-${nonce}.json`,bytes=Buffer.from(JSON.stringify({run_id:request.runId,invocation_id:request.invocation,...observation})+'\n');writeFileSync(join(request.outputDir,output),bytes,{flag:'wx'});live={output,sha256:hash(bytes),nonce,run_id:request.runId,invocation_id:request.invocation,library:runtime.library,contracts:verified.results};cache.set(key,live);
+   demand(child.status===0&&!child.error&&!child.signal,'overlay producer failed: '+String(child.error?.message||child.stderr||child.status).slice(-800));
+   const observation=JSON.parse(child.stdout);
+   const contracts=verifyOverlayObservation(observation,{nonce,library:runtime.library,profile});
+   const output=`overlay-live-${nonce}.json`;
+   const bytes=Buffer.from(JSON.stringify({...observation,run_id:request.runId,invocation_id:request.invocation,binding:request.binding})+'\n');
+   writeFileSync(join(request.outputDir,output),bytes,{flag:'wx'});
+   live={output,sha256:hash(bytes),bytes:bytes.length,nonce,run_id:request.runId,invocation_id:request.invocation,library:runtime.library,contracts};
+   cache.set(key,live);
   }
   const selected=live.contracts.find(x=>x.sha===sha);demand(selected?.baseline===true&&selected.fault_accepted===false,'overlay contract failed');
   return live;
