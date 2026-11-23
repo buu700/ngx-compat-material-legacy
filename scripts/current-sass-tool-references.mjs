@@ -683,6 +683,32 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    verifierPrograms.set(path,{path,before:previous?.before??before,
     steps:[...(previous?.steps??[]),{commit:tableCommit,parent:tableParent,before,after}]});
   }
+  const nativeSeal=JSON.parse(member({path:'compatibility/rc/main-current-native-seal-historical-reader-v1.json',
+   sha256:'07b8139bcc26ee901dbb739e148bd4a980b5d4b57652e15658a283098a1ffdd0',bytes:7599}));
+  assert.equal(nativeSeal.schema_version,1);
+  assert.equal(nativeSeal.role,'main-current-native-seal-and-historical-input-programs');
+  assert.equal(nativeSeal.line,'main');
+  assert.equal(nativeSeal.source_only,true);
+  assert.equal(nativeSeal.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(nativeSeal.previous,{path:'compatibility/rc/main-current-historical-sass-reader-and-owner-v1.json',
+   sha256:'582668337edfa35c87647892c6504d972e7a5ccec8c0d2cee39abe747aa47193',bytes:2081});
+  assert.deepEqual(nativeSeal.owner.before,historicalReader.step.after);
+  assert.equal(nativeSeal.owner_bound_inputs,historicalReader.bound_inputs+1);
+  const nativePaths=nativeSeal.programs.map(row=>row.path);
+  assert.deepEqual(nativePaths,['scripts/datepicker-inherited-native-run.mjs','scripts/historical-contract-repair-source.mjs',
+   'scripts/rc_acceptance.py','scripts/revalidate-datepicker-inherited.mjs','scripts/revalidate-table-inherited.mjs']);
+  assert.deepEqual(nativeSeal.support.map(row=>row.path),['compatibility/rc/main-current-historical-toolchain-reader-v1.json',
+   'compatibility/rc/datepicker-inherited-sass-toolchain-main-x64.json']);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',nativeSeal.base,nativeSeal.tip])
+   .toString().trim().split('\n'),[...nativePaths,nativeSeal.owner.after.path,...nativeSeal.support.map(ref=>ref.path)].sort());
+  for(const ref of nativeSeal.support){
+   const current=gitImages(root,[{commit:nativeSeal.tip,path:ref.path}]).get(nativeSeal.tip+':'+ref.path);
+   assert.ok(equalBytes(member(ref),current));
+  }
+  for(const row of nativeSeal.programs){
+   assert.ok(!verifierPrograms.has(row.path));
+   verifierPrograms.set(row.path,row);
+  }
   const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
   assert.ok(!verifierPrograms.has(historicalPath));
   verifierPrograms.set(historicalPath,{path:historicalPath,before:historicalBefore,
@@ -882,7 +908,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(ownerTerminal.previous,{path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
    sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772});
   assert.equal(ownerTerminal.steps.length,2);
-  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step,historicalReader.step];
+  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step,historicalReader.step,nativeSeal.owner];
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'),
    [...history.map(row => row.commit),ownerRuntime.commit,...ownerTransitions.map(row=>row.commit)]);
@@ -917,12 +943,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
   assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),historicalReader.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),nativeSeal.owner_factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size,historicalReader.bound_inputs);
+  assert.equal(inventoryBound.size,nativeSeal.owner_bound_inputs);
   for(const ref of historicalSupport)assert.deepEqual(inventoryBound.get(ref.path),ref);
+  assert.deepEqual(inventoryBound.get(nativeSeal.support[0].path),nativeSeal.support[0]);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
   for (const ref of currentInventory.live_owner_support) {

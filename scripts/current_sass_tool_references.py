@@ -756,6 +756,30 @@ class CurrentSassToolReferences:
                 step = dict(commit=table_commit,parent=table_parent,before=before,after=after)
                 verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
                     steps=[*(prior_program['steps'] if prior_program else []),step])
+            native_seal = json.loads(self._member(dict(path='compatibility/rc/main-current-native-seal-historical-reader-v1.json',
+                sha256='07b8139bcc26ee901dbb739e148bd4a980b5d4b57652e15658a283098a1ffdd0', bytes=7599)))
+            assert native_seal['schema_version'] == 1 and native_seal['line'] == 'main'
+            assert native_seal['role'] == 'main-current-native-seal-and-historical-input-programs'
+            assert native_seal['source_only'] is True and native_seal['artifact_or_audit_admission_granted'] is False
+            assert native_seal['previous'] == dict(path='compatibility/rc/main-current-historical-sass-reader-and-owner-v1.json',
+                sha256='582668337edfa35c87647892c6504d972e7a5ccec8c0d2cee39abe747aa47193', bytes=2081)
+            assert native_seal['owner']['before'] == historical_reader['step']['after']
+            assert native_seal['owner_bound_inputs'] == historical_reader['bound_inputs']+1
+            native_paths = [row['path'] for row in native_seal['programs']]
+            assert native_paths == ['scripts/datepicker-inherited-native-run.mjs','scripts/historical-contract-repair-source.mjs',
+                'scripts/rc_acceptance.py','scripts/revalidate-datepicker-inherited.mjs','scripts/revalidate-table-inherited.mjs']
+            native_support = [ref['path'] for ref in native_seal['support']]
+            assert native_support == ['compatibility/rc/main-current-historical-toolchain-reader-v1.json',
+                'compatibility/rc/datepicker-inherited-sass-toolchain-main-x64.json']
+            native_tip = native_seal['tip']
+            assert admission_git('diff','--name-only','--no-renames',native_seal['base'],native_tip).splitlines() == sorted(
+                [*native_paths,native_seal['owner']['after']['path'],*native_support])
+            native_images = _git_images(self.root,[dict(commit=native_tip,path=path) for path in native_support])
+            for ref in native_seal['support']:
+                assert self._member(ref) == native_images[native_tip,ref['path']]
+            for native_program in native_seal['programs']:
+                assert native_program['path'] not in verifier_programs
+                verifier_programs[native_program['path']] = native_program
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,
@@ -899,7 +923,7 @@ class CurrentSassToolReferences:
                 sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)
             assert len(owner_terminal['steps']) == 2
             owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step'],
-                build_inventory_owner['step'], historical_reader['step']]
+                build_inventory_owner['step'], historical_reader['step'], native_seal['owner']]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
