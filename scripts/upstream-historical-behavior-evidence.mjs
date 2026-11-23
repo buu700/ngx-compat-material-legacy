@@ -182,6 +182,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // Explicit, source-reviewed MAIN successor. Unspecified epoch remains historical.
 export const CURRENT_MAIN_HISTORICAL_EPOCH = 'main-pointer-regression-v2';
+export const MAIN_HISTORICAL_ROSTER_EPOCH = 'main-historical-roster-v3';
 export const POINTER_REGRESSION_SUBJECT = Object.freeze({sha: '979e903020ec8e23747fa35414708be2c99e7e99', intended_disposition: 'already-adapted', case_id: casePrefix + 'src/material/legacy-autocomplete/autocomplete.spec.ts#179'});
 const currentMainIndexByName = new Map(Object.entries({
   "MatAutocomplete > should not throw errors when closing without options": [
@@ -231,16 +232,37 @@ const currentMainIndexByName = new Map(Object.entries({
 }));
 function scopeForEpoch(epoch, line) {
   if (epoch === undefined) return {scopes, regressions: retainedRegressionCases, count: requiredCaseCount};
-  if (epoch !== CURRENT_MAIN_HISTORICAL_EPOCH || line !== 'main') throw new Error('unsupported historical roster epoch');
+  const currentRoster = epoch === MAIN_HISTORICAL_ROSTER_EPOCH;
+  if ((!currentRoster && epoch !== CURRENT_MAIN_HISTORICAL_EPOCH) || line !== 'main') {
+    throw new Error('unsupported historical roster epoch');
+  }
+  const selectPath = 'legacy-select/select.spec.ts';
+  const selectCloseName = 'MatSelect > core > overlay panel > should close an enabled-motion panel before its view is resolved';
   const rebind = row => {
+    if (currentRoster && row.full_name === selectCloseName) {
+      const original = nativeCase(selectPath, 70, selectCloseName);
+      if (!isDeepStrictEqual(row, original)) throw new Error('wrong historical Select case mapping');
+      return nativeCase(selectPath, 74, selectCloseName);
+    }
     const pair = currentMainIndexByName.get(row.full_name);
     if (!pair) return structuredClone(row);
     const suffix = '#' + pair[0];
     if (!row.case_id.endsWith(suffix) || row.historical_path !== 'src/material/legacy-autocomplete/autocomplete.spec.ts') throw new Error('wrong historical epoch mapping');
     return {...row, case_id: row.case_id.slice(0, -suffix.length) + '#' + pair[1]};
   };
+  const regressions = [
+    ...retainedRegressionCases.map(rebind),
+    nativeCase('legacy-autocomplete/autocomplete.spec.ts', 179, 'autocomplete hidden overlay pointer state > should release an empty group pane and restore inline pointer policy when options return'),
+  ];
+  if (currentRoster) {
+    regressions.push(
+      nativeCase('legacy-input/input.spec.ts', 119, 'MatInput projected labels > refreshes the legacy label when a projected label is removed and restored'),
+      nativeCase('legacy-dialog/dialog.spec.ts', 87, 'MatDialog > dialog content elements > inside component dialog > should close the dialog when clicking on the close button'),
+      nativeCase('legacy-dialog/dialog.spec.ts', 95, 'MatDialog > dialog content elements > inside template portal > should close the dialog when clicking on the close button'),
+    );
+  }
   return {scopes: new Map([...scopes].map(([sha, row]) => [sha, {...row, cases: row.cases.map(rebind)}])),
-    regressions: [...retainedRegressionCases.map(rebind), nativeCase('legacy-autocomplete/autocomplete.spec.ts', 179, 'autocomplete hidden overlay pointer state > should release an empty group pane and restore inline pointer policy when options return')], count: 2328};
+    regressions, count: currentRoster ? 2347 : 2328};
 }
 
 export const HISTORICAL_BEHAVIOR_SHAS = Object.freeze([...scopes.keys()]);
