@@ -1,0 +1,961 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Current source decisions for companion Stepper and component examples",
+  "source_commit": "66c6f09a6957fb6c264338b7ee911812615f9a27",
+  "source_conclusion_only": true,
+  "actual_native_packed_or_floor_qualified": false,
+  "status": "reviewed",
+  "reviews": [
+    {
+      "sha": "487c4537847c68638811063adff7c59d8a5d6f7a",
+      "subject": "docs(material/dialog): use standalone imports in docs (#28110)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream modern examples and their harness use direct standalone dialog directives. The maintained legacy directives remain NgModule declarations, and the legacy dialog module still provides the service and scroll strategy. Its historical harness exercises the module and alias providers. Keep the module-based legacy contract and preserve the caller templates and styles.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "44348bb9d44018192572babb6fb27b0f8808b2a13e437dab33aa680bd8d4fede",
+      "patch_file": "compatibility/rc/mixed-example-docs-source-487c4537847c68638811063adff7c59d8a5d6f7a.original.patch",
+      "complete_original_paths": [
+        "src/components-examples/material/dialog/dialog-animations/dialog-animations-example.ts",
+        "src/components-examples/material/dialog/dialog-data/dialog-data-example.ts",
+        "src/components-examples/material/dialog/dialog-elements/dialog-elements-example.ts",
+        "src/components-examples/material/dialog/dialog-from-menu/dialog-from-menu-example.ts",
+        "src/components-examples/material/dialog/dialog-harness/dialog-harness-example.spec.ts",
+        "src/components-examples/material/dialog/dialog-harness/dialog-harness-example.ts",
+        "src/components-examples/material/dialog/dialog-overview/dialog-overview-example.ts",
+        "src/dev-app/autocomplete/autocomplete-demo.ts",
+        "src/dev-app/dialog/dialog-demo.ts",
+        "src/dev-app/focus-trap/focus-trap-demo.ts",
+        "src/dev-app/slider/slider-demo.ts",
+        "src/material/dialog/testing/dialog-harness.spec.ts",
+        "src/universal-app/kitchen-sink/kitchen-sink.ts"
+      ],
+      "hunk_reviews": [
+        {
+          "path": "src/components-examples/material/dialog/dialog-animations/dialog-animations-example.ts",
+          "header": "@@ -1,5 +1,12 @@",
+          "sha256": "927d0d342cde84e35281fb8cf79b2d4b801f1595955ad17f4c8aeeb2da435d8f",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-animations/dialog-animations-example.ts",
+          "header": "@@ -10,7 +17,7 @@ import {MatButtonModule} from '@angular/material/button';",
+          "sha256": "bc096bf22a0c686e53984f1ac5b356f907e0d65c654f12c95bbe11b4aa262108",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-animations/dialog-animations-example.ts",
+          "header": "@@ -28,7 +35,7 @@ export class DialogAnimationsExample {",
+          "sha256": "e78395846661e6abf901532368af25abd104580fe017c843a75512422e0c4907",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-data/dialog-data-example.ts",
+          "header": "@@ -1,5 +1,10 @@",
+          "sha256": "5aaa67e7e295b0b401b7dd359bc4e5bdbf9edc3b0f538c01583125de84f53ca3",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-data/dialog-data-example.ts",
+          "header": "@@ -13,7 +18,7 @@ export interface DialogData {",
+          "sha256": "8800bca13618da43d87b5b1b4929126eed9624ef1e7d9ba3e6004c7e39af425c",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-data/dialog-data-example.ts",
+          "header": "@@ -31,7 +36,7 @@ export class DialogDataExample {",
+          "sha256": "e596634c6e07c36a123b626fadbbcaad10d64fca5b4e32bb71c204b057aa9b4b",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-elements/dialog-elements-example.ts",
+          "header": "@@ -1,5 +1,11 @@",
+          "sha256": "6ab8749417b3ba2a9470d099cfe154422aaa16d2f8722e22b2f0b5cf663588f3",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-elements/dialog-elements-example.ts",
+          "header": "@@ -9,7 +15,7 @@ import {MatButtonModule} from '@angular/material/button';",
+          "sha256": "f695248dcadd374314c721dfb7878872380c38d31a585e379b5d4c3d142c1686",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-elements/dialog-elements-example.ts",
+          "header": "@@ -23,6 +29,6 @@ export class DialogElementsExample {",
+          "sha256": "011e5df975b1c7a2ec703cc0d3d769b7ea0325065f4fd9f2ff3ef6e32b7c8fe3",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-from-menu/dialog-from-menu-example.ts",
+          "header": "@@ -1,5 +1,10 @@",
+          "sha256": "60a7f98a0570619e9f8f8bfad487682ad400c814fb92f35990088420e7a6bad2",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-from-menu/dialog-from-menu-example.ts",
+          "header": "@@ -9,7 +14,7 @@ import {MatButtonModule} from '@angular/material/button';",
+          "sha256": "77d93c85602b2eb6ca58bccfe33584536c9030d6eca8212c0ba47c5ee4189d8f",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-from-menu/dialog-from-menu-example.ts",
+          "header": "@@ -31,6 +36,6 @@ export class DialogFromMenuExample {",
+          "sha256": "9353c7211283595a70b667d34b0f3d8e70715f32802613f785fb1948e5e87270",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-harness/dialog-harness-example.spec.ts",
+          "header": "@@ -4,7 +4,6 @@ import {MatDialogHarness} from '@angular/material/dialog/testing';",
+          "sha256": "7c173104d9edbf1a14287d146322d2a44d2ea2928d70b86bccdcef4c5377d4a2",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-harness/dialog-harness-example.spec.ts",
+          "header": "@@ -12,7 +11,7 @@ describe('DialogHarnessExample', () => {",
+          "sha256": "1eaf2968515d6939192ab0bd4768423ed9c289a50f1e5341521c19e5749880d8",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-harness/dialog-harness-example.ts",
+          "header": "@@ -1,5 +1,5 @@",
+          "sha256": "433c8a93dfc00b2681b7194984da8c497995a2b6d1aae46d6eab53417b7854e0",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-harness/dialog-harness-example.ts",
+          "header": "@@ -8,7 +8,6 @@ import {MatDialog, MatDialogConfig, MatDialogModule} from '@angular/material/dia",
+          "sha256": "515dc8c0dc2567c26ca6eb1ab0ba4818646362a96072bc05323a08a00df0d230",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-overview/dialog-overview-example.ts",
+          "header": "@@ -1,5 +1,13 @@",
+          "sha256": "0cd4fd481f4a8842ad250bb5fe3a339476e194f81a6a54aa36dc90084dd8c2ee",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-overview/dialog-overview-example.ts",
+          "header": "@@ -17,7 +25,7 @@ export interface DialogData {",
+          "sha256": "fef706a4b9635c942eadbc39292b8ee8d7b5f06c46c960749cce92471c719f61",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-overview/dialog-overview-example.ts",
+          "header": "@@ -41,7 +49,16 @@ export class DialogOverviewExample {",
+          "sha256": "51918c25fa4eb31f2c781d8cb6ab7c9c4c4904da91c79a56187283e97b958362",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/autocomplete/autocomplete-demo.ts",
+          "header": "@@ -15,7 +15,7 @@ import {MatCardModule} from '@angular/material/card';",
+          "sha256": "1088c3001566e76a6f2cd4a016b1e5626c66220a4446c3be328b6bb4c4c627fd",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/autocomplete/autocomplete-demo.ts",
+          "header": "@@ -42,7 +42,6 @@ type DisableStateOption = 'none' | 'first-middle-last' | 'all';",
+          "sha256": "ecfa837eb4888dc01acd694948ce5c6f158ceaeaca032e0886ce23f68d27f07b",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/autocomplete/autocomplete-demo.ts",
+          "header": "@@ -248,14 +247,7 @@ export class AutocompleteDemo {",
+          "sha256": "ca8b1f485dfbadf681e0f62f80eefba05b16ef21ab36b4994370f4d595ae871c",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/dialog/dialog-demo.ts",
+          "header": "@@ -11,9 +11,12 @@ import {Component, Inject, TemplateRef, ViewChild, ViewEncapsulation} from '@ang",
+          "sha256": "86748632c003d24996a10ce82f46e1fc7bf92896b90d2ef3effff0b942eafd39",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/dialog/dialog-demo.ts",
+          "header": "@@ -39,7 +42,6 @@ const defaultDialogConfig = new MatDialogConfig();",
+          "sha256": "529ab1cccb5e75abfc797acd22550ad0ac6b099335ec6c94fafb7be660811237",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/dialog/dialog-demo.ts",
+          "header": "@@ -76,7 +78,10 @@ export class DialogDemo {",
+          "sha256": "a81a4947974df8ffa2d7ba42106a773c38683c6d4c2f66e3481cb54a619a0f7d",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/dialog/dialog-demo.ts",
+          "header": "@@ -230,7 +235,7 @@ export class JazzDialog {",
+          "sha256": "13ab9f9522b291b0f88f0754b5f579be62175618d1d22d0428b270a9ba68a280",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/dialog/dialog-demo.ts",
+          "header": "@@ -266,6 +271,6 @@ export class ContentElementDialog {",
+          "sha256": "da6057e2de247a2c389eaff4c625edf1e2af35f09247f379a124de75c04bcb6f",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/focus-trap/focus-trap-demo.ts",
+          "header": "@@ -16,7 +16,13 @@ import {",
+          "sha256": "22a95d44b2d986b39ecdc43eef59c902aae2c88c2367a76d30d0a3654b1194c0",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/focus-trap/focus-trap-demo.ts",
+          "header": "@@ -42,7 +48,6 @@ export class FocusTrapShadowDomDemo {}",
+          "sha256": "a53c98d88701b5b6c9797c07cf4806982bb1f1815328ad8a1bedcda7d15ba717",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/focus-trap/focus-trap-demo.ts",
+          "header": "@@ -91,7 +96,7 @@ let dialogCount = 0;",
+          "sha256": "80ac57a2c77ef387b28b2bb752e13f1e124616ba1089158e1d28fa2b1bf9fc25",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/slider/slider-demo.ts",
+          "header": "@@ -12,7 +12,12 @@ import {MatSliderModule} from '@angular/material/slider';",
+          "sha256": "f8d3cd259f11a238f29eb87361287253f1e3112178619f0952fa16bb43515384",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/slider/slider-demo.ts",
+          "header": "@@ -31,7 +36,6 @@ interface DialogData {",
+          "sha256": "bd9a1df6f731ce57b6fc5ec3f1f601838d5a574f30d0468ea3dbe329ff493977",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/dev-app/slider/slider-demo.ts",
+          "header": "@@ -131,7 +135,7 @@ export class SliderDemo {",
+          "sha256": "2470bd81dc1caece8e87829113a8bf85ae40a360d66a29fba46dfd70faf16789",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/material/dialog/testing/dialog-harness.spec.ts",
+          "header": "@@ -2,7 +2,13 @@ import {Component, TemplateRef, ViewChild} from '@angular/core';",
+          "sha256": "3c9f839204103501bada9c9c7f18c0317d70aa81c3a695e075a5009bc4ad8139",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/material/dialog/testing/dialog-harness.spec.ts",
+          "header": "@@ -12,8 +18,7 @@ describe('MatDialogHarness', () => {",
+          "sha256": "31efe7c68081b01155a0238363bb632b6551b6dd3e7f2cc5867928a4ca582989",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/material/dialog/testing/dialog-harness.spec.ts",
+          "header": "@@ -117,6 +122,8 @@ describe('MatDialogHarness', () => {",
+          "sha256": "9d7a3e5254abf11cf0c5c00d5bfda965ae658b322dbf7fcfc3097598864e950b",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/universal-app/kitchen-sink/kitchen-sink.ts",
+          "header": "@@ -12,7 +12,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';",
+          "sha256": "a76c9f1cbc853bfaa52dc82dc42f9d7c632274482cf5028f3a63ec5ba9094bc8",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/universal-app/kitchen-sink/kitchen-sink.ts",
+          "header": "@@ -75,7 +75,6 @@ export class TestEntryComponent {}",
+          "sha256": "ed20bf67fe085aeeb0917684b8b242684d52ef133e606879fa84b3908e441ff3",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-example-docs-source-applicability",
+        "diff_sha256": "44348bb9d44018192572babb6fb27b0f8808b2a13e437dab33aa680bd8d4fede",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern examples and their harness use direct standalone dialog directives. The maintained legacy directives remain NgModule declarations, and the legacy dialog module still provides the service and scroll strategy. Its historical harness exercises the module and alias providers. Keep the module-based legacy contract and preserve the caller templates and styles.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-487c4537847c68638811063adff7c59d8a5d6f7a.json",
+            "sha256": "bdae29c1d43121a20bafbdb3d178470b9290c948ea976e5c158be8e55c5d33ba",
+            "bytes": 61265
+          },
+          {
+            "path": "compatibility/rc/mixed-example-docs-source-487c4537847c68638811063adff7c59d8a5d6f7a.original.patch",
+            "sha256": "44348bb9d44018192572babb6fb27b0f8808b2a13e437dab33aa680bd8d4fede",
+            "bytes": 19204
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+            "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+            "bytes": 1364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
+            "bytes": 6651
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-harness.spec.ts",
+            "sha256": "5f45d4c63b40ca951e480e58e8fedfe3d6cf98111899b3d41ddbc6c2b72eb185",
+            "bytes": 411
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
+            "sha256": "273dd4fd713136586b30790fa9ff4d7cc5d8ac0e77d61f5c6c9be9f552529fc3",
+            "bytes": 1877
+          },
+          {
+            "path": "projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts",
+            "sha256": "f79c4f255706e1d031d58826853031df863f2975a2e8f5f73cd12afe5bc3614c",
+            "bytes": 901
+          }
+        ]
+      }
+    },
+    {
+      "sha": "6875bb6cb8e6bc13c3e480e85b3c93f8e7f28f98",
+      "subject": "docs(material/snack-bar): adjust docs for standalone (#28111)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream annotated example and modern harness switch to standalone label, actions and action directives. The maintained legacy snack-bar module declares its container and simple content, provides the legacy service and factory for default options, and retains the legacy button import. The historical harness keeps its module and owned no-op animation setup. Preserve the legacy module and markup.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "12105c0d2c1dca5f430cc3b030c0630f92ac73f1fb8ee2685c57da2633a7e569",
+      "patch_file": "compatibility/rc/mixed-example-docs-source-6875bb6cb8e6bc13c3e480e85b3c93f8e7f28f98.original.patch",
+      "complete_original_paths": [
+        "src/components-examples/material-experimental/popover-edit/popover-edit-mat-table/popover-edit-mat-table-example.ts",
+        "src/components-examples/material/snack-bar/snack-bar-annotated-component/snack-bar-annotated-component-example.ts",
+        "src/components-examples/material/snack-bar/snack-bar-component/snack-bar-component-example.ts",
+        "src/components-examples/material/snack-bar/snack-bar-harness/snack-bar-harness-example.spec.ts",
+        "src/components-examples/material/snack-bar/snack-bar-harness/snack-bar-harness-example.ts",
+        "src/components-examples/material/snack-bar/snack-bar-overview/snack-bar-overview-example.ts",
+        "src/components-examples/material/snack-bar/snack-bar-position/snack-bar-position-example.ts",
+        "src/material/snack-bar/testing/snack-bar-harness.spec.ts",
+        "src/universal-app/kitchen-sink/kitchen-sink.ts"
+      ],
+      "hunk_reviews": [
+        {
+          "path": "src/components-examples/material-experimental/popover-edit/popover-edit-mat-table/popover-edit-mat-table-example.ts",
+          "header": "@@ -2,7 +2,7 @@ import {Component} from '@angular/core';",
+          "sha256": "6f6cd7e804325cd1a7f652366a8a9a1cc9b70398f8c524de486645491921edba",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material-experimental/popover-edit/popover-edit-mat-table/popover-edit-mat-table-example.ts",
+          "header": "@@ -218,7 +218,6 @@ const FANTASY_ELEMENTS: readonly FantasyElement[] = [",
+          "sha256": "086b49f65b1565243a540ae626ac15b68069d1c9756887fd5836eb36b492e28d",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-annotated-component/snack-bar-annotated-component-example.ts",
+          "header": "@@ -1,5 +1,11 @@",
+          "sha256": "f84c02c624785e9195a31bdb8d4151252a94e0f43f3ea2df86f96bf1876a285a",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-annotated-component/snack-bar-annotated-component-example.ts",
+          "header": "@@ -13,7 +19,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';",
+          "sha256": "74dc50d39ff73ce017fddb45361b6f6bbb44d0f4e952f251a9b945618b7e6d68",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-annotated-component/snack-bar-annotated-component-example.ts",
+          "header": "@@ -42,7 +48,7 @@ export class SnackBarAnnotatedComponentExample {",
+          "sha256": "274d8d824235e637ab64cd893e933eddaa82a1e90fe7a966bf6c47b4f71cee97",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-component/snack-bar-component-example.ts",
+          "header": "@@ -1,5 +1,5 @@",
+          "sha256": "56c023168fbac2500690c0adf1bf3fb4208733ff1d962a8b1db71a61b6f0ab94",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-component/snack-bar-component-example.ts",
+          "header": "@@ -13,7 +13,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';",
+          "sha256": "f8d4c75d705e930a797e298e319b67f7af1b1a353d0e2ab03911a38657e9de3d",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-harness/snack-bar-harness-example.spec.ts",
+          "header": "@@ -4,7 +4,6 @@ import {HarnessLoader} from '@angular/cdk/testing';",
+          "sha256": "fe99cd2fb4853d703a3b42c668590487be79e68ffdc8f9f0d353ab7e96cca879",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-harness/snack-bar-harness-example.spec.ts",
+          "header": "@@ -12,7 +11,7 @@ describe('SnackBarHarnessExample', () => {",
+          "sha256": "71cf3d0a1e7d02ad0cbbece9da3549cd5d897ef6d2c5d5b6cdb8591d733b9b0e",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-harness/snack-bar-harness-example.ts",
+          "header": "@@ -1,5 +1,5 @@",
+          "sha256": "5430ce59b2bc2221283df4c9987b3ecc4b440a96bc53beaa1ff8b0fcce8f3997",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-harness/snack-bar-harness-example.ts",
+          "header": "@@ -8,7 +8,6 @@ import {MatSnackBar, MatSnackBarConfig, MatSnackBarModule} from '@angular/materi",
+          "sha256": "6f4e90d9720dab8936095194c2d11b133a18e1e0ded66f433019511611f5a4d0",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-overview/snack-bar-overview-example.ts",
+          "header": "@@ -1,5 +1,5 @@",
+          "sha256": "c920d6555827239fe53c3d483718e5b41af2d2184cfb71209516afa74a82cfe1",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-overview/snack-bar-overview-example.ts",
+          "header": "@@ -12,7 +12,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';",
+          "sha256": "98af93c213b35632bd84f8d7920f17c5b0ae88713a209454ea9145cecdd23e29",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-position/snack-bar-position-example.ts",
+          "header": "@@ -2,7 +2,6 @@ import {Component} from '@angular/core';",
+          "sha256": "51160e42866403e4bd628ce34777a1ee1a028c7502898c4ac0358cc9a91fc934",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/components-examples/material/snack-bar/snack-bar-position/snack-bar-position-example.ts",
+          "header": "@@ -17,7 +16,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';",
+          "sha256": "a1ee53ca717b6077f8e539074b1516b3a099e13e95270109c399cc7e11720012",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/material/snack-bar/testing/snack-bar-harness.spec.ts",
+          "header": "@@ -2,7 +2,13 @@ import {Component, TemplateRef, ViewChild} from '@angular/core';",
+          "sha256": "a4e8c039c370c367cfb45d353576d0f855f5a1073c61fb0bf3f3ab6d349e3e4b",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/material/snack-bar/testing/snack-bar-harness.spec.ts",
+          "header": "@@ -12,8 +18,7 @@ describe('MatSnackBarHarness', () => {",
+          "sha256": "0ef22175dec9fd3243473e3017f4aa0a7a2ef1c348b2ef98ad1744efa50c5bd4",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/material/snack-bar/testing/snack-bar-harness.spec.ts",
+          "header": "@@ -166,6 +171,8 @@ describe('MatSnackBarHarness', () => {",
+          "sha256": "f55efd4c89084ba31d25a69c85e2b940c7a151191b8b80bd5b0e3f64e5e10dc9",
+          "judgment": "Complete spec/compiler setup: remove the modern module and, for the shared modern harness, declarations while making its content standalone with explicit directives. Complete callbacks, expectations and cleanup are retained. Preserve the owned historical module/declaration, service alias and owned animation-provider roles; no DI/compiler/runtime equivalence is claimed."
+        },
+        {
+          "path": "src/universal-app/kitchen-sink/kitchen-sink.ts",
+          "header": "@@ -27,7 +27,7 @@ import {MatSelectModule} from '@angular/material/select';",
+          "sha256": "4cc5c01964e82f7b73fb6201d55608324cb80379b102ad7cab9114c5489bfedf",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        },
+        {
+          "path": "src/universal-app/kitchen-sink/kitchen-sink.ts",
+          "header": "@@ -92,7 +92,6 @@ export class TestEntryComponent {}",
+          "sha256": "a6e17daa0adf8bd2f737e95f2425232b0dcca47bc4cd1f2b0853cbfa3644edec",
+          "judgment": "Complete executable example/app component: individually retain all imported modules beyond the exact dialog/snack-bar replacements, component metadata/template, methods, config/data, event and lifetime operations. Approved import/metadata projection proves all remaining operations unchanged. Modern standalone recipes are not imposed on nonstandalone legacy directives/modules."
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-example-docs-source-applicability",
+        "diff_sha256": "12105c0d2c1dca5f430cc3b030c0630f92ac73f1fb8ee2685c57da2633a7e569",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream annotated example and modern harness switch to standalone label, actions and action directives. The maintained legacy snack-bar module declares its container and simple content, provides the legacy service and factory for default options, and retains the legacy button import. The historical harness keeps its module and owned no-op animation setup. Preserve the legacy module and markup.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-6875bb6cb8e6bc13c3e480e85b3c93f8e7f28f98.json",
+            "sha256": "114f3841d254572c6ec72d94f4a25eae9a4c319d541c0535cb554562b26ae292",
+            "bytes": 45435
+          },
+          {
+            "path": "compatibility/rc/mixed-example-docs-source-6875bb6cb8e6bc13c3e480e85b3c93f8e7f28f98.original.patch",
+            "sha256": "12105c0d2c1dca5f430cc3b030c0630f92ac73f1fb8ee2685c57da2633a7e569",
+            "bytes": 12308
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts",
+            "sha256": "64feb37c27ccc1194b05164d7c96d38c9aaa46b3b2908cc756808e1aa79fb14d",
+            "bytes": 1369
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/public-api.ts",
+            "sha256": "f1990565632076a0475072ef36edf9eccbafa8fb9465b81057ffab8ce392df25",
+            "bytes": 1444
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/testing/snack-bar-harness.spec.ts",
+            "sha256": "b2b3a7b0f1588106c44efb6762006d062c76b02984c36a94b72c3f08ae70847e",
+            "bytes": 2624
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+            "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510",
+            "bytes": 4960
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts",
+            "sha256": "b8e8e30936376cfedc907cf97ec8ba25cf8afce4ac571d2eddd3ca0a46f396bd",
+            "bytes": 1722
+          },
+          {
+            "path": "projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts",
+            "sha256": "f79c4f255706e1d031d58826853031df863f2975a2e8f5f73cd12afe5bc3614c",
+            "bytes": 901
+          }
+        ]
+      }
+    },
+    {
+      "sha": "14d5de1f2f4d262df9c7afd1e1a1677f7886ec85",
+      "subject": "docs(material/dialog): use h2 for dialog title (#28519)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The modern examples promote h2 in the dialog title and align their test queries with that tag. The maintained legacy title directive matches its attribute and owns the historical title class. The historical focus test uses its class with tabindex and retains an h1 fixture. Keep that fixture and allow consumers to choose their heading semantics without changing their markup or styles.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "60974b0f938ed950253f8818d3c0ced3a9c6416ef104f537eba48678fcdf3145",
+      "patch_file": "compatibility/rc/mixed-example-docs-source-14d5de1f2f4d262df9c7afd1e1a1677f7886ec85.original.patch",
+      "complete_original_paths": [
+        "src/cdk/dialog/dialog.spec.ts",
+        "src/components-examples/material/dialog/dialog-animations/dialog-animations-example-dialog.html",
+        "src/components-examples/material/dialog/dialog-data/dialog-data-example-dialog.html",
+        "src/components-examples/material/dialog/dialog-elements/dialog-elements-example-dialog.html",
+        "src/components-examples/material/dialog/dialog-overview/dialog-overview-example-dialog.html",
+        "src/dev-app/slider/slider-demo.ts",
+        "src/material/dialog/dialog.spec.ts"
+      ],
+      "hunk_reviews": [
+        {
+          "path": "src/cdk/dialog/dialog.spec.ts",
+          "header": "@@ -875,7 +875,7 @@ describe('Dialog', () => {",
+          "sha256": "db5b07114737906da4c4bcaa087b7a83fc06bf1e74d50542971c3fa23a32b0ad",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/cdk/dialog/dialog.spec.ts",
+          "header": "@@ -1270,7 +1270,7 @@ class PizzaMsg {",
+          "sha256": "f23e8463de98a13289e211075a91e501e6279f754b6254f1dd68f73162a577ce",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-animations/dialog-animations-example-dialog.html",
+          "header": "@@ -1,4 +1,4 @@",
+          "sha256": "bf1b8838b6670bd83fc609d860cc718c7fc97fb685aa79023848ed17c05d4ae2",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-data/dialog-data-example-dialog.html",
+          "header": "@@ -1,4 +1,4 @@",
+          "sha256": "7bbd280ade2af1dc0af245e7cc4218fe441aa48784b9d863102a6190db93e6b1",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-elements/dialog-elements-example-dialog.html",
+          "header": "@@ -1,4 +1,4 @@",
+          "sha256": "ef0e2835714efbb9ea4d63b534718d815bb6d5784fe30b153cb7f3573322edb7",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/components-examples/material/dialog/dialog-overview/dialog-overview-example-dialog.html",
+          "header": "@@ -1,4 +1,4 @@",
+          "sha256": "39323384ecdd6b5e1d64460b914917b1a0ea5914a3f8c6b2babf25b0c88390d9",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/dev-app/slider/slider-demo.ts",
+          "header": "@@ -123,7 +123,7 @@ export class SliderDemo {",
+          "sha256": "4b902f3290123ca0ffd9581dc5fd180c5ad31c7d176d8f67492ee5ae79bab488",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "header": "@@ -1214,7 +1214,7 @@ describe('MDC-based MatDialog', () => {",
+          "sha256": "3daadcf77be1c3d70026c8a99ab5ba8b6ab5f9f6770da5e431b9c163edf067e9",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "header": "@@ -1625,7 +1625,7 @@ describe('MDC-based MatDialog', () => {",
+          "sha256": "2dfb8cd734f3ea2cce6f4ba6406a685dd7351b7e38c7e5ee3fc3a0f76a36aa95",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "header": "@@ -2240,13 +2240,13 @@ class PizzaMsg {",
+          "sha256": "87860e27e1fc3b4821dc436975f186eb35d147ca62ac345552c36813c360fd7e",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "header": "@@ -2275,13 +2275,13 @@ class ContentElementDialog {",
+          "sha256": "5aa664fcafc19c60ea778bc8b2e8d81d3f4a296b69cf636d1136e0e4f4cfdc87",
+          "judgment": "Complete TS or external HTML: only h1/h2 heading tags and the exact first-heading tabindex selector literals differ under the finite projection. Preserve all content, directive attributes, predicates, helpers, hooks and unrelated metadata. No heading-level, typography, accessibility or runtime focus equivalence is claimed; no historical legacy/consumer heading is changed."
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-example-docs-source-applicability",
+        "diff_sha256": "60974b0f938ed950253f8818d3c0ced3a9c6416ef104f537eba48678fcdf3145",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern examples promote h2 in the dialog title and align their test queries with that tag. The maintained legacy title directive matches its attribute and owns the historical title class. The historical focus test uses its class with tabindex and retains an h1 fixture. Keep that fixture and allow consumers to choose their heading semantics without changing their markup or styles.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-14d5de1f2f4d262df9c7afd1e1a1677f7886ec85.json",
+            "sha256": "e80d91a2127caf89b3f79bb3ef2424af10e61d319cc4defd28e0e5677883410a",
+            "bytes": 35217
+          },
+          {
+            "path": "compatibility/rc/mixed-example-docs-source-14d5de1f2f4d262df9c7afd1e1a1677f7886ec85.original.patch",
+            "sha256": "60974b0f938ed950253f8818d3c0ced3a9c6416ef104f537eba48678fcdf3145",
+            "bytes": 6493
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
+            "bytes": 6651
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+            "bytes": 100431
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-harness-base.ts",
+            "sha256": "0ea37a7bcdcafcad72ff21483223f89682857961fdfcbddff80c919985bba0f3",
+            "bytes": 3059
+          }
+        ]
+      }
+    },
+    {
+      "sha": "7798bb7c64233db5e5d27a192c060ae52fc413d9",
+      "subject": "docs(material/chips): clean up forms examples (#33185)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The modern reactive grid example moves its keywords into one non-null control and removes the last duplicate. The template example keeps a signal and renames its handlers. Neither alters the legacy chip list form-control or input event contract. The separate tooltip patch switches the modern test to fakeAsync. The retained legacy touch test already advances 250ms and 500ms with explicit animation completion. Preserve the original legacy forms and tooltip tests.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "af0e84096c868f1cbd56794be33c6fdee688f2f22597fd2453c464e4ae4f0889",
+      "patch_file": "compatibility/rc/mixed-example-docs-source-7798bb7c64233db5e5d27a192c060ae52fc413d9.original.patch",
+      "complete_original_paths": [
+        "src/components-examples/material/chips/chips-reactive-form/chips-reactive-form-example.html",
+        "src/components-examples/material/chips/chips-reactive-form/chips-reactive-form-example.ts",
+        "src/components-examples/material/chips/chips-template-form/chips-template-form-example.html",
+        "src/components-examples/material/chips/chips-template-form/chips-template-form-example.ts",
+        "src/material/tooltip/tooltip.spec.ts"
+      ],
+      "hunk_reviews": [
+        {
+          "path": "src/components-examples/material/chips/chips-reactive-form/chips-reactive-form-example.html",
+          "header": "@@ -3,8 +3,8 @@",
+          "sha256": "b043e98faf06da81191555bb45af321d72fab611f26fef138b1372d4f517c372",
+          "judgment": "Complete reactive chip example: one non-null FormControl supplies rendering and values; additions/removals set copied arrays and removal chooses the last duplicate. Record all initial values, bindings, announcement and clear operations. No legacy/Cyph model, CVA, markup or style migration is implied."
+        },
+        {
+          "path": "src/components-examples/material/chips/chips-reactive-form/chips-reactive-form-example.html",
+          "header": "@@ -15,7 +15,7 @@",
+          "sha256": "5a40ecda06ce6802625f882881ba066b05362eeaa5b823b802484bb6ee86f0dc",
+          "judgment": "Complete reactive chip example: one non-null FormControl supplies rendering and values; additions/removals set copied arrays and removal chooses the last duplicate. Record all initial values, bindings, announcement and clear operations. No legacy/Cyph model, CVA, markup or style migration is implied."
+        },
+        {
+          "path": "src/components-examples/material/chips/chips-reactive-form/chips-reactive-form-example.ts",
+          "header": "@@ -1,5 +1,5 @@",
+          "sha256": "ebe4e1cc01987054a2eb7e279e35b54fc891f60f28020f1870a7f68d88a8aa22",
+          "judgment": "Complete reactive chip example: one non-null FormControl supplies rendering and values; additions/removals set copied arrays and removal chooses the last duplicate. Record all initial values, bindings, announcement and clear operations. No legacy/Cyph model, CVA, markup or style migration is implied."
+        },
+        {
+          "path": "src/components-examples/material/chips/chips-reactive-form/chips-reactive-form-example.ts",
+          "header": "@@ -23,34 +23,31 @@ import {MatIconModule} from '@angular/material/icon';",
+          "sha256": "80360147e3f3721653fb71825d9b4319288315ba9df2b8f77427b54f2bc504a0",
+          "judgment": "Complete reactive chip example: one non-null FormControl supplies rendering and values; additions/removals set copied arrays and removal chooses the last duplicate. Record all initial values, bindings, announcement and clear operations. No legacy/Cyph model, CVA, markup or style migration is implied."
+        },
+        {
+          "path": "src/components-examples/material/chips/chips-template-form/chips-template-form-example.html",
+          "header": "@@ -2,9 +2,9 @@",
+          "sha256": "80e1ef3c9e1d70fbeb0ce951629f84ca9687721265efd45acfecac61914d57e5",
+          "judgment": "Complete template-driven chip example: signal and add/remove handler renames, private announcer and method reorder are reviewed with matching template bindings. Preserve trimming, append/removal, announcement and clear semantics as actually authored; no compiler/native equivalence or legacy markup migration is claimed."
+        },
+        {
+          "path": "src/components-examples/material/chips/chips-template-form/chips-template-form-example.html",
+          "header": "@@ -15,7 +15,7 @@",
+          "sha256": "a2cbfa81e7ca7c950faf12451f4cc60471c84fea55a24482f1de17067ffce905",
+          "judgment": "Complete template-driven chip example: signal and add/remove handler renames, private announcer and method reorder are reviewed with matching template bindings. Preserve trimming, append/removal, announcement and clear semantics as actually authored; no compiler/native equivalence or legacy markup migration is claimed."
+        },
+        {
+          "path": "src/components-examples/material/chips/chips-template-form/chips-template-form-example.ts",
+          "header": "@@ -17,33 +17,30 @@ import {MatIconModule} from '@angular/material/icon';",
+          "sha256": "c6f162be22a41a75ba59fafe74fb735de2e30947086076d15f3a00309bb38b5c",
+          "judgment": "Complete template-driven chip example: signal and add/remove handler renames, private announcer and method reorder are reviewed with matching template bindings. Preserve trimming, append/removal, announcement and clear semantics as actually authored; no compiler/native equivalence or legacy markup migration is claimed."
+        },
+        {
+          "path": "src/material/tooltip/tooltip.spec.ts",
+          "header": "@@ -1270,24 +1270,25 @@ describe('MatTooltip', () => {",
+          "sha256": "c9fa86408419b703a576003c9a92b75ba178abe1a77ed2c64b7b9262236b278c",
+          "judgment": "Complete tooltip spec: exactly the named touchstart timing case changes from async to fakeAsync, waits250/600 to ticks250/500, removes whenStable and adds flush. Every other full-file operation is identical after removing only that one case. Existing owned fakeAsync/animation-completion regression stays unchanged; actual timing/lifetime/floor execution remains pending."
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-example-docs-source-applicability",
+        "diff_sha256": "af0e84096c868f1cbd56794be33c6fdee688f2f22597fd2453c464e4ae4f0889",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern reactive grid example moves its keywords into one non-null control and removes the last duplicate. The template example keeps a signal and renames its handlers. Neither alters the legacy chip list form-control or input event contract. The separate tooltip patch switches the modern test to fakeAsync. The retained legacy touch test already advances 250ms and 500ms with explicit animation completion. Preserve the original legacy forms and tooltip tests.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-7798bb7c64233db5e5d27a192c060ae52fc413d9.json",
+            "sha256": "0e89afae0cbf617bdee36a27df2125484818d8d0b31e445b1cd61fd8babe7642",
+            "bytes": 32716
+          },
+          {
+            "path": "compatibility/rc/mixed-example-docs-source-7798bb7c64233db5e5d27a192c060ae52fc413d9.original.patch",
+            "sha256": "af0e84096c868f1cbd56794be33c6fdee688f2f22597fd2453c464e4ae4f0889",
+            "bytes": 9158
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-input.ts",
+            "sha256": "33570050813994128c0ba997912c66de993ea75fd9f27d03b85842ee509cbe27",
+            "bytes": 7363
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
+            "sha256": "0493c16b0d5cf24ec65916b109df2ea7823b3ab3472c2f1de4d4498fbc42108b",
+            "bytes": 72118
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          }
+        ]
+      }
+    },
+    {
+      "sha": "5233a43d871fc09b302937286ecafff54e28fe14",
+      "subject": "fix(cdk/stepper): Linear stepper after initialization navigating to previous step issue (#30323)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "CDK marks earlier steps interacted when a valid linear stepper starts beyond index zero. The maintained package ships M2 Stepper Sass and imports or exports no Stepper runtime. Material and CDK 22.1.7 provide the behavior. The whole prior runtime and prefilled form-test hunks remain applicable to the public peer without requiring any library source, template or consumer API change.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "b278ca87938d52678b370b74ff0527938e98fa0ab0f9f5846c9fedfc1d71c081",
+      "patch_file": "compatibility/rc/mixed-cdk-behavior-source-5233a43d871fc09b302937286ecafff54e28fe14.original.patch",
+      "complete_original_paths": [
+        "src/cdk/stepper/stepper.ts",
+        "src/material/stepper/stepper.spec.ts"
+      ],
+      "hunk_reviews": [
+        {
+          "path": "src/cdk/stepper/stepper.ts",
+          "header": "@@ -402,6 +402,16 @@ export class CdkStepper implements AfterContentInit, AfterViewInit, OnDestroy {",
+          "sha256": "34febf972a57c0bc74d64dae97b18c10ed1e4a5869c2c0e613db9d0a77e33780",
+          "judgment": "Only the exact linear visited-step block is added in ngAfterViewInit; no other complete runtime operation changes."
+        },
+        {
+          "path": "src/material/stepper/stepper.spec.ts",
+          "header": "@@ -912,6 +912,27 @@ describe('MatStepper', () => {",
+          "sha256": "463b360118945da2913b8b5a67d4cdc0f4de3335afdc22526fdfaa6fa6b8f99f",
+          "judgment": "One named previous-step regression and one prefilled fixture are added. All89 old cases and their complete callback semantics remain; pin the new form/template and its2-to1-to0 assertions."
+        },
+        {
+          "path": "src/material/stepper/stepper.spec.ts",
+          "header": "@@ -1984,6 +2005,61 @@ class SimplePreselectedMatHorizontalStepperApp {",
+          "sha256": "ed381f07618209bc31a5100a352a34355af7f9774598014d76fb59a61d664019",
+          "judgment": "One named previous-step regression and one prefilled fixture are added. All89 old cases and their complete callback semantics remain; pin the new form/template and its2-to1-to0 assertions."
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "diff_sha256": "b278ca87938d52678b370b74ff0527938e98fa0ab0f9f5846c9fedfc1d71c081",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "CDK marks earlier steps interacted when a valid linear stepper starts beyond index zero. The maintained package ships M2 Stepper Sass and imports or exports no Stepper runtime. Material and CDK 22.1.7 provide the behavior. The whole prior runtime and prefilled form-test hunks remain applicable to the public peer without requiring any library source, template or consumer API change.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-5233a43d871fc09b302937286ecafff54e28fe14.json",
+            "sha256": "ab327d97b0f806c89c4e05e1efadedbfc0215ce8fa71dab00df81d5ea1201675",
+            "bytes": 38765
+          },
+          {
+            "path": "compatibility/rc/mixed-cdk-behavior-source-5233a43d871fc09b302937286ecafff54e28fe14.original.patch",
+            "sha256": "b278ca87938d52678b370b74ff0527938e98fa0ab0f9f5846c9fedfc1d71c081",
+            "bytes": 3958
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/stepper/_stepper-theme.scss",
+            "sha256": "cb52638c88bd3984332e17d68f97d5f1faeb1bde7df302b74cc484708d07b4b5",
+            "bytes": 3632
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/stepper/_stepper-variables.scss",
+            "sha256": "8bf55ce908874f95112b0865467ccca63475e51b219b525bcc8eb8a6454064ee",
+            "bytes": 959
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_stepper.scss",
+            "sha256": "f61956824d3ff2aca24a3b76863108b1e154ce702be44e1fe41daa4a9b44592c",
+            "bytes": 5525
+          }
+        ]
+      }
+    },
+    {
+      "sha": "4f3c931072f9361c24c105a3a7be181340d78819",
+      "subject": "fix(cdk/stepper): emitting interacted event when item has not changed (#30579)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "CDK marks a step interacted when a selected index changes, and still checks bounds, completion and editability. The maintained package ships only Stepper Sass. Both runtime and tests belong to the public Material and CDK 22.1.7 Stepper and the library does not mirror its runtime or outputs. Preserve the current peer and the legacy package boundary.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "72b48e41fb172fd0025912675b985c8d96f7b00c47148beb8cf734fd8af5f93e",
+      "patch_file": "compatibility/rc/mixed-cdk-behavior-source-4f3c931072f9361c24c105a3a7be181340d78819.original.patch",
+      "complete_original_paths": [
+        "src/cdk/stepper/stepper.ts",
+        "src/material/stepper/stepper.spec.ts"
+      ],
+      "hunk_reviews": [
+        {
+          "path": "src/cdk/stepper/stepper.ts",
+          "header": "@@ -284,20 +284,21 @@ export class CdkStepper implements AfterContentInit, AfterViewInit, OnDestroy {",
+          "sha256": "d11c7574521872e5c9552952a7d5082cf8d6e5fd9cd6093df718abbb853d0b5d",
+          "judgment": "The selectedIndex setter is individually reviewed in full: unchanged-index assignments avoid interacted emission; bounds and selection predicates remain. Current signal getters/writes receive a finite separate minimum-source mapping."
+        },
+        {
+          "path": "src/material/stepper/stepper.spec.ts",
+          "header": "@@ -1213,7 +1213,7 @@ describe('MatStepper', () => {",
+          "sha256": "0f687a3afa4c8b89181b5fc177603849feeef4bf23e2786e9e0fcfa514d66252",
+          "judgment": "Two existing cases deliberately change next() to previous() to interact with the last step. One new subscription case checks no duplicate event on an unchanged index and unsubscribes; all other88 old callbacks retain semantics."
+        },
+        {
+          "path": "src/material/stepper/stepper.spec.ts",
+          "header": "@@ -1240,12 +1240,36 @@ describe('MatStepper', () => {",
+          "sha256": "f4bc31e8b4b3c811f96ecb4016b8a16e9e0900c9f7677b57a0153faf3630f39a",
+          "judgment": "Two existing cases deliberately change next() to previous() to interact with the last step. One new subscription case checks no duplicate event on an unchanged index and unsubscribes; all other88 old callbacks retain semantics."
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "diff_sha256": "72b48e41fb172fd0025912675b985c8d96f7b00c47148beb8cf734fd8af5f93e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "CDK marks a step interacted when a selected index changes, and still checks bounds, completion and editability. The maintained package ships only Stepper Sass. Both runtime and tests belong to the public Material and CDK 22.1.7 Stepper and the library does not mirror its runtime or outputs. Preserve the current peer and the legacy package boundary.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-4f3c931072f9361c24c105a3a7be181340d78819.json",
+            "sha256": "d76638517ad2665f3346a3a0289bff60f67f4ce00782693b49435a2e10b5c6a0",
+            "bytes": 38862
+          },
+          {
+            "path": "compatibility/rc/mixed-cdk-behavior-source-4f3c931072f9361c24c105a3a7be181340d78819.original.patch",
+            "sha256": "72b48e41fb172fd0025912675b985c8d96f7b00c47148beb8cf734fd8af5f93e",
+            "bytes": 3385
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/stepper/_stepper-theme.scss",
+            "sha256": "cb52638c88bd3984332e17d68f97d5f1faeb1bde7df302b74cc484708d07b4b5",
+            "bytes": 3632
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/stepper/_stepper-variables.scss",
+            "sha256": "8bf55ce908874f95112b0865467ccca63475e51b219b525bcc8eb8a6454064ee",
+            "bytes": 959
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_stepper.scss",
+            "sha256": "f61956824d3ff2aca24a3b76863108b1e154ce702be44e1fe41daa4a9b44592c",
+            "bytes": 5525
+          }
+        ]
+      }
+    }
+  ],
+  "g11_claim": "not-passed"
+}
