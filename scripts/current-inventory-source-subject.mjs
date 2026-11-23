@@ -113,6 +113,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256:'ab7d2b0eef8357c197df42c8b6f8cd515a3d10b57a2bc2d95bbbd253d84ff0b8',bytes:4481};
  const packedLaunchersRaw=physical(packedLaunchersRef.path);
  check(packedLaunchersRaw,packedLaunchersRef);
+ const reviewedProgramsRef={path:'compatibility/rc/main-current-rules-js-and-chip-programs-v1.json',
+  sha256:'b96025a520f82225eed826b88e33057dd4b71cd47822502f7143c91ff16c83fd',bytes:2829};
+ const reviewedProgramsRaw=physical(reviewedProgramsRef.path);
+ check(reviewedProgramsRaw,reviewedProgramsRef);
  const selectPath='scripts/select_program_transition_source_v2.py';
  const selectUpdates=JSON.parse(packedLaunchersRaw).steps.flatMap(({parent,commit,updates})=>
   updates.filter(({path})=>path===selectPath).map(update=>({...update,source_parent:parent,source_commit:commit})));
@@ -1111,7 +1115,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
-  testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef];
+  testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,reviewedProgramsRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
@@ -1293,6 +1297,15 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['rev-list', '--parents', '-n', '1', autocompleteReaders.commit]).toString().trim(),
   autocompleteReaders.commit + ' ' + autocompleteReaders.parent);
  git(['merge-base', '--is-ancestor', autocompleteReaders.commit, 'HEAD']);
+ const rulesJsReaders=JSON.parse(reviewedProgramsRaw).steps[0];
+ assert.deepEqual(rulesJsReaders.updates.map(row=>row.path),lateProgram.updates.slice(0,3).map(row=>row.path));
+ assert.equal(git(['rev-list','--parents','-n','1',rulesJsReaders.commit]).toString().trim(),
+  rulesJsReaders.commit+' '+rulesJsReaders.parent);
+ git(['merge-base','--is-ancestor',rulesJsReaders.commit,'HEAD']);
+ const nextPrograms=new Map([
+  ...autocompleteReaders.transitions.map(update=>[update.path,{update,source:autocompleteReaders}]),
+  ...rulesJsReaders.updates.map(update=>[update.path,{update,source:rulesJsReaders}]),
+ ]);
  for (const update of lateProgram.updates) {
   const {path, base, commits, source_parent: parent} = update;
   assert.equal(commits.length, 1);
@@ -1300,8 +1313,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.equal(update.before.path, path);
   assert.equal(update.after.path, path);
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  const next = autocompleteReaders.transitions.find(row => row.path === path);
-  const acceptedHistory = next ? [...commits, autocompleteReaders.commit] : commits;
+  const {update:next,source:nextSource}=nextPrograms.get(path)??{};
+  const acceptedHistory = next ? [...commits,nextSource.commit] : commits;
   assert.deepEqual(git(['log', '--format=%H', '--reverse', base + '..HEAD', '--', path]).toString().trim().split('\n'), acceptedHistory);
   const before = git(['show', base + ':' + path]);
   const after = git(['show', commit + ':' + path]);
@@ -1312,8 +1325,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   if (next) {
    assert.deepEqual(next.before, update.after);
    assert.equal(next.after.path, path);
-   assert.ok(equal(git(['show', autocompleteReaders.parent + ':' + path]), after));
-   const newest = git(['show', autocompleteReaders.commit + ':' + path]);
+   assert.ok(equal(git(['show', nextSource.parent + ':' + path]), after));
+   const newest = git(['show', nextSource.commit + ':' + path]);
    check(newest, next.after);
    assert.ok(equal(physical(path), newest));
    lateImages.set(path, {update: {...update, after: next.after}, before, after: newest,
