@@ -18,6 +18,7 @@ import {legacyChipBlurNativeOkay} from './legacy-chip-blur-native-contract.mjs';
 import {readCurrentChipFocusInputs} from './tab-adapter-product-inventory-context.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {deriveHistoricalRoster} from './historical-case-roster.mjs';
+import {currentHistoricalSpecInventory} from './current-historical-spec-inventory.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),json=d=>JSON.stringify(d,null,2)+'\n';
 const foundationPath='compatibility/rc/chip-lifecycle-scope-source-review.json';
 const foundationPins={main:'d9d949b47c3a0365cdc9a54fe667af0a9cec3538b2b88821d2d0e7ce8d7527dc','21.x':'827179d966d3c982ff0c825056f090224e2b6e7a1c179644bbf6901d0ed264b8'};
@@ -91,9 +92,16 @@ function retainedMainLifecycleContract(root,read){
   disposition:row.final_disposition,original_hunks:row.original_analysis.hunks,native_required:row.native_admission_required})));
  const env={PATH:process.env.PATH,LC_ALL:'C',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',
   GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null'};
+ const git=args=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0',
+  '-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:1024*1024});
+ const inventoryRef=witness.current_sources.find(ref=>ref.path==='testing/legacy-runner/historical-inventory.json');
+ assert.ok(inventoryRef);
+ const inventory=currentHistoricalSpecInventory({physical:path=>readEvidenceMember(root,path),git,
+  tooltipRef:inventoryRef});
+ const currentSources=witness.current_sources.map(ref=>ref===inventoryRef?inventory.after:ref);
  for(const ref of witness.current_sources){
-  const bytes=member(ref),committed=execFileSync('git',['--no-replace-objects','-c','gc.auto=0',
-   '-c','maintenance.auto=0','show',witness.subject+':'+ref.path],{cwd:root,env,maxBuffer:1024*1024});
+  const bytes=ref===inventoryRef?inventory.previousBytes:member(ref);
+  const committed=git(['show',witness.subject+':'+ref.path]);
   assert.ok(bytes.equals(committed),'unreviewed lifecycle subject '+ref.path);
  }
  const matrix=JSON.parse(member(witness.current_sources.find(ref=>ref.path==='compatibility/rc/matrices/full-verify.json')));
@@ -111,9 +119,10 @@ function retainedMainLifecycleContract(root,read){
  }
  assert.deepEqual(chipLifecycleMinimumKeyManagerSources(read),witness.key_manager_sources);
  assert.equal(foundation(read,'main').consumer_HTML_CSS_SCSS_changes,0);
- for(const ref of witness.current_sources)member(ref);
+ const allSources=[...currentSources,inventory.helper,...inventory.sources];
+ for(const ref of allSources)member(ref);
  member(retainedMain);
- return {line:'main',current_main_source:retainedMain,raw_spec_and_matrix_members:witness.current_sources,
+ return {line:'main',current_main_source:retainedMain,raw_spec_and_matrix_members:allSources,
   full_historical_case_count:witness.positives+witness.negatives,
   historical_foundation_review:original.candidate_context.historical_foundation_review,
   current_minimum_key_manager_sources:witness.key_manager_sources,
