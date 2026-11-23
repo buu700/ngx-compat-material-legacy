@@ -37,11 +37,9 @@ function previousReadme(ref) {
   return bytes;
 }
 
-/** The projection authenticates unchanged members. API execution uses the original current archive. */
-export function qualifyPackageDocumentationArchive(archive, packageRoot) {
+/** Verify the complete documented predecessor image. API execution uses the supplied archive. */
+export function verifyPackageDocumentationMembers(members) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(digest(archive), API_PACKAGE_DOCUMENTATION_SHA);
     const raw = readEvidenceMember(ROOT, TRANSITION);
     assert.equal(digest(raw), TRANSITION_SHA);
     const transition = JSON.parse(raw);
@@ -58,12 +56,10 @@ export function qualifyPackageDocumentationArchive(archive, packageRoot) {
     assert.deepEqual(transition.current, {
       sha256: API_PACKAGE_DOCUMENTATION_SHA, bytes: 1167037, members: 550,
     });
-    assert.equal(archive.length, transition.current.bytes);
+    assert.equal(members.size, transition.current.members);
     assert.equal(transition.unchanged_members, 511);
     assert.equal(transition.added.length, 38);
 
-    const members = combinedTarMembers(archive, transition.current.members);
-    if (packageRoot) verifyExtractedCombinedMembers(members, packageRoot);
     const predecessor = new Map(members);
     const addedPaths = transition.added.map(ref => ref.path);
     assert.equal(new Set(addedPaths).size, transition.added.length);
@@ -80,6 +76,19 @@ export function qualifyPackageDocumentationArchive(archive, packageRoot) {
     predecessor.set(current.path, previousReadme(transition.readme.before));
     assert.equal(predecessor.size, transition.predecessor.members);
     return verifyCombinedAutocompleteControlMembers(predecessor);
+  } catch {
+    return false;
+  }
+}
+
+export function qualifyPackageDocumentationArchive(archive, packageRoot) {
+  try {
+    assert.ok(Buffer.isBuffer(archive));
+    assert.equal(digest(archive), API_PACKAGE_DOCUMENTATION_SHA);
+    assert.equal(archive.length, 1167037);
+    const members = combinedTarMembers(archive, 550);
+    if (packageRoot) verifyExtractedCombinedMembers(members, packageRoot);
+    return verifyPackageDocumentationMembers(members);
   } catch {
     return false;
   }

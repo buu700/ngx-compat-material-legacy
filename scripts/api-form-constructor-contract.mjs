@@ -7,8 +7,8 @@
  */
 import {normalizePseudoCoreRows} from './api-pseudo-core-continuation.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
-import {isFormFieldPeerStateArtifact, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
- FORM_FIELD_PEER_DECLARATION_SHA, FORM_FIELD_PEER_SOURCE_SHA} from './api-form-field-peer-state-image.mjs';
+import {isFormFieldPeerStateArtifact, formFieldPeerArtifactImage,
+ FORM_FIELD_PEER_DECLARATION_SHA} from './api-form-field-peer-state-image.mjs';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {readFileSync,existsSync,realpathSync,lstatSync} from 'node:fs';
@@ -73,18 +73,19 @@ export function settleFormConstructor(symbol,file,signature,context){
   const tar=readFileSync(context.tarball),combined=qualifyCombinedArtifactSubject(tar,context.packageRoot);if((hash(tar)!=='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca'&&!qualifyApiV8Archive(tar)&&!combined)||lstatSync(context.packageRoot).isSymbolicLink()||realpathSync(context.packageRoot)!==resolve(context.packageRoot)||!exactMenuArtifact(context,context.packageRoot))return signature;
   const isHint=qualifyApiHintIdArchive(tar);
   const peerState=isFormFieldPeerStateArtifact(combined?.artifact_sha256);
+  const peerImage=peerState?formFieldPeerArtifactImage(combined.artifact_sha256):null;
   const peerRow=peerState?signature.rows.find(row=>row.status==='mismatch'&&row.historical===null&&row.owned===PEER_READER):null;
   if(peerState&&!peerRow)return signature;
   const predecessor=peerRow?{...signature,blocking:signature.blocking.filter(x=>x!==PEER_READER),
    rows:signature.rows.filter(row=>row!==peerRow),
    reported_signatures:signature.reported_signatures.filter(x=>x!==PEER_READER)}:signature;
   if(hash(JSON.stringify(predecessor))!=='02aa6cd890968a2101b6d7793e4ad767ee6d75ec8e3f04afd0fe9f654859e00f')return signature;
-  const members={'types/ngx-compat-material-legacy-legacy-form-field.d.ts':peerState?FORM_FIELD_PEER_DECLARATION_SHA:OLD_FORM_DECLARATION,'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs':(peerState?FORM_FIELD_PEER_BUNDLE_SHA:combined?API_NODE_COMBINED_BUNDLES['legacy-form-field']:isHint?API_HINT_ID_FORM_BUNDLE_SHA:'d77d13c903ecb0f982e76ad2e082a46e2bfd9c5e61b291d65a919adefb489eee'),'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs.map':(peerState?FORM_FIELD_PEER_MAP_SHA:combined?'3320f38bf468f4b1506e546b773d848fdf469661f1bad141dbfc1287e80493a1':isHint?API_HINT_ID_FORM_MAP_SHA:'15417c384c5def420170a097793a1c9ec22b721dba87d6639eb1f25041010bff')};
+  const members={'types/ngx-compat-material-legacy-legacy-form-field.d.ts':peerState?FORM_FIELD_PEER_DECLARATION_SHA:OLD_FORM_DECLARATION,'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs':(peerState?peerImage.bundle:combined?API_NODE_COMBINED_BUNDLES['legacy-form-field']:isHint?API_HINT_ID_FORM_BUNDLE_SHA:'d77d13c903ecb0f982e76ad2e082a46e2bfd9c5e61b291d65a919adefb489eee'),'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs.map':(peerState?peerImage.sourceMap:combined?'3320f38bf468f4b1506e546b773d848fdf469661f1bad141dbfc1287e80493a1':isHint?API_HINT_ID_FORM_MAP_SHA:'15417c384c5def420170a097793a1c9ec22b721dba87d6639eb1f25041010bff')};
   for(const [path,sha] of Object.entries(members))if(hash(readFileSync(join(context.packageRoot,path)))!==sha)return signature;
   const dts=join(context.packageRoot,Object.keys(members)[0]);if(realpathSync(file.fileName)!==realpathSync(dts)||hash(file.text)!==members[Object.keys(members)[0]])return signature;
   for(const [path,sha] of Object.entries({'legacy-form-field/public-api.ts':'28347cd0d8d48a1c4bc4921972361098ac52932464192b9e3d76d3349ba9ee51','legacy-form-field/form-field.ts':'c32e86f1be87568387a09abcd7e6c47e6cb33fd63ea0cff8b224e98073dd1726'}))if(hash(readFileSync(join(context.referenceRoot,path)))!==sha)return signature;
-  const source=readFileSync(join(ROOT,'projects/ngx-material-legacy/legacy-form-field/form-field.ts'));const oldSource='e6204762c0899cfc038d28c7eb3918d291766b3179b6a7bf0b4630f59c6cd657';if(peerState?hash(source)!==FORM_FIELD_PEER_SOURCE_SHA:combined?hash(source)!=='e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?hash(source)!==API_HINT_ID_FORM_SOURCE_SHA:(hash(source)!==oldSource&&!qualifyApiHintIdSources()))return signature;
-  const map=JSON.parse(readFileSync(join(context.packageRoot,Object.keys(members)[2]))),indexes=map.sources.flatMap((x,i)=>x.endsWith('/legacy-form-field/form-field.ts')?[i]:[]);if(indexes.length!==1||hash(map.sourcesContent[indexes[0]])!==(peerState?FORM_FIELD_PEER_SOURCE_SHA:combined?'e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?API_HINT_ID_FORM_SOURCE_SHA:oldSource))return signature;
+  const source=readFileSync(join(ROOT,'projects/ngx-material-legacy/legacy-form-field/form-field.ts'));const oldSource='e6204762c0899cfc038d28c7eb3918d291766b3179b6a7bf0b4630f59c6cd657';if(peerState?hash(source)!==peerImage.source:combined?hash(source)!=='e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?hash(source)!==API_HINT_ID_FORM_SOURCE_SHA:(hash(source)!==oldSource&&!qualifyApiHintIdSources()))return signature;
+  const map=JSON.parse(readFileSync(join(context.packageRoot,Object.keys(members)[2]))),indexes=map.sources.flatMap((x,i)=>x.endsWith('/legacy-form-field/form-field.ts')?[i]:[]);if(indexes.length!==1||hash(map.sourcesContent[indexes[0]])!==(peerState?peerImage.source:combined?'e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?API_HINT_ID_FORM_SOURCE_SHA:oldSource))return signature;
   const declaration=strict(ts,file,combined,context);if(!declaration)return signature;
   const rows=predecessor.rows.filter(r=>r.status==='mismatch'&&(r.historical===OLD&&r.owned===null||r.historical===null&&r.owned===NEW));if(rows.length!==2||predecessor.blocking.length!==2||!predecessor.blocking.includes(OLD)||!predecessor.blocking.includes(NEW))return signature;
   return {...signature,blocking:[],rows:predecessor.rows.filter(r=>!rows.includes(r)).concat([{status:'intentional-legacy-difference',historical:OLD,owned:NEW,rationale:'The declaration retains the reviewed optional Injector parameter; strict seven-argument and subclass consumers remain valid. The combined image separately authenticates the motion-token source change and core declaration transition.',proof:{artifact_sha256:hash(tar),declaration}}],peerState?[{

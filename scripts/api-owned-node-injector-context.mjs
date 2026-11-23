@@ -11,7 +11,7 @@ import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE
 const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
 import {exactMenuArtifact} from './api-menu-artifact.mjs';
 import {API_NODE_COMBINED_SHA,API_NODE_COMBINED_BUNDLES} from './api-node-combined-artifact-successor.mjs';
-import {isFormFieldPeerStateArtifact, FORM_FIELD_PEER_BUNDLE_SHA} from './api-form-field-peer-state-image.mjs';
+import {isFormFieldPeerStateArtifact, formFieldPeerArtifactImage} from './api-form-field-peer-state-image.mjs';
 
 const profiles=Object.freeze({
  'legacy-form-field/primary/MatLegacyFormField':Object.freeze({family:'legacy-form-field',public_name:'MatLegacyFormField',parameter_owner:'MatLegacyFormField',original_arity:7,bundle_sha256:'d77d13c903ecb0f982e76ad2e082a46e2bfd9c5e61b291d65a919adefb489eee'}),
@@ -22,7 +22,7 @@ const shapes=Object.freeze({'legacy-form-field/primary/MatLegacyFormField':'e205
 export const ownedNodeInjectorProfile=symbol=>profiles[symbol?.symbol_id]??null;
 function combinedBundle(family, artifact) {
   return family === 'legacy-form-field' && isFormFieldPeerStateArtifact(artifact)
-    ? FORM_FIELD_PEER_BUNDLE_SHA : API_NODE_COMBINED_BUNDLES[family];
+    ? formFieldPeerArtifactImage(artifact).bundle : API_NODE_COMBINED_BUNDLES[family];
 }
 const parameter=profile=>({index:profile.original_arity,token_expression:'@angular/core#Injector',attribute:null,optional:false,self:false,skipSelf:false,host:false});
 

@@ -9,8 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 
 import {verifyAttributeSourceTransition} from './api-attribute-owned-mode-transitions.mjs';
-import {isFormFieldPeerStateArtifact, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
- FORM_FIELD_PEER_SOURCE_SHA} from './api-form-field-peer-state-image.mjs';
+import {isFormFieldPeerStateArtifact, formFieldPeerArtifactImage} from './api-form-field-peer-state-image.mjs';
 const profiles=Object.freeze({
  "legacy-checkbox/primary/MatLegacyCheckbox": {
   "shape": "82049aa62139c7ebb69eb370196cabed6ed0de83976a69c34b7f9f9485b89f91",
@@ -116,14 +115,14 @@ const root=join(dirname(fileURLToPath(import.meta.url)),'..'),sha=x=>createHash(
 export const attributeOwnedModeProfile=symbol=>profiles[symbol?.symbol_id]??null;
 const currentFormField = (symbol, subject) => symbol.family === 'legacy-form-field' &&
  isFormFieldPeerStateArtifact(subject.artifact_sha256);
-const modeBundle = (p, symbol, subject) => currentFormField(symbol, subject) ? FORM_FIELD_PEER_BUNDLE_SHA : p.bundle;
+const modeBundle = (p, symbol, subject) => currentFormField(symbol, subject) ? formFieldPeerArtifactImage(subject.artifact_sha256).bundle : p.bundle;
 export function qualifyAttributeOwnedMode({symbol,Type,parameterType,core,owned,exports,source,compiler,metadata,originalParameters,context}){
  const p=attributeOwnedModeProfile(symbol);assert.ok(p);assert.equal(sha(JSON.stringify(symbol.shape)),p.shape);assert.deepEqual(originalParameters,symbol.shape.originalFactoryContext.factory_parameters);assert.equal(originalParameters.length,p.arity);
  assert.deepEqual(originalParameters.filter(x=>x.attribute).map(x=>[x.index,x.attribute]),p.attributes);const historical=originalParameters[p.index];assert.equal(historical.ident,'ANIMATION_MODULE_TYPE');assert.equal(historical.imported,'ANIMATION_MODULE_TYPE');assert.equal(historical.spec,'@angular/platform-browser/animations');assert.equal(historical.optional,true);for(const f of ['self','skipSelf','host'])assert.equal(Boolean(historical[f]),false);
  assert.ok(context?.tarball&&context.packageRoot);const archive=readFileSync(context.tarball);const subject=qualifyCombinedArtifactSubject(archive,context.packageRoot);assert.ok(subject);const raw=readFileSync(join(context.packageRoot,'fesm2022/ngx-compat-material-legacy-'+symbol.family+'.mjs'));assert.equal(sha(raw),modeBundle(p,symbol,subject));assert.equal(source,raw.toString());
- const mapsRaw=readFileSync(join(root,'compatibility/rc/qualification/api-attribute-owned-mode-v1/maps.json'));assert.equal(sha(mapsRaw),'5bee39b99907be55823a8bd6e22f73a03bb4b364891ec7d71157685d65fd615a');const entry=JSON.parse(mapsRaw).families[symbol.family],mapRaw=readFileSync(join(context.packageRoot,'fesm2022/ngx-compat-material-legacy-'+symbol.family+'.mjs.map'));assert.equal(sha(mapRaw),currentFormField(symbol,subject)?FORM_FIELD_PEER_MAP_SHA:entry.map_sha256);const map=JSON.parse(mapRaw);assert.equal(map.sources.length,entry.sources.length);assert.equal(map.sourcesContent.length,entry.sources.length);map.sources.forEach((name,i)=>{assert.equal(name.replace(/^\.\.\/\.\.\/\.\.\//,''),entry.sources[i].path);const path = entry.sources[i].path;
+ const mapsRaw=readFileSync(join(root,'compatibility/rc/qualification/api-attribute-owned-mode-v1/maps.json'));assert.equal(sha(mapsRaw),'5bee39b99907be55823a8bd6e22f73a03bb4b364891ec7d71157685d65fd615a');const entry=JSON.parse(mapsRaw).families[symbol.family],mapRaw=readFileSync(join(context.packageRoot,'fesm2022/ngx-compat-material-legacy-'+symbol.family+'.mjs.map'));assert.equal(sha(mapRaw),currentFormField(symbol,subject)?formFieldPeerArtifactImage(subject.artifact_sha256).sourceMap:entry.map_sha256);const map=JSON.parse(mapRaw);assert.equal(map.sources.length,entry.sources.length);assert.equal(map.sourcesContent.length,entry.sources.length);map.sources.forEach((name,i)=>{assert.equal(name.replace(/^\.\.\/\.\.\/\.\.\//,''),entry.sources[i].path);const path = entry.sources[i].path;
  const peerState = currentFormField(symbol, subject);
- const expected = peerState && path.endsWith('/legacy-form-field/form-field.ts') ? FORM_FIELD_PEER_SOURCE_SHA
+ const expected = peerState && path.endsWith('/legacy-form-field/form-field.ts') ? formFieldPeerArtifactImage(subject.artifact_sha256).source
   : peerState && path.endsWith('/legacy-form-field/form-field.html')
     ? '8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af' : entry.sources[i].sha256;
  assert.equal(sha(map.sourcesContent[i]),expected);});

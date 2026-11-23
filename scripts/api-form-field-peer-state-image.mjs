@@ -10,6 +10,10 @@ import {combinedTarMembers, isAutocompleteControlApiArtifact, verifyExtractedCom
 import {API_COMBINED_TOOLTIP_ROUTING_SHA, verifyCombinedTooltipRoutingMembers} from
   './api-combined-pseudo-disabled-image.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
+import {
+  API_FORM_FIELD_LABEL_LIFETIME_SHA, LABEL_LIFETIME_BUNDLE_SHA,
+  LABEL_LIFETIME_MAP_SHA, LABEL_LIFETIME_SOURCE_SHA,
+} from './api-form-field-label-lifetime-image.mjs';
 
 export const API_COMBINED_FORM_FIELD_PEER_STATE_SHA =
   '2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e';
@@ -82,6 +86,15 @@ function verifyMaps(before, after, fieldSource) {
 export function isFormFieldPeerStateArtifact(sha256) {
   return sha256 === API_COMBINED_FORM_FIELD_PEER_STATE_SHA ||
     isAutocompleteControlApiArtifact(sha256);
+}
+
+export function formFieldPeerArtifactImage(sha256) {
+  if (sha256 === API_FORM_FIELD_LABEL_LIFETIME_SHA) {
+    return {bundle: LABEL_LIFETIME_BUNDLE_SHA, sourceMap: LABEL_LIFETIME_MAP_SHA,
+      source: LABEL_LIFETIME_SOURCE_SHA};
+  }
+  return {bundle: FORM_FIELD_PEER_BUNDLE_SHA, sourceMap: FORM_FIELD_PEER_MAP_SHA,
+    source: FORM_FIELD_PEER_SOURCE_SHA};
 }
 
 /** Compare an already authenticated current package closure with its predecessor. */
