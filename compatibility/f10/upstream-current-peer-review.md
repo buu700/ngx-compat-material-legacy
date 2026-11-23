@@ -77,3 +77,9 @@ An AOT consumer with strict templates rendered the unchecked required variants f
 ## Checkbox and Radio harness labels
 
 The native harness fixes follow the peer's moved label content. The owned legacy Checkbox harness reads `.mat-checkbox-label`. The Radio harness reads `.mat-radio-label-content` and uses the distinct `.mat-radio-label` element for interaction. Those selectors match the owned templates. Consumers using the native harnesses receive the current peer's label lookup. [Checkbox harness patch](https://github.com/angular/components/commit/ea588da1ece60b96f3bf2a942d1443d22422fd1a), [Radio harness patch](https://github.com/angular/components/commit/a8808e252a5f737c11b31010d5498daf89332fb0).
+
+## Native Chip touch target and leading icon
+
+The three patches add the 48 px touch target at default M2 density and a separate leading-icon slot to native Chips. The owned legacy Chip keeps its original avatar and trailing-icon directives. The package's unprefixed Chip Sass applies to native Material's selectors, so the current-peer test combined both sets of Chip theme mixins. [Touch target change](https://github.com/angular/components/commit/c0207b5d84a2903ed846b2ef82698f212bdf0b27), [leading icon change](https://github.com/angular/components/commit/c60928437494), [icon shape fix](https://github.com/angular/components/commit/78e0484efd4b2d71a9f78fa4d6077d47486ca97c).
+
+Strict AOT and sandboxed Chromium 158 with Material 22.3.0 and the packed legacy library showed a 32 px native Chip and a 48 px touch target with both the peer theme alone and the combined theme. The leading icon had a 0 px border radius under both. The combined compact theme showed a 28 px Chip and hid the touch target, following the peer's density setting. A legacy Chip rendered its owned avatar under the legacy theme. These observations cover render and density behavior in the tested scopes.
