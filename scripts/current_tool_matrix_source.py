@@ -280,6 +280,22 @@ class CurrentToolMatrixSource:
             current['candidate_sha256'] = prior['candidate_sha256']
         _require(changed == list(source_commits) and normalized == previous)
         inventory_frame.update(after=live_inventory, last=CURRENT_SPEC_INVENTORY)
+        autocomplete_control_ref = dict(path='compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json',
+            sha256='a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c', bytes=5822)
+        autocomplete_control_raw = _physical(self.root, autocomplete_control_ref['path'])
+        _match(autocomplete_control_raw, autocomplete_control_ref)
+        autocomplete_control = json.loads(autocomplete_control_raw)
+        control_commit, control_before, control_after = (autocomplete_control[key] for key in ('source_commit', 'source_before', 'source_after'))
+        control_path = control_before['path']
+        _require(autocomplete_control['schema_version'] == 1 and autocomplete_control['line'] == 'main')
+        _require(control_path == 'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts')
+        _require(control_after['path'] == control_path and control_path not in frames)
+        _require(hint_git('log', '--format=%H', control_commit + '^..HEAD', '--', control_path).decode().splitlines() == [control_commit])
+        control_prior = hint_git('show', control_commit + '^:' + control_path)
+        control_current = hint_git('show', control_commit + ':' + control_path)
+        _match(control_prior, control_before)
+        _match(control_current, control_after)
+        frames[control_path] = dict(before=control_prior, after=control_current, first=control_before, last=control_after)
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
@@ -304,7 +320,7 @@ class CurrentToolMatrixSource:
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         for ref in current_specs:
             prior = self._bound.setdefault(ref['path'], ref)

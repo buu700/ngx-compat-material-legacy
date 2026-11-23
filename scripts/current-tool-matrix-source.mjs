@@ -209,6 +209,23 @@ export function currentToolMatrixSource(options={}){
  sourceFrames.set(tooltipSpec.path, {...tooltipSpecBytes, first: tooltipSpec.before, last: tooltipSpec.after});
  assert.ok(currentInventory.previousBytes.equals(tooltipInventoryBytes.after));
  Object.assign(currentInventoryFrame, {after: currentInventory.currentBytes, last: currentInventory.after});
+ const autocompleteControlRef={path:'compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json',
+  sha256:'a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c',bytes:5822};
+ const autocompleteControlRaw=readEvidenceMember(root,autocompleteControlRef.path);
+ match(autocompleteControlRaw,autocompleteControlRef);
+ const autocompleteControl=JSON.parse(autocompleteControlRaw);
+ const {source_commit:controlCommit,source_before:controlBefore,source_after:controlAfter}=autocompleteControl;
+ assert.equal(autocompleteControl.schema_version,1);
+ assert.equal(autocompleteControl.line,'main');
+ assert.equal(controlBefore.path,'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts');
+ assert.equal(controlAfter.path,controlBefore.path);
+ assert.equal(hintGit(['log','--format=%H',controlCommit+'^..HEAD','--',controlBefore.path]).toString().trim(),controlCommit);
+ const controlPrior=hintGit(['show',controlCommit+'^:'+controlBefore.path]);
+ const controlCurrent=hintGit(['show',controlCommit+':'+controlBefore.path]);
+ match(controlPrior,controlBefore);
+ match(controlCurrent,controlAfter);
+ assert.ok(!sourceFrames.has(controlBefore.path));
+ sourceFrames.set(controlBefore.path,{before:controlPrior,after:controlCurrent,first:controlBefore,last:controlAfter});
  for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
  const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){if(ref.sha256===frame.first.sha256)assert.deepEqual(ref,frame.first);else assert.deepEqual(ref,frame.last);return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?formField.after:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
@@ -216,7 +233,7 @@ export function currentToolMatrixSource(options={}){
  // physically bound separately below to avoid a circular hash.
  const rosterRef={path:'compatibility/rc/current-tool-matrix-live-frame-roster-v1.json',sha256:'a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4',bytes:7180};
  const rosterRaw=readEvidenceMember(root,rosterRef.path);match(rosterRaw,rosterRef);const roster=JSON.parse(rosterRaw);assert.equal(roster.schema_version,1);assert.equal(roster.role,'current-tool-matrix-live-frame-roster');assert.equal(roster.source_only,true);assert.equal(roster.refs.length,35);assert.equal(new Set(roster.refs.map(x=>x.path)).size,35);
- const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,...formFieldPeerState.bound.filter(ref => ref.path !== change.path),WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
+ const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,autocompleteControlRef,...formFieldPeerState.bound.filter(ref => ref.path !== change.path),WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
  for (const ref of currentInventory.sources) {
   const prior = bound.get(ref.path);
   if (prior) assert.deepEqual(prior, ref);
