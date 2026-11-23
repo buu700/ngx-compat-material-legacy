@@ -38,9 +38,10 @@ const CURRENT_FRAME_IDENTITY = {
  sha256: '5085f1a6e008da6eef4a11b7711dc14bcd4b7ef810e8996fc553bcf0efbdabaf', bytes: 51270,
 };
 const CURRENT_PACKAGE_AND_LABEL_COMMIT = '67ea248438ab9c47adaa65acacfb1ef2549d215e';
+const CURRENT_PACKAGE_MANIFEST_COMMIT = '2332ad515c30d0975dfa63b0316ecf6b0b77484f';
 const CURRENT_PACKAGE_AND_LABEL_IDENTITY = {
  path: IDENTITY_CONTINUATION.path,
- sha256: '38d8fc7726e8a81a498534163d5394c054de8f5e99b6c55551627a8e789bf543', bytes: 54409,
+ sha256: 'e533105ce25703e575ad6159295b36cb2f303b9a90ea33dac56dacda8cd73d6f', bytes: 54439,
 };
 const CURRENT_FRAME_BUILD = {
  path: 'scripts/retained-current-build-context.mjs',
@@ -94,7 +95,7 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  assert.deepEqual(git(['log', '--format=%H', '--reverse', continuation.source_commit + '..HEAD', '--',
   IDENTITY_CONTINUATION.path]).toString().trim().split('\n'),
   [identityHead, '59d51bc9e708abeb4441a62d1929a768ca46c863', CURRENT_IDENTITY.commit, SELECT_LAYOUT_IDENTITY.commit,
-   CURRENT_FRAME_COMMIT,CURRENT_PACKAGE_AND_LABEL_COMMIT]);
+   CURRENT_FRAME_COMMIT,CURRENT_PACKAGE_AND_LABEL_COMMIT,CURRENT_PACKAGE_MANIFEST_COMMIT]);
  assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path),
   CURRENT_PACKAGE_AND_LABEL_IDENTITY);
  const currentProgram = (ref, before) => {
@@ -126,9 +127,12 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    assert.equal(sha(prior),CURRENT_FRAME_IDENTITY.sha256);
    assert.equal(prior.length,CURRENT_FRAME_IDENTITY.bytes);
    assert.ok(git(['show',CURRENT_PACKAGE_AND_LABEL_COMMIT+'^:'+row.path]).equals(prior));
+   const intermediate=git(['show',CURRENT_PACKAGE_AND_LABEL_COMMIT+':'+row.path]);
+   assert.equal(sha(intermediate),'38d8fc7726e8a81a498534163d5394c054de8f5e99b6c55551627a8e789bf543');
+   assert.ok(git(['show',CURRENT_PACKAGE_MANIFEST_COMMIT+'^:'+row.path]).equals(intermediate));
    const finalRef = CURRENT_PACKAGE_AND_LABEL_IDENTITY;
    assert.ok(member(row.path,finalRef.sha256,finalRef.bytes).equals(
-    git(['show',CURRENT_PACKAGE_AND_LABEL_COMMIT+':'+row.path])));
+    git(['show',CURRENT_PACKAGE_MANIFEST_COMMIT+':'+row.path])));
    programs.set(row.path,finalRef);
   } else if (row.path === CURRENT_FRAME_BUILD.path) {
    assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--', row.path]).toString().trim(),
