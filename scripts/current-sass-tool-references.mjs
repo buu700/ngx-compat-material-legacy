@@ -257,6 +257,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const retainedCurrentToolsRef={path:'compatibility/rc/main-retained-review-and-sass-verifier-tool-source-v1.json',
    sha256:'0806cecc46b5d423924d239071c0bb4fd2086c7e3c7e5ef959777ef67d87fb9b',bytes:10939};
   const packedSassLaunchersRef={path:'compatibility/rc/main-packed-sass-launcher-source-v1.json',sha256:'ab7d2b0eef8357c197df42c8b6f8cd515a3d10b57a2bc2d95bbbd253d84ff0b8',bytes:4481};
+  const packedSassInventoryRef={path:'compatibility/rc/main-packed-sass-inventory-source-v1.json',sha256:'2553f9ce368a1a350b298e29b42ebfc28222828651b3aaa91d2914ffe310cba1',bytes:1213};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -388,6 +389,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/sass_private_card_gate.py',
     ],
    ]],
+   [packedSassInventoryRef,'main packed Sass inventory source transition',[['scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -423,7 +425,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
-   if(ref===retainedCurrentToolsRef){
+   if(ref===retainedCurrentToolsRef||ref===packedSassInventoryRef){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
