@@ -4,6 +4,12 @@ The package declares Material and CDK `^22.1.7`. The [cutoff inventory](../inven
 
 Material and CDK 22.3.0 publish Git head `d4a76bb052d9054bdd3dd5bad7b7c8d992372a93`. The corresponding release tag resolves to `5c7b286a7684599f275a0f7b4b77752ae751b6bd`. Both have source tree `901e248d44053d1d425108bb646cfc8a60611dd1` and parent `9e5d595548ea65acc9fd000bcf279f66ea5d1a5c`. The inventory pins the frozen source and risk inputs, the published tarball integrities, and each compared diff-tree digest. [Release tag](https://github.com/angular/components/releases/tag/v22.3.0), [published source commit](https://github.com/angular/components/commit/d4a76bb052d9054bdd3dd5bad7b7c8d992372a93).
 
+## Documentation-only changes
+
+Replaying all 150 parent edges confirmed 668 raw path records. Sixteen new commits change Markdown outside the API goldens. Eleven touch only the upstream changelog. The other five address native forms guidance, Datepicker and Timepicker example spelling, installation and Google Maps documentation, a virtual-scroll wording correction, and native Tabs theme tokens. These findings cover each documentation diff. The runtime changes referenced by the documentation retain their own review obligations.
+
+The installation-link change also reached the retained schematics guide. Its old fragment no longer existed in the local getting-started guide. The repaired link resolves to that guide's Install Angular Material heading. [Upstream patch](https://github.com/angular/components/commit/00f35c4eda2732de53db5a6af551656d9b853160), [retained guide](../../guides/schematics.md).
+
 ## Stepper icon-shape token
 
 **Disposition for `9fb490792ecd2dc528c9c97769f71cbeb9a6b708` on main:** delegate icon shape to the installed Material Stepper. The upstream patch moves the literal border radius into a token slot, with a 50% M2 setting and the M3 full-corner setting. The legacy package ships the M2 Sass bridge and uses the peer component's runtime styles. Its bridge deliberately supplies the shared token set accepted by both peer releases. An unconditional `header-icon-shape` override would cause the 22.1.7 Sass compiler path to fail. The latest peer supports its own `mat.stepper-overrides` mixin for consumers who require 22.3.0. [Upstream patch](https://github.com/angular/components/commit/9fb490792ecd2dc528c9c97769f71cbeb9a6b708).
@@ -88,7 +94,13 @@ In Chromium 151, the packed legacy harnesses read the component labels and check
 
 Material 22.3.0 revalidates the Datepicker input when the parse state changes and the control value stays the same. The application uses the installed Material Datepicker directives. The legacy form-field harness locates the installed Datepicker and Date Range harnesses, and the legacy Input entry point shares Material’s public input-value accessor token. [Native Datepicker input change](https://github.com/angular/components/commit/3f9f22ba985eb7f85e812aa66a75ec7b143fd756)
 
+With the packed Legacy Form Field and Input, the installed Datepicker produced the same Signal Forms errors as a standalone native Datepicker in both Angular modes. At the 22.1.7 floor, entering invalid text into an empty input left the parse error absent. Erasing invalid text entered after a valid date left the parse error set. At 22.3.0 the two transitions set and cleared the parse error correctly while the model remained `null`. These observations cover parse-state changes for a single input. Range-filter validation has its own compatibility entry.
+
 The period button rule gains an element qualifier so its minimum width and margins win over the native Material Button rules. The legacy Datepicker Sass assigns theme tokens and scopes its fixed-density geometry to the calendar navigation icon buttons. The peer’s calendar component stylesheet owns the period button selector. [Native calendar style change](https://github.com/angular/components/commit/d1a4c23fdd1efb9cf4f7aa79b296a0bda85e5bf3)
+
+## Angular Tab input changes
+
+The native `MatTab` now uses `Object.hasOwn` to detect label and disabled input changes. Angular 22.1.7 and 22.3.0 both supply ordinary change objects at this hook. A Chromium fixture observed Angular deliver the expected keys for label-only, disabled-only, and combined updates. The packed Legacy Tabs header and native Tabs header displayed the new label and disabled state in both Angular modes. The legacy package retains its existing hook for this framework call path. The same upstream commit changes separate CDK helpers, website code, lint rules, and compiler settings. The released library has its own ES2022 compiler profile. [Upstream patch](https://github.com/angular/components/commit/508b45a09970).
 
 ## Angular Aria directives and behaviors
 
