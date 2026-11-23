@@ -1,0 +1,169 @@
+{
+  "sha": "6bdd8ae09748821e2050daeab1318b08d7f3c92a",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The Sort patch retires six animation trigger definitions within the deprecated recipe module and removes its Bazel, API and barrel references. The package has no Sort secondary. The owned legacy Table uses the peer MatSort and Sort contracts and no caller imports the removed recipe.",
+  "diff_sha256": "2e01293f9a2b98670bf3635fbab270e4c1856eef5cb26e7b0d8efc71c60eba02",
+  "diff": "diff --git a/goldens/material/sort/index.api.md b/goldens/material/sort/index.api.md\nindex 46cae4a290baad695e2a64d7b409615c737d914e..46e19b68dba179f021413d9303904d06c00ebe9c 100644\n--- a/goldens/material/sort/index.api.md\n+++ b/goldens/material/sort/index.api.md\n@@ -80,16 +80,6 @@ export interface MatSortable {\n     start: SortDirection;\n }\n \n-// @public @deprecated\n-export const matSortAnimations: {\n-    readonly indicator: any;\n-    readonly leftPointer: any;\n-    readonly rightPointer: any;\n-    readonly arrowOpacity: any;\n-    readonly arrowPosition: any;\n-    readonly allowChildren: any;\n-};\n-\n // @public\n export interface MatSortDefaultOptions {\n     arrowPosition?: SortHeaderArrowPosition;\ndiff --git a/src/material/sort/BUILD.bazel b/src/material/sort/BUILD.bazel\nindex 7a4d034b9a61dba0eb1d65a0412fb6c5b3cd0524..692629f3ca7c8ec91ee778cdaefefd712dc84d62 100644\n--- a/src/material/sort/BUILD.bazel\n+++ b/src/material/sort/BUILD.bazel\n@@ -67,7 +67,6 @@ ng_project(\n         \"index.ts\",\n         \"public-api.ts\",\n         \"sort.ts\",\n-        \"sort-animations.ts\",\n         \"sort-direction.ts\",\n         \"sort-errors.ts\",\n         \"sort-header.ts\",\ndiff --git a/src/material/sort/public-api.ts b/src/material/sort/public-api.ts\nindex d44a72250c9d8cad25552a5647fb789d0fd53fa7..a53962429a28e70a75b939f0b3a11f0358d31b86 100644\n--- a/src/material/sort/public-api.ts\n+++ b/src/material/sort/public-api.ts\n@@ -11,4 +11,3 @@ export * from './sort-direction';\n export * from './sort-header';\n export * from './sort-header-intl';\n export * from './sort';\n-export * from './sort-animations';\ndiff --git a/src/material/sort/sort-animations.ts b/src/material/sort/sort-animations.ts\ndeleted file mode 100644\nindex 1b77507f65f2e4d5b4851a629b6b2c66f2333dcf..0000000000000000000000000000000000000000\n--- a/src/material/sort/sort-animations.ts\n+++ /dev/null\n@@ -1,331 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by MatSort.\n- * @docs-private\n- * @deprecated No longer being used, to be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matSortAnimations: {\n-  readonly indicator: any;\n-  readonly leftPointer: any;\n-  readonly rightPointer: any;\n-  readonly arrowOpacity: any;\n-  readonly arrowPosition: any;\n-  readonly allowChildren: any;\n-} = {\n-  // Represents:\n-  // trigger('indicator', [\n-  //   state('active-asc, asc', style({transform: 'translateY(0px)'})),\n-  //   // 10px is the height of the sort indicator, minus the width of the pointers\n-  //   state('active-desc, desc', style({transform: 'translateY(10px)'})),\n-  //   transition('active-asc <=> active-desc', animate(SORT_ANIMATION_TRANSITION)),\n-  // ])\n-\n-  /** Animation that moves the sort indicator. */\n-  indicator: {\n-    type: 7,\n-    name: 'indicator',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'active-asc, asc',\n-        styles: {type: 6, styles: {transform: 'translateY(0px)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'active-desc, desc',\n-        styles: {type: 6, styles: {transform: 'translateY(10px)'}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: 'active-asc <=> active-desc',\n-        animation: {type: 4, styles: null, timings: '225ms cubic-bezier(0.4,0.0,0.2,1)'},\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('leftPointer', [\n-  //   state('active-asc, asc', style({transform: 'rotate(-45deg)'})),\n-  //   state('active-desc, desc', style({transform: 'rotate(45deg)'})),\n-  //   transition('active-asc <=> active-desc', animate(SORT_ANIMATION_TRANSITION)),\n-  // ])\n-\n-  /** Animation that rotates the left pointer of the indicator based on the sorting direction. */\n-  leftPointer: {\n-    type: 7,\n-    name: 'leftPointer',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'active-asc, asc',\n-        styles: {type: 6, styles: {transform: 'rotate(-45deg)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'active-desc, desc',\n-        styles: {type: 6, styles: {transform: 'rotate(45deg)'}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: 'active-asc <=> active-desc',\n-        animation: {type: 4, styles: null, timings: '225ms cubic-bezier(0.4,0.0,0.2,1)'},\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('rightPointer', [\n-  //   state('active-asc, asc', style({transform: 'rotate(45deg)'})),\n-  //   state('active-desc, desc', style({transform: 'rotate(-45deg)'})),\n-  //   transition('active-asc <=> active-desc', animate(SORT_ANIMATION_TRANSITION)),\n-  // ])\n-\n-  /** Animation that rotates the right pointer of the indicator based on the sorting direction. */\n-  rightPointer: {\n-    type: 7,\n-    name: 'rightPointer',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'active-asc, asc',\n-        styles: {type: 6, styles: {transform: 'rotate(45deg)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'active-desc, desc',\n-        styles: {type: 6, styles: {transform: 'rotate(-45deg)'}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: 'active-asc <=> active-desc',\n-        animation: {type: 4, styles: null, timings: '225ms cubic-bezier(0.4,0.0,0.2,1)'},\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('arrowOpacity', [\n-  //   state('desc-to-active, asc-to-active, active', style({opacity: 1})),\n-  //   state('desc-to-hint, asc-to-hint, hint', style({opacity: 0.54})),\n-  //   state(\n-  //     'hint-to-desc, active-to-desc, desc, hint-to-asc, active-to-asc, asc, void',\n-  //     style({opacity: 0}),\n-  //   ),\n-  //   // Transition between all states except for immediate transitions\n-  //   transition('* => asc, * => desc, * => active, * => hint, * => void', animate('0ms')),\n-  //   transition('* <=> *', animate(SORT_ANIMATION_TRANSITION)),\n-  // ])\n-\n-  /** Animation that controls the arrow opacity. */\n-  arrowOpacity: {\n-    type: 7,\n-    name: 'arrowOpacity',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'desc-to-active, asc-to-active, active',\n-        styles: {type: 6, styles: {'opacity': 1}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'desc-to-hint, asc-to-hint, hint',\n-        styles: {type: 6, styles: {'opacity': 0.54}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'hint-to-desc, active-to-desc, desc, hint-to-asc, active-to-asc, asc, void',\n-        styles: {type: 6, styles: {'opacity': 0}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: '* => asc, * => desc, * => active, * => hint, * => void',\n-        animation: {type: 4, styles: null, timings: '0ms'},\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* <=> *',\n-        animation: {type: 4, styles: null, timings: '225ms cubic-bezier(0.4,0.0,0.2,1)'},\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('arrowPosition', [\n-  //   // Hidden Above => Hint Center\n-  //   transition(\n-  //     '* => desc-to-hint, * => desc-to-active',\n-  //     animate(\n-  //       SORT_ANIMATION_TRANSITION,\n-  //       keyframes([style({transform: 'translateY(-25%)'}), style({transform: 'translateY(0)'})]),\n-  //     ),\n-  //   ),\n-  //   // Hint Center => Hidden Below\n-  //   transition(\n-  //     '* => hint-to-desc, * => active-to-desc',\n-  //     animate(\n-  //       SORT_ANIMATION_TRANSITION,\n-  //       keyframes([style({transform: 'translateY(0)'}), style({transform: 'translateY(25%)'})]),\n-  //     ),\n-  //   ),\n-  //   // Hidden Below => Hint Center\n-  //   transition(\n-  //     '* => asc-to-hint, * => asc-to-active',\n-  //     animate(\n-  //       SORT_ANIMATION_TRANSITION,\n-  //       keyframes([style({transform: 'translateY(25%)'}), style({transform: 'translateY(0)'})]),\n-  //     ),\n-  //   ),\n-  //   // Hint Center => Hidden Above\n-  //   transition(\n-  //     '* => hint-to-asc, * => active-to-asc',\n-  //     animate(\n-  //       SORT_ANIMATION_TRANSITION,\n-  //       keyframes([style({transform: 'translateY(0)'}), style({transform: 'translateY(-25%)'})]),\n-  //     ),\n-  //   ),\n-  //   state(\n-  //     'desc-to-hint, asc-to-hint, hint, desc-to-active, asc-to-active, active',\n-  //     style({transform: 'translateY(0)'}),\n-  //   ),\n-  //   state('hint-to-desc, active-to-desc, desc', style({transform: 'translateY(-25%)'})),\n-  //   state('hint-to-asc, active-to-asc, asc', style({transform: 'translateY(25%)'})),\n-  // ])\n-\n-  /**\n-   * Animation for the translation of the arrow as a whole. States are separated into two\n-   * groups: ones with animations and others that are immediate. Immediate states are asc, desc,\n-   * peek, and active. The other states define a specific animation (source-to-destination)\n-   * and are determined as a function of their prev user-perceived state and what the next state\n-   * should be.\n-   */\n-  arrowPosition: {\n-    type: 7,\n-    name: 'arrowPosition',\n-    definitions: [\n-      {\n-        type: 1,\n-        expr: '* => desc-to-hint, * => desc-to-active',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 5,\n-            'steps': [\n-              {type: 6, styles: {transform: 'translateY(-25%)'}, offset: null},\n-              {type: 6, styles: {transform: 'translateY(0)'}, offset: null},\n-            ],\n-          },\n-          timings: '225ms cubic-bezier(0.4,0.0,0.2,1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => hint-to-desc, * => active-to-desc',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 5,\n-            'steps': [\n-              {type: 6, styles: {transform: 'translateY(0)'}, offset: null},\n-              {type: 6, styles: {transform: 'translateY(25%)'}, offset: null},\n-            ],\n-          },\n-          timings: '225ms cubic-bezier(0.4,0.0,0.2,1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => asc-to-hint, * => asc-to-active',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 5,\n-            'steps': [\n-              {type: 6, styles: {transform: 'translateY(25%)'}, offset: null},\n-              {type: 6, styles: {transform: 'translateY(0)'}, offset: null},\n-            ],\n-          },\n-          timings: '225ms cubic-bezier(0.4,0.0,0.2,1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => hint-to-asc, * => active-to-asc',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 5,\n-            'steps': [\n-              {type: 6, styles: {transform: 'translateY(0)'}, offset: null},\n-              {type: 6, styles: {transform: 'translateY(-25%)'}, offset: null},\n-            ],\n-          },\n-          timings: '225ms cubic-bezier(0.4,0.0,0.2,1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 0,\n-        name: 'desc-to-hint, asc-to-hint, hint, desc-to-active, asc-to-active, active',\n-        styles: {type: 6, styles: {transform: 'translateY(0)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'hint-to-desc, active-to-desc, desc',\n-        styles: {type: 6, styles: {transform: 'translateY(-25%)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'hint-to-asc, active-to-asc, asc',\n-        styles: {type: 6, styles: {transform: 'translateY(25%)'}, offset: null},\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('allowChildren', [\n-  //   transition('* <=> *', [query('@*', animateChild(), {optional: true})]),\n-  // ])\n-\n-  /** Necessary trigger that calls animate on children animations. */\n-  allowChildren: {\n-    type: 7,\n-    name: 'allowChildren',\n-    definitions: [\n-      {\n-        type: 1,\n-        expr: '* <=> *',\n-        animation: [\n-          {\n-            type: 11,\n-            selector: '@*',\n-            animation: {type: 9, options: null},\n-            options: {optional: true},\n-          },\n-        ],\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n",
+  "upstream_parent": "2259c7b4c7810eacbaaeafff116faa6f0fa47ea3",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/sort/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "46cae4a290baad695e2a64d7b409615c737d914e",
+        "path": "goldens/material/sort/index.api.md",
+        "sha256": "9554a81fd1ce78b9c077bd497d29e66b56a3e7e49928082fbf6f5d87d9e1b76a",
+        "bytes": 6174
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "46e19b68dba179f021413d9303904d06c00ebe9c",
+        "path": "goldens/material/sort/index.api.md",
+        "sha256": "3c8be91339d12b2e7152aabe50fbb5c06e54bb655c652df1c340bcec5b8e03d4",
+        "bytes": 5923
+      }
+    },
+    {
+      "path": "src/material/sort/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "7a4d034b9a61dba0eb1d65a0412fb6c5b3cd0524",
+        "path": "src/material/sort/BUILD.bazel",
+        "sha256": "e44719c39589bedc94f7b428517741531ab252e5b1b0897e5eb8634bdc1592a7",
+        "bytes": 2620
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "692629f3ca7c8ec91ee778cdaefefd712dc84d62",
+        "path": "src/material/sort/BUILD.bazel",
+        "sha256": "9f73398eeb7ddee1de335696146b467a24460c5f00d30ec4157f80533003540e",
+        "bytes": 2590
+      }
+    },
+    {
+      "path": "src/material/sort/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "d44a72250c9d8cad25552a5647fb789d0fd53fa7",
+        "path": "src/material/sort/public-api.ts",
+        "sha256": "11a749b35780990b49953bd73617e40111910f61f9657ace4e8ec630abf8cdc2",
+        "bytes": 395
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "a53962429a28e70a75b939f0b3a11f0358d31b86",
+        "path": "src/material/sort/public-api.ts",
+        "sha256": "a3349241605e68cb1c9d6554dddebb0e50fed0df6a2ddb3f69173676bc0eb771",
+        "bytes": 360
+      }
+    },
+    {
+      "path": "src/material/sort/sort-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "1b77507f65f2e4d5b4851a629b6b2c66f2333dcf",
+        "path": "src/material/sort/sort-animations.ts",
+        "sha256": "39dac2382d13fb1c086b95f923e35454c4867ff3edd79253ca03ecdafb9640a1",
+        "bytes": 10149
+      },
+      "after": null
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "6bdd8ae09748821e2050daeab1318b08d7f3c92a",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/sort): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/sort/index.api.md",
+      "src/material/sort/BUILD.bazel",
+      "src/material/sort/public-api.ts",
+      "src/material/sort/sort-animations.ts"
+    ],
+    "diff_sha256": "8fcd948598f2bef8a00e9285ce71888c32d6bfa02c612cd8834efb482bb746e3",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6bdd8ae09748821e2050daeab1318b08d7f3c92a.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/sort/public-api.ts changes `export * from './sort-animations';`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-sort",
+    "members": [],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatSortModule",
+      "removed": [
+        "matSortAnimations"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatSortModule",
+      "removed": [
+        "matSortAnimations"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+        "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+        "bytes": 16475
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-table/table-data-source.spec.ts",
+        "sha256": "69cf9ee2662c3c7ef95d07dbf4fe1ac4db574ae48ae9297c3668e2db64a55bd5",
+        "bytes": 3464
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "2e01293f9a2b98670bf3635fbab270e4c1856eef5cb26e7b0d8efc71c60eba02",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The Sort patch retires six animation trigger definitions within the deprecated recipe module and removes its Bazel, API and barrel references. The package has no Sort secondary. The owned legacy Table uses the peer MatSort and Sort contracts and no caller imports the removed recipe."
+  },
+  "g11_claim": "not-passed"
+}

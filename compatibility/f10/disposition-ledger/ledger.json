@@ -148302,19 +148302,42 @@
         "src/material/datepicker/datepicker-animations.ts",
         "src/material/datepicker/public-api.ts"
       ],
-      "diff_sha256": "dbbca4e1334f76ef232eb6260dac8619c203ce47fe0463ecf04ab03ad5e2b53e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3d89dfc3e9db1bc3acf168e517611ec2ac4ef121.json",
+      "diff_sha256": "14ddb59b4c6857af27f0a43272d8b24585c1057d6e085a0629998e9948f976f0",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/3d89dfc3e9db1bc3acf168e517611ec2ac4ef121.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/datepicker-animations.ts changes `export const matDatepickerAnimations: {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The five removed recipe-facing lines in the API report and the source, Bazel and barrel removals only retire the upstream Datepicker animation definitions. The package has no Datepicker secondary. Its legacy Form Field harness reaches peer Datepicker public testing APIs and the fixture uses MatDatepickerModule. Those callers do not import the retired recipe.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.spec.ts",
+            "sha256": "3c4eb8fff2e07edd8243bff934f226a80a8004a29a69f93896322977d8fe218f",
+            "bytes": 1607
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts",
+            "sha256": "cf3c8465eb017702809eaa5fa33af7636dd81f395912fb2fe3f64fcaddad2cb9",
+            "bytes": 3581
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "14ddb59b4c6857af27f0a43272d8b24585c1057d6e085a0629998e9948f976f0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The five removed recipe-facing lines in the API report and the source, Bazel and barrel removals only retire the upstream Datepicker animation definitions. The package has no Datepicker secondary. Its legacy Form Field harness reaches peer Datepicker public testing APIs and the fixture uses MatDatepickerModule. Those callers do not import the retired recipe."
       }
     },
     {
@@ -148328,19 +148351,52 @@
         "src/material/dialog/dialog-config.ts",
         "src/material/dialog/public-api.ts"
       ],
-      "diff_sha256": "39fa961fc69ce2a009e4f81e04bb8db2d7370b3177eef60198693b4e7d2e2456",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/65c9b5ec76982cdb16cd92c17a9d7c747549760c.json",
+      "diff_sha256": "2a8771b60443f75161a9bc352543bf6cc70c001a0862127d25a49f5d51ea06c0",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/65c9b5ec76982cdb16cd92c17a9d7c747549760c.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/dialog/dialog-animations.ts changes `export const _defaultParams = {`. That line is not in the legacy sources. @angular/material/dialog is exercised by projects/ngx-material-legacy/legacy-dialog/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/dialog imported by projects/ngx-material-legacy/legacy-dialog/public-api.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream removals retire the deprecated Dialog animation recipe and its now-unused config import. The packed legacy Dialog already omits the animation recipe. Its public _defaultParams and defaultParams are local engine-free timing data used by both the legacy default config and the CSS-driven container. Removing those values, unlike dropping the peer recipe, would change the historical API and owned duration defaults. Retain the local timing values.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-animation-params.ts",
+            "sha256": "8c0160584629786ab3f7babb1060d526952238c58455989c7b6ced6ef59a619f",
+            "bytes": 775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+            "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+            "bytes": 1780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
+            "sha256": "273dd4fd713136586b30790fa9ff4d7cc5d8ac0e77d61f5c6c9be9f552529fc3",
+            "bytes": 1877
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2a8771b60443f75161a9bc352543bf6cc70c001a0862127d25a49f5d51ea06c0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream removals retire the deprecated Dialog animation recipe and its now-unused config import. The packed legacy Dialog already omits the animation recipe. Its public _defaultParams and defaultParams are local engine-free timing data used by both the legacy default config and the CSS-driven container. Removing those values, unlike dropping the peer recipe, would change the historical API and owned duration defaults. Retain the local timing values."
       }
     },
     {
@@ -148372,19 +148428,42 @@
         "src/material/form-field/form-field-animations.ts",
         "src/material/form-field/public-api.ts"
       ],
-      "diff_sha256": "b435b16a63a589b48b7641b71b25afa8ab10c2e46be520036a1cbff566e734c8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/232b9fc59535c5f04aaf16e07589e593395df4c1.json",
+      "diff_sha256": "4398a015d50771c9b77a421fa9abfc70452e87fbdea0546f2ebd3c656ea3c87e",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/232b9fc59535c5f04aaf16e07589e593395df4c1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/form-field/form-field-animations.ts changes `export const matFormFieldAnimations: {`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The Form Field patch only removes the deprecated transitionMessages recipe, its native module and its Bazel and API links. The owned legacy Form Field already uses native styling and does not expose either the peer recipe name or its legacy spelling. Its owned message transitions and reachable configuration do not depend on the removed recipe.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4398a015d50771c9b77a421fa9abfc70452e87fbdea0546f2ebd3c656ea3c87e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Form Field patch only removes the deprecated transitionMessages recipe, its native module and its Bazel and API links. The owned legacy Form Field already uses native styling and does not expose either the peer recipe name or its legacy spelling. Its owned message transitions and reachable configuration do not depend on the removed recipe."
       }
     },
     {
@@ -148397,19 +148476,47 @@
         "src/material/menu/menu-animations.ts",
         "src/material/menu/public-api.ts"
       ],
-      "diff_sha256": "bc17b33dc52fcf03caba50708532a219e1b6b6803ee654541b60f609bc2ffed6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/814ff1a25a5cb0bfeead32903ea8a23c70bf50da.json",
+      "diff_sha256": "5d214f434fd53b6c3b1e699b6a0f4364f543c778486222a279d10a78d8de0554",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/814ff1a25a5cb0bfeead32903ea8a23c70bf50da.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/menu/menu-animations.ts changes `export const matMenuAnimations: {`. That line is not in the legacy sources. @angular/material/menu is exercised by projects/ngx-material-legacy/legacy-menu/menu.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/menu imported by projects/ngx-material-legacy/legacy-menu/menu.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The Menu patch removes two named aliases and their matMenuAnimations recipe, plus the corresponding Bazel, API and barrel references. The owned legacy Menu retains its native panel motion. The packed legacy entry does not export the three removed symbols or the library recipe spelling. There is no authored caller of those CDK-independent Material recipe exports.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "5d214f434fd53b6c3b1e699b6a0f4364f543c778486222a279d10a78d8de0554",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Menu patch removes two named aliases and their matMenuAnimations recipe, plus the corresponding Bazel, API and barrel references. The owned legacy Menu retains its native panel motion. The packed legacy entry does not export the three removed symbols or the library recipe spelling. There is no authored caller of those CDK-independent Material recipe exports."
       }
     },
     {
@@ -148422,19 +148529,52 @@
         "src/material/select/public-api.ts",
         "src/material/select/select-animations.ts"
       ],
-      "diff_sha256": "a5c7826a828e46fc102a4be538fed1a9a6e4d20a2c829ec7c68069eb85de0b9e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7d25138f580193f3cf0e09ef2d35659466750a75.json",
+      "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/7d25138f580193f3cf0e09ef2d35659466750a75.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/public-api.ts changes `export * from './select-animations';`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The Select patch removes the deprecated transformPanel recipe. Renumbered MatFormFieldControl aliases occur only in the generated golden, with zero corresponding production interface edits. The owned native panel motion and public legacy Form Field contract have no dependency on the removed recipe.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+            "bytes": 47471
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+            "bytes": 969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Select patch removes the deprecated transformPanel recipe. Renumbered MatFormFieldControl aliases occur only in the generated golden, with zero corresponding production interface edits. The owned native panel motion and public legacy Form Field contract have no dependency on the removed recipe."
       }
     },
     {
@@ -148466,19 +148606,47 @@
         "src/material/snack-bar/public-api.ts",
         "src/material/snack-bar/snack-bar-animations.ts"
       ],
-      "diff_sha256": "4673556828967d5766058ec80da6198e527221b4849aa3baff497d551a60616f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2259c7b4c7810eacbaaeafff116faa6f0fa47ea3.json",
+      "diff_sha256": "52a01cb9f29a426b8683ada5cbe8f98c967ac538ced96f9e884b52ece25c3e05",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/2259c7b4c7810eacbaaeafff116faa6f0fa47ea3.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/snack-bar/public-api.ts changes `export * from './snack-bar-animations';`. That line is not in the legacy sources. @angular/material/snack-bar is exercised by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/snack-bar imported by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The Snack Bar patch retires the snackBarState recipe and its API, Bazel and barrel references. The owned legacy Snack Bar implements motion in its CSS-backed container. The packed legacy module does not expose the removed native or legacy recipe spelling.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/public-api.ts",
+            "sha256": "f1990565632076a0475072ef36edf9eccbafa8fb9465b81057ffab8ce392df25",
+            "bytes": 1444
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+            "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510",
+            "bytes": 4960
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "52a01cb9f29a426b8683ada5cbe8f98c967ac538ced96f9e884b52ece25c3e05",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Snack Bar patch retires the snackBarState recipe and its API, Bazel and barrel references. The owned legacy Snack Bar implements motion in its CSS-backed container. The packed legacy module does not expose the removed native or legacy recipe spelling."
       }
     },
     {
@@ -148491,19 +148659,42 @@
         "src/material/sort/public-api.ts",
         "src/material/sort/sort-animations.ts"
       ],
-      "diff_sha256": "8fcd948598f2bef8a00e9285ce71888c32d6bfa02c612cd8834efb482bb746e3",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6bdd8ae09748821e2050daeab1318b08d7f3c92a.json",
+      "diff_sha256": "2e01293f9a2b98670bf3635fbab270e4c1856eef5cb26e7b0d8efc71c60eba02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/6bdd8ae09748821e2050daeab1318b08d7f3c92a.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/sort/public-api.ts changes `export * from './sort-animations';`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The Sort patch retires six animation trigger definitions within the deprecated recipe module and removes its Bazel, API and barrel references. The package has no Sort secondary. The owned legacy Table uses the peer MatSort and Sort contracts and no caller imports the removed recipe.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.spec.ts",
+            "sha256": "69cf9ee2662c3c7ef95d07dbf4fe1ac4db574ae48ae9297c3668e2db64a55bd5",
+            "bytes": 3464
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2e01293f9a2b98670bf3635fbab270e4c1856eef5cb26e7b0d8efc71c60eba02",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Sort patch retires six animation trigger definitions within the deprecated recipe module and removes its Bazel, API and barrel references. The package has no Sort secondary. The owned legacy Table uses the peer MatSort and Sort contracts and no caller imports the removed recipe."
       }
     },
     {
@@ -148535,19 +148726,47 @@
         "src/material/tabs/public-api.ts",
         "src/material/tabs/tabs-animations.ts"
       ],
-      "diff_sha256": "d566d053f662f5bcea9a66a10c60c94849455b7e779b26621e59bf81de6124bc",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a7fce5e2c39110dca64ed5f9d68f145308d4d990.json",
+      "diff_sha256": "df2f0aeaba5c4bfd3bdd5e856750356800309a7644152d4a0de1e3019d34231e",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/a7fce5e2c39110dca64ed5f9d68f145308d4d990.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/tabs-animations.ts changes `export const matTabsAnimations: {`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The Tabs patch removes the deprecated translateTab recipe and its API, Bazel and barrel references. The owned legacy Tabs keep their separate CSS completion and cancellation behavior. Neither the peer recipe nor its legacy spelling is an export of the packed legacy entry.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+            "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+            "bytes": 3207
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+            "bytes": 2212
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "df2f0aeaba5c4bfd3bdd5e856750356800309a7644152d4a0de1e3019d34231e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Tabs patch removes the deprecated translateTab recipe and its API, Bazel and barrel references. The owned legacy Tabs keep their separate CSS completion and cancellation behavior. Neither the peer recipe nor its legacy spelling is an export of the packed legacy entry."
       }
     },
     {
@@ -179691,19 +179910,47 @@
         "src/cdk/overlay/overlay.md",
         "src/cdk/overlay/overlay.ts"
       ],
-      "diff_sha256": "8962b6f783294568210c80c447438bcdb54a85c41204d4bdb6a0d2c7987872be",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json",
+      "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in goldens/cdk/overlay/index.api.md changes `docs(cdk/overlay): add popover to docs (#33434)`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The three upstream files add guidance for the existing CDK popover configuration, decorate the existing usePopover member with a doc comment, and remove the corresponding undocumented marker in the golden. There is no source change to the runtime overlay defaults, location strategy or directive inputs. The authored callers delegate to CDK and need no implementation change for the documentation patch.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "README.md",
+            "sha256": "768e9211450681ba5fd7a93ae9c4eb610960670e6d2bc3b2d5a2fb987637d55c",
+            "bytes": 7527
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+            "bytes": 47471
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The three upstream files add guidance for the existing CDK popover configuration, decorate the existing usePopover member with a doc comment, and remove the corresponding undocumented marker in the golden. There is no source change to the runtime overlay defaults, location strategy or directive inputs. The authored callers delegate to CDK and need no implementation change for the documentation patch."
       }
     },
     {

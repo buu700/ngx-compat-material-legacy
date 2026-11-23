@@ -1,0 +1,169 @@
+{
+  "sha": "3d89dfc3e9db1bc3acf168e517611ec2ac4ef121",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The five removed recipe-facing lines in the API report and the source, Bazel and barrel removals only retire the upstream Datepicker animation definitions. The package has no Datepicker secondary. Its legacy Form Field harness reaches peer Datepicker public testing APIs and the fixture uses MatDatepickerModule. Those callers do not import the retired recipe.",
+  "diff_sha256": "14ddb59b4c6857af27f0a43272d8b24585c1057d6e085a0629998e9948f976f0",
+  "diff": "diff --git a/goldens/material/datepicker/index.api.md b/goldens/material/datepicker/index.api.md\nindex c1403ede28dbc5f0ac69c07d360ce1528471eb40..4c5bf24512c54c2ec039a2b458e9a492ede0fa9d 100644\n--- a/goldens/material/datepicker/index.api.md\n+++ b/goldens/material/datepicker/index.api.md\n@@ -330,12 +330,6 @@ export class MatDatepickerActions implements AfterViewInit, OnDestroy {\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatDatepickerActions, never>;\n }\n \n-// @public @deprecated\n-export const matDatepickerAnimations: {\n-    readonly transformPanel: any;\n-    readonly fadeInCalendar: any;\n-};\n-\n // @public\n export class MatDatepickerApply {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/datepicker/BUILD.bazel b/src/material/datepicker/BUILD.bazel\nindex d37ef59869caa400b8488babd9db2629e3a39516..88691a77e73bf29dc83e75705883cf3e04ac040d 100644\n--- a/src/material/datepicker/BUILD.bazel\n+++ b/src/material/datepicker/BUILD.bazel\n@@ -132,7 +132,6 @@ ng_project(\n         \"date-selection-model.ts\",\n         \"datepicker.ts\",\n         \"datepicker-actions.ts\",\n-        \"datepicker-animations.ts\",\n         \"datepicker-base.ts\",\n         \"datepicker-errors.ts\",\n         \"datepicker-input.ts\",\ndiff --git a/src/material/datepicker/datepicker-animations.ts b/src/material/datepicker/datepicker-animations.ts\ndeleted file mode 100644\nindex c25eb3023357580b39801fbcf3d4e4c08aeb436d..0000000000000000000000000000000000000000\n--- a/src/material/datepicker/datepicker-animations.ts\n+++ /dev/null\n@@ -1,125 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by the Material datepicker.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matDatepickerAnimations: {\n-  readonly transformPanel: any;\n-  readonly fadeInCalendar: any;\n-} = {\n-  // Represents:\n-  // trigger('transformPanel', [\n-  //   transition(\n-  //     'void => enter-dropdown',\n-  //     animate(\n-  //       '120ms cubic-bezier(0, 0, 0.2, 1)',\n-  //       keyframes([\n-  //         style({opacity: 0, transform: 'scale(1, 0.8)'}),\n-  //         style({opacity: 1, transform: 'scale(1, 1)'}),\n-  //       ]),\n-  //     ),\n-  //   ),\n-  //   transition(\n-  //     'void => enter-dialog',\n-  //     animate(\n-  //       '150ms cubic-bezier(0, 0, 0.2, 1)',\n-  //       keyframes([\n-  //         style({opacity: 0, transform: 'scale(0.7)'}),\n-  //         style({transform: 'none', opacity: 1}),\n-  //       ]),\n-  //     ),\n-  //   ),\n-  //   transition('* => void', animate('100ms linear', style({opacity: 0}))),\n-  // ])\n-\n-  /** Transforms the height of the datepicker's calendar. */\n-  transformPanel: {\n-    type: 7,\n-    name: 'transformPanel',\n-    definitions: [\n-      {\n-        type: 1,\n-        expr: 'void => enter-dropdown',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 5,\n-            steps: [\n-              {type: 6, styles: {opacity: 0, transform: 'scale(1, 0.8)'}, offset: null},\n-              {type: 6, styles: {opacity: 1, transform: 'scale(1, 1)'}, offset: null},\n-            ],\n-          },\n-          timings: '120ms cubic-bezier(0, 0, 0.2, 1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => enter-dialog',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 5,\n-            steps: [\n-              {type: 6, styles: {opacity: 0, transform: 'scale(0.7)'}, offset: null},\n-              {type: 6, styles: {transform: 'none', opacity: 1}, offset: null},\n-            ],\n-          },\n-          timings: '150ms cubic-bezier(0, 0, 0.2, 1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => void',\n-        animation: {\n-          type: 4,\n-          styles: {type: 6, styles: {opacity: 0}, offset: null},\n-          timings: '100ms linear',\n-        },\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('fadeInCalendar', [\n-  //   state('void', style({opacity: 0})),\n-  //   state('enter', style({opacity: 1})),\n-\n-  //   // TODO(crisbeto): this animation should be removed since it isn't quite on spec, but we\n-  //   // need to keep it until #12440 gets in, otherwise the exit animation will look glitchy.\n-  //   transition('void => *', animate('120ms 100ms cubic-bezier(0.55, 0, 0.55, 0.2)')),\n-  // ])\n-\n-  /** Fades in the content of the calendar. */\n-  fadeInCalendar: {\n-    type: 7,\n-    name: 'fadeInCalendar',\n-    definitions: [\n-      {type: 0, name: 'void', styles: {type: 6, styles: {opacity: 0}, offset: null}},\n-      {type: 0, name: 'enter', styles: {type: 6, styles: {opacity: 1}, offset: null}},\n-      {\n-        type: 1,\n-        expr: 'void => *',\n-        animation: {\n-          type: 4,\n-          styles: null,\n-          timings: '120ms 100ms cubic-bezier(0.55, 0, 0.55, 0.2)',\n-        },\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\ndiff --git a/src/material/datepicker/public-api.ts b/src/material/datepicker/public-api.ts\nindex c3dc05a1bf83af194460689ba2552be45148d6d9..4a4b33ddaee401b26293d05f0a26cebdbd0b78df 100644\n--- a/src/material/datepicker/public-api.ts\n+++ b/src/material/datepicker/public-api.ts\n@@ -15,7 +15,6 @@ export {\n   MatDateRangeSelectionStrategy,\n   DefaultMatCalendarRangeStrategy,\n } from './date-range-selection-strategy';\n-export * from './datepicker-animations';\n export {\n   MAT_DATEPICKER_SCROLL_STRATEGY,\n   MAT_DATEPICKER_SCROLL_STRATEGY_FACTORY,\n",
+  "upstream_parent": "e8d005cbf8823ad70e3e17d52df3924d6cd015df",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/datepicker/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "c1403ede28dbc5f0ac69c07d360ce1528471eb40",
+        "path": "goldens/material/datepicker/index.api.md",
+        "sha256": "67276f539d720b57aca21a00fd550370c5e39966efff012cd0bc435cdde5fa9a",
+        "bytes": 39847
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4c5bf24512c54c2ec039a2b458e9a492ede0fa9d",
+        "path": "goldens/material/datepicker/index.api.md",
+        "sha256": "1b5803de1bddd80d54d8759ec7eedb2de248fdc684fe069e781b0c3f709086ae",
+        "bytes": 39712
+      }
+    },
+    {
+      "path": "src/material/datepicker/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "d37ef59869caa400b8488babd9db2629e3a39516",
+        "path": "src/material/datepicker/BUILD.bazel",
+        "sha256": "e0a5a715b1e2b16b8294ed44ce5b478365820ef9ac8a94c4cda8a63b926355a9",
+        "bytes": 5530
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "88691a77e73bf29dc83e75705883cf3e04ac040d",
+        "path": "src/material/datepicker/BUILD.bazel",
+        "sha256": "fa1d40c1eb10017a98f1d66c75495f8a2af424393991021477c7354e1cdbd328",
+        "bytes": 5494
+      }
+    },
+    {
+      "path": "src/material/datepicker/datepicker-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "c25eb3023357580b39801fbcf3d4e4c08aeb436d",
+        "path": "src/material/datepicker/datepicker-animations.ts",
+        "sha256": "587cafcfba874c684cea8218a2f14cac5209f989dd37bb9beeb6c402c9d7838a",
+        "bytes": 3506
+      },
+      "after": null
+    },
+    {
+      "path": "src/material/datepicker/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "c3dc05a1bf83af194460689ba2552be45148d6d9",
+        "path": "src/material/datepicker/public-api.ts",
+        "sha256": "c5543eb9fb2ec577f81c86ab9fdd65321c63a5a2770daded384df07b0bd69d32",
+        "bytes": 1473
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4a4b33ddaee401b26293d05f0a26cebdbd0b78df",
+        "path": "src/material/datepicker/public-api.ts",
+        "sha256": "7f73543db09f0f9da8498455c2a67c4696559964e083748bbaf6380fd5c74b5b",
+        "bytes": 1432
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "3d89dfc3e9db1bc3acf168e517611ec2ac4ef121",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/datepicker): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/datepicker/index.api.md",
+      "src/material/datepicker/BUILD.bazel",
+      "src/material/datepicker/datepicker-animations.ts",
+      "src/material/datepicker/public-api.ts"
+    ],
+    "diff_sha256": "dbbca4e1334f76ef232eb6260dac8619c203ce47fe0463ecf04ab03ad5e2b53e",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3d89dfc3e9db1bc3acf168e517611ec2ac4ef121.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/datepicker/datepicker-animations.ts changes `export const matDatepickerAnimations: {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-datepicker",
+    "members": [],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatDatepickerModule",
+      "removed": [
+        "matDatepickerAnimations"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatDatepickerModule",
+      "removed": [
+        "matDatepickerAnimations"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.spec.ts",
+        "sha256": "3c4eb8fff2e07edd8243bff934f226a80a8004a29a69f93896322977d8fe218f",
+        "bytes": 1607
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts",
+        "sha256": "cf3c8465eb017702809eaa5fa33af7636dd81f395912fb2fe3f64fcaddad2cb9",
+        "bytes": 3581
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "14ddb59b4c6857af27f0a43272d8b24585c1057d6e085a0629998e9948f976f0",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The five removed recipe-facing lines in the API report and the source, Bazel and barrel removals only retire the upstream Datepicker animation definitions. The package has no Datepicker secondary. Its legacy Form Field harness reaches peer Datepicker public testing APIs and the fixture uses MatDatepickerModule. Those callers do not import the retired recipe."
+  },
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,185 @@
+{
+  "sha": "2259c7b4c7810eacbaaeafff116faa6f0fa47ea3",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The Snack Bar patch retires the snackBarState recipe and its API, Bazel and barrel references. The owned legacy Snack Bar implements motion in its CSS-backed container. The packed legacy module does not expose the removed native or legacy recipe spelling.",
+  "diff_sha256": "52a01cb9f29a426b8683ada5cbe8f98c967ac538ced96f9e884b52ece25c3e05",
+  "diff": "diff --git a/goldens/material/snack-bar/index.api.md b/goldens/material/snack-bar/index.api.md\nindex 4284125a1961ce1647bee88e82eb5e2a4e6d2b49..c1c501fa3c36f086551ff4a76aee41ff030b5d3c 100644\n--- a/goldens/material/snack-bar/index.api.md\n+++ b/goldens/material/snack-bar/index.api.md\n@@ -76,11 +76,6 @@ export class MatSnackBarActions {\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatSnackBarActions, never>;\n }\n \n-// @public @deprecated\n-export const matSnackBarAnimations: {\n-    readonly snackBarState: any;\n-};\n-\n // @public\n export class MatSnackBarConfig<D = any> {\n     announcementMessage?: string;\ndiff --git a/src/material/snack-bar/BUILD.bazel b/src/material/snack-bar/BUILD.bazel\nindex 54375a415f9564792cb30b46fc3a0f881f8a69d3..6fd74b0949e576bd601b995e69f55f969203011d 100644\n--- a/src/material/snack-bar/BUILD.bazel\n+++ b/src/material/snack-bar/BUILD.bazel\n@@ -74,7 +74,6 @@ ng_project(\n         \"public-api.ts\",\n         \"simple-snack-bar.ts\",\n         \"snack-bar.ts\",\n-        \"snack-bar-animations.ts\",\n         \"snack-bar-config.ts\",\n         \"snack-bar-container.ts\",\n         \"snack-bar-content.ts\",\ndiff --git a/src/material/snack-bar/public-api.ts b/src/material/snack-bar/public-api.ts\nindex 5b5cd58a85c82cf8107554c93a533f5107fa15b6..fa4c66af7b01f8e06bb0e3bf4576f4b436427b1e 100644\n--- a/src/material/snack-bar/public-api.ts\n+++ b/src/material/snack-bar/public-api.ts\n@@ -13,4 +13,3 @@ export * from './snack-bar';\n export * from './snack-bar-module';\n export * from './snack-bar-config';\n export * from './snack-bar-ref';\n-export * from './snack-bar-animations';\ndiff --git a/src/material/snack-bar/snack-bar-animations.ts b/src/material/snack-bar/snack-bar-animations.ts\ndeleted file mode 100644\nindex 027c430ba4d1af568e7b6efa2687e09f96fa8913..0000000000000000000000000000000000000000\n--- a/src/material/snack-bar/snack-bar-animations.ts\n+++ /dev/null\n@@ -1,80 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by the Material snack bar.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matSnackBarAnimations: {\n-  readonly snackBarState: any;\n-} = {\n-  // Represents\n-  // trigger('state', [\n-  //   state(\n-  //     'void, hidden',\n-  //     style({\n-  //       transform: 'scale(0.8)',\n-  //       opacity: 0,\n-  //     }),\n-  //   ),\n-  //   state(\n-  //     'visible',\n-  //     style({\n-  //       transform: 'scale(1)',\n-  //       opacity: 1,\n-  //     }),\n-  //   ),\n-  //   transition('* => visible', animate('150ms cubic-bezier(0, 0, 0.2, 1)')),\n-  //   transition(\n-  //     '* => void, * => hidden',\n-  //     animate(\n-  //       '75ms cubic-bezier(0.4, 0.0, 1, 1)',\n-  //       style({\n-  //         opacity: 0,\n-  //       }),\n-  //     ),\n-  //   ),\n-  // ])\n-\n-  /** Animation that shows and hides a snack bar. */\n-  snackBarState: {\n-    type: 7,\n-    name: 'state',\n-    'definitions': [\n-      {\n-        type: 0,\n-        name: 'void, hidden',\n-        styles: {type: 6, styles: {transform: 'scale(0.8)', opacity: 0}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'visible',\n-        styles: {type: 6, styles: {transform: 'scale(1)', opacity: 1}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: '* => visible',\n-        animation: {type: 4, styles: null, timings: '150ms cubic-bezier(0, 0, 0.2, 1)'},\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => void, * => hidden',\n-        animation: {\n-          type: 4,\n-          styles: {type: 6, styles: {opacity: 0}, offset: null},\n-          timings: '75ms cubic-bezier(0.4, 0.0, 1, 1)',\n-        },\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n",
+  "upstream_parent": "e87b95dc955942db118f6ed2144dbda82d399415",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/snack-bar/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "4284125a1961ce1647bee88e82eb5e2a4e6d2b49",
+        "path": "goldens/material/snack-bar/index.api.md",
+        "sha256": "b29f7e48dfdef0fdb1804bcb70f3c038ea0e4c3fd8cde821b5a0780c3afc46b2",
+        "bytes": 7502
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c1c501fa3c36f086551ff4a76aee41ff030b5d3c",
+        "path": "goldens/material/snack-bar/index.api.md",
+        "sha256": "16fb98abbc7ef9a85f67ff909da249582a25fad7100a72637dbad79a4b7e9350",
+        "bytes": 7404
+      }
+    },
+    {
+      "path": "src/material/snack-bar/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "54375a415f9564792cb30b46fc3a0f881f8a69d3",
+        "path": "src/material/snack-bar/BUILD.bazel",
+        "sha256": "c399f59d78f86ab6107db14aca5f73e0a2eaa8c072769c77427ab164fa942113",
+        "bytes": 2986
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "6fd74b0949e576bd601b995e69f55f969203011d",
+        "path": "src/material/snack-bar/BUILD.bazel",
+        "sha256": "932a695c056bd1b60777a56fb3add325da9edd2a05730c62c08d49aaabb2c055",
+        "bytes": 2951
+      }
+    },
+    {
+      "path": "src/material/snack-bar/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "5b5cd58a85c82cf8107554c93a533f5107fa15b6",
+        "path": "src/material/snack-bar/public-api.ts",
+        "sha256": "e1fe82b85c9b3e9f0c4f1f146aca2bb1e0469f7c0eccf85c970d57b1c67c03bc",
+        "bytes": 490
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "fa4c66af7b01f8e06bb0e3bf4576f4b436427b1e",
+        "path": "src/material/snack-bar/public-api.ts",
+        "sha256": "3aed47b1797dab90e457f3e9c13ebd987a30f37ce567ab157b4a6224f277d335",
+        "bytes": 450
+      }
+    },
+    {
+      "path": "src/material/snack-bar/snack-bar-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "027c430ba4d1af568e7b6efa2687e09f96fa8913",
+        "path": "src/material/snack-bar/snack-bar-animations.ts",
+        "sha256": "c9a2b0e0bbff91dc2fcf5986c3162e41bf039ed141074df179158d7f16d95160",
+        "bytes": 1923
+      },
+      "after": null
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "2259c7b4c7810eacbaaeafff116faa6f0fa47ea3",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/snack-bar): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/snack-bar/index.api.md",
+      "src/material/snack-bar/BUILD.bazel",
+      "src/material/snack-bar/public-api.ts",
+      "src/material/snack-bar/snack-bar-animations.ts"
+    ],
+    "diff_sha256": "4673556828967d5766058ec80da6198e527221b4849aa3baff497d551a60616f",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2259c7b4c7810eacbaaeafff116faa6f0fa47ea3.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/snack-bar/public-api.ts changes `export * from './snack-bar-animations';`. That line is not in the legacy sources. @angular/material/snack-bar is exercised by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/snack-bar imported by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-snack-bar",
+    "members": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-snack-bar.d.ts",
+        "sha256": "f84907914706475bad8d7fa3d5cf3b1491aa2e5f25bf14513c854808dc1891ad",
+        "bytes": 17352
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-snack-bar.mjs",
+        "sha256": "2728fe3a80bb99b24165cf1071141a132355c6d1883396d5bf44dfe02bd667c4",
+        "bytes": 48189
+      }
+    ],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatSnackBarModule",
+      "removed": [
+        "matSnackBarAnimations"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatSnackBarModule",
+      "removed": [
+        "matSnackBarAnimations"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+        "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+        "bytes": 13945
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-snack-bar/public-api.ts",
+        "sha256": "f1990565632076a0475072ef36edf9eccbafa8fb9465b81057ffab8ce392df25",
+        "bytes": 1444
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+        "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510",
+        "bytes": 4960
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "52a01cb9f29a426b8683ada5cbe8f98c967ac538ced96f9e884b52ece25c3e05",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The Snack Bar patch retires the snackBarState recipe and its API, Bazel and barrel references. The owned legacy Snack Bar implements motion in its CSS-backed container. The packed legacy module does not expose the removed native or legacy recipe spelling."
+  },
+  "g11_claim": "not-passed"
+}

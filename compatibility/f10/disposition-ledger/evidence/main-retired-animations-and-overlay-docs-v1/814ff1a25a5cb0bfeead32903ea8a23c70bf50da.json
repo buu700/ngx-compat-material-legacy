@@ -1,0 +1,189 @@
+{
+  "sha": "814ff1a25a5cb0bfeead32903ea8a23c70bf50da",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The Menu patch removes two named aliases and their matMenuAnimations recipe, plus the corresponding Bazel, API and barrel references. The owned legacy Menu retains its native panel motion. The packed legacy entry does not export the three removed symbols or the library recipe spelling. There is no authored caller of those CDK-independent Material recipe exports.",
+  "diff_sha256": "5d214f434fd53b6c3b1e699b6a0f4364f543c778486222a279d10a78d8de0554",
+  "diff": "diff --git a/goldens/material/menu/index.api.md b/goldens/material/menu/index.api.md\nindex 7c8c377bad63867dae66976275c565946f18b613..6bcf558fedcc8967d57fe2b12f00edfb9d81afcd 100644\n--- a/goldens/material/menu/index.api.md\n+++ b/goldens/material/menu/index.api.md\n@@ -27,9 +27,6 @@ import { ScrollStrategy } from '@angular/cdk/overlay';\n import { Subject } from 'rxjs';\n import { TemplateRef } from '@angular/core';\n \n-// @public @deprecated (undocumented)\n-export const fadeInItems: any;\n-\n // @public\n export const MAT_MENU_CONTENT: InjectionToken<MatMenuContent>;\n \n@@ -153,12 +150,6 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatMenu, never>;\n }\n \n-// @public @deprecated\n-export const matMenuAnimations: {\n-    readonly transformMenu: any;\n-    readonly fadeInItems: any;\n-};\n-\n // @public\n export class MatMenuContent implements OnDestroy {\n     constructor(...args: unknown[]);\n@@ -321,9 +312,6 @@ export type MenuPositionX = 'before' | 'after';\n // @public (undocumented)\n export type MenuPositionY = 'above' | 'below';\n \n-// @public @deprecated (undocumented)\n-export const transformMenu: any;\n-\n // (No @packageDocumentation comment for this package)\n \n ```\ndiff --git a/src/material/menu/BUILD.bazel b/src/material/menu/BUILD.bazel\nindex 9e1267bb7b277ec59f979345a7f7a21d0d4cd7fc..c8c669b79f5015c95cc81a3845562f8f499a5253 100644\n--- a/src/material/menu/BUILD.bazel\n+++ b/src/material/menu/BUILD.bazel\n@@ -70,7 +70,6 @@ ng_project(\n         \"context-menu-trigger.ts\",\n         \"index.ts\",\n         \"menu.ts\",\n-        \"menu-animations.ts\",\n         \"menu-content.ts\",\n         \"menu-errors.ts\",\n         \"menu-item.ts\",\ndiff --git a/src/material/menu/menu-animations.ts b/src/material/menu/menu-animations.ts\ndeleted file mode 100644\nindex 29dc0ad5364d2673c9aab73ce3738c934d88ec95..0000000000000000000000000000000000000000\n--- a/src/material/menu/menu-animations.ts\n+++ /dev/null\n@@ -1,134 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by the mat-menu component.\n- * Animation duration and timing values are based on:\n- * https://material.io/guidelines/components/menus.html#menus-usage\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matMenuAnimations: {\n-  readonly transformMenu: any;\n-  readonly fadeInItems: any;\n-} = {\n-  // Represents:\n-  // trigger('transformMenu', [\n-  //   state(\n-  //     'void',\n-  //     style({\n-  //       opacity: 0,\n-  //       transform: 'scale(0.8)',\n-  //     }),\n-  //   ),\n-  //   transition(\n-  //     'void => enter',\n-  //     animate(\n-  //       '120ms cubic-bezier(0, 0, 0.2, 1)',\n-  //       style({\n-  //         opacity: 1,\n-  //         transform: 'scale(1)',\n-  //       }),\n-  //     ),\n-  //   ),\n-  //   transition('* => void', animate('100ms 25ms linear', style({opacity: 0}))),\n-  // ])\n-\n-  /**\n-   * This animation controls the menu panel's entry and exit from the page.\n-   *\n-   * When the menu panel is added to the DOM, it scales in and fades in its border.\n-   *\n-   * When the menu panel is removed from the DOM, it simply fades out after a brief\n-   * delay to display the ripple.\n-   */\n-  transformMenu: {\n-    type: 7,\n-    name: 'transformMenu',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'void',\n-        styles: {type: 6, styles: {opacity: 0, transform: 'scale(0.8)'}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => enter',\n-        animation: {\n-          type: 4,\n-          styles: {type: 6, styles: {opacity: 1, transform: 'scale(1)'}, offset: null},\n-          timings: '120ms cubic-bezier(0, 0, 0.2, 1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => void',\n-        animation: {\n-          type: 4,\n-          styles: {type: 6, styles: {opacity: 0}, offset: null},\n-          timings: '100ms 25ms linear',\n-        },\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-\n-  // Represents:\n-  // trigger('fadeInItems', [\n-  //   // TODO(crisbeto): this is inside the `transformMenu`\n-  //   // now. Remove next time we do breaking changes.\n-  //   state('showing', style({opacity: 1})),\n-  //   transition('void => *', [\n-  //     style({opacity: 0}),\n-  //     animate('400ms 100ms cubic-bezier(0.55, 0, 0.55, 0.2)'),\n-  //   ]),\n-  // ])\n-\n-  /**\n-   * This animation fades in the background color and content of the menu panel\n-   * after its containing element is scaled in.\n-   */\n-  fadeInItems: {\n-    type: 7,\n-    name: 'fadeInItems',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'showing',\n-        styles: {type: 6, styles: {opacity: 1}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => *',\n-        animation: [\n-          {type: 6, styles: {opacity: 0}, offset: null},\n-          {type: 4, styles: null, timings: '400ms 100ms cubic-bezier(0.55, 0, 0.55, 0.2)'},\n-        ],\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n-\n-/**\n- * @deprecated\n- * @breaking-change 8.0.0\n- * @docs-private\n- */\n-export const fadeInItems = matMenuAnimations.fadeInItems;\n-\n-/**\n- * @deprecated\n- * @breaking-change 8.0.0\n- * @docs-private\n- */\n-export const transformMenu = matMenuAnimations.transformMenu;\ndiff --git a/src/material/menu/public-api.ts b/src/material/menu/public-api.ts\nindex 464e14ad7496d399042a71c742f3bc394754acc3..8e394389e6b848cdb11f59e4a602eb42495d600e 100644\n--- a/src/material/menu/public-api.ts\n+++ b/src/material/menu/public-api.ts\n@@ -16,7 +16,6 @@ export {\n   MENU_PANEL_TOP_PADDING,\n } from './menu-trigger-base';\n export * from './menu-module';\n-export * from './menu-animations';\n export * from './menu-positions';\n export * from './menu-panel';\n export {MatContextMenuTrigger} from './context-menu-trigger';\n",
+  "upstream_parent": "232b9fc59535c5f04aaf16e07589e593395df4c1",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/menu/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "7c8c377bad63867dae66976275c565946f18b613",
+        "path": "goldens/material/menu/index.api.md",
+        "sha256": "eec21d56e3c459d62bf2d39a63deff72d4e4fd4835caa37757d8141fe69eda15",
+        "bytes": 13160
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "6bcf558fedcc8967d57fe2b12f00edfb9d81afcd",
+        "path": "goldens/material/menu/index.api.md",
+        "sha256": "3dfcbc90f5584f95d0b99b53a5defdd3c77a6242cf4e3e6819d04e15a519675b",
+        "bytes": 12893
+      }
+    },
+    {
+      "path": "src/material/menu/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "9e1267bb7b277ec59f979345a7f7a21d0d4cd7fc",
+        "path": "src/material/menu/BUILD.bazel",
+        "sha256": "bf5f19bd289f085983cea8da2f157d84fe5d2bf5e67b38227ecbff91edf167db",
+        "bytes": 2945
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c8c669b79f5015c95cc81a3845562f8f499a5253",
+        "path": "src/material/menu/BUILD.bazel",
+        "sha256": "8add5299286a9b620662719d25eab3a9e5cbfa1b1b5b07903ecf63ce4fef2942",
+        "bytes": 2915
+      }
+    },
+    {
+      "path": "src/material/menu/menu-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "29dc0ad5364d2673c9aab73ce3738c934d88ec95",
+        "path": "src/material/menu/menu-animations.ts",
+        "sha256": "874ea34e10707e3e57811fe05a19fbdd2f04bc3a76627a2040728a4ad052c8e2",
+        "bytes": 3390
+      },
+      "after": null
+    },
+    {
+      "path": "src/material/menu/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "464e14ad7496d399042a71c742f3bc394754acc3",
+        "path": "src/material/menu/public-api.ts",
+        "sha256": "94964f8651f2c9dab1ca7504c9e74fa40b95ac6ea200e0c2a800fa7c05cf8cae",
+        "bytes": 740
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "8e394389e6b848cdb11f59e4a602eb42495d600e",
+        "path": "src/material/menu/public-api.ts",
+        "sha256": "fe324cd5a484268162bbb409351658b032da2b7953d31cdd3453a68896108f63",
+        "bytes": 705
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "814ff1a25a5cb0bfeead32903ea8a23c70bf50da",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/menu): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/menu/index.api.md",
+      "src/material/menu/BUILD.bazel",
+      "src/material/menu/menu-animations.ts",
+      "src/material/menu/public-api.ts"
+    ],
+    "diff_sha256": "bc17b33dc52fcf03caba50708532a219e1b6b6803ee654541b60f609bc2ffed6",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/814ff1a25a5cb0bfeead32903ea8a23c70bf50da.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/menu/menu-animations.ts changes `export const matMenuAnimations: {`. That line is not in the legacy sources. @angular/material/menu is exercised by projects/ngx-material-legacy/legacy-menu/menu.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/menu imported by projects/ngx-material-legacy/legacy-menu/menu.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-menu",
+    "members": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-menu.d.ts",
+        "sha256": "b4a2b1f9ee08d6efb047d2a8a1622c9d112d66de44ba693dd8cf3862c291c88a",
+        "bytes": 26614
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-menu.mjs",
+        "sha256": "214c9acfb791619edd0c61c78bf95848a936b2c5f1d9cb707b27112c2bcec926",
+        "bytes": 88463
+      }
+    ],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatMenuModule",
+      "removed": [
+        "matMenuAnimations",
+        "fadeInItems",
+        "transformMenu"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatMenuModule",
+      "removed": [
+        "matMenuAnimations",
+        "fadeInItems",
+        "transformMenu"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+        "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+        "bytes": 21858
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+        "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+        "bytes": 1885
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+        "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+        "bytes": 1145
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "5d214f434fd53b6c3b1e699b6a0f4364f543c778486222a279d10a78d8de0554",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The Menu patch removes two named aliases and their matMenuAnimations recipe, plus the corresponding Bazel, API and barrel references. The owned legacy Menu retains its native panel motion. The packed legacy entry does not export the three removed symbols or the library recipe spelling. There is no authored caller of those CDK-independent Material recipe exports."
+  },
+  "g11_claim": "not-passed"
+}

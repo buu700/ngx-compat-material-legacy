@@ -1,0 +1,190 @@
+{
+  "sha": "7d25138f580193f3cf0e09ef2d35659466750a75",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The Select patch removes the deprecated transformPanel recipe. Renumbered MatFormFieldControl aliases occur only in the generated golden, with zero corresponding production interface edits. The owned native panel motion and public legacy Form Field contract have no dependency on the removed recipe.",
+  "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3",
+  "diff": "diff --git a/goldens/material/select/index.api.md b/goldens/material/select/index.api.md\nindex f48ebd9d21e5dfae8a45a289292034e3b602a2f3..4ae879767e9011eb19c0538e514b1b17af8fa507 100644\n--- a/goldens/material/select/index.api.md\n+++ b/goldens/material/select/index.api.md\n@@ -81,8 +81,8 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     get appearance(): MatFormFieldAppearance;\n     set appearance(value: MatFormFieldAppearance);\n     color: ThemePalette;\n-    get _control(): MatFormFieldControl_2<any>;\n-    set _control(value: MatFormFieldControl_2<any>);\n+    get _control(): MatFormFieldControl<any>;\n+    set _control(value: MatFormFieldControl<any>);\n     // (undocumented)\n     _elementRef: ElementRef<any>;\n     // (undocumented)\n@@ -93,7 +93,7 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     set floatLabel(value: FloatLabelType);\n     _forceDisplayInfixLabel(): boolean | 0;\n     // (undocumented)\n-    _formFieldControl: MatFormFieldControl_2<any>;\n+    _formFieldControl: MatFormFieldControl<any>;\n     getConnectedOverlayOrigin(): ElementRef;\n     getLabelId: i0.Signal<string | null>;\n     _getSubscriptMessageType(): 'error' | 'hint';\n@@ -247,7 +247,7 @@ export class MatPrefix {\n }\n \n // @public (undocumented)\n-export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl<any> {\n+export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl_2<any> {\n     constructor(...args: unknown[]);\n     // (undocumented)\n     protected _animationsDisabled: boolean;\n@@ -387,11 +387,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatSelect, never>;\n }\n \n-// @public @deprecated\n-export const matSelectAnimations: {\n-    readonly transformPanel: any;\n-};\n-\n // @public\n export class MatSelectChange<T = any> {\n     constructor(\ndiff --git a/src/material/select/BUILD.bazel b/src/material/select/BUILD.bazel\nindex a80d881fb521ef307bbb4e34c9854915e4af08da..c415a0523576fe790e1536791f2d82b6b6abf98c 100644\n--- a/src/material/select/BUILD.bazel\n+++ b/src/material/select/BUILD.bazel\n@@ -69,7 +69,6 @@ ng_project(\n         \"index.ts\",\n         \"public-api.ts\",\n         \"select.ts\",\n-        \"select-animations.ts\",\n         \"select-errors.ts\",\n         \"select-module.ts\",\n     ],\ndiff --git a/src/material/select/public-api.ts b/src/material/select/public-api.ts\nindex 070f437ddff3906976eef60104a7e7719ff6ce40..a6fccb38fc11e29713a729ace3568e6c4bc21fd0 100644\n--- a/src/material/select/public-api.ts\n+++ b/src/material/select/public-api.ts\n@@ -8,7 +8,6 @@\n \n export * from './select-module';\n export * from './select';\n-export * from './select-animations';\n \n // Re-export these since they're required to be used together with `mat-select`.\n // Also they used to be provided implicitly with `MatSelectModule`.\ndiff --git a/src/material/select/select-animations.ts b/src/material/select/select-animations.ts\ndeleted file mode 100644\nindex a6ceb0a8c2251b5ebbab652ed8c6ddd762c7fa18..0000000000000000000000000000000000000000\n--- a/src/material/select/select-animations.ts\n+++ /dev/null\n@@ -1,84 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * The following are all the animations for the mat-select component, with each\n- * const containing the metadata for one animation.\n- *\n- * The values below match the implementation of the AngularJS Material mat-select animation.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matSelectAnimations: {\n-  readonly transformPanel: any;\n-} = {\n-  // Represents\n-  // trigger('transformPanel', [\n-  //   state(\n-  //     'void',\n-  //     style({\n-  //       opacity: 0,\n-  //       transform: 'scale(1, 0.8)',\n-  //     }),\n-  //   ),\n-  //   transition(\n-  //     'void => showing',\n-  //     animate(\n-  //       '120ms cubic-bezier(0, 0, 0.2, 1)',\n-  //       style({\n-  //         opacity: 1,\n-  //         transform: 'scale(1, 1)',\n-  //       }),\n-  //     ),\n-  //   ),\n-  //   transition('* => void', animate('100ms linear', style({opacity: 0}))),\n-  // ])\n-\n-  /** This animation transforms the select's overlay panel on and off the page. */\n-  transformPanel: {\n-    type: 7,\n-    name: 'transformPanel',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'void',\n-        styles: {\n-          type: 6,\n-          styles: {opacity: 0, transform: 'scale(1, 0.8)'},\n-          offset: null,\n-        },\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => showing',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 6,\n-            styles: {opacity: 1, transform: 'scale(1, 1)'},\n-            offset: null,\n-          },\n-          timings: '120ms cubic-bezier(0, 0, 0.2, 1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => void',\n-        animation: {\n-          type: 4,\n-          styles: {type: 6, styles: {opacity: 0}, offset: null},\n-          timings: '100ms linear',\n-        },\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n",
+  "upstream_parent": "814ff1a25a5cb0bfeead32903ea8a23c70bf50da",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/select/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "f48ebd9d21e5dfae8a45a289292034e3b602a2f3",
+        "path": "goldens/material/select/index.api.md",
+        "sha256": "7ae3d92a2dd489d5b513d8b4430e2c1a1c0fa2a6d56efa73a96e0b24a5a76db6",
+        "bytes": 18947
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4ae879767e9011eb19c0538e514b1b17af8fa507",
+        "path": "goldens/material/select/index.api.md",
+        "sha256": "d6e37b62c4e96ee5baa22609f5ac086efe31bf1c89725f4797dd3c620ae977d0",
+        "bytes": 18846
+      }
+    },
+    {
+      "path": "src/material/select/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "a80d881fb521ef307bbb4e34c9854915e4af08da",
+        "path": "src/material/select/BUILD.bazel",
+        "sha256": "8415e6ba494e03c506e4216128af173534d8fb8676546467efa02d5cdff5a570",
+        "bytes": 3000
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c415a0523576fe790e1536791f2d82b6b6abf98c",
+        "path": "src/material/select/BUILD.bazel",
+        "sha256": "b9ff903ee3f37dd0f2a50cdb54b2a90e9478b3e36f80f4d66281828466110e86",
+        "bytes": 2968
+      }
+    },
+    {
+      "path": "src/material/select/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "070f437ddff3906976eef60104a7e7719ff6ce40",
+        "path": "src/material/select/public-api.ts",
+        "sha256": "bf520a5bb0066d3e6ff27f282a558d47af2dd5ecfbdfdf430cac96c5728fd258",
+        "bytes": 593
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "a6fccb38fc11e29713a729ace3568e6c4bc21fd0",
+        "path": "src/material/select/public-api.ts",
+        "sha256": "ba8d0fef8a3ecac880c78e35f02b71d7f4e735a97eec100b97a3be0d3065b0bb",
+        "bytes": 556
+      }
+    },
+    {
+      "path": "src/material/select/select-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "a6ceb0a8c2251b5ebbab652ed8c6ddd762c7fa18",
+        "path": "src/material/select/select-animations.ts",
+        "sha256": "19a6f42151a0845255d1feea2c0c7bb0d64ea92fad33a0aac870ab6da56e4197",
+        "bytes": 2061
+      },
+      "after": null
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "7d25138f580193f3cf0e09ef2d35659466750a75",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/select): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/select/index.api.md",
+      "src/material/select/BUILD.bazel",
+      "src/material/select/public-api.ts",
+      "src/material/select/select-animations.ts"
+    ],
+    "diff_sha256": "a5c7826a828e46fc102a4be538fed1a9a6e4d20a2c829ec7c68069eb85de0b9e",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7d25138f580193f3cf0e09ef2d35659466750a75.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/select/public-api.ts changes `export * from './select-animations';`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-select",
+    "members": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-select.d.ts",
+        "sha256": "646adf43142b70f5625220e421bc73ea9b0f1ddfe03be8b8b8646ec00e30c5b3",
+        "bytes": 29019
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-select.mjs",
+        "sha256": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "bytes": 98904
+      }
+    ],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatSelectModule",
+      "removed": [
+        "matSelectAnimations"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatSelectModule",
+      "removed": [
+        "matSelectAnimations"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+        "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+        "bytes": 1375
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+        "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+        "bytes": 47471
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+        "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+        "bytes": 969
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+        "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+        "bytes": 20032
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The Select patch removes the deprecated transformPanel recipe. Renumbered MatFormFieldControl aliases occur only in the generated golden, with zero corresponding production interface edits. The owned native panel motion and public legacy Form Field contract have no dependency on the removed recipe."
+  },
+  "g11_claim": "not-passed"
+}

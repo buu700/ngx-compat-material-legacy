@@ -1,0 +1,185 @@
+{
+  "sha": "a7fce5e2c39110dca64ed5f9d68f145308d4d990",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The Tabs patch removes the deprecated translateTab recipe and its API, Bazel and barrel references. The owned legacy Tabs keep their separate CSS completion and cancellation behavior. Neither the peer recipe nor its legacy spelling is an export of the packed legacy entry.",
+  "diff_sha256": "df2f0aeaba5c4bfd3bdd5e856750356800309a7644152d4a0de1e3019d34231e",
+  "diff": "diff --git a/goldens/material/tabs/index.api.md b/goldens/material/tabs/index.api.md\nindex 3c668cc988e6aa227463eb60a1d8afd45e493ce1..1517c7c19e754ed86bd7c9bf7ee5f6ef21d25afa 100644\n--- a/goldens/material/tabs/index.api.md\n+++ b/goldens/material/tabs/index.api.md\n@@ -509,11 +509,6 @@ export class MatTabNavPanel {\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTabNavPanel, never>;\n }\n \n-// @public @deprecated\n-export const matTabsAnimations: {\n-    readonly translateTab: any;\n-};\n-\n // @public\n export interface MatTabsConfig {\n     alignTabs?: 'start' | 'center' | 'end';\ndiff --git a/src/material/tabs/BUILD.bazel b/src/material/tabs/BUILD.bazel\nindex d58ca8332a7de6af28665dd9dadd75c233321c88..7363ffb981270358b569e68cecfa4987e774fafb 100644\n--- a/src/material/tabs/BUILD.bazel\n+++ b/src/material/tabs/BUILD.bazel\n@@ -122,7 +122,6 @@ ng_project(\n         \"tab-label.ts\",\n         \"tab-label-wrapper.ts\",\n         \"tab-nav-bar/tab-nav-bar.ts\",\n-        \"tabs-animations.ts\",\n         \"tabs-module.ts\",\n     ],\n     assets = [\ndiff --git a/src/material/tabs/public-api.ts b/src/material/tabs/public-api.ts\nindex 3204fc2a672ff4f90c440b03c716012d1ef55885..6ee1c59cafee191fba471d047f6ec4a74172dc9e 100644\n--- a/src/material/tabs/public-api.ts\n+++ b/src/material/tabs/public-api.ts\n@@ -32,5 +32,4 @@ export {\n   MatTabHeaderPosition,\n } from './tab-group';\n export {MatTabNav, MatTabNavPanel, MatTabLink} from './tab-nav-bar/tab-nav-bar';\n-export {matTabsAnimations} from './tabs-animations';\n export {MatTabLabelWrapper} from './tab-label-wrapper';\ndiff --git a/src/material/tabs/tabs-animations.ts b/src/material/tabs/tabs-animations.ts\ndeleted file mode 100644\nindex 874fcdabba838057b2637dec3f80e36824a7804a..0000000000000000000000000000000000000000\n--- a/src/material/tabs/tabs-animations.ts\n+++ /dev/null\n@@ -1,151 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by the Material tabs.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0.\n- */\n-export const matTabsAnimations: {\n-  readonly translateTab: any;\n-} = {\n-  // Represents:\n-  // trigger('translateTab', [\n-  //   // Transitions to `none` instead of 0, because some browsers might blur the content.\n-  //   state(\n-  //     'center, void, left-origin-center, right-origin-center',\n-  //     style({transform: 'none', visibility: 'visible'}),\n-  //   ),\n-\n-  //   // If the tab is either on the left or right, we additionally add a `min-height` of 1px\n-  //   // in order to ensure that the element has a height before its state changes. This is\n-  //   // necessary because Chrome does seem to skip the transition in RTL mode if the element does\n-  //   // not have a static height and is not rendered. See related issue: #9465\n-  //   state(\n-  //     'left',\n-  //     style({\n-  //       transform: 'translate3d(-100%, 0, 0)',\n-  //       minHeight: '1px',\n-\n-  //       // Normally this is redundant since we detach the content from the DOM, but if the user\n-  //       // opted into keeping the content in the DOM, we have to hide it so it isn't focusable.\n-  //       visibility: 'hidden',\n-  //     }),\n-  //   ),\n-  //   state(\n-  //     'right',\n-  //     style({\n-  //       transform: 'translate3d(100%, 0, 0)',\n-  //       minHeight: '1px',\n-  //       visibility: 'hidden',\n-  //     }),\n-  //   ),\n-\n-  //   transition(\n-  //     '* => left, * => right, left => center, right => center',\n-  //     animate('{{animationDuration}} cubic-bezier(0.35, 0, 0.25, 1)'),\n-  //   ),\n-  //   transition('void => left-origin-center', [\n-  //     style({transform: 'translate3d(-100%, 0, 0)', visibility: 'hidden'}),\n-  //     animate('{{animationDuration}} cubic-bezier(0.35, 0, 0.25, 1)'),\n-  //   ]),\n-  //   transition('void => right-origin-center', [\n-  //     style({transform: 'translate3d(100%, 0, 0)', visibility: 'hidden'}),\n-  //     animate('{{animationDuration}} cubic-bezier(0.35, 0, 0.25, 1)'),\n-  //   ]),\n-  // ])\n-\n-  /** Animation translates a tab along the X axis. */\n-  translateTab: {\n-    type: 7,\n-    name: 'translateTab',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'center, void, left-origin-center, right-origin-center',\n-        styles: {\n-          type: 6,\n-          styles: {transform: 'none', visibility: 'visible'},\n-          offset: null,\n-        },\n-      },\n-      {\n-        type: 0,\n-        name: 'left',\n-        styles: {\n-          type: 6,\n-          styles: {\n-            transform: 'translate3d(-100%, 0, 0)',\n-            minHeight: '1px',\n-            visibility: 'hidden',\n-          },\n-          offset: null,\n-        },\n-      },\n-      {\n-        type: 0,\n-        name: 'right',\n-        styles: {\n-          type: 6,\n-          styles: {\n-            transform: 'translate3d(100%, 0, 0)',\n-            minHeight: '1px',\n-            visibility: 'hidden',\n-          },\n-          offset: null,\n-        },\n-      },\n-      {\n-        type: 1,\n-        expr: '* => left, * => right, left => center, right => center',\n-        animation: {\n-          type: 4,\n-          styles: null,\n-          timings: '{{animationDuration}} cubic-bezier(0.35, 0, 0.25, 1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => left-origin-center',\n-        animation: [\n-          {\n-            type: 6,\n-            styles: {transform: 'translate3d(-100%, 0, 0)', visibility: 'hidden'},\n-            offset: null,\n-          },\n-          {\n-            type: 4,\n-            styles: null,\n-            timings: '{{animationDuration}} cubic-bezier(0.35, 0, 0.25, 1)',\n-          },\n-        ],\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => right-origin-center',\n-        animation: [\n-          {\n-            type: 6,\n-            styles: {transform: 'translate3d(100%, 0, 0)', visibility: 'hidden'},\n-            offset: null,\n-          },\n-          {\n-            type: 4,\n-            styles: null,\n-            timings: '{{animationDuration}} cubic-bezier(0.35, 0, 0.25, 1)',\n-          },\n-        ],\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n",
+  "upstream_parent": "bb7dbce92995385be39ee77517606d4006d4e07e",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/tabs/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "3c668cc988e6aa227463eb60a1d8afd45e493ce1",
+        "path": "goldens/material/tabs/index.api.md",
+        "sha256": "2b99a4cd1bce833b25efc4bb341f591874ae35a1b17a8575153256b5121e9f50",
+        "bytes": 22047
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "1517c7c19e754ed86bd7c9bf7ee5f6ef21d25afa",
+        "path": "goldens/material/tabs/index.api.md",
+        "sha256": "8ded1cbbae3421d9609803c5660e895056831386a6ae7d28a827f84777c0e425",
+        "bytes": 21954
+      }
+    },
+    {
+      "path": "src/material/tabs/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "d58ca8332a7de6af28665dd9dadd75c233321c88",
+        "path": "src/material/tabs/BUILD.bazel",
+        "sha256": "b6ae3a14b44c52383f87b3459b4ef340e2becd3c9bd8f47c5a7b6f29d74190a2",
+        "bytes": 4334
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "7363ffb981270358b569e68cecfa4987e774fafb",
+        "path": "src/material/tabs/BUILD.bazel",
+        "sha256": "582ba788cc270c14471e3259272ac88d5a459e0425212edbfb60dda776fae53f",
+        "bytes": 4304
+      }
+    },
+    {
+      "path": "src/material/tabs/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "3204fc2a672ff4f90c440b03c716012d1ef55885",
+        "path": "src/material/tabs/public-api.ts",
+        "sha256": "d361240c2793e0727d319eccfd379af6659df17fabd094055ff54b564d241791",
+        "bytes": 1140
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "6ee1c59cafee191fba471d047f6ec4a74172dc9e",
+        "path": "src/material/tabs/public-api.ts",
+        "sha256": "7a11f192d9bc5e56b0b061fc1bad1b7020766e13b1ca786679aebfdf8136813f",
+        "bytes": 1087
+      }
+    },
+    {
+      "path": "src/material/tabs/tabs-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "874fcdabba838057b2637dec3f80e36824a7804a",
+        "path": "src/material/tabs/tabs-animations.ts",
+        "sha256": "a9aeb8659e3ac7832553cd0b945cbc2e398943f7d9bdf93b08e14af67cc915d3",
+        "bytes": 4355
+      },
+      "after": null
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "a7fce5e2c39110dca64ed5f9d68f145308d4d990",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/tabs): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/tabs/index.api.md",
+      "src/material/tabs/BUILD.bazel",
+      "src/material/tabs/public-api.ts",
+      "src/material/tabs/tabs-animations.ts"
+    ],
+    "diff_sha256": "d566d053f662f5bcea9a66a10c60c94849455b7e779b26621e59bf81de6124bc",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a7fce5e2c39110dca64ed5f9d68f145308d4d990.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/tabs/tabs-animations.ts changes `export const matTabsAnimations: {`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-tabs",
+    "members": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-tabs.d.ts",
+        "sha256": "0b2cc570aba5b6f7ee39f0f7c14748741f8ea048f0f3941a5b870b43764b64ca",
+        "bytes": 48484
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-tabs.mjs",
+        "sha256": "d272c01799c1cb542e95f819b90b71fb68e89ee4b713b136c59629e8de8f8ed4",
+        "bytes": 182719
+      }
+    ],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatTabsModule",
+      "removed": [
+        "matTabsAnimations"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatTabsModule",
+      "removed": [
+        "matTabsAnimations"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+        "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+        "bytes": 2501
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+        "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+        "bytes": 3207
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+        "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+        "bytes": 2212
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "df2f0aeaba5c4bfd3bdd5e856750356800309a7644152d4a0de1e3019d34231e",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The Tabs patch removes the deprecated translateTab recipe and its API, Bazel and barrel references. The owned legacy Tabs keep their separate CSS completion and cancellation behavior. Neither the peer recipe nor its legacy spelling is an export of the packed legacy entry."
+  },
+  "g11_claim": "not-passed"
+}

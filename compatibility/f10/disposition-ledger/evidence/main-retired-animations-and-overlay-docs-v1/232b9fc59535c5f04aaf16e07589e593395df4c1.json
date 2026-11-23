@@ -1,0 +1,180 @@
+{
+  "sha": "232b9fc59535c5f04aaf16e07589e593395df4c1",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The Form Field patch only removes the deprecated transitionMessages recipe, its native module and its Bazel and API links. The owned legacy Form Field already uses native styling and does not expose either the peer recipe name or its legacy spelling. Its owned message transitions and reachable configuration do not depend on the removed recipe.",
+  "diff_sha256": "4398a015d50771c9b77a421fa9abfc70452e87fbdea0546f2ebd3c656ea3c87e",
+  "diff": "diff --git a/goldens/material/form-field/index.api.md b/goldens/material/form-field/index.api.md\nindex 927940c1be22495d323eb140541fcf2929671148..9fb294b6da769d96fb85ec2d0d6788f7357321df 100644\n--- a/goldens/material/form-field/index.api.md\n+++ b/goldens/material/form-field/index.api.md\n@@ -144,11 +144,6 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatFormField, never>;\n }\n \n-// @public @deprecated\n-export const matFormFieldAnimations: {\n-    readonly transitionMessages: any;\n-};\n-\n // @public\n export type MatFormFieldAppearance = 'fill' | 'outline';\n \ndiff --git a/src/material/form-field/BUILD.bazel b/src/material/form-field/BUILD.bazel\nindex c8d7e69c4d43c9b848876ff562dfea7237b4ccf6..9d2bbecd71f1273b300189e9b496d3a36f1ccb25 100644\n--- a/src/material/form-field/BUILD.bazel\n+++ b/src/material/form-field/BUILD.bazel\n@@ -99,7 +99,6 @@ ng_project(\n     name = \"form-field\",\n     srcs = [\n         \"form-field.ts\",\n-        \"form-field-animations.ts\",\n         \"form-field-control.ts\",\n         \"form-field-errors.ts\",\n         \"form-field-module.ts\",\ndiff --git a/src/material/form-field/form-field-animations.ts b/src/material/form-field/form-field-animations.ts\ndeleted file mode 100644\nindex d0f5f0f3dee885a656d2ede343c6461e9ebb333b..0000000000000000000000000000000000000000\n--- a/src/material/form-field/form-field-animations.ts\n+++ /dev/null\n@@ -1,54 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by the MatFormField.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matFormFieldAnimations: {\n-  readonly transitionMessages: any;\n-} = {\n-  // Represents:\n-  // trigger('transitionMessages', [\n-  //   // TODO(mmalerba): Use angular animations for label animation as well.\n-  //   state('enter', style({opacity: 1, transform: 'translateY(0%)'})),\n-  //   transition('void => enter', [\n-  //     style({opacity: 0, transform: 'translateY(-5px)'}),\n-  //     animate('300ms cubic-bezier(0.55, 0, 0.55, 0.2)'),\n-  //   ]),\n-  // ])\n-\n-  /** Animation that transitions the form field's error and hint messages. */\n-  transitionMessages: {\n-    type: 7,\n-    name: 'transitionMessages',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'enter',\n-        styles: {\n-          type: 6,\n-          styles: {opacity: 1, transform: 'translateY(0%)'},\n-          offset: null,\n-        },\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => enter',\n-        animation: [\n-          {type: 6, styles: {opacity: 0, transform: 'translateY(-5px)'}, offset: null},\n-          {type: 4, styles: null, timings: '300ms cubic-bezier(0.55, 0, 0.55, 0.2)'},\n-        ],\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\ndiff --git a/src/material/form-field/public-api.ts b/src/material/form-field/public-api.ts\nindex 6a48b8c7ee29e6cd1b855187d3b6ae2b1f2110dd..e16b3893296c5170f2b226f529b70fa5e0ab65dc 100644\n--- a/src/material/form-field/public-api.ts\n+++ b/src/material/form-field/public-api.ts\n@@ -15,4 +15,3 @@ export * from './form-field';\n export * from './form-field-module';\n export * from './form-field-control';\n export * from './form-field-errors';\n-export * from './form-field-animations';\n",
+  "upstream_parent": "aee4e923973d4f78ece4323eb712b760aef9e84c",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/form-field/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "927940c1be22495d323eb140541fcf2929671148",
+        "path": "goldens/material/form-field/index.api.md",
+        "sha256": "010b213881ac541436a744e5241335ffd594c3de429ec7c981975ef81d4563bc",
+        "bytes": 9388
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9fb294b6da769d96fb85ec2d0d6788f7357321df",
+        "path": "goldens/material/form-field/index.api.md",
+        "sha256": "7fe9090fd9e0ad8ce0f26009c513e3663553bdff1530e2399088c5d409c147d8",
+        "bytes": 9284
+      }
+    },
+    {
+      "path": "src/material/form-field/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "c8d7e69c4d43c9b848876ff562dfea7237b4ccf6",
+        "path": "src/material/form-field/BUILD.bazel",
+        "sha256": "dc229e77f8ba0df92cbc77765375698be5c452dd95a504259af18bfabb42da52",
+        "bytes": 3221
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9d2bbecd71f1273b300189e9b496d3a36f1ccb25",
+        "path": "src/material/form-field/BUILD.bazel",
+        "sha256": "d5223b9797c5aabeed016850bc6a7f26bc89124ffd4964f7ff85f4a493226d8e",
+        "bytes": 3185
+      }
+    },
+    {
+      "path": "src/material/form-field/form-field-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "d0f5f0f3dee885a656d2ede343c6461e9ebb333b",
+        "path": "src/material/form-field/form-field-animations.ts",
+        "sha256": "49dce266560733372d5398ec8b432eb5bece5cbce65041371011e12ea4c287a1",
+        "bytes": 1490
+      },
+      "after": null
+    },
+    {
+      "path": "src/material/form-field/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "6a48b8c7ee29e6cd1b855187d3b6ae2b1f2110dd",
+        "path": "src/material/form-field/public-api.ts",
+        "sha256": "ed2b1ea80e8d3e091643d396963a1a4b725acb63607963584e4ed42bcbd7de23",
+        "bytes": 568
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "e16b3893296c5170f2b226f529b70fa5e0ab65dc",
+        "path": "src/material/form-field/public-api.ts",
+        "sha256": "9db03e7f8bf9831fe0b99a2a9463b35c0356eb60f024dfdadecd602c793a1a37",
+        "bytes": 527
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "232b9fc59535c5f04aaf16e07589e593395df4c1",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/form-field): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/form-field/index.api.md",
+      "src/material/form-field/BUILD.bazel",
+      "src/material/form-field/form-field-animations.ts",
+      "src/material/form-field/public-api.ts"
+    ],
+    "diff_sha256": "b435b16a63a589b48b7641b71b25afa8ab10c2e46be520036a1cbff566e734c8",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/232b9fc59535c5f04aaf16e07589e593395df4c1.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/form-field/form-field-animations.ts changes `export const matFormFieldAnimations: {`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-form-field",
+    "members": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-form-field.d.ts",
+        "sha256": "721dd56b219aa13310d1d9e879e4621c082ce18ecc5a69f2b07e5739335abc56",
+        "bytes": 16217
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs",
+        "sha256": "c0ebcbd8e7fec09cfc65e0d5f74f80e65d591a72400d4110197e40ff3eac946d",
+        "bytes": 102300
+      }
+    ],
+    "recipe_name_comment_mentions": [],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": []
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatFormFieldModule",
+      "removed": [
+        "matFormFieldAnimations"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatFormFieldModule",
+      "removed": [
+        "matFormFieldAnimations"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+        "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+        "bytes": 30094
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+        "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+        "bytes": 1375
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "4398a015d50771c9b77a421fa9abfc70452e87fbdea0546f2ebd3c656ea3c87e",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The Form Field patch only removes the deprecated transitionMessages recipe, its native module and its Bazel and API links. The owned legacy Form Field already uses native styling and does not expose either the peer recipe name or its legacy spelling. Its owned message transitions and reachable configuration do not depend on the removed recipe."
+  },
+  "g11_claim": "not-passed"
+}

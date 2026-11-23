@@ -1,0 +1,223 @@
+{
+  "sha": "65c9b5ec76982cdb16cd92c17a9d7c747549760c",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream removals retire the deprecated Dialog animation recipe and its now-unused config import. The packed legacy Dialog already omits the animation recipe. Its public _defaultParams and defaultParams are local engine-free timing data used by both the legacy default config and the CSS-driven container. Removing those values, unlike dropping the peer recipe, would change the historical API and owned duration defaults. Retain the local timing values.",
+  "diff_sha256": "2a8771b60443f75161a9bc352543bf6cc70c001a0862127d25a49f5d51ea06c0",
+  "diff": "diff --git a/goldens/material/dialog/index.api.md b/goldens/material/dialog/index.api.md\nindex ce48b5bfbf1f703bada048d058cf8b75948ead02..3f305d38ef4b9830ad28fb39d32fbb544e88565e 100644\n--- a/goldens/material/dialog/index.api.md\n+++ b/goldens/material/dialog/index.api.md\n@@ -38,14 +38,6 @@ export type AutoFocusTarget = 'dialog' | 'first-tabbable' | 'first-heading';\n // @public\n export function _closeDialogVia<R>(ref: MatDialogRef<R>, interactionType: FocusOrigin, result?: R): void;\n \n-// @public @deprecated\n-export const _defaultParams: {\n-    params: {\n-        enterAnimationDuration: string;\n-        exitAnimationDuration: string;\n-    };\n-};\n-\n // @public\n export interface DialogPosition {\n     bottom?: string;\n@@ -103,11 +95,6 @@ export class MatDialogActions extends MatDialogLayoutSection {\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatDialogActions, never>;\n }\n \n-// @public @deprecated\n-export const matDialogAnimations: {\n-    readonly dialogContainer: any;\n-};\n-\n // @public\n export class MatDialogClose implements OnInit, OnChanges {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/dialog/BUILD.bazel b/src/material/dialog/BUILD.bazel\nindex 9f5a57fb7a1d376c362aff8848e6afcb7ce31563..b62763a2b168fe04021616eca4f2a593ba948470 100644\n--- a/src/material/dialog/BUILD.bazel\n+++ b/src/material/dialog/BUILD.bazel\n@@ -73,7 +73,6 @@ ng_project(\n     name = \"dialog\",\n     srcs = [\n         \"dialog.ts\",\n-        \"dialog-animations.ts\",\n         \"dialog-config.ts\",\n         \"dialog-container.ts\",\n         \"dialog-content-directives.ts\",\ndiff --git a/src/material/dialog/dialog-animations.ts b/src/material/dialog/dialog-animations.ts\ndeleted file mode 100644\nindex cd7ef6b4433b5301a9e43383bf5221de085b8809..0000000000000000000000000000000000000000\n--- a/src/material/dialog/dialog-animations.ts\n+++ /dev/null\n@@ -1,118 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Default parameters for the animation for backwards compatibility.\n- * @docs-private\n- * @deprecated Will stop being exported.\n- * @breaking-change 21.0.0\n- */\n-export const _defaultParams = {\n-  params: {enterAnimationDuration: '150ms', exitAnimationDuration: '75ms'},\n-};\n-\n-/**\n- * Animations used by MatDialog.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matDialogAnimations: {\n-  readonly dialogContainer: any;\n-} = {\n-  // Represents:\n-  // trigger('dialogContainer', [\n-  //   // Note: The `enter` animation transitions to `transform: none`, because for some reason\n-  //   // specifying the transform explicitly, causes IE both to blur the dialog content and\n-  //   // decimate the animation performance. Leaving it as `none` solves both issues.\n-  //   state('void, exit', style({opacity: 0, transform: 'scale(0.7)'})),\n-  //   state('enter', style({transform: 'none'})),\n-  //   transition(\n-  //     '* => enter',\n-  //     group([\n-  //       animate(\n-  //         '{{enterAnimationDuration}} cubic-bezier(0, 0, 0.2, 1)',\n-  //         style({transform: 'none', opacity: 1}),\n-  //       ),\n-  //       query('@*', animateChild(), {optional: true}),\n-  //     ]),\n-  //     _defaultParams,\n-  //   ),\n-  //   transition(\n-  //     '* => void, * => exit',\n-  //     group([\n-  //       animate('{{exitAnimationDuration}} cubic-bezier(0.4, 0.0, 0.2, 1)', style({opacity: 0})),\n-  //       query('@*', animateChild(), {optional: true}),\n-  //     ]),\n-  //     _defaultParams,\n-  //   ),\n-  // ])\n-\n-  /** Animation that is applied on the dialog container by default. */\n-  dialogContainer: {\n-    type: 7,\n-    name: 'dialogContainer',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'void, exit',\n-        styles: {type: 6, styles: {opacity: 0, transform: 'scale(0.7)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'enter',\n-        styles: {type: 6, styles: {transform: 'none'}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: '* => enter',\n-        animation: {\n-          type: 3,\n-          steps: [\n-            {\n-              type: 4,\n-              styles: {type: 6, styles: {transform: 'none', opacity: 1}, offset: null},\n-              timings: '{{enterAnimationDuration}} cubic-bezier(0, 0, 0.2, 1)',\n-            },\n-            {\n-              type: 11,\n-              selector: '@*',\n-              animation: {type: 9, options: null},\n-              options: {optional: true},\n-            },\n-          ],\n-          options: null,\n-        },\n-        options: {params: {enterAnimationDuration: '150ms', exitAnimationDuration: '75ms'}},\n-      },\n-      {\n-        type: 1,\n-        expr: '* => void, * => exit',\n-        animation: {\n-          type: 3,\n-          steps: [\n-            {\n-              type: 4,\n-              styles: {type: 6, styles: {opacity: 0}, offset: null},\n-              timings: '{{exitAnimationDuration}} cubic-bezier(0.4, 0.0, 0.2, 1)',\n-            },\n-            {\n-              type: 11,\n-              selector: '@*',\n-              animation: {type: 9, options: null},\n-              options: {optional: true},\n-            },\n-          ],\n-          options: null,\n-        },\n-        options: {params: {enterAnimationDuration: '150ms', exitAnimationDuration: '75ms'}},\n-      },\n-    ],\n-    options: {},\n-  },\n-};\ndiff --git a/src/material/dialog/dialog-config.ts b/src/material/dialog/dialog-config.ts\nindex 0d04af221c67d2bdce87f401d3dd2f60b14dbea5..0cfb0ae86234db4c319e7e791a4153acb57562de 100644\n--- a/src/material/dialog/dialog-config.ts\n+++ b/src/material/dialog/dialog-config.ts\n@@ -10,7 +10,6 @@ import {ViewContainerRef, Injector} from '@angular/core';\n import {Direction} from '@angular/cdk/bidi';\n import {ScrollStrategy} from '@angular/cdk/overlay';\n import {DialogConfig} from '@angular/cdk/dialog';\n-import {_defaultParams} from './dialog-animations';\n \n /** Options for where to set focus to automatically on dialog open */\n export type AutoFocusTarget = 'dialog' | 'first-tabbable' | 'first-heading';\ndiff --git a/src/material/dialog/public-api.ts b/src/material/dialog/public-api.ts\nindex 7dacb9ce8c7c7f99839c320bf98b17e24cac1068..4ea436d02c713fdeada839e9e03cd75b9afd9a57 100644\n--- a/src/material/dialog/public-api.ts\n+++ b/src/material/dialog/public-api.ts\n@@ -17,4 +17,3 @@ export {\n } from './dialog-content-directives';\n export {MatDialogContainer} from './dialog-container';\n export * from './dialog-module';\n-export {matDialogAnimations, _defaultParams} from './dialog-animations';\n",
+  "upstream_parent": "3d89dfc3e9db1bc3acf168e517611ec2ac4ef121",
+  "upstream_file_images": [
+    {
+      "path": "goldens/material/dialog/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "ce48b5bfbf1f703bada048d058cf8b75948ead02",
+        "path": "goldens/material/dialog/index.api.md",
+        "sha256": "15a790ba999a2b23caa16e4438620d68a2e3cf4c6c35e5e66e5edff3dc137681",
+        "bytes": 9677
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "3f305d38ef4b9830ad28fb39d32fbb544e88565e",
+        "path": "goldens/material/dialog/index.api.md",
+        "sha256": "6e4ff69b3c9eb953b2b14acbcbe1959c1edfbd1d30832002349d3716bf5c9832",
+        "bytes": 9421
+      }
+    },
+    {
+      "path": "src/material/dialog/BUILD.bazel",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "9f5a57fb7a1d376c362aff8848e6afcb7ce31563",
+        "path": "src/material/dialog/BUILD.bazel",
+        "sha256": "ff793cb66ecb18d509237277c78a10e070a5286dff4e570c0a27432b33f27df2",
+        "bytes": 2947
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "b62763a2b168fe04021616eca4f2a593ba948470",
+        "path": "src/material/dialog/BUILD.bazel",
+        "sha256": "c6978be9348678397969e9f89eba6298472e2faf5fa1e04121257425b8ce18c2",
+        "bytes": 2915
+      }
+    },
+    {
+      "path": "src/material/dialog/dialog-animations.ts",
+      "status": "D",
+      "before": {
+        "mode": "100644",
+        "oid": "cd7ef6b4433b5301a9e43383bf5221de085b8809",
+        "path": "src/material/dialog/dialog-animations.ts",
+        "sha256": "d4ff8b3410774395894c3f2e6ecb865d1c64c76be59892bb81c4c08b43f4401b",
+        "bytes": 3517
+      },
+      "after": null
+    },
+    {
+      "path": "src/material/dialog/dialog-config.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "0d04af221c67d2bdce87f401d3dd2f60b14dbea5",
+        "path": "src/material/dialog/dialog-config.ts",
+        "sha256": "5b07a4987181223d52b55499411377e4e8e26940abadd5d50a5e6b9929bf6465",
+        "bytes": 5314
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "0cfb0ae86234db4c319e7e791a4153acb57562de",
+        "path": "src/material/dialog/dialog-config.ts",
+        "sha256": "cc06578f87663a073b95bc3eccef5603143754f031b1ff3f0d839d5eb12e800e",
+        "bytes": 5262
+      }
+    },
+    {
+      "path": "src/material/dialog/public-api.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "7dacb9ce8c7c7f99839c320bf98b17e24cac1068",
+        "path": "src/material/dialog/public-api.ts",
+        "sha256": "036a16e2a04918d973af10eea70d2d1d542f9f7b94ab429062efe639f069895f",
+        "bytes": 577
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4ea436d02c713fdeada839e9e03cd75b9afd9a57",
+        "path": "src/material/dialog/public-api.ts",
+        "sha256": "48d77693d574f60439024ebb7d20f7f73d397a9ac7fa28dc619a6a5fc2eb7577",
+        "bytes": 504
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "65c9b5ec76982cdb16cd92c17a9d7c747549760c",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/dialog): remove deprecated animation definitions",
+    "files": [
+      "goldens/material/dialog/index.api.md",
+      "src/material/dialog/BUILD.bazel",
+      "src/material/dialog/dialog-animations.ts",
+      "src/material/dialog/dialog-config.ts",
+      "src/material/dialog/public-api.ts"
+    ],
+    "diff_sha256": "39fa961fc69ce2a009e4f81e04bb8db2d7370b3177eef60198693b4e7d2e2456",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/65c9b5ec76982cdb16cd92c17a9d7c747549760c.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/dialog/dialog-animations.ts changes `export const _defaultParams = {`. That line is not in the legacy sources. @angular/material/dialog is exercised by projects/ngx-material-legacy/legacy-dialog/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/dialog imported by projects/ngx-material-legacy/legacy-dialog/public-api.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": {
+    "artifact_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "examined_emitted_source_and_declarations": 90,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    },
+    "export": "./legacy-dialog",
+    "members": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-dialog.d.ts",
+        "sha256": "4aec6ce21254749d13869f3f38ac211cd0cd231d8f96cbf702a242d9ef477ef3",
+        "bytes": 22834
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-dialog.mjs",
+        "sha256": "c1ec7a4cb30ce0b9e5174f0aec072bd6a2a10dd2becdba90c794b880a71b44d8",
+        "bytes": 82768
+      }
+    ],
+    "recipe_name_comment_mentions": [
+      {
+        "path": "package/types/ngx-compat-material-legacy-legacy-dialog.d.ts",
+        "line": 140,
+        "text": "* `matDialogAnimations` / `matLegacyDialogAnimations` recipes live under"
+      }
+    ],
+    "authored_source_checked": 1008,
+    "authored_recipe_name_comment_mentions": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+        "line": 11,
+        "text": "* `matDialogAnimations` / `matLegacyDialogAnimations` recipes live under"
+      }
+    ]
+  },
+  "installed_material_export_scope": {
+    "22.1.7": {
+      "probe_sha256": "79754c820f58f8fcf0f80890def1c0f759acafec2dce1701e539c1f04ea7cb27",
+      "retained": "MatDialogModule",
+      "removed": [
+        "matDialogAnimations",
+        "_defaultParams"
+      ]
+    },
+    "22.3.0": {
+      "probe_sha256": "03ed3d9da3d618ee8962721199f774525d9e6985519458581b57bd391283cd89",
+      "retained": "MatDialogModule",
+      "removed": [
+        "matDialogAnimations",
+        "_defaultParams"
+      ]
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog-animation-params.ts",
+        "sha256": "8c0160584629786ab3f7babb1060d526952238c58455989c7b6ced6ef59a619f",
+        "bytes": 775
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+        "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+        "bytes": 1780
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+        "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+        "bytes": 10390
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
+        "sha256": "273dd4fd713136586b30790fa9ff4d7cc5d8ac0e77d61f5c6c9be9f552529fc3",
+        "bytes": 1877
+      },
+      {
+        "path": "projects/ngx-material-legacy/package.json",
+        "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+        "bytes": 1391
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "2a8771b60443f75161a9bc352543bf6cc70c001a0862127d25a49f5d51ea06c0",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream removals retire the deprecated Dialog animation recipe and its now-unused config import. The packed legacy Dialog already omits the animation recipe. Its public _defaultParams and defaultParams are local engine-free timing data used by both the legacy default config and the CSS-driven container. Removing those values, unlike dropping the peer recipe, would change the historical API and owned duration defaults. Retain the local timing values."
+  },
+  "g11_claim": "not-passed"
+}

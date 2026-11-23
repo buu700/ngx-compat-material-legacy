@@ -1,0 +1,132 @@
+{
+  "sha": "f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The three upstream files add guidance for the existing CDK popover configuration, decorate the existing usePopover member with a doc comment, and remove the corresponding undocumented marker in the golden. There is no source change to the runtime overlay defaults, location strategy or directive inputs. The authored callers delegate to CDK and need no implementation change for the documentation patch.",
+  "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
+  "diff": "diff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex d310084625c499ea438229e5ee5dd2a8f829361c..2a4176493bbe61ceb225496b7aab4a3603473fd2 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -437,7 +437,6 @@ export class OverlayContainer implements OnDestroy {\n \n // @public\n export interface OverlayDefaultConfig {\n-    // (undocumented)\n     usePopover?: boolean;\n }\n \ndiff --git a/src/cdk/overlay/overlay.md b/src/cdk/overlay/overlay.md\nindex 0483fab5801b564bda19cb0b4bbb06b5dc29b188..1d0863b4766928bc2e54ab2b62fdc0263e833e53 100644\n--- a/src/cdk/overlay/overlay.md\n+++ b/src/cdk/overlay/overlay.md\n@@ -89,8 +89,57 @@ on how scroll events are detected and dispatched.\n \n ### The overlay container\n The `OverlayContainer` provides a handle to the container element in which all individual overlay\n-elements are rendered. By default, the overlay container is appended directly to the document body\n-so that an overlay is never clipped by an `overflow: hidden` parent.\n+elements are rendered. By default, the overlay container is appended directly to the document body.\n+\n+In supported browsers, the CDK renders overlays as native\n+[Popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) elements.\n+The `OverlayContainer` acts as the default insertion point for these elements, but because they are\n+rendered as popovers, the browser automatically promotes them to the top layer. This natively\n+bypasses `z-index` and `overflow: hidden` clipping issues without needing complex DOM stacking\n+workarounds.\n+\n+If a browser does not support the Popover API, the CDK falls back to the traditional\n+behavior where appending to the `OverlayContainer` is the only way to avoid clipping.\n+\n+You can explicitly configure the popover behavior using the `usePopover` option when creating an\n+overlay. If you need to globally disable the popover behavior, you can provide the\n+`OVERLAY_DEFAULT_CONFIG` injection token:\n+\n+```ts\n+import {OVERLAY_DEFAULT_CONFIG} from '@angular/cdk/overlay';\n+\n+bootstrapApplication(MyApp, {\n+  providers: [\n+    {provide: OVERLAY_DEFAULT_CONFIG, useValue: {usePopover: false}}\n+  ]\n+});\n+```\n+\n+#### Popover DOM location\n+When an overlay is rendered as a native popover, it doesn't strictly need to be placed inside the\n+`OverlayContainer` to escape `overflow: hidden` containers. The `FlexibleConnectedPositionStrategy`\n+allows you to change where the popover is inserted in the DOM via the `withPopoverLocation()` method.\n+\n+This is particularly beneficial for accessibility. By injecting the popover directly next to its\n+trigger element in the DOM structure, the DOM sequence naturally follows the visual logical order,\n+while the browser continues to render the popover on top of everything.\n+\n+If you are using the `cdkConnectedOverlay` directive, you can configure this using the\n+`cdkConnectedOverlayUsePopover` input. The supported locations are:\n+- `'global'` (default): Inserts the popover inside the `OverlayContainer`.\n+- `'inline'`: Inserts the popover in the DOM immediately following its trigger element.\n+- `{type: 'parent', element: HTMLElement}`: Inserts the popover as a child of a specific custom element.\n+\n+```html\n+<!-- Inserts the overlay popover right next to the trigger button in the DOM -->\n+<button cdkOverlayOrigin #trigger=\"cdkOverlayOrigin\">Open Menu</button>\n+<ng-template cdkConnectedOverlay\n+             [cdkConnectedOverlayOrigin]=\"trigger\"\n+             [cdkConnectedOverlayOpen]=\"isOpen\"\n+             cdkConnectedOverlayUsePopover=\"inline\">\n+  <div class=\"menu-panel\">Menu content</div>\n+</ng-template>\n+```\n \n #### Full-screen overlays\n The `FullscreenOverlayContainer` is an alternative to `OverlayContainer` that supports correct\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 6584da5817634f6072ae0c7fbd8be752e618ecc4..77c061fac1cfd177f719ff3950dbfd752b6b1312 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -34,6 +34,7 @@ import {ScrollStrategyOptions} from './scroll/index';\n \n /** Object used to configure the default options for overlays. */\n export interface OverlayDefaultConfig {\n+  /** Whether overlays should be rendered inside popovers by default. */\n   usePopover?: boolean;\n }\n \n",
+  "upstream_parent": "6accbf33a931d6e0c22b7995318632e7dfdc2054",
+  "upstream_file_images": [
+    {
+      "path": "goldens/cdk/overlay/index.api.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "d310084625c499ea438229e5ee5dd2a8f829361c",
+        "path": "goldens/cdk/overlay/index.api.md",
+        "sha256": "9aea70d43a9e6bf30966b2c7558f85714c00e4df304a5bdc9159c5531966c5c0",
+        "bytes": 24444
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "2a4176493bbe61ceb225496b7aab4a3603473fd2",
+        "path": "goldens/cdk/overlay/index.api.md",
+        "sha256": "02ba8a245ecbf385da6e1bd4ef5ff73637218db0efaf1fca21e81c77829c3389",
+        "bytes": 24422
+      }
+    },
+    {
+      "path": "src/cdk/overlay/overlay.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "0483fab5801b564bda19cb0b4bbb06b5dc29b188",
+        "path": "src/cdk/overlay/overlay.md",
+        "sha256": "5b71266a8ae7f38a506389acb41c5987007804e6fdd6d1772bb96802b5c312a8",
+        "bytes": 5258
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "1d0863b4766928bc2e54ab2b62fdc0263e833e53",
+        "path": "src/cdk/overlay/overlay.md",
+        "sha256": "1d01976304c574e1d94350d85520be9ee8181c3dfcca140a6ce44fb3ff920ac7",
+        "bytes": 7654
+      }
+    },
+    {
+      "path": "src/cdk/overlay/overlay.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "6584da5817634f6072ae0c7fbd8be752e618ecc4",
+        "path": "src/cdk/overlay/overlay.ts",
+        "sha256": "9a9c73cd984f7776b5b2c3ffdfc87322297d470233de33eed78e6d94fc22908b",
+        "bytes": 5062
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "77c061fac1cfd177f719ff3950dbfd752b6b1312",
+        "path": "src/cdk/overlay/overlay.ts",
+        "sha256": "f1863fe3bb5a57526b20a839d976eb9339cb152efcd9205a429a111986c41fb7",
+        "bytes": 5135
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8",
+    "bucket": "behavior-semantic",
+    "subject": "docs(cdk/overlay): add popover to docs (#33434)",
+    "files": [
+      "goldens/cdk/overlay/index.api.md",
+      "src/cdk/overlay/overlay.md",
+      "src/cdk/overlay/overlay.ts"
+    ],
+    "diff_sha256": "8962b6f783294568210c80c447438bcdb54a85c41204d4bdb6a0d2c7987872be",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in goldens/cdk/overlay/index.api.md changes `docs(cdk/overlay): add popover to docs (#33434)`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/cdk",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "source_checkpoint": "0f21c1da2a6a61de0fdc5d933fc6584ed3fd24b9",
+  "current_artifact_scope": null,
+  "installed_material_export_scope": null,
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "README.md",
+        "sha256": "768e9211450681ba5fd7a93ae9c4eb610960670e6d2bc3b2d5a2fb987637d55c",
+        "bytes": 7527
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+        "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+        "bytes": 43286
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+        "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+        "bytes": 47471
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+        "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+        "bytes": 35876
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The three upstream files add guidance for the existing CDK popover configuration, decorate the existing usePopover member with a doc comment, and remove the corresponding undocumented marker in the golden. There is no source change to the runtime overlay defaults, location strategy or directive inputs. The authored callers delegate to CDK and need no implementation change for the documentation patch."
+  },
+  "g11_claim": "not-passed"
+}
