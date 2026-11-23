@@ -44,7 +44,8 @@ class CurrentBraceReceiptTests(TestCase):
    return m.private_npm_current_brace_validation(self.root,self.triage if triage is None else triage,self.binding if binding is None else binding)
  def test_positive_and_unsealed_fail(self):
   result=self.subject();self.assertEqual(set(result['findings']),set(m.NPM_CURRENT_BRACE_IDS));self.assertFalse(result['binding']['runtime_validation_claimed']);result['assert_current']()
-  with self.assertRaisesRegex(ValueError,'unsealed'):m.private_npm_current_brace_validation(self.root,self.triage,self.binding)
+  with mock.patch.object(m,'NPM_CURRENT_BRACE_MANIFEST_SHA256','unsealed'):
+   with self.assertRaisesRegex(ValueError,'unsealed'):m.private_npm_current_brace_validation(self.root,self.triage,self.binding)
  def test_missing_or_changed_receipt_policy_boundary_and_historical(self):
   paths=['compatibility/rc/triage-011.json','SECURITY.md','compatibility/rc/boundary.json','compatibility/rc/tool-advisory-triage/brace-profile-validation/item-00.json']
   for name in paths:
