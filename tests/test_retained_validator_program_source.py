@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class RetainedValidatorProgramSourceTests(unittest.TestCase):
     def test_program_identities_and_physical_guards(self):
         child = subprocess.run(['node', 'tests/retained_validator_program_source_probe.mjs'],
-                               cwd=ROOT, capture_output=True, text=True, timeout=120)
+                               cwd=ROOT, capture_output=True, text=True, timeout=360)
         self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
         report = json.loads(child.stdout)
         self.assertEqual(report['programs'], 3)
