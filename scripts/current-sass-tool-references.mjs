@@ -266,6 +266,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes:1100};
   const chipMatrixReadersRef={path:'compatibility/rc/main-current-chip-lifecycle-matrix-source-v1.json',sha256:'86807d267b14f2bcb851c7a1da5aaa509dbc05489b2b2eb254323efb9e411815',bytes:3520};
   const registeredEvidenceRef={path:'compatibility/rc/main-current-registered-native-evidence-source-v1.json',sha256:'17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10',bytes:12288};
+  const dialogCloseRef={path:'compatibility/rc/main-current-dialog-close-aria-source-v1.json',sha256:'8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e',bytes:7727};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -443,6 +444,22 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
     ['README.md'],
    ]],
+   [dialogCloseRef,'main current Dialog close accessibility transitions',[
+    ['projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts'],
+    ['projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts'],
+    ['compatibility/f10/disposition-ledger/evidence/main-legacy-dialog-aria-disabled-v1.json','compatibility/f10/disposition-ledger/ledger.json'],
+    ['scripts/dialog-title-source-context.mjs','scripts/prepare-bidi-physical-epoch.mjs'],
+    [
+     'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-1.gz',
+     'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-2.gz',
+     'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-3.gz',
+     'compatibility/rc/qualification/api-dialog-close-aria-v1/transition.json',
+     'scripts/api-combined-d70-image.mjs',
+     'scripts/api-dialog-close-aria-image.mjs',
+     'scripts/api-form-field-label-lifetime-image.mjs',
+     'scripts/api-form-field-peer-state-image.mjs',
+    ],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -463,7 +480,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/rc/datepicker-range-end-main-rc0-exception.json',
    'scripts/datepicker-range-end-release-exception.mjs',
    'tests/datepicker-range-end-release-exception.test.mjs',
-   'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json']);
+   'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-legacy-dialog-aria-disabled-v1.json',
+   'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-1.gz',
+   'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-2.gz',
+   'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-3.gz',
+   'compatibility/rc/qualification/api-dialog-close-aria-v1/transition.json',
+   'scripts/api-dialog-close-aria-image.mjs']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
   const frames=new Map();
@@ -2996,7 +3019,7 @@ assert.deepEqual(v4.product_paths,[]);
   const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0',
    '-c', 'maintenance.auto=0', ...args], {cwd: root, env, encoding: 'utf8'}).trim();
   assert.equal(git('rev-list', '--parents', '-n', '1', commit), commit + ' ' + parent);
-  assert.equal(git('log', '--format=%H', parent + '..HEAD', '--', path), commit);
+  assert.equal(git('log', '--format=%H', parent + '..' + toolHistoryEnd(path), '--', path), commit);
   const history = gitImages(root, [{commit: parent, path}, {commit, path}]);
   const old = history.get(parent + ':' + path);
   const current = history.get(commit + ':' + path);

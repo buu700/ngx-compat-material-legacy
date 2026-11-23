@@ -335,6 +335,8 @@ class CurrentSassToolReferences:
                 sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
             chip_matrix_readers_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-matrix-source-v1.json',sha256='86807d267b14f2bcb851c7a1da5aaa509dbc05489b2b2eb254323efb9e411815',bytes=3520)
             registered_evidence_ref = dict(path='compatibility/rc/main-current-registered-native-evidence-source-v1.json',sha256='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10',bytes=12288)
+            dialog_close_ref = dict(path='compatibility/rc/main-current-dialog-close-aria-source-v1.json',
+                sha256='8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e', bytes=7727)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -512,6 +514,23 @@ class CurrentSassToolReferences:
                     ],
                     ['README.md'],
                 ]),
+                (dialog_close_ref,'main current Dialog close accessibility transitions',[
+                    ['projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts'],
+                    ['projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts'],
+                    ['compatibility/f10/disposition-ledger/evidence/main-legacy-dialog-aria-disabled-v1.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                    ['scripts/dialog-title-source-context.mjs','scripts/prepare-bidi-physical-epoch.mjs'],
+                    [
+                     'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-1.gz',
+                     'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-2.gz',
+                     'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-3.gz',
+                     'compatibility/rc/qualification/api-dialog-close-aria-v1/transition.json',
+                     'scripts/api-combined-d70-image.mjs',
+                     'scripts/api-dialog-close-aria-image.mjs',
+                     'scripts/api-form-field-label-lifetime-image.mjs',
+                     'scripts/api-form-field-peer-state-image.mjs',
+                    ],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -532,7 +551,13 @@ class CurrentSassToolReferences:
                 'compatibility/rc/datepicker-range-end-main-rc0-exception.json',
                 'scripts/datepicker-range-end-release-exception.mjs',
                 'tests/datepicker-range-end-release-exception.test.mjs',
-                'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json'}
+                'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-dialog-aria-disabled-v1.json',
+                'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-1.gz',
+                'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-2.gz',
+                'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-3.gz',
+                'compatibility/rc/qualification/api-dialog-close-aria-v1/transition.json',
+                'scripts/api-dialog-close-aria-image.mjs'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
@@ -4010,7 +4035,7 @@ class CurrentSassToolReferences:
                     cwd=self.root, env=env, text=True).strip()
 
             assert git('rev-list', '--parents', '-n', '1', commit) == commit + ' ' + parent
-            assert git('log', '--format=%H', parent + '..HEAD', '--', path) == commit
+            assert git('log', '--format=%H', parent + '..' + self._tool_history_end(path), '--', path) == commit
             history = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
             old, current = history[(parent, path)], history[(commit, path)]
             assert len(continuation['edits']) == 1 and _edited(old, continuation['edits']) == current
