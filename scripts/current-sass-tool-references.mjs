@@ -948,6 +948,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   appendComponentReview(['historical-fixture-semantics',
    '784ca4985ed5d9f0ae1961449a7e12550d94b4bfbd41d226ee47bf233210ae28',1655,
    'Current historical fixture and private scheduler source reviews',13]);
+  appendComponentReview(['factories-and-virtual-table',
+   '785eb0d49abb70354dafeac83fe9250249e32b459897470b5f9e3b2ebf84d225',1302,
+   'Current source decisions for retained factories and virtual table fixtures',6]);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
