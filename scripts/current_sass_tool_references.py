@@ -537,21 +537,46 @@ class CurrentSassToolReferences:
             assert packed_behavior['before'] == tooltip_owned['steps'][-1]['after']
             assert len(packed_behavior['step']['changed_sha_ids']) == 8
             disposition_ledger['steps'].append(packed_behavior['step'])
+            overlay_lifecycle = json.loads(self._member(dict(
+                path='compatibility/rc/main-current-overlay-lifecycle-review-v1.json',
+                sha256='4caa2165cc3f6486cf75935bf7456896009c09e5c132fbd4c6818fdfecab9bff', bytes=5234)))
+            assert overlay_lifecycle['schema_version'] == 1 and overlay_lifecycle['line'] == 'main'
+            assert overlay_lifecycle['role'] == 'main-current-overlay-lifecycle-qualification-source'
+            assert overlay_lifecycle['source_only'] is True and overlay_lifecycle['artifact_or_audit_admission_granted'] is False
+            assert overlay_lifecycle['before'] == packed_behavior['step']['after']
+            lifecycle_step = overlay_lifecycle['step']
+            assert lifecycle_step['changed_sha_ids'] == ['b3e4d576b9f0060bb1110766d74c982e4620b2a6',
+                '52720a368855b1fd2baaab8263341060a77a7173']
+            lifecycle_programs = ['scripts/rc_acceptance.py','scripts/upstream-overlay-inherited-evidence.mjs']
+            assert [row['path'] for row in overlay_lifecycle['programs']] == lifecycle_programs
+            lifecycle_fixtures = {row['path']: row for row in overlay_lifecycle['fixtures']}
+            assert len(overlay_lifecycle['support_paths']) == 6
+            assert admission_git('diff','--name-only','--no-renames',lifecycle_step['parent'],lifecycle_step['commit']).splitlines() == sorted(
+                [overlay_lifecycle['before']['path'],*lifecycle_programs,*lifecycle_fixtures,*overlay_lifecycle['support_paths']])
+            disposition_ledger['steps'].append(lifecycle_step)
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
             assert [ref['path'] for ref in tooltip_fixtures] == ['testing/overlay-inherited/consumer.ts',
                 'testing/overlay-inherited/contracts-fixture.mjs']
+            assert list(lifecycle_fixtures) == [ref['path'] for ref in tooltip_fixtures]
             for after in tooltip_fixtures:
                 path = after['path']
                 before = next(ref for ref in tooltip_aria['step']['evidence'] if ref['path'] == path)
-                fixture_first, fixture_latest = tooltip_aria['step']['commit'], tooltip_runtime_step['commit']
-                assert admission_git('log','--format=%H','--reverse',fixture_first+'..HEAD','--',path).splitlines() == [fixture_latest]
-                fixture_images = _git_images(self.root, [dict(commit=commit,path=path) for commit in (fixture_first,fixture_latest)])
+                lifecycle_fixture = lifecycle_fixtures[path]
+                assert lifecycle_fixture['before'] == after
+                fixture_first, fixture_next = tooltip_aria['step']['commit'], tooltip_runtime_step['commit']
+                assert admission_git('log','--format=%H','--reverse',fixture_first+'..HEAD','--',path).splitlines() == [
+                    fixture_next,lifecycle_step['commit']]
+                cuts = (fixture_first,fixture_next,lifecycle_step['parent'],lifecycle_step['commit'])
+                fixture_images = _git_images(self.root,[dict(commit=cut,path=path) for cut in cuts])
                 fixture_prior = fixture_images[fixture_first,path]
+                fixture_previous = fixture_images[fixture_next,path]
                 _matches(fixture_prior,before)
-                assert self._member(after) == fixture_images[fixture_latest,path]
-                tooltip_fixture_comparisons[path] = (before,fixture_prior)
+                _matches(fixture_previous,after)
+                assert fixture_previous == fixture_images[lifecycle_step['parent'],path]
+                assert self._member(lifecycle_fixture['after']) == fixture_images[lifecycle_step['commit'],path]
+                tooltip_fixture_comparisons[path] = [(before,fixture_prior),(after,fixture_previous)]
             current_review_ref = dict(path='compatibility/rc/main-current-build-and-test-review-programs-v1.json',
                 sha256='b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71', bytes=3455)
             current_review_raw = self._member(current_review_ref)
@@ -649,8 +674,9 @@ class CurrentSassToolReferences:
                     current = images[commit, path]
                     _matches(current, after)
                     for ref in evidence:
-                        fixture_comparison = tooltip_fixture_comparisons.get(ref['path'])
-                        evidence_bytes = fixture_comparison[1] if fixture_comparison and ref == fixture_comparison[0] else self._member(ref)
+                        fixture_comparisons = tooltip_fixture_comparisons.get(ref['path'], [])
+                        archived_bytes = next((image for identity,image in fixture_comparisons if identity == ref),None)
+                        evidence_bytes = self._member(ref) if archived_bytes is None else archived_bytes
                         assert evidence_bytes == images[commit, ref['path']]
                 assert self._read(path) == current
                 self._terminal_sass_readers[path] = (before, after, old, current, base)
@@ -811,6 +837,12 @@ class CurrentSassToolReferences:
                 step = dict(commit=overlay_commit,parent=overlay_parent,before=before,after=after)
                 verifier_programs[path] = dict(path=path,before=prior_overlay_program['before'] if prior_overlay_program else before,
                     steps=[*(prior_overlay_program['steps'] if prior_overlay_program else []),step])
+            for lifecycle_program in overlay_lifecycle['programs']:
+                path = lifecycle_program['path']
+                program_steps = verifier_programs[path]['steps']
+                assert program_steps[-1]['after'] == lifecycle_program['before']
+                program_steps.append(dict(commit=lifecycle_step['commit'],parent=lifecycle_step['parent'],
+                    before=lifecycle_program['before'],after=lifecycle_program['after']))
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,

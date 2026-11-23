@@ -463,19 +463,44 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(packedBehavior.before,tooltipOwned.steps.at(-1).after);
   assert.equal(packedBehavior.step.changed_sha_ids.length,8);
   dispositionLedger.steps.push(packedBehavior.step);
+  const overlayLifecycle=JSON.parse(member({path:'compatibility/rc/main-current-overlay-lifecycle-review-v1.json',
+   sha256:'4caa2165cc3f6486cf75935bf7456896009c09e5c132fbd4c6818fdfecab9bff',bytes:5234}));
+  assert.equal(overlayLifecycle.schema_version,1);
+  assert.equal(overlayLifecycle.role,'main-current-overlay-lifecycle-qualification-source');
+  assert.equal(overlayLifecycle.line,'main');
+  assert.equal(overlayLifecycle.source_only,true);
+  assert.equal(overlayLifecycle.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(overlayLifecycle.before,packedBehavior.step.after);
+  const {step:overlayLifecycleStep}=overlayLifecycle;
+  assert.deepEqual(overlayLifecycleStep.changed_sha_ids,['b3e4d576b9f0060bb1110766d74c982e4620b2a6',
+   '52720a368855b1fd2baaab8263341060a77a7173']);
+  const lifecycleProgramPaths=['scripts/rc_acceptance.py','scripts/upstream-overlay-inherited-evidence.mjs'];
+  assert.deepEqual(overlayLifecycle.programs.map(row=>row.path),lifecycleProgramPaths);
+  assert.equal(overlayLifecycle.support_paths.length,6);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',overlayLifecycleStep.parent,overlayLifecycleStep.commit])
+   .toString().trim().split('\n'),[overlayLifecycle.before.path,...lifecycleProgramPaths,
+   ...overlayLifecycle.fixtures.map(row=>row.path),...overlayLifecycle.support_paths].sort());
+  dispositionLedger.steps.push(overlayLifecycleStep);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
    'testing/overlay-inherited/contracts-fixture.mjs']);
+  assert.deepEqual(overlayLifecycle.fixtures.map(row=>row.path),tooltipFixtures.map(ref=>ref.path));
   for(const after of tooltipFixtures){
    const path=after.path,before=tooltipAria.step.evidence.find(ref=>ref.path===path);
+   const lifecycle=overlayLifecycle.fixtures.find(row=>row.path===path);
+   assert.deepEqual(lifecycle.before,after);
    assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',tooltipAria.step.commit+'..HEAD','--',path])
-    .toString().trim().split('\n'),[tooltipRuntimeStep.commit]);
-   const images=gitImages(root,[{commit:tooltipAria.step.commit,path},{commit:tooltipRuntimeStep.commit,path}]);
+    .toString().trim().split('\n'),[tooltipRuntimeStep.commit,overlayLifecycleStep.commit]);
+   const images=gitImages(root,[tooltipAria.step.commit,tooltipRuntimeStep.commit,overlayLifecycleStep.parent,
+    overlayLifecycleStep.commit].map(commit=>({commit,path})));
    const prior=images.get(tooltipAria.step.commit+':'+path);
+   const previous=images.get(tooltipRuntimeStep.commit+':'+path);
    matches(prior,before);
-   assert.ok(equalBytes(member(after),images.get(tooltipRuntimeStep.commit+':'+path)));
-   tooltipFixtureComparisons.set(path,{before,prior});
+   matches(previous,after);
+   assert.ok(equalBytes(previous,images.get(overlayLifecycleStep.parent+':'+path)));
+   assert.ok(equalBytes(member(lifecycle.after),images.get(overlayLifecycleStep.commit+':'+path)));
+   tooltipFixtureComparisons.set(path,[{ref:before,bytes:prior},{ref:after,bytes:previous}]);
   }
   const currentReviewRef={path:'compatibility/rc/main-current-build-and-test-review-programs-v1.json',
    sha256:'b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71',bytes:3455};
@@ -573,8 +598,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     current=images.get(commit+':'+path);
     matches(current,after);
     for(const ref of evidence){
-     const comparison=tooltipFixtureComparisons.get(ref.path);
-     const bytes=comparison&&isDeepStrictEqual(ref,comparison.before)?comparison.prior:member(ref);
+     const comparison=tooltipFixtureComparisons.get(ref.path)?.find(image=>isDeepStrictEqual(ref,image.ref));
+     const bytes=comparison?.bytes??member(ref);
      assert.ok(equalBytes(bytes,images.get(commit+':'+ref.path)));
     }
    }
@@ -740,6 +765,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if(previous)assert.deepEqual(previous.steps.at(-1).after,before);
    const step={commit:overlayCommit,parent:overlayParent,before,after};
    verifierPrograms.set(path,{path,before:previous?.before??before,steps:[...(previous?.steps??[]),step]});
+  }
+  for(const {path,before,after} of overlayLifecycle.programs){
+   const prior=verifierPrograms.get(path);
+   assert.deepEqual(prior.steps.at(-1).after,before);
+   prior.steps.push({commit:overlayLifecycleStep.commit,parent:overlayLifecycleStep.parent,before,after});
   }
   const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
   assert.ok(!verifierPrograms.has(historicalPath));
