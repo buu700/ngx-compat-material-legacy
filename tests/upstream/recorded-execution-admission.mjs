@@ -72,7 +72,9 @@ for(const type of ['chip','style']){
   const selected=id=>f.observation.cases.find(item=>item.case_id===id);
   f.observation.extra.harness.ok=true;
   for(const [id,field]of [['packed-consumer/harness/chip-input-backspace-release','chipBackspaceRelease'],['packed-consumer/harness/chip-repeated-removal-and-separator','chipRepeatedEvents']]){
-    selected(id).legacy_harness_passed=true;f.observation.extra.harness[field]=true;
+    assert.equal(selected(id).result,'pass');
+    assert.equal(Object.hasOwn(selected(id),'legacy_harness_passed'),false);
+    f.observation.extra.harness[field]=true;
   }
   let sassReport,bodies;
   const sassInvocation='synthetic-sass',prefix='evidence/sass-seal/'+sassInvocation+'/';
@@ -128,7 +130,7 @@ for(const type of ['chip','style']){
     if(type==='chip'){
       for(const [id,field]of [['packed-consumer/harness/chip-input-backspace-release','chipBackspaceRelease'],['packed-consumer/harness/chip-repeated-removal-and-separator','chipRepeatedEvents']])for(const value of [false,undefined,0,1,'true']){
         negative('keyboard-raw-flag',()=>{f.observation.extra.harness[field]=value;},/keyboard observations/);
-        negative('keyboard-selected-flag',()=>{selected(id).legacy_harness_passed=value;},/keyboard observations/);
+        negative('keyboard-case-result',()=>{selected(id).result=value;},/observed cases/);
       }
       negative('failed-harness',()=>{f.observation.extra.harness.ok=false;},/keyboard observations/);
       for(const [path,from,to,pattern]of [
