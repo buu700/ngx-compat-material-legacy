@@ -157,6 +157,12 @@ function consumerWrapperSuccessors(root,data,members,read){
 const checkerSealPath='scripts/check-dependency-eligibility.py';
 const checkerSealProfiles={v2:'compatibility/rc/parent-private-npm-current-profile-inputs-v2.json',v3:'compatibility/rc/parent-private-npm-current-profile-inputs-v3.json'};
 const checkerSealDocument='compatibility/rc/historical-source-replay.md';
+const mainCheckerBody = Object.freeze({
+ commit: 'a3fff3f7bd748e38dbb7ad6e2e2cbf9aef531a9f',
+ bytes: 148515,
+ sha256: 'c42d89281b75ca26a57c98c5131d6114329e39a394ce4cd507a1a76c8b971c3a',
+});
+const privateBraceManifest = 'compatibility/rc/main-brace-current-static-receipts-v1.json';
 const checkerSealMarkers={v2:['<!-- npm-current-profile-checker-self-pin-v1 -->','<!-- /npm-current-profile-checker-self-pin-v1 -->'],v3:['<!-- npm-current-profile-checker-self-pin-v2 -->','<!-- /npm-current-profile-checker-self-pin-v2 -->']};
 const checkerSealEquals=Buffer.prototype.equals,checkerSealIsBuffer=Buffer.isBuffer,checkerSealApply=Reflect.apply;
 const checkerSealEqual=(actual,supplied)=>checkerSealIsBuffer(supplied)&&checkerSealApply(checkerSealEquals,actual,[supplied]);
@@ -189,12 +195,28 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  assert.equal(text.split(checkerSealEnd).length,2,'missing or duplicate checker seal descriptor end');
  const begin=text.indexOf(checkerSealBegin)+checkerSealBegin.length,end=text.indexOf(checkerSealEnd);assert.ok(end>begin);
  const block=text.slice(begin,end).match(/^\n```json\n([\s\S]+)\n```\n$/);assert.ok(block,'checker seal descriptor must be one JSON block');
- const descriptor=JSON.parse(block[1]);assert.equal(block[1],JSON.stringify(descriptor,null,2),'checker seal descriptor must be canonical JSON');checkerSealObject(descriptor,['schema_version','line','profile']);
- assert.equal(descriptor.schema_version,1);assert.equal(descriptor.line,data.line,'foreign checker seal line');
+ const descriptor=JSON.parse(block[1]);assert.equal(block[1],JSON.stringify(descriptor,null,2),'checker seal descriptor must be canonical JSON');
+ const mainCurrent = descriptor.schema_version === 2 && Object.hasOwn(descriptor, 'checker_body');
+ checkerSealObject(descriptor, mainCurrent
+  ? ['schema_version','line','profile','checker_body','brace_manifest'] : ['schema_version','line','profile']);
+ assert.equal(descriptor.line,data.line,'foreign checker seal line');
+ let sourceText = beforeText;
+ if (mainCurrent) {
+  assert.equal(version, 'v3');
+  assert.equal(data.line, 'main');
+  assert.deepEqual(descriptor.checker_body, mainCheckerBody);
+  git(root, ['merge-base','--is-ancestor',data.current_frame.commit,mainCheckerBody.commit]);
+  const source = git(root, ['show',mainCheckerBody.commit+':'+checkerSealPath]);
+  assert.equal(source.length, mainCheckerBody.bytes);
+  assert.equal(hash(source), mainCheckerBody.sha256);
+  sourceText = source.toString('utf8');
+  assert.ok(checkerSealEqual(source, Buffer.from(sourceText)));
+  assert.equal(sourceText.match(/^NPM_CURRENT_PRIVATE_PROFILE_PATH = "([^"]+)"$/m)?.[1], checkerSealProfile);
+ } else assert.equal(descriptor.schema_version,1);
  const ref=descriptor.profile;checkerSealObject(ref,['path','sha256','bytes','commit']);assert.equal(ref.path,checkerSealProfile);
  assert.match(ref.sha256,/^[0-9a-f]{64}$/);assert.ok(Number.isSafeInteger(ref.bytes)&&ref.bytes>0&&ref.bytes<=3000000);assert.match(ref.commit,/^[0-9a-f]{40}$/);
- const assignments=[...beforeText.matchAll(/^NPM_CURRENT_PRIVATE_PROFILE_SHA256\s*=/gm)];
- const pins=[...beforeText.matchAll(/^NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "([a-f0-9]{64})"$/gm)];assert.equal(assignments.length,1);assert.equal(pins.length,1,'checker seal field is not exactly one literal');
+ const assignments=[...sourceText.matchAll(/^NPM_CURRENT_PRIVATE_PROFILE_SHA256\s*=/gm)];
+ const pins=[...sourceText.matchAll(/^NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "([a-f0-9]{64})"$/gm)];assert.equal(assignments.length,1);assert.equal(pins.length,1,'checker seal field is not exactly one literal');
  const profile=current(checkerSealProfile);assert.equal(profile.length,ref.bytes);assert.equal(hash(profile),ref.sha256,'checker seal profile SHA changed');
  const entry=git(root,['ls-tree','-z',ref.commit,'--',checkerSealProfile]).toString().split('\0').filter(Boolean);assert.equal(entry.length,1);const[meta,path]=entry[0].split('\t');assert.equal(path,checkerSealProfile);assert.match(meta,/^100(?:644|755) blob [0-9a-f]{40}$/);
  const stored=git(root,['show',ref.commit+':'+checkerSealProfile]);assert.ok(checkerSealEqual(profile,stored),'checker seal profile differs from immutable Git DATA');
@@ -218,9 +240,35 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
  const sourceParent=packet.lines[data.line].source_parent;
  for(const[ancestor,descendant]of [[data.current_frame.commit,sourceParent],[sourceParent,ref.commit],[ref.commit,toolingCommit]])git(root,['merge-base','--is-ancestor',ancestor,descendant]);
  const literal='NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "'+ref.sha256+'"';
- const expected=Buffer.from(beforeText.slice(0,pins[0].index)+literal+beforeText.slice(pins[0].index+pins[0][0].length));
+ let expected=sourceText.slice(0,pins[0].index)+literal+sourceText.slice(pins[0].index+pins[0][0].length);
+ if (mainCurrent) {
+  git(root, ['merge-base','--is-ancestor',mainCheckerBody.commit,sourceParent]);
+  const brace=descriptor.brace_manifest;
+  if (brace !== null) {
+   checkerSealObject(brace, ['path','sha256','bytes','commit']);
+   assert.equal(brace.path, privateBraceManifest);
+   assert.match(brace.sha256,/^[0-9a-f]{64}$/);
+   assert.match(brace.commit,/^[0-9a-f]{40}$/);
+   assert.ok(Number.isSafeInteger(brace.bytes)&&brace.bytes>0&&brace.bytes<=3000000);
+   for (const [ancestor,descendant] of [[sourceParent,brace.commit],[brace.commit,toolingCommit]]) {
+    git(root,['merge-base','--is-ancestor',ancestor,descendant]);
+   }
+   const bytes=current(brace.path);
+   assert.equal(bytes.length,brace.bytes);
+   assert.equal(hash(bytes),brace.sha256);
+   assert.ok(checkerSealEqual(bytes,git(root,['show',brace.commit+':'+brace.path])),
+    'private brace manifest differs from immutable Git DATA');
+   const manifest=JSON.parse(bytes);
+   assert.equal(manifest.role,'current-main-brace-static-receipts');
+   assert.equal(manifest.line,'main');
+   assert.equal(manifest.source_parent,sourceParent);
+   const declaration='NPM_CURRENT_BRACE_MANIFEST_SHA256 = "unsealed"';
+   assert.equal(expected.split(declaration).length,2);
+   expected=expected.replace(declaration,'NPM_CURRENT_BRACE_MANIFEST_SHA256 = "'+brace.sha256+'"');
+  }
+ }
  const actual=current(checkerSealPath);assert.ok(checkerSealEqual(actual,supplied),'checker supplied bytes differ from physical afterimage');
- assert.ok(checkerSealEqual(actual,expected),'checker change exceeds exact self-pin literal transport');
+ assert.ok(checkerSealEqual(actual,Buffer.from(expected)),'checker change exceeds exact self-pin literal transport');
  const assertCurrent=()=>{
   assert.equal(git(root,['rev-parse','HEAD']).toString().trim(),toolingCommit,'checker seal HEAD changed during callbacks');
   for(const[path,bytes]of retained)assert.ok(checkerSealEqual(checkerSealPhysical(root,path),bytes),'late physical checker seal member '+path);
