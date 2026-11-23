@@ -19,7 +19,9 @@
     "nix/tool-sources.json": "39b0720b3bd4df65a8ff666dd3313eae076df05c1c3386a237b17b8b5c893e9a",
     "SECURITY.md": "af7990d3225836d34c9f20085229b13d27ae36be76df6dd8d166df8994a35017",
     "pnpm-workspace.yaml": "980480e5759c2c4d59d51b1bde211e02350d04de4dfd68014059ebd68f22e90a",
-    "flake.nix": "390c635faf1866e277b4541cded4205fa16c39be2fcd17c802be0d948285c5ca"
+    "flake.nix": "390c635faf1866e277b4541cded4205fa16c39be2fcd17c802be0d948285c5ca",
+    "pnpm-lock.yaml": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+    ".npmrc": "4f4a4618c6c4e1fb2783648228b3cb357a424911f142bb80f3289d572dd77bfd"
   },
   "targets": {
     "x86_64-unknown-linux-gnu": {
@@ -5101,6 +5103,20 @@
         ],
         "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2023-0071.json"
       }
+    },
+    {
+      "subject_id": "crates.io/url@2.5.8",
+      "advisory_id": "RUSTSEC-2026-0592",
+      "modified": "2026-11-22T10:00:02.260974192Z",
+      "rule_id": "native-pnpm-https-registry-origin",
+      "reason": "The frozen workspace lock selects ordinary registry versions and supplies no registry, tarball, or revision overrides. The released pnpm tool uses the observed HTTPS routes, and the HTTP request and redirect code checks their schemes before origin comparison.",
+      "rustsec": {
+        "informational": null,
+        "categories": [
+          "denial-of-service"
+        ],
+        "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0592.json"
+      }
     }
   ],
   "file_store": {
@@ -5483,5 +5499,86 @@
       "load-embedded-public-key",
       "verify-with-public-key"
     ]
+  },
+  "https_registry_origins": {
+    "observed_routes": {
+      "locked_packages": 491,
+      "lock_sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+      "workspace_config_sha256": "980480e5759c2c4d59d51b1bde211e02350d04de4dfd68014059ebd68f22e90a",
+      "generic_registry": "https://registry.npmjs.org/",
+      "scopes_checked": [
+        "@ampproject",
+        "@angular",
+        "@angular-devkit",
+        "@babel",
+        "@colors",
+        "@esbuild",
+        "@hono",
+        "@inquirer",
+        "@jridgewell",
+        "@listr2",
+        "@modelcontextprotocol",
+        "@napi-rs",
+        "@parcel",
+        "@rollup",
+        "@schematics",
+        "@socket.io",
+        "@standard-schema",
+        "@types"
+      ],
+      "configured_registry_routes": {
+        "https://npm.jsr.io/": {
+          "scopes": [
+            "@jsr"
+          ]
+        },
+        "https://npm.pkg.github.com/": {
+          "prefix": "gh"
+        },
+        "https://registry.npmjs.org/": {
+          "scopes": [
+            "@"
+          ],
+          "prefix": "npmjs"
+        }
+      },
+      "no_custom_named_registry_servers": true,
+      "no_tarball_or_revision_overrides": true
+    },
+    "upstream_members": [
+      {
+        "path": "pnpm/crates/config/src/registry_options.rs",
+        "sha256": "7b664c768a89f173674fea4be774c981f2fcaee26d1188cd0d7ce51efe2ccd7a",
+        "bytes": 17148
+      },
+      {
+        "path": "pnpm/crates/http/src/request.rs",
+        "sha256": "e68a2f9fb44c96dcdfa680caf892414752e152243c67a47a435c97dabdd60455",
+        "bytes": 9210
+      },
+      {
+        "path": "pnpm/crates/lockfile/src/resolution/registry.rs",
+        "sha256": "bfba3945829715a12cbb39722729e5f8b5fd8e8cb5aec6e98f7e25f7b2d36e3b",
+        "bytes": 22226
+      },
+      {
+        "path": "pnpm/crates/lockfile/src/resolution/revision_url.rs",
+        "sha256": "5363da643fd67f7ca6ed9ffdc16c340efa28d3b318b6aae5aedb91ab0d4080ad",
+        "bytes": 5013
+      },
+      {
+        "path": "pnpm/crates/resolving-npm-resolver/src/named_registry.rs",
+        "sha256": "545e992e42ab36f4226f707172fc0cceb0c5b8232d93b1685ede3245c472c310",
+        "bytes": 5212
+      },
+      {
+        "path": "pnpm/crates/resolving-npm-resolver/src/npm_resolver/package_revision.rs",
+        "sha256": "74660e49b2ddbf684ad64531e48b82fc3db6518636770d59605d12593db69b91",
+        "bytes": 12764
+      }
+    ],
+    "only_for_frozen_npm_workspace": true,
+    "ordinary_http_request_and_redirect_scheme_checked": true,
+    "origin_on_registry_revision_routes_requires_explicit_revision": true
   }
 }
