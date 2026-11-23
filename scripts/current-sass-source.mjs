@@ -215,7 +215,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     if (bound.has(ref.path)) assert.deepEqual(bound.get(ref.path), ref);
     else bound.set(ref.path, {...ref});
   }
-  if(initialLine==='main'){assert.equal(hash(physical(root,'scripts/main-sass-graph-successor-v2.mjs')),'68bf8ab9c331816ea7bd9917eb5530492bb92b5ed1916606b82c8e8126d05244');read('scripts/main-sass-graph-successor-v2.mjs');graphSuccessor=mainSassGraphSuccessor({root,read:providedRead});for(const r of graphSuccessor.bound){if(bound.has(r.path))assert.deepEqual(bound.get(r.path),r);else bound.set(r.path,r);}}
+  if(initialLine==='main'){assert.equal(hash(physical(root,'scripts/main-sass-graph-successor-v2.mjs')),'d93fb989f4cc0b1cdfee86e1c80f16300b28a356652f883118bff91106c14263');read('scripts/main-sass-graph-successor-v2.mjs');graphSuccessor=mainSassGraphSuccessor({root,read:providedRead});for(const r of graphSuccessor.bound){if(bound.has(r.path))assert.deepEqual(bound.get(r.path),r);else bound.set(r.path,r);}}
   if (initialLine === 'main') {
     const graphRaw = read(MAIN_GRAPH_PACKET.path);
     assert.deepEqual(reference(MAIN_GRAPH_PACKET.path, graphRaw), MAIN_GRAPH_PACKET);

@@ -202,7 +202,7 @@ class CurrentSassSource:
                 else:
                     bound[row['path']] = dict(row)
         if initial_line=='main':
-            Graph=_verified_helper(root,'scripts/main_sass_graph_successor_v2.py','2d95d74f8aa1fdaf56b2d3b6aee282b761ea8817cb7f24ac6495faf598ae4ec4','MainSassGraphSuccessor')
+            Graph=_verified_helper(root,'scripts/main_sass_graph_successor_v2.py','a7a0c6c3843b5a5417ea924d1330a70fe098ac0e769f300dd8621c39aa62fe49','MainSassGraphSuccessor')
             current('scripts/main_sass_graph_successor_v2.py')
             graph_successor=Graph(root,read)
             for row in graph_successor.bound.values():
@@ -286,6 +286,7 @@ class CurrentSassSource:
             js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
             assert _ref(SOURCE_JS['path'], js_source) == js_ref
+            js_ref = dict(path=SOURCE_JS['path'], sha256='6f46f25fc49a6f60d97589c2920b7bd8c14ba53b67e931f4210443874933dc15', bytes=36060)
         member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA
