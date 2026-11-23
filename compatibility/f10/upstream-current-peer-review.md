@@ -1,8 +1,12 @@
 # Main upstream review through Material and CDK 22.3.0
 
-The package declares Material and CDK `^22.1.7`. The [cutoff inventory](../inventories/upstream-delta-inventory-v22.2.0-to-v22.3.0.json) adds the 140 commits reachable from `v22.3.0` outside the frozen `v22.2.0` history. Ten prior-cutoff-only commits retain their frozen disposition obligations. Recomputed ancestry, all 150 direct parent edges, and the 668 raw changed-path records agree with the inventory. Its path-based scope hints identify review candidates.
+The package declares Material and CDK `^22.1.7`. The [cutoff inventory](../inventories/upstream-delta-inventory-v22.2.0-to-v22.3.0.json) adds the 140 commits reachable from `v22.3.0` outside the frozen `v22.2.0` history. The inventory also carries ten commits unique to the prior cutoff. Recomputed ancestry, all 150 direct parent edges, and the 668 raw changed-path records agree with the inventory. Its path-based scope hints identify review candidates.
 
 Material and CDK 22.3.0 publish Git head `d4a76bb052d9054bdd3dd5bad7b7c8d992372a93`. The corresponding release tag resolves to `5c7b286a7684599f275a0f7b4b77752ae751b6bd`. Both have source tree `901e248d44053d1d425108bb646cfc8a60611dd1` and parent `9e5d595548ea65acc9fd000bcf279f66ea5d1a5c`. The inventory pins the frozen source and risk inputs, the published tarball integrities, and each compared diff-tree digest. [Release tag](https://github.com/angular/components/releases/tag/v22.3.0), [published source commit](https://github.com/angular/components/commit/d4a76bb052d9054bdd3dd5bad7b7c8d992372a93).
+
+## Prior cutoff ancestry
+
+Seven of the ten prior-only commits have the same normalized Git patch under a different commit ID in the 22.3.0 ancestry. They cover forms guidance, Angular Aria accordion, the own-property check, the StackBlitz template, the Form Field control and guide, and the Overlay export. Four prior-only commits also have separate records in the frozen disposition ledger. The other three patches update Bazel workspace inputs or prior upstream release metadata.
 
 ## Documentation-only changes
 
