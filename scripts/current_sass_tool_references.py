@@ -419,7 +419,7 @@ class CurrentSassToolReferences:
             assert self._read(control_path) == current_control
             self._terminal_sass_readers[control_path] = (control_before, control_after, old_control, current_control, control_parent)
 
-            api_terminal = json.loads(self._member(dict(path='compatibility/rc/main-autocomplete-control-api-programs-v1.json', sha256='93b2d10c5c63531c2230bce252ea5310f7655bc438792bfbc12219ac4a7b4734', bytes=4402)))
+            api_terminal = json.loads(self._member(dict(path='compatibility/rc/main-autocomplete-control-api-programs-v1.json', sha256='63cf31a0c27282e98ff3829ff4ea61180bb14be2601c6c2699b35f09127f0298', bytes=4940)))
             assert api_terminal['schema_version'] == 1 and api_terminal['role'] == 'main-autocomplete-control-api-verification-programs'
             assert api_terminal['line'] == 'main' and api_terminal['source_only'] is True
             assert api_terminal['historical_programs_executed'] is False and api_terminal['artifact_or_audit_admission_granted'] is False
@@ -431,16 +431,32 @@ class CurrentSassToolReferences:
             assert admission_git('diff', '--name-status', '--no-renames', api_terminal_parent, api_terminal_commit,
                 '--', 'scripts').splitlines() == [('M' if row['before'] else 'A') + '\t' + row['path']
                     for row in api_terminal['programs']]
+            final_api_owner = api_terminal['final_constructor_owner']
+            final_api_owner_path = 'scripts/api-full-combined-viewport-successor.mjs'
+            assert final_api_owner['before']['path'] == final_api_owner['after']['path'] == final_api_owner_path
+            assert admission_git('rev-list', '--parents', '-n', '1', final_api_owner['commit']).split() == [
+                final_api_owner['commit'], final_api_owner['parent']]
+            assert admission_git('diff', '--name-only', '--no-renames', final_api_owner['parent'],
+                                 final_api_owner['commit']).splitlines() == [final_api_owner_path]
             api_terminal_images = _git_images(self.root, [dict(commit=revision, path=row['path'])
                 for row in api_terminal['programs'] for revision in
                 ((api_terminal_parent, api_terminal_commit) if row['before'] else (api_terminal_commit,))])
             for member in api_terminal['programs']:
                 path, before, after = member['path'], member['before'], member['after']
                 assert after['path'] == path
-                assert admission_git('log', '--format=%H', api_terminal_parent + '..HEAD',
-                    '--', path).strip() == api_terminal_commit
+                correction = path == final_api_owner_path
+                expected = [final_api_owner['commit'], api_terminal_commit] if correction else [api_terminal_commit]
+                assert admission_git('log', '--format=%H', api_terminal_parent + '..HEAD', '--', path).splitlines() == expected
                 current = api_terminal_images[api_terminal_commit, path]
                 _matches(current, after)
+                if correction:
+                    owner_parent, owner_commit = final_api_owner['parent'], final_api_owner['commit']
+                    assert after == final_api_owner['before']
+                    owner_images = _git_images(self.root, [dict(commit=revision, path=path)
+                        for revision in (owner_parent, owner_commit)])
+                    assert owner_images[owner_parent, path] == current
+                    current, after = owner_images[owner_commit, path], final_api_owner['after']
+                    _matches(current,after)
                 assert self._read(path) == current
                 if before:
                     assert before['path'] == path

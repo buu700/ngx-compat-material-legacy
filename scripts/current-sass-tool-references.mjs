@@ -318,7 +318,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.ok(equalBytes(read(controlPath),currentControl));
   terminalSassReaders.set(controlPath,{before:controlBefore,after:controlAfter,old:oldControl,current:currentControl,base:controlParent});
 
-  const apiTerminal=JSON.parse(member({path:'compatibility/rc/main-autocomplete-control-api-programs-v1.json',sha256:'93b2d10c5c63531c2230bce252ea5310f7655bc438792bfbc12219ac4a7b4734',bytes:4402}));
+  const apiTerminal=JSON.parse(member({path:'compatibility/rc/main-autocomplete-control-api-programs-v1.json',sha256:'63cf31a0c27282e98ff3829ff4ea61180bb14be2601c6c2699b35f09127f0298',bytes:4940}));
   assert.equal(apiTerminal.schema_version,1);
   assert.equal(apiTerminal.role,'main-autocomplete-control-api-verification-programs');
   assert.equal(apiTerminal.line,'main');
@@ -332,19 +332,39 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(new Set(apiTerminalPrograms.map(row=>row.path)).size,9);
   assert.deepEqual(inventoryGit(['diff','--name-status','--no-renames',apiTerminalParent,apiTerminalCommit,'--','scripts'])
    .toString().trim().split('\n'),apiTerminalPrograms.map(row=>(row.before?'M':'A')+'\t'+row.path));
+  const finalApiOwner=apiTerminal.final_constructor_owner;
+  const finalApiOwnerPath='scripts/api-full-combined-viewport-successor.mjs';
+  assert.equal(finalApiOwner.before.path,finalApiOwnerPath);
+  assert.equal(finalApiOwner.after.path,finalApiOwnerPath);
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',finalApiOwner.commit]).toString().trim(),
+   finalApiOwner.commit+' '+finalApiOwner.parent);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',finalApiOwner.parent,finalApiOwner.commit])
+   .toString().trim().split('\n'),[finalApiOwnerPath]);
   const apiTerminalImages=gitImages(root,apiTerminalPrograms.flatMap(({path,before})=>[
    ...(before?[{commit:apiTerminalParent,path}]:[]),{commit:apiTerminalCommit,path}]));
   for(const {path,before,after} of apiTerminalPrograms){
    assert.equal(after.path,path);
-   assert.equal(inventoryGit(['log','--format=%H',apiTerminalParent+'..HEAD','--',path]).toString().trim(),apiTerminalCommit);
-   const current=apiTerminalImages.get(apiTerminalCommit+':'+path);
+   const correction=path===finalApiOwnerPath;
+   const expected=correction?[finalApiOwner.commit,apiTerminalCommit]:[apiTerminalCommit];
+   assert.deepEqual(inventoryGit(['log','--format=%H',apiTerminalParent+'..HEAD','--',path])
+    .toString().trim().split('\n'),expected);
+   let current=apiTerminalImages.get(apiTerminalCommit+':'+path);
    matches(current,after);
+   let currentRef=after;
+   if(correction){
+    assert.deepEqual(after,finalApiOwner.before);
+    const images=gitImages(root,[{commit:finalApiOwner.parent,path},{commit:finalApiOwner.commit,path}]);
+    assert.ok(equalBytes(images.get(finalApiOwner.parent+':'+path),current));
+    current=images.get(finalApiOwner.commit+':'+path);
+    currentRef=finalApiOwner.after;
+    matches(current,currentRef);
+   }
    assert.ok(equalBytes(read(path),current));
    if(before){
     assert.equal(before.path,path);
     const old=apiTerminalImages.get(apiTerminalParent+':'+path);
     matches(old,before);
-    terminalSassReaders.set(path,{before,after,old,current,base:apiTerminalParent});
+    terminalSassReaders.set(path,{before,after:currentRef,old,current,base:apiTerminalParent});
    }
   }
 
