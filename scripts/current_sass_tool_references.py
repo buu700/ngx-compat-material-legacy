@@ -375,6 +375,7 @@ class CurrentSassToolReferences:
             legacy_widget_ref = dict(path='compatibility/rc/main-current-legacy-widget-scope-readers-v1.json',sha256='741ee163539ab48f77d008a78f744003220bc7dbb020f62ee67157a02b0e74b7',bytes=3039)
             legacy_button_style_ref = dict(path='compatibility/rc/main-current-legacy-button-style-scope-readers-v1.json',sha256='f187772f923417186f0db81669abb2e00af11b461d3c981a88537a5c519f5186',bytes=4068)
             legacy_chip_style_ref = dict(path='compatibility/rc/main-current-legacy-chip-style-scope-readers-v1.json',sha256='2b39563143fbb9355901a3c7b8f671141e0ed5fe5216cf4fae183b33ba81dd3a',bytes=3560)
+            legacy_motion_scope_ref = dict(path='compatibility/rc/main-current-legacy-motion-scope-readers-v1.json',sha256='f32d1eb23df72d04cd7976ac9258bd4ae4651675bdc06f1c9cbfa16673ffffc5',bytes=3519)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -736,8 +737,21 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d6aed804460d4b75082d7d04e051f2cae9b4f8f6.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (legacy_motion_scope_ref,'main current legacy motion source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/0eb901277742e23a0528342252051b8e007a7615.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4620df14f77d807fe444a11045e61e8de28b4c9b.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4fa46bccc99e33096d245334b26818edbd6423c3.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/a44b34794b129ba127206f7cf74c7c0a8a54be88.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/eb8e998c6967a29a09531771f908c7fc3fcffaae.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/0eb901277742e23a0528342252051b8e007a7615.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4620df14f77d807fe444a11045e61e8de28b4c9b.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4fa46bccc99e33096d245334b26818edbd6423c3.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/a44b34794b129ba127206f7cf74c7c0a8a54be88.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/eb8e998c6967a29a09531771f908c7fc3fcffaae.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/777d1d295aaa8bc6e47a7c76e8fe9246ed30db2e.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/b9d4048c5ff14bbad260fff5e635785233d9c294.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/c5213fd3ef4202e9a6896be0f9202bbba78bde6b.json',
