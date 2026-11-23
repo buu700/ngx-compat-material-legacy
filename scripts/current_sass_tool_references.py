@@ -654,12 +654,12 @@ class CurrentSassToolReferences:
             verifier_programs = {row['path']: row for row in verifier['programs']}
             for row in tooltip_aria['programs']:
                 path, before, after = (row[key] for key in ('path','before','after'))
-                previous = verifier_programs.get(path)
-                if previous:
-                    assert previous['steps'][-1]['after'] == before
+                prior_program = verifier_programs.get(path)
+                if prior_program:
+                    assert prior_program['steps'][-1]['after'] == before
                 step = dict(commit=aria_commit,parent=aria_parent,before=before,after=after)
-                verifier_programs[path] = dict(path=path,before=previous['before'] if previous else before,
-                    steps=[*(previous['steps'] if previous else []),step])
+                verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
+                    steps=[*(prior_program['steps'] if prior_program else []),step])
             for program in verifier_programs.values():
                 path,before,steps = (program[key] for key in ('path','before','steps'))
                 assert before['path'] == path and steps
