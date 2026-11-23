@@ -368,6 +368,41 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    }
   }
 
+  const ledgerContinuations = JSON.parse(member({path:'compatibility/rc/main-current-ledger-source-continuations-v1.json',
+   sha256:'7483ed854395f0a106916834af079ae768098932cf1c98229f03e6944aceda89',bytes:6958}));
+  assert.equal(ledgerContinuations.schema_version,1);
+  assert.equal(ledgerContinuations.role,'main-current-ledger-source-continuations');
+  assert.equal(ledgerContinuations.line,'main');
+  assert.equal(ledgerContinuations.source_scope_only,true);
+  assert.equal(ledgerContinuations.historical_programs_executed,false);
+  assert.equal(ledgerContinuations.artifact_or_audit_admission_granted,false);
+  assert.equal(ledgerContinuations.g11_claim,'not-passed');
+  assert.deepEqual(ledgerContinuations.updates.map(({path})=>path),['compatibility/f10/disposition-ledger/ledger.json',
+   'compatibility/f10/authored-dependency-current-dispositions.json','scripts/inventory-reference-live-source-epoch.mjs']);
+  for(const {path,base,before,steps} of ledgerContinuations.updates){
+   assert.equal(before.path,path);
+   assert.ok(steps.length);
+   assert.ok(!terminalSassReaders.has(path));
+   const commits=steps.map(({commit})=>commit);
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',base+'..HEAD','--',path])
+    .toString().trim().split('\n'),commits);
+   const images=gitImages(root,[{commit:base,path},...steps.flatMap(({commit,parent,evidence})=>[
+    {commit:parent,path},{commit,path},...evidence.map(ref=>({commit,path:ref.path}))])]);
+   const old=images.get(base+':'+path);
+   matches(old,before);
+   let current=old;
+   for(const {commit,parent,after,evidence} of steps){
+    assert.equal(after.path,path);
+    assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+    assert.ok(equalBytes(images.get(parent+':'+path),current));
+    current=images.get(commit+':'+path);
+    matches(current,after);
+    for(const ref of evidence) assert.ok(equalBytes(member(ref),images.get(commit+':'+ref.path)));
+   }
+   assert.ok(equalBytes(read(path),current));
+   terminalSassReaders.set(path,{before,after:steps.at(-1).after,old,current,base,commits});
+  }
+
   const apiRuntime = JSON.parse(member({path:'compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
    sha256:'591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58',bytes:6394}));
   assert.equal(apiRuntime.role,'main-current-packed-api-node-runtime-followup');
@@ -804,7 +839,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     const last = qualifiedHistory.at(-1);
     const latest = gitImages(root, [{commit: last, path}]).get(`${last}:${path}`);
     assert.ok(equalBytes(member(qualifiedAfter), latest));
-    return {base, before, after: qualifiedAfter, bytes: latest, intermediate};
+    return {base, before, after: qualifiedAfter, commits: qualifiedHistory, bytes: latest, intermediate};
   };
   for (const transition of [...currentInventory.c02_tool_history, ...currentInventory.hint_tool_history, ...currentInventory.retained_tool_history, ...currentInventory.domain_tool_history, ...currentInventory.v3_support_history]) {
    assert.ok(!sassToolCurrent.has(transition.path));
@@ -2058,7 +2093,9 @@ assert.deepEqual(v4.product_paths,[]);
   }finally{batching=false;}
  };
  const transitions=[...rows.values()].map(r=>({path:r.path,before:{...r.before},after:{...r.after}}));
- const result=Object.freeze({line,epoch:line==='main'?7:3,get bound(){return transact(()=>structuredClone([...bound.values()]));},get transitions(){return transact(()=>structuredClone(transitions));},ownsReference:ref=>transact(()=>ownsReference(ref)),qualify:ref=>transact(()=>side(ref,'after')),predecessorReference:ref=>transact(()=>side(ref,'before')),comparisonBytes:ref=>transact(()=>comparisonBytes(ref)),referenceBatch:refs=>transact(()=>referenceBatch(refs)),assertCurrent,guardNode,guardPlan,
+ const ledger=sassToolCurrent.get('compatibility/f10/disposition-ledger/ledger.json');
+ const ledgerHistory=ledger&&{base:ledger.base,before:ledger.before,after:ledger.after,commits:ledger.commits};
+ const result=Object.freeze({line,epoch:line==='main'?7:3,get bound(){return transact(()=>structuredClone([...bound.values()]));},get transitions(){return transact(()=>structuredClone(transitions));},get ledgerHistory(){return transact(()=>structuredClone(ledgerHistory));},ownsReference:ref=>transact(()=>ownsReference(ref)),qualify:ref=>transact(()=>side(ref,'after')),predecessorReference:ref=>transact(()=>side(ref,'before')),comparisonBytes:ref=>transact(()=>comparisonBytes(ref)),referenceBatch:refs=>transact(()=>referenceBatch(refs)),assertCurrent,guardNode,guardPlan,
   old_code_executed:false,old_product_bytes_exposed:false,old_tool_bytes_exposed_as_current:false,current_read_route_returned:false,canonical_admission_granted:false,current_native_packed_browser_floor_or_full_audit_qualified:false,g11_claim:'not-passed'});
  assertCurrentCore();if(captureBound)captureBound({bound:[...bound.entries()],images:[...images.entries()]});
  if(captureReader)captureReader(read=>{assert.equal(providedRead,undefined);assert.equal(typeof read,'function');sealed=true;providedRead=read;strictCallbacks=true;try{assertCurrentCore();}finally{strictCallbacks=false;}});

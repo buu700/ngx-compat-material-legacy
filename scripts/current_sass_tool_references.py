@@ -467,6 +467,40 @@ class CurrentSassToolReferences:
                     self._terminal_sass_readers[path] = (before, after, old, current, api_terminal_parent)
                     self._terminal_reader_commits[path] = list(reversed(expected))
 
+            ledger_continuations = json.loads(self._member(dict(path='compatibility/rc/main-current-ledger-source-continuations-v1.json',
+                sha256='7483ed854395f0a106916834af079ae768098932cf1c98229f03e6944aceda89', bytes=6958)))
+            assert ledger_continuations['schema_version'] == 1
+            assert ledger_continuations['role'] == 'main-current-ledger-source-continuations' and ledger_continuations['line'] == 'main'
+            assert ledger_continuations['source_scope_only'] is True and ledger_continuations['historical_programs_executed'] is False
+            assert ledger_continuations['artifact_or_audit_admission_granted'] is False and ledger_continuations['g11_claim'] == 'not-passed'
+            assert [update['path'] for update in ledger_continuations['updates']] == [
+                'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/f10/authored-dependency-current-dispositions.json',
+                'scripts/inventory-reference-live-source-epoch.mjs']
+            for update in ledger_continuations['updates']:
+                path, base, before, steps = (update[key] for key in ('path', 'base', 'before', 'steps'))
+                assert before['path'] == path and steps and path not in self._terminal_sass_readers
+                commits = [step['commit'] for step in steps]
+                assert admission_git('log', '--format=%H', '--reverse', base + '..HEAD', '--', path).splitlines() == commits
+                requests = [dict(commit=base, path=path)]
+                for step in steps:
+                    requests.extend([dict(commit=step['parent'], path=path), dict(commit=step['commit'], path=path)])
+                    requests.extend(dict(commit=step['commit'], path=ref['path']) for ref in step['evidence'])
+                images = _git_images(self.root, requests)
+                old = current = images[base, path]
+                _matches(old, before)
+                for step in steps:
+                    commit, parent, after, evidence = (step[key] for key in ('commit', 'parent', 'after', 'evidence'))
+                    assert after['path'] == path
+                    assert admission_git('rev-list', '--parents', '-n', '1', commit).split() == [commit, parent]
+                    assert images[parent, path] == current
+                    current = images[commit, path]
+                    _matches(current, after)
+                    for ref in evidence:
+                        assert self._member(ref) == images[commit, ref['path']]
+                assert self._read(path) == current
+                self._terminal_sass_readers[path] = (before, after, old, current, base)
+                self._terminal_reader_commits[path] = commits
+
             api_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
                 sha256='591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58', bytes=6394)))
             assert api_runtime['role'] == 'main-current-packed-api-node-runtime-followup'
