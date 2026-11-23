@@ -6,11 +6,14 @@
  * found in the LICENSE file at https://angular.io/license
  */
 import {createHash} from 'node:crypto';
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {readEvidenceMember, validatePackedConsumerRun} from './upstream-packed-run-evidence.mjs';
 import {BIDI_SCOPE_CASE_ID, packedLegacyBidiScopeCase} from './bidi-isolated-packed-contract.mjs';
 export const BIDI_BEHAVIOR_KIND = 'packed-required-individual-public-bidi';
+export const BIDI_SHARED_COMMON_MODULE_SCOPE = 'main-shared-common-module';
 const scopes = new Map([
   ['8c3165582fcc1e307f8ddd261f5977c6f2f8b0fc', {kind: 'public-standalone-bidi-module-reexport',
     patch: 'b5b2f1fe9262a0764c4aefac3eec4920caf3a88965f52708130348cda8906a41', member: 'BidiModule'}],
@@ -44,6 +47,15 @@ const moduleMembers = [
   "projects/ngx-material-legacy/legacy-form-field/internal/common-module.ts",
   "projects/ngx-material-legacy/legacy-dialog/internal/common-module.ts"
 ];
+const sharedModuleMembers = [
+  'projects/ngx-material-legacy/legacy-core/internal/common-module.ts',
+  'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts',
+];
+const retiredModuleMembers = moduleMembers.filter(path => !sharedModuleMembers.includes(path));
+const retiredModuleReview = {
+  path: 'compatibility/f10/authored-use-reviews/frozen-public-bidi-retired-source-v1.json',
+  sha256: '7a2f68a993197d6df546f1007d81c6fa0baeb65b5d8872a407ae5c6c9ad0be4b',
+};
 const peers = {
   "main": {
     "version": "22.1.7",
@@ -150,7 +162,7 @@ const commonMembers = [
   'projects/ngx-material-legacy/legacy-form-field/form-field.html',
   'projects/ngx-material-legacy/legacy-form-field/form-field.scss',
   'projects/ngx-material-legacy/legacy-input/input-module.ts',
-  'projects/ngx-material-legacy/legacy-input/input.ts', ...moduleMembers,
+  'projects/ngx-material-legacy/legacy-input/input.ts',
 ];
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const demand = (value, message) => {if (!value) throw new Error(message);};
@@ -158,24 +170,39 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sameIds = (actual, expected) => Array.isArray(actual) && actual.length === expected.length
   && new Set(actual).size === actual.length && actual.every(id => expected.includes(id));
 export const BIDI_BEHAVIOR_SHAS = Object.freeze([...scopes.keys()]);
-export function bidiBehaviorRequirements(sha, line) {
+export function bidiBehaviorRequirements(sha, line, sourceScope) {
   const scope = scopes.get(sha), peer = Object.hasOwn(peers, line) ? peers[line] : null;
   if (!scope || !peer) return null;
+  if (sourceScope !== undefined && (line !== 'main' || sourceScope !== BIDI_SHARED_COMMON_MODULE_SCOPE)) return null;
+  const modules = sourceScope === undefined ? moduleMembers : [...sharedModuleMembers, retiredModuleReview.path,
+    'projects/ngx-material-legacy/legacy-core/public-api.ts'];
   const module = peer.members.find(row => row.module_path === 'fesm2022/bidi.mjs');
   return structuredClone({sha, kind: scope.kind, patch: scope.patch, case_ids: [BIDI_SCOPE_CASE_ID],
-    members: [...commonMembers, ...peer.members.map(row => row.path)],
+    members: [...commonMembers, ...modules, ...peer.members.map(row => row.path)],
     installed_member: {package: '@angular/cdk', version: peer.version, path: module.path, sha256: module.sha256, member: scope.member}});
 }
 export function requiresBidiBehavior(entry, proof) {
   return scopes.has(entry?.sha) || proof?.proof_kind === BIDI_BEHAVIOR_KIND
     || (object(proof) && Object.hasOwn(proof, 'bidi_behavior'));
 }
+
+function verifySharedModuleRetirements(root) {
+  const bytes = readEvidenceMember(root, retiredModuleReview.path);
+  demand(hash(bytes) === retiredModuleReview.sha256, 'wrong shared Bidi module retirement review');
+  const review = JSON.parse(bytes);
+  demand(Array.isArray(review.reviews) && review.reviews.every(row => row.module === '@angular/cdk/bidi' &&
+    row.symbol === 'BidiModule' && row.conclusion === 'removed-use') &&
+    sameIds(review.reviews.map(row => 'projects/ngx-material-legacy/' + row.file), retiredModuleMembers),
+    'incomplete shared Bidi module retirement review');
+  demand(retiredModuleMembers.every(path => !existsSync(join(root, path))), 'retired Bidi module still present');
+}
+
 /** Public node/provider observations are mandatory. This fixture does not
  * observe the private before-first-input raw field or certify other callers. */
 export function validateBidiBehavior({root, entry, proof, request}) {
   try {
     const line = request?.line ?? proof?.affected_branches?.[0];
-    const registered = bidiBehaviorRequirements(entry?.sha, line), scope = proof?.bidi_behavior;
+    const scope = proof?.bidi_behavior, registered = bidiBehaviorRequirements(entry?.sha, line, scope?.source_scope);
     demand(registered && proof?.proof_kind === BIDI_BEHAVIOR_KIND && proof.diff_sha256 === registered.patch,
       'unregistered public bidi subject');
     demand(object(scope) && scope.kind === registered.kind && isDeepStrictEqual(scope.case_ids, registered.case_ids), 'wrong public bidi scope');
@@ -187,6 +214,7 @@ export function validateBidiBehavior({root, entry, proof, request}) {
       'incomplete public bidi source scope');
     for (const member of scope.source_members) demand(/^[0-9a-f]{64}$/.test(member.sha256)
       && hash(readEvidenceMember(root, member.path)) === member.sha256, 'stale public bidi source member');
+    if (scope.source_scope === BIDI_SHARED_COMMON_MODULE_SCOPE) verifySharedModuleRetirements(root);
     for (const member of peers[line].members) {
       const stored = readEvidenceMember(root, member.path); demand(hash(stored) === member.stored_sha256, 'wrong public bidi peer bytes');
       const raw = gunzipSync(stored); demand(raw.length === member.bytes && hash(raw) === member.sha256, 'wrong public bidi peer source');
