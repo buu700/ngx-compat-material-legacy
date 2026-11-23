@@ -137364,19 +137364,66 @@
         "src/material/tooltip/public-api.ts",
         "src/material/tooltip/tooltip-animations.ts"
       ],
-      "diff_sha256": "e3f31caaac40aa81e3df88a175cc46bd3a0f6811f7921f02e8b9f35bb33d1add",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ca1cd86dad3628f80614aab104672d63b2288b26.json",
+      "diff_sha256": "7db0421cfea9a9b413f39656f84f95b93a0f2921937ea7841fbd824fa9be564b",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-api-and-platform-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "not-applicable",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/public-api.ts changes `export * from './tooltip-animations';`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      "reason": "The upstream golden, Bazel target and barrel delete the unused modern animation definition. The legacy primary entry already omits its own animation recipe under the recorded F04 export removal. The legacy Tooltip still owns its native CSS transition and motion classes. Importing shared Material tooltip tokens and types creates no dependency on the deleted recipe.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "7db0421cfea9a9b413f39656f84f95b93a0f2921937ea7841fbd824fa9be564b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream golden, Bazel target and barrel delete the unused modern animation definition. The legacy primary entry already omits its own animation recipe under the recorded F04 export removal. The legacy Tooltip still owns its native CSS transition and motion classes. Importing shared Material tooltip tokens and types creates no dependency on the deleted recipe.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+            "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+            "bytes": 1486
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+            "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+            "bytes": 4129
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "ca1cd86dad3628f80614aab104672d63b2288b26",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): remove deprecated animation definitions",
+        "files": [
+          "goldens/material/tooltip/index.api.md",
+          "src/material/tooltip/BUILD.bazel",
+          "src/material/tooltip/public-api.ts",
+          "src/material/tooltip/tooltip-animations.ts"
+        ],
+        "diff_sha256": "e3f31caaac40aa81e3df88a175cc46bd3a0f6811f7921f02e8b9f35bb33d1add",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ca1cd86dad3628f80614aab104672d63b2288b26.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/public-api.ts changes `export * from './tooltip-animations';`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
       }
     },
     {
@@ -138041,14 +138088,60 @@
         "src/material/tooltip/tooltip-module.ts",
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "0afa4b0a3de8895eb0acb3ec63bbe120ec22bf4478aa5d0207e8be0d5ccd0704",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bc10a87c4af99d416b8e27553e1fe553bc24cf91.json",
+      "diff_sha256": "3886b4e88ca060afea6cd7c845077480eca386f57b8eb45ee6ffbcc3f8f5ecae",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-api-and-platform-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/tooltip/tooltip-module.ts changes `MatTooltip,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The standalone modern module removes the public default-options factory, scroll-strategy factory and provider and inlines its default-options values. The legacy primary entry still exports all three historical symbols. Its NgModule installs the factory provider with Overlay as its positional dependency. Retaining those symbols and the module provider preserves direct brownfield imports and the legacy DI contract.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "3886b4e88ca060afea6cd7c845077480eca386f57b8eb45ee6ffbcc3f8f5ecae",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The standalone modern module removes the public default-options factory, scroll-strategy factory and provider and inlines its default-options values. The legacy primary entry still exports all three historical symbols. Its NgModule installs the factory provider with Overlay as its positional dependency. Retaining those symbols and the module provider preserves direct brownfield imports and the legacy DI contract.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+            "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+            "bytes": 1486
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+            "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+            "bytes": 1075
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "bc10a87c4af99d416b8e27553e1fe553bc24cf91",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): remove deprecated factory functions",
+        "files": [
+          "goldens/material/tooltip/index.api.md",
+          "src/material/tooltip/tooltip-module.ts",
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "0afa4b0a3de8895eb0acb3ec63bbe120ec22bf4478aa5d0207e8be0d5ccd0704",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bc10a87c4af99d416b8e27553e1fe553bc24cf91.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "retained-legacy-differs",
+        "reason": "The diff in src/material/tooltip/tooltip-module.ts changes `MatTooltip,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      }
     },
     {
       "sha": "1b5f33404c9c53f3b95b00ceeb124c2adec50c23",
@@ -145301,19 +145394,53 @@
       "files": [
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "3d147e92ac3bcdd9741a871a5b5e671e5a240bb7c4028293f335b69bbeb3aa7e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/31e910049b3bc389ea114885d151aadd625eccb1.json",
+      "diff_sha256": "be4cc42285d92cde9a850dda5c5f3b6343d203e87af39ea6f3ce2c3c3599850c",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-api-and-platform-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `.withScrollableContainers(scrollableAncestors);`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      "reason": "The original modern integration explicitly forces Popover and fixes its insertion location to global. The owned legacy Tooltip leaves both options to the installed CDK strategy and Overlay config. The peer may select a global native popover, while the legacy caller retains consumer opt-out and the peer fallback for browsers without support. Hardcoding the original options would bypass the provider preference in supported browsers.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "be4cc42285d92cde9a850dda5c5f3b6343d203e87af39ea6f3ce2c3c3599850c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original modern integration explicitly forces Popover and fixes its insertion location to global. The owned legacy Tooltip leaves both options to the installed CDK strategy and Overlay config. The peer may select a global native popover, while the legacy caller retains consumer opt-out and the peer fallback for browsers without support. Hardcoding the original options would bypass the provider preference in supported browsers.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "31e910049b3bc389ea114885d151aadd625eccb1",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/tooltip): render tooltips as popovers",
+        "files": [
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "3d147e92ac3bcdd9741a871a5b5e671e5a240bb7c4028293f335b69bbeb3aa7e",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/31e910049b3bc389ea114885d151aadd625eccb1.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `.withScrollableContainers(scrollableAncestors);`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
       }
     },
     {
@@ -152735,19 +152862,59 @@
         "goldens/material/tooltip/index.api.md",
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "437da3b1be5e3655881b60710f7ed47d297c675331c494b6ec7d035cf2a7fe8c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c8bd62bb79b5067e66bc6a7ca93e99834547ead6.json",
+      "diff_sha256": "8ebc462bcb8e2dac95aa2143c92a819ef576857857e6a4986abb60c3772cd5e7",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-api-and-platform-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `detectHoverCapability?: boolean;`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      "reason": "The modern option injects MediaMatcher and can replace desktop mouse listeners with the long-press path when the any-hover query reports no hover. The legacy directive preserves its Platform IOS and ANDROID check and its touch-gesture policy. The exported options type aliases the installed peer declaration, while that opt-in is outside the owned legacy detector behavior.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "8ebc462bcb8e2dac95aa2143c92a819ef576857857e6a4986abb60c3772cd5e7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern option injects MediaMatcher and can replace desktop mouse listeners with the long-press path when the any-hover query reports no hover. The legacy directive preserves its Platform IOS and ANDROID check and its touch-gesture policy. The exported options type aliases the installed peer declaration, while that opt-in is outside the owned legacy detector behavior.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+            "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+            "bytes": 1486
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "c8bd62bb79b5067e66bc6a7ca93e99834547ead6",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): add opt-in for better touch device detection (#32597)",
+        "files": [
+          "goldens/material/tooltip/index.api.md",
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "437da3b1be5e3655881b60710f7ed47d297c675331c494b6ec7d035cf2a7fe8c",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c8bd62bb79b5067e66bc6a7ca93e99834547ead6.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `detectHoverCapability?: boolean;`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
       }
     },
     {
@@ -158191,19 +158358,71 @@
         "src/material/tooltip/tooltip.html",
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "c6d431f2aca3d5052dfdc452cd0f0432e9be51dba0de555980e340b6e860c7d6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/454ff0f07b0be3983f8e57095df504776e7d4f8a.json",
+      "diff_sha256": "c2218f2849a340d3ca75f55ce10e59238f8becd2f9e724fa10003ad4f0c20d54",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-api-and-platform-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `this._tooltipInstance.tooltipClass = tooltipClass;`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      "reason": "The modern change replaces NgClass with class binding, converts a Set in the directive, and narrows the exported TooltipComponent field type. The legacy module imports CommonModule and the legacy template still uses NgClass. Its exported component inherits Set support and the existing object, string and array forms. Retaining that contract also preserves handling of mutable class collections.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "c2218f2849a340d3ca75f55ce10e59238f8becd2f9e724fa10003ad4f0c20d54",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change replaces NgClass with class binding, converts a Set in the directive, and narrows the exported TooltipComponent field type. The legacy module imports CommonModule and the legacy template still uses NgClass. Its exported component inherits Set support and the existing object, string and array forms. Retaining that contract also preserves handling of mutable class collections.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.html",
+            "sha256": "21364c268982ac1073a6be6b071b81e6d8551a528e07480d00dd66c3fe8c7e92",
+            "bytes": 202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+            "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+            "bytes": 1075
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "454ff0f07b0be3983f8e57095df504776e7d4f8a",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/tooltip): drop NgClass dependency (#32666)",
+        "files": [
+          "goldens/material/tooltip/index.api.md",
+          "src/material/tooltip/BUILD.bazel",
+          "src/material/tooltip/tooltip.html",
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "c6d431f2aca3d5052dfdc452cd0f0432e9be51dba0de555980e340b6e860c7d6",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/454ff0f07b0be3983f8e57095df504776e7d4f8a.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `this._tooltipInstance.tooltipClass = tooltipClass;`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
       }
     },
     {
@@ -159414,19 +159633,59 @@
         "goldens/material/tooltip/index.api.md",
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "8015a056b365d39c6799a919663b36d2c6866bd08519562ffcd4fdfe89e269bd",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/236762fbc5d63bb6000a52c7d20612c0b14c3d8b.json",
+      "diff_sha256": "f83682b8707ff627271f9916fcec0819945512425e4eecc3cf2b2008455ab546",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-api-and-platform-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `detectHoverCapability?: boolean;`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      "reason": "The modern patch allows an application callback to override hover detection before checking Platform and any-hover. The legacy public options type follows the peer, and the owned legacy Tooltip continues to select mouse or long-press handlers through its Platform check and touch-gesture input. Calling the new callback would add a modern runtime extension to the legacy detector contract.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "f83682b8707ff627271f9916fcec0819945512425e4eecc3cf2b2008455ab546",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch allows an application callback to override hover detection before checking Platform and any-hover. The legacy public options type follows the peer, and the owned legacy Tooltip continues to select mouse or long-press handlers through its Platform check and touch-gesture input. Calling the new callback would add a modern runtime extension to the legacy detector contract.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+            "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+            "bytes": 1486
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "236762fbc5d63bb6000a52c7d20612c0b14c3d8b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): allow hover detection logic to be customized (#33018)",
+        "files": [
+          "goldens/material/tooltip/index.api.md",
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "8015a056b365d39c6799a919663b36d2c6866bd08519562ffcd4fdfe89e269bd",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/236762fbc5d63bb6000a52c7d20612c0b14c3d8b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `detectHoverCapability?: boolean;`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
       }
     },
     {

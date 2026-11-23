@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Complete original Tooltip API and platform changes compared with the owned legacy directive",
+  "status": "reviewed",
+  "source_only": true,
+  "actual_runtime_admission_granted": false,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "ca1cd86dad3628f80614aab104672d63b2288b26",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The upstream golden, Bazel target and barrel delete the unused modern animation definition. The legacy primary entry already omits its own animation recipe under the recorded F04 export removal. The legacy Tooltip still owns its native CSS transition and motion classes. Importing shared Material tooltip tokens and types creates no dependency on the deleted recipe.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+          "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+          "bytes": 1486
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+          "bytes": 4056
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+          "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+          "bytes": 4129
+        }
+      ],
+      "upstream_commit_object": "tree 3d2f7a32404133e023e67731d5f6bc5bfbddf6d2\nparent a7fce5e2c39110dca64ed5f9d68f145308d4d990\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1756191867 +0200\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1756472709 +0200\n\nfix(material/tooltip): remove deprecated animation definitions\n\nDeletes publicly-exported animation definitions that were marked for removal in v21.\n\nBREAKING CHANGE:\n* `matTooltipAnimations` symbol has been removed.\n",
+      "diff": "diff --git a/goldens/material/tooltip/index.api.md b/goldens/material/tooltip/index.api.md\nindex 198a0989409f42cf21cd0695bfa6de49bd5f451a..ba0580769d0957b6da45b6c125bfbf210094ebd2 100644\n--- a/goldens/material/tooltip/index.api.md\n+++ b/goldens/material/tooltip/index.api.md\n@@ -103,11 +103,6 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTooltip, never>;\n }\n \n-// @public @deprecated\n-export const matTooltipAnimations: {\n-    readonly tooltipState: any;\n-};\n-\n // @public\n export interface MatTooltipDefaultOptions {\n     disableTooltipInteractivity?: boolean;\ndiff --git a/src/material/tooltip/BUILD.bazel b/src/material/tooltip/BUILD.bazel\nindex 4fe5d6711334e9100f106d854725d17c4b264d43..49f5153e7efaf7f6ad2b886a7b849f5f002ebb35 100644\n--- a/src/material/tooltip/BUILD.bazel\n+++ b/src/material/tooltip/BUILD.bazel\n@@ -66,7 +66,6 @@ ng_project(\n         \"index.ts\",\n         \"public-api.ts\",\n         \"tooltip.ts\",\n-        \"tooltip-animations.ts\",\n         \"tooltip-module.ts\",\n     ],\n     assets = [\ndiff --git a/src/material/tooltip/public-api.ts b/src/material/tooltip/public-api.ts\nindex 21f4fd537d89d944dc56a3ad540aa42308b80810..9496f7d0f5fe2a43a73da4636f4d69345876a609 100644\n--- a/src/material/tooltip/public-api.ts\n+++ b/src/material/tooltip/public-api.ts\n@@ -7,5 +7,4 @@\n  */\n \n export * from './tooltip';\n-export * from './tooltip-animations';\n export * from './tooltip-module';\ndiff --git a/src/material/tooltip/tooltip-animations.ts b/src/material/tooltip/tooltip-animations.ts\ndeleted file mode 100644\nindex 8ae83dfd4608fda9415a95a2834b493554966311..0000000000000000000000000000000000000000\n--- a/src/material/tooltip/tooltip-animations.ts\n+++ /dev/null\n@@ -1,56 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * Animations used by MatTooltip.\n- * @docs-private\n- * @deprecated No longer being used, to be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matTooltipAnimations: {\n-  readonly tooltipState: any;\n-} = {\n-  // Represents:\n-  // trigger('state', [\n-  //   state('initial, void, hidden', style({opacity: 0, transform: 'scale(0.8)'})),\n-  //   state('visible', style({transform: 'scale(1)'})),\n-  //   transition('* => visible', animate('150ms cubic-bezier(0, 0, 0.2, 1)')),\n-  //   transition('* => hidden', animate('75ms cubic-bezier(0.4, 0, 1, 1)')),\n-  // ])\n-\n-  /** Animation that transitions a tooltip in and out. */\n-  tooltipState: {\n-    type: 7,\n-    name: 'state',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'initial, void, hidden',\n-        styles: {type: 6, styles: {opacity: 0, transform: 'scale(0.8)'}, offset: null},\n-      },\n-      {\n-        type: 0,\n-        name: 'visible',\n-        styles: {type: 6, styles: {transform: 'scale(1)'}, offset: null},\n-      },\n-      {\n-        type: 1,\n-        expr: '* => visible',\n-        animation: {type: 4, styles: null, timings: '150ms cubic-bezier(0, 0, 0.2, 1)'},\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => hidden',\n-        animation: {type: 4, styles: null, timings: '75ms cubic-bezier(0.4, 0, 1, 1)'},\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n",
+      "diff_sha256": "7db0421cfea9a9b413f39656f84f95b93a0f2921937ea7841fbd824fa9be564b",
+      "complete_patch_paths": [
+        "goldens/material/tooltip/index.api.md",
+        "src/material/tooltip/BUILD.bazel",
+        "src/material/tooltip/public-api.ts",
+        "src/material/tooltip/tooltip-animations.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ca1cd86dad3628f80614aab104672d63b2288b26.json",
+      "context_members": [
+        {
+          "path": "compatibility/rc/api/export-removals.json",
+          "sha256": "fb46512355770e37f6c391512413576d916b54c66029f6ecac5e0516c63cea44",
+          "bytes": 2041
+        }
+      ]
+    },
+    {
+      "sha": "bc10a87c4af99d416b8e27553e1fe553bc24cf91",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The standalone modern module removes the public default-options factory, scroll-strategy factory and provider and inlines its default-options values. The legacy primary entry still exports all three historical symbols. Its NgModule installs the factory provider with Overlay as its positional dependency. Retaining those symbols and the module provider preserves direct brownfield imports and the legacy DI contract.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+          "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+          "bytes": 1486
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+          "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+          "bytes": 1075
+        }
+      ],
+      "upstream_commit_object": "tree 2b93fa37788ee97731e48315ad9807a598f92b73\nparent a5a7c12f0315e95984234d3d31f2e8d513bbddbf\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1756712582 +0200\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1756882271 +0200\n\nfix(material/tooltip): remove deprecated factory functions\n\nRemoves factory functions that we had marked as deprecated for v21. These functions aren't necessary since we switched to standalone.\n\nBREAKING CHANGE:\n* `MAT_TOOLTIP_DEFAULT_OPTIONS_FACTORY` has been removed.\n* `MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY` has been removed.\n* `MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY_PROVIDER` has been removed.\n",
+      "diff": "diff --git a/goldens/material/tooltip/index.api.md b/goldens/material/tooltip/index.api.md\nindex ba0580769d0957b6da45b6c125bfbf210094ebd2..6e3aba623b083d256d1231cae2d356350fddc497 100644\n--- a/goldens/material/tooltip/index.api.md\n+++ b/goldens/material/tooltip/index.api.md\n@@ -29,22 +29,9 @@ export function getMatTooltipInvalidPositionError(position: string): Error;\n // @public\n export const MAT_TOOLTIP_DEFAULT_OPTIONS: InjectionToken<MatTooltipDefaultOptions>;\n \n-// @public @deprecated\n-export function MAT_TOOLTIP_DEFAULT_OPTIONS_FACTORY(): MatTooltipDefaultOptions;\n-\n // @public\n export const MAT_TOOLTIP_SCROLL_STRATEGY: InjectionToken<() => ScrollStrategy>;\n \n-// @public @deprecated\n-export function MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY(_overlay: unknown): () => ScrollStrategy;\n-\n-// @public @deprecated\n-export const MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY_PROVIDER: {\n-    provide: InjectionToken<() => ScrollStrategy>;\n-    deps: any[];\n-    useFactory: typeof MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY;\n-};\n-\n // @public\n export class MatTooltip implements OnDestroy, AfterViewInit {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/tooltip/tooltip-module.ts b/src/material/tooltip/tooltip-module.ts\nindex 6ac91476bea1a71508a255d5397eef15a17b464b..6e630dfb24cf7302c84f429d80a1afecfca9e29e 100644\n--- a/src/material/tooltip/tooltip-module.ts\n+++ b/src/material/tooltip/tooltip-module.ts\n@@ -11,15 +11,10 @@ import {A11yModule} from '@angular/cdk/a11y';\n import {OverlayModule} from '@angular/cdk/overlay';\n import {CdkScrollableModule} from '@angular/cdk/scrolling';\n import {MatCommonModule} from '../core';\n-import {\n-  MatTooltip,\n-  TooltipComponent,\n-  MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY_PROVIDER,\n-} from './tooltip';\n+import {MatTooltip, TooltipComponent} from './tooltip';\n \n @NgModule({\n   imports: [A11yModule, OverlayModule, MatCommonModule, MatTooltip, TooltipComponent],\n   exports: [MatTooltip, TooltipComponent, MatCommonModule, CdkScrollableModule],\n-  providers: [MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY_PROVIDER],\n })\n export class MatTooltipModule {}\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 55e3e3e42272335da64b181d870d8d3fed744352..7245a9bd7abff994ed23826bdb983b090a4430bd 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -90,46 +90,16 @@ export const MAT_TOOLTIP_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrate\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY(_overlay: unknown): () => ScrollStrategy {\n-  const injector = inject(Injector);\n-  return () => createRepositionScrollStrategy(injector, {scrollThrottle: SCROLL_THROTTLE_MS});\n-}\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY_PROVIDER = {\n-  provide: MAT_TOOLTIP_SCROLL_STRATEGY,\n-  deps: [] as any[],\n-  useFactory: MAT_TOOLTIP_SCROLL_STRATEGY_FACTORY,\n-};\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_TOOLTIP_DEFAULT_OPTIONS_FACTORY(): MatTooltipDefaultOptions {\n-  return {\n-    showDelay: 0,\n-    hideDelay: 0,\n-    touchendHideDelay: 1500,\n-  };\n-}\n-\n /** Injection token to be used to override the default options for `matTooltip`. */\n export const MAT_TOOLTIP_DEFAULT_OPTIONS = new InjectionToken<MatTooltipDefaultOptions>(\n   'mat-tooltip-default-options',\n   {\n     providedIn: 'root',\n-    factory: MAT_TOOLTIP_DEFAULT_OPTIONS_FACTORY,\n+    factory: () => ({\n+      showDelay: 0,\n+      hideDelay: 0,\n+      touchendHideDelay: 1500,\n+    }),\n   },\n );\n \n",
+      "diff_sha256": "3886b4e88ca060afea6cd7c845077480eca386f57b8eb45ee6ffbcc3f8f5ecae",
+      "complete_patch_paths": [
+        "goldens/material/tooltip/index.api.md",
+        "src/material/tooltip/tooltip-module.ts",
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "do-not-adopt",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bc10a87c4af99d416b8e27553e1fe553bc24cf91.json"
+    },
+    {
+      "sha": "31e910049b3bc389ea114885d151aadd625eccb1",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original modern integration explicitly forces Popover and fixes its insertion location to global. The owned legacy Tooltip leaves both options to the installed CDK strategy and Overlay config. The peer may select a global native popover, while the legacy caller retains consumer opt-out and the peer fallback for browsers without support. Hardcoding the original options would bypass the provider preference in supported browsers.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        }
+      ],
+      "upstream_commit_object": "tree d8844c0645c8a9a65e5a0c05432c4a8e494051d3\nparent 1a92e22eff7728d92b6af8834701f78acbb4d2cc\nauthor Kristiyan Kostadinov <crisbeto@abv.bg> 1762281658 +0100\ncommitter Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1762287021 +0100\n\nrefactor(material/tooltip): render tooltips as popovers\n\nTests out rendering tooltips as popovers inside the overlay container.\n",
+      "diff": "diff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 7245a9bd7abff994ed23826bdb983b090a4430bd..a3c6f63751f08a0cc016dfb97a02d5cfe2609a42 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -508,7 +508,8 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       .withTransformOriginOn(`.${this._cssClassPrefix}-tooltip`)\n       .withFlexibleDimensions(false)\n       .withViewportMargin(this._viewportMargin)\n-      .withScrollableContainers(scrollableAncestors);\n+      .withScrollableContainers(scrollableAncestors)\n+      .withPopoverLocation('global');\n \n     strategy.positionChanges.pipe(takeUntil(this._destroyed)).subscribe(change => {\n       this._updateCurrentPositionClass(change.connectionPair);\n@@ -528,6 +529,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       panelClass: this._overlayPanelClass ? [...this._overlayPanelClass, panelClass] : panelClass,\n       scrollStrategy: this._injector.get(MAT_TOOLTIP_SCROLL_STRATEGY)(),\n       disableAnimations: this._animationsDisabled,\n+      usePopover: true,\n     });\n \n     this._updatePosition(this._overlayRef);\n",
+      "diff_sha256": "be4cc42285d92cde9a850dda5c5f3b6343d203e87af39ea6f3ce2c3c3599850c",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/31e910049b3bc389ea114885d151aadd625eccb1.json",
+      "context_members": [
+        {
+          "path": "scripts/overlay-inherited-native-run.mjs",
+          "sha256": "a47057faee42f40be9e679ba949ab5f85d6e9b1c9ca5ac5c2b1e9cf06b20da99",
+          "bytes": 9552
+        },
+        {
+          "path": "compatibility/rc/overlay-inherited-original-patches/0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af.patch",
+          "sha256": "541e6727c4a5a503e9428fcfbef77b4328548432af9e8e8c64991b6c75f7ed62",
+          "bytes": 5307
+        }
+      ]
+    },
+    {
+      "sha": "c8bd62bb79b5067e66bc6a7ca93e99834547ead6",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern option injects MediaMatcher and can replace desktop mouse listeners with the long-press path when the any-hover query reports no hover. The legacy directive preserves its Platform IOS and ANDROID check and its touch-gesture policy. The exported options type aliases the installed peer declaration, while that opt-in is outside the owned legacy detector behavior.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+          "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+          "bytes": 1486
+        }
+      ],
+      "upstream_commit_object": "tree 28df536e0e40c2a7ce72890f7b1d8bafd0a432c9\nparent 136841e7a834147df2235d72ba701d61aa6d0233\nauthor Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1767339773 +0100\ncommitter GitHub <noreply@github.com> 1767339773 +0100\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n wsFcBAABCAAQBQJpV3b9CRC1aQ7uu5UhlAAADc4QAI+7c+2XEPFCGAGMFWc80WLR\n zSKBbFJBP0Xj09FQ87XAbBm94H9KAYEIgCBPXIRBp0BB5LkxPj0m3VNM9FR/cWdn\n nZTQR1nR8OsHtRpS1bOD3RWjXTYuar1dXEzoAbOa4kFd3GUSxU7UwEkzNpOJFqem\n /TPW+Dt39JoRaVNfSZz602WQ6aJUS+10sJqwaZ7bZlq/L6687AMMS/RWSRGyhia/\n rjsPha51oxvj2IbCjz9acD04fVvxZ2FIMhHUSN8ufRSN6bYmxHsX7EAXrTLkUk3T\n 90Zu9EOtyEw7Nl4B9L9ezq63qRSK3jNA5Wq2V0ilHCG50PAs7YpNB/kitwHbbm7T\n ahH2QclDadNX0ejK263LwOiReBPufmQ5cxHxU8uMBHOnADyYqGIz6aVGrLtCFF5Z\n UXA+slUpZ68EHJ0orUOMnVkX3kuWEyvKSbbS/SzfSZ3oKQUspca7ubMAKXiSM7F6\n GFOPGwVWls8q1oLcVyy/UdAkunwrNc4RwbnYnkyENKvoYoGIiO/af0V15mt7cwcU\n eLDkwtg2GPny+ofxExh22SVxz2sIiFxKJQPjTNootLLdSL+48JzQUWUPerGgp4FX\n WsQ2JSra08LM89IeP4DXCJlFUXs8U2pH7bJcYzDtiqOg1evPSb2Mge2VTxkE3+yJ\n 4EOgVh9xIRJ4bW5FGm3/\n =Cps9\n -----END PGP SIGNATURE-----\n \n\nfix(material/tooltip): add opt-in for better touch device detection (#32597)\n\nCurrently the touch device detection in the tooltip is based purely on the `Platform` provider which isn't able to detect some newer iOS devices properly. These changes add an additional check through a media query.\n\nThe check is currently opt-in, because it can cause false positives in tests that run in headless browsers.\n\nFixes #32503.\nFixes #25287.",
+      "diff": "diff --git a/goldens/material/tooltip/index.api.md b/goldens/material/tooltip/index.api.md\nindex 79aa94a2a9a2e4e1fa3f1306785caf77c59bc7b8..09e1f0eaadf58b7b36c19853b5c19431400f8d3a 100644\n--- a/goldens/material/tooltip/index.api.md\n+++ b/goldens/material/tooltip/index.api.md\n@@ -92,6 +92,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n \n // @public\n export interface MatTooltipDefaultOptions {\n+    detectHoverCapability?: boolean;\n     disableTooltipInteractivity?: boolean;\n     hideDelay: number;\n     position?: TooltipPosition;\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex be6dbbcb79bcb35cde1901bcebf334bb542c792c..ee15859de17056546f87808ca3ea2180c50b9fde 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -52,6 +52,7 @@ import {\n   VerticalConnectionPos,\n } from '@angular/cdk/overlay';\n import {ComponentPortal} from '@angular/cdk/portal';\n+import {MediaMatcher} from '@angular/cdk/layout';\n import {Observable, Subject} from 'rxjs';\n import {_animationsDisabled} from '../core';\n \n@@ -146,6 +147,14 @@ export interface MatTooltipDefaultOptions {\n    * `tooltipClass` is defined directly on the tooltip element, as it will override the default.\n    */\n   tooltipClass?: string | string[];\n+\n+  /**\n+   * Whether the tooltip should use a media query to detect if the device is able to hover.\n+   * Note that this may affect tests that run in a headless browser which reports that it's\n+   * unable to hover. In such cases you may need to include an additional timeout, because\n+   * the tooltip will fall back to treating the device as a touch screen.\n+   */\n+  detectHoverCapability?: boolean;\n }\n \n /**\n@@ -190,6 +199,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   protected _dir = inject(Directionality);\n   private _injector = inject(Injector);\n   private _viewContainerRef = inject(ViewContainerRef);\n+  private _mediaMatcher = inject(MediaMatcher);\n   private _animationsDisabled = _animationsDisabled();\n   private _defaultOptions = inject<MatTooltipDefaultOptions>(MAT_TOOLTIP_DEFAULT_OPTIONS, {\n     optional: true,\n@@ -784,7 +794,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n \n     // The mouse events shouldn't be bound on mobile devices, because they can prevent the\n     // first tap from firing its click event or can cause the tooltip to open for clicks.\n-    if (this._platformSupportsMouseEvents()) {\n+    if (!this._isTouchPlatform()) {\n       this._passiveListeners.push([\n         'mouseenter',\n         event => {\n@@ -830,7 +840,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     this._pointerExitEventsInitialized = true;\n \n     const exitListeners: (readonly [string, EventListenerOrEventListenerObject])[] = [];\n-    if (this._platformSupportsMouseEvents()) {\n+    if (!this._isTouchPlatform()) {\n       exitListeners.push(\n         [\n           'mouseleave',\n@@ -865,8 +875,19 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     });\n   }\n \n-  private _platformSupportsMouseEvents() {\n-    return !this._platform.IOS && !this._platform.ANDROID;\n+  private _isTouchPlatform(): boolean {\n+    if (this._platform.IOS || this._platform.ANDROID) {\n+      // If we detected iOS or Android, it's definitely supported.\n+      return true;\n+    } else if (!this._platform.isBrowser) {\n+      // If it's not a browser, it's definitely not supported.\n+      return false;\n+    }\n+\n+    return (\n+      !!this._defaultOptions?.detectHoverCapability &&\n+      this._mediaMatcher.matchMedia('(any-hover: none)').matches\n+    );\n   }\n \n   /** Listener for the `wheel` event on the element. */\n",
+      "diff_sha256": "8ebc462bcb8e2dac95aa2143c92a819ef576857857e6a4986abb60c3772cd5e7",
+      "complete_patch_paths": [
+        "goldens/material/tooltip/index.api.md",
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c8bd62bb79b5067e66bc6a7ca93e99834547ead6.json"
+    },
+    {
+      "sha": "454ff0f07b0be3983f8e57095df504776e7d4f8a",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern change replaces NgClass with class binding, converts a Set in the directive, and narrows the exported TooltipComponent field type. The legacy module imports CommonModule and the legacy template still uses NgClass. Its exported component inherits Set support and the existing object, string and array forms. Retaining that contract also preserves handling of mutable class collections.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+          "bytes": 4056
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.html",
+          "sha256": "21364c268982ac1073a6be6b071b81e6d8551a528e07480d00dd66c3fe8c7e92",
+          "bytes": 202
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+          "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+          "bytes": 1075
+        }
+      ],
+      "upstream_commit_object": "tree 39b594542fcee01e8c092967bbcfccf2e158f4f1\nparent 71cdb84bbc92029720242e31235a82b7d8681ed0\nauthor Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1768810332 +0100\ncommitter GitHub <noreply@github.com> 1768810332 +0100\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n wsFcBAABCAAQBQJpbedcCRC1aQ7uu5UhlAAAfLcQAECeArMaHCh6t40PTsjfPgLu\n uIvFMKpvUG5qTmJUpuBndYERnU1KFf3r4DucUEdXEpVsiZQeRA0pT7LG4AHGaF8V\n z3D4m+gZchvHzcoPvDVXsupeoRGtoAEzdjgKqGsiRfzoy5rb1RUvHJaVZgUpFaPs\n 51iYhilda1QGVFbbGti/f081KVNbh3KMZlWeKKjgkQhZc4kPKJ3JMhEzRWod6qdh\n MD3pzZ6wwnelLgMpev2THGuVGYyEOkPcQVv1P+KWvYHj5KWDnj8GklMzMzUAHSHg\n ao6petqPP4XJ5Dxbbi5iNwmMVV/i15aPLZ6T/kenugCzLJwbAdNoXcbP1FR+fKzy\n dsmDuOimlRbLT/JTfMUToPhgcYL3croCJ8pjKCV0Ofd4TjAIVtqCpyfFAsMkttCY\n S3Xsn+kFRHMN3fvtcZio9y1X9riVbgUXxQ0N7NbGpayhdPOu/SQ9dxhA8symrzPX\n A8gfMAcdiFEYrmYRm2bhXRybJZyHAdXHKUOit9ZPAuimbR2K+6VhFj7LgT27LX+M\n mTjUHSS4UkYyKQzkTAzLX9RHbaER7GhAdji9Y35EPknvUMI/APVVSZEqEGHwyAlj\n Ry/rG9u9tsVcKBwaS+2duFVbbuuQ57f3dpn7D/bNsRM3QSBRLQnr9DUDwjRV1qgs\n z8JBOHiiyS2Dvs3CIC5o\n =ckFX\n -----END PGP SIGNATURE-----\n \n\nrefactor(material/tooltip): drop NgClass dependency (#32666)\n\nRemove the dependency on `NgClass` in the tooltip in favor of the `[class]` binding.",
+      "diff": "diff --git a/goldens/material/tooltip/index.api.md b/goldens/material/tooltip/index.api.md\nindex 09e1f0eaadf58b7b36c19853b5c19431400f8d3a..fc57ed23f9baa2eb1b655a505b63f380c7a367ca 100644\n--- a/goldens/material/tooltip/index.api.md\n+++ b/goldens/material/tooltip/index.api.md\n@@ -143,7 +143,7 @@ export class TooltipComponent implements OnDestroy {\n     protected _onShow(): void;\n     show(delay: number): void;\n     _tooltip: ElementRef<HTMLElement>;\n-    tooltipClass: string | string[] | Set<string> | {\n+    tooltipClass: string | string[] | {\n         [key: string]: unknown;\n     };\n     _triggerElement: HTMLElement;\ndiff --git a/src/material/tooltip/BUILD.bazel b/src/material/tooltip/BUILD.bazel\nindex 448cdb4bf74fe784a788969908536078dc75bb1c..5ff2539e19931dcd1f5f399e258ed75216e058f4 100644\n--- a/src/material/tooltip/BUILD.bazel\n+++ b/src/material/tooltip/BUILD.bazel\n@@ -72,7 +72,6 @@ ng_project(\n         \":css\",\n     ],\n     deps = [\n-        \"//:node_modules/@angular/common\",\n         \"//:node_modules/@angular/core\",\n         \"//:node_modules/rxjs\",\n         \"//src/cdk/coercion\",\ndiff --git a/src/material/tooltip/tooltip.html b/src/material/tooltip/tooltip.html\nindex b0910db1465f625a053fa2f87550d73b7be83d27..e9cf9bf15bef646f1747f02d20cb7ec1d645ecaa 100644\n--- a/src/material/tooltip/tooltip.html\n+++ b/src/material/tooltip/tooltip.html\n@@ -1,7 +1,7 @@\n <div\n   #tooltip\n   class=\"mdc-tooltip mat-mdc-tooltip\"\n-  [ngClass]=\"tooltipClass\"\n+  [class]=\"tooltipClass\"\n   (animationend)=\"_handleAnimationEnd($event)\"\n   [class.mdc-tooltip--multiline]=\"_isMultiline\">\n   <div class=\"mat-mdc-tooltip-surface mdc-tooltip__surface\">{{message}}</div>\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex cda69cd18575dabc8f32d20d5b1d374d25101c58..885ae2d08cb8bf0d2e3b27f21304618d1df70a40 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -33,7 +33,6 @@ import {\n   DOCUMENT,\n   Renderer2,\n } from '@angular/core';\n-import {NgClass} from '@angular/common';\n import {Platform} from '@angular/cdk/platform';\n import {AriaDescriber, FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n@@ -719,7 +718,8 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     tooltipClass: string | string[] | Set<string> | {[key: string]: unknown},\n   ) {\n     if (this._tooltipInstance) {\n-      this._tooltipInstance.tooltipClass = tooltipClass;\n+      this._tooltipInstance.tooltipClass =\n+        tooltipClass instanceof Set ? Array.from(tooltipClass) : tooltipClass;\n       this._tooltipInstance._markForCheck();\n     }\n   }\n@@ -951,7 +951,6 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n     '(mouseleave)': '_handleMouseLeave($event)',\n     'aria-hidden': 'true',\n   },\n-  imports: [NgClass],\n })\n export class TooltipComponent implements OnDestroy {\n   private _changeDetectorRef = inject(ChangeDetectorRef);\n@@ -963,8 +962,8 @@ export class TooltipComponent implements OnDestroy {\n   /** Message to display in the tooltip */\n   message!: string;\n \n-  /** Classes to be added to the tooltip. Supports the same syntax as `ngClass`. */\n-  tooltipClass!: string | string[] | Set<string> | {[key: string]: unknown};\n+  /** Classes to be added to the tooltip. */\n+  tooltipClass!: string | string[] | {[key: string]: unknown};\n \n   /** The timeout ID of any current timer set to show the tooltip */\n   private _showTimeoutId: ReturnType<typeof setTimeout> | undefined;\n",
+      "diff_sha256": "c2218f2849a340d3ca75f55ce10e59238f8becd2f9e724fa10003ad4f0c20d54",
+      "complete_patch_paths": [
+        "goldens/material/tooltip/index.api.md",
+        "src/material/tooltip/BUILD.bazel",
+        "src/material/tooltip/tooltip.html",
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/454ff0f07b0be3983f8e57095df504776e7d4f8a.json"
+    },
+    {
+      "sha": "236762fbc5d63bb6000a52c7d20612c0b14c3d8b",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern patch allows an application callback to override hover detection before checking Platform and any-hover. The legacy public options type follows the peer, and the owned legacy Tooltip continues to select mouse or long-press handlers through its Platform check and touch-gesture input. Calling the new callback would add a modern runtime extension to the legacy detector contract.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/public-api.ts",
+          "sha256": "45ec5a28b0a374bf5fb8da1d3ed8574078c9e7e06b51af90aac064bb5dfb127c",
+          "bytes": 1486
+        }
+      ],
+      "upstream_commit_object": "tree d9698b456a12c78c04e5419b42747d30300d2dcc\nparent 43320d42bcaac30924debea6fdf56651750751fb\nauthor Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1775067766 +0200\ncommitter GitHub <noreply@github.com> 1775067766 +0200\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n wsFcBAABCAAQBQJpzWJ2CRC1aQ7uu5UhlAAAomUQACy/DaH1/wgLL16C7/xfeWkq\n Zj10pIWPq6+CbPdR8x5fktiB9UDBA2r64AE5+PwSdvwPO4MQUSDrW1ZBVC6QcAYs\n K1v1eat983cQheReEEotKivsHcwJRle235YKbcaWu1c1zQqFfXAC8YGxE+UKOXzR\n eS+/P769qxnrjNSz3Eat8kXLpIfhgnY+8yIRRYOkh3uxP6UhDr1xgu0lbAl1HsCj\n 0AO0+Sc5DghktPXD9rdA6Wwt5jspa+WDXdE+f9CJ3lHa146KJeNX47RIo2X2Ome6\n RCvoYLSIaQybj0fcomKPIvVcbs1tC41yxkHW2GKKWhPLDURasrd+yUQ04YQ5YLV3\n T2kyxkxnUMKLHkCy9DvBO0WqdCH34h9J/mTOWexMtCJHV+DWgrXw6nI96iZJTEis\n UW4JFiJlpz038wdBDramYbkL2QA7+8DRS7bUPLfmhu7chVOdnz+E7WSKCatiB3Hl\n +GfrzC3gi657rs3Aclrbu7YAaOEYGMtsEndudK6VWxQW2+Qu4rlyMW4Z+CyMTy2w\n jqW+nhYQ54iRi2kU+nwEATP0xFcYFeQBnLypCfDdxBCYXLA2E+Dn3+ugdNTEqrAj\n iRXZzZUceWAsF4BXVckvLzxA67fXbIdhqLaz/xuh9kcqobKEmtPjCGbSDhgGICzu\n t7QSa/7EXObmjIVlP+HM\n =4naa\n -----END PGP SIGNATURE-----\n \n\nfix(material/tooltip): allow hover detection logic to be customized (#33018)\n\nExpands the type of `detectHoverCapability` to allow users to customize the logic.",
+      "diff": "diff --git a/goldens/material/tooltip/index.api.md b/goldens/material/tooltip/index.api.md\nindex fd219dd1dc8120258664905416caa181d5836463..bcf5273172e6420279b188617fbcaad24c9c3bb2 100644\n--- a/goldens/material/tooltip/index.api.md\n+++ b/goldens/material/tooltip/index.api.md\n@@ -92,7 +92,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n \n // @public\n export interface MatTooltipDefaultOptions {\n-    detectHoverCapability?: boolean;\n+    detectHoverCapability?: boolean | (() => boolean);\n     disableTooltipInteractivity?: boolean;\n     hideDelay: number;\n     position?: TooltipPosition;\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 7902004be6e386bc1474c2a8bbcb86b837e0bc4e..2058f39a8d462968ea6d61b71f700361c7e7641e 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -140,12 +140,23 @@ export interface MatTooltipDefaultOptions {\n   tooltipClass?: string | string[];\n \n   /**\n-   * Whether the tooltip should use a media query to detect if the device is able to hover.\n-   * Note that this may affect tests that run in a headless browser which reports that it's\n-   * unable to hover. In such cases you may need to include an additional timeout, because\n-   * the tooltip will fall back to treating the device as a touch screen.\n+   * By default the tooltip attempts to detect whether the user's device is able to hover by\n+   * consulting the `Platform` provider that was created a long time ago and is based on\n+   * some data points that may not be entirely accurate anymore (e.g. user agent string and\n+   * Android/iOS-specific APIs), however changing them will break existing users. You can use this\n+   * config property to opt into a more modern detection mechanism.\n+   *\n+   * The supported values include:\n+   *\n+   * - `false` - Default value. Detection is based on the `Platform` provider.\n+   * - `true` - The tooltip will use the `any-hover` media query for more accurate detection.\n+   * Note that this may break existing unit tests running in a headless browser.\n+   * - `() => boolean` - If the automatic detection doesn't work properly in your case (e.g. the\n+   * `any-hover` media query isn't supported) and you're able to detect more accurately, you can\n+   * pass in a function that will be used for detection instead. It should return `true` if the\n+   * device **has the ability to hover**, or `false` if it cannot.\n    */\n-  detectHoverCapability?: boolean;\n+  detectHoverCapability?: boolean | (() => boolean);\n }\n \n /**\n@@ -855,6 +866,12 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   }\n \n   private _isTouchPlatform(): boolean {\n+    const detectHoverCapability = this._defaultOptions?.detectHoverCapability;\n+\n+    if (typeof detectHoverCapability === 'function') {\n+      return !detectHoverCapability();\n+    }\n+\n     if (this._platform.IOS || this._platform.ANDROID) {\n       // If we detected iOS or Android, it's definitely supported.\n       return true;\n@@ -863,10 +880,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       return false;\n     }\n \n-    return (\n-      !!this._defaultOptions?.detectHoverCapability &&\n-      this._mediaMatcher.matchMedia('(any-hover: none)').matches\n-    );\n+    return !!detectHoverCapability && this._mediaMatcher.matchMedia('(any-hover: none)').matches;\n   }\n \n   /** Disables the native browser gestures, based on how the tooltip has been configured. */\n",
+      "diff_sha256": "f83682b8707ff627271f9916fcec0819945512425e4eecc3cf2b2008455ab546",
+      "complete_patch_paths": [
+        "goldens/material/tooltip/index.api.md",
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "prior_disposition": "inherited",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/236762fbc5d63bb6000a52c7d20612c0b14c3d8b.json"
+    }
+  ]
+}
