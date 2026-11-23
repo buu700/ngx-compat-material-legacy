@@ -13,17 +13,17 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {deriveHistoricalRoster, rejectionReasons, discoveryNegativeResults, isRunnerControl} from '../../scripts/historical-case-roster.mjs';
 import {HISTORICAL_BEHAVIOR_KIND, HISTORICAL_BEHAVIOR_SHAS, historicalBehaviorRequirements,
-  historicalRegressionRequirements, validateHistoricalBehavior} from '../../scripts/upstream-historical-behavior-evidence.mjs';
-import {createFixture, hash} from './current-historical-fixture-loader.mjs';
+  historicalRegressionRequirements, validateHistoricalBehavior, CURRENT_MAIN_HISTORICAL_EPOCH, MAIN_HISTORICAL_ROSTER_EPOCH} from '../../scripts/upstream-historical-behavior-evidence.mjs';
+import {createFixture, hash} from './artifact-behavior-fixture.mjs';
 
 const root = path.dirname(fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../scripts')));
 const read = p => fs.readFileSync(path.join(root, p));
-const epoch = 'main-pointer-regression-v2';
+const epoch = MAIN_HISTORICAL_ROSTER_EPOCH;
 const options = {epoch, line: 'main'};
 const pointerId = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179';
 const pointerName = 'autocomplete hidden overlay pointer state > should release an empty group pane and restore inline pointer policy when options return';
 const roster = deriveHistoricalRoster(root);
-assert.equal(roster.ids.length + roster.discovery_negative_ids.length, 2328);
+assert.equal(roster.ids.length + roster.discovery_negative_ids.length, 2347);
 assert.equal(roster.cases.find(row => row.case_id === pointerId)?.full_name, pointerName);
 assert.equal(historicalRegressionRequirements(options).find(row => row.case_id === pointerId)?.full_name, pointerName);
 const archivedScopes = {scopes: HISTORICAL_BEHAVIOR_SHAS.map(sha => [sha, historicalBehaviorRequirements(sha)]),
@@ -38,7 +38,13 @@ for (const sha of HISTORICAL_BEHAVIOR_SHAS) {
 const ts = createRequire(import.meta.url)('typescript');
 const source = ts.createSourceFile('writer.mjs', read('scripts/rc-test-legacy-family.mjs').toString(), ts.ScriptTarget.Latest, true);
 const writerBody = source.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'writeAcceptance').getText(source);
+const selectCloseSha = '86ad5150110522873dae2801fd3c2957502949e7';
+assert.match(historicalBehaviorRequirements(selectCloseSha, {
+  line: 'main', epoch: CURRENT_MAIN_HISTORICAL_EPOCH,
+}).cases[0].case_id, /#70$/);
+assert.match(historicalBehaviorRequirements(selectCloseSha, options).cases[0].case_id, /#74$/);
 const subjects = [
+  selectCloseSha,
   '008212a9807fd01fd32fe136a075763b7b2c854d',
   '13629b0cd814ccc5fa01cf670b8b3001bc0021ff',
   '77ffdf98ba71c11d908b29e02b516dddf487ae0b',
@@ -112,7 +118,8 @@ for (const sha of subjects) {
     ];
     for (const [name, mutate] of controls) {
       reset();
-      assert.equal(check().ok, true, `baseline before ${name}`);
+      const baseline = check();
+      assert.equal(baseline.ok, true, `baseline before ${name}: ${baseline.detail}`);
       mutate();
       save();
       assert.equal(check().ok, false, `${sha}: ${name}`);
