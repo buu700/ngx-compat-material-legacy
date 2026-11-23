@@ -245,6 +245,7 @@ class CurrentSassToolReferences:
         self._strict_callbacks = False
         self._browser_readers = {}
         self._form_field_readers = {}
+        self._node_api_readers = {}
         form_field_admission = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
@@ -394,6 +395,33 @@ class CurrentSassToolReferences:
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
                                                cwd=self.root, env=bidi_env, text=True)
 
+            api_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
+                sha256='591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58', bytes=6394)))
+            assert api_runtime['role'] == 'main-current-packed-api-node-runtime-followup'
+            assert api_runtime['schema_version'] == 1 and api_runtime['line'] == 'main' and api_runtime['source_only'] is True
+            assert api_runtime['historical_programs_executed'] is False and api_runtime['artifact_or_audit_admission_granted'] is False
+            assert (api_runtime['old_node'], api_runtime['current_node']) == ('24.21.0', '24.22.3')
+            api_parent, api_commit = api_runtime['source_parent'], api_runtime['source_commit']
+            assert admission_git('rev-list', '--parents', '-n', '1', api_commit).split() == [api_commit, api_parent]
+            admission_git('merge-base', '--is-ancestor', api_commit, 'HEAD')
+            api_paths = [row['path'] for row in api_runtime['changes']]
+            assert len(set(api_paths)) == 12
+            assert admission_git('diff', '--name-only', '--no-renames', api_parent, api_commit).splitlines() == api_paths
+            api_images = _git_images(self.root, [dict(commit=revision, path=path)
+                for path in api_paths for revision in (api_parent, api_commit)])
+            for row in api_runtime['changes']:
+                path, before, after = row['path'], row['before'], row['after']
+                assert re.fullmatch(r'scripts/api-[a-z-]+\.mjs', path)
+                assert path == before['path'] == after['path']
+                assert admission_git('log', '--format=%H', api_parent + '..HEAD', '--', path).strip() == api_commit
+                old, current = (api_images[revision, path] for revision in (api_parent, api_commit))
+                _matches(old, before)
+                _matches(current, after)
+                old_node, new_node = api_runtime['old_node'].encode(), api_runtime['current_node'].encode()
+                assert old.count(old_node) == row['runtime_pin_replacements'] and old.replace(old_node, new_node) == current
+                assert self._member(after) == current
+                self._node_api_readers[path] = (before, after, old, current, api_commit)
+
             admission_git('merge-base', '--is-ancestor', admission_base, admission_tip)
             admission_git('merge-base', '--is-ancestor', admission_tip, 'HEAD')
             changes = admission['changes']
@@ -407,8 +435,12 @@ class CurrentSassToolReferences:
             for row in changes:
                 path, before, after = row['path'], row['before'], row['after']
                 assert path == after['path']
+                node_api = self._node_api_readers.get(path)
+                if node_api:
+                    assert after == node_api[0]
+                expected_history = [*row['commits'], node_api[4]] if node_api else row['commits']
                 assert admission_git('log', '--format=%H', '--reverse', admission_base+'..HEAD',
-                                     '--', path).splitlines() == row['commits']
+                                     '--', path).splitlines() == expected_history
                 current = admission_images[admission_tip, path]
                 _matches(current, after)
                 assert self._member(after) == current
@@ -1098,6 +1130,11 @@ class CurrentSassToolReferences:
                 if continued:
                     assert transition['after'] == continued['before']
                     transition = dict(transition, after=continued['after'], commits=commits+continued['commits'])
+                node_api = self._node_api_readers.get(path)
+                if node_api:
+                    assert transition['after'] == node_api[0]
+                    intermediate = [*transition.get('intermediate', []), dict(commit=transition['commits'][-1], ref=transition['after'])]
+                    transition = dict(transition, after=node_api[1], commits=[*transition['commits'], node_api[4]], intermediate=intermediate)
                 assert observed == transition['commits']
                 last = transition['commits'][-1]
                 latest = _git_images(self.root, [dict(commit=last, path=path)])[last, path]
@@ -2847,6 +2884,14 @@ class CurrentSassToolReferences:
             self._add(row, before, old)
             self._add(row, after, current)
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
+        for path, (before, after, old, current, _) in self._node_api_readers.items():
+            row = self._rows.get(path)
+            if row is None:
+                continue
+            assert dict(path=path, **row['after']) in (before, after), 'API runtime input continuity ' + path
+            self._add(row, before, old)
+            self._add(row, after, current)
+            row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 7 if self.line == 'main' else 3
@@ -2879,11 +2924,18 @@ class CurrentSassToolReferences:
     def _member(self, ref):
         raw = self._read(ref['path'])
         reader = self._browser_readers.get(ref['path']) or self._form_field_readers.get(ref['path'])
+        node_api = self._node_api_readers.get(ref['path'])
+        if node_api:
+            before, after, old, _, _ = node_api
+            _matches(raw, after)
+            if ref['sha256'] == before['sha256']:
+                _matches(old, ref)
+                return old
         # An archived comparison still binds the actual current file in _read.
         if reader is not None and ref['sha256'] == reader[0]['sha256']:
             _, after, old, _ = reader
             _matches(old, ref)
-            _matches(raw, after)
+            _matches(node_api[2] if node_api else raw, after)
             return old
         _matches(raw, ref)
         return raw

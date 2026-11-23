@@ -162,7 +162,7 @@ export function currentSassToolReferenceSubject(options={}){
 function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,captureBound,captureReader){
  let providedRead=initialRead,sealed=prebound!==undefined,consuming=false,batching=false,strictCallbacks=false;
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map(prebound?.bound??[]),images=new Map(prebound?.images??[]);let scratch=Buffer.allocUnsafe(1);
- const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map();
+ const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map(), nodeApiReaders=new Map();
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -173,10 +173,18 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  };
  const member=ref=>{
   const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path) ?? formFieldAdmission.get(ref.path);
+  const nodeApi = nodeApiReaders.get(ref.path);
+  if (nodeApi) {
+   matches(raw,nodeApi.after);
+   if (ref.sha256===nodeApi.before.sha256) {
+    matches(nodeApi.old,ref);
+    return Buffer.from(nodeApi.old);
+   }
+  }
   // An archived comparison still binds the actual current file in read().
   if(reader&&ref.sha256===reader.before.sha256){
    matches(reader.old,ref);
-   matches(raw,reader.after);
+   matches(nodeApi?.old ?? raw,reader.after);
    return Buffer.from(reader.old);
   }
   matches(raw,ref);return raw;
@@ -276,6 +284,35 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   specInventoryMatrix = currentInventory.matrix_spec_inventory_owner;
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
+  const apiRuntime = JSON.parse(member({path:'compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
+   sha256:'591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58',bytes:6394}));
+  assert.equal(apiRuntime.role,'main-current-packed-api-node-runtime-followup');
+  assert.equal(apiRuntime.schema_version,1);
+  assert.equal(apiRuntime.line,'main');
+  assert.equal(apiRuntime.source_only,true);
+  assert.equal(apiRuntime.historical_programs_executed,false);
+  assert.equal(apiRuntime.artifact_or_audit_admission_granted,false);
+  assert.deepEqual([apiRuntime.old_node,apiRuntime.current_node],['24.21.0','24.22.3']);
+  const {source_parent:apiParent,source_commit:apiCommit,changes:apiChanges}=apiRuntime;
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',apiCommit]).toString().trim(),apiCommit+' '+apiParent);
+  inventoryGit(['merge-base','--is-ancestor',apiCommit,'HEAD']);
+  const apiPaths=apiChanges.map(row=>row.path);
+  assert.equal(new Set(apiPaths).size,12);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',apiParent,apiCommit]).toString().trim().split('\n'),apiPaths);
+  const apiImages=gitImages(root,apiPaths.flatMap(path=>[{commit:apiParent,path},{commit:apiCommit,path}]));
+  for(const {path,before,after,runtime_pin_replacements: count} of apiChanges) {
+   assert.match(path,/^scripts\/api-[a-z-]+\.mjs$/);
+   assert.equal(path,before.path);
+   assert.equal(path,after.path);
+   assert.equal(inventoryGit(['log','--format=%H',apiParent+'..HEAD','--',path]).toString().trim(),apiCommit);
+   const old=apiImages.get(apiParent+':'+path),current=apiImages.get(apiCommit+':'+path);
+   matches(old,before);
+   matches(current,after);
+   assert.equal(old.toString().split(apiRuntime.old_node).length,count+1);
+   assert.ok(equalBytes(Buffer.from(old.toString().replaceAll(apiRuntime.old_node,apiRuntime.current_node)),current));
+   assert.ok(equalBytes(member(after),current));
+   nodeApiReaders.set(path,{before,after,old,current,commit:apiCommit});
+  }
   const followup = JSON.parse(member({path:'compatibility/rc/current-main-sass-source-reader-followups-v1.json',
    sha256:'1389654a1a2732d2450a634fbf49007ac9190e7d6780ef43ff802eb87416a880',bytes:9667}));
   assert.equal(followup.schema_version,1);
@@ -334,8 +371,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [...(before ? [{commit: admissionBase,path}] : []), {commit: admissionTip,path}]));
   for (const {path, commits, before, after} of admissionChanges) {
    assert.equal(path, after.path);
+   const nodeApi=nodeApiReaders.get(path);
+   if(nodeApi)assert.deepEqual(after,nodeApi.before);
+   const expectedCommits=nodeApi?[...commits,nodeApi.commit]:commits;
    assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',admissionBase+'..HEAD','--',path])
-    .toString().trim().split('\n'), commits);
+    .toString().trim().split('\n'), expectedCommits);
    const current = admissionImages.get(admissionTip+':'+path);
    matches(current, after);
    assert.ok(equalBytes(member(after), current));
@@ -536,14 +576,22 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.ok(commits.length);
     const continued = formFieldAdmission.get(path) ?? sassReaderFollowups.get(path);
     if (continued) assert.deepEqual(after, continued.before);
-    const qualifiedHistory = continued ? [...commits, ...continued.commits] : commits;
-    const qualifiedAfter = continued?.after ?? after;
+    let qualifiedHistory = continued ? [...commits, ...continued.commits] : commits;
+    let qualifiedAfter = continued?.after ?? after;
+    const nodeApi = nodeApiReaders.get(path);
+    const intermediate = [...(transition.intermediate ?? [])];
+    if (nodeApi) {
+     assert.deepEqual(qualifiedAfter,nodeApi.before);
+     intermediate.push({commit:qualifiedHistory.at(-1),ref:qualifiedAfter});
+     qualifiedHistory = [...qualifiedHistory,nodeApi.commit];
+     qualifiedAfter = nodeApi.after;
+    }
     assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..HEAD`, '--', path])
       .toString().trim().split('\n'), qualifiedHistory);
     const last = qualifiedHistory.at(-1);
     const latest = gitImages(root, [{commit: last, path}]).get(`${last}:${path}`);
     assert.ok(equalBytes(member(qualifiedAfter), latest));
-    return {base, before, after: qualifiedAfter, bytes: latest, intermediate: transition.intermediate ?? []};
+    return {base, before, after: qualifiedAfter, bytes: latest, intermediate};
   };
   for (const transition of [...currentInventory.c02_tool_history, ...currentInventory.hint_tool_history, ...currentInventory.retained_tool_history, ...currentInventory.domain_tool_history, ...currentInventory.v3_support_history]) {
    assert.ok(!sassToolCurrent.has(transition.path));
@@ -1716,6 +1764,14 @@ assert.deepEqual(v4.product_paths,[]);
   const row=rows.get(path);
   if(!row)continue;
   assert.deepEqual(before,{path,...row.after});
+  addIdentity(row,before,old);addIdentity(row,after,current);
+  row.after={sha256:after.sha256,bytes:after.bytes};
+ }
+ for(const [path,{before,after,old,current}] of nodeApiReaders){
+  const row=rows.get(path);
+  if(!row)continue;
+  const prior={path,...row.after};
+  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'API runtime input continuity '+path);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
