@@ -909,7 +909,8 @@ class CurrentSassToolReferences:
                 ('retained-fixture-inventory','e99c7a6a27178e29eb4be1ac72a25881cf6886a4e4fa754887b62dbcab1c93dd',1150,
                  'current historical inventory references for unchanged family decisions',3),
             )
-            for subject, sha256, size, role, count in component_reviews:
+            def append_component_review(reference):
+                subject, sha256, size, role, count = reference
                 name = 'main-current-'+subject
                 ledger_packet = json.loads(self._member(dict(
                     path='compatibility/rc/'+name+'-ledger-source-v1.json',sha256=sha256,bytes=size)))
@@ -935,6 +936,8 @@ class CurrentSassToolReferences:
                 assert admission_git('diff','--name-only','--no-renames',step['parent'],step['commit']).splitlines() == [
                     ref['path'], ledger_packet['before']['path']]
                 disposition_ledger['steps'].append(step)
+            for review_reference in component_reviews:
+                append_component_review(review_reference)
             chip_ledger_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-ledger-source-v1.json',
                 sha256='daa01e5684b7018786b4ddfcbae600e1c42ead7d6dd38ac36421a72e98b7fc68',bytes=1113)
             chip_runtime_ledger_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-ledger-source-v2.json',
@@ -960,6 +963,9 @@ class CurrentSassToolReferences:
                 step = ledger_packet['step']
                 assert admission_git('diff','--name-only','--no-renames',step['parent'],step['commit']).splitlines() == files
                 disposition_ledger['steps'].append(step)
+            append_component_review(('component-examples-and-stepper',
+                'a3a0f28a93f3e743dd9ebcf6969d9fb777cae788c5859a3c30a07e4575789ed7',1308,
+                'Current source decisions for companion Stepper and component examples',6))
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]

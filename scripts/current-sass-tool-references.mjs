@@ -876,7 +876,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ['retained-fixture-inventory','e99c7a6a27178e29eb4be1ac72a25881cf6886a4e4fa754887b62dbcab1c93dd',1150,
     'current historical inventory references for unchanged family decisions',3],
   ];
-  for(const [subject,sha256,bytes,role,count] of componentReviews){
+  const appendComponentReview=([subject,sha256,bytes,role,count])=>{
    const name='main-current-'+subject;
    const ledger=JSON.parse(member({path:'compatibility/rc/'+name+'-ledger-source-v1.json',sha256,bytes}));
    assert.equal(ledger.schema_version,1);
@@ -904,7 +904,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',step.parent,step.commit])
     .toString().trim().split('\n'),[ref.path,ledger.before.path]);
    dispositionLedger.steps.push(step);
-  }
+  };
+  for(const review of componentReviews)appendComponentReview(review);
   const chipLedgerRef={path:'compatibility/rc/main-current-chip-lifecycle-ledger-source-v1.json',
    sha256:'daa01e5684b7018786b4ddfcbae600e1c42ead7d6dd38ac36421a72e98b7fc68',bytes:1113};
   const chipRuntimeLedgerRef={path:'compatibility/rc/main-current-chip-lifecycle-ledger-source-v2.json',
@@ -935,6 +936,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     .toString().trim().split('\n'),files);
    dispositionLedger.steps.push(step);
   }
+  appendComponentReview(['component-examples-and-stepper',
+   'a3a0f28a93f3e743dd9ebcf6969d9fb777cae788c5859a3c30a07e4575789ed7',1308,
+   'Current source decisions for companion Stepper and component examples',6]);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
