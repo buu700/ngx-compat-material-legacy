@@ -251,6 +251,7 @@ class CurrentSassToolReferences:
         self._terminal_reader_commits = {}
         self._verifier_sass_readers = {}
         form_field_admission = {}
+        build_input_paths = []
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
         def bind_image(path, raw):
@@ -424,6 +425,33 @@ class CurrentSassToolReferences:
                 _matches(current, after)
                 assert self._member(after) == current
                 self._browser_readers[path] = (before, after, old, current)
+            frame = json.loads(self._member(dict(
+                path='compatibility/rc/main-retained-build-current-source-frame-v1.json',
+                sha256='9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169', bytes=9428)))
+            assert frame['schema_version'] == 1
+            assert frame['role'] == 'main-retained-build-current-source-frame'
+            assert frame['line'] == self.line and frame['source_only'] is True
+            parent, commit = frame['source_parent'], frame['source_commit']
+            git('merge-base', '--is-ancestor', parent, commit)
+            git('merge-base', '--is-ancestor', commit, 'HEAD')
+            assert git('rev-parse', commit + '^{tree}') == frame['source_tree']
+            build_input_paths.extend(['.node-version', '.npm-version', 'package.json', 'toolchain-lock.json'])
+            images = _git_images(self.root, [dict(commit=rev, path=path)
+                for path in build_input_paths for rev in (parent, commit)])
+            for path in build_input_paths:
+                rows = [row for row in frame['transitions'] if row['path'] == path]
+                assert len(rows) == 1
+                row, = rows
+                before, after = ({k: row[side][k] for k in ('path', 'sha256', 'bytes')}
+                    for side in ('before', 'after'))
+                assert before['path'] == after['path'] == path
+                old, current = images[parent, path], images[commit, path]
+                _matches(old, before)
+                _matches(current, after)
+                assert git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).splitlines() == row['commits']
+                assert self._read(path) == current and path not in self._terminal_sass_readers
+                self._terminal_sass_readers[path] = (before, after, old, current, parent)
+                self._terminal_reader_commits[path] = row['commits']
         planner_before = None
         planner_old = dict(path='scripts/canonical-source-guard-plan.mjs', sha256='4f632a3fe97975804edf5b89c1cc5abadc002ef78fe16c3a40edbadde460fc9f', bytes=4609)
         planner_current = dict(path=planner_old['path'], sha256='3a3663ce06af2107f55c410fff458100a808593fa9a968e18a94d8490c7fc664', bytes=5014)
@@ -3755,6 +3783,14 @@ class CurrentSassToolReferences:
                 self._add(row,ref,raw)
             self._add(row,after,current)
             row['after'] = dict(sha256=after['sha256'],bytes=after['bytes'])
+        for path in build_input_paths:
+            assert path not in self._rows
+            before, after, old, current, _ = self._terminal_sass_readers[path]
+            row = dict(path=path, before={k: before[k] for k in ('sha256', 'bytes')},
+                       after={k: after[k] for k in ('sha256', 'bytes')}, identities={})
+            self._add(row, before, old)
+            self._add(row, after, current)
+            self._rows[path] = row
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 7 if self.line == 'main' else 3

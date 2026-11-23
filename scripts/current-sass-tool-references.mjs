@@ -166,6 +166,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const nodeReader = path => nodeApiReaders.get(path) ?? nodeSassReaders.get(path);
  const terminalSassReaders = new Map();
  const verifierSassReaders = new Map();
+ const buildInputPaths = [];
  let matrixControl;
  const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? verifierSassReaders.get(path)?.base ?? 'HEAD';
  const read=path=>{
@@ -368,6 +369,39 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  if(line==='main'){
   assert.ok(equalBytes(read(packagePath),packageImage),'package line changed during planner selection');
   loadBrowserReaders();
+  const frame = JSON.parse(member({
+   path: 'compatibility/rc/main-retained-build-current-source-frame-v1.json', sha256: '9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169', bytes: 9428,
+  }));
+  assert.equal(frame.schema_version, 1);
+  assert.equal(frame.role, 'main-retained-build-current-source-frame');
+  assert.equal(frame.line, line);
+  assert.equal(frame.source_only, true);
+  const {source_parent: parent, source_commit: commit} = frame;
+  const env = {PATH: process.env.PATH, GIT_NO_LAZY_FETCH: '1',
+   GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0'};
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args],
+   {cwd: root, env, encoding: 'utf8'}).trim();
+  git('merge-base', '--is-ancestor', parent, commit);
+  git('merge-base', '--is-ancestor', commit, 'HEAD');
+  assert.equal(git('rev-parse', commit + '^{tree}'), frame.source_tree);
+  buildInputPaths.push(...['.node-version', '.npm-version', 'package.json', 'toolchain-lock.json']);
+  const images = gitImages(root, buildInputPaths.flatMap(path => [
+   {commit: parent, path}, {commit, path},
+  ]));
+  for (const path of buildInputPaths) {
+   const rows = frame.transitions.filter(row => row.path === path);
+   assert.equal(rows.length, 1);
+   const [row] = rows;
+   const before = reference(path, images.get(parent + ':' + path));
+   const after = reference(path, images.get(commit + ':' + path));
+   assert.deepEqual(before, {path: row.before.path, sha256: row.before.sha256, bytes: row.before.bytes});
+   assert.deepEqual(after, {path: row.after.path, sha256: row.after.sha256, bytes: row.after.bytes});
+   assert.deepEqual(git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).split('\n'), row.commits);
+   const old = images.get(parent + ':' + path), current = images.get(commit + ':' + path);
+   assert.ok(equalBytes(read(path), current));
+   assert.equal(terminalSassReaders.has(path), false);
+   terminalSassReaders.set(path, {before, after, old, current, base: parent, commits: row.commits});
+  }
  }
  let plannerBefore;
  if(line==='main'){
@@ -2711,6 +2745,14 @@ assert.deepEqual(v4.product_paths,[]);
   for(const {ref,bytes} of comparisons.values())addIdentity(row,ref,bytes);
   addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
+ }
+ for (const path of buildInputPaths) {
+  assert.equal(rows.has(path), false);
+  const {before, after, old, current} = terminalSassReaders.get(path);
+  const row = {path, before, after, identities: new Map()};
+  addIdentity(row, before, old);
+  addIdentity(row, after, current);
+  rows.set(path, row);
  }
  for(const row of rows.values())member({path:row.path,...row.after});
  assert.deepEqual(bound.get(GUARD_PLAN.path),activePlanner,'current tool guard planner missing from finite bound');
