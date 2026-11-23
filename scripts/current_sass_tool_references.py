@@ -834,6 +834,8 @@ class CurrentSassToolReferences:
                  'current dialog naming and peer trusted types source reviews',2),
                 ('animation-import-dependency','9e5d2c2356bb8091d548b7cb32d80fe9f1b32550c61355ff171c88b9d4333a07',1052,
                  'current animation import dependency source decision',1),
+                ('form-field-label-lifetime','0fdb68eda87b9f6292c2be903efc2dea07da8e2a5c076ec3b2550c8bb79139ae',1603,
+                 'current Form Field projected label and linked source decisions',6),
             )
             for subject, sha256, size, role, count in component_reviews:
                 name = 'main-current-'+subject
@@ -849,7 +851,14 @@ class CurrentSassToolReferences:
                 assert ref['path'] == 'compatibility/f10/disposition-ledger/evidence/'+name+'-source-v1.json'
                 review = json.loads(self._member(ref))
                 assert review['role'] == role and review['source_conclusion_only'] is True
-                assert review['source_commit'] == step['parent'] and len(review['reviews']) == count
+                if subject == 'form-field-label-lifetime':
+                    source = ledger_packet['review_source']
+                    assert review['source_commit'] == source['commit']
+                    assert admission_git('rev-parse',step['parent']+'^') == source['commit']
+                    assert admission_git('diff','--name-only','--no-renames',source['commit'],
+                                         step['parent']).splitlines() == source['verifier_only_paths']
+                else:
+                    assert review['source_commit'] == step['parent'] and len(review['reviews']) == count
                 assert step['changed_sha_ids'] == [row['sha'] for row in review['reviews']]
                 assert admission_git('diff','--name-only','--no-renames',step['parent'],step['commit']).splitlines() == [
                     ref['path'], ledger_packet['before']['path']]

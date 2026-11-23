@@ -792,6 +792,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     'current dialog naming and peer trusted types source reviews',2],
    ['animation-import-dependency','9e5d2c2356bb8091d548b7cb32d80fe9f1b32550c61355ff171c88b9d4333a07',1052,
     'current animation import dependency source decision',1],
+   ['form-field-label-lifetime','0fdb68eda87b9f6292c2be903efc2dea07da8e2a5c076ec3b2550c8bb79139ae',1603,
+    'current Form Field projected label and linked source decisions',6],
   ];
   for(const [subject,sha256,bytes,role,count] of componentReviews){
    const name='main-current-'+subject;
@@ -809,7 +811,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const review=JSON.parse(member(ref));
    assert.equal(review.role,role);
    assert.equal(review.source_conclusion_only,true);
-   assert.equal(review.source_commit,step.parent);
+   if(subject==='form-field-label-lifetime'){
+    const {commit,verifier_only_paths}=ledger.review_source;
+    assert.equal(review.source_commit,commit);
+    assert.equal(inventoryGit(['rev-parse',step.parent+'^']).toString().trim(),commit);
+    assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',commit,step.parent])
+     .toString().trim().split('\n'),verifier_only_paths);
+   }else assert.equal(review.source_commit,step.parent);
    assert.equal(review.reviews.length,count);
    assert.deepEqual(step.changed_sha_ids,review.reviews.map(row=>row.sha));
    assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',step.parent,step.commit])
