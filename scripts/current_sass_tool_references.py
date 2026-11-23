@@ -528,10 +528,19 @@ class CurrentSassToolReferences:
             assert owner_parent == sass_commit
             assert owner_runtime['before']['path'] == owner_runtime['after']['path'] == owner_path
             assert admission_git('rev-list', '--parents', '-n', '1', owner_commit).split() == [owner_commit, owner_parent]
+            owner_terminal = json.loads(self._member(dict(path='compatibility/rc/main-current-inventory-terminal-owner-v1.json',
+                sha256='951ec7d206db6986aaeb55fc297df1364ddfe8efe5c9cf7cac398fd6dc1dbba7', bytes=1610)))
+            assert owner_terminal['schema_version'] == 1 and owner_terminal['role'] == 'main-current-inventory-source-terminal-owner'
+            assert owner_terminal['line'] == 'main' and owner_terminal['source_only'] is True
+            assert owner_terminal['historical_programs_executed'] is False and owner_terminal['artifact_or_audit_admission_granted'] is False
+            assert owner_terminal['previous'] == dict(path='compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
+                sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)
+            assert len(owner_terminal['steps']) == 2
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
-            assert actual_history == [*[row['commit'] for row in history], owner_commit]
+            assert actual_history == [*[row['commit'] for row in history], owner_commit,
+                *[row['commit'] for row in owner_terminal['steps']]]
             assert [row['path'] for row in owner_source['live']] == ['scripts/check-upstream-audit-disposition.mjs',
                 'scripts/authored-use-inventory.mjs', 'compatibility/f10/authored-dependency-dispositions.json']
             current_inputs = [*owner_source['live'], *owner_source['authored_tool_support'],
@@ -551,6 +560,19 @@ class CurrentSassToolReferences:
             assert owner_runtime_images[owner_parent, owner_path] == committed_at(history[-1])
             current_owner_bytes = owner_runtime_images[owner_commit, owner_path]
             owner_current = owner_runtime['after']
+            _matches(current_owner_bytes, owner_current)
+            owner_steps = [(owner_current, current_owner_bytes)]
+            for step in owner_terminal['steps']:
+                step_commit, step_parent = step['commit'], step['parent']
+                assert admission_git('rev-list', '--parents', '-n', '1', step_commit).split() == [step_commit, step_parent]
+                assert step['before'] == owner_current and step['after']['path'] == owner_path
+                step_images = _git_images(self.root, [dict(commit=revision, path=owner_path)
+                    for revision in (step_parent, step_commit)])
+                assert step_images[step_parent, owner_path] == current_owner_bytes
+                current_owner_bytes = step_images[step_commit, owner_path]
+                owner_current = step['after']
+                _matches(current_owner_bytes, owner_current)
+                owner_steps.append((owner_current, current_owner_bytes))
             assert self._member(owner_current) == current_owner_bytes
             # These current members also participate in the JS inventory owner's physical guard.
             inventory_support = owner_source['live_owner_support']
@@ -1121,7 +1143,7 @@ class CurrentSassToolReferences:
                  (helper_current, self._member(helper_current))])
             domain_overlays[owner_path] = (dict(path=owner_path, before=bidi_owner['before'], after=owner_current),
                 [(bidi_owner['before'], bidi_owner_before), (bidi_owner['after'], bidi_owner_after)]
-                + [(reference_at(row), committed_at(row)) for row in history] + [(owner_current, current_owner_bytes)])
+                + [(reference_at(row), committed_at(row)) for row in history] + owner_steps)
             bidi_owner = {**bidi_owner, 'after': owner_current}
         tooltip_programs = {}
         late_resource_programs = {}

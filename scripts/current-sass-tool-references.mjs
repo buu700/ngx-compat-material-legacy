@@ -488,8 +488,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(ownerRuntime.before.path,ownerPath);
   assert.equal(ownerRuntime.after.path,ownerPath);
   assert.equal(inventoryGit(['rev-list','--parents','-n','1',ownerRuntime.commit]).toString().trim(),ownerRuntime.commit+' '+ownerRuntime.parent);
+  const ownerTerminal=JSON.parse(member({path:'compatibility/rc/main-current-inventory-terminal-owner-v1.json',
+   sha256:'951ec7d206db6986aaeb55fc297df1364ddfe8efe5c9cf7cac398fd6dc1dbba7',bytes:1610}));
+  assert.equal(ownerTerminal.schema_version,1);
+  assert.equal(ownerTerminal.role,'main-current-inventory-source-terminal-owner');
+  assert.equal(ownerTerminal.line,'main');
+  assert.equal(ownerTerminal.source_only,true);
+  assert.equal(ownerTerminal.historical_programs_executed,false);
+  assert.equal(ownerTerminal.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(ownerTerminal.previous,{path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
+   sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772});
+  assert.equal(ownerTerminal.steps.length,2);
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
-  assert.deepEqual(actualHistory.toString().trim().split('\n'), [...history.map(row => row.commit),ownerRuntime.commit]);
+  assert.deepEqual(actualHistory.toString().trim().split('\n'),
+   [...history.map(row => row.commit),ownerRuntime.commit,...ownerTerminal.steps.map(row=>row.commit)]);
   const sourceSupport = [...currentInventory.live, ...currentInventory.authored_tool_support,
    currentInventory.ordinary_density_source, ...currentInventory.isolated_density_sources];
   const committed = gitImages(root, [...history, ...sourceSupport]);
@@ -501,23 +513,37 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(ownerRuntime.before,referenceAt(history.at(-1)));
   const ownerRuntimeImages=gitImages(root,[{commit:ownerRuntime.parent,path:ownerPath},{commit:ownerRuntime.commit,path:ownerPath}]);
   const priorOwner=ownerRuntimeImages.get(ownerRuntime.parent+':'+ownerPath);
-  const currentOwner=ownerRuntimeImages.get(ownerRuntime.commit+':'+ownerPath);
+  let currentOwner=ownerRuntimeImages.get(ownerRuntime.commit+':'+ownerPath);
   assert.ok(equalBytes(priorOwner,committedAt(history.at(-1))));
-  assert.ok(equalBytes(member(ownerRuntime.after),currentOwner));
-  const ownerCurrent=ownerRuntime.after;
+  matches(currentOwner,ownerRuntime.after);
+  let ownerCurrent=ownerRuntime.after;
+  const ownerSteps=[{ref:ownerCurrent,bytes:currentOwner}];
+  for(const {commit,parent,before,after} of ownerTerminal.steps){
+   assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+   assert.equal(after.path,ownerPath);
+   assert.deepEqual(before,ownerCurrent);
+   const images=gitImages(root,[{commit:parent,path:ownerPath},{commit,path:ownerPath}]);
+   assert.ok(equalBytes(images.get(parent+':'+ownerPath),currentOwner));
+   currentOwner=images.get(commit+':'+ownerPath);
+   matches(currentOwner,after);
+   ownerCurrent=after;
+   ownerSteps.push({ref:ownerCurrent,bytes:currentOwner});
+  }
+  assert.ok(equalBytes(member(ownerCurrent),currentOwner));
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
   assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),ownerRuntime.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),ownerTerminal.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
+  assert.equal(inventoryBound.size, ownerTerminal.bound_inputs);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
   for (const ref of currentInventory.live_owner_support) {
    const runtime=nodeSassReaders.get(ref.path);
    if(runtime)assert.deepEqual(ref,runtime.before);
-   assert.deepEqual(inventoryBound.get(ref.path),runtime?.after ?? ref);
+   assert.deepEqual(inventoryBound.get(ref.path),terminalSassReaders.get(ref.path)?.after ?? runtime?.after ?? ref);
   }
   const retainedBidi = currentInventory.retained_bidi_successor;
   assert.deepEqual(inventoryBound.get(retainedBidi.path), retainedBidi);
@@ -678,7 +704,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   domainOverlays.set(bidiHelper.path, {update: {...bidiHelper, after: currentHelper}, identities: helperIdentities});
   domainOverlays.set(ownerPath, {update: {path: ownerPath, before: bidiOwner.before, after: ownerCurrent},
     identities: [{ref: bidiOwner.before, bytes: ownerOld}, {ref: bidiOwner.after, bytes: ownerNew},
-      ...history.map(row => ({ref: referenceAt(row), bytes: committedAt(row)})),{ref:ownerCurrent,bytes:currentOwner}]});
+      ...history.map(row => ({ref: referenceAt(row), bytes: committedAt(row)})),...ownerSteps]});
   bidiOwner = {...bidiOwner, after: ownerCurrent};
   const authenticateHistory = transition => {
     const {path, base, commits, before, after} = transition;
