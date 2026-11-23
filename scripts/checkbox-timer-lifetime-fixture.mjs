@@ -65,7 +65,7 @@ export class CheckboxTimerLifetimeLab {
       if (!live.captured.checkbox.checked || !live.host.classList.contains(animationClass)) {
         throw new Error('first input click did not start the historical checked transition');
       }
-      await sleep(850);
+      await sleep(500);
       live.input.click();
       const unchecked = !live.captured.checkbox.checked;
       await sleep(50);
@@ -87,12 +87,14 @@ export class CheckboxTimerLifetimeLab {
       const duration = css.animationDuration;
       const durationMs = parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
       if (!unchecked || !live.captured.checkbox.checked || latest - first >= 1000) {
-        throw new Error('native clock missed the class-reuse race window');
+        const timing = {unchecked, checked: live.captured.checkbox.checked, elapsed: latest - first};
+        throw new Error('native clock missed the class-reuse race window: ' + JSON.stringify(timing));
       }
-      await sleep(250);
+      // Take both observations against the click that scheduled the cleanup.
+      await sleep(Math.max(0, first + 1100 - performance.now()));
       const sampled = performance.now();
       const survivesOldCleanup = live.host.classList.contains(animationClass);
-      await sleep(850);
+      await sleep(Math.max(0, latest + 1100 - performance.now()));
       const cleaned = performance.now();
       const latestCleanup = !live.host.classList.contains(animationClass);
       removeAnimationListener(); removeAnimationListener = undefined;
