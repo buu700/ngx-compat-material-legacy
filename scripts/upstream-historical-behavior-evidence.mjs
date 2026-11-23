@@ -260,6 +260,8 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
   try {
     const epoch = proof?.historical_behavior?.roster_epoch;
     const selected = scopeForEpoch(epoch, request?.binding?.source_line);
+    let historicalCount = selected.count;
+    let regressionCases = selected.regressions;
     const registered = selected.scopes.get(entry?.sha);
     demand(registered && proof?.proof_kind === HISTORICAL_BEHAVIOR_KIND
       && proof.diff_sha256 === registered.patch, 'unregistered historical behavior subject');
@@ -269,7 +271,14 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
     }
     if (registered.source_contract === 'owned-chip-lifecycle-current') {
       demand(entry.final_disposition === registered.required_disposition, 'wrong owned chip lifecycle disposition');
-      inspectChipLifecycleCurrentContract({root,read:relative=>readEvidenceMember(root,relative),line:proof.affected_branches?.[0]});
+      const chipContract = inspectChipLifecycleCurrentContract({
+        root, read: relative => readEvidenceMember(root, relative), line: proof.affected_branches?.[0],
+      });
+      if (chipContract.current_main_source) {
+        demand(request?.binding?.source_line === 'main', 'wrong current Chip lifecycle source line');
+        historicalCount = chipContract.full_historical_case_count;
+        regressionCases = scopeForEpoch(CURRENT_MAIN_HISTORICAL_EPOCH, 'main').regressions;
+      }
     }
     const scope = proof.historical_behavior;
     demand(object(scope) && scope.kind === registered.kind
@@ -292,9 +301,9 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
     const groups = matrix.checks.find(row => row.check_id === checkId)?.acceptance?.cases_by_line?.[binding.source_line];
     demand(object(groups) && Object.values(groups).every(Array.isArray), 'missing full historical matrix roster');
     const expected = Object.values(groups).flat();
-    demand(expected.length === selected.count && new Set(expected).size === expected.length
+    demand(expected.length === historicalCount && new Set(expected).size === expected.length
       && registered.cases.every(row => expected.includes(row.case_id))
-      && selected.regressions.every(row => expected.includes(row.case_id)), 'incomplete full historical matrix roster');
+      && regressionCases.every(row => expected.includes(row.case_id)), 'incomplete full historical matrix roster');
     const report = JSON.parse(readEvidenceMember(runDir, 'reports/' + checkId + '.json'));
     demand(report.schema_version === 1 && report.template === false && report.check_id === checkId
       && report.line === binding.source_line && report.run_id === binding.run_id
@@ -324,7 +333,7 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
     demand(Array.isArray(observation.cases) && sameIds(observation.cases.map(row => row?.case_id), expected)
       && observation.cases.every(row => row.result === 'pass')
       && isDeepStrictEqual(observation.rejection_reasons, []), 'incomplete historical observed cases');
-    for (const required of [...registered.cases, ...selected.regressions]) {
+    for (const required of [...registered.cases, ...regressionCases]) {
       const selected = observation.cases.find(row => row.case_id === required.case_id);
       demand(Object.entries(required).every(([key, value]) => selected[key] === value)
         && selected.executed_full_name === required.full_name, 'wrong required historical test identity');
@@ -338,7 +347,7 @@ export function validateHistoricalBehavior({root, entry, proof, request}) {
       invocation_id: execution.invocation_id, output, library: packed.library,
       packed_consumer: {invocation_id: packed.invocation_id, output: packed.output},
       required_cases: registered.cases.map(row => row.case_id),
-      retained_regression_cases: selected.regressions.map(row => row.case_id)};
+      retained_regression_cases: regressionCases.map(row => row.case_id)};
   } catch (error) {
     return {ok: false, detail: error.message};
   }
