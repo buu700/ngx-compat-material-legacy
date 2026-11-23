@@ -117,12 +117,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256:'b96025a520f82225eed826b88e33057dd4b71cd47822502f7143c91ff16c83fd',bytes:2829};
  const reviewedProgramsRaw=physical(reviewedProgramsRef.path);
  check(reviewedProgramsRaw,reviewedProgramsRef);
+ const chipExecutionRef={path:'compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
+  sha256:'95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes:1100};
+ const chipExecutionRaw=physical(chipExecutionRef.path);
+ check(chipExecutionRaw,chipExecutionRef);
+ const [chipStep]=JSON.parse(chipExecutionRaw).steps;
+ const [chipUpdate]=chipStep.updates;
+ assert.equal(chipUpdate.path,'scripts/upstream-historical-behavior-evidence.mjs');
  const selectPath='scripts/select_program_transition_source_v2.py';
  const selectUpdates=JSON.parse(packedLaunchersRaw).steps.flatMap(({parent,commit,updates})=>
   updates.filter(({path})=>path===selectPath).map(update=>({...update,source_parent:parent,source_commit:commit})));
  assert.equal(selectUpdates.length,1);
  const activeProgramSteps=new Map();
- for(const step of [...currentBatchPrograms.updates,...selectUpdates]){
+ const chipProgram={...chipUpdate,source_parent:chipStep.parent,source_commit:chipStep.commit};
+ for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
   assert.equal(after.path,path);
@@ -1115,7 +1123,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
-  testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,reviewedProgramsRef];
+  testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,reviewedProgramsRef,chipExecutionRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
@@ -1397,6 +1405,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.ok(equal(physical(controlPath),afterControl));
  assert.ok(!lateImages.has(controlPath));
  lateImages.set(controlPath,{update:{path:controlPath,before:controlBefore,after:controlAfter},before:beforeControl,after:afterControl});
+ const [chipImages]=activeProgramSteps.get(chipUpdate.path);
+ assert.deepEqual(late.support.find(ref=>ref.path===chipUpdate.path),chipUpdate.before);
+ assert.ok(!lateImages.has(chipUpdate.path));
+ lateImages.set(chipUpdate.path,{update:chipUpdate,before:chipImages.old,after:chipImages.current});
  for(const ref of late.support){const comparison=supportComparison(ref);check(comparison,ref);const committed=git(['show',late.support_commit+':'+ref.path]);check(committed,ref);assert.ok(committed.equals(comparison));}
 
  const identityRaw=physical(IDENTITY_CONTINUATION.path);check(identityRaw,IDENTITY_CONTINUATION);const identity=JSON.parse(identityRaw);

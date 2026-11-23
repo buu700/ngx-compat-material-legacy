@@ -592,6 +592,8 @@ class CurrentToolMatrixSource:
                 _require(sha256 == packet['after']['sha256']); old_member(input['matrix_after'])
             elif path == input['inventory_before']['path']:
                 _require(sha256 == input['inventory_before']['sha256']); old_member(input['inventory_after'])
+            elif path == chip_path:
+                _require(sha256 == chip_before['sha256']); self._member(chip_after)
             else:
                 _require(_hash(self._read(path)) == sha256)
         historical_after = mt['after']
