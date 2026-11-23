@@ -164500,20 +164500,82 @@
         "src/cdk/overlay/overlay-config.ts",
         "src/cdk/overlay/overlay-ref.ts"
       ],
-      "diff_sha256": "832637865c3d35ebf390a3892e1dfa0b9fef07850cc5ec25822869588a55d7b8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b8eb7ec7efb39490b77ad990e8bf56ec30e65f8a.json",
+      "diff_sha256": "86fb53cc980b6fd8f8b9f0e351239b7e53c7279a3cbee1cb5d83c89fd043b9c6",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-event-routing-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-23T15:53:24Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts changes `protected canReceiveEvent<T>(overlayRef: OverlayRef, event: Event, stream: Subject<T>): boolean {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The peer dispatchers add an optional predicate that lets an overlay decline a keyboard or outside-pointer event. Preserve the legacy Tooltip subscription without that predicate so an attached top Tooltip receives keyboard events and handles visible, unmodified Escape. Keep lower-overlay delivery after Tooltip detach and teardown and the existing independent outside-pointer subscription.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "86fb53cc980b6fd8f8b9f0e351239b7e53c7279a3cbee1cb5d83c89fd043b9c6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer dispatchers add an optional predicate that lets an overlay decline a keyboard or outside-pointer event. Preserve the legacy Tooltip subscription without that predicate so an attached top Tooltip receives keyboard events and handles visible, unmodified Escape. Keep lower-overlay delivery after Tooltip detach and teardown and the existing independent outside-pointer subscription.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/b8eb7ec7efb39490b77ad990e8bf56ec30e65f8a.json",
+            "sha256": "2aeaa0e59ec67abba9e4b555592b0f8372b29729282136d7ba4f31cf17b425b4",
+            "bytes": 3694
+          }
+        ]
+      },
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "86fb53cc980b6fd8f8b9f0e351239b7e53c7279a3cbee1cb5d83c89fd043b9c6",
+        "evidence_report_sha256": "2555de35d1ec2282f015068525218b1236e6a3389be7638edd9d94502e128a0c"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "7de3c36de6bc0eaf86cff512c0d56f6586068050",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b8eb7ec7efb39490b77ad990e8bf56ec30e65f8a.json",
+          "source_entry_sha256": "9de5c0c0b736339c621ba7e3a815c90293ec31cc2b02f66af861d275eace16fe"
+        }
+      ]
     },
     {
       "sha": "06750e02e42283f7cdf84772da76ef3d9426b5ab",

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Current source decision for the legacy Tooltip keyboard and pointer boundary",
+  "source_commit": "7de3c36de6bc0eaf86cff512c0d56f6586068050",
+  "status": "reviewed",
+  "source_conclusion_only": true,
+  "actual_native_packed_or_floor_qualified": false,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "b8eb7ec7efb39490b77ad990e8bf56ec30e65f8a",
+      "subject": "refactor(cdk/overlay): add way to only handle specific events in overlay",
+      "family": "tooltip",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The peer dispatchers add an optional predicate that lets an overlay decline a keyboard or outside-pointer event. Preserve the legacy Tooltip subscription without that predicate so an attached top Tooltip receives keyboard events and handles visible, unmodified Escape. Keep lower-overlay delivery after Tooltip detach and teardown and the existing independent outside-pointer subscription.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "86fb53cc980b6fd8f8b9f0e351239b7e53c7279a3cbee1cb5d83c89fd043b9c6",
+      "original_commit_object_sha256": "a841f9610c4cc00807e8fe6e201af41d535da562fc2110a0010bf786c074d38b",
+      "complete_original_paths": [
+        "goldens/cdk/overlay/index.api.md",
+        "src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+        "src/cdk/overlay/overlay-config.ts",
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "goldens/cdk/overlay/index.api.md",
+          "header": "@@ -394,6 +394,7 @@ export class OverlayConfig {",
+          "sha256": "b9294ae481469b0806d4d536b0a222158d90af9fb7aed57b29168841d9461a94"
+        },
+        {
+          "path": "goldens/cdk/overlay/index.api.md",
+          "header": "@@ -501,6 +502,7 @@ export class OverlayRef implements PortalOutlet {",
+          "sha256": "6c7911d28389e1fa4dd90c19c117bf46ee91f0435f261bb071ea631c56af7d1d"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts",
+          "header": "@@ -8,6 +8,7 @@",
+          "sha256": "33eeed1607a95bf982016fa7d73e953cc1dc8f4988d9583f55f64559d55b4866"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts",
+          "header": "@@ -53,4 +54,17 @@ export abstract class BaseOverlayDispatcher implements OnDestroy {",
+          "sha256": "bd680d3903451bfaef45d74cceb1474c81675cee35d6fe1df44ac1e6d94d6835"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts",
+          "header": "@@ -187,6 +187,26 @@ describe('OverlayKeyboardDispatcher', () => {",
+          "sha256": "eb5d0af374d8e47169300da4accb05d2e37b1ba7258cb1773ef4ccbddbeb4822"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts",
+          "header": "@@ -54,8 +54,9 @@ export class OverlayKeyboardDispatcher extends BaseOverlayDispatcher {",
+          "sha256": "9af196b6fe3628ffbdb428196ce796768a9320c1711283c992ec155ce5f4e30f"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts",
+          "header": "@@ -334,6 +334,34 @@ describe('OverlayOutsideClickDispatcher', () => {",
+          "sha256": "1d7db14fac4db1d0dd2d6e82a9c5d393a580798393c3acb22e085b18417955e7"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+          "header": "@@ -107,7 +107,13 @@ export class OverlayOutsideClickDispatcher extends BaseOverlayDispatcher {",
+          "sha256": "e4f8f4e5014a193e296594ca2c955c47f6d759be135b1366f4976cf185a53e02"
+        },
+        {
+          "path": "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+          "header": "@@ -121,7 +127,6 @@ export class OverlayOutsideClickDispatcher extends BaseOverlayDispatcher {",
+          "sha256": "9a60a2d57aad52a142c63b3210b893c0a3ad92ef50ba6b7453e487c27daf844f"
+        },
+        {
+          "path": "src/cdk/overlay/overlay-config.ts",
+          "header": "@@ -67,6 +67,12 @@ export class OverlayConfig {",
+          "sha256": "fee320f76e674085cf8b58e05d079d5ac3796f28cc9aed63be6d23f8e9389fb6"
+        },
+        {
+          "path": "src/cdk/overlay/overlay-ref.ts",
+          "header": "@@ -109,6 +109,14 @@ export class OverlayRef implements PortalOutlet {",
+          "sha256": "232fa75426de6b103157a3496512350d23fe39742956da5aa1cbe2ca3af6318f"
+        }
+      ],
+      "diff": "diff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex e5c474f19cbf05b3c60b55d2aff1e12727046d41..d0acaf6c780bc00ae2c60d12604730cbe5031425 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -394,6 +394,7 @@ export class OverlayConfig {\n     direction?: Direction | Directionality;\n     disableAnimations?: boolean;\n     disposeOnNavigation?: boolean;\n+    eventPredicate?: (event: Event) => boolean;\n     hasBackdrop?: boolean;\n     height?: number | string;\n     maxHeight?: number | string;\n@@ -501,6 +502,7 @@ export class OverlayRef implements PortalOutlet {\n     detachBackdrop(): void;\n     detachments(): Observable<void>;\n     dispose(): void;\n+    get eventPredicate(): ((event: Event) => boolean) | null;\n     getConfig(): OverlayConfig;\n     getDirection(): Direction;\n     hasAttached(): boolean;\ndiff --git a/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts b/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts\nindex 9c4c28490271530829eacc9f0f39d57f1b03999c..4d56a65ef244c00a3f197e200d100277579f49a6 100644\n--- a/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts\n+++ b/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts\n@@ -8,6 +8,7 @@\n \n import {Injectable, OnDestroy, inject, DOCUMENT} from '@angular/core';\n import type {OverlayRef} from '../overlay-ref';\n+import {Subject} from 'rxjs';\n \n /**\n  * Service for dispatching events that land on the body to appropriate overlay ref,\n@@ -53,4 +54,17 @@ export abstract class BaseOverlayDispatcher implements OnDestroy {\n \n   /** Detaches the global event listener. */\n   protected abstract detach(): void;\n+\n+  /** Determines whether an overlay is allowed to receive an event. */\n+  protected canReceiveEvent<T>(overlayRef: OverlayRef, event: Event, stream: Subject<T>): boolean {\n+    if (stream.observers.length < 1) {\n+      return false;\n+    }\n+\n+    if (overlayRef.eventPredicate) {\n+      return overlayRef.eventPredicate(event);\n+    }\n+\n+    return true;\n+  }\n }\ndiff --git a/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts b/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts\nindex 8d4d378a4f025f247e47e0cc0d1f651f5a5d422f..a5b89112a6934f8c0b53f4712bc020d4cfc7dad2 100644\n--- a/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts\n+++ b/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts\n@@ -187,6 +187,26 @@ describe('OverlayKeyboardDispatcher', () => {\n     dispatchKeyboardEvent(document.body, 'keydown', ESCAPE);\n     expect(appRef.tick).toHaveBeenCalledTimes(0);\n   });\n+\n+  it('should not dispatch to overlay whose eventPredicate does not allow the event', () => {\n+    const overlayOne = createOverlayRef(injector);\n+    const overlayTwo = createOverlayRef(injector, {eventPredicate: () => false});\n+    const overlayOneSpy = jasmine.createSpy('overlayOne keyboard event spy');\n+    const overlayTwoSpy = jasmine.createSpy('overlayTwo keyboard event spy');\n+\n+    overlayOne.keydownEvents().subscribe(overlayOneSpy);\n+    overlayTwo.keydownEvents().subscribe(overlayTwoSpy);\n+\n+    // Attach overlays\n+    keyboardDispatcher.add(overlayOne);\n+    keyboardDispatcher.add(overlayTwo);\n+\n+    dispatchKeyboardEvent(document.body, 'keydown', ESCAPE);\n+\n+    // Most recent overlay should receive event\n+    expect(overlayOneSpy).toHaveBeenCalled();\n+    expect(overlayTwoSpy).not.toHaveBeenCalled();\n+  });\n });\n \n @Component({template: 'Hello'})\ndiff --git a/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts b/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts\nindex 82d8a9bb5604318e84e3c80f2cfc2b1f2d314ab5..b3b0e6aff9d693403a0f672cd7fbdb0bd71e5a4c 100644\n--- a/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts\n+++ b/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts\n@@ -54,8 +54,9 @@ export class OverlayKeyboardDispatcher extends BaseOverlayDispatcher {\n       // (e.g. for select and autocomplete). We skip overlays without keydown event subscriptions,\n       // because we don't want overlays that don't handle keyboard events to block the ones below\n       // them that do.\n-      if (overlays[i]._keydownEvents.observers.length > 0) {\n-        this._ngZone.run(() => overlays[i]._keydownEvents.next(event));\n+      const overlayRef = overlays[i];\n+      if (this.canReceiveEvent(overlayRef, event, overlayRef._keydownEvents)) {\n+        this._ngZone.run(() => overlayRef._keydownEvents.next(event));\n         break;\n       }\n     }\ndiff --git a/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts b/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts\nindex b9ff3647b097258ea13a97636025f8200a56cbab..0ce18f25c7395b0f65b7041f616d9a3b1d39ee7a 100644\n--- a/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts\n+++ b/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts\n@@ -334,6 +334,34 @@ describe('OverlayOutsideClickDispatcher', () => {\n     thirdOverlayRef.dispose();\n   });\n \n+  it('should not dispatch to overlays whose eventPredicate does not allow the event', () => {\n+    const eventPredicate = () => false;\n+    const overlayOne = createOverlayRef(injector, {eventPredicate});\n+    overlayOne.attach(new ComponentPortal(TestComponent));\n+    const overlayTwo = createOverlayRef(injector, {eventPredicate});\n+    overlayTwo.attach(new ComponentPortal(TestComponent));\n+\n+    const overlayOneSpy = jasmine.createSpy('overlayOne mouse click event spy');\n+    const overlayTwoSpy = jasmine.createSpy('overlayTwo mouse click event spy');\n+\n+    overlayOne.outsidePointerEvents().subscribe(overlayOneSpy);\n+    overlayTwo.outsidePointerEvents().subscribe(overlayTwoSpy);\n+\n+    outsideClickDispatcher.add(overlayOne);\n+    outsideClickDispatcher.add(overlayTwo);\n+\n+    const button = document.createElement('button');\n+    document.body.appendChild(button);\n+    button.click();\n+\n+    expect(overlayOneSpy).not.toHaveBeenCalled();\n+    expect(overlayTwoSpy).not.toHaveBeenCalled();\n+\n+    button.remove();\n+    overlayOne.dispose();\n+    overlayTwo.dispose();\n+  });\n+\n   describe('change detection behavior', () => {\n     it('should not run change detection if there is no portal attached to the overlay', () => {\n       spyOn(appRef, 'tick');\ndiff --git a/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts b/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts\nindex 5077f69cfe0de9d1a5f20d1b8561463758af500f..710a33438212be9cfa77162d6063c27f6f45b48e 100644\n--- a/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts\n+++ b/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts\n@@ -107,7 +107,13 @@ export class OverlayOutsideClickDispatcher extends BaseOverlayDispatcher {\n     // the loop.\n     for (let i = overlays.length - 1; i > -1; i--) {\n       const overlayRef = overlays[i];\n-      if (overlayRef._outsidePointerEvents.observers.length < 1 || !overlayRef.hasAttached()) {\n+      const outsidePointerEvents = overlayRef._outsidePointerEvents;\n+\n+      if (\n+        // TODO(crisbeto): this should move into `canReceiveEvent` but may be breaking.\n+        !overlayRef.hasAttached() ||\n+        !this.canReceiveEvent(overlayRef, event, outsidePointerEvents)\n+      ) {\n         continue;\n       }\n \n@@ -121,7 +127,6 @@ export class OverlayOutsideClickDispatcher extends BaseOverlayDispatcher {\n         break;\n       }\n \n-      const outsidePointerEvents = overlayRef._outsidePointerEvents;\n       /** @breaking-change 14.0.0 _ngZone will be required. */\n       if (this._ngZone) {\n         this._ngZone.run(() => outsidePointerEvents.next(event));\ndiff --git a/src/cdk/overlay/overlay-config.ts b/src/cdk/overlay/overlay-config.ts\nindex c49ed9c1eb2bfae8a25a99813d996065f112f745..e0ec3af1fec2fcaea528bcce56f080611797ffd7 100644\n--- a/src/cdk/overlay/overlay-config.ts\n+++ b/src/cdk/overlay/overlay-config.ts\n@@ -67,6 +67,12 @@ export class OverlayConfig {\n    */\n   usePopover?: boolean;\n \n+  /**\n+   * Function that determines if the overlay should receive a specific\n+   * event or if the event should go to the next overlay in the stack.\n+   */\n+  eventPredicate?: (event: Event) => boolean;\n+\n   constructor(config?: OverlayConfig) {\n     if (config) {\n       // Use `Iterable` instead of `Array` because TypeScript, as of 3.6.3,\ndiff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex f60a8a72ad3cbaf18d9e5ecbcdf0ac136969473e..040efd324f95e92e4bc2eb0a18952f711bab2a4d 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -109,6 +109,14 @@ export class OverlayRef implements PortalOutlet {\n     return this._host;\n   }\n \n+  /**\n+   * Function that determines if this overlay should receive a specific event.\n+   */\n+  get eventPredicate(): ((event: Event) => boolean) | null {\n+    // Note: the safe read here is redundant, but some internal tests mock out the overlay ref.\n+    return this._config?.eventPredicate || null;\n+  }\n+\n   attach<T>(portal: ComponentPortal<T>): ComponentRef<T>;\n   attach<T>(portal: TemplatePortal<T>): EmbeddedViewRef<T>;\n   attach(portal: any): any;\n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "86fb53cc980b6fd8f8b9f0e351239b7e53c7279a3cbee1cb5d83c89fd043b9c6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer dispatchers add an optional predicate that lets an overlay decline a keyboard or outside-pointer event. Preserve the legacy Tooltip subscription without that predicate so an attached top Tooltip receives keyboard events and handles visible, unmodified Escape. Keep lower-overlay delivery after Tooltip detach and teardown and the existing independent outside-pointer subscription.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/b8eb7ec7efb39490b77ad990e8bf56ec30e65f8a.json",
+            "sha256": "2aeaa0e59ec67abba9e4b555592b0f8372b29729282136d7ba4f31cf17b425b4",
+            "bytes": 3694
+          }
+        ]
+      }
+    }
+  ]
+}
