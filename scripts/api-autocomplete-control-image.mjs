@@ -74,10 +74,8 @@ function verifyMaps(prior, current, sourceRef) {
   assert.notEqual(newTypes, oldTypes);
 }
 
-export function qualifyCombinedAutocompleteControlArchive(archive, packageRoot) {
+export function verifyCombinedAutocompleteControlMembers(members, packageRoot) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(digest(archive), API_COMBINED_AUTOCOMPLETE_CONTROL_SHA);
     const raw = readFileSync(join(directory, 'transition.json'));
     assert.equal(digest(raw), '73ae712bb60c5e1a16bce099cbf553ab6f32d8ca1a6c7f808fbb7231b83e8d31');
     const packet = JSON.parse(raw);
@@ -94,7 +92,6 @@ export function qualifyCombinedAutocompleteControlArchive(archive, packageRoot) 
     assert.deepEqual(packet.changes.map(row => row.path), [bundle, bundle + '.map', declaration + '.map']);
     assert.deepEqual(identity(readEvidenceMember(root, source)), packet.source.after);
 
-    const members = combinedTarMembers(archive);
     assert.equal(members.size, packet.member_count);
     assert.deepEqual(identity(members.get(declaration)), packet.declaration_unchanged);
     const prior = new Map(members);
@@ -112,6 +109,16 @@ export function qualifyCombinedAutocompleteControlArchive(archive, packageRoot) 
     if (packageRoot) verifyExtractedCombinedMembers(members, packageRoot);
     assert.deepEqual(identity(readEvidenceMember(root, source)), packet.source.after);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export function qualifyCombinedAutocompleteControlArchive(archive, packageRoot) {
+  try {
+    assert.ok(Buffer.isBuffer(archive));
+    assert.equal(digest(archive), API_COMBINED_AUTOCOMPLETE_CONTROL_SHA);
+    return verifyCombinedAutocompleteControlMembers(combinedTarMembers(archive), packageRoot);
   } catch {
     return false;
   }

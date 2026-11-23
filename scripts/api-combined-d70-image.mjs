@@ -13,12 +13,14 @@ import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, qualifyCombinedFormFieldPeerStat
 export {API_COMBINED_FORM_FIELD_PEER_STATE_SHA} from './api-form-field-peer-state-image.mjs';
 import {API_COMBINED_AUTOCOMPLETE_CONTROL_SHA, qualifyCombinedAutocompleteControlArchive} from
  './api-autocomplete-control-image.mjs';
+import {API_PACKAGE_DOCUMENTATION_SHA, qualifyPackageDocumentationArchive} from
+ './api-package-documentation-image.mjs';
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync,readdirSync,lstatSync,realpathSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {gunzipSync} from 'node:zlib';import {qualifyApiNodeCombinedArchive,API_NODE_COMBINED_SHA,verifyNodeCombinedSources} from './api-node-combined-artifact-successor.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),dir=join(root,'compatibility/rc/qualification/api-combined-d70-v1'),sha=x=>createHash('sha256').update(x).digest('hex');
 export const API_COMBINED_D70_SHA='d70b977c254d8f06823527def187769dbaf408060b02ec8c0e0bcb68ff01c895';
 const PREFIX='fesm2022/ngx-compat-material-legacy-',progress=PREFIX+'legacy-progress-bar.mjs',tooltip=PREFIX+'legacy-tooltip.mjs',declarationMap='types/ngx-compat-material-legacy-legacy-tooltip.d.ts.map';
 const changed=[progress,progress+'.map',tooltip,tooltip+'.map',declarationMap].sort();
-export function combinedTarMembers(archive){const raw=gunzipSync(archive,{maxOutputLength:100*1024*1024}),files=new Map();let offset=0;const field=(h,a,b)=>h.subarray(a,b).toString('utf8').replace(/\0.*$/s,'');while(offset+512<=raw.length){const h=raw.subarray(offset,offset+512);offset+=512;if(h.every(v=>v===0))break;const name=field(h,0,100),prefix=field(h,345,500),full=prefix?prefix+'/'+name:name,sizeText=field(h,124,136).trim();assert.match(full,/^package\/[a-zA-Z0-9_@.\/-]+$/);assert.ok(full.split('/').every(x=>x&&x!=='.'&&x!=='..'));assert.equal(h[156],48);assert.match(sizeText,/^[0-7]+$/);assert.ok(!files.has(full.slice(8)));const size=parseInt(sizeText,8);assert.ok(Number.isSafeInteger(size)&&size>=0&&offset+size<=raw.length);files.set(full.slice(8),Buffer.from(raw.subarray(offset,offset+size)));offset+=Math.ceil(size/512)*512;}assert.equal(files.size,512);return files;}
+export function combinedTarMembers(archive, expectedMemberCount = 512){const raw=gunzipSync(archive,{maxOutputLength:100*1024*1024}),files=new Map();let offset=0;const field=(h,a,b)=>h.subarray(a,b).toString('utf8').replace(/\0.*$/s,'');while(offset+512<=raw.length){const h=raw.subarray(offset,offset+512);offset+=512;if(h.every(v=>v===0))break;const name=field(h,0,100),prefix=field(h,345,500),full=prefix?prefix+'/'+name:name,sizeText=field(h,124,136).trim();assert.match(full,/^package\/[a-zA-Z0-9_@.\/-]+$/);assert.ok(full.split('/').every(x=>x&&x!=='.'&&x!=='..'));assert.equal(h[156],48);assert.match(sizeText,/^[0-7]+$/);assert.ok(!files.has(full.slice(8)));const size=parseInt(sizeText,8);assert.ok(Number.isSafeInteger(size)&&size>=0&&offset+size<=raw.length);files.set(full.slice(8),Buffer.from(raw.subarray(offset,offset+size)));offset+=Math.ceil(size/512)*512;}assert.equal(files.size,expectedMemberCount);return files;}
 export function verifyExtractedCombinedMembers(files,rootPath){assert.equal(realpathSync(rootPath),rootPath);const found=[];function walk(path,base=''){for(const e of readdirSync(path,{withFileTypes:true})){const rel=base?base+'/'+e.name:e.name,p=join(path,e.name),s=lstatSync(p);assert.ok(!s.isSymbolicLink());if(s.isDirectory())walk(p,rel);else{assert.ok(s.isFile());found.push(rel);assert.ok(files.has(rel));assert.ok(readFileSync(p).equals(files.get(rel)));}}}walk(rootPath);assert.equal(found.length,files.size);}
 function replaceOnce(s,a,b){assert.equal(s.split(a).length,2);return s.replace(a,b);}
 function sourceChange(family,text){if(family==='progress')return replaceOnce(text,"this._isNoopAnimation = _animationMode === 'NoopAnimations';","this._isNoopAnimation = this._animationMode === 'NoopAnimations';");return replaceOnce(text,"      scrollStrategy: this._scrollStrategy(),\n    });",`      scrollStrategy: this._scrollStrategy(),\n      // Let unrelated keys reach overlays beneath the tooltip. Pointer events must retain\n      // the existing outside-interaction behavior.\n      eventPredicate: event => event.type !== 'keydown' || (\n        this._isTooltipVisible() &&\n        (event as KeyboardEvent).keyCode === ESCAPE &&\n        !hasModifierKey(event as KeyboardEvent)\n      ),\n    });`);}
@@ -87,6 +89,10 @@ export function verifyCombinedD70Members(files, packageRoot, {material16Tooltip 
   }
 }
 export function qualifyCombinedD70Archive(archive,packageRoot){try{assert.ok(Buffer.isBuffer(archive));assert.equal(sha(archive),API_COMBINED_D70_SHA);return verifyCombinedD70Members(combinedTarMembers(archive),packageRoot);}catch{return false;}}
+export function isAutocompleteControlApiArtifact(sha256) {
+  return sha256 === API_COMBINED_AUTOCOMPLETE_CONTROL_SHA || sha256 === API_PACKAGE_DOCUMENTATION_SHA;
+}
+
 export function qualifyCombinedArtifactSubject(archive, packageRoot) {
   if (qualifyApiNodeCombinedArchive(archive, packageRoot)) {
     return {profile: 'combined-040', artifact_sha256: API_NODE_COMBINED_SHA,
@@ -117,8 +123,9 @@ export function qualifyCombinedArtifactSubject(archive, packageRoot) {
       tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
       form_field_peer_state_predecessor_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA};
   }
-  if (qualifyCombinedAutocompleteControlArchive(archive, packageRoot)) {
-    return {profile: 'combined-pseudo-disabled', artifact_sha256: API_COMBINED_AUTOCOMPLETE_CONTROL_SHA,
+  if (qualifyCombinedAutocompleteControlArchive(archive, packageRoot) ||
+      qualifyPackageDocumentationArchive(archive, packageRoot)) {
+    return {profile: 'combined-pseudo-disabled', artifact_sha256: sha(archive),
       predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA, member_count: 512,
       tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
       form_field_peer_state_predecessor_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA,

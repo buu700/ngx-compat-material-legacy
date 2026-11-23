@@ -2,7 +2,7 @@
 import {normalizePseudoCoreRows,pseudoCorePredecessor} from './api-pseudo-core-continuation.mjs';
 import {isFormFieldPeerStateArtifact} from './api-form-field-peer-state-image.mjs';
 import {
- API_COMBINED_AUTOCOMPLETE_CONTROL_SHA, AUTOCOMPLETE_CONTROL_BUNDLE_SHA,
+ AUTOCOMPLETE_CONTROL_BUNDLE_SHA,
  AUTOCOMPLETE_CONTROL_MAP_SHA, AUTOCOMPLETE_CONTROL_SOURCE_SHA,
 } from './api-autocomplete-control-image.mjs';
 /** Exact full constructor viewport successor for the combined packed artifact. */
@@ -16,7 +16,7 @@ import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
-import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
+import {isAutocompleteControlApiArtifact, qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {qualifyCombinedSpinnerViewport} from './api-spinner-combined-viewport-successor.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),sha=x=>createHash('sha256').update(x).digest('hex');
 const dir=join(root,'compatibility/rc/qualification/api-full-viewport-combined-v1');
@@ -62,7 +62,7 @@ const formFieldPeerStateClosures = {
 };
 function expectedBundle(profile, subject) {
  return profile.family === 'legacy-autocomplete' &&
-  subject.artifact_sha256 === API_COMBINED_AUTOCOMPLETE_CONTROL_SHA
+  isAutocompleteControlApiArtifact(subject.artifact_sha256)
   ? AUTOCOMPLETE_CONTROL_BUNDLE_SHA : profile.bundle;
 }
 function expectedClosure(family, subject) {

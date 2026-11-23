@@ -6,11 +6,10 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
-import {combinedTarMembers, verifyExtractedCombinedMembers} from './api-combined-d70-image.mjs';
+import {combinedTarMembers, isAutocompleteControlApiArtifact, verifyExtractedCombinedMembers} from './api-combined-d70-image.mjs';
 import {API_COMBINED_TOOLTIP_ROUTING_SHA, verifyCombinedTooltipRoutingMembers} from
   './api-combined-pseudo-disabled-image.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
-import {API_COMBINED_AUTOCOMPLETE_CONTROL_SHA} from './api-autocomplete-control-image.mjs';
 
 export const API_COMBINED_FORM_FIELD_PEER_STATE_SHA =
   '2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e';
@@ -82,7 +81,7 @@ function verifyMaps(before, after, fieldSource) {
 
 export function isFormFieldPeerStateArtifact(sha256) {
   return sha256 === API_COMBINED_FORM_FIELD_PEER_STATE_SHA ||
-    sha256 === API_COMBINED_AUTOCOMPLETE_CONTROL_SHA;
+    isAutocompleteControlApiArtifact(sha256);
 }
 
 /** Compare an already authenticated current package closure with its predecessor. */
