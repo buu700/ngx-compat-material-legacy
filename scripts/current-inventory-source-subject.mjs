@@ -173,6 +173,14 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   source_parent:'c97b0954ca32b41738835eafb058e888405293df',
   source_commit:'4541b263315c54fc816246d17decc8a8ed567578',
  }));
+ const validatorTimeoutPath='tests/test_retained_validator_program_source.py';
+ const dialogRetainedValidatorTimeout={
+  path:validatorTimeoutPath,
+  before:{path:validatorTimeoutPath,sha256:'47f5a8675a9f7fce6d461be6f4d40b37dcdd6de7174dfe2ea8d55ffacc4fe891',bytes:1459},
+  after:{path:validatorTimeoutPath,sha256:'657a1a154521eb8acbde885fdb87ca08298d92ca97599c712fac57677b47b4e7',bytes:1459},
+  source_parent:'4ffa3db5c086a05fd64dc17c5b6c9e646f305278',
+  source_commit:'726c39cbfdb0efa0038e151903cf35b03bf3f845',
+ };
  const dialogSassRef={path:'compatibility/rc/main-current-dialog-historical-sass-readers-v1.json',
   sha256:'eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac',bytes:5790};
  const dialogDensityRef={path:'compatibility/rc/main-current-dialog-density-source-v1.json',
@@ -202,7 +210,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const activeProgramSteps=new Map();
  const chipProgram={...chipUpdate,source_parent:chipStep.parent,source_commit:chipStep.commit};
  for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,...dialogPrograms,dialogProductProgram,
-  dialogConsolidationProgram,...dialogRetainedValidatorPrograms,...dialogSassPrograms,
+  dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...dialogSassPrograms,
   ...dialogDensityPrograms]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
