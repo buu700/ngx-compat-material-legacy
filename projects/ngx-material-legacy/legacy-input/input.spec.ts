@@ -413,24 +413,6 @@ describe('MatInput without forms', () => {
     expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');
   });
 
-  it('refreshes the legacy label when a projected label is removed and restored', async () => {
-    const fixture = createComponent(MatInputWithSwitchingLabel);
-    fixture.autoDetectChanges();
-    const labelText = () =>
-      fixture.nativeElement.querySelector('label.mat-form-field-label')?.textContent.trim();
-
-    await fixture.whenStable();
-    expect(labelText()).toBe('Projected label');
-
-    fixture.componentInstance.showLabel.set(false);
-    await fixture.whenStable();
-    expect(labelText()).toBe('Fallback label');
-
-    fixture.componentInstance.showLabel.set(true);
-    await fixture.whenStable();
-    expect(labelText()).toBe('Projected label');
-  });
-
   it('keeps bound promoted placeholders out of the native attribute through changes', () => {
     const fixture = createComponent(MatInputPlaceholderAttrTestComponent);
     fixture.componentInstance.placeholder = 'First hint';
@@ -2743,5 +2725,25 @@ describe('MatInput legacy disabled behavior with current peer config', () => {
     fixture.componentInstance.control.disable();
     fixture.detectChanges();
     expect(elements[3].disabled).toBe(true);
+  });
+});
+
+describe('MatInput projected labels', () => {
+  it('refreshes the legacy label when a projected label is removed and restored', async () => {
+    const fixture = createComponent(MatInputWithSwitchingLabel);
+    fixture.autoDetectChanges();
+    const labelText = () =>
+      fixture.nativeElement.querySelector('label.mat-form-field-label')?.textContent.trim();
+
+    await fixture.whenStable();
+    expect(labelText()).toBe('Projected label');
+
+    fixture.componentInstance.showLabel.set(false);
+    await fixture.whenStable();
+    expect(labelText()).toBe('Fallback label');
+
+    fixture.componentInstance.showLabel.set(true);
+    await fixture.whenStable();
+    expect(labelText()).toBe('Projected label');
   });
 });
