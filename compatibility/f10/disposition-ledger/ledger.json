@@ -675,20 +675,19 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/icon): add guidance for Material Symbols (#28436)",
       "final_disposition": "not-applicable",
-      "reason": "Read all three changed paths, including the two dev-app files omitted by the seed material-path count. The upstream dev application injects the already-public MatIconRegistry and toggles its font-set class with its own M3 switch; its HTML loads the Symbols font, and icon markdown explains the existing public font-set API. None of those paths exists in either add-on checkout or its ng-packagr entry/assets. No MatIconRegistry implementation, owned control or public API is changed; do not transplant unrelated upstream demo bootstrap/network/font choices into the add-on.",
+      "reason": "The dev app registers a default Material Symbols font family and the Icon guide describes registry aliases and font axes. These settings belong to the demo host. The legacy package has no Icon entry point and does not ship the demo bootstrap or its HTML.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/dev-app/dev-app/dev-app-layout.ts",
         "src/dev-app/index.html",
         "src/material/icon/icon.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-three-documentation-dev-app-reviews",
       "recorded_at_utc": "2026-10-06T20:10:33.448419+00:00",
       "g11_claim": "not-passed",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "prior_dispositions": [
         {
@@ -710,14 +709,41 @@
         }
       ],
       "individual_proof": {
-        "diff_sha256": "5a4e7f384b713a52c25abd983acaafd038aa8c07f4b49bed95428a269d95215c",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "83dde8c047c457f814d85c402ae5a84b6100b41ead55b2a647ff774e5298814d",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Read all three changed paths, including the two dev-app files omitted by the seed material-path count. The upstream dev application injects the already-public MatIconRegistry and toggles its font-set class with its own M3 switch; its HTML loads the Symbols font, and icon markdown explains the existing public font-set API. None of those paths exists in either add-on checkout or its ng-packagr entry/assets. No MatIconRegistry implementation, owned control or public API is changed; do not transplant unrelated upstream demo bootstrap/network/font choices into the add-on.",
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+        "decision": "The dev app registers a default Material Symbols font family and the Icon guide describes registry aliases and font axes. These settings belong to the demo host. The legacy package has no Icon entry point and does not ship the demo bootstrap or its HTML."
+      },
+      "diff_sha256": "83dde8c047c457f814d85c402ae5a84b6100b41ead55b2a647ff774e5298814d",
+      "review_depth": "individual-compatibility",
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "0cf81f358481655ca37c36763c42ddaa423dec55",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       }
     },
     {
@@ -2968,13 +2994,13 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/expansion): Update expansion docs & examples (#29244)",
       "final_disposition": "not-applicable",
-      "reason": "Complete eight-path patch read: expansion overview/steps/expand-collapse/harness upstream examples switch state to signals, query to viewChild.required and OnPush, with synchronized template reads/set/update calls; overview markdown receives spacing/docregion changes. Existing multi/openAll/closeAll, disabled panels and datepicker provider usage remain example code. No expansion/accordion implementation, motion lifecycle, public API or owned theme changes occur. The examples and overview are outside both maintained package closures. Do not infer motion/keyboard/disabled-state qualification or copy query/signal implementations into the legacy add-on from this source-only review.",
+      "reason": "The Expansion guide and demos update expansion panel state, typed view queries and OnPush examples. Each implementation hunk lives under components-examples. The release pack exposes no legacy Expansion entry and includes no affected demo template.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/expansion",
         "src/material/expansion/expansion.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-signal-and-expansion-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-signal-and-expansion-examples-source-review",
       "recorded_at_utc": "2026-10-07T03:46:27.237696+00:00",
       "g11_claim": "not-passed",
@@ -3000,30 +3026,51 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "25ea90542204ca88860b88da183ea3a8bb5681d023209eab8dcf617ade088848",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-signal-and-expansion-examples-source-review.json",
-        "review_membership": "4e1d6390911cf23a53a19100f3770032c2a7a510"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "4e1d6390911cf23a53a19100f3770032c2a7a510",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "25ea90542204ca88860b88da183ea3a8bb5681d023209eab8dcf617ade088848",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "75623b03fc3c4bb7fa794cd919f179e12138588815db2f721831d4d57dc73c1e",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete eight-path patch read: expansion overview/steps/expand-collapse/harness upstream examples switch state to signals, query to viewChild.required and OnPush, with synchronized template reads/set/update calls; overview markdown receives spacing/docregion changes. Existing multi/openAll/closeAll, disabled panels and datepicker provider usage remain example code. No expansion/accordion implementation, motion lifecycle, public API or owned theme changes occur. The examples and overview are outside both maintained package closures. Do not infer motion/keyboard/disabled-state qualification or copy query/signal implementations into the legacy add-on from this source-only review."
-      }
+        "decision": "The Expansion guide and demos update expansion panel state, typed view queries and OnPush examples. Each implementation hunk lives under components-examples. The release pack exposes no legacy Expansion entry and includes no affected demo template."
+      },
+      "diff_sha256": "75623b03fc3c4bb7fa794cd919f179e12138588815db2f721831d4d57dc73c1e",
+      "status": "reviewed"
     },
     {
       "sha": "205f5ec737886e95e02bf2e19603b1d03b6ed44c",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/button-toggle): Update docs and examples (#29256)",
       "final_disposition": "not-applicable",
-      "reason": "Complete eleven-path patch read: upstream button-toggle demo build dependency, four OnPush examples, removal of the exclusive example/export, and selection-mode demo signals/checkboxes for hiding current selection indicators plus overview wording. No component, provider, public declaration or theme implementation change occurs. Existing modern selection indicator APIs are demo inputs, not a requested legacy API mirror. All affected example/build/overview assets are absent from both maintained package closures. No accessibility, forms or selection behavior qualification is inferred from those demos.",
+      "reason": "The Button Toggle examples change local appearance selection, form samples, accessibility labels and example change detection. The guide explains the native component. The legacy pack has no Button Toggle implementation or these example targets.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/button-toggle/BUILD.bazel",
@@ -3038,7 +3085,7 @@
         "src/components-examples/material/button-toggle/index.ts",
         "src/material/button-toggle/button-toggle.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-stepper-and-demo-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-stepper-and-demo-source-review",
       "recorded_at_utc": "2026-10-07T03:41:21.974067+00:00",
       "g11_claim": "not-passed",
@@ -3064,23 +3111,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "b0fa9fb315c476158cc6025cd45110fa7396fe4b33e775b4b00af866a16e8eac",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-stepper-and-demo-source-review.json",
-        "review_membership": "205f5ec737886e95e02bf2e19603b1d03b6ed44c"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "205f5ec737886e95e02bf2e19603b1d03b6ed44c",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "b0fa9fb315c476158cc6025cd45110fa7396fe4b33e775b4b00af866a16e8eac",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "10153829c232ff92b811a7a76f2e4d63325ced3ffe2b66b56d59d921396fe76b",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete eleven-path patch read: upstream button-toggle demo build dependency, four OnPush examples, removal of the exclusive example/export, and selection-mode demo signals/checkboxes for hiding current selection indicators plus overview wording. No component, provider, public declaration or theme implementation change occurs. Existing modern selection indicator APIs are demo inputs, not a requested legacy API mirror. All affected example/build/overview assets are absent from both maintained package closures. No accessibility, forms or selection behavior qualification is inferred from those demos."
-      }
+        "decision": "The Button Toggle examples change local appearance selection, form samples, accessibility labels and example change detection. The guide explains the native component. The legacy pack has no Button Toggle implementation or these example targets."
+      },
+      "diff_sha256": "10153829c232ff92b811a7a76f2e4d63325ced3ffe2b66b56d59d921396fe76b",
+      "status": "reviewed"
     },
     {
       "sha": "82cfd49142a78cdd6b0688f69319677a222ef0f9",
@@ -3131,7 +3199,7 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/toolbar): minor doc fixes (#29227)",
       "final_disposition": "not-applicable",
-      "reason": "Read all8 changed paths rather than the seed toolbar-only count1. Extracts a simple toolbar demo, removes duplicate/color variants from overview and multirow demos, updates example exports/dev-app imports, and removes obsolete upstream toolbar color prose. No toolbar implementation changes. All8 source paths are absent from both add-on and ng-packagr entry/assets. Toolbar is a current companion, so this demo refresh does not authorize dropping the historical M2 toolbar companion bridge or altering owned controls.",
+      "reason": "The Toolbar guide clarifies its row projection and the demo templates and registration show icon buttons and single- and multirow layouts. These files are documentation and dev app sources. The package ships no legacy Toolbar implementation or copied demo.",
       "read_note_disposition": "source-rechecked-unshipped-docs-build-demo",
       "files": [
         "src/components-examples/material/toolbar/index.ts",
@@ -3143,7 +3211,7 @@
         "src/dev-app/toolbar/toolbar-demo.ts",
         "src/material/toolbar/toolbar.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-individual-docs-build-demo-reviews",
       "recorded_at_utc": "2026-10-06T20:54:27.909995+00:00",
       "g11_claim": "not-passed",
@@ -3169,19 +3237,44 @@
         }
       ],
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "review_depth": "individual-compatibility",
       "individual_proof": {
-        "diff_sha256": "4c690b346186f0fc4fb553643c44fe578fb49c592a4dd3f17443d1a5253b54c7",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "d218cef558a9a2ebf6ddc8a2a36826737e80097919d62d3669c1e35d2a64dc19",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Read all8 changed paths rather than the seed toolbar-only count1. Extracts a simple toolbar demo, removes duplicate/color variants from overview and multirow demos, updates example exports/dev-app imports, and removes obsolete upstream toolbar color prose. No toolbar implementation changes. All8 source paths are absent from both add-on and ng-packagr entry/assets. Toolbar is a current companion, so this demo refresh does not authorize dropping the historical M2 toolbar companion bridge or altering owned controls.",
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+        "decision": "The Toolbar guide clarifies its row projection and the demo templates and registration show icon buttons and single- and multirow layouts. These files are documentation and dev app sources. The package ships no legacy Toolbar implementation or copied demo."
+      },
+      "diff_sha256": "d218cef558a9a2ebf6ddc8a2a36826737e80097919d62d3669c1e35d2a64dc19",
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "b4d01dc5cf1015cfbe4cb382e36e96ced96012e5",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       }
     },
     {
@@ -3233,14 +3326,14 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/table): table multiple row example #27621 (#29421)",
       "final_disposition": "not-applicable",
-      "reason": "Complete seven-path patch read: adds an exported upstream standalone table demo, static CSS/HTML/TS, dev-app registration and one overview example reference. The two row templates bind the existing multiTemplateDataRows input; no table/CDK implementation, declaration, provider or style changes occur. The legacy table already retains tests for that input, but their execution does not qualify inherited constructor or row-outlet contracts. No upstream demo or overview is in either package closure, so do not transplant the modern MatTableModule example or claim table behavior clearance.",
+      "reason": "The dev app and docs add a native Table with multiTemplateDataRows, an example data source and an expanded detail row. The published legacy Table owns its declaration and template adapters. The example CSS, HTML, class and registration stay outside its build.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/table",
         "src/dev-app/table",
         "src/material/table/table.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-three-form-table-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-three-form-table-guides-source-review",
       "recorded_at_utc": "2026-10-07T03:38:25.789410+00:00",
       "g11_claim": "not-passed",
@@ -3267,36 +3360,57 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "654773e30d8ce36eee2ffc9a83786b97aaf86729162848ffbada1a688934b16e",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-three-form-table-guides-source-review.json",
-        "review_membership": "4a86a65b8b0cbb6b1c929477badccc3fd77c85b7"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "4a86a65b8b0cbb6b1c929477badccc3fd77c85b7",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "654773e30d8ce36eee2ffc9a83786b97aaf86729162848ffbada1a688934b16e",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "e67d09287c55ad30fd13dc02f0b9dd99f617ce695bf3b704851320828d67ec6b",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete seven-path patch read: adds an exported upstream standalone table demo, static CSS/HTML/TS, dev-app registration and one overview example reference. The two row templates bind the existing multiTemplateDataRows input; no table/CDK implementation, declaration, provider or style changes occur. The legacy table already retains tests for that input, but their execution does not qualify inherited constructor or row-outlet contracts. No upstream demo or overview is in either package closure, so do not transplant the modern MatTableModule example or claim table behavior clearance."
-      }
+        "decision": "The dev app and docs add a native Table with multiTemplateDataRows, an example data source and an expanded detail row. The published legacy Table owns its declaration and template adapters. The example CSS, HTML, class and registration stay outside its build."
+      },
+      "diff_sha256": "e67d09287c55ad30fd13dc02f0b9dd99f617ce695bf3b704851320828d67ec6b",
+      "status": "reviewed"
     },
     {
       "sha": "9ca2a0a1df8487eeb4f510d15879d601929a09dd",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/chips): describe how to use chips in forms #22906 (#29405)",
       "final_disposition": "not-applicable",
-      "reason": "Complete eight-path patch read: adds two upstream chips form demo CSS/HTML/TS sets, their index exports and a chips overview paragraph. Reactive FormControl and template ngModel bind modern mat-chip-grid; add/remove handlers update signals, trim values, clear input and explicitly call LiveAnnouncer. Static removal aria-label strings include concatenation-looking text rather than an Angular binding, so this example is not accessibility qualification. No chip implementation, ControlValueAccessor, declaration or legacy event change occurs. These unshipped demos do not require a modern API mirror; original legacy forms/repeated-event/announcement contracts remain separately subject to A03/A04 review.",
+      "reason": "The native Chips guide and examples add reactive and template form usage with local keyword management and accessible control labels. The source paths live in upstream examples and Markdown. The package owns its historical Chip List and ships no demo form.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/chips",
         "src/material/chips/chips.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-three-form-table-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-three-form-table-guides-source-review",
       "recorded_at_utc": "2026-10-07T03:38:25.789410+00:00",
       "g11_claim": "not-passed",
@@ -3322,23 +3436,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "ede8688439341a36715ea20f149a346f991f729df9766ee9d39f2f49d2bc7bc9",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-three-form-table-guides-source-review.json",
-        "review_membership": "9ca2a0a1df8487eeb4f510d15879d601929a09dd"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "9ca2a0a1df8487eeb4f510d15879d601929a09dd",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "ede8688439341a36715ea20f149a346f991f729df9766ee9d39f2f49d2bc7bc9",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "d5f1785b35b74874d2be02146305e27ba931b7e1affb35ac86f3a10e77c99dee",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete eight-path patch read: adds two upstream chips form demo CSS/HTML/TS sets, their index exports and a chips overview paragraph. Reactive FormControl and template ngModel bind modern mat-chip-grid; add/remove handlers update signals, trim values, clear input and explicitly call LiveAnnouncer. Static removal aria-label strings include concatenation-looking text rather than an Angular binding, so this example is not accessibility qualification. No chip implementation, ControlValueAccessor, declaration or legacy event change occurs. These unshipped demos do not require a modern API mirror; original legacy forms/repeated-event/announcement contracts remain separately subject to A03/A04 review."
-      }
+        "decision": "The native Chips guide and examples add reactive and template form usage with local keyword management and accessible control labels. The source paths live in upstream examples and Markdown. The package owns its historical Chip List and ships no demo form."
+      },
+      "diff_sha256": "d5f1785b35b74874d2be02146305e27ba931b7e1affb35ac86f3a10e77c99dee",
+      "status": "reviewed"
     },
     {
       "sha": "5fa8101f7bf67ab58f61d426d5f7ee15bdb6214b",
@@ -3687,7 +3822,7 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/tree): update examples on docs pages, add new childrenAccessor examples (#29752)",
       "final_disposition": "not-applicable",
-      "reason": "Complete ten-path patch read: CDK/Material tree overview references change, two childrenAccessor-based upstream demo components/templates and nested demo CSS are added, index exports and dev-app registrations expand. Dynamic expand icons, toggle/typeahead labels and nested outlet visibility are example behavior, not a tree/CDK implementation change. No public API, owned theme or legacy control changes occur. Examples/build registrations/overview guides are absent from both maintained closures. The doubled node/button toggle markup does not establish keyboard/event behavior qualification; current tree state and accessible interaction remain independently reviewable.",
+      "reason": "The Tree guides and examples add flat and nested native trees using childrenAccessor, including demo data and toggle markup. The pack has no legacy Tree entry and does not compile the dev app or examples.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/cdk/tree/tree.md",
@@ -3695,7 +3830,7 @@
         "src/dev-app/tree",
         "src/material/tree/tree.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-tree-and-optional-luxon-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-tree-and-optional-luxon-source-review",
       "recorded_at_utc": "2026-10-07T03:45:10.934454+00:00",
       "g11_claim": "not-passed",
@@ -3723,23 +3858,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "0bde6706c7afddd10bc04f884ca7ec9928767d2570d30d5d6cffcc90bd000da0",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-tree-and-optional-luxon-source-review.json",
-        "review_membership": "c4ca044c82895a3f1fdefd8fa3b03f8d0342c119"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "c4ca044c82895a3f1fdefd8fa3b03f8d0342c119",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "0bde6706c7afddd10bc04f884ca7ec9928767d2570d30d5d6cffcc90bd000da0",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "14ea94d451801e8e78f81cee7f98bb538c6f4df570ac6d1b933404448e878be7",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete ten-path patch read: CDK/Material tree overview references change, two childrenAccessor-based upstream demo components/templates and nested demo CSS are added, index exports and dev-app registrations expand. Dynamic expand icons, toggle/typeahead labels and nested outlet visibility are example behavior, not a tree/CDK implementation change. No public API, owned theme or legacy control changes occur. Examples/build registrations/overview guides are absent from both maintained closures. The doubled node/button toggle markup does not establish keyboard/event behavior qualification; current tree state and accessible interaction remain independently reviewable."
-      }
+        "decision": "The Tree guides and examples add flat and nested native trees using childrenAccessor, including demo data and toggle markup. The pack has no legacy Tree entry and does not compile the dev app or examples."
+      },
+      "diff_sha256": "14ea94d451801e8e78f81cee7f98bb538c6f4df570ac6d1b933404448e878be7",
+      "status": "reviewed"
     },
     {
       "sha": "cd2e4d4e8c571402a909d62c58779f973737e34a",
@@ -7200,7 +7356,7 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/menu): add docs for context menu",
       "final_disposition": "not-applicable",
-      "reason": "Read all5 changed paths, not the seed menu-markdown-only count1. Adds a modern matContextMenuTriggerFor demo template/style/component, its example export, and explanatory prose. The patch changes no menu-trigger implementation; none of these demo/docs paths is in either add-on entry/assets. Historical legacy menu does not advertise a modern context-menu API mirror. Do not port these demo features or infer right-click behavior for owned MatLegacyMenuTrigger.",
+      "reason": "The Menu guide adds a context-menu positioning example with demo-local event handling and a positioned trigger. The example CSS, template and index are unshipped. The legacy Menu and CDK overlay behavior remain separately owned and qualified.",
       "read_note_disposition": "source-rechecked-unshipped-docs-build-demo",
       "files": [
         "src/components-examples/material/menu/context-menu/context-menu-example.css",
@@ -7209,7 +7365,7 @@
         "src/components-examples/material/menu/index.ts",
         "src/material/menu/menu.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-individual-docs-build-demo-reviews",
       "recorded_at_utc": "2026-10-06T20:54:27.909995+00:00",
       "g11_claim": "not-passed",
@@ -7234,19 +7390,44 @@
         }
       ],
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "review_depth": "individual-compatibility",
       "individual_proof": {
-        "diff_sha256": "2ca48a7f1204b3e4fb8931a62cf0830b19e26893f0a58db371dcbab3e257c236",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "942efefd56ac725dd552bf3861fd7b6e4ecacbd415daabef7b1a2d548ec1ffc8",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Read all5 changed paths, not the seed menu-markdown-only count1. Adds a modern matContextMenuTriggerFor demo template/style/component, its example export, and explanatory prose. The patch changes no menu-trigger implementation; none of these demo/docs paths is in either add-on entry/assets. Historical legacy menu does not advertise a modern context-menu API mirror. Do not port these demo features or infer right-click behavior for owned MatLegacyMenuTrigger.",
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+        "decision": "The Menu guide adds a context-menu positioning example with demo-local event handling and a positioned trigger. The example CSS, template and index are unshipped. The legacy Menu and CDK overlay behavior remain separately owned and qualified."
+      },
+      "diff_sha256": "942efefd56ac725dd552bf3861fd7b6e4ecacbd415daabef7b1a2d548ec1ffc8",
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "bd17fb3652d66a28ca2b1e84c4cc67aecff9cab2",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       }
     },
     {
@@ -7804,13 +7985,13 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/chips): add only active autocomplete option on selection (#32208)",
       "final_disposition": "not-applicable",
-      "reason": "Both complete paths read: a modern chips-autocomplete example changes type-only imports and puts MatAutocompleteModule before MatChipsModule; chips.md documents the order and rephrases Voice Control sibling guidance. This SHA changes executable demo code, not a component event handler. Neither upstream example nor overview is maintained or shipped. Legacy chip input and autocomplete own separate event semantics; module-order/selected-option versus typed-token interaction remains an A04 integration test lead. No legacy key handler or defaultPrevented behavior is changed or certified by this source exclusion.",
+      "reason": "The native Chips guide adds focus guidance for a sibling input, and the example handler selects the active autocomplete option. The changed handler is a consumer example outside the build. The package’s own Chip and Autocomplete trigger implementations have independent historical and runtime coverage.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/chips/chips-autocomplete/chips-autocomplete-example.ts",
         "src/material/chips/chips.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-seven-guides-examples-source-review",
       "recorded_at_utc": "2026-10-07T02:38:15.750183+00:00",
       "g11_claim": "not-passed",
@@ -7836,23 +8017,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "ac99f12bfa4f930903cd11a0fcd0e3286fc5543966807d974c14afc37da6cc4e",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "943e1e325a2a8f52fdd74989b579db0b1530fe4f"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "943e1e325a2a8f52fdd74989b579db0b1530fe4f",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "ac99f12bfa4f930903cd11a0fcd0e3286fc5543966807d974c14afc37da6cc4e",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "e6919ccccecfcb0a987bd3366aaee39a4e095fae2dc5ceeef54422fb635e12bf",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Both complete paths read: a modern chips-autocomplete example changes type-only imports and puts MatAutocompleteModule before MatChipsModule; chips.md documents the order and rephrases Voice Control sibling guidance. This SHA changes executable demo code, not a component event handler. Neither upstream example nor overview is maintained or shipped. Legacy chip input and autocomplete own separate event semantics; module-order/selected-option versus typed-token interaction remains an A04 integration test lead. No legacy key handler or defaultPrevented behavior is changed or certified by this source exclusion."
-      }
+        "decision": "The native Chips guide adds focus guidance for a sibling input, and the example handler selects the active autocomplete option. The changed handler is a consumer example outside the build. The package’s own Chip and Autocomplete trigger implementations have independent historical and runtime coverage."
+      },
+      "diff_sha256": "e6919ccccecfcb0a987bd3366aaee39a4e095fae2dc5ceeef54422fb635e12bf",
+      "status": "reviewed"
     },
     {
       "sha": "0425bc72fcc11c933f8a5072d7afb46231d2eccc",
@@ -7933,7 +8135,7 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: add virtual scrolling examples",
       "final_disposition": "not-applicable",
-      "reason": "Complete sixteen-path patch read, including renamed and deleted examples. Upstream CDK/Material table demos switch to ScrollingModule, use48/52px fixed item sizes, expand data to2500 entries, simplify/remove CDK sticky footer/header markup, add Material sticky header, alter styling/OnPush and register overview/dev-app examples. No table/virtual-scroll/CDK implementation or owned legacy table source is changed. The current demo52px row geometry is not the original legacy row contract and must not be copied. All affected examples/build/overview paths are unshipped; their presence does not qualify virtualization, row recycling, sticky layout, identity, focus or inherited constructors. Record only this bounded unshipped-example source exclusion.",
+      "reason": "The Table guides and examples add native virtual viewport markup, demo data and local table CSS. These example sources are absent from the package and its source maps. Legacy Table and current peer viewport compatibility are covered by their separate named behaviors.",
       "read_note_disposition": "whole-patch-example-and-tool-graph-source-scope-review",
       "files": [
         "src/cdk/table/table.md",
@@ -7953,7 +8155,7 @@
         "src/dev-app/table/table-demo.ts",
         "src/material/table/table.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-virtual-table-and-luxon-demos-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-virtual-table-and-luxon-demos-source-review",
       "recorded_at_utc": "2026-10-07T03:53:38.848058+00:00",
       "g11_claim": "not-passed",
@@ -7979,30 +8181,51 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "098e0c67f603529264bc8117118ebfda4b93c442aa66284a13e1ce6f608f88e6",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-virtual-table-and-luxon-demos-source-review.json",
-        "review_membership": "b85e5f516677ed774132209288ab49d925d7eef4"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "b85e5f516677ed774132209288ab49d925d7eef4",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "098e0c67f603529264bc8117118ebfda4b93c442aa66284a13e1ce6f608f88e6",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "55f6d073b9ddf6d066093f36647ddcf5130665e6cec65dd065961c7a3eefc31a",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete sixteen-path patch read, including renamed and deleted examples. Upstream CDK/Material table demos switch to ScrollingModule, use48/52px fixed item sizes, expand data to2500 entries, simplify/remove CDK sticky footer/header markup, add Material sticky header, alter styling/OnPush and register overview/dev-app examples. No table/virtual-scroll/CDK implementation or owned legacy table source is changed. The current demo52px row geometry is not the original legacy row contract and must not be copied. All affected examples/build/overview paths are unshipped; their presence does not qualify virtualization, row recycling, sticky layout, identity, focus or inherited constructors. Record only this bounded unshipped-example source exclusion."
-      }
+        "decision": "The Table guides and examples add native virtual viewport markup, demo data and local table CSS. These example sources are absent from the package and its source maps. Legacy Table and current peer viewport compatibility are covered by their separate named behaviors."
+      },
+      "diff_sha256": "55f6d073b9ddf6d066093f36647ddcf5130665e6cec65dd065961c7a3eefc31a",
+      "status": "reviewed"
     },
     {
       "sha": "3b8f7f3ec4564c1567059ff590f31e1c49480031",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: move some drag&drop examples into separate packages (#32620)",
       "final_disposition": "not-applicable",
-      "reason": "Complete sixteen-path patch read, including renames: upstream drag-drop table/tabs examples move into Material example packages, class/selector/template/export/build registrations change, table row surface becomes a current system token, reorderable headers gain a move cursor, and overview links move. Unchanged moved HTML/CSS has no hidden implementation edits in the full patch. No CDK drag-drop, legacy table/tabs implementation or API change occurs. The unshipped examples do not qualify original row/selection/focus behavior or authorize copying current system styling into owned legacy controls.",
+      "reason": "The Drag and Drop, Table and Tabs guides link demonstration packages and move the reorderable widget templates and styles into dedicated examples. The packed library contains its own Table and Tabs and no example compilation entry or copied demonstration assets.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/cdk/drag-drop/drag-drop.md",
@@ -8022,7 +8245,7 @@
         "src/material/table/table.md",
         "src/material/tabs/tabs.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-stepper-and-demo-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-stepper-and-demo-source-review",
       "recorded_at_utc": "2026-10-07T03:41:21.974067+00:00",
       "g11_claim": "not-passed",
@@ -8049,23 +8272,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "8e397bf3c453266364f5c54427aa3746da6454407f74f90dc71ac573a90948ef",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-stepper-and-demo-source-review.json",
-        "review_membership": "3b8f7f3ec4564c1567059ff590f31e1c49480031"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "3b8f7f3ec4564c1567059ff590f31e1c49480031",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "8e397bf3c453266364f5c54427aa3746da6454407f74f90dc71ac573a90948ef",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "86f33ce3eb183a8a051e22f612628ad33a4d9bbe6d0fc11d29f96af836a381d3",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete sixteen-path patch read, including renames: upstream drag-drop table/tabs examples move into Material example packages, class/selector/template/export/build registrations change, table row surface becomes a current system token, reorderable headers gain a move cursor, and overview links move. Unchanged moved HTML/CSS has no hidden implementation edits in the full patch. No CDK drag-drop, legacy table/tabs implementation or API change occurs. The unshipped examples do not qualify original row/selection/focus behavior or authorize copying current system styling into owned legacy controls."
-      }
+        "decision": "The Drag and Drop, Table and Tabs guides link demonstration packages and move the reorderable widget templates and styles into dedicated examples. The packed library contains its own Table and Tabs and no example compilation entry or copied demonstration assets."
+      },
+      "diff_sha256": "86f33ce3eb183a8a051e22f612628ad33a4d9bbe6d0fc11d29f96af836a381d3",
+      "status": "reviewed"
     },
     {
       "sha": "d67ac1f67efab6460f7a9544cb423aac5d6cd325",
@@ -8734,13 +8978,13 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/toolbar): add navigation bar example (#33420)",
       "final_disposition": "not-applicable",
-      "reason": "All five paths read: four upstream example files/export entries and toolbar.md. The new navigation demo uses existing current MatToolbarModule/MatButtonModule with a flex spacer and anchors. No component implementation, theme token or legacy button source changes occur. The example and overview are absent from both maintained package closures. Do not copy the demo or infer navigation semantics/keyboard coverage from its presence.",
+      "reason": "The Toolbar guide and example add responsive application navigation markup, local styles and example registration. The diff remains in example and documentation directories that are outside the package build and published archive.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/toolbar/toolbar-navbar",
         "src/material/toolbar/toolbar.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-seven-guides-examples-source-review",
       "recorded_at_utc": "2026-10-07T02:38:15.750183+00:00",
       "g11_claim": "not-passed",
@@ -8766,36 +9010,57 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "32b4ba4193257981b7086c72edf18266c687b65afb3e6d8061461086f308e4c3",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "dfa23c0a333fe57a509acddb15d07a9dd86e66b7"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "dfa23c0a333fe57a509acddb15d07a9dd86e66b7",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "32b4ba4193257981b7086c72edf18266c687b65afb3e6d8061461086f308e4c3",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "aed59f38b4edc8e170efcc34d2b416704d46717324cea9b377428cd9c7d25ade",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "All five paths read: four upstream example files/export entries and toolbar.md. The new navigation demo uses existing current MatToolbarModule/MatButtonModule with a flex spacer and anchors. No component implementation, theme token or legacy button source changes occur. The example and overview are absent from both maintained package closures. Do not copy the demo or infer navigation semantics/keyboard coverage from its presence."
-      }
+        "decision": "The Toolbar guide and example add responsive application navigation markup, local styles and example registration. The diff remains in example and documentation directories that are outside the package build and published archive."
+      },
+      "diff_sha256": "aed59f38b4edc8e170efcc34d2b416704d46717324cea9b377428cd9c7d25ade",
+      "status": "reviewed"
     },
     {
       "sha": "aa406847d3032f93fcb2091bce569edff89ec0fc",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: add signal form example for button toggle (#33592)",
       "final_disposition": "not-applicable",
-      "reason": "All three paths read: the button-toggle forms demo HTML/TS adds FormField and form(signal(...)); its overview advertises signal forms. No button-toggle component, ControlValueAccessor or theme implementation changes occur. The unshipped example is outside the legacy add-on contract; it neither authorizes younger peers on 21.x nor requires a modern signal-form API mirror. Current companion form behavior remains delegated and independently reviewable.",
+      "reason": "The Button Toggle guide adds a Signal Forms example using formField and a local font-style model. Only native documentation and an example component and template change. The pack contains no Toggle example route and does not implement the native toggle.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/button-toggle/button-toggle-forms",
         "src/material/button-toggle/button-toggle.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-seven-guides-examples-source-review",
       "recorded_at_utc": "2026-10-07T02:38:15.750183+00:00",
       "g11_claim": "not-passed",
@@ -8821,23 +9086,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "a0eb3c53563c1c2183bfcad3f9ab656282fdfc1b1fe3dbfcd91b0e31f60e1fa8",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "aa406847d3032f93fcb2091bce569edff89ec0fc"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "aa406847d3032f93fcb2091bce569edff89ec0fc",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "a0eb3c53563c1c2183bfcad3f9ab656282fdfc1b1fe3dbfcd91b0e31f60e1fa8",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4c3c0955ca55f8ea5f62d21092250aa1a748eb5e8c03c71167c0fac2b0ef6738",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "All three paths read: the button-toggle forms demo HTML/TS adds FormField and form(signal(...)); its overview advertises signal forms. No button-toggle component, ControlValueAccessor or theme implementation changes occur. The unshipped example is outside the legacy add-on contract; it neither authorizes younger peers on 21.x nor requires a modern signal-form API mirror. Current companion form behavior remains delegated and independently reviewable."
-      }
+        "decision": "The Button Toggle guide adds a Signal Forms example using formField and a local font-style model. Only native documentation and an example component and template change. The pack contains no Toggle example route and does not implement the native toggle."
+      },
+      "diff_sha256": "4c3c0955ca55f8ea5f62d21092250aa1a748eb5e8c03c71167c0fac2b0ef6738",
+      "status": "reviewed"
     },
     {
       "sha": "1f13d60126bcde7af29438bae38a4da91a30e352",
@@ -8927,13 +9213,13 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: add signal form example + copy for `matInput` (#33779)",
       "final_disposition": "not-applicable",
-      "reason": "All six paths read: input example exports, a new three-file signal-form error demo, the existing reactive-form example title, and input.md. Its new FormField/getError/isSignalErrorState guidance concerns current MatInput/ErrorStateMatcher, with no production implementation or legacy API changes in this SHA. The examples/overview are absent from the package. Do not add a modern signal-error API, change legacy reactive-form errors or install younger peers on the strength of these research-head examples.",
+      "reason": "The upstream Input guide and examples demonstrate signal-backed validation of an email and required field using native directives. The package legacy Input and Form Field adapters remain directly owned. The exact diff adds no installed implementation change.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/input",
         "src/material/input/input.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-seven-guides-examples-source-review",
       "recorded_at_utc": "2026-10-07T02:38:15.750183+00:00",
       "g11_claim": "not-passed",
@@ -8959,23 +9245,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "8bc7c1530805ea937c8a8fad25f7a5e4de605470499a6293b55d914e73d98ce6",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "cbc5e96b33f32d0d884863a1887621ca4013a25f"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "cbc5e96b33f32d0d884863a1887621ca4013a25f",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "8bc7c1530805ea937c8a8fad25f7a5e4de605470499a6293b55d914e73d98ce6",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "3a8df877b11d2354d8ec57eb5d867c92c6649c23a8757e793b552c2c3a52a801",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "All six paths read: input example exports, a new three-file signal-form error demo, the existing reactive-form example title, and input.md. Its new FormField/getError/isSignalErrorState guidance concerns current MatInput/ErrorStateMatcher, with no production implementation or legacy API changes in this SHA. The examples/overview are absent from the package. Do not add a modern signal-error API, change legacy reactive-form errors or install younger peers on the strength of these research-head examples."
-      }
+        "decision": "The upstream Input guide and examples demonstrate signal-backed validation of an email and required field using native directives. The package legacy Input and Form Field adapters remain directly owned. The exact diff adds no installed implementation change."
+      },
+      "diff_sha256": "3a8df877b11d2354d8ec57eb5d867c92c6649c23a8757e793b552c2c3a52a801",
+      "status": "reviewed"
     },
     {
       "sha": "66d9487810573abbbf2e745167807aa604529e6a",
@@ -9028,13 +9335,13 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: add signal forms examples to Checkbox and Chips (#33623)",
       "final_disposition": "not-applicable",
-      "reason": "Complete sixteen-path patch read: upstream checkbox signal-form demo, two chip signal-field demo sets, existing chip form templates, exports and overview text. Existing reactive/template examples change tracking from keyword to index to permit duplicate values; new signal demos use FormField, disabled rules, explicit LiveAnnouncer calls and chipInput.clear. The signal-chip removal mutates an existing array before setting the same reference, so presence of this example is not proof of signal updates/announcements. No checkbox/chip implementation, original legacy forms/event contracts or declaration changes occur. These unshipped examples neither authorize adding modern signal APIs to legacy controls nor installing younger21 peers. All affected files are outside both package closures; actual original forms/accessibility behavior remains independently required.",
+      "reason": "The Checkbox and Chips examples illustrate native Angular Signal Forms, revise example input accessibility text and register the example components. The product still owns its historical checkbox and chip adapters. None of the example forms, layouts or styling enters the tarball.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/components-examples/material/checkbox",
         "src/components-examples/material/chips"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-signal-and-expansion-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "batch_id": "closeout-signal-and-expansion-examples-source-review",
       "recorded_at_utc": "2026-10-07T03:46:27.237696+00:00",
       "g11_claim": "not-passed",
@@ -9060,23 +9367,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "c926d68a79484d3417a40111b2f5aaa2fbdd00a366e335f580f5cfcf54a6bfe2",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-signal-and-expansion-examples-source-review.json",
-        "review_membership": "87357a116dc47ad754079ef52558594548a4b080"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "87357a116dc47ad754079ef52558594548a4b080",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "c926d68a79484d3417a40111b2f5aaa2fbdd00a366e335f580f5cfcf54a6bfe2",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "64168f4fd300d5e4b6f9201c2241de74cc04b5df987384e37b408030768ec893",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete sixteen-path patch read: upstream checkbox signal-form demo, two chip signal-field demo sets, existing chip form templates, exports and overview text. Existing reactive/template examples change tracking from keyword to index to permit duplicate values; new signal demos use FormField, disabled rules, explicit LiveAnnouncer calls and chipInput.clear. The signal-chip removal mutates an existing array before setting the same reference, so presence of this example is not proof of signal updates/announcements. No checkbox/chip implementation, original legacy forms/event contracts or declaration changes occur. These unshipped examples neither authorize adding modern signal APIs to legacy controls nor installing younger21 peers. All affected files are outside both package closures; actual original forms/accessibility behavior remains independently required."
-      }
+        "decision": "The Checkbox and Chips examples illustrate native Angular Signal Forms, revise example input accessibility text and register the example components. The product still owns its historical checkbox and chip adapters. None of the example forms, layouts or styling enters the tarball."
+      },
+      "diff_sha256": "64168f4fd300d5e4b6f9201c2241de74cc04b5df987384e37b408030768ec893",
+      "status": "reviewed"
     },
     {
       "sha": "8189fbe4c8a98cee072f8d0b8774501ff0eded13",
@@ -13112,9 +13440,9 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/chips): adds default placeholder for chips input (#30452)",
       "final_disposition": "not-applicable",
-      "reason": "Both full paths read: chips-demo.html changes sibling placement of a basic grid input, adds a labelled input and another sibling input in the demo, and trims whitespace; chips.md moves its sample input out of a modern grid and adds aria-label/Voice Control guidance. Despite the long commit message describing intermediate ariaPlaceholder/default-label designs, the final patch edits no chips input implementation or API. The modern grid demo is unshipped and differs from the owned legacy list. Do not introduce a default label or transplant DOM placement into the legacy control. Actual legacy accessible-name and Voice Control/keyboard behavior remain separate A04/A10 work.",
+      "reason": "The native Chip Grid guide and the dev app update example input placement and labelling for screen readers. The legacy package does not ship the changed demo template. Its separately owned Chip List and input accessibility contracts remain part of the compatibility matrix.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-demo-and-documentation-boundaries-v1.json",
       "files": [
         "src/material/chips/chips.md"
       ],
@@ -13142,23 +13470,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "e98cae698b5d4f9c7dda01ebde444e132053d95b28e749e3dacfe5c6aaf3e815",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "09b25a159da1bad70ac84ac2d26824e547db3bc8"
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "review_membership": "09b25a159da1bad70ac84ac2d26824e547db3bc8",
+        "evidence_report_sha256": "d90456e81f588fe281cc5767fca4ebcc8af350f87fe5ff5de16fce0374252f05"
       },
       "individual_proof": {
-        "diff_sha256": "e98cae698b5d4f9c7dda01ebde444e132053d95b28e749e3dacfe5c6aaf3e815",
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "8d0e65a2d06c6881e206d9aba0ae5b6956795c11687a93666963a4628d5d6cc4",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Both full paths read: chips-demo.html changes sibling placement of a basic grid input, adds a labelled input and another sibling input in the demo, and trims whitespace; chips.md moves its sample input out of a modern grid and adds aria-label/Voice Control guidance. Despite the long commit message describing intermediate ariaPlaceholder/default-label designs, the final patch edits no chips input implementation or API. The modern grid demo is unshipped and differs from the owned legacy list. Do not introduce a default label or transplant DOM placement into the legacy control. Actual legacy accessible-name and Voice Control/keyboard behavior remain separate A04/A10 work."
-      }
+        "decision": "The native Chip Grid guide and the dev app update example input placement and labelling for screen readers. The legacy package does not ship the changed demo template. Its separately owned Chip List and input accessibility contracts remain part of the compatibility matrix."
+      },
+      "diff_sha256": "8d0e65a2d06c6881e206d9aba0ae5b6956795c11687a93666963a4628d5d6cc4",
+      "status": "reviewed"
     },
     {
       "sha": "aba4c44371c119e1c95e52874d58d50a13e6e296",
