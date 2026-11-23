@@ -198,6 +198,7 @@ DATEPICKER_LOADED_FILES = frozenset({
     "testing/datepicker-inherited/contracts-fixture.mjs", "compatibility/rc/inherited-native-profiles.json",
     "compatibility/rc/overlay-inherited-toolchain-main.json", "compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json",
     "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+    "compatibility/rc/datepicker-inherited-sass-toolchain-main-x64.json",
     "compatibility/rc/datepicker-inherited-sass-toolchain-main.json", "compatibility/rc/datepicker-inherited-source-proposals-original.json",
     *["compatibility/rc/datepicker-inherited-original-patches/" + n + ".diff" for n in (
         "0d36e863ba6752596b6cee5810b5d953d536a9a9", "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
