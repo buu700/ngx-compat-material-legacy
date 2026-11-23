@@ -304,6 +304,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const buildInitializerRef={path:'compatibility/rc/main-current-build-and-initializer-scope-readers-v1.json',sha256:'d9c39ec10ac0c3b212053416d1b9a9e5609c52f5156d536847207ff32595d509',bytes:3621};
   const legacyWidgetRef={path:'compatibility/rc/main-current-legacy-widget-scope-readers-v1.json',sha256:'741ee163539ab48f77d008a78f744003220bc7dbb020f62ee67157a02b0e74b7',bytes:3039};
   const legacyButtonStyleRef={path:'compatibility/rc/main-current-legacy-button-style-scope-readers-v1.json',sha256:'f187772f923417186f0db81669abb2e00af11b461d3c981a88537a5c519f5186',bytes:4068};
+  const legacyChipStyleRef={path:'compatibility/rc/main-current-legacy-chip-style-scope-readers-v1.json',sha256:'2b39563143fbb9355901a3c7b8f671141e0ed5fe5216cf4fae183b33ba81dd3a',bytes:3560};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -654,8 +655,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/f67ffa5c0f3c45ca4ce1661b8be6356dd615feed.json',
      'compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [legacyChipStyleRef,'main current legacy chip style source inventory transition',[
+    ['compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/777d1d295aaa8bc6e47a7c76e8fe9246ed30db2e.json',
+     'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/b9d4048c5ff14bbad260fff5e635785233d9c294.json',
+     'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/c5213fd3ef4202e9a6896be0f9202bbba78bde6b.json',
+     'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d2836227bac16debda752c60e770478b20741eb0.json',
+     'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d6aed804460d4b75082d7d04e051f2cae9b4f8f6.json',
+     'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/777d1d295aaa8bc6e47a7c76e8fe9246ed30db2e.json',
+   'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/b9d4048c5ff14bbad260fff5e635785233d9c294.json',
+   'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/c5213fd3ef4202e9a6896be0f9202bbba78bde6b.json',
+   'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d2836227bac16debda752c60e770478b20741eb0.json',
+   'compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d6aed804460d4b75082d7d04e051f2cae9b4f8f6.json',
    'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/59c8bb9a14c61c3932d6701994366f05ef719a91.json',
    'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/6b2f03be33ed0b2fc3329a14217f18e7a8590b31.json',
    'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/8fb5b6b413f7a80d41d3052b7c4703451767d1f1.json',
