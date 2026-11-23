@@ -16,6 +16,8 @@ The current CDK and Material schematics remove `waitForAsync` from six generated
 
 Four changed files in the marker-clusterer patch belong to the deprecated and current Google Maps marker clusterers and their tests. The packed library and CLI contain zero `@angular/google-maps` references in their code and manifests. [Upstream Google Maps change](https://github.com/angular/components/commit/52a1ef36c68c763656aeb070bfa9b7fa24905894)
 
+The async setup and fixture reuse refactors touch 54 test-file paths across two patches. Every changed path is a `.spec.ts` file. The retained Material 16 tests use the legacy runner and its own fixture inventory. [Upstream async setup changes](https://github.com/angular/components/commit/ce92a4d3f9032b80bda8c3113a41ab943401bca9) · [Upstream fixture reuse changes](https://github.com/angular/components/commit/278e05d5666d63339fabf0cda475e20ff2cd98bc)
+
 ## Stepper icon-shape token
 
 **Disposition for `9fb490792ecd2dc528c9c97769f71cbeb9a6b708` on main:** delegate icon shape to the installed Material Stepper. The upstream patch moves the literal border radius into a token slot, with a 50% M2 setting and the M3 full-corner setting. The legacy package ships the M2 Sass bridge and uses the peer component's runtime styles. Its bridge deliberately supplies the shared token set accepted by both peer releases. An unconditional `header-icon-shape` override would cause the 22.1.7 Sass compiler path to fail. The latest peer supports its own `mat.stepper-overrides` mixin for consumers who require 22.3.0. [Upstream patch](https://github.com/angular/components/commit/9fb490792ecd2dc528c9c97769f71cbeb9a6b708).
@@ -43,6 +45,8 @@ The [packed Dialog fixture](../../tests/fixtures/dialog-current-peer-inert/consu
 ## Overlay attachment and navigation
 
 CDK 22.1.7 exports `getAttachedOverlays` from its overlay entry point. CDK 22.3.0 omits that export, and both installed peers expose `Overlay`, `OverlayRef`, `CdkConnectedOverlay` and `FullscreenOverlayContainer`. The packed legacy library and migration CLI contain no reference to `getAttachedOverlays`. [Upstream export change](https://github.com/angular/components/commit/a9cb8a3b0d97eccbde712051465dfb0e1f45d520)
+
+For applications using CDK Drag Drop alongside the legacy library, the installed CDK owns bounded touch dragging. Simulated Chromium touch events with one touched element moved the drag target 100 px on each axis on both tested peers. Adding a stationary touch on a second element left the target at its origin on 22.1.7. On 22.3.0 it reached the same bounded position as the single-touch case. Both Angular modes agreed. [Upstream touch coordinate change](https://github.com/angular/components/commit/84a2366bb1b0912dcdb6f767c9507a5ee1cc916f)
 
 The earlier `b513b50bb44fc17d28e9d022f9eba609d5e4b509` fix runs `CdkConnectedOverlay.positionChange` inside Angular's zone. Packed Legacy Select receives that directive event when settling panel position and scrolling to the active option. Chromium observed the expected zone on both installed peers. Removing the peer wrapper in a control bundle changed the zone used for settling in zoneful apps. Legacy Menu subscribes directly to `FlexibleConnectedPositionStrategy.positionChanges`, where it retains its own zone wrapper for class updates. [Original CDK fix](https://github.com/angular/components/commit/b513b50bb44fc17d28e9d022f9eba609d5e4b509).
 
