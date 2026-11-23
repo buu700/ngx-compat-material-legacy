@@ -1405,6 +1405,28 @@ def _remediation_notes(unresolved: list[str], rows: dict, now: datetime,
     return notes
 
 
+MAIN_RC0_BRACES_FILE = "braces-3.0.3-main-rc0.json"
+MAIN_RC0_BRACES_SHA256 = "fede065afffdd5c7576ebc50c6182b2e21ead1549f1613a04de33df6e65af382"
+BRACES_RELEASE = ("braces", "3.0.3")
+BRACES_CVE = "CVE-2026-93687"
+BRACES_GHSA = "GHSA-vfj7-8cjw-p6xm"
+BRACES_ADVISORY_SOURCE = "https://cveawg.mitre.org/api/cve/" + BRACES_CVE
+BRACES_REGISTRY_SOURCE = "https://registry.npmjs.org/braces"
+
+
+def main_rc0_braces_authority(root: Path, raw: bytes, record: dict) -> bool:
+    """Authenticate the scoped owner decision and its maintained watcher input."""
+    if hashlib.sha256(raw).hexdigest() != MAIN_RC0_BRACES_SHA256:
+        return False
+    try:
+        manifest = json.loads(_tool_proof_bytes(root, "projects/ngx-material-legacy/package.json"))
+        watcher = record["watcher_configuration"]
+        _tool_proof_bytes(root, watcher["path"], {"sha256": watcher["sha256"]})
+        return manifest["version"] == record["release_version"] and karma_braces_scope_ok(root, record)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def load_finding_dispositions(root: Path) -> dict[str, list[dict]]:
     """Reviewed per-finding records. A missing file leaves the finding unresolved."""
     directory = root / "compatibility/rc/dependency-dispositions"
@@ -1414,12 +1436,24 @@ def load_finding_dispositions(root: Path) -> dict[str, list[dict]]:
     for path in sorted(directory.glob("*.json")):
         if not path.is_file() or path.is_symlink():
             continue
-        data = json.loads(path.read_text())
+        raw = path.read_bytes()
+        data = json.loads(raw)
         if not isinstance(data, dict):
             continue
         key = f"{data.get('package')}@{data.get('version')}"
         data["_file"] = path.name
-        if data.get('scope_rule') == 'karma-braces-3.0.3-two-paths':
+        if key == "@".join(BRACES_RELEASE) and data.get("classification") == "temporary-exception":
+            if path.name == MAIN_RC0_BRACES_FILE:
+                if not main_rc0_braces_authority(root, raw, data):
+                    continue
+                data["_main_rc0_braces_authority"] = True
+                data["_dependency_scope_ok"] = True
+            elif (path.name != "braces-3.0.3.json" or hashlib.sha256(raw).hexdigest() !=
+                  "c83b490edcea7f2948a1b87746176d5a4f9fa903585e1f00deda37139a343b80"):
+                continue
+            else:
+                data["_dependency_scope_ok"] = karma_braces_scope_ok(root, data)
+        elif data.get('scope_rule') == 'karma-braces-3.0.3-two-paths':
             data['_dependency_scope_ok'] = karma_braces_scope_ok(root, data)
         found.setdefault(key, []).append(data)
     return found
@@ -1463,7 +1497,7 @@ def refresh_exception_patch_status(rows: dict, dispositions: dict, now: datetime
         active=[r for r in records if r.get('patch_check_required') is True and _temporary_exception_applies(r,r.get('advisory_id'),now)]
         for item in row.get('vulns') or []:
             advisory=item.get('id') if isinstance(item,dict) else None
-            if not any(r.get('advisory_id') == advisory for r in active):continue
+            if not any(_temporary_exception_applies(r, advisory, now) for r in active):continue
             item.update(patch_lookup_result='unknown',available_fixed_versions=None)
             status,body,error=lookup(f'https://api.osv.dev/v1/vulns/{advisory}',timeout=45)
             if status != 200 or error or not isinstance(body,dict) or body.get('id') != advisory:continue
@@ -1477,7 +1511,10 @@ def refresh_exception_patch_status(rows: dict, dispositions: dict, now: datetime
 
 
 def _record_shape(record: dict, advisory_id: str) -> bool:
-    if record.get("advisory_id") != advisory_id:
+    advisory_matches = record.get("advisory_id") == advisory_id
+    if record.get("_main_rc0_braces_authority") is True:
+        advisory_matches = advisory_id in (BRACES_CVE, BRACES_GHSA)
+    if not advisory_matches:
         return False
     path = record.get("dependency_path")
     reason = record.get("reason")
@@ -1530,6 +1567,10 @@ def _temporary_exception_applies(record: dict, advisory_id: str, now: datetime) 
         return False
     if (expires_on - granted_on).days > 90:
         return False
+    if record.get("_main_rc0_braces_authority") is True:
+        approved = parse_time(record.get("recorded_at_utc"))
+        expiry = parse_time(record.get("expires_at_utc"))
+        return bool(approved and expiry and approved <= now < expiry and expiry - approved == timedelta(days=30))
     return True
 
 
@@ -1555,13 +1596,17 @@ def classify_live_findings(rows: dict, unresolved: list[str], dispositions: dict
         ids = [item.get("id") for item in vulns or [] if isinstance(item, dict) and isinstance(item.get("id"), str)]
         records = dispositions.get(key, [])
         reviewed = [record for record in records if any(_disposition_matches(record, advisory) for advisory in ids)]
-        temporary = [record for record in records if any(
-            _temporary_exception_applies(record, item.get('id'), now)
-            and (record.get('patch_check_required') is not True or
-                 (item.get('patch_lookup_result') == 'queried' and item.get('available_fixed_versions') == []))
-            for item in vulns or [] if isinstance(item, dict))]
+        temporary = {
+            item["id"]: record
+            for item in vulns or [] if isinstance(item, dict) and isinstance(item.get("id"), str)
+            for record in records
+            if (_temporary_exception_applies(record, item["id"], now)
+                and (record.get("_main_rc0_braces_authority") is not True or item.get("issuer_verified") is True)
+                and (record.get("patch_check_required") is not True or
+                     (item.get("patch_lookup_result") == "queried" and item.get("available_fixed_versions") == [])))
+        }
         matched_ids = {record.get("advisory_id") for record in reviewed}
-        excepted_ids = {record.get("advisory_id") for record in temporary}
+        excepted_ids = temporary.keys()
         if not ids or any(advisory not in matched_ids | excepted_ids for advisory in ids):
             still.append(key)
             continue
@@ -1577,16 +1622,17 @@ def classify_live_findings(rows: dict, unresolved: list[str], dispositions: dict
             })
             continue
         if temporary and all(advisory in excepted_ids for advisory in ids):
+            authority = temporary[ids[0]]
             excepted.append(key)
             classified.append({
                 "package": key,
                 "classification": "temporary-exception",
                 "advisories": ids,
-                "file": temporary[0].get("_file"),
-                "dependency_path": temporary[0].get("dependency_path"),
+                "file": authority.get("_file"),
+                "dependency_path": authority.get("dependency_path"),
                 "fixed_version": None,
-                "expires_on": temporary[0].get("expires_on"),
-                "granted_by": temporary[0].get("granted_by"),
+                "expires_on": authority.get("expires_on"),
+                "granted_by": authority.get("granted_by"),
             })
             continue
         # not-applicable, or a temporary record that has expired or lacks a
@@ -1768,6 +1814,8 @@ def physical_subject_binding(root: Path) -> dict:
         "compatibility/rc/tool-advisory-dispositions.json",
         "compatibility/rc/tool-advisory-details-diagnostic.json",
     }
+    if line == "main":
+        paths.add("testing/legacy-runner/karma.conf.cjs")
     paths.update(private_npm_source_paths(root))
     catalog = json.loads((root / "compatibility/toolchain-advisory-subjects.json").read_text())
     paths.update(catalog["pnpm_source"][key]["path"] for key in ("cargo_lock", "registry_attestations"))
@@ -1866,6 +1914,54 @@ def physical_subject_binding(root: Path) -> dict:
     return {"line": line, "source_commit": commit, "source_tree": tree,
             "population_sha256": hashlib.sha256(population).hexdigest(), "members": members,
             "physical_inputs_valid": not successor_invalid and not any(row.get("missing_or_linked") for row in members)}
+
+
+def observe_main_braces_cve(lookup, dispositions: dict, now: datetime) -> dict:
+    """Bind the published CNA finding and patch status even when OSV omits it."""
+    key = "@".join(BRACES_RELEASE)
+    result = {"package": key, "advisory": BRACES_CVE, "result": "unknown"}
+    status, body, error = lookup(BRACES_ADVISORY_SOURCE, timeout=45)
+    if status != 200 or error:
+        return {**result, "reason": "CVE issuer lookup unavailable"}
+    try:
+        metadata = body["cveMetadata"]
+        if (metadata["cveId"] != BRACES_CVE or
+                metadata["assignerOrgId"] != "83251b91-4cc7-4094-a5c7-464a1b83ea10"):
+            return {**result, "reason": "CVE issuer identity changed"}
+        if metadata["state"] == "REJECTED":
+            return {**result, "result": "rejected"}
+        affected, = body["containers"]["cna"]["affected"]
+        version, = affected["versions"]
+        if (metadata["state"] != "PUBLISHED" or affected["packageURL"] != "pkg:npm/braces" or
+                affected["defaultStatus"] != "unaffected" or version != {
+                    "version": "0", "status": "affected", "versionType": "semver", "lessThanOrEqual": "3.0.3"}):
+            return {**result, "reason": "CVE affected range changed"}
+        modified = parse_time(metadata["dateUpdated"])
+        if modified is None or modified > now:
+            return {**result, "reason": "CVE issuer date is invalid"}
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return {**result, "reason": "CVE issuer response has an unknown shape"}
+
+    status, registry, error = lookup(BRACES_REGISTRY_SOURCE, timeout=45)
+    try:
+        latest = registry["dist-tags"]["latest"]
+        versions = registry["versions"]
+        if (status != 200 or error or registry["name"] != BRACES_RELEASE[0] or
+                not isinstance(versions, dict) or BRACES_RELEASE[1] not in versions):
+            return {**result, "reason": "npm release lookup unavailable"}
+        if (latest != BRACES_RELEASE[1] or any(
+                _version_key(version) is None or _version_key(version) > _version_key(latest)
+                for version in versions)):
+            return {**result, "reason": "a newer npm release needs a fix-status review", "registry_latest": latest}
+    except (KeyError, TypeError, AttributeError):
+        return {**result, "reason": "npm release lookup unavailable"}
+
+    result.update(result="affected", issuer_modified=modified.isoformat(), registry_latest=latest)
+    for record in dispositions.get(key, ()):
+        if record.get("_main_rc0_braces_authority") is True and _temporary_exception_applies(record, BRACES_CVE, now):
+            return {**result, "result": "temporary-exception", "authority_file": record["_file"],
+                    "expires_at_utc": record["expires_at_utc"]}
+    return result
 
 
 def perform_lookup(root: Path, now: datetime) -> dict:
@@ -1993,6 +2089,16 @@ def perform_lookup(root: Path, now: datetime) -> dict:
         exception_patch_http.append({"error": error, "http": {**transport, "parsed_response": body}})
         return status, body, error
     refresh_exception_patch_status(rows, dispositions, now, lookup=exception_patch_lookup)
+    braces_cve = None
+    if subject_before["line"] == "main" and BRACES_RELEASE in packages:
+        braces_cve = observe_main_braces_cve(exception_patch_lookup, dispositions, now)
+        if braces_cve["result"] == "temporary-exception":
+            # Match the positive live issuer and npm observation to exactly the
+            # same finding if the workspace batch also names it.
+            for item in rows.get(braces_cve["package"], {}).get("vulns", ()):
+                if (item["id"] in (BRACES_CVE, BRACES_GHSA) and
+                        not item.get("available_fixed_versions")):
+                    item.update(patch_lookup_result="queried", available_fixed_versions=[], issuer_verified=True)
     # Age queries include tool npm packages. Their findings have a separate,
     # complete tool query and disposition scope; overlapping workspace/vendor
     # packages retain their independent findings and cannot use a tool review.
@@ -2008,6 +2114,18 @@ def perform_lookup(root: Path, now: datetime) -> dict:
     classified = classify_live_findings(rows, unresolved, dispositions, now)
     unresolved = classified["unresolved"]
     blocked = classified["blocked"]
+    if braces_cve:
+        key = braces_cve["package"]
+        if braces_cve["result"] == "temporary-exception":
+            if key not in unresolved and key not in blocked and key not in classified["excepted"]:
+                issuer_finding = {"id": BRACES_CVE, "patch_lookup_result": "queried",
+                                  "available_fixed_versions": [], "issuer_verified": True}
+                issuer_classification = classify_live_findings(
+                    {key: {"vulns": [issuer_finding]}}, [key], dispositions, now)
+                classified["excepted"].extend(issuer_classification["excepted"])
+                classified["classified"].extend(issuer_classification["classified"])
+        elif braces_cve["result"] in ("affected", "unknown") and key not in unresolved and key not in blocked:
+            unresolved.append(key)
     if not tool_advisory_coverage_ok(root, tool_advisories, now):
         unresolved.append("tool advisory census/query coverage is unknown")
     classified_tools = classify_tool_findings(root, tool_advisories, now)
@@ -2028,6 +2146,7 @@ def perform_lookup(root: Path, now: datetime) -> dict:
             "age_exception_problems": exceptions["problems"], "age_exceptions_expired": exceptions["expired"],
             "uncovered": uncovered, "vendor_unknown": vendor_unknown,
             "exception_age_http": exception_age_http, "exception_patch_http": exception_patch_http,
+            **({"braces_cve": braces_cve} if braces_cve else {}),
             "remediation_http": remediation_http,
             "toolchain_age": toolchain_report, "toolchain_http": toolchain_http,
             "normalized_rows": rows, "unresolved": unresolved + blocked, "blocked": blocked,
