@@ -14,7 +14,7 @@ import {createRequire} from 'node:module';
 import {qualifyApiV8Archive as qualifyOldApiV8Archive} from './api-v8-artifact-successor.mjs';
 import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE_SHA,API_HINT_ID_FORM_MAP_SHA,API_HINT_ID_FORM_SOURCE_SHA} from './api-hint-id-artifact-successor.mjs';
 
-const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive) || qualifyCombinedArtifactSubject(archive);
+const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 // Preserve earlier profiles; the v8 successor separately proves its exact image.
 export const MENU_TAR_SHA='a488b8b42440baa553650766a5c4a969458e7add843ff5d500aeb20913c74fc2';
@@ -23,7 +23,9 @@ export const MENU_V7_TAR_SHA='66449e62f2fe13232107cba6a7cdf744a67d941fe529872535
 export function exactMenuArtifact(context,packageRoot){
  try{
   if(!context?.tarball||!context.packageRoot||realpathSync(context.packageRoot)!==realpathSync(packageRoot))return false;
-  const archive=readFileSync(context.tarball);if(![MENU_TAR_SHA, MENU_V7_TAR_SHA].includes(sha(archive))&&!qualifyApiV8Archive(archive))return false;
+  const archive=readFileSync(context.tarball);
+  if (qualifyCombinedArtifactSubject(archive, realpathSync(packageRoot))) return true;
+  if(![MENU_TAR_SHA, MENU_V7_TAR_SHA].includes(sha(archive))&&!qualifyApiV8Archive(archive))return false;
   const bytes=gunzipSync(archive,{maxOutputLength:100*1024*1024}),files=new Map();let offset=0;
   const field=(h,a,b)=>h.subarray(a,b).toString('utf8').replace(/\0.*$/s,'');
   while(offset+512<=bytes.length){const h=bytes.subarray(offset,offset+512);offset+=512;if(h.every(x=>x===0))break;

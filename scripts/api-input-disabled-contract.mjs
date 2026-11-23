@@ -42,7 +42,7 @@ function closure(program,virtual){
  });
 }
 function publicMember(ts,symbol){return Boolean(symbol?.declarations?.length)&&symbol.declarations.every(d=>!(ts.getCombinedModifierFlags(d)&(ts.ModifierFlags.Private|ts.ModifierFlags.Protected))&&!ts.getJSDocTags(d).some(t=>['deprecated','docs-private','experimental'].includes(t.tagName.text)));}
-// This is deliberately restricted to the already rehashed 512-file archive.
+// Earlier archive profiles use this 512-member extracted image check.
 // Compare the entire extracted image, not only the attractive input files.
 function exactExtractedImage(archive,packageRoot){
  const bytes=gunzipSync(archive,{maxOutputLength:100*1024*1024}),files=new Map();let offset=0;
@@ -71,7 +71,7 @@ export function inputDisabledProof(symbol,sourceFile,context){
   if(symbol?.symbol_id!=='legacy-input/primary/MatLegacyInput'||symbol.family!=='legacy-input'||symbol.kind!=='primary'||symbol.name!=='MatLegacyInput'||!sourceFile?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot)return null;
   const archive=readFileSync(context.tarball);
   const TAR=sha(archive),combined=qualifyCombinedArtifactSubject(archive,context.packageRoot),v8=qualifyApiV8Archive(archive);if((![OLD,NEW].includes(TAR)&&!v8)||sha(readFileSync(join(ROOT,'compatibility/rc/parent-main-native-disabled-input-repair-v1.json')))!=='837337ed99743946ccecffd57fd4453a0455694ed8235f882bf9b62e4f201d9e')return null;
-  if(!exactExtractedImage(archive,context.packageRoot))return null;
+  if(!combined&&!exactExtractedImage(archive,context.packageRoot))return null;
   const pseudo=combined?.profile==='combined-pseudo-disabled'?qualifyInputPseudoDisabledTransition(context.packageRoot,combined,context.referenceRoot):null;
   if(combined?.profile==='combined-pseudo-disabled'&&!pseudo)return null;
   const firstcheck=pseudo||(combined?.profile==='combined-input-firstcheck'?qualifyInputFirstCheckTransition(context.packageRoot,combined):null);

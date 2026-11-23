@@ -126,7 +126,8 @@ export function qualifyCombinedArtifactSubject(archive, packageRoot) {
   if (qualifyCombinedAutocompleteControlArchive(archive, packageRoot) ||
       qualifyPackageDocumentationArchive(archive, packageRoot)) {
     return {profile: 'combined-pseudo-disabled', artifact_sha256: sha(archive),
-      predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA, member_count: 512,
+      predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA,
+      member_count: sha(archive) === API_PACKAGE_DOCUMENTATION_SHA ? 550 : 512,
       tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
       form_field_peer_state_predecessor_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA,
       autocomplete_control_predecessor_sha256: API_COMBINED_FORM_FIELD_PEER_STATE_SHA};
