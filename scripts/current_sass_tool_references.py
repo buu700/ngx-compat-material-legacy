@@ -371,6 +371,7 @@ class CurrentSassToolReferences:
             historical_inventory_ref = dict(path='compatibility/rc/main-current-historical-inventory-reader-v1.json',sha256='ec14b11564681e675349003ff4bb3db57f300b1fb69ced70ca2116ca780bae85',bytes=1223)
             portal_alias_ref = dict(path='compatibility/rc/main-current-portal-retired-alias-readers-v1.json',sha256='44c4cb0d42f94db59c07de80d8fb1b7d31f9ead14f3fb284aa42ee2a39583ff3',bytes=2092)
             retired_animations_ref = dict(path='compatibility/rc/main-current-retired-animations-and-overlay-docs-readers-v1.json',sha256='8be4fc79c21fe363bc15260a010e2c0aa58b6593dda860ea39324905a0b170de',bytes=5759)
+            build_initializer_ref = dict(path='compatibility/rc/main-current-build-and-initializer-scope-readers-v1.json',sha256='d9c39ec10ac0c3b212053416d1b9a9e5609c52f5156d536847207ff32595d509',bytes=3621)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -700,8 +701,21 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (build_initializer_ref,'main current build and initializer source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/29a9ee69fbbaf16bf359b646055cbd60e538d177.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/7555b772fe5b954e652c163347a1bdfe9df2ee54.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/af065e8fe892e55a9ac0f9f747df003351f7ebf4.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/d06d969c8c8abbb23f4dfda77cb329730583686a.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/29a9ee69fbbaf16bf359b646055cbd60e538d177.json',
+                'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/7555b772fe5b954e652c163347a1bdfe9df2ee54.json',
+                'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/af065e8fe892e55a9ac0f9f747df003351f7ebf4.json',
+                'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/d06d969c8c8abbb23f4dfda77cb329730583686a.json',
+                'compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea.json',
                 'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/2259c7b4c7810eacbaaeafff116faa6f0fa47ea3.json',
                 'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/232b9fc59535c5f04aaf16e07589e593395df4c1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/3d89dfc3e9db1bc3acf168e517611ec2ac4ef121.json',
