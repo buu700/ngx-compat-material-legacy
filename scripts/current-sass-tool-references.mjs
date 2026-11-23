@@ -241,6 +241,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes:4486};
   const sessionRef={path:'compatibility/rc/main-browser-release-session-verifier-tool-source-v1.json',
    sha256:'02fc64ccdee3bad96a1ff8f4c3d966a2ef89f4a4b31c93a1e24f447c624664bc',bytes:3680};
+  const apiDocumentationRef={path:'compatibility/rc/main-api-package-documentation-verifier-source-v1.json',
+   sha256:'8803a1b46857cb9c00a235e48a7f710cd637eb8738f8edc5753c58251d064966',bytes:6049};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -253,10 +255,28 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['scripts/browser-required-cells.mjs'],
     ['compatibility/rc/main-browser-release-session-source-v1.json',...readerPaths],
    ]],
+   [apiDocumentationRef,'main-api-package-documentation-verifier-tool-source-transition',[
+    [
+     'compatibility/rc/qualification/api-package-documentation-v1.json',
+     'scripts/api-autocomplete-control-image.mjs',
+     'scripts/api-combined-d70-image.mjs',
+     'scripts/api-form-field-peer-state-image.mjs',
+     'scripts/api-full-combined-viewport-successor.mjs',
+     'scripts/api-package-documentation-image.mjs',
+    ],
+    [
+     'scripts/api-combined-d70-image.mjs',
+     'scripts/api-full-combined-viewport-successor.mjs',
+     'scripts/api-input-disabled-contract.mjs',
+     'scripts/api-menu-artifact.mjs',
+     'scripts/api-paginator-tabbody-contract.mjs',
+    ],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
-   'compatibility/rc/main-browser-release-session-source-v1.json']);
+   'compatibility/rc/main-browser-release-session-source-v1.json',
+   'compatibility/rc/qualification/api-package-documentation-v1.json','scripts/api-package-documentation-image.mjs']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
   const frames=new Map();
@@ -437,7 +457,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(after.path,path);
    const correction=path===finalApiOwnerPath;
    const expected=correction?[finalApiOwner.commit,apiTerminalCommit]:[apiTerminalCommit];
-   assert.deepEqual(inventoryGit(['log','--format=%H',apiTerminalParent+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H',apiTerminalParent+'..'+toolHistoryEnd(path),'--',path])
     .toString().trim().split('\n'),expected);
    let current=apiTerminalImages.get(apiTerminalCommit+':'+path);
    matches(current,after);
@@ -450,7 +470,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     currentRef=finalApiOwner.after;
     matches(current,currentRef);
    }
-   assert.ok(equalBytes(read(path),current));
+   assert.ok(equalBytes(member(currentRef),current));
    if(before){
     assert.equal(before.path,path);
     const old=apiTerminalImages.get(apiTerminalParent+':'+path);

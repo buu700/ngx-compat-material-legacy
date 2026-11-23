@@ -312,9 +312,11 @@ class CurrentSassToolReferences:
                 sha256='a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes=4486)
             session_ref = dict(path='compatibility/rc/main-browser-release-session-verifier-tool-source-v1.json',
                 sha256='02fc64ccdee3bad96a1ff8f4c3d966a2ef89f4a4b31c93a1e24f447c624664bc',bytes=3680)
+            api_documentation_ref = dict(path='compatibility/rc/main-api-package-documentation-verifier-source-v1.json',
+                sha256='8803a1b46857cb9c00a235e48a7f710cd637eb8738f8edc5753c58251d064966',bytes=6049)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
-            browser_packets = (
+            verifier_packets = (
                 (transport_ref,'main-chromium-verifier-tool-source-transitions',[
                     ['scripts/browser-required-cells.mjs','tests/browser-required-chromium-transport.mjs'],
                     ['scripts/checkbox-timer-lifetime-fixture.mjs'],
@@ -324,16 +326,34 @@ class CurrentSassToolReferences:
                     ['scripts/browser-required-cells.mjs'],
                     ['compatibility/rc/main-browser-release-session-source-v1.json',*reader_paths],
                 ]),
+                (api_documentation_ref,'main-api-package-documentation-verifier-tool-source-transition',[
+                    [
+                     'compatibility/rc/qualification/api-package-documentation-v1.json',
+                     'scripts/api-autocomplete-control-image.mjs',
+                     'scripts/api-combined-d70-image.mjs',
+                     'scripts/api-form-field-peer-state-image.mjs',
+                     'scripts/api-full-combined-viewport-successor.mjs',
+                     'scripts/api-package-documentation-image.mjs',
+                    ],
+                    [
+                     'scripts/api-combined-d70-image.mjs',
+                     'scripts/api-full-combined-viewport-successor.mjs',
+                     'scripts/api-input-disabled-contract.mjs',
+                     'scripts/api-menu-artifact.mjs',
+                     'scripts/api-paginator-tabbody-contract.mjs',
+                    ],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
-                'compatibility/rc/main-browser-release-session-source-v1.json'}
+                'compatibility/rc/main-browser-release-session-source-v1.json',
+                'compatibility/rc/qualification/api-package-documentation-v1.json','scripts/api-package-documentation-image.mjs'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
             frames = {}
             previous_ref = previous_tip = None
-            for ref, role, paths in browser_packets:
+            for ref, role, paths in verifier_packets:
                 browser_tools = json.loads(self._member(ref))
                 assert browser_tools['schema_version'] == 1 and browser_tools['line'] == 'main'
                 assert browser_tools['role'] == role and browser_tools.get('previous') == previous_ref
@@ -523,7 +543,7 @@ class CurrentSassToolReferences:
                 assert after['path'] == path
                 correction = path == final_api_owner_path
                 expected = [final_api_owner['commit'], api_terminal_commit] if correction else [api_terminal_commit]
-                assert admission_git('log', '--format=%H', api_terminal_parent + '..HEAD', '--', path).splitlines() == expected
+                assert admission_git('log', '--format=%H', api_terminal_parent + '..' + self._tool_history_end(path), '--', path).splitlines() == expected
                 current = api_terminal_images[api_terminal_commit, path]
                 _matches(current, after)
                 if correction:
@@ -534,7 +554,7 @@ class CurrentSassToolReferences:
                     assert owner_images[owner_parent, path] == current
                     current, after = owner_images[owner_commit, path], final_api_owner['after']
                     _matches(current,after)
-                assert self._read(path) == current
+                assert self._member(after) == current
                 if before:
                     assert before['path'] == path
                     old = api_terminal_images[api_terminal_parent, path]
