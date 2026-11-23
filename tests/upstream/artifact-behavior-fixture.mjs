@@ -44,6 +44,7 @@ export function focusSample() {
 // The checker has a finite owned static closure. Keep non-script inputs explicit.
 const ownedCheckerModules = new Set([
   'testing/datepicker-inherited/contracts-fixture.mjs',
+  'testing/legacy-runner/adapt-spec.mjs',
   'testing/overlay-inherited/contracts-fixture.mjs',
   'testing/table-inherited/contracts.mjs',
   'compatibility/rc/ordinary-card-c04-successor-model-v1.mjs',
