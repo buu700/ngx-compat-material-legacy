@@ -836,6 +836,8 @@ class CurrentSassToolReferences:
                  'current animation import dependency source decision',1),
                 ('form-field-label-lifetime','0fdb68eda87b9f6292c2be903efc2dea07da8e2a5c076ec3b2550c8bb79139ae',1603,
                  'current Form Field projected label and linked source decisions',6),
+                ('retained-fixture-inventory','e99c7a6a27178e29eb4be1ac72a25881cf6886a4e4fa754887b62dbcab1c93dd',1150,
+                 'current historical inventory references for unchanged family decisions',3),
             )
             for subject, sha256, size, role, count in component_reviews:
                 name = 'main-current-'+subject
