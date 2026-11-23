@@ -345,6 +345,8 @@ class CurrentSassToolReferences:
                 sha256='6afce05fc661cfe21f9be53c5d2912b9003428cbcfb3e189dd7d06aab4be4db3', bytes=2729)
             dialog_historical_ref = dict(path='compatibility/rc/main-current-dialog-historical-inventory-source-v1.json',
                 sha256='2c3f0d19896b97c0f92111f6dbedc9feb2bb646bf910a2bdfa92d63f222908a3', bytes=5322)
+            dialog_sass_ref = dict(path='compatibility/rc/main-current-dialog-historical-sass-readers-v1.json',
+                sha256='eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac', bytes=5790)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -563,8 +565,25 @@ class CurrentSassToolReferences:
                     ],
                     ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (dialog_sass_ref,'main current Dialog historical Sass tool transitions',[
+                    [
+                     'scripts/current-sass-source.mjs',
+                     'scripts/current_sass_source.py',
+                     'scripts/historical-contract-repair-source.mjs',
+                     'scripts/inventory-reference-live-source-epoch.mjs',
+                     'scripts/inventory-reference-proposal.mjs',
+                     'scripts/select-dialog-finite-source-v8.mjs',
+                     'scripts/select_dialog_finite_source_successor_v8.py',
+                    ],
+                    [
+                     'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                     'scripts/current-sass-spinner-snack-contract.mjs',
+                     'scripts/current_sass_spinner_snack_admission.py',
+                    ],
+                ]),
             )
-            additions = {'tests/browser-required-chromium-transport.mjs',
+            additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
                 'compatibility/rc/main-browser-release-session-source-v1.json',
                 'compatibility/rc/qualification/api-package-documentation-v1.json','scripts/api-package-documentation-image.mjs',
