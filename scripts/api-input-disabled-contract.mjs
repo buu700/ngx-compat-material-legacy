@@ -6,7 +6,7 @@
  * Finite qualification of the reviewed native-disabled input repair.
  */
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
-import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, normalizeFormFieldPeerStateRows} from './api-form-field-peer-state-image.mjs';
+import {isFormFieldPeerStateArtifact, normalizeFormFieldPeerStateRows} from './api-form-field-peer-state-image.mjs';
 import {createHash} from 'node:crypto';
 import {qualifyApiV8Archive as qualifyOldApiV8Archive} from './api-v8-artifact-successor.mjs';
 import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE_SHA,API_HINT_ID_FORM_MAP_SHA,API_HINT_ID_FORM_SOURCE_SHA} from './api-hint-id-artifact-successor.mjs';
@@ -102,7 +102,7 @@ export function inputDisabledProof(symbol,sourceFile,context){
   if(!publicMember(ts,method)||!publicMember(ts,disabled)||checker.typeToString(checker.getTypeOfSymbolAtLocation(disabled,cls))!=='boolean')return null;
   const calls=checker.getSignaturesOfType(checker.getTypeOfSymbolAtLocation(method,cls),ts.SignatureKind.Call);
   if(calls.length!==1||calls[0].parameters.length||calls[0].typeParameters?.length||checker.typeToString(calls[0].getReturnType())!=='void')return null;
-  return {...(firstcheck?{firstcheck_transition:firstcheck}:{}),artifact_sha256:TAR,owned_source_sha256:expectedSource,peer:'@angular/material/input:MatInput@22.1.7',strict_skip_lib_check:false,program_sources:sources.length,program_closure_sha256:TAR===API_COMBINED_FORM_FIELD_PEER_STATE_SHA?inputHarnessClosureFingerprint(sources):CLOSURE,...(TAR===API_COMBINED_FORM_FIELD_PEER_STATE_SHA?{predecessor_program_closure_sha256:CLOSURE}:{}),historical_lifecycle:'public inherited ngDoCheck():void',collision_risk:firstcheck?INPUT_FIRSTCHECK_COLLISION:'Exact protected helper additions can break subclasses declaring incompatible private members; accepted only for these two names and types.',behavior_evidence:'compatibility/rc/parent-main-native-disabled-input-repair-v1.json',limits:'No full API, peer-range, SSR hydration, subclass or release qualification.'};
+  return {...(firstcheck?{firstcheck_transition:firstcheck}:{}),artifact_sha256:TAR,owned_source_sha256:expectedSource,peer:'@angular/material/input:MatInput@22.1.7',strict_skip_lib_check:false,program_sources:sources.length,program_closure_sha256:isFormFieldPeerStateArtifact(TAR)?inputHarnessClosureFingerprint(sources):CLOSURE,...(isFormFieldPeerStateArtifact(TAR)?{predecessor_program_closure_sha256:CLOSURE}:{}),historical_lifecycle:'public inherited ngDoCheck():void',collision_risk:firstcheck?INPUT_FIRSTCHECK_COLLISION:'Exact protected helper additions can break subclasses declaring incompatible private members; accepted only for these two names and types.',behavior_evidence:'compatibility/rc/parent-main-native-disabled-input-repair-v1.json',limits:'No full API, peer-range, SSR hydration, subclass or release qualification.'};
  }catch{return null;}
 }
 /** Settle only these three extra rows after the complete finite proof. */

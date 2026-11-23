@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 
 import {verifyAttributeSourceTransition} from './api-attribute-owned-mode-transitions.mjs';
-import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
+import {isFormFieldPeerStateArtifact, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
  FORM_FIELD_PEER_SOURCE_SHA} from './api-form-field-peer-state-image.mjs';
 const profiles=Object.freeze({
  "legacy-checkbox/primary/MatLegacyCheckbox": {
@@ -115,7 +115,7 @@ const profiles=Object.freeze({
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),sha=x=>createHash('sha256').update(x).digest('hex');
 export const attributeOwnedModeProfile=symbol=>profiles[symbol?.symbol_id]??null;
 const currentFormField = (symbol, subject) => symbol.family === 'legacy-form-field' &&
- subject.artifact_sha256 === API_COMBINED_FORM_FIELD_PEER_STATE_SHA;
+ isFormFieldPeerStateArtifact(subject.artifact_sha256);
 const modeBundle = (p, symbol, subject) => currentFormField(symbol, subject) ? FORM_FIELD_PEER_BUNDLE_SHA : p.bundle;
 export function qualifyAttributeOwnedMode({symbol,Type,parameterType,core,owned,exports,source,compiler,metadata,originalParameters,context}){
  const p=attributeOwnedModeProfile(symbol);assert.ok(p);assert.equal(sha(JSON.stringify(symbol.shape)),p.shape);assert.deepEqual(originalParameters,symbol.shape.originalFactoryContext.factory_parameters);assert.equal(originalParameters.length,p.arity);

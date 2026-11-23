@@ -11,6 +11,8 @@ export {qualifyCombinedInputFirstcheckArchive,API_COMBINED_INPUT_FIRSTCHECK_SHA}
 import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, qualifyCombinedFormFieldPeerStateArchive} from
   './api-form-field-peer-state-image.mjs';
 export {API_COMBINED_FORM_FIELD_PEER_STATE_SHA} from './api-form-field-peer-state-image.mjs';
+import {API_COMBINED_AUTOCOMPLETE_CONTROL_SHA, qualifyCombinedAutocompleteControlArchive} from
+ './api-autocomplete-control-image.mjs';
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync,readdirSync,lstatSync,realpathSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {gunzipSync} from 'node:zlib';import {qualifyApiNodeCombinedArchive,API_NODE_COMBINED_SHA,verifyNodeCombinedSources} from './api-node-combined-artifact-successor.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),dir=join(root,'compatibility/rc/qualification/api-combined-d70-v1'),sha=x=>createHash('sha256').update(x).digest('hex');
 export const API_COMBINED_D70_SHA='d70b977c254d8f06823527def187769dbaf408060b02ec8c0e0bcb68ff01c895';
@@ -114,6 +116,13 @@ export function qualifyCombinedArtifactSubject(archive, packageRoot) {
       predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA, member_count: 512,
       tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
       form_field_peer_state_predecessor_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA};
+  }
+  if (qualifyCombinedAutocompleteControlArchive(archive, packageRoot)) {
+    return {profile: 'combined-pseudo-disabled', artifact_sha256: API_COMBINED_AUTOCOMPLETE_CONTROL_SHA,
+      predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA, member_count: 512,
+      tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
+      form_field_peer_state_predecessor_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA,
+      autocomplete_control_predecessor_sha256: API_COMBINED_FORM_FIELD_PEER_STATE_SHA};
   }
   return null;
 }

@@ -7,7 +7,7 @@
  */
 import {normalizePseudoCoreRows} from './api-pseudo-core-continuation.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
-import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
+import {isFormFieldPeerStateArtifact, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
  FORM_FIELD_PEER_DECLARATION_SHA, FORM_FIELD_PEER_SOURCE_SHA} from './api-form-field-peer-state-image.mjs';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
@@ -46,7 +46,7 @@ function combinedClosure(sources){
  return sources.length===309&&selected.length===1&&isDeepStrictEqual(selected[0],current)&&inputHarnessClosureFingerprint(sources.map(x=>x===selected[0]?prior:x))==='fb4d846d3e355461e7c301e4d8013b39c8f8590a0f8375d5673bfce4d497f08c';
 }
 function strict(ts,file,combined=false,context){
- const peerState=combined?.artifact_sha256===API_COMBINED_FORM_FIELD_PEER_STATE_SHA;
+ const peerState=isFormFieldPeerStateArtifact(combined?.artifact_sha256);
  const fixtureSource=peerState?fixtureText+`
 import type {Signal} from '@angular/core';
 class SignalControlReader extends MatLegacyFormField {
@@ -72,7 +72,7 @@ export function settleFormConstructor(symbol,file,signature,context){
   const ts=require('typescript');if(symbol?.symbol_id!==SYMBOL||symbol.family!=='legacy-form-field'||symbol.kind!=='primary'||symbol.name!=='MatLegacyFormField'||hash(JSON.stringify(symbol.shape))!=='e205167b693101e4f7f2ed409f996aa72735202f4e5bc58e31a73151b8f64aca'||process.versions.node!=='24.22.3'||ts.version!=='6.0.3'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot)return signature;
   const tar=readFileSync(context.tarball),combined=qualifyCombinedArtifactSubject(tar,context.packageRoot);if((hash(tar)!=='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca'&&!qualifyApiV8Archive(tar)&&!combined)||lstatSync(context.packageRoot).isSymbolicLink()||realpathSync(context.packageRoot)!==resolve(context.packageRoot)||!exactMenuArtifact(context,context.packageRoot))return signature;
   const isHint=qualifyApiHintIdArchive(tar);
-  const peerState=combined?.artifact_sha256===API_COMBINED_FORM_FIELD_PEER_STATE_SHA;
+  const peerState=isFormFieldPeerStateArtifact(combined?.artifact_sha256);
   const peerRow=peerState?signature.rows.find(row=>row.status==='mismatch'&&row.historical===null&&row.owned===PEER_READER):null;
   if(peerState&&!peerRow)return signature;
   const predecessor=peerRow?{...signature,blocking:signature.blocking.filter(x=>x!==PEER_READER),

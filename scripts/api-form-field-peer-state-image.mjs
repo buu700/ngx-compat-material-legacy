@@ -10,6 +10,7 @@ import {combinedTarMembers, verifyExtractedCombinedMembers} from './api-combined
 import {API_COMBINED_TOOLTIP_ROUTING_SHA, verifyCombinedTooltipRoutingMembers} from
   './api-combined-pseudo-disabled-image.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
+import {API_COMBINED_AUTOCOMPLETE_CONTROL_SHA} from './api-autocomplete-control-image.mjs';
 
 export const API_COMBINED_FORM_FIELD_PEER_STATE_SHA =
   '2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e';
@@ -79,9 +80,14 @@ function verifyMaps(before, after, fieldSource) {
   assert.notEqual(newDeclarationMappings, oldDeclarationMappings);
 }
 
+export function isFormFieldPeerStateArtifact(sha256) {
+  return sha256 === API_COMBINED_FORM_FIELD_PEER_STATE_SHA ||
+    sha256 === API_COMBINED_AUTOCOMPLETE_CONTROL_SHA;
+}
+
 /** Compare an already authenticated current package closure with its predecessor. */
 export function normalizeFormFieldPeerStateRows(rows, subject, {required = false} = {}) {
-  if (subject?.artifact_sha256 !== API_COMBINED_FORM_FIELD_PEER_STATE_SHA) return rows;
+  if (!isFormFieldPeerStateArtifact(subject?.artifact_sha256)) return rows;
   assert.equal(subject.form_field_peer_state_predecessor_sha256, API_COMBINED_TOOLTIP_ROUTING_SHA);
   const member = {
     package: '@ngx-compat/material-legacy',
@@ -97,10 +103,8 @@ export function normalizeFormFieldPeerStateRows(rows, subject, {required = false
     sha256: 'dc344ae48c84272a89a404bc1170af22f1849086261b4a9c1da2a0f5955f0ac3'} : row);
 }
 
-export function qualifyCombinedFormFieldPeerStateArchive(archive, packageRoot) {
+export function verifyCombinedFormFieldPeerStateMembers(files, packageRoot) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(hash(archive), API_COMBINED_FORM_FIELD_PEER_STATE_SHA);
     const raw = readFileSync(join(directory, 'transition.json'));
     assert.equal(hash(raw), 'f2322fea6d122d408a6c768700262d13e008c67d83de8c53418a48ca43c23995');
     const packet = JSON.parse(raw);
@@ -116,7 +120,6 @@ export function qualifyCombinedFormFieldPeerStateArchive(archive, packageRoot) {
     assert.equal(packet.full_release_admission_granted, false);
     assert.deepEqual(packet.changes.map(row => row.path), changed);
 
-    const files = combinedTarMembers(archive);
     assert.equal(files.size, packet.member_count);
     const prior = new Map(files);
     for (const row of packet.changes) {
@@ -135,6 +138,15 @@ export function qualifyCombinedFormFieldPeerStateArchive(archive, packageRoot) {
     if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
     fieldSource.assertPhysical();
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export function qualifyCombinedFormFieldPeerStateArchive(archive, packageRoot) {
+  try {
+    return Buffer.isBuffer(archive) && hash(archive) === API_COMBINED_FORM_FIELD_PEER_STATE_SHA &&
+      verifyCombinedFormFieldPeerStateMembers(combinedTarMembers(archive), packageRoot);
   } catch {
     return false;
   }
