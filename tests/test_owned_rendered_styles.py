@@ -103,6 +103,12 @@ for(const [id,p]of Object.entries(OWNED_STYLE_PROBES))if(['theme-light','theme-d
         before_current=json.loads(subprocess.check_output(['git','show',baseline+':'+matrix_path],cwd=ROOT))
         current=groups(before_current)[task['line']]['owned-rendered']
         self.assertEqual(len(current),37);self.assertEqual(new[:37],current)
+        # Compare the owned-style integration before later release checks expanded the matrix.
+        integration = 'f249de4129bb861247641a13eec25a8097b5f3d9' if task['line'] == 'main' else None
+        if integration:
+            recorded = subprocess.check_output(['git','show',integration+':'+matrix_path],cwd=ROOT)
+            after = json.loads(recorded)
+            self.assertEqual(groups(after)[task['line']]['owned-rendered'], new)
         groups(after)[task['line']]['owned-rendered']=current
         self.assertEqual(after,before_current)
 
