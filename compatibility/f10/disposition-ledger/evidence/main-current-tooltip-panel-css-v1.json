@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Two original Tooltip panel CSS changes compared with the owned Material 16 styles",
+  "status": "reviewed",
+  "source_only": true,
+  "actual_runtime_admission_granted": false,
+  "owner_css_decision": {
+    "path": "compatibility/rc/parent-main-tooltip-original-selector-todo-v1.json",
+    "sha256": "7b4d6b6ab858f8baaa3a14c6e4da2e3f34fb2bb4c209452efce032d699a59d0f",
+    "bytes": 4354
+  },
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "c04f84fd3b81dbf5e1e76304845f51d16f365ab3",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete original Sass edit applies a line-height reset to the modern MDC tooltip panel and nests the modern two-class non-interactive selector inside that panel. The owned legacy tooltip has its own component margins, handset spacing and pane selector derived from Material 16. Those styles have no MDC panel rule or Sass dependency on the peer tooltip implementation. Reusing the modern reset would require a separate change to the legacy pane's inherited typography and cascade.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+          "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+          "bytes": 4129
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+          "bytes": 4056
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss",
+          "sha256": "71de982631421fb0f488cee8a04f475f11e2c54fbc1c689af98fad79476a2733",
+          "bytes": 1788
+        }
+      ],
+      "upstream_commit_object": "tree dfd651ddad7457eced98f479f23e924dd1dde8c1\nparent c12b73ee6648723fb900607ff8c8095163957e92\nauthor Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1734037069 +0100\ncommitter GitHub <noreply@github.com> 1734037069 +0100\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n wsFcBAABCAAQBQJnW05NCRC1aQ7uu5UhlAAAKQ4QAAKHAg+XZ5Xr05xQmERosRES\n X1UYgyZUjLB8C47q22iRhy2WkWk0qT6kSLjWr2ljHb8MgnNZjE2fWob6b9TF49aQ\n 1fY/EW0GY5xi4hOpJfDLy/PzoSJnxx40dvYdBV+sLieVlvsZy3SIa5Pf7CpDfpzD\n jSVsnwT6ez6sbk0SGOVIl+8H1JGAeoX1IznQ3PZy5rSXTy3Us4mDQ7ewdYmcjVGt\n aUIhbubusEsrxkMZCi/lNcp2eh0Xj4QgeOw0xHkPc0RSQXr0WMgu+Ol0lsgLl2VP\n 6nL7fxk7ysgehwUzt8ILu1VW8Rhqm/UTNgGGEAKi9y9a6Y8eKBcarsIknoW+Gunn\n EPAV/TTLTEqlgTdzU8q941SzX8x7CAHqy1Kif65FAcu5ObAtjywpvS7FvepFYWCx\n H1kI08zOxUwIbkF3Vm9+pvzbipwjvS3oz7w7psbZG19nkVTKQiGgkMFvj1Gg4cdI\n 0cG4H8iIQHe/MvidahrqqaomZLyYHxW+akVLkUMTWzSfN03jQ9ugtL0W2GlXyfJP\n nJ2V0GO14Y9ZisA9YUBrO9Z87AEJr4lrfTwNMcjD6GPVla71ASDJeekRs+UnsQRi\n nLsk6MmkkH83bF3M8OUYpix+1c4dtlABDq5CgrJUiWrpmKbzNvfZ6yfDyE6OGa3z\n gzwp09GL9aCfXtGCkOyy\n =5sLm\n -----END PGP SIGNATURE-----\n \n\nfix(material/tooltip): body line height affecting gap (#30164)\n\nFixes that the line height of the `body` element was affecting the gap between the tooltip and the trigger.\n\nFixes #30132.",
+      "diff": "diff --git a/src/material/tooltip/tooltip.scss b/src/material/tooltip/tooltip.scss\nindex 2371550ad14c02a0741fa2cd54a4c674b537231f..ab314afdf32240f2c80a57187037cc16a0954427 100644\n--- a/src/material/tooltip/tooltip.scss\n+++ b/src/material/tooltip/tooltip.scss\n@@ -98,9 +98,14 @@\n   }\n }\n \n-// We need the additional specificity here, because it can be overridden by `.cdk-overlay-panel`.\n-.mat-mdc-tooltip-panel.mat-mdc-tooltip-panel-non-interactive {\n-  pointer-events: none;\n+.mat-mdc-tooltip-panel {\n+  // The line height inherited from the body can throw off the tooltip gap (see #30132).\n+  line-height: normal;\n+\n+  // We need the additional specificity here, because it can be overridden by `.cdk-overlay-panel`.\n+  &.mat-mdc-tooltip-panel-non-interactive {\n+    pointer-events: none;\n+  }\n }\n \n @keyframes mat-mdc-tooltip-show {\n",
+      "diff_sha256": "4a0275b05ffc14e62c84cddbb6d78067245f84bac6aea2a7b23f85b7ee4ed403",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.scss"
+      ],
+      "prior_disposition": "already-adapted",
+      "prior_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json"
+    },
+    {
+      "sha": "96fe7b3f3fd663560943ddf051b1b160834111e1",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original patch changes formatting inside the MDC Sass block and raises specificity of the modern non-interactive pane rule from one class to two. Main uses the original Material 16 single-class selector under the maintainer's CSS decision. This retains the consumer override precedence. The documented late-CDK-styles case in a shared document can still make an explicitly non-interactive legacy pane receive pointer events.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+          "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+          "bytes": 4129
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        }
+      ],
+      "upstream_commit_object": "tree 9872ae701398e087a743d7cea2748152676eb51d\nparent e0455ca4bf1d726bc13a9c45af62db43e54a5844\nauthor Kristiyan Kostadinov <crisbeto@users.noreply.github.com> 1700745236 +0100\ncommitter GitHub <noreply@github.com> 1700745236 +0100\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n wsBcBAABCAAQBQJlX1AUCRBK7hj4Ov3rIwAA1VsIAJRQ0I0rzZ9oTiHqVzUzwnNK\n KHMPVk3Td4QVI4lEdDmR5yoYg3OfZZS0O2DCLWgv7PaDizmGHY4Z0Al5vEi2WQQg\n JlAN3SXV8oeMW1bMngL9U4ObkGic18mzxh7aDV3DtIdzH8yaDN3PitCjXfIwW9Q5\n dxVdjm01FdlvO5dit8gu8jzZlLciYAtJPPHwsUyEi8uJHZN+c1Nq6g+WOi1rr2qT\n isn+xEEMMSv+EylJ3ysFzthG1a9GT4UTwFhMAqb+iaeB2m6byxOP7rNJcK8km78V\n nMdL567V6C8/8hx/mXkCAB+Uq/yQRC6vJt+DGlOrV2OWV8A7kZ3gvdtW0HUQ1Cw=\n =87tn\n -----END PGP SIGNATURE-----\n \n\nfix(material/tooltip): increase specificity of non-interactive styles (#28180)\n\nFixes that the specificity of the `mat-mdc-tooltip-panel-non-interactive` class was too low which meant that it was easy to override by other structural styles.\n\nFixes #28145.",
+      "diff": "diff --git a/src/material/tooltip/tooltip.scss b/src/material/tooltip/tooltip.scss\nindex 32f098e640bce869b520f0e0b77e0d83fb170422..e00e0b55aab23f05387ca38254e607ba38c6d6a4 100644\n--- a/src/material/tooltip/tooltip.scss\n+++ b/src/material/tooltip/tooltip.scss\n@@ -4,7 +4,7 @@\n @use '../core/tokens/m2/mdc/plain-tooltip' as m2-mdc-plain-tooltip;\n \n @include mdc-custom-properties.configure($emit-fallback-values: false,\n-$emit-fallback-vars: false) {\n+  $emit-fallback-vars: false) {\n   $mdc-tooltip-token-slots: m2-mdc-plain-tooltip.get-token-slots();\n \n   // Add the MDC tooltip static styles.\n@@ -59,7 +59,8 @@ $emit-fallback-vars: false) {\n   }\n }\n \n-.mat-mdc-tooltip-panel-non-interactive {\n+// We need the additional specificity here, because it can be overridden by `.cdk-overlay-panel`.\n+.mat-mdc-tooltip-panel.mat-mdc-tooltip-panel-non-interactive {\n   pointer-events: none;\n }\n \n",
+      "diff_sha256": "3234e95807ae78e462ac1c5f9ab302a1553057fc72a02106ed512cd32fafe062",
+      "complete_patch_paths": [
+        "src/material/tooltip/tooltip.scss"
+      ],
+      "prior_disposition": "already-adapted",
+      "prior_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json"
+    }
+  ]
+}

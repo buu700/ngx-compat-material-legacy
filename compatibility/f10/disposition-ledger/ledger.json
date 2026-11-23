@@ -57846,37 +57846,149 @@
       "sha": "c04f84fd3b81dbf5e1e76304845f51d16f365ab3",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tooltip): body line height affecting gap (#30164)",
-      "final_disposition": "already-adapted",
-      "reason": "Tooltip panel sets line-height:normal so body line-height does not alter gap.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "not-applicable",
+      "reason": "The complete original Sass edit applies a line-height reset to the modern MDC tooltip panel and nests the modern two-class non-interactive selector inside that panel. The owned legacy tooltip has its own component margins, handset spacing and pane selector derived from Material 16. Those styles have no MDC panel rule or Sass dependency on the peer tooltip implementation. Reusing the modern reset would require a separate change to the legacy pane's inherited typography and cascade.",
+      "read_note_disposition": "complete-original-tooltip-source-review",
       "files": [
         "src/material/tooltip/tooltip.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-tooltip/tooltip.scss mat-tooltip-panel line-height",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-panel-css-v1.json",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "c04f84fd3b81dbf5e1e76304845f51d16f365ab3",
+        "evidence_report_sha256": "b7728d1b76ee8098c5ae1faada17760ec168a375d439f93e6ca0683adb70106c"
+      },
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "4a0275b05ffc14e62c84cddbb6d78067245f84bac6aea2a7b23f85b7ee4ed403",
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "c04f84fd3b81dbf5e1e76304845f51d16f365ab3",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): body line height affecting gap (#30164)",
+        "final_disposition": "already-adapted",
+        "reason": "Tooltip panel sets line-height:normal so body line-height does not alter gap.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/tooltip/tooltip.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tooltip/tooltip.scss mat-tooltip-panel line-height",
+        "batch_id": "product-adapt-residual-2026-10-01-k",
+        "recorded_at_utc": "2026-10-01T17:45:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+            "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+            "bytes": 4129
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/tooltip/_tooltip-theme.scss",
+            "sha256": "71de982631421fb0f488cee8a04f475f11e2c54fbc1c689af98fad79476a2733",
+            "bytes": 1788
+          }
+        ],
+        "diff_sha256": "4a0275b05ffc14e62c84cddbb6d78067245f84bac6aea2a7b23f85b7ee4ed403",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete original Sass edit applies a line-height reset to the modern MDC tooltip panel and nests the modern two-class non-interactive selector inside that panel. The owned legacy tooltip has its own component margins, handset spacing and pane selector derived from Material 16. Those styles have no MDC panel rule or Sass dependency on the peer tooltip implementation. Reusing the modern reset would require a separate change to the legacy pane's inherited typography and cascade."
+      },
+      "status": "reviewed"
     },
     {
       "sha": "96fe7b3f3fd663560943ddf051b1b160834111e1",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tooltip): increase specificity of non-interactive styles (#28180)",
-      "final_disposition": "already-adapted",
-      "reason": "Non-interactive tooltip styles use .mat-tooltip-panel.mat-tooltip-panel-non-interactive.",
-      "read_note_disposition": "not-applied",
+      "final_disposition": "do-not-adopt",
+      "reason": "The original patch changes formatting inside the MDC Sass block and raises specificity of the modern non-interactive pane rule from one class to two. Main uses the original Material 16 single-class selector under the maintainer's CSS decision. This retains the consumer override precedence. The documented late-CDK-styles case in a shared document can still make an explicitly non-interactive legacy pane receive pointer events.",
+      "read_note_disposition": "complete-original-tooltip-source-review",
       "files": [
         "src/material/tooltip/tooltip.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-tooltip/tooltip.scss nested non-interactive selector",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tooltip-panel-css-v1.json",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "96fe7b3f3fd663560943ddf051b1b160834111e1",
+        "evidence_report_sha256": "b7728d1b76ee8098c5ae1faada17760ec168a375d439f93e6ca0683adb70106c"
+      },
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "3234e95807ae78e462ac1c5f9ab302a1553057fc72a02106ed512cd32fafe062",
+      "review_depth": "individual-compatibility",
+      "prior_disposition_record": {
+        "sha": "96fe7b3f3fd663560943ddf051b1b160834111e1",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): increase specificity of non-interactive styles (#28180)",
+        "final_disposition": "already-adapted",
+        "reason": "Non-interactive tooltip styles use .mat-tooltip-panel.mat-tooltip-panel-non-interactive.",
+        "read_note_disposition": "not-applied",
+        "files": [
+          "src/material/tooltip/tooltip.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tooltip/tooltip.scss nested non-interactive selector",
+        "batch_id": "product-adapt-residual-2026-10-01-k",
+        "recorded_at_utc": "2026-10-01T17:45:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.scss",
+            "sha256": "b737238c2f356a3672c21dc03864e06beb4451053b71e02202b4509cd1503bee",
+            "bytes": 4129
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          }
+        ],
+        "diff_sha256": "3234e95807ae78e462ac1c5f9ab302a1553057fc72a02106ed512cd32fafe062",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch changes formatting inside the MDC Sass block and raises specificity of the modern non-interactive pane rule from one class to two. Main uses the original Material 16 single-class selector under the maintainer's CSS decision. This retains the consumer override precedence. The documented late-CDK-styles case in a shared document can still make an explicitly non-interactive legacy pane receive pointer events."
+      },
+      "status": "reviewed"
     },
     {
       "sha": "7f1562dfa87ced12f637a35e2b42a26f261dfaba",
