@@ -6,6 +6,7 @@
  * Finite qualification of the reviewed native-disabled input repair.
  */
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
+import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, normalizeFormFieldPeerStateRows} from './api-form-field-peer-state-image.mjs';
 import {createHash} from 'node:crypto';
 import {qualifyApiV8Archive as qualifyOldApiV8Archive} from './api-v8-artifact-successor.mjs';
 import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE_SHA,API_HINT_ID_FORM_MAP_SHA,API_HINT_ID_FORM_SOURCE_SHA} from './api-hint-id-artifact-successor.mjs';
@@ -90,7 +91,7 @@ export function inputDisabledProof(symbol,sourceFile,context){
   const host=ts.createCompilerHost(options),get=host.getSourceFile.bind(host),exists=host.fileExists.bind(host),read=host.readFile.bind(host);
   host.fileExists=f=>f===virtual||exists(f);host.readFile=f=>f===virtual?text:read(f);host.getSourceFile=(f,v,...args)=>f===virtual?ts.createSourceFile(f,text,v,true):get(f,v,...args);
   const program=ts.createProgram([virtual],options,host);if(ts.getPreEmitDiagnostics(program).length)return null;
-  const sources=closure(program,virtual),CLOSURE=pseudo?INPUT_PSEUDO_CLOSURE:firstcheck?INPUT_FIRSTCHECK_CLOSURE:combined?'8c8759feed634fa8a08f3d73b9b7f49604f74d4c412d063c9db2aeefc3ccffa5':CLOSURES[v8?NEW:TAR];if(sources.length!==312||(pseudo?!qualifyInputPseudoDisabledClosure(sources):firstcheck?!qualifyInputFirstCheckClosure(sources):combined?!qualifyInputCombinedClosure(sources):inputHarnessClosureFingerprint(sources)!==CLOSURE))return null;
+  const sources=closure(program,virtual),CLOSURE=pseudo?INPUT_PSEUDO_CLOSURE:firstcheck?INPUT_FIRSTCHECK_CLOSURE:combined?'8c8759feed634fa8a08f3d73b9b7f49604f74d4c412d063c9db2aeefc3ccffa5':CLOSURES[v8?NEW:TAR];if(sources.length!==312||(pseudo?!qualifyInputPseudoDisabledClosure(normalizeFormFieldPeerStateRows(sources,combined,{required:true})):firstcheck?!qualifyInputFirstCheckClosure(sources):combined?!qualifyInputCombinedClosure(sources):inputHarnessClosureFingerprint(sources)!==CLOSURE))return null;
   const checker=program.getTypeChecker(),file=program.getSourceFile(sourceFile.fileName),cls=file?.statements.find(n=>ts.isClassDeclaration(n)&&n.name?.text==='MatLegacyInput');
   const base=cls?.heritageClauses?.flatMap(h=>[...h.types]);if(base?.length!==1||!ts.isIdentifier(base[0].expression))return null;
   const alias=checker.getSymbolAtLocation(base[0].expression),parent=alias&&(alias.flags&ts.SymbolFlags.Alias)&&checker.getAliasedSymbol(alias);
@@ -101,7 +102,7 @@ export function inputDisabledProof(symbol,sourceFile,context){
   if(!publicMember(ts,method)||!publicMember(ts,disabled)||checker.typeToString(checker.getTypeOfSymbolAtLocation(disabled,cls))!=='boolean')return null;
   const calls=checker.getSignaturesOfType(checker.getTypeOfSymbolAtLocation(method,cls),ts.SignatureKind.Call);
   if(calls.length!==1||calls[0].parameters.length||calls[0].typeParameters?.length||checker.typeToString(calls[0].getReturnType())!=='void')return null;
-  return {...(firstcheck?{firstcheck_transition:firstcheck}:{}),artifact_sha256:TAR,owned_source_sha256:expectedSource,peer:'@angular/material/input:MatInput@22.1.7',strict_skip_lib_check:false,program_sources:sources.length,program_closure_sha256:CLOSURE,historical_lifecycle:'public inherited ngDoCheck():void',collision_risk:firstcheck?INPUT_FIRSTCHECK_COLLISION:'Exact protected helper additions can break subclasses declaring incompatible private members; accepted only for these two names and types.',behavior_evidence:'compatibility/rc/parent-main-native-disabled-input-repair-v1.json',limits:'No full API, peer-range, SSR hydration, subclass or release qualification.'};
+  return {...(firstcheck?{firstcheck_transition:firstcheck}:{}),artifact_sha256:TAR,owned_source_sha256:expectedSource,peer:'@angular/material/input:MatInput@22.1.7',strict_skip_lib_check:false,program_sources:sources.length,program_closure_sha256:TAR===API_COMBINED_FORM_FIELD_PEER_STATE_SHA?inputHarnessClosureFingerprint(sources):CLOSURE,...(TAR===API_COMBINED_FORM_FIELD_PEER_STATE_SHA?{predecessor_program_closure_sha256:CLOSURE}:{}),historical_lifecycle:'public inherited ngDoCheck():void',collision_risk:firstcheck?INPUT_FIRSTCHECK_COLLISION:'Exact protected helper additions can break subclasses declaring incompatible private members; accepted only for these two names and types.',behavior_evidence:'compatibility/rc/parent-main-native-disabled-input-repair-v1.json',limits:'No full API, peer-range, SSR hydration, subclass or release qualification.'};
  }catch{return null;}
 }
 /** Settle only these three extra rows after the complete finite proof. */

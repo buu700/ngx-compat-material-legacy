@@ -7,6 +7,8 @@
  */
 import {normalizePseudoCoreRows} from './api-pseudo-core-continuation.mjs';
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
+import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, FORM_FIELD_PEER_BUNDLE_SHA, FORM_FIELD_PEER_MAP_SHA,
+ FORM_FIELD_PEER_DECLARATION_SHA, FORM_FIELD_PEER_SOURCE_SHA} from './api-form-field-peer-state-image.mjs';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {readFileSync,existsSync,realpathSync,lstatSync} from 'node:fs';
@@ -24,6 +26,8 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 const SYMBOL='legacy-form-field/primary/MatLegacyFormField';
 const OLD='public constructor(ElementRef,ChangeDetectorRef,Directionality,MatLegacyFormFieldDefaultOptions,Platform,NgZone,string)';
 const NEW='public constructor(ElementRef,ChangeDetectorRef,Directionality,MatLegacyFormFieldDefaultOptions,Platform,NgZone,string,Injector?)';
+const PEER_READER='protected method _readControlValue<T>(T|Signal<T>):T';
+const OLD_FORM_DECLARATION='dc344ae48c84272a89a404bc1170af22f1849086261b4a9c1da2a0f5955f0ac3';
 const fixtureText=`import {MatLegacyFormField} from './ngx-compat-material-legacy-legacy-form-field';
 import {Injector} from '@angular/core';
 type A = ConstructorParameters<typeof MatLegacyFormField>;
@@ -42,25 +46,51 @@ function combinedClosure(sources){
  return sources.length===309&&selected.length===1&&isDeepStrictEqual(selected[0],current)&&inputHarnessClosureFingerprint(sources.map(x=>x===selected[0]?prior:x))==='fb4d846d3e355461e7c301e4d8013b39c8f8590a0f8375d5673bfce4d497f08c';
 }
 function strict(ts,file,combined=false,context){
+ const peerState=combined?.artifact_sha256===API_COMBINED_FORM_FIELD_PEER_STATE_SHA;
+ const fixtureSource=peerState?fixtureText+`
+import type {Signal} from '@angular/core';
+class SignalControlReader extends MatLegacyFormField {
+  readNumber(value: Signal<number>): number { return this._readControlValue(value); }
+}
+void SignalControlReader;`:fixtureText;
  const options={strict:true,skipLibCheck:false,noEmit:true,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,target:ts.ScriptTarget.ES2022},fixture=join(dirname(file.fileName),'__form_constructor_contract__.ts'),host=ts.createCompilerHost(options),original=host.getSourceFile.bind(host);
- host.getSourceFile=(name,...args)=>name===fixture?ts.createSourceFile(name,fixtureText,ts.ScriptTarget.Latest,true):original(name,...args);
+ host.getSourceFile=(name,...args)=>name===fixture?ts.createSourceFile(name,fixtureSource,ts.ScriptTarget.Latest,true):original(name,...args);
  const program=ts.createProgram([file.fileName,fixture],options,host);if(ts.getPreEmitDiagnostics(program).length||program.getSourceFile(file.fileName)?.text!==file.text)return null;
  const sources=program.getSourceFiles().filter(f=>f.fileName!==fixture).map(f=>{const real=realpathSync(f.fileName);let dir=dirname(real);while(dir!==dirname(dir)&&!existsSync(join(dir,'package.json')))dir=dirname(dir);const pb=readFileSync(join(dir,'package.json')),pkg=JSON.parse(pb),path=relative(dir,real).split('\\').join('/'),bytes=readFileSync(real);if(!pkg.name||!pkg.version||!path||path.startsWith('../')||isAbsolute(path)||!bytes.equals(Buffer.from(f.text,'utf8')))throw Error('unbound source');return {package:pkg.name,version:pkg.version,package_sha256:hash(pb),path,bytes:bytes.length,sha256:hash(bytes)}});
- const closure=inputHarnessClosureFingerprint(sources);return (combined?combinedClosure(combined.profile==='combined-pseudo-disabled'?normalizePseudoCoreRows(sources,context):sources):sources.length===309&&closure==='fb4d846d3e355461e7c301e4d8013b39c8f8590a0f8375d5673bfce4d497f08c')?{strict:true,skipLibCheck:false,sources:309,closure_sha256:closure,...(combined?{predecessor_closure_sha256:'fb4d846d3e355461e7c301e4d8013b39c8f8590a0f8375d5673bfce4d497f08c',changed_declarations:['types/ngx-compat-material-legacy-legacy-core.d.ts']}:{} )}:null;
+ const normalized=combined?.profile==='combined-pseudo-disabled'
+  ? normalizePseudoCoreRows(sources,context,{required:peerState}) : sources;
+ const closure=inputHarnessClosureFingerprint(sources);
+ const predecessor='fb4d846d3e355461e7c301e4d8013b39c8f8590a0f8375d5673bfce4d497f08c';
+ if(!(combined?combinedClosure(normalized):sources.length===309&&closure===predecessor))return null;
+ const changedDeclarations=['types/ngx-compat-material-legacy-legacy-core.d.ts'];
+ if(peerState)changedDeclarations.push('types/ngx-compat-material-legacy-legacy-form-field.d.ts');
+ return {strict:true,skipLibCheck:false,sources:309,closure_sha256:closure,...(combined?
+  {predecessor_closure_sha256:predecessor,changed_declarations:changedDeclarations}:{} )};
 }
 export function settleFormConstructor(symbol,file,signature,context){
  try{
-  const ts=require('typescript');if(symbol?.symbol_id!==SYMBOL||symbol.family!=='legacy-form-field'||symbol.kind!=='primary'||symbol.name!=='MatLegacyFormField'||hash(JSON.stringify(symbol.shape))!=='e205167b693101e4f7f2ed409f996aa72735202f4e5bc58e31a73151b8f64aca'||hash(JSON.stringify(signature))!=='02aa6cd890968a2101b6d7793e4ad767ee6d75ec8e3f04afd0fe9f654859e00f'||process.versions.node!=='24.21.0'||ts.version!=='6.0.3'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot)return signature;
+  const ts=require('typescript');if(symbol?.symbol_id!==SYMBOL||symbol.family!=='legacy-form-field'||symbol.kind!=='primary'||symbol.name!=='MatLegacyFormField'||hash(JSON.stringify(symbol.shape))!=='e205167b693101e4f7f2ed409f996aa72735202f4e5bc58e31a73151b8f64aca'||process.versions.node!=='24.21.0'||ts.version!=='6.0.3'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot)return signature;
   const tar=readFileSync(context.tarball),combined=qualifyCombinedArtifactSubject(tar,context.packageRoot);if((hash(tar)!=='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca'&&!qualifyApiV8Archive(tar)&&!combined)||lstatSync(context.packageRoot).isSymbolicLink()||realpathSync(context.packageRoot)!==resolve(context.packageRoot)||!exactMenuArtifact(context,context.packageRoot))return signature;
   const isHint=qualifyApiHintIdArchive(tar);
-  const members={'types/ngx-compat-material-legacy-legacy-form-field.d.ts':'dc344ae48c84272a89a404bc1170af22f1849086261b4a9c1da2a0f5955f0ac3','fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs':(combined?API_NODE_COMBINED_BUNDLES['legacy-form-field']:isHint?API_HINT_ID_FORM_BUNDLE_SHA:'d77d13c903ecb0f982e76ad2e082a46e2bfd9c5e61b291d65a919adefb489eee'),'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs.map':(combined?'3320f38bf468f4b1506e546b773d848fdf469661f1bad141dbfc1287e80493a1':isHint?API_HINT_ID_FORM_MAP_SHA:'15417c384c5def420170a097793a1c9ec22b721dba87d6639eb1f25041010bff')};
+  const peerState=combined?.artifact_sha256===API_COMBINED_FORM_FIELD_PEER_STATE_SHA;
+  const peerRow=peerState?signature.rows.find(row=>row.status==='mismatch'&&row.historical===null&&row.owned===PEER_READER):null;
+  if(peerState&&!peerRow)return signature;
+  const predecessor=peerRow?{...signature,blocking:signature.blocking.filter(x=>x!==PEER_READER),
+   rows:signature.rows.filter(row=>row!==peerRow),
+   reported_signatures:signature.reported_signatures.filter(x=>x!==PEER_READER)}:signature;
+  if(hash(JSON.stringify(predecessor))!=='02aa6cd890968a2101b6d7793e4ad767ee6d75ec8e3f04afd0fe9f654859e00f')return signature;
+  const members={'types/ngx-compat-material-legacy-legacy-form-field.d.ts':peerState?FORM_FIELD_PEER_DECLARATION_SHA:OLD_FORM_DECLARATION,'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs':(peerState?FORM_FIELD_PEER_BUNDLE_SHA:combined?API_NODE_COMBINED_BUNDLES['legacy-form-field']:isHint?API_HINT_ID_FORM_BUNDLE_SHA:'d77d13c903ecb0f982e76ad2e082a46e2bfd9c5e61b291d65a919adefb489eee'),'fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs.map':(peerState?FORM_FIELD_PEER_MAP_SHA:combined?'3320f38bf468f4b1506e546b773d848fdf469661f1bad141dbfc1287e80493a1':isHint?API_HINT_ID_FORM_MAP_SHA:'15417c384c5def420170a097793a1c9ec22b721dba87d6639eb1f25041010bff')};
   for(const [path,sha] of Object.entries(members))if(hash(readFileSync(join(context.packageRoot,path)))!==sha)return signature;
   const dts=join(context.packageRoot,Object.keys(members)[0]);if(realpathSync(file.fileName)!==realpathSync(dts)||hash(file.text)!==members[Object.keys(members)[0]])return signature;
   for(const [path,sha] of Object.entries({'legacy-form-field/public-api.ts':'28347cd0d8d48a1c4bc4921972361098ac52932464192b9e3d76d3349ba9ee51','legacy-form-field/form-field.ts':'c32e86f1be87568387a09abcd7e6c47e6cb33fd63ea0cff8b224e98073dd1726'}))if(hash(readFileSync(join(context.referenceRoot,path)))!==sha)return signature;
-  const source=readFileSync(join(ROOT,'projects/ngx-material-legacy/legacy-form-field/form-field.ts'));const oldSource='e6204762c0899cfc038d28c7eb3918d291766b3179b6a7bf0b4630f59c6cd657';if(combined?hash(source)!=='e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?hash(source)!==API_HINT_ID_FORM_SOURCE_SHA:(hash(source)!==oldSource&&!qualifyApiHintIdSources()))return signature;
-  const map=JSON.parse(readFileSync(join(context.packageRoot,Object.keys(members)[2]))),indexes=map.sources.flatMap((x,i)=>x.endsWith('/legacy-form-field/form-field.ts')?[i]:[]);if(indexes.length!==1||hash(map.sourcesContent[indexes[0]])!==(combined?'e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?API_HINT_ID_FORM_SOURCE_SHA:oldSource))return signature;
+  const source=readFileSync(join(ROOT,'projects/ngx-material-legacy/legacy-form-field/form-field.ts'));const oldSource='e6204762c0899cfc038d28c7eb3918d291766b3179b6a7bf0b4630f59c6cd657';if(peerState?hash(source)!==FORM_FIELD_PEER_SOURCE_SHA:combined?hash(source)!=='e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?hash(source)!==API_HINT_ID_FORM_SOURCE_SHA:(hash(source)!==oldSource&&!qualifyApiHintIdSources()))return signature;
+  const map=JSON.parse(readFileSync(join(context.packageRoot,Object.keys(members)[2]))),indexes=map.sources.flatMap((x,i)=>x.endsWith('/legacy-form-field/form-field.ts')?[i]:[]);if(indexes.length!==1||hash(map.sourcesContent[indexes[0]])!==(peerState?FORM_FIELD_PEER_SOURCE_SHA:combined?'e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931':isHint?API_HINT_ID_FORM_SOURCE_SHA:oldSource))return signature;
   const declaration=strict(ts,file,combined,context);if(!declaration)return signature;
-  const rows=signature.rows.filter(r=>r.status==='mismatch'&&(r.historical===OLD&&r.owned===null||r.historical===null&&r.owned===NEW));if(rows.length!==2||signature.blocking.length!==2||!signature.blocking.includes(OLD)||!signature.blocking.includes(NEW))return signature;
-  return {...signature,blocking:[],rows:signature.rows.filter(r=>!rows.includes(r)).concat([{status:'intentional-legacy-difference',historical:OLD,owned:NEW,rationale:'The declaration retains the reviewed optional Injector parameter; strict seven-argument and subclass consumers remain valid. The combined image separately authenticates the motion-token source change and core declaration transition.',proof:{artifact_sha256:hash(tar),declaration}}])};
+  const rows=predecessor.rows.filter(r=>r.status==='mismatch'&&(r.historical===OLD&&r.owned===null||r.historical===null&&r.owned===NEW));if(rows.length!==2||predecessor.blocking.length!==2||!predecessor.blocking.includes(OLD)||!predecessor.blocking.includes(NEW))return signature;
+  return {...signature,blocking:[],rows:predecessor.rows.filter(r=>!rows.includes(r)).concat([{status:'intentional-legacy-difference',historical:OLD,owned:NEW,rationale:'The declaration retains the reviewed optional Injector parameter; strict seven-argument and subclass consumers remain valid. The combined image separately authenticates the motion-token source change and core declaration transition.',proof:{artifact_sha256:hash(tar),declaration}}],peerState?[{
+   status:'intentional-legacy-difference',historical:null,owned:PEER_READER,
+   rationale:'The protected template reader supports the peer signal-valued control contract. Strict subclass consumers retain the typed read and seven-argument construction.',
+   proof:{artifact_sha256:hash(tar),declaration}
+  }]:[])};
  }catch{return signature;}
 }

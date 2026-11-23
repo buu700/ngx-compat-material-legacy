@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {PSEUDO_CORE_BUNDLE_SHA} from './api-pseudo-core-continuation.mjs';
-import {API_COMBINED_TOOLTIP_ROUTING_SHA,qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
+import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {originalContextDi} from './api-original-factory-contexts.mjs';
 import {ownedMotionSourceScope as scope,ownedMotionHelperOrigin as origin,assertOwnedMotionRequests as check,serializeOwnedMotionRequests as serialize,ownedSelectMotionProblems} from './api-owned-motion-context.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -30,7 +30,7 @@ function imageProfile(id,context){
  const prior=profiles[id];if(!prior)return null;
  if(!['legacy-progress-bar/primary/MatLegacyProgressBar','legacy-tooltip/primary/LegacyTooltipComponent','legacy-core/primary/MatLegacyPseudoCheckbox'].includes(id)||!context?.tarball||!context?.packageRoot)return {profile:prior,subject:null};
  try{const subject=qualifyCombinedArtifactSubject(readFileSync(context.tarball),context.packageRoot);if(!['combined-d70','combined-input-firstcheck','combined-pseudo-disabled'].includes(subject?.profile))return {profile:prior,subject:null};
- if(id==='legacy-tooltip/primary/LegacyTooltipComponent'&&subject.artifact_sha256===API_COMBINED_TOOLTIP_ROUTING_SHA)return {profile:prior,subject};
+ if(id==='legacy-tooltip/primary/LegacyTooltipComponent'&&subject.tooltip_routing_predecessor_sha256)return {profile:prior,subject};
  if(id==='legacy-core/primary/MatLegacyPseudoCheckbox'){if(subject.profile!=='combined-pseudo-disabled')return {profile:prior,subject:null};const profile=[...prior];profile[4]=PSEUDO_CORE_BUNDLE_SHA;profile[5]=['0b93a6e34a6acd34a7ca1c7b8629549d8ed1eb52692c7ac0a83e8a642f00d061'];return {profile,subject};}
  const profile=[...prior];profile[4]=id.includes('progress-bar')?'b4a371702f8745fea9d3c7f1a1794e6eb240d6e8ab61426673771d0cbdae68ad':'4cf49b3c2774efd82ae4093e13d6ad535c5eea0a7b0e9210b405ce331bddb334';if(id.includes('progress-bar'))profile[5]=['068b8c3f09f60f1578255118201cbacee4ff6805f6373a758f5ca1c34c9bbcf3'];return {profile,subject};
  }catch{return {profile:prior,subject:null};}}

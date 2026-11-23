@@ -11,6 +11,7 @@ import {qualifyApiHintIdArchive,API_HINT_ID_ARTIFACT_SHA,API_HINT_ID_FORM_BUNDLE
 const qualifyApiV8Archive = archive => qualifyOldApiV8Archive(archive) || qualifyApiHintIdArchive(archive);
 import {exactMenuArtifact} from './api-menu-artifact.mjs';
 import {API_NODE_COMBINED_SHA,API_NODE_COMBINED_BUNDLES} from './api-node-combined-artifact-successor.mjs';
+import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA, FORM_FIELD_PEER_BUNDLE_SHA} from './api-form-field-peer-state-image.mjs';
 
 const profiles=Object.freeze({
  'legacy-form-field/primary/MatLegacyFormField':Object.freeze({family:'legacy-form-field',public_name:'MatLegacyFormField',parameter_owner:'MatLegacyFormField',original_arity:7,bundle_sha256:'d77d13c903ecb0f982e76ad2e082a46e2bfd9c5e61b291d65a919adefb489eee'}),
@@ -19,13 +20,17 @@ const profiles=Object.freeze({
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const shapes=Object.freeze({'legacy-form-field/primary/MatLegacyFormField':'e205167b693101e4f7f2ed409f996aa72735202f4e5bc58e31a73151b8f64aca','legacy-select/primary/MatLegacySelect':'a62d7b852bf0191139f73f1de649118c5e6ba80808894a30ab978435bf3c551b'});
 export const ownedNodeInjectorProfile=symbol=>profiles[symbol?.symbol_id]??null;
+function combinedBundle(family, artifact) {
+  return family === 'legacy-form-field' && artifact === API_COMBINED_FORM_FIELD_PEER_STATE_SHA
+    ? FORM_FIELD_PEER_BUNDLE_SHA : API_NODE_COMBINED_BUNDLES[family];
+}
 const parameter=profile=>({index:profile.original_arity,token_expression:'@angular/core#Injector',attribute:null,optional:false,self:false,skipSelf:false,host:false});
 
 export function qualifyOwnedNodeInjector({symbol,Type,parameterType,core,source,compiler,metadata,originalParameters,context}){
  const profile=ownedNodeInjectorProfile(symbol);assert.ok(profile,'unknown owned node Injector profile');
  assert.equal(symbol.family,profile.family);assert.equal(symbol.name,profile.public_name);
  assert.equal(hash(JSON.stringify(symbol.shape)),shapes[symbol.symbol_id]);
- assert.ok(context?.tarball&&context.packageRoot);const archive=readFileSync(context.tarball),isCombined=qualifyCombinedArtifactSubject(archive,context.packageRoot),isHint=!isCombined&&qualifyApiHintIdArchive(archive);assert.ok(isCombined||isHint||qualifyOldApiV8Archive(archive));const artifact=isCombined?isCombined.artifact_sha256:isHint?API_HINT_ID_ARTIFACT_SHA:API_V8_ARTIFACT_SHA,bundle=isCombined?API_NODE_COMBINED_BUNDLES[profile.family]:isHint&&symbol.symbol_id==='legacy-form-field/primary/MatLegacyFormField'?API_HINT_ID_FORM_BUNDLE_SHA:profile.bundle_sha256;
+ assert.ok(context?.tarball&&context.packageRoot);const archive=readFileSync(context.tarball),isCombined=qualifyCombinedArtifactSubject(archive,context.packageRoot),isHint=!isCombined&&qualifyApiHintIdArchive(archive);assert.ok(isCombined||isHint||qualifyOldApiV8Archive(archive));const artifact=isCombined?isCombined.artifact_sha256:isHint?API_HINT_ID_ARTIFACT_SHA:API_V8_ARTIFACT_SHA,bundle=isCombined?combinedBundle(profile.family,artifact):isHint&&symbol.symbol_id==='legacy-form-field/primary/MatLegacyFormField'?API_HINT_ID_FORM_BUNDLE_SHA:profile.bundle_sha256;
  assert.ok(isCombined||exactMenuArtifact(context,context.packageRoot));
  const file='fesm2022/ngx-compat-material-legacy-'+profile.family+'.mjs',raw=readFileSync(join(context.packageRoot,file));
  assert.equal(hash(raw),bundle);assert.equal(raw.toString(),source);
@@ -62,9 +67,10 @@ export function finishOwnedNodeInjector(factory,fixture,core){
 function expectedContext(symbolId,artifact=API_V8_ARTIFACT_SHA){
  const profile=profiles[symbolId];assert.ok(profile);
  const combined = [API_NODE_COMBINED_SHA, API_COMBINED_D70_SHA, API_COMBINED_INPUT_FIRSTCHECK_SHA,
-  API_COMBINED_PSEUDO_DISABLED_SHA, API_COMBINED_TOOLTIP_ROUTING_SHA].includes(artifact);
+  API_COMBINED_PSEUDO_DISABLED_SHA, API_COMBINED_TOOLTIP_ROUTING_SHA,
+  API_COMBINED_FORM_FIELD_PEER_STATE_SHA].includes(artifact);
  assert.ok(combined || [API_V8_ARTIFACT_SHA, API_HINT_ID_ARTIFACT_SHA].includes(artifact));
- const bundle = combined ? API_NODE_COMBINED_BUNDLES[profile.family]
+ const bundle = combined ? combinedBundle(profile.family, artifact)
   : artifact === API_HINT_ID_ARTIFACT_SHA && symbolId === 'legacy-form-field/primary/MatLegacyFormField'
     ? API_HINT_ID_FORM_BUNDLE_SHA : profile.bundle_sha256;
  return {symbol_id:symbolId,artifact_sha256:artifact,bundle_sha256:bundle,parameter:parameter(profile),original_arity:profile.original_arity,current_arity:profile.original_arity+1,constructor_calls:1,stored_input_identical:true,node_element_matched:true,application_matched:true,child_scope_matched:true,parent_scope_distinct:true};

@@ -37,11 +37,8 @@ export function qualifyCombinedPseudoDisabledArchive(archive, packageRoot) {
   }
 }
 
-export function qualifyCombinedTooltipRoutingArchive(archive, packageRoot) {
+export function verifyCombinedTooltipRoutingMembers(files, packageRoot) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(sha(archive), API_COMBINED_TOOLTIP_ROUTING_SHA);
-    const files = combinedTarMembers(archive);
     const workspace = mainTooltipRoutingSource(root);
     assert.ok(workspace);
     const source = workspace.transitions[0].after;
@@ -54,6 +51,16 @@ export function qualifyCombinedTooltipRoutingArchive(archive, packageRoot) {
     assert.ok(verifyPseudoDisabledMembers(files, packageRoot, true));
     workspace.assertCurrent();
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export function qualifyCombinedTooltipRoutingArchive(archive, packageRoot) {
+  try {
+    assert.ok(Buffer.isBuffer(archive));
+    assert.equal(sha(archive), API_COMBINED_TOOLTIP_ROUTING_SHA);
+    return verifyCombinedTooltipRoutingMembers(combinedTarMembers(archive), packageRoot);
   } catch {
     return false;
   }

@@ -2,10 +2,11 @@
 /** Exact pseudo-checkbox core declaration transition for the input consumer closure. */
 import assert from 'node:assert/strict';import{createHash}from'node:crypto';import{readFileSync}from'node:fs';import{join,dirname}from'node:path';import{fileURLToPath}from'node:url';import{gunzipSync}from'node:zlib';import{createRequire}from'node:module';import{isDeepStrictEqual}from'node:util';import{verifyInputFirstCheckBytes,qualifyInputFirstCheckClosure,INPUT_FIRSTCHECK_F31_SHA}from'./api-input-firstcheck-f31-successor.mjs';import{inputHarnessClosureFingerprint}from'./api-input-harness-contract.mjs';
 import {API_COMBINED_TOOLTIP_ROUTING_SHA} from './api-combined-pseudo-disabled-image.mjs';
+import {API_COMBINED_FORM_FIELD_PEER_STATE_SHA} from './api-form-field-peer-state-image.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),dir=join(root,'compatibility/rc/qualification/api-combined-pseudo-disabled-v1'),ts=createRequire(import.meta.url)('typescript'),sha=b=>createHash('sha256').update(b).digest('hex');
 export const INPUT_PSEUDO_SHA='25365d61d3caf5a3adb933e7ee84ea12e5d1facf9e574a1c7607a565680860c5';
 export const isInputPseudoDisabledArtifact = sha =>
-  sha === INPUT_PSEUDO_SHA || sha === API_COMBINED_TOOLTIP_ROUTING_SHA;
+  [INPUT_PSEUDO_SHA, API_COMBINED_TOOLTIP_ROUTING_SHA, API_COMBINED_FORM_FIELD_PEER_STATE_SHA].includes(sha);
 export const INPUT_PSEUDO_CLOSURE='7524b637c798da608aff911a9cb8700e3c03d1d772424fcd3a57e65c306ab34a';
 const base={package:'@ngx-compat/material-legacy',version:'22.0.0-rc.0',package_sha256:'252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93',path:'types/ngx-compat-material-legacy-legacy-core.d.ts'},before={...base,bytes:36758,sha256:'40e2cd4aed9132372fc88482a6fc7eea709c1176e7e7f8527e7548d173f1861c'},after={...base,bytes:36710,sha256:'7ded193983f6cf745c6f7ac44784d23ee80c879a6ba7ff8124819609d608b6a5'};
 function oldAsset(name,zHash,rawHash){const z=readFileSync(join(dir,name));assert.equal(sha(z),zHash);const b=gunzipSync(z);assert.equal(sha(b),rawHash);return b.toString()}
@@ -14,8 +15,11 @@ function disabledInput(file,source,className){const ast=ts.createSourceFile(file
 export function qualifyInputPseudoDisabledTransition(packageRoot,subject,referenceRoot){try{
  assert.equal(subject?.profile,'combined-pseudo-disabled');
  assert.ok(isInputPseudoDisabledArtifact(subject.artifact_sha256));
- if (subject.artifact_sha256 === API_COMBINED_TOOLTIP_ROUTING_SHA) {
+ if (subject.artifact_sha256 !== INPUT_PSEUDO_SHA) {
   assert.equal(subject.tooltip_routing_predecessor_sha256, INPUT_PSEUDO_SHA);
+ }
+ if (subject.artifact_sha256 === API_COMBINED_FORM_FIELD_PEER_STATE_SHA) {
+  assert.equal(subject.form_field_peer_state_predecessor_sha256, API_COMBINED_TOOLTIP_ROUTING_SHA);
  }
  assert.equal(subject.predecessor_sha256,INPUT_FIRSTCHECK_F31_SHA);assert.equal(verifyInputFirstCheckBytes(packageRoot),true);
  const oldDts=oldAsset('prior-2.gz','8374f8a8dd5a57a8e88452bff4b10f949030cc899be4b2154420b68a35817a9c',before.sha256),currentDts=readFileSync(join(packageRoot,base.path),'utf8');assert.equal(sha(currentDts),after.sha256);assert.equal(Buffer.byteLength(currentDts),after.bytes);assert.equal(currentDts,once(oldDts,'    static ngAcceptInputType_disabled: unknown;\n',''));
