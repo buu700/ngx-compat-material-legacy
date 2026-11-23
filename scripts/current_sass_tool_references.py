@@ -854,7 +854,7 @@ class CurrentSassToolReferences:
                 if subject == 'form-field-label-lifetime':
                     source = ledger_packet['review_source']
                     assert review['source_commit'] == source['commit']
-                    assert admission_git('rev-parse',step['parent']+'^') == source['commit']
+                    assert admission_git('rev-parse',step['parent']+'^').strip() == source['commit']
                     assert admission_git('diff','--name-only','--no-renames',source['commit'],
                                          step['parent']).splitlines() == source['verifier_only_paths']
                 else:
