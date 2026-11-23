@@ -164,6 +164,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map(prebound?.bound??[]),images=new Map(prebound?.images??[]);let scratch=Buffer.allocUnsafe(1);
  const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map(), nodeApiReaders=new Map(), nodeSassReaders=new Map();
  const nodeReader = path => nodeApiReaders.get(path) ?? nodeSassReaders.get(path);
+ const terminalSassReaders = new Map();
+ const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? 'HEAD';
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -174,9 +176,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  };
  const member=ref=>{
   const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path) ?? formFieldAdmission.get(ref.path);
+  const terminal = terminalSassReaders.get(ref.path);
+  if (terminal) {
+   matches(raw,terminal.after);
+   if (ref.sha256===terminal.after.sha256) {
+    matches(raw,ref);
+    return raw;
+   }
+   if (ref.sha256===terminal.before.sha256) {
+    matches(terminal.old,ref);
+    return Buffer.from(terminal.old);
+   }
+  }
   const nodeApi = nodeReader(ref.path);
   if (nodeApi) {
-   matches(raw,nodeApi.after);
+   matches(terminal?.old ?? raw,nodeApi.after);
    if (ref.sha256===nodeApi.before.sha256) {
     matches(nodeApi.old,ref);
     return Buffer.from(nodeApi.old);
@@ -185,7 +199,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   // An archived comparison still binds the actual current file in read().
   if(reader&&ref.sha256===reader.before.sha256){
    matches(reader.old,ref);
-   matches(nodeApi?.old ?? raw,reader.after);
+   matches(nodeApi?.old ?? terminal?.old ?? raw,reader.after);
    return Buffer.from(reader.old);
   }
   matches(raw,ref);return raw;
@@ -314,6 +328,33 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(equalBytes(member(after),current));
    nodeApiReaders.set(path,{before,after,old,current,commit:apiCommit});
   }
+  const terminal = JSON.parse(member({path:'compatibility/rc/main-current-sass-terminal-verification-programs-v1.json',
+   sha256:'487ef5a6d8d2fa71d8523a35e24a0577e055dedaa92c438d23783a42c09aa44f',bytes:10825}));
+  assert.equal(terminal.schema_version,1);
+  assert.equal(terminal.role,'main-sass-current-toolchain-verification-programs');
+  assert.equal(terminal.line,'main');
+  assert.equal(terminal.source_only,true);
+  assert.equal(terminal.historical_programs_executed,false);
+  assert.equal(terminal.artifact_or_audit_admission_granted,false);
+  const {source_base:terminalBase,source_tip:terminalTip,programs:terminalPrograms}=terminal;
+  inventoryGit(['merge-base','--is-ancestor',terminalBase,terminalTip]);
+  inventoryGit(['merge-base','--is-ancestor',terminalTip,'HEAD']);
+  const terminalPaths=terminalPrograms.map(row=>row.path);
+  assert.equal(new Set(terminalPaths).size,18);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',terminalBase,terminalTip,'--','scripts'])
+   .toString().trim().split('\n'),terminalPaths);
+  const terminalImages=gitImages(root,terminalPaths.flatMap(path=>[{commit:terminalBase,path},{commit:terminalTip,path}]));
+  for (const {path,before,after,commits} of terminalPrograms) {
+   assert.equal(before.path,path);
+   assert.equal(after.path,path);
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',terminalBase+'..HEAD','--',path])
+    .toString().trim().split('\n'),commits);
+   const old=terminalImages.get(terminalBase+':'+path),current=terminalImages.get(terminalTip+':'+path);
+   matches(old,before);matches(current,after);
+   assert.ok(equalBytes(read(path),current));
+   terminalSassReaders.set(path,{before,after,old,current,base:terminalBase});
+  }
+
   const sassRuntime=JSON.parse(member({path:'compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
    sha256:'8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c',bytes:10323}));
   assert.equal(sassRuntime.role,'main-current-sass-node-runtime-followup');
@@ -340,7 +381,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.match(path,/^scripts\/[a-z0-9_-]+\.(mjs|py)$/);
    assert.equal(path,before.path);
    assert.equal(path,after.path);
-   assert.equal(inventoryGit(['log','--format=%H',sassParent+'..HEAD','--',path]).toString().trim(),sassCommit);
+   assert.equal(inventoryGit(['log','--format=%H',sassParent+'..'+toolHistoryEnd(path),'--',path]).toString().trim(),sassCommit);
    const old=sassImages.get(sassParent+':'+path),current=sassImages.get(sassCommit+':'+path);
    matches(old,before);
    matches(current,after);
@@ -383,7 +424,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const runtime=nodeSassReaders.get(path);
    if(runtime)assert.deepEqual(after,runtime.before);
    const expectedCommits=runtime?[...commits,runtime.commit]:commits;
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',followupBase+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',followupBase+'..'+toolHistoryEnd(path),'--',path])
     .toString().trim().split('\n'),expectedCommits);
    const previous = followupImages.get(followupBase+':'+path);
    const bytes = followupImages.get(followupTip+':'+path);
@@ -551,7 +592,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const history = peer ? [...(peer.commits ?? [formFieldPeer.commit]).toReversed(),commit] : [commit];
    const runtime = nodeSassReaders.get(path);
    if(runtime)history.unshift(runtime.commit);
-   assert.deepEqual(inventoryGit(['log','--format=%H',parent+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H',parent+'..'+toolHistoryEnd(path),'--',path])
     .toString().trim().split('\n'), history);
    const clean = ({path,sha256,bytes}) => ({path,sha256,bytes});
    if(runtime)assert.deepEqual(clean(peer?.after ?? step.after),runtime.before);
@@ -656,7 +697,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      qualifiedHistory = [...qualifiedHistory,nodeApi.commit];
      qualifiedAfter = nodeApi.after;
     }
-    assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..HEAD`, '--', path])
+    assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..${toolHistoryEnd(path)}`, '--', path])
       .toString().trim().split('\n'), qualifiedHistory);
     const last = qualifiedHistory.at(-1);
     const latest = gitImages(root, [{commit: last, path}]).get(`${last}:${path}`);
@@ -1849,6 +1890,14 @@ assert.deepEqual(v4.product_paths,[]);
   if(!row)continue;
   const prior={path,...row.after};
   assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Node runtime input continuity '+path);
+  addIdentity(row,before,old);addIdentity(row,after,current);
+  row.after={sha256:after.sha256,bytes:after.bytes};
+ }
+ for(const [path,{before,after,old,current}] of terminalSassReaders){
+  const row=rows.get(path);
+  if(!row)continue;
+  const prior={path,...row.after};
+  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Sass terminal input continuity '+path);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }

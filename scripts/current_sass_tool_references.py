@@ -247,6 +247,7 @@ class CurrentSassToolReferences:
         self._form_field_readers = {}
         self._node_api_readers = {}
         self._node_sass_readers = {}
+        self._terminal_sass_readers = {}
         form_field_admission = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
@@ -423,6 +424,31 @@ class CurrentSassToolReferences:
                 assert self._member(after) == current
                 self._node_api_readers[path] = (before, after, old, current, api_commit)
 
+            terminal = json.loads(self._member(dict(path='compatibility/rc/main-current-sass-terminal-verification-programs-v1.json',
+                sha256='487ef5a6d8d2fa71d8523a35e24a0577e055dedaa92c438d23783a42c09aa44f', bytes=10825)))
+            assert terminal['schema_version'] == 1 and terminal['role'] == 'main-sass-current-toolchain-verification-programs'
+            assert terminal['line'] == 'main' and terminal['source_only'] is True
+            assert terminal['historical_programs_executed'] is False and terminal['artifact_or_audit_admission_granted'] is False
+            terminal_base, terminal_tip = terminal['source_base'], terminal['source_tip']
+            admission_git('merge-base', '--is-ancestor', terminal_base, terminal_tip)
+            admission_git('merge-base', '--is-ancestor', terminal_tip, 'HEAD')
+            terminal_paths = [row['path'] for row in terminal['programs']]
+            assert len(set(terminal_paths)) == 18
+            assert admission_git('diff', '--name-only', '--no-renames', terminal_base, terminal_tip,
+                                 '--', 'scripts').splitlines() == terminal_paths
+            terminal_images = _git_images(self.root, [dict(commit=revision, path=path)
+                for path in terminal_paths for revision in (terminal_base, terminal_tip)])
+            for row in terminal['programs']:
+                path, before, after = row['path'], row['before'], row['after']
+                assert path == before['path'] == after['path']
+                assert admission_git('log', '--format=%H', '--reverse', terminal_base + '..HEAD',
+                                     '--', path).splitlines() == row['commits']
+                old, current = (terminal_images[revision, path] for revision in (terminal_base, terminal_tip))
+                _matches(old, before)
+                _matches(current, after)
+                assert self._read(path) == current
+                self._terminal_sass_readers[path] = (before, after, old, current, terminal_base)
+
             sass_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
                 sha256='8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c', bytes=10323)))
             assert sass_runtime['role'] == 'main-current-sass-node-runtime-followup'
@@ -447,7 +473,7 @@ class CurrentSassToolReferences:
                 path, before, after = row['path'], row['before'], row['after']
                 assert re.fullmatch(r'scripts/[a-z0-9_-]+\.(mjs|py)', path)
                 assert path == before['path'] == after['path']
-                assert admission_git('log', '--format=%H', sass_parent + '..HEAD', '--', path).strip() == sass_commit
+                assert admission_git('log', '--format=%H', sass_parent + '..' + self._tool_history_end(path), '--', path).strip() == sass_commit
                 old, current = (sass_images[revision, path] for revision in (sass_parent, sass_commit))
                 _matches(old, before)
                 _matches(current, after)
@@ -572,7 +598,7 @@ class CurrentSassToolReferences:
                 if runtime_reader:
                     assert row['after'] == runtime_reader[0]
                 expected_history = [*row['commits'], runtime_reader[4]] if runtime_reader else row['commits']
-                followup_history = peer_git('log', '--format=%H', '--reverse', followup_base + '..HEAD', '--', path)
+                followup_history = peer_git('log', '--format=%H', '--reverse', followup_base + '..' + self._tool_history_end(path), '--', path)
                 assert followup_history.decode().splitlines() == expected_history
                 old, current = (followup_images[commit, path] for commit in (followup_base, followup_tip))
                 _matches(old, row['before'])
@@ -2958,6 +2984,14 @@ class CurrentSassToolReferences:
             self._add(row, before, old)
             self._add(row, after, current)
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
+        for path, (before, after, old, current, _) in self._terminal_sass_readers.items():
+            row = self._rows.get(path)
+            if row is None:
+                continue
+            assert dict(path=path, **row['after']) in (before, after), 'Sass terminal input continuity ' + path
+            self._add(row, before, old)
+            self._add(row, after, current)
+            row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for row in self._rows.values():
             self._member(dict(path=row['path'], **row['after']))
         self.epoch = 7 if self.line == 'main' else 3
@@ -2987,13 +3021,29 @@ class CurrentSassToolReferences:
         assert _physical(self.root, path) == raw
         return raw
 
+    def _tool_history_end(self, path):
+        terminal = self._terminal_sass_readers.get(path)
+        return terminal[4] if terminal else 'HEAD'
+
     def _member(self, ref):
         raw = self._read(ref['path'])
+        terminal = self._terminal_sass_readers.get(ref['path'])
+        before_runtime = raw
+        if terminal:
+            before, after, old, _, _ = terminal
+            _matches(raw, after)
+            if ref['sha256'] == after['sha256']:
+                _matches(raw, ref)
+                return raw
+            if ref['sha256'] == before['sha256']:
+                _matches(old, ref)
+                return old
+            before_runtime = old
         reader = self._browser_readers.get(ref['path']) or self._form_field_readers.get(ref['path'])
         node_api = self._node_api_readers.get(ref['path']) or self._node_sass_readers.get(ref['path'])
         if node_api:
             before, after, old, _, _ = node_api
-            _matches(raw, after)
+            _matches(before_runtime, after)
             if ref['sha256'] == before['sha256']:
                 _matches(old, ref)
                 return old
@@ -3001,7 +3051,7 @@ class CurrentSassToolReferences:
         if reader is not None and ref['sha256'] == reader[0]['sha256']:
             _, after, old, _ = reader
             _matches(old, ref)
-            _matches(node_api[2] if node_api else raw, after)
+            _matches(node_api[2] if node_api else before_runtime, after)
             return old
         _matches(raw, ref)
         return raw
