@@ -158,8 +158,12 @@ const historicalAdded = JSON.parse(execFileSync('git', ['--no-replace-objects', 
 assert.equal(historicalAdded.symbol_uses.length, 315);
 assert.equal(historicalAdded.live_symbol_use_count, 314);
 assert.equal(historicalAdded.retained_removed_additional_uses.length, 1);
-assert.equal(added.symbol_uses.length, 338);
-assert.equal(added.live_symbol_use_count, 333);
+const beforeSignalUses = JSON.parse(gitRead('6a3b5a608703ab994fe2f93adf7b966b3f77b512',
+  'compatibility/f10/authored-dependency-current-dispositions.json'));
+assert.equal(beforeSignalUses.symbol_uses.length, 338);
+assert.equal(beforeSignalUses.live_symbol_use_count, 333);
+assert.equal(added.symbol_uses.length, 344);
+assert.equal(added.live_symbol_use_count, 339);
 assert.deepEqual(added.retained_removed_additional_uses.map(rowKey).sort(), [
   ['legacy-menu/internal/menu-panel.ts', '@angular/material/menu', 'MatMenuContent'],
   ['legacy-dialog/internal/dialog-initial-focus.ts', '@angular/material/dialog', 'MatDialogConfig'],
@@ -170,7 +174,14 @@ assert.deepEqual(added.retained_removed_additional_uses.map(rowKey).sort(), [
 const oldIds = new Set(historicalAdded.symbol_uses.map(row => JSON.stringify([row.file, row.module, row.symbol])));
 const currentIds = new Set(added.symbol_uses.map(row => JSON.stringify([row.file, row.module, row.symbol])));
 assert.equal([...oldIds].filter(id => !currentIds.has(id)).length, 0, 'current global successor removed historical obligations');
-assert.equal(currentIds.size - oldIds.size, 23, 'unexpected global current-source successor population');
+const beforeSignalIds = new Set(beforeSignalUses.symbol_uses.map(rowKey));
+assert.equal([...beforeSignalIds].filter(id => !currentIds.has(id)).length, 0, 'signal-control changes removed authored uses');
+assert.deepEqual([...currentIds].filter(id => !beforeSignalIds.has(id)).sort(), [
+  ['legacy-autocomplete/internal/autocomplete-trigger-base.ts', '@angular/core', 'isWritableSignal'],
+  ...['EffectRef', 'Signal', 'effect', 'isSignal', 'untracked'].map(symbol =>
+    ['legacy-form-field/form-field.ts', '@angular/core', symbol]),
+].map(parts => JSON.stringify(parts)).sort());
+assert.equal(currentIds.size - oldIds.size, 29, 'unexpected global current-source successor population');
 assert.equal(ledgers.get('compatibility/f10/disposition-ledger/ledger.json').entries.length, 1697);
 const historicalCva = JSON.parse(execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0', '-c', 'maintenance.auto=0', 'show', '629e2fc27b2580131310011a0ca4572223eabb1b:compatibility/f10/authored-dependency-dispositions.json'], {cwd: root, maxBuffer: 24 * 1024 * 1024, env: {...process.env, GIT_NO_LAZY_FETCH: '1'}})).symbol_uses.filter(row => row.module === '@angular/forms' && row.symbol === 'NG_VALUE_ACCESSOR' && row.disposition === 'open');
 assert.equal(historicalCva.length, 6);

@@ -23,6 +23,8 @@ const retainedCallerRef={path:'compatibility/rc/historical-repair-retained-calle
  sha256:'2d0f9c08cc429816a7356cdd91d4c21276da5a258da4371e623114b9f8fbc3a8',bytes:36997};
 const liveA11yRef = {path: 'compatibility/rc/historical-repair-a11y-caller-current-source-v2.json',
  sha256: '7675ce46ebe31b21b363e57435c8fe17f34848acc914220d8f8cfded9ebdbc53', bytes: 3271};
+const formFieldA11yRef = {path: 'compatibility/rc/historical-repair-a11y-caller-current-source-v3.json',
+ sha256: 'd3d82a9c974b2760084c2e1ae51b0332dd28ee4a4153d9723ce013d962fe2a5f', bytes: 3277};
 const hash=b=>createHash('sha256').update(b).digest('hex'),same=(a,b)=>Buffer.isBuffer(b)&&a.equals(b),exact=(b,r)=>{assert.equal(hash(b),r.sha256,r.path);assert.equal(b.length,r.bytes,r.path);};
 function replay(before,edits){let at=0,parts=[];assert.ok(Array.isArray(edits));for(const e of edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=at&&typeof e.before==='string'&&typeof e.after==='string'&&e.before!==e.after);const old=Buffer.from(e.before);assert.ok(same(before.subarray(e.offset,e.offset+old.length),old));parts.push(before.subarray(at,e.offset),Buffer.from(e.after));at=e.offset+old.length;}return Buffer.concat([...parts,before.subarray(at)]);}
 // Compare the registered historical support bytes while the caller independently
@@ -238,7 +240,26 @@ export function historicalRepairLiveSourceSuccessor({root}){
   exact(git(['show', liveA11y.commit + ':' + ref.path]), ref);
   add(ref);
  }
+ add(formFieldA11yRef);
+ const formFieldA11y = JSON.parse(physical(formFieldA11yRef.path));
+ assert.equal(formFieldA11y.schema_version, 1);
+ assert.equal(formFieldA11y.role, 'main-current-accessibility-caller-form-field-continuation');
+ assert.deepEqual(formFieldA11y.predecessor, liveA11yRef);
+ assert.equal(formFieldA11y.source_only, true);
+ assert.equal(formFieldA11y.historical_execution_reattributed, false);
+ assert.equal(formFieldA11y.g11_claim, 'not-passed');
+ assert.equal(git(['rev-list', '--parents', '-n', '1', formFieldA11y.commit]).toString().trim(),
+  formFieldA11y.commit + ' ' + formFieldA11y.parent);
+ git(['merge-base', '--is-ancestor', liveA11y.commit, formFieldA11y.parent]);
+ git(['merge-base', '--is-ancestor', formFieldA11y.commit, 'HEAD']);
+ assert.deepEqual(formFieldA11y.steps.map(step => step.before.path), activeA11yPaths);
+ assert.deepEqual(formFieldA11y.support.map(ref => ref.path), liveA11y.support.map(ref => ref.path.replace('-v2.json', '-v3.json')));
+ for (const ref of formFieldA11y.support) {
+  exact(git(['show', formFieldA11y.commit + ':' + ref.path]), ref);
+  add(ref);
+ }
  const liveA11ySteps = new Map(liveA11y.steps.map(step => [step.before.path, step]));
+ const formFieldA11ySteps = new Map(formFieldA11y.steps.map(step => [step.before.path, step]));
  const blobId = raw => createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex');
  const callerTransitions = callers.steps.map(({path, parent, commit, before, after, patch_sha256}) => {
   assert.equal(before.path, path);
@@ -264,13 +285,21 @@ export function historicalRepairLiveSourceSuccessor({root}){
    assert.deepEqual(latest.before, after);
    assert.equal(latest.after.path, path);
    const {parent: activeParent, commit: activeCommit} = liveA11y;
-   assert.equal(git(['log', '--format=%H', activeParent + '..HEAD', '--', path]).toString().trim(), activeCommit);
+   assert.equal(git(['log', '--format=%H', activeParent + '..' + formFieldA11y.parent, '--', path]).toString().trim(), activeCommit);
    assert.ok(same(git(['show', activeParent + ':' + path]), live));
    exact(git(['show', activeCommit + ':' + path]), latest.after);
    assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv',
     activeParent, activeCommit, '--', path])), latest.patch_sha256);
-   add(latest.after);
-   return {before, after: latest.after, accepted: [before, after, latest.after]};
+   const current = formFieldA11ySteps.get(path);
+   assert.deepEqual(current.before, latest.after);
+   assert.equal(current.after.path, path);
+   assert.equal(git(['log', '--format=%H', formFieldA11y.parent + '..HEAD', '--', path]).toString().trim(), formFieldA11y.commit);
+   exact(git(['show', formFieldA11y.parent + ':' + path]), current.before);
+   exact(git(['show', formFieldA11y.commit + ':' + path]), current.after);
+   assert.equal(hash(git(['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv',
+    formFieldA11y.parent, formFieldA11y.commit, '--', path])), current.patch_sha256);
+   add(current.after);
+   return {before, after: current.after, accepted: [before, after, latest.after, current.after]};
   }
   assert.ok(same(physical(path), live));
   add(after);
