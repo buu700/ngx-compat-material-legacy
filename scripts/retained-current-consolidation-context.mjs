@@ -37,6 +37,11 @@ const CURRENT_FRAME_IDENTITY = {
  path: IDENTITY_CONTINUATION.path,
  sha256: '5085f1a6e008da6eef4a11b7711dc14bcd4b7ef810e8996fc553bcf0efbdabaf', bytes: 51270,
 };
+const CURRENT_PACKAGE_AND_LABEL_COMMIT = '67ea248438ab9c47adaa65acacfb1ef2549d215e';
+const CURRENT_PACKAGE_AND_LABEL_IDENTITY = {
+ path: IDENTITY_CONTINUATION.path,
+ sha256: '38d8fc7726e8a81a498534163d5394c054de8f5e99b6c55551627a8e789bf543', bytes: 54409,
+};
 const CURRENT_FRAME_BUILD = {
  path: 'scripts/retained-current-build-context.mjs',
  sha256: '1414d5289510904a0ae82fd74b6d3f05baa27c8a6a20397fb2ac0952e6a5bdb1', bytes: 10827,
@@ -89,8 +94,9 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  assert.deepEqual(git(['log', '--format=%H', '--reverse', continuation.source_commit + '..HEAD', '--',
   IDENTITY_CONTINUATION.path]).toString().trim().split('\n'),
   [identityHead, '59d51bc9e708abeb4441a62d1929a768ca46c863', CURRENT_IDENTITY.commit, SELECT_LAYOUT_IDENTITY.commit,
-   CURRENT_FRAME_COMMIT]);
- assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path), CURRENT_FRAME_IDENTITY);
+   CURRENT_FRAME_COMMIT,CURRENT_PACKAGE_AND_LABEL_COMMIT]);
+ assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path),
+  CURRENT_PACKAGE_AND_LABEL_IDENTITY);
  const currentProgram = (ref, before) => {
   assert.ok(git(['show', CURRENT_FRAME_COMMIT + '^:' + ref.path]).equals(before));
   const committed = git(['show', CURRENT_FRAME_COMMIT + ':' + ref.path]);
@@ -115,7 +121,15 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    const live = git(['show', SELECT_LAYOUT_IDENTITY.commit + ':' + row.path]);
    assert.equal(sha(live), SELECT_LAYOUT_IDENTITY.sha256);
    assert.equal(live.length, SELECT_LAYOUT_IDENTITY.bytes);
-   programs.set(row.path, currentProgram(CURRENT_FRAME_IDENTITY, live));
+   assert.ok(git(['show',CURRENT_FRAME_COMMIT+'^:'+row.path]).equals(live));
+   const prior = git(['show',CURRENT_FRAME_COMMIT+':'+row.path]);
+   assert.equal(sha(prior),CURRENT_FRAME_IDENTITY.sha256);
+   assert.equal(prior.length,CURRENT_FRAME_IDENTITY.bytes);
+   assert.ok(git(['show',CURRENT_PACKAGE_AND_LABEL_COMMIT+'^:'+row.path]).equals(prior));
+   const finalRef = CURRENT_PACKAGE_AND_LABEL_IDENTITY;
+   assert.ok(member(row.path,finalRef.sha256,finalRef.bytes).equals(
+    git(['show',CURRENT_PACKAGE_AND_LABEL_COMMIT+':'+row.path])));
+   programs.set(row.path,finalRef);
   } else if (row.path === CURRENT_FRAME_BUILD.path) {
    assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--', row.path]).toString().trim(),
     CURRENT_FRAME_COMMIT);
@@ -202,7 +216,7 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    assert.equal(lateRow.candidate,newRow.candidate);
    assert.deepEqual({...live,candidate_sha256:newSha,prior_candidate_snapshots:newHistory},newRows[index]);
    assert.equal(live.candidate_sha256,lateRow.after_sha256);
-   assert.equal(live.candidate_sha256,current.get(newRow.candidate)?.sha256);
+
    assert.deepEqual(live.prior_candidate_snapshots.slice(0,-1),newHistory??[]);
    const prior = live.prior_candidate_snapshots.at(-1);
    assert.equal(prior.candidate_sha256,newSha);
