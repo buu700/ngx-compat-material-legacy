@@ -759,6 +759,8 @@ class CurrentSassToolReferences:
                  'current disabled interaction source decisions',2),
                 ('dialog-naming-and-peer-trusted-types','d92cee355b3af74e9e6f00d5ccb406a904e48bf8aa5c687e18c7edfbef0c43c9',1121,
                  'current dialog naming and peer trusted types source reviews',2),
+                ('animation-import-dependency','9e5d2c2356bb8091d548b7cb32d80fe9f1b32550c61355ff171c88b9d4333a07',1052,
+                 'current animation import dependency source decision',1),
             )
             for subject, sha256, size, role, count in component_reviews:
                 name = 'main-current-'+subject
