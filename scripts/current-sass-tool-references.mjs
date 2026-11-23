@@ -256,6 +256,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'0ba90de304d420712ba21fc948553258758ccea9639ee2de0b0cb414017812d7',bytes:8517};
   const retainedCurrentToolsRef={path:'compatibility/rc/main-retained-review-and-sass-verifier-tool-source-v1.json',
    sha256:'0806cecc46b5d423924d239071c0bb4fd2086c7e3c7e5ef959777ef67d87fb9b',bytes:10939};
+  const packedSassLaunchersRef={path:'compatibility/rc/main-packed-sass-launcher-source-v1.json',sha256:'ab7d2b0eef8357c197df42c8b6f8cd515a3d10b57a2bc2d95bbbd253d84ff0b8',bytes:4481};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -370,6 +371,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     [
      'compatibility/rc/main-current-retained-and-sass-programs-v1.json',
      'scripts/current-inventory-source-subject.mjs',
+    ],
+   ]],
+   [packedSassLaunchersRef,'main packed Sass launcher source transitions',[
+    [
+     'scripts/sass-spinner-snack-gate-integration.mjs',
+     'scripts/select-program-transition-source-v2.mjs',
+     'scripts/select_program_transition_source_v2.py',
+    ],
+    [
+     'scripts/sass-ordinary-control-gate.mjs',
+     'scripts/sass-private-card-gate.mjs',
+     'scripts/sass_ordinary_control_gate.py',
+    ],
+    [
+     'scripts/sass_private_card_gate.py',
     ],
    ]],
   ];
