@@ -237,50 +237,83 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const packagePath='projects/ngx-material-legacy/package.json',packageImage=readEvidenceMember(root,packagePath);
  const version=JSON.parse(packageImage).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
  if(line==='main'){
-  const packet=JSON.parse(member({path:'compatibility/rc/main-chromium-verifier-tool-source-v1.json',
-   sha256:'a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes:4486}));
-  assert.equal(packet.schema_version,1);
-  assert.equal(packet.role,'main-chromium-verifier-tool-source-transitions');
-  assert.equal(packet.line,'main');
-  assert.equal(packet.source_scope_only,true);
-  assert.equal(packet.artifact_or_audit_admission_granted,false);
-  const paths=[
-   ['scripts/browser-required-cells.mjs','tests/browser-required-chromium-transport.mjs'],
-   ['scripts/checkbox-timer-lifetime-fixture.mjs'],
-   ['compatibility/rc/main-browser-chromium-transport-source-v1.json','scripts/browser-reference-source.mjs',
-    'scripts/browser-zone-source-successor.mjs','tests/browser_reference_independent_support.py',
-    'tests/test_browser_reference_independent_metadata.py'],
+  const transportRef={path:'compatibility/rc/main-chromium-verifier-tool-source-v1.json',
+   sha256:'a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes:4486};
+  const sessionRef={path:'compatibility/rc/main-browser-release-session-verifier-tool-source-v1.json',
+   sha256:'02fc64ccdee3bad96a1ff8f4c3d966a2ef89f4a4b31c93a1e24f447c624664bc',bytes:3680};
+  const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
+   'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
+  const packets=[
+   [transportRef,'main-chromium-verifier-tool-source-transitions',[
+    ['scripts/browser-required-cells.mjs','tests/browser-required-chromium-transport.mjs'],
+    ['scripts/checkbox-timer-lifetime-fixture.mjs'],
+    ['compatibility/rc/main-browser-chromium-transport-source-v1.json',...readerPaths],
+   ]],
+   [sessionRef,'main-browser-release-session-verifier-tool-source-transitions',[
+    ['scripts/browser-required-cells.mjs'],
+    ['compatibility/rc/main-browser-release-session-source-v1.json',...readerPaths],
+   ]],
   ];
-  const additions=new Set([paths[0][1],paths[2][0]]);
+  const additions=new Set(['tests/browser-required-chromium-transport.mjs',
+   'compatibility/rc/main-browser-chromium-transport-source-v1.json',
+   'compatibility/rc/main-browser-release-session-source-v1.json']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
-  assert.deepEqual(packet.steps.map(step=>step.updates.map(row=>row.path)),paths);
-  let preceding=packet.steps[0].parent;
-  for(const {parent,commit,updates} of packet.steps){
-   assert.equal(parent,preceding);
-   assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
-   git('merge-base','--is-ancestor',commit,'HEAD');
-   assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),updates.map(row=>row.path));
-   for(const {path,before,after} of updates){
-    assert.equal(after.path,path);
-    assert.deepEqual(git('log','--format=%H','--reverse',parent+'..HEAD','--',path).split('\n'),[commit]);
-    const source=gitImages(root,[{commit,path},...(before===null?[]:[{commit:parent,path}])]);
-    const current=source.get(commit+':'+path);
-    matches(current,after);
-    assert.ok(equalBytes(read(path),current));
-    if(before===null){
-     assert.ok(additions.has(path));
-     assert.equal(git('ls-tree','--name-only',parent,'--',path),'');
-    }else{
-     assert.equal(before.path,path);
-     assert.ok(!additions.has(path)&&!verifierSassReaders.has(path));
-     const old=source.get(parent+':'+path);
-     matches(old,before);
-     verifierSassReaders.set(path,{before,after,old,current,base:parent,commits:[commit],
-      comparisons:new Map([[before.sha256,{ref:before,bytes:old,commit:parent}]])});
+  const frames=new Map();
+  let previousRef, previousTip;
+  for(const [ref,role,paths] of packets){
+   const packet=JSON.parse(member(ref));
+   assert.equal(packet.schema_version,1);
+   assert.equal(packet.role,role);
+   assert.equal(packet.line,'main');
+   assert.equal(packet.source_scope_only,true);
+   assert.equal(packet.artifact_or_audit_admission_granted,false);
+   assert.deepEqual(packet.previous,previousRef);
+   assert.deepEqual(packet.steps.map(step=>step.updates.map(row=>row.path)),paths);
+   let preceding=packet.steps[0].parent;
+   if(previousTip)git('merge-base','--is-ancestor',previousTip,preceding);
+   for(const {parent,commit,updates} of packet.steps){
+    assert.equal(parent,preceding);
+    assert.equal(git('rev-list','--parents','-n','1',commit),commit+' '+parent);
+    git('merge-base','--is-ancestor',commit,'HEAD');
+    assert.deepEqual(git('diff','--name-only','--no-renames',parent,commit).split('\n'),updates.map(row=>row.path));
+    for(const {path,before,after} of updates){
+     assert.equal(after.path,path);
+     const source=gitImages(root,[{commit,path},...(before===null?[]:[{commit:parent,path}])]);
+     const current=source.get(commit+':'+path);
+     matches(current,after);
+     const frame=frames.get(path);
+     if(before===null){
+      assert.ok(additions.has(path)&&!frame);
+      assert.equal(git('ls-tree','--name-only',parent,'--',path),'');
+      frames.set(path,{before,after,current,base:parent,commits:[commit],comparisons:new Map()});
+     }else{
+      assert.equal(before.path,path);
+      assert.ok(!additions.has(path));
+      const old=source.get(parent+':'+path);
+      matches(old,before);
+      if(frame){
+       assert.deepEqual(before,frame.after);
+       assert.ok(equalBytes(old,frame.current));
+       frame.comparisons.set(before.sha256,{ref:before,bytes:old,commit:parent});
+       frame.commits.push(commit);
+       frame.after=after;
+       frame.current=current;
+      }else{
+       frames.set(path,{before,after,old,current,base:parent,commits:[commit],
+        comparisons:new Map([[before.sha256,{ref:before,bytes:old,commit:parent}]])});
+      }
+     }
     }
+    preceding=commit;
    }
-   preceding=commit;
+   previousTip=preceding;
+   previousRef=ref;
+  }
+  for(const [path,frame] of frames){
+   assert.deepEqual(git('log','--format=%H','--reverse',frame.base+'..HEAD','--',path).split('\n'),frame.commits);
+   assert.ok(equalBytes(read(path),frame.current));
+   if(frame.before!==null)verifierSassReaders.set(path,frame);
   }
  }
  const loadBrowserReaders=()=>{
@@ -611,6 +644,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     'Current individual initialization and tab navigation source reviews',4],
    ['explicit-change-detection','67a588bc15756911ca930cafe5ec7ffdaaf892ef19b0c789b1fee98867871811',1848,
     'current explicit change detection source reviews',17],
+   ['disabled-interaction','359b376f781cffe32ad3cfbd65f387ee795b7b2e33f3748928e8a4f2d6a2ce9f',1088,
+    'current disabled interaction source decisions',2],
   ];
   for(const [subject,sha256,bytes,role,count] of componentReviews){
    const name='main-current-'+subject;

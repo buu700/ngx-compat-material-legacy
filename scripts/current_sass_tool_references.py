@@ -308,49 +308,80 @@ class CurrentSassToolReferences:
         self.line = '21.x' if version.startswith('21.') else 'main' if version.startswith('22.') else None
         assert self.line is not None
         if self.line == 'main':
-            browser_tools = json.loads(self._member(dict(path='compatibility/rc/main-chromium-verifier-tool-source-v1.json',
-                sha256='a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes=4486)))
-            assert browser_tools['schema_version'] == 1 and browser_tools['line'] == 'main'
-            assert browser_tools['role'] == 'main-chromium-verifier-tool-source-transitions'
-            assert browser_tools['source_scope_only'] is True and browser_tools['artifact_or_audit_admission_granted'] is False
-            browser_paths = [
-                ['scripts/browser-required-cells.mjs','tests/browser-required-chromium-transport.mjs'],
-                ['scripts/checkbox-timer-lifetime-fixture.mjs'],
-                ['compatibility/rc/main-browser-chromium-transport-source-v1.json','scripts/browser-reference-source.mjs',
-                 'scripts/browser-zone-source-successor.mjs','tests/browser_reference_independent_support.py',
-                 'tests/test_browser_reference_independent_metadata.py'],
-            ]
-            additions = {browser_paths[0][1],browser_paths[2][0]}
+            transport_ref = dict(path='compatibility/rc/main-chromium-verifier-tool-source-v1.json',
+                sha256='a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes=4486)
+            session_ref = dict(path='compatibility/rc/main-browser-release-session-verifier-tool-source-v1.json',
+                sha256='02fc64ccdee3bad96a1ff8f4c3d966a2ef89f4a4b31c93a1e24f447c624664bc',bytes=3680)
+            reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
+                'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
+            browser_packets = (
+                (transport_ref,'main-chromium-verifier-tool-source-transitions',[
+                    ['scripts/browser-required-cells.mjs','tests/browser-required-chromium-transport.mjs'],
+                    ['scripts/checkbox-timer-lifetime-fixture.mjs'],
+                    ['compatibility/rc/main-browser-chromium-transport-source-v1.json',*reader_paths],
+                ]),
+                (session_ref,'main-browser-release-session-verifier-tool-source-transitions',[
+                    ['scripts/browser-required-cells.mjs'],
+                    ['compatibility/rc/main-browser-release-session-source-v1.json',*reader_paths],
+                ]),
+            )
+            additions = {'tests/browser-required-chromium-transport.mjs',
+                'compatibility/rc/main-browser-chromium-transport-source-v1.json',
+                'compatibility/rc/main-browser-release-session-source-v1.json'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
-            assert [[row['path'] for row in step['updates']] for step in browser_tools['steps']] == browser_paths
-            preceding = browser_tools['steps'][0]['parent']
-            for transport_step in browser_tools['steps']:
-                parent, commit, updates = (transport_step[key] for key in ('parent','commit','updates'))
-                assert parent == preceding
-                assert browser_git('rev-list','--parents','-n','1',commit).split() == [commit,parent]
-                browser_git('merge-base','--is-ancestor',commit,'HEAD')
-                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == [
-                    row['path'] for row in updates]
-                for update in updates:
-                    path, before, after = (update[key] for key in ('path','before','after'))
-                    assert after['path'] == path
-                    assert browser_git('log','--format=%H','--reverse',parent+'..HEAD','--',path).splitlines() == [commit]
-                    revisions = (commit,) if before is None else (parent,commit)
-                    source = _git_images(self.root,[dict(commit=revision,path=path) for revision in revisions])
-                    current = source[commit,path]
-                    _matches(current,after)
-                    assert self._read(path) == current
-                    if before is None:
-                        assert path in additions and not browser_git('ls-tree','--name-only',parent,'--',path)
-                    else:
-                        assert before['path'] == path and path not in additions and path not in self._verifier_sass_readers
-                        old = source[parent,path]
-                        _matches(old,before)
-                        self._verifier_sass_readers[path] = (before,after,old,current,parent,[commit],
-                            {before['sha256']:(before,old,parent)})
-                preceding = commit
+            frames = {}
+            previous_ref = previous_tip = None
+            for ref, role, paths in browser_packets:
+                browser_tools = json.loads(self._member(ref))
+                assert browser_tools['schema_version'] == 1 and browser_tools['line'] == 'main'
+                assert browser_tools['role'] == role and browser_tools.get('previous') == previous_ref
+                assert browser_tools['source_scope_only'] is True and browser_tools['artifact_or_audit_admission_granted'] is False
+                assert [[row['path'] for row in step['updates']] for step in browser_tools['steps']] == paths
+                preceding = browser_tools['steps'][0]['parent']
+                if previous_tip:
+                    browser_git('merge-base','--is-ancestor',previous_tip,preceding)
+                for step in browser_tools['steps']:
+                    parent, commit, updates = (step[key] for key in ('parent','commit','updates'))
+                    assert parent == preceding
+                    assert browser_git('rev-list','--parents','-n','1',commit).split() == [commit,parent]
+                    browser_git('merge-base','--is-ancestor',commit,'HEAD')
+                    assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == [
+                        row['path'] for row in updates]
+                    for update in updates:
+                        path, before, after = (update[key] for key in ('path','before','after'))
+                        assert after['path'] == path
+                        revisions = (commit,) if before is None else (parent,commit)
+                        source = _git_images(self.root,[dict(commit=revision,path=path) for revision in revisions])
+                        current = source[commit,path]
+                        _matches(current,after)
+                        frame = frames.get(path)
+                        if before is None:
+                            assert path in additions and frame is None
+                            assert not browser_git('ls-tree','--name-only',parent,'--',path)
+                            frames[path] = (None,after,None,current,parent,[commit],{})
+                        else:
+                            assert before['path'] == path and path not in additions
+                            old = source[parent,path]
+                            _matches(old,before)
+                            if frame is None:
+                                frames[path] = (before,after,old,current,parent,[commit],
+                                    {before['sha256']:(before,old,parent)})
+                            else:
+                                first, prior, initial, prior_image, base, commits, comparisons = frame
+                                assert before == prior and old == prior_image
+                                comparisons[before['sha256']] = (before,old,parent)
+                                frames[path] = (first,after,initial,current,base,[*commits,commit],comparisons)
+                    preceding = commit
+                previous_tip = preceding
+                previous_ref = ref
+            for path, frame in frames.items():
+                before, _, _, current, base, commits, _ = frame
+                assert browser_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines() == commits
+                assert self._read(path) == current
+                if before is not None:
+                    self._verifier_sass_readers[path] = frame
             packet = json.loads(self._member(dict(path='compatibility/rc/main-browser-fixture-reader-continuation-v1.json',
                 sha256='a293f5539eda3f03c815daf673668d801b0a19351411ba7abab74520ee8a6c92', bytes=2887)))
             assert packet['role'] == 'main-current-browser-fixture-reader-continuation'
@@ -673,6 +704,8 @@ class CurrentSassToolReferences:
                  'Current individual initialization and tab navigation source reviews',4),
                 ('explicit-change-detection','67a588bc15756911ca930cafe5ec7ffdaaf892ef19b0c789b1fee98867871811',1848,
                  'current explicit change detection source reviews',17),
+                ('disabled-interaction','359b376f781cffe32ad3cfbd65f387ee795b7b2e33f3748928e8a4f2d6a2ce9f',1088,
+                 'current disabled interaction source decisions',2),
             )
             for subject, sha256, size, role, count in component_reviews:
                 name = 'main-current-'+subject
