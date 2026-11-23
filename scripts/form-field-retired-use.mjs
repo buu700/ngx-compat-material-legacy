@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {realpathSync} from 'node:fs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 export const FORM_FIELD_RETIRED_ROLE={file:'legacy-form-field/form-field.ts',module:'@angular/core',symbol:'AfterViewChecked'};
 const path='projects/ngx-material-legacy/'+FORM_FIELD_RETIRED_ROLE.file;
@@ -22,6 +23,7 @@ const motion = {
  sha256: 'e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931',
  diffSha256: '3f6a2cc4803c2395d7def3c5694a0f4c0f1ea7d15e1464be74e6bd1c804b9a93',
 };
+const peerStateCommit = 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a';
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const parent='d0b99b5b6975859ca4eff8aa55dd97e4dfeb4749',commit='a798ff9c58cdd539f115eda00b7cdd898d035353';
@@ -45,21 +47,32 @@ function qualify({root,current,readMember}){
  const expected=currentBefore.toString().replace("import {afterFormFieldRender} from './internal/after-form-field-render';", "import {afterFormFieldRender} from './internal/after-form-field-render';\nimport {nextLegacyHintId} from './internal/hint-id';").replace('  readonly _hintLabelId: string = `mat-hint-${nextUniqueId++}`;', '  // Reserve the historical field counter position used by the separate label ID.\n  readonly _hintLabelId: string = (nextUniqueId++, nextLegacyHintId());');
  assert.equal(currentAfter.toString(),expected,'unreviewed form-field retirement source delta');
  // The provider change only continues the evidence for the retired AfterViewChecked use.
- const later = git('log', '--format=%H', '--reverse', currentEpoch + '..HEAD', '--', path).toString().trim();
+ const later = git('log', '--format=%H', '--reverse', currentEpoch + '..HEAD', '--', path)
+  .toString().trim().split('\n').filter(Boolean);
+ let peerState;
  let source = currentAfter;
- if (later) {
-  assert.equal(later, motion.commit, 'unqualified form-field retirement source epoch');
+ if (later.length) {
+  assert.deepEqual(later, later.includes(peerStateCommit) ? [motion.commit, peerStateCommit] : [motion.commit],
+   'unqualified form-field retirement source epoch');
   assert.equal(git('rev-parse', motion.commit + '^').toString().trim(), motion.parent);
   assert.ok(equal(git('show', motion.parent + ':' + path), currentAfter));
   assert.equal(hash(git('diff', '--no-ext-diff', '--full-index', motion.parent, motion.commit, '--', path)),
     motion.diffSha256);
   source = git('show', motion.commit + ':' + path);
   assert.equal(hash(source), motion.sha256);
+  if (later.length === 2) {
+   peerState = currentMainFormFieldPeerStateSource(root);
+   const transition = peerState.getTransition(path);
+   assert.deepEqual(transition.before, {path, sha256: hash(source), bytes: source.length});
+   source = git('show', peerStateCommit + ':' + path);
+   assert.deepEqual(transition.after, {path, sha256: hash(source), bytes: source.length});
+  }
  }
  const sourceHash = hash(source);
  const physical = member => readEvidenceMember(root, member);
  const sweep = () => {
   assert.equal(realpathSync(root), root);
+  peerState?.assertPhysical();
   assert.ok(equal(physical(path), source), 'changed form-field source frame');
   assert.equal(hash(physical(proof.path)), proof.sha256, 'changed form-field review frame');
  };
@@ -75,6 +88,7 @@ function qualify({root,current,readMember}){
  assert.equal(hash(oldLedger),'1ee2b18b6fbcf835a928be1cd4bdab5813d244ea459017cfa7bac109408b9884');
  const original=JSON.parse(oldLedger).symbol_uses.filter(equalRole);assert.equal(original.length,1);assert.equal(original[0].candidate_source_sha256,hash(before));assert.equal(original[0].occurrences.length,1);assert.deepEqual(original[0].occurrences,[{kind:'named-import',local_name:'AfterViewChecked',type_only:false,line:17}]);
  assert.ok(equal(checked(path, sourceHash), source));
+ if (peerState) for (const ref of peerState.bound) checked(ref.path, ref.sha256);
  const validateCurrent = () => {
   assert.equal(current.source_files.filter(member => member.path === path && member.sha256 === sourceHash).length,
     1, 'unqualified form-field retirement source epoch');
