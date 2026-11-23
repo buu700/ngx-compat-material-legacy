@@ -773,6 +773,7 @@ export async function withChromium(origin, fn, options = {}) {
     'about:blank',
   ], {stdio: ['ignore', 'ignore', 'pipe']});
   let log = '';
+  let browserWs;
   chrome.stderr.on('data', chunk => { log += chunk; });
   try {
     let version = null;
@@ -780,7 +781,8 @@ export async function withChromium(origin, fn, options = {}) {
       try {
         const endpoint=announcedChromeEndpoint(log,requestedPort);
         if(!endpoint){await sleep(100);continue;}
-        const response = await fetch(`http://127.0.0.1:${endpoint.port}/json/version`);
+        const response = await fetch(`http://127.0.0.1:${endpoint.port}/json/version`,
+          {signal: AbortSignal.timeout(2000)});
         if(response.ok){
           const observed=await response.json();
           if(!debuggerMatchesChild(observed,endpoint))throw Error('debugger does not belong to Chromium child');
@@ -790,27 +792,46 @@ export async function withChromium(origin, fn, options = {}) {
       await sleep(250);
     }
     if (!version) throw new Error(`Chromium did not open a debugging port\n${log.slice(-500)}`);
-    const browserWs = new WebSocket(version.webSocketDebuggerUrl);
-    await new Promise((resolveOpen, rejectOpen) => {
-      browserWs.addEventListener('open', resolveOpen);
-      browserWs.addEventListener('error', () => rejectOpen(new Error('chromium socket error')));
-    });
+    browserWs = new WebSocket(version.webSocketDebuggerUrl);
+    await once(browserWs, 'open', {signal: AbortSignal.timeout(10000)});
     let nextId = 0;
     const pending = new Map();
+    browserWs.addEventListener('close', () => {
+      for (const waiter of pending.values()) {
+        clearTimeout(waiter.timer);
+        waiter.reject(new Error('Chromium CDP socket closed'));
+      }
+      pending.clear();
+    }, {once: true});
     browserWs.addEventListener('message', event => {
       const message = JSON.parse(event.data);
       const waiter = pending.get(message.id);
       if (!waiter) return;
       pending.delete(message.id);
+      clearTimeout(waiter.timer);
       if (message.error) waiter.reject(new Error(JSON.stringify(message.error)));
       else waiter.resolve(message.result);
     });
     const send = (method, params = {}, sessionId) => new Promise((resolveSend, rejectSend) => {
+      if (browserWs.readyState !== WebSocket.OPEN) {
+        rejectSend(new Error('Chromium CDP socket is not open'));
+        return;
+      }
       const id = ++nextId;
-      pending.set(id, {resolve: resolveSend, reject: rejectSend});
       const payload = {id, method, params};
       if (sessionId) payload.sessionId = sessionId;
-      browserWs.send(JSON.stringify(payload));
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        rejectSend(new Error(`Chromium CDP did not respond to ${method}`));
+      }, 20000);
+      pending.set(id, {resolve: resolveSend, reject: rejectSend, timer});
+      try {
+        browserWs.send(JSON.stringify(payload));
+      } catch (error) {
+        pending.delete(id);
+        clearTimeout(timer);
+        rejectSend(error);
+      }
     });
     const {targetId} = await send('Target.createTarget', {url: 'about:blank'});
     const attached = await send('Target.attachToTarget', {targetId, flatten: true});
@@ -843,8 +864,8 @@ export async function withChromium(origin, fn, options = {}) {
       port,
       binary: bin,
     }});
-    browserWs.close();
   } finally {
+    browserWs?.close();
     chrome.kill();
   }
 }
@@ -1079,8 +1100,7 @@ async function waitReady(driver, expectedZoneless) {
   throw new Error(`lab did not become ready: ${last}`);
 }
 
-async function runCells(driver, ids) {
-  const outcomes = [];
+async function runCells(driver, ids, outcomes) {
   for (const id of ids) {
     const parts = id.split('/');
     const family = parts[4];
@@ -1100,7 +1120,6 @@ async function runCells(driver, ids) {
     outcomes.push({id, ok, evidence: status && status.evidence ? status.evidence : 'no probe result'});
     console.log(`${ok ? 'executed' : 'failed'} ${id} ${status && status.evidence ? status.evidence : ''}`);
   }
-  return outcomes;
 }
 
 async function runCsp(driver, origin, ids) {
@@ -1177,7 +1196,7 @@ export async function executeIds(tarball, ids) {
         const observation = await waitReady(driver, expectedZoneless);
         const previous = engines[engine]?.zoneModeObservations || [];
         engines[engine] = {...driver.browser, zoneModeObservations: [...previous, {line: 'main', requestedRuntime: runtime, observed: observation}]};
-        outcomes.push(...await runCells(driver, bucket));
+        await runCells(driver, bucket, outcomes);
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -1242,7 +1261,7 @@ export async function main(argv) {
         const observation = await waitReady(driver, expectedZoneless);
         const previous = browsers[engine]?.zoneModeObservations || [];
         browsers[engine] = {...driver.browser, zoneModeObservations: [...previous, {line, requestedRuntime: runtime, observed: observation}]};
-        outcomes.push(...await runCells(driver, ids.filter(id => !id.endsWith('/csp-nonce'))));
+        await runCells(driver, ids.filter(id => !id.endsWith('/csp-nonce')), outcomes);
         if (engine === 'chromium') {
           outcomes.push(...await runCsp(driver, origin, ids.filter(id => id.endsWith('/csp-nonce'))));
         }
