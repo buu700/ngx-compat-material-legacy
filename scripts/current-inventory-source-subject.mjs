@@ -141,6 +141,13 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    {path:'scripts/upstream-test-import-cleanup-evidence.mjs',sha256:'86f418b0bf1168fbbbbde3413f2a3b8c5635b340b51327f57bbbfd6ff291c4ce',bytes:21875}],
  ].map(([path,before,after]) =>
   ({path,before,after,source_parent:dialogReaderParent,source_commit:dialogReaderCommit}));
+ const dialogProductProgram={
+  path:'scripts/retained-current-context-identity.mjs',
+  before:{path:'scripts/retained-current-context-identity.mjs',sha256:'c9ddf22757ec7bd685f86f1ef4891ed05ac8c83852aea296f9fad742e63db18c',bytes:54549},
+  after:{path:'scripts/retained-current-context-identity.mjs',sha256:'cd4a17a7bc62931a5494f1d26fe94973ae953b44a2a7e73e4820466496dde57b',bytes:56180},
+  source_parent:'5d65d87382e933b3a89f2e3d6bb7bb619a087d6e',
+  source_commit:'83efc1f217a00783d09b5318ecde72184b2db6ee',
+ };
  const dialogSassRef={path:'compatibility/rc/main-current-dialog-historical-sass-readers-v1.json',
   sha256:'eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac',bytes:5790};
  const dialogDensityRef={path:'compatibility/rc/main-current-dialog-density-source-v1.json',
@@ -169,7 +176,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   updates.map(row=>({...row,source_parent:parent,source_commit:commit})));
  const activeProgramSteps=new Map();
  const chipProgram={...chipUpdate,source_parent:chipStep.parent,source_commit:chipStep.commit};
- for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,...dialogPrograms,...dialogSassPrograms,
+ for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,...dialogPrograms,dialogProductProgram,...dialogSassPrograms,
   ...dialogDensityPrograms]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
