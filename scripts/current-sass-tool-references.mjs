@@ -453,6 +453,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(tooltipOwned.before,tooltipAria.step.after);
   assert.deepEqual(tooltipOwned.steps.map(step=>step.changed_sha_ids.length),[6,2]);
   dispositionLedger.steps.push(...tooltipOwned.steps);
+  const packedBehavior=JSON.parse(member({path:'compatibility/rc/main-current-packed-behavior-reader-v1.json',
+   sha256:'c0c3533cf7ea0c50fcb53828b06847efa4336e364eaf16d4741dfcd0c77f4f15',bytes:1950}));
+  assert.equal(packedBehavior.schema_version,1);
+  assert.equal(packedBehavior.role,'main-current-packed-behavior-reader');
+  assert.equal(packedBehavior.line,'main');
+  assert.equal(packedBehavior.source_only,true);
+  assert.equal(packedBehavior.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(packedBehavior.before,tooltipOwned.steps.at(-1).after);
+  assert.equal(packedBehavior.step.changed_sha_ids.length,8);
+  dispositionLedger.steps.push(packedBehavior.step);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
@@ -639,6 +649,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     verifierPrograms.set(row.path,{path:row.path,before:previous?.before??row.before,steps:[...(previous?.steps??[]),step]});
    }
   }
+  const {path:packedBehaviorPath,...packedBehaviorStep}=packedBehavior.program;
+  assert.equal(packedBehaviorPath,'scripts/upstream-artifact-behavior-evidence.mjs');
+  const packedBehaviorProgram=verifierPrograms.get(packedBehaviorPath);
+  assert.deepEqual(packedBehaviorProgram.steps.at(-1).after,packedBehaviorStep.before);
+  packedBehaviorProgram.steps.push(packedBehaviorStep);
   const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
   assert.ok(!verifierPrograms.has(historicalPath));
   verifierPrograms.set(historicalPath,{path:historicalPath,before:historicalBefore,

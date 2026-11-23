@@ -529,6 +529,14 @@ class CurrentSassToolReferences:
             assert tooltip_owned['before'] == tooltip_aria['step']['after']
             assert [len(step['changed_sha_ids']) for step in tooltip_owned['steps']] == [6,2]
             disposition_ledger['steps'].extend(tooltip_owned['steps'])
+            packed_behavior = json.loads(self._member(dict(path='compatibility/rc/main-current-packed-behavior-reader-v1.json',
+                sha256='c0c3533cf7ea0c50fcb53828b06847efa4336e364eaf16d4741dfcd0c77f4f15', bytes=1950)))
+            assert packed_behavior['schema_version'] == 1 and packed_behavior['line'] == 'main'
+            assert packed_behavior['role'] == 'main-current-packed-behavior-reader'
+            assert packed_behavior['source_only'] is True and packed_behavior['artifact_or_audit_admission_granted'] is False
+            assert packed_behavior['before'] == tooltip_owned['steps'][-1]['after']
+            assert len(packed_behavior['step']['changed_sha_ids']) == 8
+            disposition_ledger['steps'].append(packed_behavior['step'])
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
@@ -714,6 +722,12 @@ class CurrentSassToolReferences:
                     verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
                         steps=[*(prior_program['steps'] if prior_program else []),step])
             historical_program = historical_reader['reader']
+            packed_behavior_program = packed_behavior['program']
+            packed_behavior_path = packed_behavior_program['path']
+            assert packed_behavior_path == 'scripts/upstream-artifact-behavior-evidence.mjs'
+            assert verifier_programs[packed_behavior_path]['steps'][-1]['after'] == packed_behavior_program['before']
+            verifier_programs[packed_behavior_path]['steps'].append(
+                {key:value for key,value in packed_behavior_program.items() if key != 'path'})
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,
