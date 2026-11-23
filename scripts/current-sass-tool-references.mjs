@@ -299,6 +299,36 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   specInventoryMatrix = currentInventory.matrix_spec_inventory_owner;
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
+  const apiTerminal=JSON.parse(member({path:'compatibility/rc/main-autocomplete-control-api-programs-v1.json',sha256:'93b2d10c5c63531c2230bce252ea5310f7655bc438792bfbc12219ac4a7b4734',bytes:4402}));
+  assert.equal(apiTerminal.schema_version,1);
+  assert.equal(apiTerminal.role,'main-autocomplete-control-api-verification-programs');
+  assert.equal(apiTerminal.line,'main');
+  assert.equal(apiTerminal.source_only,true);
+  assert.equal(apiTerminal.historical_programs_executed,false);
+  assert.equal(apiTerminal.artifact_or_audit_admission_granted,false);
+  const {source_parent:apiTerminalParent,source_commit:apiTerminalCommit,programs:apiTerminalPrograms}=apiTerminal;
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',apiTerminalCommit]).toString().trim(),
+   apiTerminalCommit+' '+apiTerminalParent);
+  inventoryGit(['merge-base','--is-ancestor',apiTerminalCommit,'HEAD']);
+  assert.equal(new Set(apiTerminalPrograms.map(row=>row.path)).size,9);
+  assert.deepEqual(inventoryGit(['diff','--name-status','--no-renames',apiTerminalParent,apiTerminalCommit,'--','scripts'])
+   .toString().trim().split('\n'),apiTerminalPrograms.map(row=>(row.before?'M':'A')+'\t'+row.path));
+  const apiTerminalImages=gitImages(root,apiTerminalPrograms.flatMap(({path,before})=>[
+   ...(before?[{commit:apiTerminalParent,path}]:[]),{commit:apiTerminalCommit,path}]));
+  for(const {path,before,after} of apiTerminalPrograms){
+   assert.equal(after.path,path);
+   assert.equal(inventoryGit(['log','--format=%H',apiTerminalParent+'..HEAD','--',path]).toString().trim(),apiTerminalCommit);
+   const current=apiTerminalImages.get(apiTerminalCommit+':'+path);
+   matches(current,after);
+   assert.ok(equalBytes(read(path),current));
+   if(before){
+    assert.equal(before.path,path);
+    const old=apiTerminalImages.get(apiTerminalParent+':'+path);
+    matches(old,before);
+    terminalSassReaders.set(path,{before,after,old,current,base:apiTerminalParent});
+   }
+  }
+
   const apiRuntime = JSON.parse(member({path:'compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
    sha256:'591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58',bytes:6394}));
   assert.equal(apiRuntime.role,'main-current-packed-api-node-runtime-followup');
@@ -319,7 +349,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.match(path,/^scripts\/api-[a-z-]+\.mjs$/);
    assert.equal(path,before.path);
    assert.equal(path,after.path);
-   assert.equal(inventoryGit(['log','--format=%H',apiParent+'..HEAD','--',path]).toString().trim(),apiCommit);
+   assert.equal(inventoryGit(['log','--format=%H',apiParent+'..'+toolHistoryEnd(path),'--',path]).toString().trim(),apiCommit);
    const old=apiImages.get(apiParent+':'+path),current=apiImages.get(apiCommit+':'+path);
    matches(old,before);
    matches(current,after);
@@ -461,7 +491,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const nodeApi=nodeApiReaders.get(path);
    if(nodeApi)assert.deepEqual(after,nodeApi.before);
    const expectedCommits=nodeApi?[...commits,nodeApi.commit]:commits;
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',admissionBase+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',admissionBase+'..'+toolHistoryEnd(path),'--',path])
     .toString().trim().split('\n'), expectedCommits);
    const current = admissionImages.get(admissionTip+':'+path);
    matches(current, after);

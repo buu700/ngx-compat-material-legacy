@@ -397,6 +397,35 @@ class CurrentSassToolReferences:
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
                                                cwd=self.root, env=bidi_env, text=True)
 
+            api_terminal = json.loads(self._member(dict(path='compatibility/rc/main-autocomplete-control-api-programs-v1.json', sha256='93b2d10c5c63531c2230bce252ea5310f7655bc438792bfbc12219ac4a7b4734', bytes=4402)))
+            assert api_terminal['schema_version'] == 1 and api_terminal['role'] == 'main-autocomplete-control-api-verification-programs'
+            assert api_terminal['line'] == 'main' and api_terminal['source_only'] is True
+            assert api_terminal['historical_programs_executed'] is False and api_terminal['artifact_or_audit_admission_granted'] is False
+            api_terminal_parent, api_terminal_commit = api_terminal['source_parent'], api_terminal['source_commit']
+            assert admission_git('rev-list', '--parents', '-n', '1', api_terminal_commit).split() == [
+                api_terminal_commit, api_terminal_parent]
+            admission_git('merge-base', '--is-ancestor', api_terminal_commit, 'HEAD')
+            assert len({row['path'] for row in api_terminal['programs']}) == 9
+            assert admission_git('diff', '--name-status', '--no-renames', api_terminal_parent, api_terminal_commit,
+                '--', 'scripts').splitlines() == [('M' if row['before'] else 'A') + '\t' + row['path']
+                    for row in api_terminal['programs']]
+            api_terminal_images = _git_images(self.root, [dict(commit=revision, path=row['path'])
+                for row in api_terminal['programs'] for revision in
+                ((api_terminal_parent, api_terminal_commit) if row['before'] else (api_terminal_commit,))])
+            for member in api_terminal['programs']:
+                path, before, after = member['path'], member['before'], member['after']
+                assert after['path'] == path
+                assert admission_git('log', '--format=%H', api_terminal_parent + '..HEAD',
+                    '--', path).strip() == api_terminal_commit
+                current = api_terminal_images[api_terminal_commit, path]
+                _matches(current, after)
+                assert self._read(path) == current
+                if before:
+                    assert before['path'] == path
+                    old = api_terminal_images[api_terminal_parent, path]
+                    _matches(old, before)
+                    self._terminal_sass_readers[path] = (before, after, old, current, api_terminal_parent)
+
             api_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
                 sha256='591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58', bytes=6394)))
             assert api_runtime['role'] == 'main-current-packed-api-node-runtime-followup'
@@ -415,7 +444,7 @@ class CurrentSassToolReferences:
                 path, before, after = row['path'], row['before'], row['after']
                 assert re.fullmatch(r'scripts/api-[a-z-]+\.mjs', path)
                 assert path == before['path'] == after['path']
-                assert admission_git('log', '--format=%H', api_parent + '..HEAD', '--', path).strip() == api_commit
+                assert admission_git('log', '--format=%H', api_parent + '..' + self._tool_history_end(path), '--', path).strip() == api_commit
                 old, current = (api_images[revision, path] for revision in (api_parent, api_commit))
                 _matches(old, before)
                 _matches(current, after)
@@ -504,7 +533,7 @@ class CurrentSassToolReferences:
                 if node_api:
                     assert after == node_api[0]
                 expected_history = [*row['commits'], node_api[4]] if node_api else row['commits']
-                assert admission_git('log', '--format=%H', '--reverse', admission_base+'..HEAD',
+                assert admission_git('log', '--format=%H', '--reverse', admission_base+'..'+self._tool_history_end(path),
                                      '--', path).splitlines() == expected_history
                 current = admission_images[admission_tip, path]
                 _matches(current, after)
