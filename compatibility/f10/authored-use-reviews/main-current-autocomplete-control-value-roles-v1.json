@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "scope": "Three current Autocomplete peer-use roles and the directly related Input host reference.",
+  "reviews": [
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "BreakpointObserver",
+      "candidate_source_sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Source compatibility review",
+      "decision": "The trigger borrows the publicly provided BreakpointObserver through its ViewContainerRef injector and subscribes to observe. The exact source delta is confined to the separate form-control value writer, so the lifecycle and observer callback stay byte-identical to the previously reviewed caller.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json",
+          "sha256": "a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c",
+          "bytes": 5822
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-source-witnesses-v1.json",
+          "sha256": "1fb85a2fc2dfd8935859d3af417affdc689af5cab9ad8ca7b9b0cefbe6e28583",
+          "bytes": 72965
+        }
+      ]
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/cdk/layout",
+      "symbol": "Breakpoints",
+      "candidate_source_sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Source compatibility review",
+      "decision": "The trigger still uses the public HandsetLandscape constant. The whole value-write delta leaves the 8 px/0 px viewport margin setting and flexible dimensions and grow-after-open transitions intact. The predecessor breakpoint evidence covers the controlled result stream.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json",
+          "sha256": "a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c",
+          "bytes": 5822
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-source-witnesses-v1.json",
+          "sha256": "1fb85a2fc2dfd8935859d3af417affdc689af5cab9ad8ca7b9b0cefbe6e28583",
+          "bytes": 72965
+        }
+      ]
+    },
+    {
+      "file": "legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "module": "@angular/core",
+      "symbol": "isWritableSignal",
+      "candidate_source_sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Source compatibility review",
+      "decision": "The public Angular Core type guard recognizes an owned or custom form control whose value is a writable signal. The trigger writes through set and preserves signal identity. The packed strict consumers also verify the classic property route and the bare native input route on Angular 22.1.7 and 22.3.0.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json",
+          "sha256": "a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c",
+          "bytes": 5822
+        }
+      ]
+    },
+    {
+      "file": "legacy-input/input.ts",
+      "module": "@angular/core",
+      "symbol": "ElementRef",
+      "candidate_source_sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Source compatibility review",
+      "decision": "The legacy Input still obtains its native input, textarea or select host through public Angular Core ElementRef. The source stayed byte-identical while Autocomplete changed only its value writer. The historical placeholder attribute and aria-disabled review remains intact, and the current strict consumer verifies the classic Input route.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json",
+          "sha256": "a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c",
+          "bytes": 5822
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-form-field-input-use-source-v1.json",
+          "sha256": "cc8033dca32b90434042e48b78b2ef627c7b09dc9d3b332d96c4f1aa22d81471",
+          "bytes": 24652
+        }
+      ]
+    }
+  ]
+}

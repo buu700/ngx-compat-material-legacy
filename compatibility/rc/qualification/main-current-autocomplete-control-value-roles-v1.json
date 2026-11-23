@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "source_commit": "1e91dc91eaa1a30343db78c0d9984580c2f2d57e",
+  "source_before": {
+    "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+    "sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+    "bytes": 43131
+  },
+  "source_after": {
+    "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+    "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+    "bytes": 43286
+  },
+  "source_change": "diff --git a/projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts b/projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts\nindex f5088940705e5fe7bad934bfe46d1f0c8ab2f282..c56413e13617ebeb0e96d98a4ac2f0dfc2b3dd00 100644\n--- a/projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts\n+++ b/projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts\n@@ -19,6 +19,7 @@ import {\n   Inject,\n   InjectionToken,\n   Input,\n+  isWritableSignal,\n   NgZone,\n   OnChanges,\n   OnDestroy,\n@@ -686,7 +687,12 @@ export abstract class _MatAutocompleteTriggerBase\n     // If it's used within a `MatFormField`, we should set it through the property so it can go\n     // through change detection.\n     if (this._formField) {\n-      this._formField._control.value = value;\n+      const control = this._formField._control;\n+      if (isWritableSignal(control.value)) {\n+        control.value.set(value);\n+      } else {\n+        control.value = value;\n+      }\n     } else {\n       this._element.nativeElement.value = value;\n     }\n",
+  "fixture": {
+    "path": "tests/fixtures/autocomplete-writable-control/consumer.ts",
+    "sha256": "4efa1055662c2b11d43be78348de922308b9831089e6de24f9c87857e35840ca",
+    "bytes": 3696
+  },
+  "peers": [
+    {
+      "version": "22.1.7",
+      "packages": [
+        {
+          "package": "@angular/core",
+          "public_export": ".",
+          "members": [
+            {
+              "path": "package.json",
+              "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf",
+              "bytes": 2610
+            },
+            {
+              "path": "types/core.d.ts",
+              "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+              "bytes": 379836
+            },
+            {
+              "path": "types/_chrome_dev_tools_performance-chunk.d.ts",
+              "sha256": "1ac581e22272aa978a1d265ddd1d49b82883c1faafe13b6d6ad3329a1dff3a58",
+              "bytes": 29440
+            }
+          ]
+        },
+        {
+          "package": "@angular/cdk",
+          "public_export": "./layout",
+          "members": [
+            {
+              "path": "package.json",
+              "sha256": "ec60a5803a214c9b9d8bcdc2de0b0c294ecdd420d680d0e95e686f7aa4d46933",
+              "bytes": 5084
+            },
+            {
+              "path": "types/layout.d.ts",
+              "sha256": "a383d3ac54007522b06834df39d822a35c09c8ce167a0a75165e96f56ed50f01",
+              "bytes": 3171
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "22.3.0",
+      "packages": [
+        {
+          "package": "@angular/core",
+          "public_export": ".",
+          "members": [
+            {
+              "path": "package.json",
+              "sha256": "cd0a53ea68728f2ee091c09a81531d4203b417de8772bedaf25c88322b4eb9c9",
+              "bytes": 2563
+            },
+            {
+              "path": "types/core.d.ts",
+              "sha256": "e56177b825479f2b0f2680e4d81fb0f53c7855bd3532b301c4a54819a4fa7aa4",
+              "bytes": 380348
+            },
+            {
+              "path": "types/_chrome_dev_tools_performance-chunk.d.ts",
+              "sha256": "3818d8e9a62a953d710a0bd70a4014b86b57b78c25d5e3b5aed0b7cdc94ebf04",
+              "bytes": 29440
+            }
+          ]
+        },
+        {
+          "package": "@angular/cdk",
+          "public_export": "./layout",
+          "members": [
+            {
+              "path": "package.json",
+              "sha256": "736a72b3b96ee2c608e55c679c3c15e750e99c5833662cae24cc9ef441ad8c89",
+              "bytes": 5084
+            },
+            {
+              "path": "types/layout.d.ts",
+              "sha256": "a383d3ac54007522b06834df39d822a35c09c8ce167a0a75165e96f56ed50f01",
+              "bytes": 3171
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixture_compilation": {
+    "strict": true,
+    "strictTemplates": true,
+    "skipLibCheck": false
+  },
+  "packed_runtime_observations": [
+    {
+      "peer": "22.1.7",
+      "result": "passed",
+      "archive_sha256": "0948f899d6836280ec7da276c0392a6210d95d66427f6a7a37b467a5b32279b1",
+      "log_sha256": "369123330a646216849f9363e41e67f4676cb3666b33993a5da9173de9385412",
+      "assertion": "Writable signal, classic input, and bare input passed"
+    },
+    {
+      "peer": "22.3.0",
+      "result": "passed",
+      "archive_sha256": "0948f899d6836280ec7da276c0392a6210d95d66427f6a7a37b467a5b32279b1",
+      "log_sha256": "d58d9f076828f9e95d11b1b2a0b0c1622f4d433356cb20dc2e2f15731e0c50cc",
+      "assertion": "Writable signal, classic input, and bare input passed"
+    },
+    {
+      "peer": "22.3.0",
+      "result": "expected-signal-replacement-reproduced",
+      "archive_sha256": "2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e",
+      "log_sha256": "092a32c11bd154d024000f039d1d165c2468991c2e6c6e48655e6192dcea1973",
+      "assertion": "replaced the control signal or missed its value"
+    }
+  ],
+  "scope": "Value writes through the public trigger and the exact unchanged CDK breakpoint caller code.",
+  "g11_claim": "not-passed"
+}
