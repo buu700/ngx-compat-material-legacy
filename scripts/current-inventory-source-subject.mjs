@@ -148,6 +148,31 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   source_parent:'5d65d87382e933b3a89f2e3d6bb7bb619a087d6e',
   source_commit:'83efc1f217a00783d09b5318ecde72184b2db6ee',
  };
+ const consolidationPath='scripts/retained-current-consolidation-context.mjs';
+ const dialogConsolidationProgram={
+  path:consolidationPath,
+  before:{path:consolidationPath,sha256:'e4e4afc3d6d46740b87d155d79d7fa35182c3214d691264d0fbb1821eaf99507',bytes:22236},
+  after:{path:consolidationPath,sha256:'e201742da7f7b5fae478378a6cf97890261de1a26ff1d581b294fdd721709fd6',bytes:23160},
+  source_parent:'5beddf1a0a0dc1a066e2f528972d4d5b023980f3',
+  source_commit:'c97b0954ca32b41738835eafb058e888405293df',
+ };
+ const dialogRetainedValidatorPrograms=[
+  ['scripts/retained-validator-program-source.mjs',
+   'e1f6c2f802d6f9ca3dbaf8db2352150a316a20646b41cecf9a230dea11147077',22890,
+   'd9232e94a602efa4b011b39fa21ebfd3de3dc0d8a5a6297023f8d7391b9c673e',25205],
+  ['tests/retained_validator_program_source_probe.mjs',
+   'e5e2b9bb37a6e12159ecdcd491890978d6a75099f5e2e7da7f6dfe7e5b0b6772',8951,
+   '591ceca2592f9701f17804ad212b94b26b63a787d70b81f346ecd3bc9c8f017e',9354],
+  ['tests/test_retained_validator_program_source.py',
+   'f21efc59482573b9fb848b36d3e2644860bd4f82399d46cabc14187dda1e7262',1459,
+   '47f5a8675a9f7fce6d461be6f4d40b37dcdd6de7174dfe2ea8d55ffacc4fe891',1459],
+ ].map(([path,beforeHash,beforeBytes,afterHash,afterBytes])=>({
+  path,
+  before:{path,sha256:beforeHash,bytes:beforeBytes},
+  after:{path,sha256:afterHash,bytes:afterBytes},
+  source_parent:'c97b0954ca32b41738835eafb058e888405293df',
+  source_commit:'4541b263315c54fc816246d17decc8a8ed567578',
+ }));
  const dialogSassRef={path:'compatibility/rc/main-current-dialog-historical-sass-readers-v1.json',
   sha256:'eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac',bytes:5790};
  const dialogDensityRef={path:'compatibility/rc/main-current-dialog-density-source-v1.json',
@@ -176,7 +201,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   updates.map(row=>({...row,source_parent:parent,source_commit:commit})));
  const activeProgramSteps=new Map();
  const chipProgram={...chipUpdate,source_parent:chipStep.parent,source_commit:chipStep.commit};
- for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,...dialogPrograms,dialogProductProgram,...dialogSassPrograms,
+ for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,...dialogPrograms,dialogProductProgram,
+  dialogConsolidationProgram,...dialogRetainedValidatorPrograms,...dialogSassPrograms,
   ...dialogDensityPrograms]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
