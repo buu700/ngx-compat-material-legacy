@@ -558,27 +558,36 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(reviewStep.changed_sha_ids,reviewedProofs.reviews.map(row=>row.sha));
   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',reviewStep.parent,reviewStep.commit])
    .toString().trim().split('\n'),[reviewRef.path,reviewLedger.before.path]);
-  const initializationLedger=JSON.parse(member({path:'compatibility/rc/main-current-initialization-and-tab-focus-ledger-source-v1.json',
-   sha256:'9e03ae472a19dd79edd559ce9695dc2a7ac98b13d37431c9b596401945b22dee',bytes:1204}));
-  assert.equal(initializationLedger.schema_version,1);
-  assert.equal(initializationLedger.role,'main-current-initialization-and-tab-focus-ledger-transition');
-  assert.equal(initializationLedger.line,'main');
-  assert.equal(initializationLedger.source_only,true);
-  assert.equal(initializationLedger.artifact_or_audit_admission_granted,false);
-  assert.deepEqual(initializationLedger.before,reviewStep.after);
-  const {step:initializationStep}=initializationLedger;
-  assert.equal(initializationStep.evidence.length,1);
-  const [initializationRef]=initializationStep.evidence;
-  assert.equal(initializationRef.path,'compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json');
-  const initializationReviews=JSON.parse(member(initializationRef));
-  assert.equal(initializationReviews.role,'Current individual initialization and tab navigation source reviews');
-  assert.equal(initializationReviews.source_conclusion_only,true);
-  assert.equal(initializationReviews.source_commit,initializationStep.parent);
-  assert.equal(initializationReviews.reviews.length,4);
-  assert.deepEqual(initializationStep.changed_sha_ids,initializationReviews.reviews.map(row=>row.sha));
-  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',initializationStep.parent,initializationStep.commit])
-   .toString().trim().split('\n'),[initializationRef.path,initializationLedger.before.path]);
-  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep,packageStep,factoryStep,reviewStep,initializationStep);
+  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep,packageStep,factoryStep,reviewStep);
+  const componentReviews=[
+   ['initialization-and-tab-focus','9e03ae472a19dd79edd559ce9695dc2a7ac98b13d37431c9b596401945b22dee',1204,
+    'Current individual initialization and tab navigation source reviews',4],
+   ['explicit-change-detection','67a588bc15756911ca930cafe5ec7ffdaaf892ef19b0c789b1fee98867871811',1848,
+    'current explicit change detection source reviews',17],
+  ];
+  for(const [subject,sha256,bytes,role,count] of componentReviews){
+   const name='main-current-'+subject;
+   const ledger=JSON.parse(member({path:'compatibility/rc/'+name+'-ledger-source-v1.json',sha256,bytes}));
+   assert.equal(ledger.schema_version,1);
+   assert.equal(ledger.role,name+'-ledger-transition');
+   assert.equal(ledger.line,'main');
+   assert.equal(ledger.source_only,true);
+   assert.equal(ledger.artifact_or_audit_admission_granted,false);
+   assert.deepEqual(ledger.before,dispositionLedger.steps.at(-1).after);
+   const {step}=ledger;
+   assert.equal(step.evidence.length,1);
+   const [ref]=step.evidence;
+   assert.equal(ref.path,'compatibility/f10/disposition-ledger/evidence/'+name+'-source-v1.json');
+   const review=JSON.parse(member(ref));
+   assert.equal(review.role,role);
+   assert.equal(review.source_conclusion_only,true);
+   assert.equal(review.source_commit,step.parent);
+   assert.equal(review.reviews.length,count);
+   assert.deepEqual(step.changed_sha_ids,review.reviews.map(row=>row.sha));
+   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',step.parent,step.commit])
+    .toString().trim().split('\n'),[ref.path,ledger.before.path]);
+   dispositionLedger.steps.push(step);
+  }
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
