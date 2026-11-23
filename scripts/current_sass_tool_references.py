@@ -356,6 +356,7 @@ class CurrentSassToolReferences:
             retained_product_ref = dict(path='compatibility/rc/main-current-retained-product-sass-readers-v1.json',
                 sha256='f909123a88d1178b93ba5ea46901b9f4947992a26e5724d3e07bdfb1f608111a', bytes=1928)
             authored_role_reader_ref = dict(path='compatibility/rc/main-current-authored-role-reader-source-v1.json',sha256='146376ec5b9afc8e813f3482cb42391b71febb7d8c6b1a4c2c62d907fdfe8fdc', bytes=1487)
+            slider_scope_reader_ref = dict(path='compatibility/rc/main-current-slider-scope-readers-v1.json',sha256='32b5d305fd6223cf7289043eda6edb0e8ae16e2099252e5f130035c2f401f613', bytes=2780)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -625,8 +626,14 @@ class CurrentSassToolReferences:
                 (authored_role_reader_ref,'main current authored role review verifier source transition',[
                     ['compatibility/rc/main-current-authored-role-review-source-v1.json','scripts/current-authored-tab-source-successor.mjs'],
                 ]),
+                (slider_scope_reader_ref,'main current Slider source scope verifier transition',[
+                    ['compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/main-current-slider-source-continuation-v2.json','compatibility/rc/packed-upstream-source-slider-destroy-main-current-v3.json','compatibility/rc/packed-upstream-source-slider-input-main-current-v3.json','scripts/upstream-slider-range-followups.mjs'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/rc/main-current-slider-source-continuation-v2.json',
+                'compatibility/rc/packed-upstream-source-slider-destroy-main-current-v3.json',
+                'compatibility/rc/packed-upstream-source-slider-input-main-current-v3.json',
                 'compatibility/rc/main-current-authored-role-review-source-v1.json',
                 'compatibility/rc/current-inventory-historical-repair-source-v9.json',
                 'compatibility/rc/historical-repair-a11y-caller-current-source-v3.json',
