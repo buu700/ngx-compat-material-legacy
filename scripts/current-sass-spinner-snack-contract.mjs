@@ -176,11 +176,22 @@ export function createCurrentSpinnerSnackContract(args = {}) {
    const peerSteps = new Map(peer.transitions.filter(row => peerPrograms.includes(row.path)).map(row => [row.path, row]));
    assert.deepEqual([...peerSteps.keys()], peerPrograms);
    const simple = ({path,sha256,bytes}) => ({path,sha256,bytes});
+   const runtimePath = 'scripts/current-sass-source.mjs';
+   const runtime = JSON.parse(member({path:'compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
+    sha256:'8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c',bytes:10323}));
+   const runtimeStep = runtime.changes.find(row => row.path === runtimePath);
+   assert.equal(runtime.role, 'main-current-sass-node-runtime-followup');
+   assert.equal(runtime.line, 'main');
+   assert.equal(runtime.source_only, true);
+   assert.equal(runtime.artifact_or_audit_admission_granted, false);
+   assert.equal(git('rev-list','--parents','-n','1',runtime.source_commit).toString().trim(),
+    runtime.source_commit+' '+runtime.source_parent);
    for (const step of layout.transitions.filter(row=>expectedLayout.includes(row.path))) {
     const {path,source_parent:parent,source_commit:commit} = step;
     const continuation = peerSteps.get(path);
     assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
     const history = continuation ? [commit, peer.commit] : [commit];
+    if (path === runtimePath) history.push(runtime.source_commit);
     assert.deepEqual(git('log','--reverse','--format=%H',parent+'..HEAD','--',path).toString().trim().split('\n'),history);
     assert.deepEqual(ref(path,git('show',parent+':'+path)),simple(step.before));
     const current = git('show',commit+':'+path);
@@ -196,8 +207,21 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(ref(path,git('show',peer.parent+':'+path)),step.before);
     const current = git('show',peer.commit+':'+path);
     assert.deepEqual(ref(path,current),step.after);
-    assert.ok(equalBytes(member(step.after),current));
-    layoutPrograms.set(path,{before:previous?.before ?? step.before,after:step.after});
+    let after = step.after, live = current;
+    if (path === runtimePath) {
+     assert.deepEqual(runtimeStep.before, step.after);
+     assert.ok(equalBytes(git('show',runtime.source_parent+':'+path),current));
+     const nodeGuard = version => "assert.equal(process.versions.node, '"+version+"');";
+     const source = current.toString('utf8');
+     assert.equal(source.split(nodeGuard(runtime.old_node)).length, 2);
+     const revised = Buffer.from(source.replace(nodeGuard(runtime.old_node),nodeGuard(runtime.current_node)));
+     assert.ok(equalBytes(git('show',runtime.source_commit+':'+path),revised));
+     assert.deepEqual(ref(path,revised),runtimeStep.after);
+     after = runtimeStep.after;
+     live = revised;
+    }
+    assert.ok(equalBytes(member(after),live));
+    layoutPrograms.set(path,{before:previous?.before ?? step.before,after});
    }
    for(const support of formSourceSuccessor.support){
     const committed=git('show',formSourceSuccessor.commit+':'+support.path);
