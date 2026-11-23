@@ -553,7 +553,22 @@ class CurrentSassToolReferences:
             assert len(overlay_lifecycle['support_paths']) == 6
             assert admission_git('diff','--name-only','--no-renames',lifecycle_step['parent'],lifecycle_step['commit']).splitlines() == sorted(
                 [overlay_lifecycle['before']['path'],*lifecycle_programs,*lifecycle_fixtures,*overlay_lifecycle['support_paths']])
-            disposition_ledger['steps'].append(lifecycle_step)
+            datepicker_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-datepicker-ledger-source-v1.json',
+                sha256='5984affdaa8a0bbed1d9bf89d599ab6a9ae337086b66ba3024249f8280bb07a2', bytes=2163)))
+            assert datepicker_ledger['schema_version'] == 1 and datepicker_ledger['line'] == 'main'
+            assert datepicker_ledger['role'] == 'main-current-datepicker-native-ledger-source'
+            assert datepicker_ledger['source_only'] is True and datepicker_ledger['artifact_or_audit_admission_granted'] is False
+            assert datepicker_ledger['before'] == lifecycle_step['after']
+            datepicker_step = datepicker_ledger['step']
+            datepicker_shas = ['e8b28fa6ba15f536e72d13c0b22765924efaf1f6','2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b',
+                '5db8dca18b5967c203a5898dfa713ff03d9e7134','0d36e863ba6752596b6cee5810b5d953d536a9a9']
+            assert datepicker_step['changed_sha_ids'] == datepicker_shas
+            datepicker_review_path = 'compatibility/f10/disposition-ledger/evidence/main-current-datepicker-four-native-source-v1.json'
+            assert [r['path'] for r in datepicker_step['evidence']] == [datepicker_review_path,
+                *['compatibility/rc/datepicker-inherited-original-patches/' + sha + '.diff' for sha in datepicker_shas]]
+            assert admission_git('diff','--name-only','--no-renames',datepicker_step['parent'],datepicker_step['commit']).splitlines() == [
+                datepicker_review_path,datepicker_ledger['before']['path']]
+            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step])
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]

@@ -480,7 +480,24 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',overlayLifecycleStep.parent,overlayLifecycleStep.commit])
    .toString().trim().split('\n'),[overlayLifecycle.before.path,...lifecycleProgramPaths,
    ...overlayLifecycle.fixtures.map(row=>row.path),...overlayLifecycle.support_paths].sort());
-  dispositionLedger.steps.push(overlayLifecycleStep);
+  const datepickerLedger=JSON.parse(member({path:'compatibility/rc/main-current-datepicker-ledger-source-v1.json',
+   sha256:'5984affdaa8a0bbed1d9bf89d599ab6a9ae337086b66ba3024249f8280bb07a2',bytes:2163}));
+  assert.equal(datepickerLedger.schema_version,1);
+  assert.equal(datepickerLedger.role,'main-current-datepicker-native-ledger-source');
+  assert.equal(datepickerLedger.line,'main');
+  assert.equal(datepickerLedger.source_only,true);
+  assert.equal(datepickerLedger.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(datepickerLedger.before,overlayLifecycleStep.after);
+  const {step:datepickerStep}=datepickerLedger;
+  const datepickerShas=['e8b28fa6ba15f536e72d13c0b22765924efaf1f6','2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b',
+   '5db8dca18b5967c203a5898dfa713ff03d9e7134','0d36e863ba6752596b6cee5810b5d953d536a9a9'];
+  assert.deepEqual(datepickerStep.changed_sha_ids,datepickerShas);
+  const datepickerReviewPath='compatibility/f10/disposition-ledger/evidence/main-current-datepicker-four-native-source-v1.json';
+  assert.deepEqual(datepickerStep.evidence.map(row=>row.path),[datepickerReviewPath,
+   ...datepickerShas.map(sha=>'compatibility/rc/datepicker-inherited-original-patches/'+sha+'.diff')]);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',datepickerStep.parent,datepickerStep.commit])
+   .toString().trim().split('\n'),[datepickerReviewPath,datepickerLedger.before.path]);
+  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',

@@ -1,0 +1,778 @@
+{
+  "schema_version": 1,
+  "role": "main individual Datepicker peer source review",
+  "status": "reviewed",
+  "line": "main",
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "e8b28fa6ba15f536e72d13c0b22765924efaf1f6",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "diff_sha256": "529f210953323050d3cc4858477525b69c528dd25fcf773bfee02321fa59a712",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/e8b28fa6ba15f536e72d13c0b22765924efaf1f6.diff",
+      "original_parent": "5bd42eaed46444b372f8db2f3a7d2da036cd5abf",
+      "original_scope": [
+        {
+          "path": "src/material/datepicker/calendar-header.html",
+          "header": "@@ -20,7 +20,7 @@",
+          "added": [
+            "            [attr.aria-label]=\"prevButtonLabel\" disabledInteractive>"
+          ],
+          "removed": [
+            "            [attr.aria-label]=\"prevButtonLabel\">"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.html",
+          "header": "@@ -28,7 +28,7 @@",
+          "added": [
+            "            [attr.aria-label]=\"nextButtonLabel\" disabledInteractive>"
+          ],
+          "removed": [
+            "            [attr.aria-label]=\"nextButtonLabel\">"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.spec.ts",
+          "header": "@@ -246,7 +246,7 @@ describe('MatCalendarHeader', () => {",
+          "added": [
+            "      expect(prevButton.getAttribute('aria-disabled')).toBe('true');"
+          ],
+          "removed": [
+            "      expect(prevButton.disabled).toBe(true);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.spec.ts",
+          "header": "@@ -255,7 +255,7 @@ describe('MatCalendarHeader', () => {",
+          "added": [
+            "      expect(nextButton.hasAttribute('aria-disabled')).toBe(false);"
+          ],
+          "removed": [
+            "      expect(nextButton.disabled).toBe(false);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.spec.ts",
+          "header": "@@ -300,7 +300,7 @@ describe('MatCalendarHeader', () => {",
+          "added": [
+            "      expect(nextButton.getAttribute('aria-disabled')).toBe('true');"
+          ],
+          "removed": [
+            "      expect(nextButton.disabled).toBe(true);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.spec.ts",
+          "header": "@@ -309,7 +309,7 @@ describe('MatCalendarHeader', () => {",
+          "added": [
+            "      expect(prevButton.hasAttribute('aria-disabled')).toBe(false);"
+          ],
+          "removed": [
+            "      expect(prevButton.disabled).toBe(false);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.spec.ts",
+          "header": "@@ -356,7 +356,7 @@ describe('MatCalendarHeader', () => {",
+          "added": [
+            "      expect(nextButton.getAttribute('aria-disabled')).toBe('true');"
+          ],
+          "removed": [
+            "      expect(nextButton.disabled).toBe(true);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-header.spec.ts",
+          "header": "@@ -371,7 +371,7 @@ describe('MatCalendarHeader', () => {",
+          "added": [
+            "      expect(prevButton.getAttribute('aria-disabled')).toBe('true');"
+          ],
+          "removed": [
+            "      expect(prevButton.disabled).toBe(true);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar.spec.ts",
+          "header": "@@ -354,13 +354,17 @@ describe('MatCalendar', () => {",
+          "added": [
+            "      expect(prevButton.hasAttribute('aria-disabled'))",
+            "        .withContext('previous button should not be disabled')",
+            "        .toBe(false);",
+            "      expect(prevButton.getAttribute('aria-disabled'))",
+            "        .withContext('previous button should be disabled')",
+            "        .toBe('true');"
+          ],
+          "removed": [
+            "      expect(prevButton.disabled).withContext('previous button should not be disabled').toBe(false);",
+            "      expect(prevButton.disabled).withContext('previous button should be disabled').toBe(true);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar.spec.ts",
+          "header": "@@ -378,13 +382,17 @@ describe('MatCalendar', () => {",
+          "added": [
+            "      expect(nextButton.hasAttribute('aria-disabled'))",
+            "        .withContext('next button should not be disabled')",
+            "        .toBe(false);",
+            "      expect(nextButton.getAttribute('aria-disabled'))",
+            "        .withContext('next button should be disabled')",
+            "        .toBe('true');"
+          ],
+          "removed": [
+            "      expect(nextButton.disabled).withContext('next button should not be disabled').toBe(false);",
+            "      expect(nextButton.disabled).withContext('next button should be disabled').toBe(true);"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar.ts",
+          "header": "@@ -114,24 +114,28 @@ export class MatCalendarHeader<D> {",
+          "added": [
+            "    if (this.previousEnabled()) {",
+            "      this.calendar.activeDate =",
+            "        this.calendar.currentView == 'month'",
+            "          ? this._dateAdapter.addCalendarMonths(this.calendar.activeDate, -1)",
+            "          : this._dateAdapter.addCalendarYears(",
+            "              this.calendar.activeDate,",
+            "              this.calendar.currentView == 'year' ? -1 : -yearsPerPage,",
+            "            );",
+            "    }",
+            "    if (this.nextEnabled()) {",
+            "      this.calendar.activeDate =",
+            "        this.calendar.currentView == 'month'",
+            "          ? this._dateAdapter.addCalendarMonths(this.calendar.activeDate, 1)",
+            "          : this._dateAdapter.addCalendarYears(",
+            "              this.calendar.activeDate,",
+            "              this.calendar.currentView == 'year' ? 1 : yearsPerPage,",
+            "            );",
+            "    }"
+          ],
+          "removed": [
+            "    this.calendar.activeDate =",
+            "      this.calendar.currentView == 'month'",
+            "        ? this._dateAdapter.addCalendarMonths(this.calendar.activeDate, -1)",
+            "        : this._dateAdapter.addCalendarYears(",
+            "            this.calendar.activeDate,",
+            "            this.calendar.currentView == 'year' ? -1 : -yearsPerPage,",
+            "          );",
+            "    this.calendar.activeDate =",
+            "      this.calendar.currentView == 'month'",
+            "        ? this._dateAdapter.addCalendarMonths(this.calendar.activeDate, 1)",
+            "        : this._dateAdapter.addCalendarYears(",
+            "            this.calendar.activeDate,",
+            "            this.calendar.currentView == 'year' ? 1 : yearsPerPage,",
+            "          );"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "tag": "v22.1.7",
+          "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar-header.html",
+              "sha256": "95ff54d1b7f7ab18b28c84d665509f6b8d655302c27993fb8f87efa6dfe8bfe9",
+              "bytes": 1859
+            },
+            {
+              "path": "src/material/datepicker/calendar.ts",
+              "sha256": "5a0d6fc85ef97f1976d5b4d4236af2f0994a3155c88bfa9e8d353116f3eaeada",
+              "bytes": 19579
+            }
+          ]
+        },
+        {
+          "tag": "v22.3.0",
+          "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar-header.html",
+              "sha256": "95ff54d1b7f7ab18b28c84d665509f6b8d655302c27993fb8f87efa6dfe8bfe9",
+              "bytes": 1859
+            },
+            {
+              "path": "src/material/datepicker/calendar.ts",
+              "sha256": "5a0d6fc85ef97f1976d5b4d4236af2f0994a3155c88bfa9e8d353116f3eaeada",
+              "bytes": 19579
+            }
+          ]
+        }
+      ],
+      "decision": "The peer header keeps unavailable navigation controls keyboard-focusable with aria-disabled and prevents their activation at a limit. The packed application exercises minimum and maximum boundaries without focus loss across all three calendar views.",
+      "source_proposal": {
+        "path": "compatibility/rc/datepicker-inherited-source-proposals-original.json",
+        "sha256": "897b250d9ecd6e3fb4bb4368e61a98ea3a0f35031b01bb31096baa6b993874b0",
+        "bytes": 24014
+      },
+      "runtime_case_id": "boundary-focus",
+      "expected_behavior": "Reject a boundary route that loses focus or traverses beyond the enabled range.",
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "529f210953323050d3cc4858477525b69c528dd25fcf773bfee02321fa59a712",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer header keeps unavailable navigation controls keyboard-focusable with aria-disabled and prevents their activation at a limit. The packed application exercises minimum and maximum boundaries without focus loss across all three calendar views.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/e8b28fa6ba15f536e72d13c0b22765924efaf1f6"
+        }
+      }
+    },
+    {
+      "sha": "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "diff_sha256": "19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b.diff",
+      "original_parent": "c848d24dbb9bc468b47b107ae6a82ce32ded8502",
+      "original_scope": [
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -109,7 +109,7 @@ export class MatCalendar<D> implements AfterContentInit, AfterViewChecked, OnDes",
+          "added": [
+            "    dateFilter?: ((date: D) => boolean) | null;"
+          ],
+          "removed": [
+            "    dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -373,7 +373,7 @@ export class MatDatepickerContent<S, D = ExtractDateTypeFromSelection<S>> implem",
+          "added": [
+            "    dateFilter: DateFilterFn<D> | null | undefined;"
+          ],
+          "removed": [
+            "    dateFilter: DateFilterFn<D>;"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -398,12 +398,12 @@ export class MatDatepickerInput<D> extends MatDatepickerInputBase<D | null, D> i",
+          "added": [
+            "    get dateFilter(): DateFilterFn<D | null> | null | undefined;",
+            "    set dateFilter(value: DateFilterFn<D | null> | null | undefined);",
+            "    protected _getDateFilter(): DateFilterFn<D | null> | null | undefined;"
+          ],
+          "removed": [
+            "    get dateFilter(): DateFilterFn<D | null>;",
+            "    set dateFilter(value: DateFilterFn<D | null>);",
+            "    protected _getDateFilter(): DateFilterFn<D | null>;"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -534,8 +534,8 @@ export class MatDateRangeInput<D> implements MatFormFieldControl<DateRange<D>>,",
+          "added": [
+            "    get dateFilter(): DateFilterFn<D> | null | undefined;",
+            "    set dateFilter(value: DateFilterFn<D> | null | undefined);"
+          ],
+          "removed": [
+            "    get dateFilter(): DateFilterFn<D>;",
+            "    set dateFilter(value: DateFilterFn<D>);"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -673,7 +673,7 @@ export class MatMonthView<D> implements AfterContentInit, OnChanges, OnDestroy {",
+          "added": [
+            "    dateFilter: ((date: D) => boolean) | null | undefined;"
+          ],
+          "removed": [
+            "    dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -731,7 +731,7 @@ export class MatMultiYearView<D> implements AfterContentInit, OnDestroy {",
+          "added": [
+            "    dateFilter: ((date: D) => boolean) | null | undefined;"
+          ],
+          "removed": [
+            "    dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -820,7 +820,7 @@ export class MatYearView<D> implements AfterContentInit, OnDestroy {",
+          "added": [
+            "    dateFilter: ((date: D) => boolean) | null | undefined;"
+          ],
+          "removed": [
+            "    dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar.ts",
+          "header": "@@ -327,7 +327,7 @@ export class MatCalendar<D> implements AfterContentInit, AfterViewChecked, OnDes",
+          "added": [
+            "  @Input() dateFilter?: ((date: D) => boolean) | null;"
+          ],
+          "removed": [
+            "  @Input() dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/date-range-input.ts",
+          "header": "@@ -154,7 +154,7 @@ export class MatDateRangeInput<D>",
+          "added": [
+            "  set dateFilter(value: DateFilterFn<D> | null | undefined) {"
+          ],
+          "removed": [
+            "  set dateFilter(value: DateFilterFn<D>) {"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/date-range-input.ts",
+          "header": "@@ -169,7 +169,7 @@ export class MatDateRangeInput<D>",
+          "added": [
+            "  private _dateFilter?: DateFilterFn<D> | null;"
+          ],
+          "removed": [
+            "  private _dateFilter: DateFilterFn<D>;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/datepicker-base.ts",
+          "header": "@@ -325,7 +325,7 @@ export interface MatDatepickerControl<D> {",
+          "added": [
+            "  dateFilter: DateFilterFn<D> | null | undefined;"
+          ],
+          "removed": [
+            "  dateFilter: DateFilterFn<D>;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/datepicker-base.ts",
+          "header": "@@ -524,7 +524,7 @@ export abstract class MatDatepickerBase<",
+          "added": [
+            "  _getDateFilter(): DateFilterFn<D> | null | undefined {"
+          ],
+          "removed": [
+            "  _getDateFilter(): DateFilterFn<D> {"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/datepicker-input-base.ts",
+          "header": "@@ -203,7 +203,7 @@ export abstract class MatDatepickerInputBase<S, D = ExtractDateTypeFromSelection",
+          "added": [
+            "  protected abstract _getDateFilter(): DateFilterFn<D> | null | undefined;"
+          ],
+          "removed": [
+            "  protected abstract _getDateFilter(): DateFilterFn<D> | undefined;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/datepicker-input.ts",
+          "header": "@@ -119,7 +119,7 @@ export class MatDatepickerInput<D>",
+          "added": [
+            "  set dateFilter(value: DateFilterFn<D | null> | null | undefined) {"
+          ],
+          "removed": [
+            "  set dateFilter(value: DateFilterFn<D | null>) {"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/datepicker-input.ts",
+          "header": "@@ -127,7 +127,7 @@ export class MatDatepickerInput<D>",
+          "added": [
+            "  private _dateFilter: DateFilterFn<D | null> | null | undefined;"
+          ],
+          "removed": [
+            "  private _dateFilter: DateFilterFn<D | null>;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/month-view.ts",
+          "header": "@@ -141,7 +141,7 @@ export class MatMonthView<D> implements AfterContentInit, OnChanges, OnDestroy {",
+          "added": [
+            "  @Input() dateFilter: ((date: D) => boolean) | null | undefined;"
+          ],
+          "removed": [
+            "  @Input() dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/multi-year-view.ts",
+          "header": "@@ -133,7 +133,7 @@ export class MatMultiYearView<D> implements AfterContentInit, OnDestroy {",
+          "added": [
+            "  @Input() dateFilter: ((date: D) => boolean) | null | undefined;"
+          ],
+          "removed": [
+            "  @Input() dateFilter: (date: D) => boolean;"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/year-view.ts",
+          "header": "@@ -122,7 +122,7 @@ export class MatYearView<D> implements AfterContentInit, OnDestroy {",
+          "added": [
+            "  @Input() dateFilter: ((date: D) => boolean) | null | undefined;"
+          ],
+          "removed": [
+            "  @Input() dateFilter: (date: D) => boolean;"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "tag": "v22.1.7",
+          "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar.ts",
+              "sha256": "5a0d6fc85ef97f1976d5b4d4236af2f0994a3155c88bfa9e8d353116f3eaeada",
+              "bytes": 19579
+            },
+            {
+              "path": "src/material/datepicker/date-range-input.ts",
+              "sha256": "5cb1ef61f3c8f0b9638c10b7ed8543bb4574f57bae8746bdffad0ca178af6ccc",
+              "bytes": 14106
+            },
+            {
+              "path": "src/material/datepicker/datepicker-base.ts",
+              "sha256": "71227a4aed7ba0f6f7cf6fa4f36f29649c88783ed3fab5a96ef49d6436e6d711",
+              "bytes": 30253
+            },
+            {
+              "path": "src/material/datepicker/datepicker-input-base.ts",
+              "sha256": "cd42505b8b7bd369e72b8b040ea98bfd236159b1434c65ca995b930d115bc3c1",
+              "bytes": 15123
+            },
+            {
+              "path": "src/material/datepicker/datepicker-input.ts",
+              "sha256": "5e5434e04e4b7ab5192461d2d4095b8d23b429d1a5b3d0db1cfb3431e7bd2934",
+              "bytes": 6556
+            },
+            {
+              "path": "src/material/datepicker/month-view.ts",
+              "sha256": "4bdf632033aee6938ab0efc6ccad61acffdcfe6a92494079842746748d4e6b68",
+              "bytes": 21618
+            },
+            {
+              "path": "src/material/datepicker/multi-year-view.ts",
+              "sha256": "b0e0820dd5b405cf3169144d3a8a065d3b96cad8f0021877112debc1a2e110d1",
+              "bytes": 14872
+            },
+            {
+              "path": "src/material/datepicker/year-view.ts",
+              "sha256": "f66ec8a37bcd0db9657f4664491d75242622a0a9afc2b72a0d580eca2fd69e82",
+              "bytes": 14461
+            }
+          ]
+        },
+        {
+          "tag": "v22.3.0",
+          "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar.ts",
+              "sha256": "5a0d6fc85ef97f1976d5b4d4236af2f0994a3155c88bfa9e8d353116f3eaeada",
+              "bytes": 19579
+            },
+            {
+              "path": "src/material/datepicker/date-range-input.ts",
+              "sha256": "5cb1ef61f3c8f0b9638c10b7ed8543bb4574f57bae8746bdffad0ca178af6ccc",
+              "bytes": 14106
+            },
+            {
+              "path": "src/material/datepicker/datepicker-base.ts",
+              "sha256": "71227a4aed7ba0f6f7cf6fa4f36f29649c88783ed3fab5a96ef49d6436e6d711",
+              "bytes": 30253
+            },
+            {
+              "path": "src/material/datepicker/datepicker-input-base.ts",
+              "sha256": "4eb7a0664ff26217fa3aa2f8f4f9b2d754d8bdf95a5f4560136c44af1a8c8207",
+              "bytes": 15389
+            },
+            {
+              "path": "src/material/datepicker/datepicker-input.ts",
+              "sha256": "5e5434e04e4b7ab5192461d2d4095b8d23b429d1a5b3d0db1cfb3431e7bd2934",
+              "bytes": 6556
+            },
+            {
+              "path": "src/material/datepicker/month-view.ts",
+              "sha256": "4bdf632033aee6938ab0efc6ccad61acffdcfe6a92494079842746748d4e6b68",
+              "bytes": 21618
+            },
+            {
+              "path": "src/material/datepicker/multi-year-view.ts",
+              "sha256": "b0e0820dd5b405cf3169144d3a8a065d3b96cad8f0021877112debc1a2e110d1",
+              "bytes": 14872
+            },
+            {
+              "path": "src/material/datepicker/year-view.ts",
+              "sha256": "f66ec8a37bcd0db9657f4664491d75242622a0a9afc2b72a0d580eca2fd69e82",
+              "bytes": 14461
+            }
+          ]
+        }
+      ],
+      "decision": "The peer accepts null and undefined in the public calendar, picker and input filters. A range filter change can leave the end control stale because the setter compares its old filter against the start value. The ordinary automatic revalidation assertion remains required.",
+      "source_proposal": {
+        "path": "compatibility/rc/datepicker-inherited-source-proposals-original.json",
+        "sha256": "897b250d9ecd6e3fb4bb4368e61a98ea3a0f35031b01bb31096baa6b993874b0",
+        "bytes": 24014
+      },
+      "runtime_case_id": "nullable-filters",
+      "expected_behavior": "Require correct automatic validation after changing and clearing the filter. Explicit end-control revalidation is retained as a separately labeled diagnostic.",
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer accepts null and undefined in the public calendar, picker and input filters. A range filter change can leave the end control stale because the setter compares its old filter against the start value. The ordinary automatic revalidation assertion remains required.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b"
+        }
+      }
+    },
+    {
+      "sha": "5db8dca18b5967c203a5898dfa713ff03d9e7134",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "diff_sha256": "37d1bd8291c130520aef769f8251dc96c11f58f6b079db555a5ed7b31d05c2f4",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/5db8dca18b5967c203a5898dfa713ff03d9e7134.diff",
+      "original_parent": "efa0d4f6f18dea25e30c389a7c4cb4140de112ff",
+      "original_scope": [
+        {
+          "path": "src/material/datepicker/calendar.spec.ts",
+          "header": "@@ -639,6 +639,28 @@ describe('MatCalendar', () => {",
+          "added": [
+            "",
+            "  it(\"should not throw when updating today's date too early\", () => {",
+            "    const fixture = TestBed.createComponent(StandardCalendar);",
+            "    const calendar = fixture.debugElement.query(By.directive(MatCalendar))",
+            "      .componentInstance as MatCalendar<Date>;",
+            "",
+            "    expect(() => {",
+            "      calendar.updateTodaysDate();",
+            "      fixture.detectChanges();",
+            "    }).not.toThrow();",
+            "  });",
+            "",
+            "  it('should not throw when focusing the active cell too early', () => {",
+            "    const fixture = TestBed.createComponent(StandardCalendar);",
+            "    const calendar = fixture.debugElement.query(By.directive(MatCalendar))",
+            "      .componentInstance as MatCalendar<Date>;",
+            "",
+            "    expect(() => {",
+            "      calendar.focusActiveCell();",
+            "      fixture.detectChanges();",
+            "    }).not.toThrow();",
+            "  });"
+          ],
+          "removed": []
+        },
+        {
+          "path": "src/material/datepicker/calendar.ts",
+          "header": "@@ -499,12 +499,12 @@ export class MatCalendar<D> implements AfterContentInit, AfterViewChecked, OnDes",
+          "added": [
+            "    this._getCurrentViewComponent()?._focusActiveCell(false);",
+            "    this._getCurrentViewComponent()?._init();"
+          ],
+          "removed": [
+            "    this._getCurrentViewComponent()._focusActiveCell(false);",
+            "    this._getCurrentViewComponent()._init();"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar.ts",
+          "header": "@@ -557,7 +557,11 @@ export class MatCalendar<D> implements AfterContentInit, AfterViewChecked, OnDes",
+          "added": [
+            "  private _getCurrentViewComponent():",
+            "    | MatMonthView<D>",
+            "    | MatYearView<D>",
+            "    | MatMultiYearView<D>",
+            "    | undefined {"
+          ],
+          "removed": [
+            "  private _getCurrentViewComponent(): MatMonthView<D> | MatYearView<D> | MatMultiYearView<D> {"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "tag": "v22.1.7",
+          "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar.ts",
+              "sha256": "5a0d6fc85ef97f1976d5b4d4236af2f0994a3155c88bfa9e8d353116f3eaeada",
+              "bytes": 19579
+            }
+          ]
+        },
+        {
+          "tag": "v22.3.0",
+          "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar.ts",
+              "sha256": "5a0d6fc85ef97f1976d5b4d4236af2f0994a3155c88bfa9e8d353116f3eaeada",
+              "bytes": 19579
+            }
+          ]
+        }
+      ],
+      "decision": "The upstream calendar tolerates a focus or today refresh before its embedded view is initialized. The packed application invokes both early operations and confirms the owned native adapter and peer controls still render and operate.",
+      "source_proposal": {
+        "path": "compatibility/rc/datepicker-inherited-source-proposals-original.json",
+        "sha256": "897b250d9ecd6e3fb4bb4368e61a98ea3a0f35031b01bb31096baa6b993874b0",
+        "bytes": 24014
+      },
+      "runtime_case_id": "early-lifecycle",
+      "expected_behavior": "Reject the early-focus and early-today cases if their public calls throw or the calendar fails to initialize.",
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "37d1bd8291c130520aef769f8251dc96c11f58f6b079db555a5ed7b31d05c2f4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream calendar tolerates a focus or today refresh before its embedded view is initialized. The packed application invokes both early operations and confirms the owned native adapter and peer controls still render and operate.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/5db8dca18b5967c203a5898dfa713ff03d9e7134"
+        }
+      }
+    },
+    {
+      "sha": "0d36e863ba6752596b6cee5810b5d953d536a9a9",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "diff_sha256": "e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/0d36e863ba6752596b6cee5810b5d953d536a9a9.diff",
+      "original_parent": "dce147f6cac375983f1379a366dc40c46e8163e6",
+      "original_scope": [
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -229,7 +229,7 @@ export class MatCalendarCell<D = any> {",
+          "added": [
+            "    readonly cssClasses: string | string[] | Record<string, any> | undefined;"
+          ],
+          "removed": [
+            "    cssClasses: MatCalendarCellCssClasses;"
+          ]
+        },
+        {
+          "path": "goldens/material/datepicker/index.api.md",
+          "header": "@@ -246,9 +246,7 @@ export class MatCalendarCell<D = any> {",
+          "added": [
+            "export type MatCalendarCellCssClasses = string | string[] | Set<string> | Record<string, any>;"
+          ],
+          "removed": [
+            "export type MatCalendarCellCssClasses = string | string[] | Set<string> | {",
+            "    [key: string]: any;",
+            "};"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-body.html",
+          "header": "@@ -49,7 +49,7 @@",
+          "added": [
+            "            [class]=\"item.cssClasses\""
+          ],
+          "removed": [
+            "            [ngClass]=\"item.cssClasses\""
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-body.ts",
+          "header": "@@ -26,13 +26,12 @@ import {",
+          "added": [
+            "export type MatCalendarCellCssClasses = string | string[] | Set<string> | Record<string, any>;"
+          ],
+          "removed": [
+            "import {NgClass} from '@angular/common';",
+            "export type MatCalendarCellCssClasses = string | string[] | Set<string> | {[key: string]: any};"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-body.ts",
+          "header": "@@ -48,16 +47,19 @@ let uniqueIdCounter = 0;",
+          "added": [
+            "  readonly cssClasses: string | string[] | Record<string, any> | undefined;",
+            "    cssClasses?: MatCalendarCellCssClasses,",
+            "  ) {",
+            "    this.cssClasses = cssClasses instanceof Set ? Array.from(cssClasses) : cssClasses;",
+            "  }"
+          ],
+          "removed": [
+            "    public cssClasses: MatCalendarCellCssClasses = {},",
+            "  ) {}"
+          ]
+        },
+        {
+          "path": "src/material/datepicker/calendar-body.ts",
+          "header": "@@ -95,7 +97,6 @@ const passiveEventOptions = {passive: true};",
+          "added": [],
+          "removed": [
+            "  imports: [NgClass],"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "tag": "v22.1.7",
+          "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar-body.html",
+              "sha256": "a0e4662da3784aaf6099755daea2c63884886cadbaeacbdac3e9b391038aef6e",
+              "bytes": 4804
+            },
+            {
+              "path": "src/material/datepicker/calendar-body.ts",
+              "sha256": "a78c11e8ad182c8caca05af14b543443d943c8cb1e7c8548985d6f0aca0d12a0",
+              "bytes": 23088
+            }
+          ]
+        },
+        {
+          "tag": "v22.3.0",
+          "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+          "members": [
+            {
+              "path": "src/material/datepicker/calendar-body.html",
+              "sha256": "a0e4662da3784aaf6099755daea2c63884886cadbaeacbdac3e9b391038aef6e",
+              "bytes": 4804
+            },
+            {
+              "path": "src/material/datepicker/calendar-body.ts",
+              "sha256": "a78c11e8ad182c8caca05af14b543443d943c8cb1e7c8548985d6f0aca0d12a0",
+              "bytes": 23088
+            }
+          ]
+        }
+      ],
+      "decision": "The peer calendar body replaces NgClass with normal class binding. Its Set conversion and template class binding preserve the string, array, Set and object callbacks. The packed fixture verifies the original classes and refreshes the callbacks through the public calendar.",
+      "source_proposal": {
+        "path": "compatibility/rc/datepicker-inherited-source-proposals-original.json",
+        "sha256": "897b250d9ecd6e3fb4bb4368e61a98ea3a0f35031b01bb31096baa6b993874b0",
+        "bytes": 24014
+      },
+      "runtime_case_id": "calendar-classes",
+      "expected_behavior": "Reject class output whose named marks vanish or whose native cell class disappears.",
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer calendar body replaces NgClass with normal class binding. Its Set conversion and template class binding preserve the string, array, Set and object callbacks. The packed fixture verifies the original classes and refreshes the callbacks through the public calendar.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/0d36e863ba6752596b6cee5810b5d953d536a9a9"
+        }
+      }
+    }
+  ]
+}
