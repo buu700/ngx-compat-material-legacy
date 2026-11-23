@@ -1170,6 +1170,8 @@ const DRIVERS = {
 export async function executeIds(tarball, ids) {
   const outcomes = [];
   const engines = {};
+  // Reuse the compiled consumer and give independent release cases a fresh renderer in bounded batches.
+  const cellsPerSession = 38;
   const groups = new Map();
   for (const id of ids) {
     const parts = id.split('/');
@@ -1188,22 +1190,28 @@ export async function executeIds(tarball, ids) {
     const expectedZoneless = runtime === 'zoneless';
     const built = await buildConsumer(tarball, expectedZoneless);
     if (runtime === 'zoneless' && built.bundleHasZone) throw new Error('zoneless bundle contains Zone');
-    const {server, origin} = await startServer(built.consumer);
-    try {
-      const drive = DRIVERS[engine];
-      if (!drive) throw new Error(`no driver for ${engine}`);
-      await drive(origin, async driver => {
-        const observation = await waitReady(driver, expectedZoneless);
-        const previous = engines[engine]?.zoneModeObservations || [];
-        engines[engine] = {...driver.browser, zoneModeObservations: [...previous, {line: 'main', requestedRuntime: runtime, observed: observation}]};
-        await runCells(driver, bucket, outcomes);
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      engines[engine] = {...(engines[engine] || {}), engine, launched: !!(engines[engine] && engines[engine].launched), error: message};
-      console.error(`${engine} ${runtime} failed: ${message}`);
-    } finally {
-      server.close();
+    const drive = DRIVERS[engine];
+    if (!drive) throw new Error(`no driver for ${engine}`);
+    for (let offset = 0; offset < bucket.length; offset += cellsPerSession) {
+      const cells = bucket.slice(offset, offset + cellsPerSession);
+      const {server, origin} = await startServer(built.consumer);
+      try {
+        await drive(origin, async driver => {
+          const observation = await waitReady(driver, expectedZoneless);
+          const previous = engines[engine]?.zoneModeObservations || [];
+          const zoneModeObservations = previous.some(row => row.requestedRuntime === runtime)
+            ? previous
+            : [...previous, {line: 'main', requestedRuntime: runtime, observed: observation}];
+          engines[engine] = {...engines[engine], ...driver.browser, zoneModeObservations};
+          await runCells(driver, cells, outcomes);
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        engines[engine] = {...engines[engine], engine, launched: !!engines[engine]?.launched, error: message};
+        console.error(`${engine} ${runtime} session for ${cells[0]} failed: ${message}`);
+      } finally {
+        server.close();
+      }
     }
   }
   return {outcomes, engines};
