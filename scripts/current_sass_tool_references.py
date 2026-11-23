@@ -315,6 +315,8 @@ class CurrentSassToolReferences:
                 sha256='02fc64ccdee3bad96a1ff8f4c3d966a2ef89f4a4b31c93a1e24f447c624664bc',bytes=3680)
             api_documentation_ref = dict(path='compatibility/rc/main-api-package-documentation-verifier-source-v1.json',
                 sha256='8803a1b46857cb9c00a235e48a7f710cd637eb8738f8edc5753c58251d064966',bytes=6049)
+            fault_budget_ref = dict(path='compatibility/rc/main-current-source-fault-inspection-budget-v1.json',
+                sha256='a5ff04c6b2b8fc135d48a9c3916aba0675af947a51e227b0be1434e9ad0c3cdb',bytes=1098)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -344,6 +346,7 @@ class CurrentSassToolReferences:
                      'scripts/api-paginator-tabbody-contract.mjs',
                     ],
                 ]),
+                (fault_budget_ref,'main-current-source-fault-inspection-budget-transition',[['scripts/check-source-contract-regressions.py']]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -1927,7 +1930,7 @@ class CurrentSassToolReferences:
             for update in execution['transitions']:
                 path = update['path']
                 assert path == update['before']['path'] == update['after']['path']
-                assert peer_git('log', '--format=%H', execution_base + '..HEAD', '--', path).decode().strip() == execution_tip
+                assert peer_git('log', '--format=%H', execution_base + '..' + self._tool_history_end(path), '--', path).decode().strip() == execution_tip
                 before, after = (execution_images[commit, path] for commit in (execution_base, execution_tip))
                 _matches(before, update['before'])
                 _matches(after, update['after'])

@@ -244,6 +244,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'02fc64ccdee3bad96a1ff8f4c3d966a2ef89f4a4b31c93a1e24f447c624664bc',bytes:3680};
   const apiDocumentationRef={path:'compatibility/rc/main-api-package-documentation-verifier-source-v1.json',
    sha256:'8803a1b46857cb9c00a235e48a7f710cd637eb8738f8edc5753c58251d064966',bytes:6049};
+  const faultBudgetRef={path:'compatibility/rc/main-current-source-fault-inspection-budget-v1.json',
+   sha256:'a5ff04c6b2b8fc135d48a9c3916aba0675af947a51e227b0be1434e9ad0c3cdb',bytes:1098};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -273,6 +275,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/api-paginator-tabbody-contract.mjs',
     ],
    ]],
+   [faultBudgetRef,'main-current-source-fault-inspection-budget-transition',[['scripts/check-source-contract-regressions.py']]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -1599,7 +1602,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const {path,before,after} = update;
    assert.equal(path,before.path);
    assert.equal(path,after.path);
-   assert.equal(git(['log','--format=%H',base+'..HEAD','--',path]).trim(),tip);
+   assert.equal(git(['log','--format=%H',base+'..'+toolHistoryEnd(path),'--',path]).trim(),tip);
    const old = images.get(base+':'+path), live = images.get(tip+':'+path);
    matches(old,before);
    matches(live,after);
