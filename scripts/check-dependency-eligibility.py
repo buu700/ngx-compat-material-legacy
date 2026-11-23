@@ -1208,6 +1208,83 @@ def tool_disposition_evidence(root: Path, review: dict) -> dict:
             "proof_sha256": proof_ref["sha256"]}
 
 
+MAIN_NATIVE_PNPM_12_21_COMMIT = "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600"
+MAIN_NATIVE_PNPM_12_21_PROOF = {
+    "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v1.json",
+    "sha256": "4a16070ee17cc7c26fa6ff4c02580b3036cad0d57e09f1c937f93d0f641fefde",
+    "bytes": 84099,
+}
+
+
+def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> dict:
+    """Check exact released target graphs and informational notices against live hits."""
+    proof_ref = MAIN_NATIVE_PNPM_12_21_PROOF
+    proof = json.loads(_tool_proof_bytes(root, proof_ref["path"], proof_ref))
+    inventory = observation["inventory"]
+    source = inventory["pnpm_source"]
+    package = json.loads((root / "projects/ngx-material-legacy/package.json").read_bytes())
+    if (not package["version"].startswith("22.") or proof["line"] != "main" or proof["schema_version"] != 1
+            or proof["role"] != "pnpm-native-12.21.0-release-graph-review"
+            or proof["source_commit"] != source["commit"] or source["tag"] != "v12.21.0"
+            or proof["cargo_lock_sha256"] != source["cargo_lock"]["sha256"]
+            or proof["inputs"].get("compatibility/toolchain-advisory-subjects.json") != inventory["catalog_sha256"]):
+        raise ValueError("main native pnpm release graph scope differs from tool inventory")
+    expected_inputs = {"compatibility/toolchain-advisory-subjects.json", "toolchain-lock.json", "nix/tool-sources.json", "SECURITY.md"}
+    if set(proof["inputs"]) != expected_inputs:
+        raise ValueError("main native pnpm release graph has an incomplete input roster")
+    for path, digest in proof["inputs"].items():
+        _tool_proof_bytes(root, path, {"sha256": digest})
+    expected_population = {"x86_64-unknown-linux-gnu": 623, "aarch64-unknown-linux-gnu": 621}
+    if (set(proof["targets"]) != set(expected_population) or proof["edges"] != ["normal", "build"]
+            or proof["package_root"] != ["pnpm-cli", "0.0.1"]):
+        raise ValueError("main native pnpm release graph has a different target, root, or edge roster")
+    graphs = []
+    for target, size in expected_population.items():
+        entries = proof["targets"][target]["packages"]
+        graph = {tuple(entry) for entry in entries}
+        if len(entries) != size or len(graph) != size or tuple(proof["package_root"]) not in graph:
+            raise ValueError("main native pnpm release graph population changed")
+        graphs.append(graph)
+
+    expected = {
+        ("crates.io/bincode@1.3.3", "RUSTSEC-2025-0141"): "native-release-graph-absent",
+        ("crates.io/chrono@0.4.45", "RUSTSEC-2026-0543"): "informational-unmaintained",
+        ("crates.io/h2@0.3.27", "RUSTSEC-2026-0258"): "native-release-graph-absent",
+        ("crates.io/humantime@2.4.0", "RUSTSEC-2026-0542"): "native-release-graph-absent",
+    }
+    records = {}
+    for record in proof["records"]:
+        key = record["subject_id"], record["advisory_id"]
+        rule = record["rule_id"]
+        coordinate = tuple(key[0].removeprefix("crates.io/").rsplit("@", 1))
+        if (key in records or rule != expected.get(key) or parse_time(record["modified"]) is None
+                or (rule == "native-release-graph-absent" and any(coordinate in graph for graph in graphs))
+                or (rule == "informational-unmaintained" and (record["rustsec"]["informational"] != "unmaintained"
+                    or record["rustsec"]["categories"]))):
+            raise ValueError("invalid main native pnpm release graph disposition")
+        records[key] = record
+    if records.keys() != expected.keys():
+        raise ValueError("main native pnpm release graph disposition roster changed")
+
+    result = {"unresolved": [], "not_applicable": [], "classified": [], "errors": []}
+    for row in observation["rows"]:
+        unresolved = False
+        for vuln in row["vulns"]:
+            subject = {"subject_id": row["id"], "advisory_id": vuln["id"]}
+            record = records.get((row["id"], vuln["id"]))
+            valid = record is not None and parse_time(record["modified"]) == parse_time(vuln.get("modified"))
+            result["classified"].append({**subject, "classification": "not-applicable" if valid else "unresolved",
+                "rule_id": record["rule_id"] if valid else None,
+                "source_proof_sha256": proof_ref["sha256"] if valid else None, "private_profile_evidence": None})
+            if valid:
+                result["not_applicable"].append(subject)
+            else:
+                unresolved = True
+        if unresolved:
+            result["unresolved"].append(row["id"])
+    return result
+
+
 def classify_tool_findings(root: Path, observation: dict, now: datetime | None = None) -> dict:
     """Raw hits stay intact; only exact reviewed tool/advisory/source scopes close."""
     result = {"unresolved": list(observation.get("unresolved", [])), "not_applicable": [], "classified": [], "errors": []}
@@ -1216,6 +1293,8 @@ def classify_tool_findings(root: Path, observation: dict, now: datetime | None =
             raise ValueError("tool query coverage is unknown")
         if not observation["unresolved"]:
             return result
+        if observation["inventory"]["pnpm_source"]["commit"] == MAIN_NATIVE_PNPM_12_21_COMMIT:
+            return classify_main_native_pnpm_12_21_findings(root, observation)
         review = json.loads(_tool_proof_bytes(root, "compatibility/rc/tool-advisory-dispositions.json"))
         proof = tool_disposition_evidence(root, review)
         records = {}
@@ -1860,6 +1939,7 @@ def physical_subject_binding(root: Path) -> dict:
     paths = {
         "package.json", "projects/ngx-material-legacy/package.json", "pnpm-lock.yaml",
         "pnpm-workspace.yaml", "toolchain-lock.json", "chainman.toml", "chainman.lock",
+        "nix/tool-sources.json",
         "compatibility/vendored-sass-manifest.json", f"compatibility/peers-{package['version'].split('.')[0]}.proposed.json",
         "compatibility/toolchain-advisory-subjects.json", "compatibility/tooling-release-evidence.json",
         "chainman/minimum-age-exceptions.toml",
