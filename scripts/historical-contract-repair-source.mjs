@@ -168,7 +168,29 @@ export function historicalRepairFocusSourceOwner({root=process.cwd(),read,line}=
  return {...selected,bound:[...bound.values()].map(ref=>({...ref})),qualify:wrap(selected.qualify),historicalReference:wrap(selected.historicalReference),assertCurrent:wrap(selected.assertCurrent),assertPhysical:wrap(selected.assertPhysical)};
 }
 const producerIdentityTransitions=Object.freeze([{"path":"scripts/upstream-base-class-removal-source.mjs","after":{"path":"scripts/upstream-base-class-removal-source.mjs","sha256":"2a225cd654fe4940aec34987c7b46453fa624b70743ae5fa63d73ce2341358e2","bytes":12610},"edits":[{"offset":1382,"before":"","after":"export const baseClassRemovalOriginalLoadedImage=Object.freeze({path:SELF,sha256:hash(image),bytes:image.length});\n"}],"before":{"path":"scripts/upstream-base-class-removal-source.mjs","sha256":"1c127473aac8050d206b38c531eb8386492bbc4114acabd7d4a42dd80c30b17b","bytes":12495,"git_blob":"ef9a77b0941e2c257ae8f9c89709b6f3907c39d0"}},{"path":"compatibility/rc/21x-base-class-removal-source-final-review.mjs","after":{"path":"compatibility/rc/21x-base-class-removal-source-final-review.mjs","sha256":"9fb47887c2389e0e40a8ba1fa4e2086e844d96940d82387d8b69c12b739839f0","bytes":22459},"edits":[{"offset":1023,"before":"","after":"export const baseClassRemovalReviewLoadedImage = Object.freeze({path: SELF, sha256: hash(image), bytes: image.length});\n"}],"before":{"path":"compatibility/rc/21x-base-class-removal-source-final-review.mjs","sha256":"67fbedb4ac7310218123d4248f8f93519a9d9c7a03d5ecfccae398f78543084b","bytes":22339,"git_blob":"d9491b9a8cecc5b85ecb23bff81a4887193f3e5e"}}]);
+const toolchainSource={path:'compatibility/rc/main-sass-toolchain-inputs-v1.json',
+ sha256:'272d66b13009aa10e50d1702931149bc729b6bc43dfeef4ae4bed71dfd4d40d9',bytes:1667};
+const toolchainPaths=['.node-version','.npm-version','package.json','toolchain-lock.json'];
+function currentMainToolchainReference(root,ref){
+ const bytes=readEvidenceMember(root,toolchainSource.path);
+ exact(bytes,toolchainSource);
+ const data=JSON.parse(bytes);
+ assert.equal(data.schema_version,1);
+ assert.equal(data.role,'main-sass-toolchain-inputs');
+ assert.equal(data.line,'main');
+ assert.equal(data.source_only,true);
+ assert.deepEqual(data.inputs.map(row=>row.before.path),toolchainPaths);
+ assertParent(root,data.commit,data.parent);
+ const {before,after}=data.inputs.find(row=>row.before.path===ref.path);
+ assert.equal(after.path,ref.path);
+ assert.ok(ref.sha256===before.sha256||ref.sha256===after.sha256,'unknown main toolchain source identity');
+ if(ref.bytes!==undefined)assert.equal(ref.bytes,ref.sha256===before.sha256?before.bytes:after.bytes);
+ exact(original(root,data.parent,ref.path),before);
+ exact(original(root,data.commit,ref.path),after);
+ return after;
+}
 function currentProducerReference(root,line,ref){
+ if(line==='main'&&toolchainPaths.includes(ref.path))return currentMainToolchainReference(root,ref);
  if(line!=='21.x')return ref;
  const row=producerIdentityTransitions.find(row=>row.path===ref.path);if(!row)return ref;
  const before={path:row.path,sha256:row.before.sha256,bytes:row.before.bytes};
@@ -248,6 +270,7 @@ export function historicalContractRepairSourceSubject({root=process.cwd(),read:p
   const ref=reference(path,actual),previous=bound.get(path);if(previous)assert.deepEqual(ref,previous,'input changed during historical-repair qualification '+path);else bound.set(path,ref);return actual;
  };
  const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);assert.equal(line,physicalLine,'historical-repair package line changed');
+ if(line==='main')exact(read(toolchainSource.path),toolchainSource);
  const raw=read(INPUTS);assert.equal(hash(raw),PINS[line],'changed finite historical-repair input registry');const data=JSON.parse(raw);assert.equal(data.line,line);assert.equal(data.schema_version,1);
  assert.equal(data.source_scope_only,true);assert.equal(data.canonical_decisions_changed,0);assert.equal(data.actual_native_packed_browser_floor_or_full_audit_qualified,false);assert.equal(data.g11_claim,'not-passed');
  assert.equal(process.versions.node,JSON.parse(read('toolchain-lock.json')).repository.node);assert.ok(read(SELF).equals(image),'loaded historical-repair source owner differs from current file');
