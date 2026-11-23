@@ -369,7 +369,7 @@ class CurrentSassToolReferences:
                      'scripts/api-form-field-peer-state-image.mjs',
                      'scripts/api-owned-node-injector-context.mjs',
                      'scripts/api-package-documentation-image.mjs',
-                    ]
+                    ],
                     ['projects/ngx-material-legacy/legacy-input/input.spec.ts'],
                 ]),
             )
