@@ -15402,19 +15402,68 @@
       "sha": "4620df14f77d807fe444a11045e61e8de28b4c9b",
       "bucket": "behavior-semantic",
       "subject": "fix(material/menu): remove dependency on animations module (#30163)",
-      "final_disposition": "already-adapted",
-      "reason": "The patch replaces the menu Angular animation triggers with CSS keyframes and animationstart/animationend. Owned menu already uses mat-legacy-menu-enter and mat-legacy-menu-exit keyframes and those host listeners (legacy-menu/menu.html, menu.scss). That animations-module dependency was not added.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream modern Menu replaces trigger metadata with native CSS keyframes, adds exit and completion events, and detaches through a renamed animation stream. The owned legacy Menu already uses native motion with its own owner and generation checks for overlay removal. Its historical template and public types are separate from the MDC template and deprecated recipe. Keep the owned completion and transfer protocol.",
+      "read_note_disposition": "individual source and package review",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4620df14f77d807fe444a11045e61e8de28b4c9b.json",
       "source_check": "Owned menu already uses mat-legacy-menu-enter and mat-legacy-menu-exit keyframes and those host listeners (legacy-menu/menu",
       "files": [
+        "src/material/menu/menu-animations.ts",
+        "src/material/menu/menu-trigger.ts",
+        "src/material/menu/menu.html",
+        "src/material/menu/menu.scss",
         "src/material/menu/menu.ts",
-        "src/material/menu/menu.scss"
+        "tools/public_api_guard/material/menu.md"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "b4a00db13506ea55096c83997cf708069169efd10d34dc21fe26bce40f7620a2",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "b4a00db13506ea55096c83997cf708069169efd10d34dc21fe26bce40f7620a2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Menu replaces trigger metadata with native CSS keyframes, adds exit and completion events, and detaches through a renamed animation stream. The owned legacy Menu already uses native motion with its own owner and generation checks for overlay removal. Its historical template and public types are separate from the MDC template and deprecated recipe. Keep the owned completion and transfer protocol."
+      }
     },
     {
       "sha": "edb761233a7055bb2b5773e82fd96b5ad11325c4",
@@ -15736,70 +15785,260 @@
       "sha": "0eb901277742e23a0528342252051b8e007a7615",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): switch away from animations module (#30281)",
-      "final_disposition": "already-adapted",
-      "reason": "The patch replaces tab body Angular animations with a CSS transform transition. Owned tab body already uses the left, right, and can-animate classes (legacy-tabs/tab-body.html, tab-body.scss). That animations-module dependency was not added.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream modern Tabs replace the animation engine with transform transitions, add transition event filtering and after-render measurement, and update their fixtures and API golden. The owned legacy body already uses CSS transitions with its historical position names, reversed-phase timer guard and scoped lazy content handoff. Preserve that owned interruption and completion behavior.",
+      "read_note_disposition": "individual source and package review",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/0eb901277742e23a0528342252051b8e007a7615.json",
       "source_check": "Owned tab body already uses the left, right, and can-animate classes (legacy-tabs/tab-body",
       "files": [
+        "src/material/tabs/tab-body.html",
+        "src/material/tabs/tab-body.scss",
+        "src/material/tabs/tab-body.spec.ts",
         "src/material/tabs/tab-body.ts",
-        "src/material/tabs/tab-body.scss"
+        "src/material/tabs/tab-group.html",
+        "src/material/tabs/tab-group.spec.ts",
+        "src/material/tabs/tab-group.ts",
+        "src/material/tabs/tab.ts",
+        "src/material/tabs/tabs-animations.ts",
+        "tools/public_api_guard/material/tabs.md"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "3e1f4c9cd445ab45045e41bff0cf77ca677d651d0fd745eba6b38c55b81bc3a2",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+            "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+            "bytes": 3207
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.scss",
+            "sha256": "7fedca13e121d806da356e39836d1abb3353c62a3a54745790c9cdaa50e07d5a",
+            "bytes": 1554
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+            "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926",
+            "bytes": 20364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+            "bytes": 2212
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.html",
+            "sha256": "c2357fd60f548fb15f4a347be322b6ec36279c5bcd5729124962f7fcf03d2161",
+            "bytes": 2476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "3e1f4c9cd445ab45045e41bff0cf77ca677d651d0fd745eba6b38c55b81bc3a2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Tabs replace the animation engine with transform transitions, add transition event filtering and after-render measurement, and update their fixtures and API golden. The owned legacy body already uses CSS transitions with its historical position names, reversed-phase timer guard and scoped lazy content handoff. Preserve that owned interruption and completion behavior."
+      }
     },
     {
       "sha": "4fa46bccc99e33096d245334b26818edbd6423c3",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): remove dependency on animations module (#30354)",
-      "final_disposition": "already-adapted",
-      "reason": "The patch replaces form-field subscript Angular animations with a CSS fade and slide. Owned subscript messages already fade and slide with a CSS transition when the enter class is set (legacy-form-field/form-field.scss). That animations-module dependency was not added.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC Form Field patch adds subscript keyframes and outlined label transitions, removes trigger bindings, and adjusts native Input and Select integration. The owned legacy Form Field implements its own CSS and browser animation handling for messages and label transforms. The affected MDC subscript and label layout are separate from the owned historical appearance options. Keep the owned motion and projected-content behavior.",
+      "read_note_disposition": "individual source and package review",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4fa46bccc99e33096d245334b26818edbd6423c3.json",
       "source_check": "Owned subscript messages already fade and slide with a CSS transition when the enter class is set (legacy-form-field/form-field",
       "files": [
-        "src/material/form-field/form-field.ts"
+        "src/material/form-field/_form-field-subscript.scss",
+        "src/material/form-field/_mdc-text-field-structure.scss",
+        "src/material/form-field/form-field-animations.ts",
+        "src/material/form-field/form-field.html",
+        "src/material/form-field/form-field.scss",
+        "src/material/form-field/form-field.ts",
+        "src/material/input/input.spec.ts",
+        "src/material/select/select.scss",
+        "tools/public_api_guard/material/form-field.md"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "8dbd61dd603fbf8e50e6fafddc94f9b688988b232b86b12db881c063abaa8f48",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+            "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+            "bytes": 8224
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "8dbd61dd603fbf8e50e6fafddc94f9b688988b232b86b12db881c063abaa8f48",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC Form Field patch adds subscript keyframes and outlined label transitions, removes trigger bindings, and adjusts native Input and Select integration. The owned legacy Form Field implements its own CSS and browser animation handling for messages and label transforms. The affected MDC subscript and label layout are separate from the owned historical appearance options. Keep the owned motion and projected-content behavior."
+      }
     },
     {
       "sha": "a44b34794b129ba127206f7cf74c7c0a8a54be88",
       "bucket": "behavior-semantic",
       "subject": "fix(material/select): switch away from animations module",
-      "final_disposition": "already-adapted",
-      "reason": "The patch replaces the select panel Angular animation with CSS scale enter and fade exit keyframes. Owned select already uses mat-legacy-select-enter and mat-legacy-select-exit and listens for animationend (legacy-select/select.scss, select.html). That animations-module dependency was not added.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC Select patch adds native enter and exit keyframes and moves overlay removal to its animation-flow handler. The owned legacy Select already manages its own CSS animations with a scoped exit listener, cancellation and overlay detach fallback. Preserve the historical options, panel layout, and owned open and close behavior.",
+      "read_note_disposition": "individual source and package review",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/a44b34794b129ba127206f7cf74c7c0a8a54be88.json",
       "source_check": "Owned select already uses mat-legacy-select-enter and mat-legacy-select-exit and listens for animationend (legacy-select/select",
       "files": [
-        "src/material/select/select.scss"
+        "src/material/select/select-animations.ts",
+        "src/material/select/select.html",
+        "src/material/select/select.scss",
+        "src/material/select/select.ts",
+        "tools/public_api_guard/material/select.md"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "03c9878ff1b5cbcb1f0cb91f114d5bf9f6e3dc91533a3232730139b92330a8c1",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+            "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+            "bytes": 6064
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+            "bytes": 47471
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+            "bytes": 969
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "03c9878ff1b5cbcb1f0cb91f114d5bf9f6e3dc91533a3232730139b92330a8c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC Select patch adds native enter and exit keyframes and moves overlay removal to its animation-flow handler. The owned legacy Select already manages its own CSS animations with a scoped exit listener, cancellation and overlay detach fallback. Preserve the historical options, panel layout, and owned open and close behavior."
+      }
     },
     {
       "sha": "eb8e998c6967a29a09531771f908c7fc3fcffaae",
       "bucket": "behavior-semantic",
       "subject": "fix(material/snack-bar): switch away from animations module (#30381)",
-      "final_disposition": "already-adapted",
-      "reason": "The patch replaces snack-bar Angular animations with CSS scale enter and fade exit keyframes. Owned snack-bar already uses mat-legacy-snack-bar-enter and mat-legacy-snack-bar-exit and listens for animationend (legacy-snack-bar/snack-bar-container.scss, snack-bar-container.ts). That animations-module dependency was not added.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream modern Snack Bar introduces native keyframes with captured animation end and cancel events, a timed fallback, and a new configuration and fixture path. The owned legacy Snack Bar has its own CSS-backed container, live lifecycle sequence and historical overlay behavior. Preserve that protocol and its public types.",
+      "read_note_disposition": "individual source and package review",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/eb8e998c6967a29a09531771f908c7fc3fcffaae.json",
       "source_check": "Owned snack-bar already uses mat-legacy-snack-bar-enter and mat-legacy-snack-bar-exit and listens for animationend (legacy-snack-bar/snack-bar-container",
       "files": [
-        "src/material/snack-bar/snack-bar-container.scss"
+        "src/material/snack-bar/snack-bar-animations.ts",
+        "src/material/snack-bar/snack-bar-container.scss",
+        "src/material/snack-bar/snack-bar-container.ts",
+        "src/material/snack-bar/snack-bar.spec.ts",
+        "src/material/snack-bar/snack-bar.ts",
+        "tools/public_api_guard/material/snack-bar.md"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "4735ec0b5a003c08ae46af7b459a33ea65aa409a32089b7e2b9e7dfd2540fe2e",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+            "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510",
+            "bytes": 4960
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.scss",
+            "sha256": "f87776ff2d2a32075eb2794b68cc2a8eb018ec7cedbe494dcdf4c0c586504dfc",
+            "bytes": 1539
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/public-api.ts",
+            "sha256": "f1990565632076a0475072ef36edf9eccbafa8fb9465b81057ffab8ce392df25",
+            "bytes": 1444
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4735ec0b5a003c08ae46af7b459a33ea65aa409a32089b7e2b9e7dfd2540fe2e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Snack Bar introduces native keyframes with captured animation end and cancel events, a timed fallback, and a new configuration and fixture path. The owned legacy Snack Bar has its own CSS-backed container, live lifecycle sequence and historical overlay behavior. Preserve that protocol and its public types."
+      }
     },
     {
       "sha": "86ad5150110522873dae2801fd3c2957502949e7",

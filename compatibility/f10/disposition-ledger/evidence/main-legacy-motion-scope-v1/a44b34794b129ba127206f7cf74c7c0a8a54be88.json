@@ -1,0 +1,194 @@
+{
+  "sha": "a44b34794b129ba127206f7cf74c7c0a8a54be88",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The native MDC Select patch adds native enter and exit keyframes and moves overlay removal to its animation-flow handler. The owned legacy Select already manages its own CSS animations with a scoped exit listener, cancellation and overlay detach fallback. Preserve the historical options, panel layout, and owned open and close behavior.",
+  "diff_sha256": "03c9878ff1b5cbcb1f0cb91f114d5bf9f6e3dc91533a3232730139b92330a8c1",
+  "diff": "diff --git a/src/material/select/select-animations.ts b/src/material/select/select-animations.ts\nindex a2837ef3a716ec9d420665e1d6263cdcb47197b8..f66b260d6ef6fe5abe463180e6feb13bd9e62f8a 100644\n--- a/src/material/select/select-animations.ts\n+++ b/src/material/select/select-animations.ts\n@@ -23,6 +23,8 @@ import {\n  *\n  * The values below match the implementation of the AngularJS Material mat-select animation.\n  * @docs-private\n+ * @deprecated No longer used, will be removed.\n+ * @breaking-change 21.0.0\n  */\n export const matSelectAnimations: {\n   /**\ndiff --git a/src/material/select/select.html b/src/material/select/select.html\nindex 44d4f11e40670b1faf5a094c4d3e472737e6e045..748c459c526dfaf04f710cbce9e9c0f4a809a6f9 100644\n--- a/src/material/select/select.html\n+++ b/src/material/select/select.html\n@@ -33,27 +33,26 @@\n   cdkConnectedOverlayLockPosition\n   cdkConnectedOverlayHasBackdrop\n   cdkConnectedOverlayBackdropClass=\"cdk-overlay-transparent-backdrop\"\n+  [cdkConnectedOverlayDisableClose]=\"true\"\n   [cdkConnectedOverlayPanelClass]=\"_overlayPanelClass\"\n   [cdkConnectedOverlayScrollStrategy]=\"_scrollStrategy\"\n   [cdkConnectedOverlayOrigin]=\"_preferredOverlayOrigin || fallbackOverlayOrigin\"\n-  [cdkConnectedOverlayOpen]=\"panelOpen\"\n   [cdkConnectedOverlayPositions]=\"_positions\"\n   [cdkConnectedOverlayWidth]=\"_overlayWidth\"\n   (backdropClick)=\"close()\"\n-  (attach)=\"_onAttached()\"\n-  (detach)=\"close()\">\n+  (detach)=\"openedChange.emit(false)\">\n   <div\n     #panel\n     role=\"listbox\"\n     tabindex=\"-1\"\n     class=\"mat-mdc-select-panel mdc-menu-surface mdc-menu-surface--open {{ _getPanelTheme() }}\"\n+    [class.mat-select-panel-animations-enabled]=\"!_animationsDisabled\"\n     [attr.id]=\"id + '-panel'\"\n     [attr.aria-multiselectable]=\"multiple\"\n     [attr.aria-label]=\"ariaLabel || null\"\n     [attr.aria-labelledby]=\"_getPanelAriaLabelledby()\"\n     [ngClass]=\"panelClass\"\n-    [@transformPanel]=\"'showing'\"\n-    (@transformPanel.done)=\"_panelDoneAnimatingStream.next($event.toState)\"\n+    (animationend)=\"_handleAnimationEndEvent($event)\"\n     (keydown)=\"_handleKeydown($event)\">\n     <ng-content></ng-content>\n   </div>\ndiff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex aeb1247b0f7761cba8be2299c504be3b021cd42f..7636c4b2e152e67a8e818063dd931c144a1c1b70 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -13,6 +13,27 @@ $mat-select-placeholder-arrow-space: 2 *\n $leading-width: 12px !default;\n $scale: 0.75 !default;\n \n+@keyframes _mat-select-enter {\n+  from {\n+    opacity: 0;\n+    transform: scaleY(0.8);\n+  }\n+\n+  to {\n+    opacity: 1;\n+    transform: none;\n+  }\n+}\n+\n+@keyframes _mat-select-exit {\n+  from {\n+    opacity: 1;\n+  }\n+\n+  to {\n+    opacity: 0;\n+  }\n+}\n \n .mat-mdc-select {\n   display: inline-block;\n@@ -173,6 +194,14 @@ div.mat-mdc-select-panel {\n   }\n }\n \n+.mat-select-panel-animations-enabled {\n+  animation: _mat-select-enter 120ms cubic-bezier(0, 0, 0.2, 1);\n+\n+  &.mat-select-panel-exit {\n+    animation: _mat-select-exit 100ms linear;\n+  }\n+}\n+\n .mat-mdc-select-placeholder {\n   // Delay the transition until the label has animated about a third of the way through, in\n   // order to prevent the placeholder from overlapping for a split second.\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex e99ce6b7d40b96605ce35fa1ae023ea6be4c04d5..495413db9f92e5a419842abec48ee05731490028 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -19,6 +19,7 @@ import {\n   A,\n   DOWN_ARROW,\n   ENTER,\n+  ESCAPE,\n   hasModifierKey,\n   LEFT_ARROW,\n   RIGHT_ARROW,\n@@ -58,6 +59,9 @@ import {\n   ViewChild,\n   ViewEncapsulation,\n   HostAttributeToken,\n+  ANIMATION_MODULE_TYPE,\n+  Renderer2,\n+  NgZone,\n } from '@angular/core';\n import {\n   AbstractControl,\n@@ -80,16 +84,7 @@ import {\n } from '@angular/material/core';\n import {MAT_FORM_FIELD, MatFormField, MatFormFieldControl} from '@angular/material/form-field';\n import {defer, merge, Observable, Subject} from 'rxjs';\n-import {\n-  distinctUntilChanged,\n-  filter,\n-  map,\n-  startWith,\n-  switchMap,\n-  take,\n-  takeUntil,\n-} from 'rxjs/operators';\n-import {matSelectAnimations} from './select-animations';\n+import {filter, map, startWith, switchMap, take, takeUntil} from 'rxjs/operators';\n import {\n   getMatSelectDynamicMultipleError,\n   getMatSelectNonArrayValueError,\n@@ -199,7 +194,6 @@ export class MatSelectChange {\n     '(focus)': '_onFocus()',\n     '(blur)': '_onBlur()',\n   },\n-  animations: [matSelectAnimations.transformPanel],\n   providers: [\n     {provide: MatFormFieldControl, useExisting: MatSelect},\n     {provide: MAT_OPTION_PARENT_COMPONENT, useExisting: MatSelect},\n@@ -221,11 +215,16 @@ export class MatSelect\n   readonly _elementRef = inject(ElementRef);\n   private _dir = inject(Directionality, {optional: true});\n   private _idGenerator = inject(_IdGenerator);\n+  private _renderer = inject(Renderer2);\n+  private _ngZone = inject(NgZone);\n   protected _parentFormField = inject<MatFormField>(MAT_FORM_FIELD, {optional: true});\n   ngControl = inject(NgControl, {self: true, optional: true})!;\n   private _liveAnnouncer = inject(LiveAnnouncer);\n   protected _defaultOptions = inject(MAT_SELECT_CONFIG, {optional: true});\n+  protected _animationsDisabled =\n+    inject(ANIMATION_MODULE_TYPE, {optional: true}) === 'NoopAnimations';\n   private _initialized = new Subject();\n+  private _cleanupDetach: (() => void) | undefined;\n \n   /** All of the defined select options. */\n   @ContentChildren(MatOption, {descendants: true}) options: QueryList<MatOption>;\n@@ -375,9 +374,6 @@ export class MatSelect\n   /** ID for the DOM node containing the select's value. */\n   _valueId = this._idGenerator.getId('mat-select-value-');\n \n-  /** Emits when the panel element is finished transforming in. */\n-  readonly _panelDoneAnimatingStream = new Subject<string>();\n-\n   /** Strategy that will be used to handle scrolling while the select panel is open. */\n   _scrollStrategy: ScrollStrategy;\n \n@@ -643,14 +639,6 @@ export class MatSelect\n   ngOnInit() {\n     this._selectionModel = new SelectionModel<MatOption>(this.multiple);\n     this.stateChanges.next();\n-\n-    // We need `distinctUntilChanged` here, because some browsers will\n-    // fire the animation end event twice for the same animation. See:\n-    // https://github.com/angular/angular/issues/24084\n-    this._panelDoneAnimatingStream\n-      .pipe(distinctUntilChanged(), takeUntil(this._destroy))\n-      .subscribe(() => this._panelDoneAnimating(this.panelOpen));\n-\n     this._viewportRuler\n       .change()\n       .pipe(takeUntil(this._destroy))\n@@ -727,6 +715,7 @@ export class MatSelect\n   }\n \n   ngOnDestroy() {\n+    this._cleanupDetach?.();\n     this._keyManager?.destroy();\n     this._destroy.next();\n     this._destroy.complete();\n@@ -752,15 +741,27 @@ export class MatSelect\n       this._preferredOverlayOrigin = this._parentFormField.getConnectedOverlayOrigin();\n     }\n \n+    this._cleanupDetach?.();\n     this._overlayWidth = this._getOverlayWidth(this._preferredOverlayOrigin);\n     this._applyModalPanelOwnership();\n     this._panelOpen = true;\n+    this._overlayDir.positionChange.pipe(take(1)).subscribe(() => {\n+      this._changeDetectorRef.detectChanges();\n+      this._positioningSettled();\n+    });\n+    this._overlayDir.attachOverlay();\n     this._keyManager.withHorizontalOrientation(null);\n     this._highlightCorrectOption();\n     this._changeDetectorRef.markForCheck();\n \n     // Required for the MDC form field to pick up when the overlay has been opened.\n     this.stateChanges.next();\n+\n+    // This usually fires at the end of the animation,\n+    // but that won't happen if animations are disabled.\n+    if (this._animationsDisabled) {\n+      this.openedChange.emit(true);\n+    }\n   }\n \n   /**\n@@ -832,6 +833,7 @@ export class MatSelect\n   close(): void {\n     if (this._panelOpen) {\n       this._panelOpen = false;\n+      this._exitAndDetach();\n       this._keyManager.withHorizontalOrientation(this._isRtl() ? 'rtl' : 'ltr');\n       this._changeDetectorRef.markForCheck();\n       this._onTouched();\n@@ -840,6 +842,40 @@ export class MatSelect\n     }\n   }\n \n+  /** Triggers the exit animation and detaches the overlay at the end. */\n+  private _exitAndDetach() {\n+    if (this._animationsDisabled) {\n+      this._overlayDir.detachOverlay();\n+      return;\n+    }\n+\n+    this._ngZone.runOutsideAngular(() => {\n+      this._cleanupDetach?.();\n+      this._cleanupDetach = () => {\n+        cleanupEvent();\n+        clearTimeout(exitFallbackTimer);\n+        this._cleanupDetach = undefined;\n+      };\n+\n+      const panel: HTMLElement = this.panel.nativeElement;\n+      const cleanupEvent = this._renderer.listen(panel, 'animationend', (event: AnimationEvent) => {\n+        if (event.animationName === '_mat-select-exit') {\n+          this._cleanupDetach?.();\n+          this._overlayDir.detachOverlay();\n+        }\n+      });\n+\n+      // Since closing the overlay depends on the animation, we have a fallback in case the panel\n+      // doesn't animate. This can happen in some internal tests that do `* {animation: none}`.\n+      const exitFallbackTimer = setTimeout(() => {\n+        this._cleanupDetach?.();\n+        this._overlayDir.detachOverlay();\n+      }, 200);\n+\n+      panel.classList.add('mat-select-panel-exit');\n+    });\n+  }\n+\n   /**\n    * Sets the select's value. Part of the ControlValueAccessor interface\n    * required to integrate with Angular's core forms API.\n@@ -970,7 +1006,7 @@ export class MatSelect\n     const isArrowKey = keyCode === DOWN_ARROW || keyCode === UP_ARROW;\n     const isTyping = manager.isTyping();\n \n-    if (isArrowKey && event.altKey) {\n+    if ((isArrowKey && event.altKey) || (keyCode === ESCAPE && !hasModifierKey(event))) {\n       // Close the select on ALT + arrow key to match the native <select>\n       event.preventDefault();\n       this.close();\n@@ -1032,16 +1068,6 @@ export class MatSelect\n     }\n   }\n \n-  /**\n-   * Callback that is invoked when the overlay panel has been attached.\n-   */\n-  _onAttached(): void {\n-    this._overlayDir.positionChange.pipe(take(1)).subscribe(() => {\n-      this._changeDetectorRef.detectChanges();\n-      this._positioningSettled();\n-    });\n-  }\n-\n   /** Returns the theme to be used on the panel. */\n   _getPanelTheme(): string {\n     return this._parentFormField ? `mat-${this._parentFormField.color}` : '';\n@@ -1052,6 +1078,13 @@ export class MatSelect\n     return !this._selectionModel || this._selectionModel.isEmpty();\n   }\n \n+  /** Handles animation events from the panel. */\n+  protected _handleAnimationEndEvent(event: AnimationEvent) {\n+    if (event.target === this.panel.nativeElement && event.animationName === '_mat-select-enter') {\n+      this.openedChange.emit(true);\n+    }\n+  }\n+\n   private _initializeSelection(): void {\n     // Defer setting the value in order to avoid the \"Expression\n     // has changed after it was checked\" errors from Angular.\n@@ -1356,7 +1389,7 @@ export class MatSelect\n \n   /** Whether the panel is allowed to open. */\n   protected _canOpen(): boolean {\n-    return !this._panelOpen && !this.disabled && this.options?.length > 0;\n+    return !this._panelOpen && !this.disabled && this.options?.length > 0 && !!this._overlayDir;\n   }\n \n   /** Focuses the select element. */\n@@ -1400,11 +1433,6 @@ export class MatSelect\n     return value;\n   }\n \n-  /** Called when the overlay panel is done animating. */\n-  protected _panelDoneAnimating(isOpen: boolean) {\n-    this.openedChange.emit(isOpen);\n-  }\n-\n   /**\n    * Implemented as part of MatFormFieldControl.\n    * @docs-private\ndiff --git a/tools/public_api_guard/material/select.md b/tools/public_api_guard/material/select.md\nindex a39d47dbd3d6d26f18e066ff39a486ddda33866a..948bf2615ee33fc7747b8ffd4348089392b56a2b 100644\n--- a/tools/public_api_guard/material/select.md\n+++ b/tools/public_api_guard/material/select.md\n@@ -81,6 +81,8 @@ export { MatPrefix }\n // @public (undocumented)\n export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl<any> {\n     constructor(...args: unknown[]);\n+    // (undocumented)\n+    protected _animationsDisabled: boolean;\n     ariaLabel: string;\n     ariaLabelledby: string;\n     protected _canOpen(): boolean;\n@@ -112,6 +114,7 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     _getAriaActiveDescendant(): string | null;\n     _getPanelAriaLabelledby(): string | null;\n     _getPanelTheme(): string;\n+    protected _handleAnimationEndEvent(event: AnimationEvent): void;\n     _handleKeydown(event: KeyboardEvent): void;\n     get hideSingleSelectionIndicator(): boolean;\n     set hideSingleSelectionIndicator(value: boolean);\n@@ -151,7 +154,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     ngOnDestroy(): void;\n     // (undocumented)\n     ngOnInit(): void;\n-    _onAttached(): void;\n     _onBlur(): void;\n     _onChange: (value: any) => void;\n     onContainerClick(): void;\n@@ -172,8 +174,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     panelClass: string | string[] | Set<string> | {\n         [key: string]: any;\n     };\n-    protected _panelDoneAnimating(isOpen: boolean): void;\n-    readonly _panelDoneAnimatingStream: Subject<string>;\n     get panelOpen(): boolean;\n     panelWidth: string | number | null;\n     // (undocumented)\n@@ -217,7 +217,7 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatSelect, never>;\n }\n \n-// @public\n+// @public @deprecated\n export const matSelectAnimations: {\n     readonly transformPanelWrap: AnimationTriggerMetadata;\n     readonly transformPanel: AnimationTriggerMetadata;\n",
+  "upstream_parent": "5a6b94db577ba2580c18d43e6a3a8cf2a894a3a1",
+  "upstream_path_images": [
+    {
+      "path": "src/material/select/select-animations.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "a2837ef3a716ec9d420665e1d6263cdcb47197b8",
+        "path": "src/material/select/select-animations.ts",
+        "sha256": "f719c78f2212fd4100311de41be926225da2dad99cb3c2378d7d59bc50e8a57a",
+        "bytes": 1739
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "f66b260d6ef6fe5abe463180e6feb13bd9e62f8a",
+        "path": "src/material/select/select-animations.ts",
+        "sha256": "fbde2b4401482caea3969e1224337973c3fecd8c41eb96fe6c3bd3bff02badf8",
+        "bytes": 1814
+      }
+    },
+    {
+      "path": "src/material/select/select.html",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "44d4f11e40670b1faf5a094c4d3e472737e6e045",
+        "path": "src/material/select/select.html",
+        "sha256": "d1745ed722ed8c6b527ff5a1c8dade75a54d244e4a36c636bb163aaea44cfd20",
+        "bytes": 2083
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "748c459c526dfaf04f710cbce9e9c0f4a809a6f9",
+        "path": "src/material/select/select.html",
+        "sha256": "31379209e2555c737a59f43999a7b0d020aa868089d1278a146756b2959b312f",
+        "bytes": 2091
+      }
+    },
+    {
+      "path": "src/material/select/select.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "aeb1247b0f7761cba8be2299c504be3b021cd42f",
+        "path": "src/material/select/select.scss",
+        "sha256": "d61ff37303679dcbc9299a0e863282fae5841f26a69792dd3f938aaf0da458cf",
+        "bytes": 8056
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "7636c4b2e152e67a8e818063dd931c144a1c1b70",
+        "path": "src/material/select/select.scss",
+        "sha256": "08ac2462ee87dd50efbd21b51e5a1b8b759abdd6c537bf637c0c7cb43825cfc8",
+        "bytes": 8471
+      }
+    },
+    {
+      "path": "src/material/select/select.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "e99ce6b7d40b96605ce35fa1ae023ea6be4c04d5",
+        "path": "src/material/select/select.ts",
+        "sha256": "5136e7607b9710d3464a110b3978e26325dee5128fb346d4a32bcb0007147ae3",
+        "bytes": 47613
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "495413db9f92e5a419842abec48ee05731490028",
+        "path": "src/material/select/select.ts",
+        "sha256": "3afbb9e3f4f04ede1719ec6d8a1942eb4a097c713239695efab7913dabb79678",
+        "bytes": 48799
+      }
+    },
+    {
+      "path": "tools/public_api_guard/material/select.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "a39d47dbd3d6d26f18e066ff39a486ddda33866a",
+        "path": "tools/public_api_guard/material/select.md",
+        "sha256": "203e57b55e13dc3f5a2b491fbf150c89616e578a4ac1a2bc2ea071abc486d5ae",
+        "bytes": 11288
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "948bf2615ee33fc7747b8ffd4348089392b56a2b",
+        "path": "tools/public_api_guard/material/select.md",
+        "sha256": "7b1c7ed19c0ccbcca6c207b583e8899d56cc2b28ad7d129f3d22e95ec10cc707",
+        "bytes": 11295
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "a44b34794b129ba127206f7cf74c7c0a8a54be88",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/select): switch away from animations module",
+    "final_disposition": "already-adapted",
+    "reason": "The patch replaces the select panel Angular animation with CSS scale enter and fade exit keyframes. Owned select already uses mat-legacy-select-enter and mat-legacy-select-exit and listens for animationend (legacy-select/select.scss, select.html). That animations-module dependency was not added.",
+    "read_note_disposition": "already-present",
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "Owned select already uses mat-legacy-select-enter and mat-legacy-select-exit and listens for animationend (legacy-select/select",
+    "files": [
+      "src/material/select/select.scss"
+    ],
+    "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+    "recorded_at_utc": "2026-10-01T16:46:41Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+  },
+  "source_checkpoint": "c644d12497d0a1ca0173da2d57ff28035f9d5bb0",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+        "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+        "bytes": 20032
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/select.html",
+        "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+        "bytes": 2843
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+        "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+        "bytes": 6064
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+        "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+        "bytes": 47471
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+        "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+        "bytes": 969
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "03c9878ff1b5cbcb1f0cb91f114d5bf9f6e3dc91533a3232730139b92330a8c1",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The native MDC Select patch adds native enter and exit keyframes and moves overlay removal to its animation-flow handler. The owned legacy Select already manages its own CSS animations with a scoped exit listener, cancellation and overlay detach fallback. Preserve the historical options, panel layout, and owned open and close behavior."
+  },
+  "current_package_shape": [
+    {
+      "path": "package/types/ngx-compat-material-legacy-legacy-select.d.ts",
+      "sha256": "646adf43142b70f5625220e421bc73ea9b0f1ddfe03be8b8b8646ec00e30c5b3",
+      "bytes": 29019
+    },
+    {
+      "path": "package/fesm2022/ngx-compat-material-legacy-legacy-select.mjs",
+      "sha256": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+      "bytes": 98904
+    }
+  ],
+  "archived_engine_absence_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "report_sha256": "98bcb1d2aedb421da1d6fcd2afcdf26e6092443fa16c411f099074c0fd7e6c16",
+    "exact_library_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "assertion_cases": [
+      "engine-free-consumer/engine-absence/manifest",
+      "engine-free-consumer/engine-absence/packed-runtime",
+      "engine-free-consumer/engine-absence/packed-declarations",
+      "engine-free-consumer/engine-absence/packed-testing",
+      "engine-free-consumer/engine-absence/no-recipe-entry",
+      "engine-free-consumer/engine-absence/unresolved/@angular/animations",
+      "engine-free-consumer/engine-absence/unresolved/@angular/platform-browser/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/platform-browser/animations",
+      "engine-free-consumer/testing-entrypoints/legacy-select"
+    ],
+    "qualifies_current_source": false
+  },
+  "g11_claim": "not-passed"
+}

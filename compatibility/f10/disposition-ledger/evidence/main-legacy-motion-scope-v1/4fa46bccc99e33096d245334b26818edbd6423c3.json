@@ -1,0 +1,266 @@
+{
+  "sha": "4fa46bccc99e33096d245334b26818edbd6423c3",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The native MDC Form Field patch adds subscript keyframes and outlined label transitions, removes trigger bindings, and adjusts native Input and Select integration. The owned legacy Form Field implements its own CSS and browser animation handling for messages and label transforms. The affected MDC subscript and label layout are separate from the owned historical appearance options. Keep the owned motion and projected-content behavior.",
+  "diff_sha256": "8dbd61dd603fbf8e50e6fafddc94f9b688988b232b86b12db881c063abaa8f48",
+  "diff": "diff --git a/src/material/form-field/_form-field-subscript.scss b/src/material/form-field/_form-field-subscript.scss\nindex 2f17b79509804f42fc8e71ad9b2f54ef0c7597d1..2e3da86d989919019e719efa4cfac759f3d0e4f1 100644\n--- a/src/material/form-field/_form-field-subscript.scss\n+++ b/src/material/form-field/_form-field-subscript.scss\n@@ -3,6 +3,18 @@\n @use '../core/tokens/token-utils';\n \n @mixin private-form-field-subscript() {\n+  @keyframes _mat-form-field-subscript-animation {\n+    from {\n+      opacity: 0;\n+      transform: translateY(-5px);\n+    }\n+\n+    to {\n+      opacity: 1;\n+      transform: translateY(0);\n+    }\n+  }\n+\n   // Wrapper for the hints and error messages.\n   .mat-mdc-form-field-subscript-wrapper {\n     box-sizing: border-box;\n@@ -17,6 +29,12 @@\n     left: 0;\n     right: 0;\n     padding: 0 16px;\n+    opacity: 1;\n+    transform: translateY(0);\n+\n+    // Note: animation-duration gets set when animations are enabled.\n+    // This allows us to skip the animation on init.\n+    animation: _mat-form-field-subscript-animation 0ms cubic-bezier(0.55, 0, 0.55, 0.2);\n   }\n \n   .mat-mdc-form-field-subscript-dynamic-size {\ndiff --git a/src/material/form-field/_mdc-text-field-structure.scss b/src/material/form-field/_mdc-text-field-structure.scss\nindex d28b847924d233392b63750b566c69c2b20fd54e..3f00d56b11ab8e8927efae92a0f4092f723363f1 100644\n--- a/src/material/form-field/_mdc-text-field-structure.scss\n+++ b/src/material/form-field/_mdc-text-field-structure.scss\n@@ -611,8 +611,11 @@\n   }\n \n   .mdc-line-ripple::after {\n-    transition:\n-      transform 180ms $timing-curve,\n-      opacity 180ms $timing-curve;\n+    transition: transform 180ms $timing-curve, opacity 180ms $timing-curve;\n+  }\n+\n+  .mat-mdc-form-field-hint-wrapper,\n+  .mat-mdc-form-field-error-wrapper {\n+    animation-duration: 300ms;\n   }\n }\ndiff --git a/src/material/form-field/form-field-animations.ts b/src/material/form-field/form-field-animations.ts\nindex a28b6223d2fb143ba8f5ce88d693db8742820462..4f0d033f902a59effd422a51276393260596f785 100644\n--- a/src/material/form-field/form-field-animations.ts\n+++ b/src/material/form-field/form-field-animations.ts\n@@ -17,6 +17,8 @@ import {\n /**\n  * Animations used by the MatFormField.\n  * @docs-private\n+ * @deprecated No longer used, will be removed.\n+ * @breaking-change 21.0.0\n  */\n export const matFormFieldAnimations: {\n   readonly transitionMessages: AnimationTriggerMetadata;\ndiff --git a/src/material/form-field/form-field.html b/src/material/form-field/form-field.html\nindex 0c62f7ca809f386da784ecb30427c5b742efef5c..f1a46075b46bc044369c5f2cf35ea91d178d9dbd 100644\n--- a/src/material/form-field/form-field.html\n+++ b/src/material/form-field/form-field.html\n@@ -101,16 +101,13 @@\n >\n   @switch (_getDisplayedMessages()) {\n     @case ('error') {\n-      <div\n-        class=\"mat-mdc-form-field-error-wrapper\"\n-        [@transitionMessages]=\"_subscriptAnimationState\"\n-      >\n+      <div class=\"mat-mdc-form-field-error-wrapper\">\n         <ng-content select=\"mat-error, [matError]\"></ng-content>\n       </div>\n     }\n \n     @case ('hint') {\n-      <div class=\"mat-mdc-form-field-hint-wrapper\" [@transitionMessages]=\"_subscriptAnimationState\">\n+      <div class=\"mat-mdc-form-field-hint-wrapper\">\n         @if (hintLabel) {\n           <mat-hint [id]=\"_hintLabelId\">{{hintLabel}}</mat-hint>\n         }\ndiff --git a/src/material/form-field/form-field.scss b/src/material/form-field/form-field.scss\nindex c2787b1a142764b5a6d7790199a74f9923c3512d..0dcbe41561c1da28dac9794e3386f023ec4e9da6 100644\n--- a/src/material/form-field/form-field.scss\n+++ b/src/material/form-field/form-field.scss\n@@ -212,7 +212,7 @@ $_icon-prefix-infix-padding: 4px;\n \n // In order to make it possible for developers to disable animations for form-fields,\n // we only activate the animation styles if animations are not explicitly disabled.\n-.mat-mdc-form-field:not(.mat-form-field-no-animations) {\n+.mat-mdc-form-field.mat-form-field-animations-enabled {\n   @include mdc-text-field-structure.private-text-field-animations;\n }\n \ndiff --git a/src/material/form-field/form-field.ts b/src/material/form-field/form-field.ts\nindex 7e871d0bd2bb44a94ca22f95bc5c95f57a42c90a..0ea473c78d41fb9a0f44a9c6520e5426d50bf8fd 100644\n--- a/src/material/form-field/form-field.ts\n+++ b/src/material/form-field/form-field.ts\n@@ -23,6 +23,7 @@ import {\n   InjectionToken,\n   Injector,\n   Input,\n+  NgZone,\n   OnDestroy,\n   QueryList,\n   ViewChild,\n@@ -49,7 +50,6 @@ import {MatFormFieldLineRipple} from './directives/line-ripple';\n import {MatFormFieldNotchedOutline} from './directives/notched-outline';\n import {MAT_PREFIX, MatPrefix} from './directives/prefix';\n import {MAT_SUFFIX, MatSuffix} from './directives/suffix';\n-import {matFormFieldAnimations} from './form-field-animations';\n import {MatFormFieldControl as _MatFormFieldControl} from './form-field-control';\n import {\n   getMatFormFieldDuplicatedHintError,\n@@ -141,7 +141,6 @@ interface MatFormFieldControl<T> extends _MatFormFieldControl<T> {}\n   exportAs: 'matFormField',\n   templateUrl: './form-field.html',\n   styleUrl: './form-field.css',\n-  animations: [matFormFieldAnimations.transitionMessages],\n   host: {\n     'class': 'mat-mdc-form-field',\n     '[class.mat-mdc-form-field-label-always-float]': '_shouldAlwaysFloat()',\n@@ -153,7 +152,6 @@ interface MatFormFieldControl<T> extends _MatFormFieldControl<T> {}\n     '[class.mat-form-field-invalid]': '_control.errorState',\n     '[class.mat-form-field-disabled]': '_control.disabled',\n     '[class.mat-form-field-autofilled]': '_control.autofilled',\n-    '[class.mat-form-field-no-animations]': '_animationMode === \"NoopAnimations\"',\n     '[class.mat-form-field-appearance-fill]': 'appearance == \"fill\"',\n     '[class.mat-form-field-appearance-outline]': 'appearance == \"outline\"',\n     '[class.mat-form-field-hide-placeholder]': '_hasFloatingLabel() && !_shouldLabelFloat()',\n@@ -191,10 +189,11 @@ export class MatFormField\n   private _dir = inject(Directionality);\n   private _platform = inject(Platform);\n   private _idGenerator = inject(_IdGenerator);\n+  private _ngZone = inject(NgZone);\n+  private _injector = inject(Injector);\n   private _defaults = inject<MatFormFieldDefaultOptions>(MAT_FORM_FIELD_DEFAULT_OPTIONS, {\n     optional: true,\n   });\n-  _animationMode = inject(ANIMATION_MODULE_TYPE, {optional: true});\n \n   @ViewChild('textField') _textField: ElementRef<HTMLElement>;\n   @ViewChild('iconPrefixContainer') _iconPrefixContainer: ElementRef<HTMLElement>;\n@@ -310,9 +309,6 @@ export class MatFormField\n   // Unique id for the hint label.\n   readonly _hintLabelId = this._idGenerator.getId('mat-mdc-hint-');\n \n-  /** State of the mat-hint and mat-error animations. */\n-  _subscriptAnimationState = '';\n-\n   /** Gets the current form field control */\n   get _control(): MatFormFieldControl<any> {\n     return this._explicitFormFieldControl || this._formFieldControl;\n@@ -329,8 +325,7 @@ export class MatFormField\n   private _stateChanges: Subscription | undefined;\n   private _valueChanges: Subscription | undefined;\n   private _describedByChanges: Subscription | undefined;\n-\n-  private _injector = inject(Injector);\n+  protected readonly _animationsDisabled: boolean;\n \n   constructor(...args: unknown[]);\n \n@@ -346,14 +341,24 @@ export class MatFormField\n         this.color = defaults.color;\n       }\n     }\n+\n+    this._animationsDisabled = inject(ANIMATION_MODULE_TYPE, {optional: true}) === 'NoopAnimations';\n   }\n \n   ngAfterViewInit() {\n     // Initial focus state sync. This happens rarely, but we want to account for\n     // it in case the form field control has \"focused\" set to true on init.\n     this._updateFocusState();\n-    // Enable animations now. This ensures we don't animate on initial render.\n-    this._subscriptAnimationState = 'enter';\n+\n+    if (!this._animationsDisabled) {\n+      this._ngZone.runOutsideAngular(() => {\n+        // Enable animations after a certain amount of time so that they don't run on init.\n+        setTimeout(() => {\n+          this._elementRef.nativeElement.classList.add('mat-form-field-animations-enabled');\n+        }, 300);\n+      });\n+    }\n+\n     // Because the above changes a value used in the template after it was checked, we need\n     // to trigger CD or the change might not be reflected if there is no other CD scheduled.\n     this._changeDetectorRef.detectChanges();\ndiff --git a/src/material/input/input.spec.ts b/src/material/input/input.spec.ts\nindex 611cdc3320f2a4b5a48689ab13184adb04265ca1..3a778acbcee4d9f943f08ad190dc9d28243828cd 100644\n--- a/src/material/input/input.spec.ts\n+++ b/src/material/input/input.spec.ts\n@@ -486,15 +486,6 @@ describe('MatMdcInput without forms', () => {\n     expect(selectEl.disabled).toBe(true);\n   }));\n \n-  it('should add a class to the form-field if animations are disabled', () => {\n-    configureTestingModule(MatInputWithId, {animations: false});\n-    const fixture = TestBed.createComponent(MatInputWithId);\n-    fixture.detectChanges();\n-\n-    const formFieldEl = fixture.nativeElement.querySelector('.mat-mdc-form-field');\n-    expect(formFieldEl.classList).toContain('mat-form-field-no-animations');\n-  });\n-\n   it('should add a class to the form field if it has a native select', fakeAsync(() => {\n     const fixture = createComponent(MatInputSelect);\n     fixture.detectChanges();\ndiff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex 2586a9f7b4a03f6957e1dc3259be9a895abf8657..aeb1247b0f7761cba8be2299c504be3b021cd42f 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -185,7 +185,7 @@ div.mat-mdc-select-panel {\n     @include token-utils.create-token-slot(color, placeholder-text-color);\n   }\n \n-  .mat-form-field-no-animations &,\n+  .mat-mdc-form-field:not(.mat-form-field-animations-enabled) &,\n   ._mat-animation-noopable & {\n     transition: none;\n   }\ndiff --git a/tools/public_api_guard/material/form-field.md b/tools/public_api_guard/material/form-field.md\nindex f7efb046f4733cbb93ed0b5fe1941c9bad73d59d..539f205be870b8e4b6963d8010dd44cb374f8320 100644\n--- a/tools/public_api_guard/material/form-field.md\n+++ b/tools/public_api_guard/material/form-field.md\n@@ -65,7 +65,7 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     constructor(...args: unknown[]);\n     _animateAndLockLabel(): void;\n     // (undocumented)\n-    _animationMode: \"NoopAnimations\" | \"BrowserAnimations\" | null;\n+    protected readonly _animationsDisabled: boolean;\n     get appearance(): MatFormFieldAppearance;\n     set appearance(value: MatFormFieldAppearance);\n     color: ThemePalette;\n@@ -131,7 +131,6 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     _shouldForward(prop: keyof AbstractControlDirective): boolean;\n     // (undocumented)\n     _shouldLabelFloat(): boolean;\n-    _subscriptAnimationState: string;\n     get subscriptSizing(): SubscriptSizing;\n     set subscriptSizing(value: SubscriptSizing);\n     // (undocumented)\n@@ -148,7 +147,7 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatFormField, never>;\n }\n \n-// @public\n+// @public @deprecated\n export const matFormFieldAnimations: {\n     readonly transitionMessages: AnimationTriggerMetadata;\n };\n",
+  "upstream_parent": "48117e7a8d61e631347fa1a90a3e57eb95dc24b2",
+  "upstream_path_images": [
+    {
+      "path": "src/material/form-field/_form-field-subscript.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "2f17b79509804f42fc8e71ad9b2f54ef0c7597d1",
+        "path": "src/material/form-field/_form-field-subscript.scss",
+        "sha256": "32ae9a9e02c2e7c600b155350decbee4f0ab2970add370c730b526dbf34e50cb",
+        "bytes": 2349
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "2e3da86d989919019e719efa4cfac759f3d0e4f1",
+        "path": "src/material/form-field/_form-field-subscript.scss",
+        "sha256": "ad78ee0adddd96b84884819d71a9a63bc382230af258f7d454ce75b0c8c06096",
+        "bytes": 2800
+      }
+    },
+    {
+      "path": "src/material/form-field/_mdc-text-field-structure.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "d28b847924d233392b63750b566c69c2b20fd54e",
+        "path": "src/material/form-field/_mdc-text-field-structure.scss",
+        "sha256": "a90aea42f0cf3b39ba8d9ce5309946bed4cb317abf975f38d510472c1178f3f1",
+        "bytes": 17140
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "3f00d56b11ab8e8927efae92a0f4092f723363f1",
+        "path": "src/material/form-field/_mdc-text-field-structure.scss",
+        "sha256": "0f2babf591f76197e5fcee8fa22848c68611ed147a1a922ce646e6e8836f5550",
+        "bytes": 17238
+      }
+    },
+    {
+      "path": "src/material/form-field/form-field-animations.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "a28b6223d2fb143ba8f5ce88d693db8742820462",
+        "path": "src/material/form-field/form-field-animations.ts",
+        "sha256": "961107c31d6d6e9f972146e61371641b9af1ced273bf56d121da6bd7162f3eed",
+        "bytes": 935
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4f0d033f902a59effd422a51276393260596f785",
+        "path": "src/material/form-field/form-field-animations.ts",
+        "sha256": "a602ff454265b8dd4f7312c2abf99a9887d11d5cb8096ffb0ca280077e62dd94",
+        "bytes": 1010
+      }
+    },
+    {
+      "path": "src/material/form-field/form-field.html",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "0c62f7ca809f386da784ecb30427c5b742efef5c",
+        "path": "src/material/form-field/form-field.html",
+        "sha256": "2c56e62048853f973687bd19dc9d404a06e383b5cf8a2c2ca6164cf4715886fb",
+        "bytes": 4506
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "f1a46075b46bc044369c5f2cf35ea91d178d9dbd",
+        "path": "src/material/form-field/form-field.html",
+        "sha256": "a0a11ffdf6ebc484bcb7cbb608ab106f9a913edce1affbddb8887495fa94a394",
+        "bytes": 4385
+      }
+    },
+    {
+      "path": "src/material/form-field/form-field.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "c2787b1a142764b5a6d7790199a74f9923c3512d",
+        "path": "src/material/form-field/form-field.scss",
+        "sha256": "d508a629a3bd4477a07d92f062cd55d5e97a3ef96c1630393d14dcc3b83451ab",
+        "bytes": 8725
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "0dcbe41561c1da28dac9794e3386f023ec4e9da6",
+        "path": "src/material/form-field/form-field.scss",
+        "sha256": "033f084d3ecc90655671c61215ad1b159a3cd9bf46522a805b6c11338e683717",
+        "bytes": 8724
+      }
+    },
+    {
+      "path": "src/material/form-field/form-field.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "7e871d0bd2bb44a94ca22f95bc5c95f57a42c90a",
+        "path": "src/material/form-field/form-field.ts",
+        "sha256": "57a9117ff34ebd8a82acf010f02abddd9239022aca96eef08b3ec4634a827ddf",
+        "bytes": 30712
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "0ea473c78d41fb9a0f44a9c6520e5426d50bf8fd",
+        "path": "src/material/form-field/form-field.ts",
+        "sha256": "f54ed7147d42f4be0e879ec4b6f567992d924056a8121c90e75e84801b76c496",
+        "bytes": 30750
+      }
+    },
+    {
+      "path": "src/material/input/input.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "611cdc3320f2a4b5a48689ab13184adb04265ca1",
+        "path": "src/material/input/input.spec.ts",
+        "sha256": "66a6b2fdf4e047006b513f67fb5353cb4da4530502522a4003146367a50732a2",
+        "bytes": 78643
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "3a778acbcee4d9f943f08ad190dc9d28243828cd",
+        "path": "src/material/input/input.spec.ts",
+        "sha256": "923e38f643d42490261f8aacfb483f3f2ac6724b925fba23bd60a4c93192de76",
+        "bytes": 78239
+      }
+    },
+    {
+      "path": "src/material/select/select.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "2586a9f7b4a03f6957e1dc3259be9a895abf8657",
+        "path": "src/material/select/select.scss",
+        "sha256": "a23150d4bf5beda447b61834de6143d599fa6f93549c81fe967296fb7c7a09bc",
+        "bytes": 8026
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "aeb1247b0f7761cba8be2299c504be3b021cd42f",
+        "path": "src/material/select/select.scss",
+        "sha256": "d61ff37303679dcbc9299a0e863282fae5841f26a69792dd3f938aaf0da458cf",
+        "bytes": 8056
+      }
+    },
+    {
+      "path": "tools/public_api_guard/material/form-field.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "f7efb046f4733cbb93ed0b5fe1941c9bad73d59d",
+        "path": "tools/public_api_guard/material/form-field.md",
+        "sha256": "f5a66387efcea8fb6e75d6637f1ad7e1fdbe47d0899a51d74bbf56edb85f25aa",
+        "bytes": 9593
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "539f205be870b8e4b6963d8010dd44cb374f8320",
+        "path": "tools/public_api_guard/material/form-field.md",
+        "sha256": "2dc97edc3854e0333a796f51fcc73064e35a589e94f14d817f284ca2538963d5",
+        "bytes": 9553
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "4fa46bccc99e33096d245334b26818edbd6423c3",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/form-field): remove dependency on animations module (#30354)",
+    "final_disposition": "already-adapted",
+    "reason": "The patch replaces form-field subscript Angular animations with a CSS fade and slide. Owned subscript messages already fade and slide with a CSS transition when the enter class is set (legacy-form-field/form-field.scss). That animations-module dependency was not added.",
+    "read_note_disposition": "already-present",
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "Owned subscript messages already fade and slide with a CSS transition when the enter class is set (legacy-form-field/form-field",
+    "files": [
+      "src/material/form-field/form-field.ts"
+    ],
+    "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+    "recorded_at_utc": "2026-10-01T16:46:41Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+  },
+  "source_checkpoint": "c644d12497d0a1ca0173da2d57ff28035f9d5bb0",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+        "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+        "bytes": 30094
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+        "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+        "bytes": 4072
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+        "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+        "bytes": 8224
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+        "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+        "bytes": 4409
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+        "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+        "bytes": 1375
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "8dbd61dd603fbf8e50e6fafddc94f9b688988b232b86b12db881c063abaa8f48",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The native MDC Form Field patch adds subscript keyframes and outlined label transitions, removes trigger bindings, and adjusts native Input and Select integration. The owned legacy Form Field implements its own CSS and browser animation handling for messages and label transforms. The affected MDC subscript and label layout are separate from the owned historical appearance options. Keep the owned motion and projected-content behavior."
+  },
+  "current_package_shape": [
+    {
+      "path": "package/types/ngx-compat-material-legacy-legacy-form-field.d.ts",
+      "sha256": "721dd56b219aa13310d1d9e879e4621c082ce18ecc5a69f2b07e5739335abc56",
+      "bytes": 16217
+    },
+    {
+      "path": "package/fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs",
+      "sha256": "c0ebcbd8e7fec09cfc65e0d5f74f80e65d591a72400d4110197e40ff3eac946d",
+      "bytes": 102300
+    }
+  ],
+  "archived_engine_absence_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "report_sha256": "98bcb1d2aedb421da1d6fcd2afcdf26e6092443fa16c411f099074c0fd7e6c16",
+    "exact_library_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "assertion_cases": [
+      "engine-free-consumer/engine-absence/manifest",
+      "engine-free-consumer/engine-absence/packed-runtime",
+      "engine-free-consumer/engine-absence/packed-declarations",
+      "engine-free-consumer/engine-absence/packed-testing",
+      "engine-free-consumer/engine-absence/no-recipe-entry",
+      "engine-free-consumer/engine-absence/unresolved/@angular/animations",
+      "engine-free-consumer/engine-absence/unresolved/@angular/platform-browser/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/platform-browser/animations",
+      "engine-free-consumer/testing-entrypoints/legacy-form-field"
+    ],
+    "qualifies_current_source": false
+  },
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,218 @@
+{
+  "sha": "4620df14f77d807fe444a11045e61e8de28b4c9b",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream modern Menu replaces trigger metadata with native CSS keyframes, adds exit and completion events, and detaches through a renamed animation stream. The owned legacy Menu already uses native motion with its own owner and generation checks for overlay removal. Its historical template and public types are separate from the MDC template and deprecated recipe. Keep the owned completion and transfer protocol.",
+  "diff_sha256": "b4a00db13506ea55096c83997cf708069169efd10d34dc21fe26bce40f7620a2",
+  "diff": "diff --git a/src/material/menu/menu-animations.ts b/src/material/menu/menu-animations.ts\nindex 1ddefea6395b21771de778d52383e5a7f6d7bd2b..1e988537cc2687c2a53880a664c608d124e59af0 100644\n--- a/src/material/menu/menu-animations.ts\n+++ b/src/material/menu/menu-animations.ts\n@@ -20,6 +20,8 @@ import {\n  * Animation duration and timing values are based on:\n  * https://material.io/guidelines/components/menus.html#menus-usage\n  * @docs-private\n+ * @deprecated No longer used, will be removed.\n+ * @breaking-change 21.0.0\n  */\n export const matMenuAnimations: {\n   readonly transformMenu: AnimationTriggerMetadata;\ndiff --git a/src/material/menu/menu-trigger.ts b/src/material/menu/menu-trigger.ts\nindex 42bdbe2b8febf616e2fc9ee46ef44e3845a381b7..e9fa1aa6cf17588fe8d535241097b770fe4d57f6 100644\n--- a/src/material/menu/menu-trigger.ts\n+++ b/src/material/menu/menu-trigger.ts\n@@ -40,7 +40,7 @@ import {\n } from '@angular/core';\n import {normalizePassiveListenerOptions} from '@angular/cdk/platform';\n import {merge, Observable, of as observableOf, Subscription} from 'rxjs';\n-import {filter, takeUntil} from 'rxjs/operators';\n+import {filter, take, takeUntil} from 'rxjs/operators';\n import {MatMenu, MenuCloseReason} from './menu';\n import {throwMatMenuRecursiveError} from './menu-errors';\n import {MatMenuItem} from './menu-item';\n@@ -115,6 +115,7 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n   private _closingActionsSubscription = Subscription.EMPTY;\n   private _hoverSubscription = Subscription.EMPTY;\n   private _menuCloseSubscription = Subscription.EMPTY;\n+  private _pendingRemoval: Subscription | undefined;\n \n   /**\n    * We're specifically looking for a `MatMenu` here since the generic `MatMenuPanel`\n@@ -247,6 +248,7 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n       passiveEventListenerOptions,\n     );\n \n+    this._pendingRemoval?.unsubscribe();\n     this._menuCloseSubscription.unsubscribe();\n     this._closingActionsSubscription.unsubscribe();\n     this._hoverSubscription.unsubscribe();\n@@ -285,6 +287,16 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n       return;\n     }\n \n+    this._pendingRemoval?.unsubscribe();\n+    const previousTrigger = PANELS_TO_TRIGGERS.get(menu);\n+    PANELS_TO_TRIGGERS.set(menu, this);\n+\n+    // If the same menu is currently attached to another trigger,\n+    // we need to close it so it doesn't end up in a broken state.\n+    if (previousTrigger && previousTrigger !== this) {\n+      previousTrigger.closeMenu();\n+    }\n+\n     const overlayRef = this._createOverlay(menu);\n     const overlayConfig = overlayRef.getConfig();\n     const positionStrategy = overlayConfig.positionStrategy as FlexibleConnectedPositionStrategy;\n@@ -292,17 +304,22 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n     this._setPosition(menu, positionStrategy);\n     overlayConfig.hasBackdrop =\n       menu.hasBackdrop == null ? !this.triggersSubmenu() : menu.hasBackdrop;\n-    overlayRef.attach(this._getPortal(menu));\n \n-    if (menu.lazyContent) {\n-      menu.lazyContent.attach(this.menuData);\n+    // We need the `hasAttached` check for the case where the user kicked off a removal animation,\n+    // but re-entered the menu. Re-attaching the same portal will trigger an error otherwise.\n+    if (!overlayRef.hasAttached()) {\n+      overlayRef.attach(this._getPortal(menu));\n+      menu.lazyContent?.attach(this.menuData);\n     }\n \n     this._closingActionsSubscription = this._menuClosingActions().subscribe(() => this.closeMenu());\n-    this._initMenu(menu);\n+    menu.parentMenu = this.triggersSubmenu() ? this._parentMaterialMenu : undefined;\n+    menu.direction = this.dir;\n+    menu.focusFirstItem(this._openedBy || 'program');\n+    this._setIsMenuOpen(true);\n \n     if (menu instanceof MatMenu) {\n-      menu._startAnimation();\n+      menu._setIsOpen(true);\n       menu._directDescendantItems.changes.pipe(takeUntil(menu.close)).subscribe(() => {\n         // Re-adjust the position without locking when the amount of items\n         // changes so that the overlay is allowed to pick a new optimal position.\n@@ -338,12 +355,28 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n \n   /** Closes the menu and does the necessary cleanup. */\n   private _destroyMenu(reason: MenuCloseReason) {\n-    if (!this._overlayRef || !this.menuOpen) {\n+    const overlayRef = this._overlayRef;\n+    const menu = this._menu;\n+\n+    if (!overlayRef || !this.menuOpen) {\n       return;\n     }\n \n     this._closingActionsSubscription.unsubscribe();\n-    this._overlayRef.detach();\n+    this._pendingRemoval?.unsubscribe();\n+\n+    // Note that we don't wait for the animation to finish if another trigger took\n+    // over the menu, because the panel will end up empty which looks glitchy.\n+    if (menu instanceof MatMenu && this._ownsMenu(menu)) {\n+      this._pendingRemoval = menu._animationDone.pipe(take(1)).subscribe(() => overlayRef.detach());\n+      menu._setIsOpen(false);\n+    } else {\n+      overlayRef.detach();\n+    }\n+\n+    if (menu && this._ownsMenu(menu)) {\n+      PANELS_TO_TRIGGERS.delete(menu);\n+    }\n \n     // Always restore focus if the user is navigating using the keyboard or the menu was opened\n     // programmatically. We don't restore for non-root triggers, because it can prevent focus\n@@ -355,30 +388,6 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n \n     this._openedBy = undefined;\n     this._setIsMenuOpen(false);\n-\n-    if (this.menu && this._ownsMenu(this.menu)) {\n-      PANELS_TO_TRIGGERS.delete(this.menu);\n-    }\n-  }\n-\n-  /**\n-   * This method sets the menu state to open and focuses the first item if\n-   * the menu was opened via the keyboard.\n-   */\n-  private _initMenu(menu: MatMenuPanel): void {\n-    const previousTrigger = PANELS_TO_TRIGGERS.get(menu);\n-\n-    // If the same menu is currently attached to another trigger,\n-    // we need to close it so it doesn't end up in a broken state.\n-    if (previousTrigger && previousTrigger !== this) {\n-      previousTrigger.closeMenu();\n-    }\n-\n-    PANELS_TO_TRIGGERS.set(menu, this);\n-    menu.parentMenu = this.triggersSubmenu() ? this._parentMaterialMenu : undefined;\n-    menu.direction = this.dir;\n-    menu.focusFirstItem(this._openedBy || 'program');\n-    this._setIsMenuOpen(true);\n   }\n \n   // set state rather than toggle to support triggers sharing a menu\ndiff --git a/src/material/menu/menu.html b/src/material/menu/menu.html\nindex 1c77f023b8b7b73964466d1895c776de19b57293..d8988e08ef3fb292561ab3747464054e72a5a10b 100644\n--- a/src/material/menu/menu.html\n+++ b/src/material/menu/menu.html\n@@ -3,12 +3,15 @@\n     class=\"mat-mdc-menu-panel\"\n     [id]=\"panelId\"\n     [class]=\"_classList\"\n+    [class.mat-menu-panel-animations-disabled]=\"_animationsDisabled\"\n+    [class.mat-menu-panel-exit-animation]=\"_panelAnimationState === 'void'\"\n+    [class.mat-menu-panel-animating]=\"_isAnimating\"\n     (click)=\"closed.emit('click')\"\n-    [@transformMenu]=\"_panelAnimationState\"\n-    (@transformMenu.start)=\"_onAnimationStart($event)\"\n-    (@transformMenu.done)=\"_onAnimationDone($event)\"\n     tabindex=\"-1\"\n     role=\"menu\"\n+    (animationstart)=\"_onAnimationStart($event.animationName)\"\n+    (animationend)=\"_onAnimationDone($event.animationName)\"\n+    (animationcancel)=\"_onAnimationDone($event.animationName)\"\n     [attr.aria-label]=\"ariaLabel || null\"\n     [attr.aria-labelledby]=\"ariaLabelledby || null\"\n     [attr.aria-describedby]=\"ariaDescribedby || null\">\ndiff --git a/src/material/menu/menu.scss b/src/material/menu/menu.scss\nindex 07a323ef2f8cc9e715c00ccfb002906153eb079d..b5544945ff9c4ade4df7d5ae184ba1441f5a43a9 100644\n--- a/src/material/menu/menu.scss\n+++ b/src/material/menu/menu.scss\n@@ -31,10 +31,33 @@ mat-menu {\n   }\n }\n \n+@keyframes _mat-menu-enter {\n+  from {\n+    opacity: 0;\n+    transform: scale(0.8);\n+  }\n+\n+  to {\n+    opacity: 1;\n+    transform: none;\n+  }\n+}\n+\n+@keyframes _mat-menu-exit {\n+  from {\n+    opacity: 1;\n+  }\n+\n+  to {\n+    opacity: 0;\n+  }\n+}\n+\n .mat-mdc-menu-panel {\n   @include menu-common.base;\n   box-sizing: border-box;\n   outline: 0;\n+  animation: _mat-menu-enter 120ms cubic-bezier(0, 0, 0.2, 1);\n \n   @include token-utils.use-tokens(tokens-mat-menu.$prefix, tokens-mat-menu.get-token-slots()) {\n     @include token-utils.create-token-slot(border-radius, container-shape);\n@@ -48,6 +71,14 @@ mat-menu {\n   // We should clean it up eventually and re-approve all the screenshots.\n   will-change: transform, opacity;\n \n+  &.mat-menu-panel-exit-animation {\n+    animation: _mat-menu-exit 100ms 25ms linear forwards;\n+  }\n+\n+  &.mat-menu-panel-animations-disabled {\n+    animation: none;\n+  }\n+\n   // Prevent users from interacting with the panel while it's animating. Note that\n   // people won't be able to click through it, because the overlay pane will catch the click.\n   // This fixes the following issues:\n@@ -55,7 +86,7 @@ mat-menu {\n   //  * Users accidentally tapping on content inside the sub-menu on touch devices, if the\n   //    sub-menu overlaps the trigger. The issue is due to touch devices emulating the\n   //    `mouseenter` event by dispatching it on tap.\n-  &.ng-animating {\n+  &.mat-menu-panel-animating {\n     pointer-events: none;\n \n     // If the same menu is assigned to multiple triggers and the user moves quickly between them\ndiff --git a/src/material/menu/menu.ts b/src/material/menu/menu.ts\nindex e3ae2558567edf6e348d07b07caa4133412c3dc1..0d3a13d836c7d15df26b475ffff961a2f95e4fbe 100644\n--- a/src/material/menu/menu.ts\n+++ b/src/material/menu/menu.ts\n@@ -29,8 +29,8 @@ import {\n   AfterRenderRef,\n   inject,\n   Injector,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {AnimationEvent} from '@angular/animations';\n import {_IdGenerator, FocusKeyManager, FocusOrigin} from '@angular/cdk/a11y';\n import {Direction} from '@angular/cdk/bidi';\n import {\n@@ -48,7 +48,6 @@ import {MatMenuPanel, MAT_MENU_PANEL} from './menu-panel';\n import {MenuPositionX, MenuPositionY} from './menu-positions';\n import {throwMatMenuInvalidPositionX, throwMatMenuInvalidPositionY} from './menu-errors';\n import {MatMenuContent, MAT_MENU_CONTENT} from './menu-content';\n-import {matMenuAnimations} from './menu-animations';\n \n /** Reason why the menu was closed. */\n export type MenuCloseReason = void | 'click' | 'keydown' | 'tab';\n@@ -93,6 +92,12 @@ export function MAT_MENU_DEFAULT_OPTIONS_FACTORY(): MatMenuDefaultOptions {\n   };\n }\n \n+/** Name of the enter animation `@keyframes`. */\n+const ENTER_ANIMATION = '_mat-menu-enter';\n+\n+/** Name of the exit animation `@keyframes`. */\n+const EXIT_ANIMATION = '_mat-menu-exit';\n+\n @Component({\n   selector: 'mat-menu',\n   templateUrl: 'menu.html',\n@@ -105,17 +110,21 @@ export function MAT_MENU_DEFAULT_OPTIONS_FACTORY(): MatMenuDefaultOptions {\n     '[attr.aria-labelledby]': 'null',\n     '[attr.aria-describedby]': 'null',\n   },\n-  animations: [matMenuAnimations.transformMenu, matMenuAnimations.fadeInItems],\n   providers: [{provide: MAT_MENU_PANEL, useExisting: MatMenu}],\n })\n export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnInit, OnDestroy {\n   private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n   private _changeDetectorRef = inject(ChangeDetectorRef);\n+  private _injector = inject(Injector);\n \n   private _keyManager: FocusKeyManager<MatMenuItem>;\n   private _xPosition: MenuPositionX;\n   private _yPosition: MenuPositionY;\n   private _firstItemFocusRef?: AfterRenderRef;\n+  private _exitFallbackTimeout: ReturnType<typeof setTimeout> | undefined;\n+\n+  /** Whether animations are currently disabled. */\n+  protected _animationsDisabled: boolean;\n \n   /** All items inside the menu. Includes items nested inside another menu. */\n   @ContentChildren(MatMenuItem, {descendants: true}) _allItems: QueryList<MatMenuItem>;\n@@ -130,10 +139,10 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n   _panelAnimationState: 'void' | 'enter' = 'void';\n \n   /** Emits whenever an animation on the menu completes. */\n-  readonly _animationDone = new Subject<AnimationEvent>();\n+  readonly _animationDone = new Subject<'void' | 'enter'>();\n \n   /** Whether the menu is animating. */\n-  _isAnimating: boolean;\n+  _isAnimating = false;\n \n   /** Parent menu of the current menu panel. */\n   parentMenu: MatMenuPanel | undefined;\n@@ -267,8 +276,6 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n \n   readonly panelId: string = inject(_IdGenerator).getId('mat-menu-panel-');\n \n-  private _injector = inject(Injector);\n-\n   constructor(...args: unknown[]);\n \n   constructor() {\n@@ -279,6 +286,7 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     this.backdropClass = defaultOptions.backdropClass;\n     this.overlapTrigger = defaultOptions.overlapTrigger;\n     this.hasBackdrop = defaultOptions.hasBackdrop;\n+    this._animationsDisabled = inject(ANIMATION_MODULE_TYPE, {optional: true}) === 'NoopAnimations';\n   }\n \n   ngOnInit() {\n@@ -327,6 +335,7 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     this._directDescendantItems.destroy();\n     this.closed.complete();\n     this._firstItemFocusRef?.destroy();\n+    clearTimeout(this._exitFallbackTimeout);\n   }\n \n   /** Stream that emits whenever the hovered menu item changes. */\n@@ -396,15 +405,7 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     this._firstItemFocusRef?.destroy();\n     this._firstItemFocusRef = afterNextRender(\n       () => {\n-        let menuPanel: HTMLElement | null = null;\n-\n-        if (this._directDescendantItems.length) {\n-          // Because the `mat-menuPanel` is at the DOM insertion point, not inside the overlay, we don't\n-          // have a nice way of getting a hold of the menuPanel panel. We can't use a `ViewChild` either\n-          // because the panel is inside an `ng-template`. We work around it by starting from one of\n-          // the items and walking up the DOM.\n-          menuPanel = this._directDescendantItems.first!._getHostElement().closest('[role=\"menu\"]');\n-        }\n+        const menuPanel = this._resolvePanel();\n \n         // If an item in the menuPanel is already focused, avoid overriding the focus.\n         if (!menuPanel || !menuPanel.contains(document.activeElement)) {\n@@ -456,36 +457,58 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     this._changeDetectorRef.markForCheck();\n   }\n \n-  /** Starts the enter animation. */\n-  _startAnimation() {\n-    // @breaking-change 8.0.0 Combine with _resetAnimation.\n-    this._panelAnimationState = 'enter';\n-  }\n+  /** Callback that is invoked when the panel animation completes. */\n+  protected _onAnimationDone(state: string) {\n+    const isExit = state === EXIT_ANIMATION;\n \n-  /** Resets the panel animation to its initial state. */\n-  _resetAnimation() {\n-    // @breaking-change 8.0.0 Combine with _startAnimation.\n-    this._panelAnimationState = 'void';\n+    if (isExit || state === ENTER_ANIMATION) {\n+      if (isExit) {\n+        clearTimeout(this._exitFallbackTimeout);\n+        this._exitFallbackTimeout = undefined;\n+      }\n+      this._animationDone.next(isExit ? 'void' : 'enter');\n+      this._isAnimating = false;\n+    }\n   }\n \n-  /** Callback that is invoked when the panel animation completes. */\n-  _onAnimationDone(event: AnimationEvent) {\n-    this._animationDone.next(event);\n-    this._isAnimating = false;\n+  protected _onAnimationStart(state: string) {\n+    if (state === ENTER_ANIMATION || state === EXIT_ANIMATION) {\n+      this._isAnimating = true;\n+    }\n   }\n \n-  _onAnimationStart(event: AnimationEvent) {\n-    this._isAnimating = true;\n-\n-    // Scroll the content element to the top as soon as the animation starts. This is necessary,\n-    // because we move focus to the first item while it's still being animated, which can throw\n-    // the browser off when it determines the scroll position. Alternatively we can move focus\n-    // when the animation is done, however moving focus asynchronously will interrupt screen\n-    // readers which are in the process of reading out the menu already. We take the `element`\n-    // from the `event` since we can't use a `ViewChild` to access the pane.\n-    if (event.toState === 'enter' && this._keyManager.activeItemIndex === 0) {\n-      event.element.scrollTop = 0;\n+  _setIsOpen(isOpen: boolean) {\n+    this._panelAnimationState = isOpen ? 'enter' : 'void';\n+\n+    if (isOpen) {\n+      if (this._keyManager.activeItemIndex === 0) {\n+        // Scroll the content element to the top as soon as the animation starts. This is necessary,\n+        // because we move focus to the first item while it's still being animated, which can throw\n+        // the browser off when it determines the scroll position. Alternatively we can move focus\n+        // when the animation is done, however moving focus asynchronously will interrupt screen\n+        // readers which are in the process of reading out the menu already. We take the `element`\n+        // from the `event` since we can't use a `ViewChild` to access the pane.\n+        const menuPanel = this._resolvePanel();\n+\n+        if (menuPanel) {\n+          menuPanel.scrollTop = 0;\n+        }\n+      }\n+    } else if (!this._animationsDisabled) {\n+      // Some apps do `* { animation: none !important; }` in tests which will prevent the\n+      // `animationend` event from firing. Since the exit animation is loading-bearing for\n+      // removing the content from the DOM, add a fallback timer.\n+      this._exitFallbackTimeout = setTimeout(() => this._onAnimationDone(EXIT_ANIMATION), 200);\n+    }\n+\n+    // Animation events won't fire when animations are disabled so we simulate them.\n+    if (this._animationsDisabled) {\n+      setTimeout(() => {\n+        this._onAnimationDone(isOpen ? ENTER_ANIMATION : EXIT_ANIMATION);\n+      });\n     }\n+\n+    this._changeDetectorRef.markForCheck();\n   }\n \n   /**\n@@ -502,4 +525,19 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n         this._directDescendantItems.notifyOnChanges();\n       });\n   }\n+\n+  /** Gets the menu panel DOM node. */\n+  private _resolvePanel(): HTMLElement | null {\n+    let menuPanel: HTMLElement | null = null;\n+\n+    if (this._directDescendantItems.length) {\n+      // Because the `mat-menuPanel` is at the DOM insertion point, not inside the overlay, we don't\n+      // have a nice way of getting a hold of the menuPanel panel. We can't use a `ViewChild` either\n+      // because the panel is inside an `ng-template`. We work around it by starting from one of\n+      // the items and walking up the DOM.\n+      menuPanel = this._directDescendantItems.first!._getHostElement().closest('[role=\"menu\"]');\n+    }\n+\n+    return menuPanel;\n+  }\n }\ndiff --git a/tools/public_api_guard/material/menu.md b/tools/public_api_guard/material/menu.md\nindex 668b24addb2f12be515bb2fe94c16fce7cd1d959..9bc9954d6531bf5edc31ec9aa38ffd729f7df86a 100644\n--- a/tools/public_api_guard/material/menu.md\n+++ b/tools/public_api_guard/material/menu.md\n@@ -6,7 +6,6 @@\n \n import { AfterContentInit } from '@angular/core';\n import { AfterViewInit } from '@angular/core';\n-import { AnimationEvent as AnimationEvent_2 } from '@angular/animations';\n import { AnimationTriggerMetadata } from '@angular/animations';\n import { Direction } from '@angular/cdk/bidi';\n import { EventEmitter } from '@angular/core';\n@@ -54,7 +53,8 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     // (undocumented)\n     addItem(_item: MatMenuItem): void;\n     _allItems: QueryList<MatMenuItem>;\n-    readonly _animationDone: Subject<AnimationEvent_2>;\n+    readonly _animationDone: Subject<\"void\" | \"enter\">;\n+    protected _animationsDisabled: boolean;\n     ariaDescribedby: string;\n     ariaLabel: string;\n     ariaLabelledby: string;\n@@ -88,9 +88,9 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     ngOnDestroy(): void;\n     // (undocumented)\n     ngOnInit(): void;\n-    _onAnimationDone(event: AnimationEvent_2): void;\n+    protected _onAnimationDone(state: string): void;\n     // (undocumented)\n-    _onAnimationStart(event: AnimationEvent_2): void;\n+    protected _onAnimationStart(state: string): void;\n     overlapTrigger: boolean;\n     overlayPanelClass: string | string[];\n     _panelAnimationState: 'void' | 'enter';\n@@ -101,11 +101,11 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     // @deprecated\n     removeItem(_item: MatMenuItem): void;\n     resetActiveItem(): void;\n-    _resetAnimation(): void;\n     // @deprecated (undocumented)\n     setElevation(_depth: number): void;\n+    // (undocumented)\n+    _setIsOpen(isOpen: boolean): void;\n     setPositionClasses(posX?: MenuPositionX, posY?: MenuPositionY): void;\n-    _startAnimation(): void;\n     templateRef: TemplateRef<any>;\n     get xPosition(): MenuPositionX;\n     set xPosition(value: MenuPositionX);\n@@ -117,7 +117,7 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatMenu, never>;\n }\n \n-// @public\n+// @public @deprecated\n export const matMenuAnimations: {\n     readonly transformMenu: AnimationTriggerMetadata;\n     readonly fadeInItems: AnimationTriggerMetadata;\n",
+  "upstream_parent": "a141c22e99467174225f74b6ccac730df92c46c8",
+  "upstream_path_images": [
+    {
+      "path": "src/material/menu/menu-animations.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "1ddefea6395b21771de778d52383e5a7f6d7bd2b",
+        "path": "src/material/menu/menu-animations.ts",
+        "sha256": "d2f82863b87d6c998c841391370acd33924a306433d5ead29d9e10b8a45f9940",
+        "bytes": 2123
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "1e988537cc2687c2a53880a664c608d124e59af0",
+        "path": "src/material/menu/menu-animations.ts",
+        "sha256": "39bbb9e122f050ef1ff5cb013c1f628398f5013377056742f97973663e78d3f2",
+        "bytes": 2198
+      }
+    },
+    {
+      "path": "src/material/menu/menu-trigger.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "42bdbe2b8febf616e2fc9ee46ef44e3845a381b7",
+        "path": "src/material/menu/menu-trigger.ts",
+        "sha256": "e92a49f3e75fa458b13dce5048143b2a980b393f21a1cabb27e00138cc92ec80",
+        "bytes": 20427
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "e9fa1aa6cf17588fe8d535241097b770fe4d57f6",
+        "path": "src/material/menu/menu-trigger.ts",
+        "sha256": "940936b153b5f96a8aa744f027c2c3857ca52bc8fe3bd9938d995c81c47fbc9c",
+        "bytes": 21022
+      }
+    },
+    {
+      "path": "src/material/menu/menu.html",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "1c77f023b8b7b73964466d1895c776de19b57293",
+        "path": "src/material/menu/menu.html",
+        "sha256": "6949bcef5b54e750b09ed5cc3047b5ae3a2b66abb921d7446ac1304c6a5d1fcd",
+        "bytes": 572
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "d8988e08ef3fb292561ab3747464054e72a5a10b",
+        "path": "src/material/menu/menu.html",
+        "sha256": "9e63e0dd61cdd647462dfb05eab7bee049ef559913aa12e250a1d0bbbeeb0250",
+        "bytes": 803
+      }
+    },
+    {
+      "path": "src/material/menu/menu.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "07a323ef2f8cc9e715c00ccfb002906153eb079d",
+        "path": "src/material/menu/menu.scss",
+        "sha256": "52cea56335f6f7c84eb0f6f692d23537dfc3dc936941d925777daefe4c3ead1a",
+        "bytes": 7991
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "b5544945ff9c4ade4df7d5ae184ba1441f5a43a9",
+        "path": "src/material/menu/menu.scss",
+        "sha256": "6367688646db1ce59f8e1514b26d892a2bda679b5e3a285f0f0b3103bd4ccec1",
+        "bytes": 8457
+      }
+    },
+    {
+      "path": "src/material/menu/menu.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "e3ae2558567edf6e348d07b07caa4133412c3dc1",
+        "path": "src/material/menu/menu.ts",
+        "sha256": "f09c92edad8d80f22c15b932a9eb01f4d71d40caaf8553632664c05bd3c1c43c",
+        "bytes": 16731
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "0d3a13d836c7d15df26b475ffff961a2f95e4fbe",
+        "path": "src/material/menu/menu.ts",
+        "sha256": "03dcb31367423be4cb0f0596d52fcfbfa6573eab56971315b40d70ebc99d06dc",
+        "bytes": 18047
+      }
+    },
+    {
+      "path": "tools/public_api_guard/material/menu.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "668b24addb2f12be515bb2fe94c16fce7cd1d959",
+        "path": "tools/public_api_guard/material/menu.md",
+        "sha256": "ee1fa72c2f715fabc553fc952c41e7bebc7a0d09501729cfbc39d946c8e42df5",
+        "bytes": 11510
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9bc9954d6531bf5edc31ec9aa38ffd729f7df86a",
+        "path": "tools/public_api_guard/material/menu.md",
+        "sha256": "e587aeedd4785e41a082291a1859ccb98d79f301f2de434e7e59de117dabf5da",
+        "bytes": 11495
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "4620df14f77d807fe444a11045e61e8de28b4c9b",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/menu): remove dependency on animations module (#30163)",
+    "final_disposition": "already-adapted",
+    "reason": "The patch replaces the menu Angular animation triggers with CSS keyframes and animationstart/animationend. Owned menu already uses mat-legacy-menu-enter and mat-legacy-menu-exit keyframes and those host listeners (legacy-menu/menu.html, menu.scss). That animations-module dependency was not added.",
+    "read_note_disposition": "already-present",
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "Owned menu already uses mat-legacy-menu-enter and mat-legacy-menu-exit keyframes and those host listeners (legacy-menu/menu",
+    "files": [
+      "src/material/menu/menu.ts",
+      "src/material/menu/menu.scss"
+    ],
+    "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+    "recorded_at_utc": "2026-10-01T16:46:41Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+  },
+  "source_checkpoint": "c644d12497d0a1ca0173da2d57ff28035f9d5bb0",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+        "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+        "bytes": 1885
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+        "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+        "bytes": 710
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+        "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+        "bytes": 3623
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+        "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+        "bytes": 21858
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+        "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+        "bytes": 30731
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+        "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+        "bytes": 1145
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "b4a00db13506ea55096c83997cf708069169efd10d34dc21fe26bce40f7620a2",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream modern Menu replaces trigger metadata with native CSS keyframes, adds exit and completion events, and detaches through a renamed animation stream. The owned legacy Menu already uses native motion with its own owner and generation checks for overlay removal. Its historical template and public types are separate from the MDC template and deprecated recipe. Keep the owned completion and transfer protocol."
+  },
+  "current_package_shape": [
+    {
+      "path": "package/types/ngx-compat-material-legacy-legacy-menu.d.ts",
+      "sha256": "b4a2b1f9ee08d6efb047d2a8a1622c9d112d66de44ba693dd8cf3862c291c88a",
+      "bytes": 26614
+    },
+    {
+      "path": "package/fesm2022/ngx-compat-material-legacy-legacy-menu.mjs",
+      "sha256": "214c9acfb791619edd0c61c78bf95848a936b2c5f1d9cb707b27112c2bcec926",
+      "bytes": 88463
+    }
+  ],
+  "archived_engine_absence_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "report_sha256": "98bcb1d2aedb421da1d6fcd2afcdf26e6092443fa16c411f099074c0fd7e6c16",
+    "exact_library_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "assertion_cases": [
+      "engine-free-consumer/engine-absence/manifest",
+      "engine-free-consumer/engine-absence/packed-runtime",
+      "engine-free-consumer/engine-absence/packed-declarations",
+      "engine-free-consumer/engine-absence/packed-testing",
+      "engine-free-consumer/engine-absence/no-recipe-entry",
+      "engine-free-consumer/engine-absence/unresolved/@angular/animations",
+      "engine-free-consumer/engine-absence/unresolved/@angular/platform-browser/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/platform-browser/animations",
+      "engine-free-consumer/testing-entrypoints/legacy-menu"
+    ],
+    "qualifies_current_source": false
+  },
+  "g11_claim": "not-passed"
+}

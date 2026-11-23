@@ -1,0 +1,290 @@
+{
+  "sha": "0eb901277742e23a0528342252051b8e007a7615",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream modern Tabs replace the animation engine with transform transitions, add transition event filtering and after-render measurement, and update their fixtures and API golden. The owned legacy body already uses CSS transitions with its historical position names, reversed-phase timer guard and scoped lazy content handoff. Preserve that owned interruption and completion behavior.",
+  "diff_sha256": "3e1f4c9cd445ab45045e41bff0cf77ca677d651d0fd745eba6b38c55b81bc3a2",
+  "diff": "diff --git a/src/material/tabs/tab-body.html b/src/material/tabs/tab-body.html\nindex 9ad982213338e8b8fbb07d676161f167316caae7..be8068e38f7db57767d8ffeb3a07e87df70711cf 100644\n--- a/src/material/tabs/tab-body.html\n+++ b/src/material/tabs/tab-body.html\n@@ -1,10 +1,9 @@\n-<div class=\"mat-mdc-tab-body-content\" #content\n-     [@translateTab]=\"{\n-        value: _position,\n-        params: {animationDuration: animationDuration}\n-     }\"\n-     (@translateTab.start)=\"_onTranslateTabStarted($event)\"\n-     (@translateTab.done)=\"_translateTabComplete.next($event)\"\n-     cdkScrollable>\n+<div\n+   class=\"mat-mdc-tab-body-content\"\n+   #content\n+   cdkScrollable\n+   [class.mat-tab-body-content-left]=\"_position === 'left'\"\n+   [class.mat-tab-body-content-right]=\"_position === 'right'\"\n+   [class.mat-tab-body-content-can-animate]=\"_position === 'center' || _previousPosition === 'center'\">\n   <ng-template matTabBodyHost></ng-template>\n </div>\ndiff --git a/src/material/tabs/tab-body.scss b/src/material/tabs/tab-body.scss\nindex 5d24ace1da1d9ae93eb9a39ce30af7010d00858e..4a589ccc2ead46ea4377bab8270879e49b69f362 100644\n--- a/src/material/tabs/tab-body.scss\n+++ b/src/material/tabs/tab-body.scss\n@@ -27,19 +27,33 @@\n .mat-mdc-tab-body-content {\n   height: 100%;\n   overflow: auto;\n+  transform: none;\n+  visibility: hidden;\n+\n+  .mat-tab-body-animating > &,\n+  .mat-mdc-tab-body-active > & {\n+    visibility: visible;\n+  }\n \n   .mat-mdc-tab-group-dynamic-height & {\n     overflow: hidden;\n   }\n+}\n+\n+.mat-tab-body-content-can-animate {\n+  // Note: there's a 1ms delay so that transition events\n+  // still fire even if the duration is set to zero.\n+  transition: transform var(--mat-tab-animation-duration) 1ms cubic-bezier(0.35, 0, 0.25, 1);\n \n-  // Usually the `visibility: hidden` added by the animation is enough to prevent focus from\n-  // entering the collapsed content, but children with their own `visibility` can override it.\n-  // This is a fallback that completely hides the content when the element becomes hidden.\n-  // Note that we can't do this in the animation definition, because the style gets recomputed too\n-  // late, breaking the animation because Angular didn't have time to figure out the target height.\n-  // This can also be achieved with JS, but it has issues when starting an animation before\n-  // the previous one has finished.\n-  &[style*='visibility: hidden'] {\n-    display: none;\n+  .mat-mdc-tab-body-wrapper._mat-animation-noopable & {\n+    transition: none;\n   }\n }\n+\n+.mat-tab-body-content-left {\n+  transform: translate3d(-100%, 0, 0);\n+}\n+\n+.mat-tab-body-content-right {\n+  transform: translate3d(100%, 0, 0);\n+}\ndiff --git a/src/material/tabs/tab-body.spec.ts b/src/material/tabs/tab-body.spec.ts\nindex 71ac2ffdb376ab38a685fe7faa99b9aacc37911d..1f418618af67fcc2c9290aadcee865ea49f0dd87 100644\n--- a/src/material/tabs/tab-body.spec.ts\n+++ b/src/material/tabs/tab-body.spec.ts\n@@ -36,74 +36,12 @@ describe('MatTabBody', () => {\n     });\n   }));\n \n-  describe('when initialized as center', () => {\n-    let fixture: ComponentFixture<SimpleTabBodyApp>;\n-\n-    it('should be center position if origin is unchanged', () => {\n-      fixture = TestBed.createComponent(SimpleTabBodyApp);\n-      fixture.componentInstance.position = 0;\n-      fixture.detectChanges();\n-\n-      expect(fixture.componentInstance.tabBody._position).toBe('center');\n-    });\n-\n-    it('should be center position if origin is explicitly set to null', () => {\n-      fixture = TestBed.createComponent(SimpleTabBodyApp);\n-      fixture.componentInstance.position = 0;\n-\n-      // It can happen that the `origin` is explicitly set to null through the Angular input\n-      // binding. This test should ensure that the body does properly such origin value.\n-      // The `MatTab` class sets the origin by default to null. See related issue: #12455\n-      fixture.componentInstance.origin = null;\n-      fixture.detectChanges();\n-\n-      expect(fixture.componentInstance.tabBody._position).toBe('center');\n-    });\n-\n-    describe('in LTR direction', () => {\n-      beforeEach(() => {\n-        dir = 'ltr';\n-        fixture = TestBed.createComponent(SimpleTabBodyApp);\n-      });\n-      it('should be left-origin-center position with negative or zero origin', () => {\n-        fixture.componentInstance.position = 0;\n-        fixture.componentInstance.origin = 0;\n-        fixture.detectChanges();\n-\n-        expect(fixture.componentInstance.tabBody._position).toBe('left-origin-center');\n-      });\n-\n-      it('should be right-origin-center position with positive nonzero origin', () => {\n-        fixture.componentInstance.position = 0;\n-        fixture.componentInstance.origin = 1;\n-        fixture.detectChanges();\n-\n-        expect(fixture.componentInstance.tabBody._position).toBe('right-origin-center');\n-      });\n-    });\n-\n-    describe('in RTL direction', () => {\n-      beforeEach(() => {\n-        dir = 'rtl';\n-        fixture = TestBed.createComponent(SimpleTabBodyApp);\n-      });\n-\n-      it('should be right-origin-center position with negative or zero origin', () => {\n-        fixture.componentInstance.position = 0;\n-        fixture.componentInstance.origin = 0;\n-        fixture.detectChanges();\n-\n-        expect(fixture.componentInstance.tabBody._position).toBe('right-origin-center');\n-      });\n-\n-      it('should be left-origin-center position with positive nonzero origin', () => {\n-        fixture.componentInstance.position = 0;\n-        fixture.componentInstance.origin = 1;\n-        fixture.detectChanges();\n+  it('should be center position if origin is unchanged', () => {\n+    const fixture = TestBed.createComponent(SimpleTabBodyApp);\n+    fixture.componentInstance.position = 0;\n+    fixture.detectChanges();\n \n-        expect(fixture.componentInstance.tabBody._position).toBe('left-origin-center');\n-      });\n-    });\n+    expect(fixture.componentInstance.tabBody._position).toBe('center');\n   });\n \n   describe('should properly set the position in LTR', () => {\n@@ -213,14 +151,13 @@ describe('MatTabBody', () => {\n @Component({\n   template: `\n     <ng-template>Tab Body Content</ng-template>\n-    <mat-tab-body [content]=\"content()\" [position]=\"position\" [origin]=\"origin\"></mat-tab-body>\n+    <mat-tab-body [content]=\"content()\" [position]=\"position\"></mat-tab-body>\n   `,\n   imports: [PortalModule, MatRippleModule, MatTabBody],\n })\n class SimpleTabBodyApp implements AfterViewInit {\n   content = signal<TemplatePortal | undefined>(undefined);\n   position: number;\n-  origin: number | null;\n \n   @ViewChild(MatTabBody) tabBody: MatTabBody;\n   @ViewChild(TemplateRef) template: TemplateRef<any>;\ndiff --git a/src/material/tabs/tab-body.ts b/src/material/tabs/tab-body.ts\nindex e9f3ecc5d32539340a9a98accdb1e707970bd43e..f1dc0ccb0abced99bb12cd866f118903ef099902 100644\n--- a/src/material/tabs/tab-body.ts\n+++ b/src/material/tabs/tab-body.ts\n@@ -6,36 +6,37 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {AnimationEvent} from '@angular/animations';\n import {Direction, Directionality} from '@angular/cdk/bidi';\n import {CdkPortalOutlet, TemplatePortal} from '@angular/cdk/portal';\n import {CdkScrollable} from '@angular/cdk/scrolling';\n import {\n+  ANIMATION_MODULE_TYPE,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n   Component,\n   Directive,\n   ElementRef,\n   EventEmitter,\n+  Injector,\n   Input,\n+  NgZone,\n   OnDestroy,\n   OnInit,\n   Output,\n+  Renderer2,\n   ViewChild,\n   ViewEncapsulation,\n+  afterNextRender,\n   inject,\n } from '@angular/core';\n-import {Subject, Subscription} from 'rxjs';\n+import {Subscription} from 'rxjs';\n import {startWith} from 'rxjs/operators';\n-import {matTabsAnimations} from './tabs-animations';\n \n /**\n  * The portal host directive for the contents of the tab.\n  * @docs-private\n  */\n-@Directive({\n-  selector: '[matTabBodyHost]',\n-})\n+@Directive({selector: '[matTabBodyHost]'})\n export class MatTabBodyPortal extends CdkPortalOutlet implements OnInit, OnDestroy {\n   private _host = inject(MatTabBody);\n \n@@ -55,7 +56,7 @@ export class MatTabBodyPortal extends CdkPortalOutlet implements OnInit, OnDestr\n     super.ngOnInit();\n \n     this._centeringSub = this._host._beforeCentering\n-      .pipe(startWith(this._host._isCenterPosition(this._host._position)))\n+      .pipe(startWith(this._host._isCenterPosition()))\n       .subscribe((isCentering: boolean) => {\n         if (this._host._content && isCentering && !this.hasAttached()) {\n           this.attach(this._host._content);\n@@ -86,13 +87,22 @@ export class MatTabBodyPortal extends CdkPortalOutlet implements OnInit, OnDestr\n  * In the case of a new tab body that should immediately be centered with an animating transition,\n  * then left-origin-center or right-origin-center can be used, which will use left or right as its\n  * pseudo-prior state.\n+ *\n+ * @deprecated Will stop being exported.\n+ * @breaking-change 21.0.0\n  */\n-export type MatTabBodyPositionState =\n-  | 'left'\n-  | 'center'\n-  | 'right'\n-  | 'left-origin-center'\n-  | 'right-origin-center';\n+export type MatTabBodyPositionState = 'left' | 'center' | 'right';\n+\n+/**\n+ * The origin state is an internally used state that is set on a new tab body indicating if it\n+ * began to the left or right of the prior selected index. For example, if the selected index was\n+ * set to 1, and a new tab is created and selected at index 2, then the tab body would have an\n+ * origin of right because its index was greater than the prior selected index.\n+ *\n+ * @deprecated No longer being used. Will be removed.\n+ * @breaking-change 21.0.0\n+ */\n+export type MatTabBodyOriginState = 'left' | 'right';\n \n /**\n  * Wrapper for the contents of a tab.\n@@ -105,15 +115,26 @@ export type MatTabBodyPositionState =\n   encapsulation: ViewEncapsulation.None,\n   // tslint:disable-next-line:validate-decorators\n   changeDetection: ChangeDetectionStrategy.Default,\n-  animations: [matTabsAnimations.translateTab],\n   host: {\n     'class': 'mat-mdc-tab-body',\n+    // In most cases the `visibility: hidden` that we set on the off-screen content is enough\n+    // to stop interactions with it, but if a child element sets its own `visibility`, it'll\n+    // override the one from the parent. This ensures that even those elements will be removed\n+    // from the accessibility tree.\n+    '[attr.inert]': '_position === \"center\" ? null : \"\"',\n   },\n   imports: [MatTabBodyPortal, CdkScrollable],\n })\n export class MatTabBody implements OnInit, OnDestroy {\n   private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n   private _dir = inject(Directionality, {optional: true});\n+  private _ngZone = inject(NgZone);\n+  private _injector = inject(Injector);\n+  private _renderer = inject(Renderer2);\n+  private _animationsModule = inject(ANIMATION_MODULE_TYPE, {optional: true});\n+  private _eventCleanups?: (() => void)[];\n+  private _initialized: boolean;\n+  private _fallbackTimer: ReturnType<typeof setTimeout>;\n \n   /** Current position of the tab-body in the tab-group. Zero means that the tab is visible. */\n   private _positionIndex: number;\n@@ -121,11 +142,11 @@ export class MatTabBody implements OnInit, OnDestroy {\n   /** Subscription to the directionality change observable. */\n   private _dirChangeSubscription = Subscription.EMPTY;\n \n-  /** Tab body position state. Used by the animation trigger for the current state. */\n+  /** Current position of the body within the tab group. */\n   _position: MatTabBodyPositionState;\n \n-  /** Emits when an animation on the tab is complete. */\n-  readonly _translateTabComplete = new Subject<AnimationEvent>();\n+  /** Previous position of the body. */\n+  protected _previousPosition: MatTabBodyPositionState | undefined;\n \n   /** Event emitted when the tab begins to animate towards the center as the active tab. */\n   @Output() readonly _onCentering: EventEmitter<number> = new EventEmitter<number>();\n@@ -134,20 +155,20 @@ export class MatTabBody implements OnInit, OnDestroy {\n   @Output() readonly _beforeCentering: EventEmitter<boolean> = new EventEmitter<boolean>();\n \n   /** Event emitted before the centering of the tab begins. */\n-  @Output() readonly _afterLeavingCenter: EventEmitter<void> = new EventEmitter<void>();\n+  readonly _afterLeavingCenter: EventEmitter<void> = new EventEmitter<void>();\n \n   /** Event emitted when the tab completes its animation towards the center. */\n   @Output() readonly _onCentered: EventEmitter<void> = new EventEmitter<void>(true);\n \n   /** The portal host inside of this container into which the tab body content will be loaded. */\n-  @ViewChild(CdkPortalOutlet) _portalHost: CdkPortalOutlet;\n+  @ViewChild(MatTabBodyPortal) _portalHost: MatTabBodyPortal;\n+\n+  /** Element in which the content is rendered. */\n+  @ViewChild('content') _contentElement: ElementRef<HTMLElement> | undefined;\n \n   /** The tab body content to display. */\n   @Input('content') _content: TemplatePortal;\n \n-  /** Position that will be used when the tab is immediately becoming visible after creation. */\n-  @Input() origin: number | null;\n-\n   // Note that the default value will always be overwritten by `MatTabBody`, but we need one\n   // anyway to prevent the animations module from throwing an error if the body is used on its own.\n   /** Duration for the tab's animation. */\n@@ -173,56 +194,96 @@ export class MatTabBody implements OnInit, OnDestroy {\n         changeDetectorRef.markForCheck();\n       });\n     }\n-\n-    this._translateTabComplete.subscribe(event => {\n-      // If the transition to the center is complete, emit an event.\n-      if (this._isCenterPosition(event.toState) && this._isCenterPosition(this._position)) {\n-        this._onCentered.emit();\n-      }\n-\n-      if (this._isCenterPosition(event.fromState) && !this._isCenterPosition(this._position)) {\n-        this._afterLeavingCenter.emit();\n-      }\n-    });\n   }\n \n-  /**\n-   * After initialized, check if the content is centered and has an origin. If so, set the\n-   * special position states that transition the tab from the left or right before centering.\n-   */\n   ngOnInit() {\n-    if (this._position == 'center' && this.origin != null) {\n-      this._position = this._computePositionFromOrigin(this.origin);\n+    this._bindTransitionEvents();\n+\n+    if (this._position === 'center') {\n+      this._setActiveClass(true);\n+\n+      // Allows for the dynamic height to animate properly on the initial run.\n+      afterNextRender(() => this._onCentering.emit(this._elementRef.nativeElement.clientHeight), {\n+        injector: this._injector,\n+      });\n     }\n+\n+    this._initialized = true;\n   }\n \n   ngOnDestroy() {\n+    clearTimeout(this._fallbackTimer);\n+    this._eventCleanups?.forEach(cleanup => cleanup());\n     this._dirChangeSubscription.unsubscribe();\n-    this._translateTabComplete.complete();\n   }\n \n-  _onTranslateTabStarted(event: AnimationEvent): void {\n-    const isCentering = this._isCenterPosition(event.toState);\n+  /** Sets up the transition events. */\n+  private _bindTransitionEvents() {\n+    this._ngZone.runOutsideAngular(() => {\n+      const element = this._elementRef.nativeElement;\n+      const transitionDone = (event: TransitionEvent) => {\n+        if (event.target === this._contentElement?.nativeElement) {\n+          this._elementRef.nativeElement.classList.remove('mat-tab-body-animating');\n+\n+          // Only fire the actual callback when a transition is fully finished,\n+          // otherwise the content can jump around when the next transition starts.\n+          if (event.type === 'transitionend') {\n+            this._transitionDone();\n+          }\n+        }\n+      };\n+\n+      this._eventCleanups = [\n+        this._renderer.listen(element, 'transitionstart', (event: TransitionEvent) => {\n+          if (event.target === this._contentElement?.nativeElement) {\n+            this._elementRef.nativeElement.classList.add('mat-tab-body-animating');\n+            this._transitionStarted();\n+          }\n+        }),\n+        this._renderer.listen(element, 'transitionend', transitionDone),\n+        this._renderer.listen(element, 'transitioncancel', transitionDone),\n+      ];\n+    });\n+  }\n+\n+  /** Called when a transition has started. */\n+  private _transitionStarted() {\n+    clearTimeout(this._fallbackTimer);\n+    const isCentering = this._position === 'center';\n     this._beforeCentering.emit(isCentering);\n     if (isCentering) {\n       this._onCentering.emit(this._elementRef.nativeElement.clientHeight);\n     }\n   }\n \n+  /** Called when a transition is done. */\n+  private _transitionDone() {\n+    if (this._position === 'center') {\n+      this._onCentered.emit();\n+    } else if (this._previousPosition === 'center') {\n+      this._afterLeavingCenter.emit();\n+    }\n+  }\n+\n+  /** Sets the active styling on the tab body based on its current position. */\n+  _setActiveClass(isActive: boolean) {\n+    this._elementRef.nativeElement.classList.toggle('mat-mdc-tab-body-active', isActive);\n+  }\n+\n   /** The text direction of the containing app. */\n   _getLayoutDirection(): Direction {\n     return this._dir && this._dir.value === 'rtl' ? 'rtl' : 'ltr';\n   }\n \n   /** Whether the provided position state is considered center, regardless of origin. */\n-  _isCenterPosition(position: MatTabBodyPositionState | string): boolean {\n-    return (\n-      position == 'center' || position == 'left-origin-center' || position == 'right-origin-center'\n-    );\n+  _isCenterPosition(): boolean {\n+    return this._positionIndex === 0;\n   }\n \n   /** Computes the position state that will be used for the tab-body animation trigger. */\n   private _computePositionAnimationState(dir: Direction = this._getLayoutDirection()) {\n+    this._previousPosition = this._position;\n+\n     if (this._positionIndex < 0) {\n       this._position = dir == 'ltr' ? 'left' : 'right';\n     } else if (this._positionIndex > 0) {\n@@ -230,27 +291,35 @@ export class MatTabBody implements OnInit, OnDestroy {\n     } else {\n       this._position = 'center';\n     }\n-  }\n-\n-  /**\n-   * Computes the position state based on the specified origin position. This is used if the\n-   * tab is becoming visible immediately after creation.\n-   */\n-  private _computePositionFromOrigin(origin: number): MatTabBodyPositionState {\n-    const dir = this._getLayoutDirection();\n \n-    if ((dir == 'ltr' && origin <= 0) || (dir == 'rtl' && origin > 0)) {\n-      return 'left-origin-center';\n+    if (this._animationsDisabled()) {\n+      this._simulateTransitionEvents();\n+    } else if (\n+      this._initialized &&\n+      (this._position === 'center' || this._previousPosition === 'center')\n+    ) {\n+      // The transition events are load-bearing and in some cases they might not fire (e.g.\n+      // tests setting `* {transition: none}` to disable animations). This timeout will simulate\n+      // them if a transition doesn't start within a certain amount of time.\n+      clearTimeout(this._fallbackTimer);\n+      this._fallbackTimer = this._ngZone.runOutsideAngular(() =>\n+        setTimeout(() => this._simulateTransitionEvents(), 100),\n+      );\n     }\n+  }\n \n-    return 'right-origin-center';\n+  /** Simulates the body's transition events in an environment where they might not fire. */\n+  private _simulateTransitionEvents() {\n+    this._transitionStarted();\n+    afterNextRender(() => this._transitionDone(), {injector: this._injector});\n   }\n-}\n \n-/**\n- * The origin state is an internally used state that is set on a new tab body indicating if it\n- * began to the left or right of the prior selected index. For example, if the selected index was\n- * set to 1, and a new tab is created and selected at index 2, then the tab body would have an\n- * origin of right because its index was greater than the prior selected index.\n- */\n-export type MatTabBodyOriginState = 'left' | 'right';\n+  /** Whether animations are disabled for the tab group. */\n+  private _animationsDisabled() {\n+    return (\n+      this._animationsModule === 'NoopAnimations' ||\n+      this.animationDuration === '0ms' ||\n+      this.animationDuration === '0s'\n+    );\n+  }\n+}\ndiff --git a/src/material/tabs/tab-group.html b/src/material/tabs/tab-group.html\nindex 731dd7cf64886b8f8cbddacf6d702aa5483ea849..acd621732dfdff7953ee642fbe504ad7a23b03b3 100644\n--- a/src/material/tabs/tab-group.html\n+++ b/src/material/tabs/tab-group.html\n@@ -67,21 +67,19 @@\n   class=\"mat-mdc-tab-body-wrapper\"\n   [class._mat-animation-noopable]=\"_animationMode === 'NoopAnimations'\"\n   #tabBodyWrapper>\n-  @for (tab of _tabs; track tab; let i = $index) {\n+  @for (tab of _tabs; track tab;) {\n     <mat-tab-body role=\"tabpanel\"\n-                 [id]=\"_getTabContentId(i)\"\n-                 [attr.tabindex]=\"(contentTabIndex != null && selectedIndex === i) ? contentTabIndex : null\"\n-                 [attr.aria-labelledby]=\"_getTabLabelId(i)\"\n-                 [attr.aria-hidden]=\"selectedIndex !== i\"\n-                 [class.mat-mdc-tab-body-active]=\"selectedIndex === i\"\n+                 [id]=\"_getTabContentId($index)\"\n+                 [attr.tabindex]=\"(contentTabIndex != null && selectedIndex === $index) ? contentTabIndex : null\"\n+                 [attr.aria-labelledby]=\"_getTabLabelId($index)\"\n+                 [attr.aria-hidden]=\"selectedIndex !== $index\"\n                  [class]=\"tab.bodyClass\"\n                  [content]=\"tab.content!\"\n                  [position]=\"tab.position!\"\n-                 [origin]=\"tab.origin\"\n                  [animationDuration]=\"animationDuration\"\n                  [preserveContent]=\"preserveContent\"\n                  (_onCentered)=\"_removeTabBodyWrapperHeight()\"\n-                 (_onCentering)=\"_setTabBodyWrapperHeight($event)\">\n-    </mat-tab-body>\n+                 (_onCentering)=\"_setTabBodyWrapperHeight($event)\"\n+                 (_beforeCentering)=\"_bodyCentered($event)\"/>\n   }\n </div>\ndiff --git a/src/material/tabs/tab-group.spec.ts b/src/material/tabs/tab-group.spec.ts\nindex f60b3c232df23e2aae29e64ec308e9c177813c1c..15f321f57370544ee03839c2504c1cbcd08b4659 100644\n--- a/src/material/tabs/tab-group.spec.ts\n+++ b/src/material/tabs/tab-group.spec.ts\n@@ -557,41 +557,6 @@ describe('MatTabGroup', () => {\n       fixture.detectChanges();\n     }));\n \n-    it('should be able to add a new tab, select it, and have correct origin position', fakeAsync(() => {\n-      const component: MatTabGroup = fixture.debugElement.query(\n-        By.css('mat-tab-group'),\n-      ).componentInstance;\n-\n-      let tabs: MatTab[] = component._tabs.toArray();\n-      expect(tabs[0].origin).toBe(null);\n-      expect(tabs[1].origin).toBe(0);\n-      expect(tabs[2].origin).toBe(null);\n-\n-      // Add a new tab on the right and select it, expect an origin >= than 0 (animate right)\n-      fixture.componentInstance.tabs.push({label: 'New tab', content: 'to right of index'});\n-      fixture.componentInstance.selectedIndex = 4;\n-      fixture.changeDetectorRef.markForCheck();\n-      fixture.detectChanges();\n-      tick();\n-\n-      tabs = component._tabs.toArray();\n-      expect(tabs[3].origin).toBeGreaterThanOrEqual(0);\n-\n-      // Add a new tab in the beginning and select it, expect an origin < than 0 (animate left)\n-      fixture.componentInstance.selectedIndex = 0;\n-      fixture.changeDetectorRef.markForCheck();\n-      fixture.detectChanges();\n-      tick();\n-\n-      fixture.componentInstance.tabs.push({label: 'New tab', content: 'to left of index'});\n-      fixture.changeDetectorRef.markForCheck();\n-      fixture.detectChanges();\n-      tick();\n-\n-      tabs = component._tabs.toArray();\n-      expect(tabs[0].origin).toBeLessThan(0);\n-    }));\n-\n     it('should update selected index if the last tab removed while selected', fakeAsync(() => {\n       const component: MatTabGroup = fixture.debugElement.query(\n         By.css('mat-tab-group'),\n@@ -828,37 +793,22 @@ describe('MatTabGroup', () => {\n       const contentElements: HTMLElement[] = Array.from(\n         fixture.nativeElement.querySelectorAll('.mat-mdc-tab-body-content'),\n       );\n+      const getVisibilities = () =>\n+        contentElements.map(element => getComputedStyle(element).visibility);\n \n-      expect(contentElements.map(element => element.style.visibility)).toEqual([\n-        'visible',\n-        'hidden',\n-        'hidden',\n-        'hidden',\n-      ]);\n+      expect(getVisibilities()).toEqual(['visible', 'hidden', 'hidden', 'hidden']);\n \n       tabGroup.selectedIndex = 2;\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n       tick();\n-\n-      expect(contentElements.map(element => element.style.visibility)).toEqual([\n-        'hidden',\n-        'hidden',\n-        'visible',\n-        'hidden',\n-      ]);\n+      expect(getVisibilities()).toEqual(['hidden', 'hidden', 'visible', 'hidden']);\n \n       tabGroup.selectedIndex = 1;\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n       tick();\n-\n-      expect(contentElements.map(element => element.style.visibility)).toEqual([\n-        'hidden',\n-        'visible',\n-        'hidden',\n-        'hidden',\n-      ]);\n+      expect(getVisibilities()).toEqual(['hidden', 'visible', 'hidden', 'hidden']);\n     }));\n   });\n \ndiff --git a/src/material/tabs/tab-group.ts b/src/material/tabs/tab-group.ts\nindex d585ea3d9cf2f9bd58602439c772d2c500f62460..9a928f78a85d88d33b4680563b52b4c246205a40 100644\n--- a/src/material/tabs/tab-group.ts\n+++ b/src/material/tabs/tab-group.ts\n@@ -25,6 +25,9 @@ import {\n   inject,\n   numberAttribute,\n   ANIMATION_MODULE_TYPE,\n+  ViewChildren,\n+  AfterViewInit,\n+  NgZone,\n } from '@angular/core';\n import {MAT_TAB_GROUP, MatTab} from './tab';\n import {MatTabHeader} from './tab-header';\n@@ -88,9 +91,16 @@ const ENABLE_BACKGROUND_INPUT = true;\n     MatTabBody,\n   ],\n })\n-export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDestroy {\n+export class MatTabGroup\n+  implements AfterViewInit, AfterContentInit, AfterContentChecked, OnDestroy\n+{\n   readonly _elementRef = inject(ElementRef);\n   private _changeDetectorRef = inject(ChangeDetectorRef);\n+  private _ngZone = inject(NgZone);\n+  private _tabsSubscription = Subscription.EMPTY;\n+  private _tabLabelSubscription = Subscription.EMPTY;\n+  private _tabBodySubscription = Subscription.EMPTY;\n+\n   _animationMode = inject(ANIMATION_MODULE_TYPE, {optional: true});\n \n   /**\n@@ -98,6 +108,7 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n    * inside the current one. We filter out only the tabs that belong to this group in `_tabs`.\n    */\n   @ContentChildren(MatTab, {descendants: true}) _allTabs: QueryList<MatTab>;\n+  @ViewChildren(MatTabBody) _tabBodies: QueryList<MatTabBody> | undefined;\n   @ViewChild('tabBodyWrapper') _tabBodyWrapper: ElementRef;\n   @ViewChild('tabHeader') _tabHeader: MatTabHeader;\n \n@@ -113,12 +124,6 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n   /** Snapshot of the height of the tab body wrapper before another tab is activated. */\n   private _tabBodyWrapperHeight: number = 0;\n \n-  /** Subscription to tabs being added/removed. */\n-  private _tabsSubscription = Subscription.EMPTY;\n-\n-  /** Subscription to changes in the tab labels. */\n-  private _tabLabelSubscription = Subscription.EMPTY;\n-\n   /**\n    * Theme color of the tab group. This API is supported in M2 themes only, it\n    * has no effect in M3 themes. For color customization in M3, see https://material.angular.io/components/tabs/styling.\n@@ -396,6 +401,10 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n     });\n   }\n \n+  ngAfterViewInit() {\n+    this._tabBodySubscription = this._tabBodies!.changes.subscribe(() => this._bodyCentered(true));\n+  }\n+\n   /** Listens to changes in all of the tabs. */\n   private _subscribeToAllTabChanges() {\n     // Since we use a query with `descendants: true` to pick up the tabs, we may end up catching\n@@ -415,6 +424,7 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n     this._tabs.destroy();\n     this._tabsSubscription.unsubscribe();\n     this._tabLabelSubscription.unsubscribe();\n+    this._tabBodySubscription.unsubscribe();\n   }\n \n   /** Re-aligns the ink bar to the selected tab element. */\n@@ -503,6 +513,7 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n    */\n   _setTabBodyWrapperHeight(tabHeight: number): void {\n     if (!this.dynamicHeight || !this._tabBodyWrapperHeight) {\n+      this._tabBodyWrapperHeight = tabHeight;\n       return;\n     }\n \n@@ -522,7 +533,7 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n     const wrapper = this._tabBodyWrapper.nativeElement;\n     this._tabBodyWrapperHeight = wrapper.clientHeight;\n     wrapper.style.height = '';\n-    this.animationDone.emit();\n+    this._ngZone.run(() => this.animationDone.emit());\n   }\n \n   /** Handle click events, setting new selected index if appropriate. */\n@@ -550,6 +561,23 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n       this._tabHeader.focusIndex = index;\n     }\n   }\n+\n+  /**\n+   * Callback invoked when the centered state of a tab body changes.\n+   * @param isCenter Whether the tab will be in the center.\n+   */\n+  protected _bodyCentered(isCenter: boolean) {\n+    // Marks all the existing tabs as inactive and the center tab as active. Note that this can\n+    // be achieved much easier by using a class binding on each body. The problem with\n+    // doing so is that we can't control the timing of when the class is removed from the\n+    // previously-active element and added to the newly-active one. If there's a tick between\n+    // removing the class and adding the new one, the content will jump in a very jarring way.\n+    // We go through the trouble of setting the classes ourselves to guarantee that they're\n+    // swapped out at the same time.\n+    if (isCenter) {\n+      this._tabBodies?.forEach((body, i) => body._setActiveClass(i === this._selectedIndex));\n+    }\n+  }\n }\n \n /** A simple change event emitted on focus or selection changes. */\ndiff --git a/src/material/tabs/tab.ts b/src/material/tabs/tab.ts\nindex 256f58ef77a71dfe4cb48909438170bacc164152..e532e68a6ab103cd7021d9d85ab8337f6d923014 100644\n--- a/src/material/tabs/tab.ts\n+++ b/src/material/tabs/tab.ts\n@@ -116,6 +116,7 @@ export class MatTab implements OnInit, OnChanges, OnDestroy {\n    */\n   position: number | null = null;\n \n+  // TODO(crisbeto): we no longer use this, but some internal apps appear to rely on it.\n   /**\n    * The initial relatively index origin of the tab if it was created and selected after there\n    * was already a selected tab. Provides context of what position the tab should originate from.\ndiff --git a/src/material/tabs/tabs-animations.ts b/src/material/tabs/tabs-animations.ts\nindex b2180de7e0b457581ff4f0b938f3f5dc01709623..a1f6b3ec03bc67a37714fbed9d0e32e0ac38e485 100644\n--- a/src/material/tabs/tabs-animations.ts\n+++ b/src/material/tabs/tabs-animations.ts\n@@ -17,6 +17,8 @@ import {\n /**\n  * Animations used by the Material tabs.\n  * @docs-private\n+ * @deprecated No longer used, will be removed.\n+ * @breaking-change 21.0.0.\n  */\n export const matTabsAnimations: {\n   readonly translateTab: AnimationTriggerMetadata;\ndiff --git a/tools/public_api_guard/material/tabs.md b/tools/public_api_guard/material/tabs.md\nindex 65e4cab22af790d6eb9c6fb5049c784e8f6bb659..b8e3e1558e54db5dc65d47528e2c94af225eb452 100644\n--- a/tools/public_api_guard/material/tabs.md\n+++ b/tools/public_api_guard/material/tabs.md\n@@ -7,7 +7,6 @@\n import { AfterContentChecked } from '@angular/core';\n import { AfterContentInit } from '@angular/core';\n import { AfterViewInit } from '@angular/core';\n-import { AnimationEvent as AnimationEvent_2 } from '@angular/animations';\n import { AnimationTriggerMetadata } from '@angular/animations';\n import { BehaviorSubject } from 'rxjs';\n import { CdkPortal } from '@angular/cdk/portal';\n@@ -188,28 +187,28 @@ export class MatTabBody implements OnInit, OnDestroy {\n     animationDuration: string;\n     readonly _beforeCentering: EventEmitter<boolean>;\n     _content: TemplatePortal;\n+    _contentElement: ElementRef<HTMLElement> | undefined;\n     _getLayoutDirection(): Direction;\n-    _isCenterPosition(position: MatTabBodyPositionState | string): boolean;\n+    _isCenterPosition(): boolean;\n     // (undocumented)\n     ngOnDestroy(): void;\n+    // (undocumented)\n     ngOnInit(): void;\n     readonly _onCentered: EventEmitter<void>;\n     readonly _onCentering: EventEmitter<number>;\n-    // (undocumented)\n-    _onTranslateTabStarted(event: AnimationEvent_2): void;\n-    origin: number | null;\n-    _portalHost: CdkPortalOutlet;\n+    _portalHost: MatTabBodyPortal;\n     set position(position: number);\n     _position: MatTabBodyPositionState;\n     preserveContent: boolean;\n-    readonly _translateTabComplete: Subject<AnimationEvent_2>;\n+    protected _previousPosition: MatTabBodyPositionState | undefined;\n+    _setActiveClass(isActive: boolean): void;\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatTabBody, \"mat-tab-body\", never, { \"_content\": { \"alias\": \"content\"; \"required\": false; }; \"origin\": { \"alias\": \"origin\"; \"required\": false; }; \"animationDuration\": { \"alias\": \"animationDuration\"; \"required\": false; }; \"preserveContent\": { \"alias\": \"preserveContent\"; \"required\": false; }; \"position\": { \"alias\": \"position\"; \"required\": false; }; }, { \"_onCentering\": \"_onCentering\"; \"_beforeCentering\": \"_beforeCentering\"; \"_afterLeavingCenter\": \"_afterLeavingCenter\"; \"_onCentered\": \"_onCentered\"; }, never, never, true, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatTabBody, \"mat-tab-body\", never, { \"_content\": { \"alias\": \"content\"; \"required\": false; }; \"animationDuration\": { \"alias\": \"animationDuration\"; \"required\": false; }; \"preserveContent\": { \"alias\": \"preserveContent\"; \"required\": false; }; \"position\": { \"alias\": \"position\"; \"required\": false; }; }, { \"_onCentering\": \"_onCentering\"; \"_beforeCentering\": \"_beforeCentering\"; \"_onCentered\": \"_onCentered\"; }, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTabBody, never>;\n }\n \n-// @public\n+// @public @deprecated\n export type MatTabBodyOriginState = 'left' | 'right';\n \n // @public\n@@ -223,8 +222,8 @@ export class MatTabBodyPortal extends CdkPortalOutlet implements OnInit, OnDestr\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTabBodyPortal, never>;\n }\n \n-// @public\n-export type MatTabBodyPositionState = 'left' | 'center' | 'right' | 'left-origin-center' | 'right-origin-center';\n+// @public @deprecated\n+export type MatTabBodyPositionState = 'left' | 'center' | 'right';\n \n // @public\n export class MatTabChangeEvent {\n@@ -244,7 +243,7 @@ export class MatTabContent {\n }\n \n // @public\n-export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDestroy {\n+export class MatTabGroup implements AfterViewInit, AfterContentInit, AfterContentChecked, OnDestroy {\n     constructor(...args: unknown[]);\n     alignTabs: string | null;\n     _allTabs: QueryList<MatTab>;\n@@ -258,6 +257,7 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n     // @deprecated\n     get backgroundColor(): ThemePalette;\n     set backgroundColor(value: ThemePalette);\n+    protected _bodyCentered(isCenter: boolean): void;\n     color: ThemePalette;\n     get contentTabIndex(): number | null;\n     set contentTabIndex(value: number);\n@@ -298,6 +298,8 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n     // (undocumented)\n     ngAfterContentInit(): void;\n     // (undocumented)\n+    ngAfterViewInit(): void;\n+    // (undocumented)\n     ngOnDestroy(): void;\n     preserveContent: boolean;\n     realignInkBar(): void;\n@@ -309,6 +311,8 @@ export class MatTabGroup implements AfterContentInit, AfterContentChecked, OnDes\n     _setTabBodyWrapperHeight(tabHeight: number): void;\n     stretchTabs: boolean;\n     // (undocumented)\n+    _tabBodies: QueryList<MatTabBody> | undefined;\n+    // (undocumented)\n     _tabBodyWrapper: ElementRef;\n     _tabFocusChanged(focusOrigin: FocusOrigin, index: number): void;\n     // (undocumented)\n@@ -501,7 +505,7 @@ export class MatTabNavPanel {\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatTabNavPanel, never>;\n }\n \n-// @public\n+// @public @deprecated\n export const matTabsAnimations: {\n     readonly translateTab: AnimationTriggerMetadata;\n };\n",
+  "upstream_parent": "306e437d213f3ace7b3ee294ef1dd82f5e8e2fab",
+  "upstream_path_images": [
+    {
+      "path": "src/material/tabs/tab-body.html",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "9ad982213338e8b8fbb07d676161f167316caae7",
+        "path": "src/material/tabs/tab-body.html",
+        "sha256": "56eeec6df94f994b3358321c40baaf76a797ce0847138b724896cf5f644990b5",
+        "bytes": 355
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "be8068e38f7db57767d8ffeb3a07e87df70711cf",
+        "path": "src/material/tabs/tab-body.html",
+        "sha256": "b5db9479674eefa46b92ff6276f7a2187cb727890cdd00bc1e33f7e41cc85516",
+        "bytes": 348
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-body.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "5d24ace1da1d9ae93eb9a39ce30af7010d00858e",
+        "path": "src/material/tabs/tab-body.scss",
+        "sha256": "a1486726d3d66e7cccd7d26d03a041bd2133ea978be15c253fe16f9c5d79021a",
+        "bytes": 1375
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4a589ccc2ead46ea4377bab8270879e49b69f362",
+        "path": "src/material/tabs/tab-body.scss",
+        "sha256": "7d7b78a84ff01475632c4b937327b5a01a7b1f0dc67f625648f880bfb13d1163",
+        "bytes": 1313
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-body.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "71ac2ffdb376ab38a685fe7faa99b9aacc37911d",
+        "path": "src/material/tabs/tab-body.spec.ts",
+        "sha256": "da6ff3ea1b6445eaa66acdb2be6383d8693ff2109ba6ef6a3e78036d6b7652b2",
+        "bytes": 7664
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "1f418618af67fcc2c9290aadcee865ea49f0dd87",
+        "path": "src/material/tabs/tab-body.spec.ts",
+        "sha256": "fc91a68988133ccecc1ab1614fb8ab00068fa941001cd7b0159adb5c94e81bb1",
+        "bytes": 5293
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-body.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "e9f3ecc5d32539340a9a98accdb1e707970bd43e",
+        "path": "src/material/tabs/tab-body.ts",
+        "sha256": "b1f5296a444b87c76c953943645acd1899c5fd99c0b6faca4bf81a8aa7b1a6cd",
+        "bytes": 8922
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "f1dc0ccb0abced99bb12cd866f118903ef099902",
+        "path": "src/material/tabs/tab-body.ts",
+        "sha256": "94fc281824cdc700c2c9a50d4db77a965f1e571b71d574e91de14438ef81a191",
+        "bytes": 11564
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-group.html",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "731dd7cf64886b8f8cbddacf6d702aa5483ea849",
+        "path": "src/material/tabs/tab-group.html",
+        "sha256": "791043f90ace497b0b67d08d86b161f998bc7d8f458e856b5d6922387057125c",
+        "bytes": 3526
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "acd621732dfdff7953ee642fbe504ad7a23b03b3",
+        "path": "src/material/tabs/tab-group.html",
+        "sha256": "167f45c2dfa1badd9dce8453f51178b37b4cc8dd1c8cd19fb2f785973ec15a1b",
+        "bytes": 3462
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-group.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "f60b3c232df23e2aae29e64ec308e9c177813c1c",
+        "path": "src/material/tabs/tab-group.spec.ts",
+        "sha256": "2a86b7790019b8e249b1e50c5ba852dbf415d12ddfc81389d705abeaf5e8da77",
+        "bytes": 54338
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "15f321f57370544ee03839c2504c1cbcd08b4659",
+        "path": "src/material/tabs/tab-group.spec.ts",
+        "sha256": "cf6667a0e0afa3940cbc35508b6c2076029fff8b2e14d466515e673f4cd04173",
+        "bytes": 52852
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-group.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "d585ea3d9cf2f9bd58602439c772d2c500f62460",
+        "path": "src/material/tabs/tab-group.ts",
+        "sha256": "644de85d1f45f376f316089d767d742326c37e5e9b826f6b3633d3b5bea809dc",
+        "bytes": 20433
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9a928f78a85d88d33b4680563b52b4c246205a40",
+        "path": "src/material/tabs/tab-group.ts",
+        "sha256": "543f3e23e3ce175fda9ae02b345595637efd6902eed35e7966590edbe06d0706",
+        "bytes": 21699
+      }
+    },
+    {
+      "path": "src/material/tabs/tab.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "256f58ef77a71dfe4cb48909438170bacc164152",
+        "path": "src/material/tabs/tab.ts",
+        "sha256": "5a643207c0098a68e416cc52b51ce480af19010fb8e1b37deef40f28de499c06",
+        "bytes": 5518
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "e532e68a6ab103cd7021d9d85ab8337f6d923014",
+        "path": "src/material/tabs/tab.ts",
+        "sha256": "ef3bdad17c2839f679d1e2367af1df6af9d677cdf7821497535586f6c8cd83c2",
+        "bytes": 5607
+      }
+    },
+    {
+      "path": "src/material/tabs/tabs-animations.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "b2180de7e0b457581ff4f0b938f3f5dc01709623",
+        "path": "src/material/tabs/tabs-animations.ts",
+        "sha256": "f3ee2c2a11614c73148e810cfce53c2b162dbe3b87d048182149ae98604fb61f",
+        "bytes": 2246
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "a1f6b3ec03bc67a37714fbed9d0e32e0ac38e485",
+        "path": "src/material/tabs/tabs-animations.ts",
+        "sha256": "965df7c1a1126c7ff3103096e9cad4e16a76aca517f8ca4169d07f830437e38d",
+        "bytes": 2322
+      }
+    },
+    {
+      "path": "tools/public_api_guard/material/tabs.md",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "65e4cab22af790d6eb9c6fb5049c784e8f6bb659",
+        "path": "tools/public_api_guard/material/tabs.md",
+        "sha256": "26e09dd1a592bd003183b00cae774fedae094364abc26dd7b0b4d5161730d0f4",
+        "bytes": 21966
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "b8e3e1558e54db5dc65d47528e2c94af225eb452",
+        "path": "tools/public_api_guard/material/tabs.md",
+        "sha256": "f107bddafa814dab30414f924da51e8bd96f77e52ec8fa732f2af16944d64574",
+        "bytes": 21959
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "0eb901277742e23a0528342252051b8e007a7615",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/tabs): switch away from animations module (#30281)",
+    "final_disposition": "already-adapted",
+    "reason": "The patch replaces tab body Angular animations with a CSS transform transition. Owned tab body already uses the left, right, and can-animate classes (legacy-tabs/tab-body.html, tab-body.scss). That animations-module dependency was not added.",
+    "read_note_disposition": "already-present",
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "Owned tab body already uses the left, right, and can-animate classes (legacy-tabs/tab-body",
+    "files": [
+      "src/material/tabs/tab-body.ts",
+      "src/material/tabs/tab-body.scss"
+    ],
+    "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+    "recorded_at_utc": "2026-10-01T16:46:41Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+  },
+  "source_checkpoint": "c644d12497d0a1ca0173da2d57ff28035f9d5bb0",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+        "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+        "bytes": 3207
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.scss",
+        "sha256": "7fedca13e121d806da356e39836d1abb3353c62a3a54745790c9cdaa50e07d5a",
+        "bytes": 1554
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+        "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926",
+        "bytes": 20364
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+        "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+        "bytes": 2212
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.html",
+        "sha256": "c2357fd60f548fb15f4a347be322b6ec36279c5bcd5729124962f7fcf03d2161",
+        "bytes": 2476
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+        "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+        "bytes": 2501
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "3e1f4c9cd445ab45045e41bff0cf77ca677d651d0fd745eba6b38c55b81bc3a2",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream modern Tabs replace the animation engine with transform transitions, add transition event filtering and after-render measurement, and update their fixtures and API golden. The owned legacy body already uses CSS transitions with its historical position names, reversed-phase timer guard and scoped lazy content handoff. Preserve that owned interruption and completion behavior."
+  },
+  "current_package_shape": [
+    {
+      "path": "package/types/ngx-compat-material-legacy-legacy-tabs.d.ts",
+      "sha256": "0b2cc570aba5b6f7ee39f0f7c14748741f8ea048f0f3941a5b870b43764b64ca",
+      "bytes": 48484
+    },
+    {
+      "path": "package/fesm2022/ngx-compat-material-legacy-legacy-tabs.mjs",
+      "sha256": "d272c01799c1cb542e95f819b90b71fb68e89ee4b713b136c59629e8de8f8ed4",
+      "bytes": 182719
+    }
+  ],
+  "archived_engine_absence_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "report_sha256": "98bcb1d2aedb421da1d6fcd2afcdf26e6092443fa16c411f099074c0fd7e6c16",
+    "exact_library_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "assertion_cases": [
+      "engine-free-consumer/engine-absence/manifest",
+      "engine-free-consumer/engine-absence/packed-runtime",
+      "engine-free-consumer/engine-absence/packed-declarations",
+      "engine-free-consumer/engine-absence/packed-testing",
+      "engine-free-consumer/engine-absence/no-recipe-entry",
+      "engine-free-consumer/engine-absence/unresolved/@angular/animations",
+      "engine-free-consumer/engine-absence/unresolved/@angular/platform-browser/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/animations",
+      "engine-free-consumer/engine-absence/not-installed/@angular/platform-browser/animations",
+      "engine-free-consumer/testing-entrypoints/legacy-tabs"
+    ],
+    "qualifies_current_source": false
+  },
+  "g11_claim": "not-passed"
+}
