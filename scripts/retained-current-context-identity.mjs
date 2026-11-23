@@ -1013,7 +1013,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   get bound(){return structuredClone([...bound.values()]);},
   get products(){return structuredClone(products.map(clean));},
   get inputs(){return structuredClone(inputs.map(clean));},
-  get updatedBuildInputs(){return [...currentFrame.updated_tool_inputs];},
+  get updatedBuildInputs(){return [...currentFrame.updated_tool_inputs,productRoot+'ng-package.json'];},
   get beforeContexts(){return structuredClone(packet.before_contexts.map(profile=>({report:profile.report,products:profile.products.map(clean),inputs:profile.inputs.map(clean),retired_paths:profile.retired_paths,added_paths:profile.added_paths})));},
   // Pure finite descriptor lookup. A caller must bracket consumption with the
   // physical guard and compare fresh reads. This returns no read capability.
