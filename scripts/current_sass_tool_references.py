@@ -323,6 +323,8 @@ class CurrentSassToolReferences:
                 sha256='95b487fd02e7e76261a1139a66dba0a038757ab3db54055b8e7316e2ca41cfd1',bytes=3261)
             form_historical_ref = dict(path='compatibility/rc/main-form-field-label-current-historical-tool-source-v1.json',
                 sha256='0ba90de304d420712ba21fc948553258758ccea9639ee2de0b0cb414017812d7',bytes=8517)
+            retained_current_tools_ref = dict(path='compatibility/rc/main-retained-review-and-sass-verifier-tool-source-v1.json',
+                sha256='0806cecc46b5d423924d239071c0bb4fd2086c7e3c7e5ef959777ef67d87fb9b',bytes=10939)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -409,6 +411,36 @@ class CurrentSassToolReferences:
                      'scripts/current-inventory-source-subject.mjs',
                     ],
                 ]),
+                (retained_current_tools_ref,'main retained review and Sass tool source transitions',[
+                    [
+                     'scripts/retained-current-context-identity.mjs',
+                     'scripts/upstream-test-import-cleanup-evidence.mjs',
+                    ],
+                    ['scripts/retained-current-consolidation-context.mjs'],
+                    ['scripts/retained-current-context-identity.mjs'],
+                    ['scripts/retained-current-consolidation-context.mjs'],
+                    [
+                     'scripts/current-sass-source.mjs',
+                     'scripts/current_sass_source.py',
+                    ],
+                    [
+                     'compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json',
+                     'scripts/current-sass-spinner-snack-contract.mjs',
+                     'scripts/current_sass_spinner_snack_admission.py',
+                    ],
+                    [
+                     'scripts/main-density-native-owner-v2.mjs',
+                     'scripts/main-density-resource-owner-v2.mjs',
+                     'scripts/sass-ordinary-density-gate.mjs',
+                     'scripts/sass_ordinary_density_gate.py',
+                     'scripts/sass_spinner_snack_gate_integration.py',
+                     'scripts/select_program_transition_source_v2.py',
+                    ],
+                    [
+                     'compatibility/rc/main-current-retained-and-sass-programs-v1.json',
+                     'scripts/current-inventory-source-subject.mjs',
+                    ],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -422,7 +454,9 @@ class CurrentSassToolReferences:
                 'scripts/api-form-field-label-lifetime-image.mjs',
                 'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',
                 'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json',
-                'compatibility/rc/current-inventory-historical-repair-source-v8.json'}
+                'compatibility/rc/current-inventory-historical-repair-source-v8.json',
+                'compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json',
+                'compatibility/rc/main-current-retained-and-sass-programs-v1.json'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
@@ -1687,10 +1721,15 @@ class CurrentSassToolReferences:
                     steps = [*steps, review_programs[member]]
                 refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
                 history_start = refs[0][0]
+                history_end = 'HEAD'
+                if member in {row['path'] for row in proof['programs']}:
+                    current_program = self._verifier_sass_readers[member]
+                    assert reference_at(refs[-1][3]) == current_program[0], member
+                    history_end = current_program[4]
                 actual = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    '--reverse', history_start + '..HEAD', '--', member],
+                    '--reverse', history_start + '..' + history_end, '--', member],
                     cwd=self.root, env=bidi_env, text=True).splitlines()
-                assert actual == [commit for _, _, commit, _ in refs]
+                assert actual == [commit for _, _, commit, _ in refs], member
                 previous_after = None
                 for parent, before, commit, after in refs:
                     assert before['path'] == after['path'] == member
