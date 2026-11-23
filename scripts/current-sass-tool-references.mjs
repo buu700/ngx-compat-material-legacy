@@ -812,6 +812,36 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(!verifierPrograms.has(row.path));
    verifierPrograms.set(row.path,row);
   }
+  const replaySource=JSON.parse(member({path:'compatibility/rc/main-relocated-native-browser-replay-source-v1.json',
+   sha256:'b54a1a41b21ef8533539d203819e00820805e3573c55ce050033bb05b161b2cc',bytes:2834}));
+  assert.equal(replaySource.schema_version,1);
+  assert.equal(replaySource.role,'main-relocated-native-browser-replay-source');
+  assert.equal(replaySource.line,'main');
+  assert.equal(replaySource.source_only,true);
+  assert.equal(replaySource.artifact_or_audit_admission_granted,false);
+  const {source_commit:replayCommit,source_parent:replayParent}=replaySource;
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',replayCommit]).toString().trim(),replayCommit+' '+replayParent);
+  inventoryGit(['merge-base','--is-ancestor',replayCommit,'HEAD']);
+  const replayPaths=['scripts/browser-evidence-paths.mjs','scripts/rc_acceptance.py',
+   'scripts/revalidate-datepicker-inherited.mjs','scripts/revalidate-overlay-inherited.mjs',
+   'scripts/revalidate-table-inherited.mjs','tests/overlay-inherited-live-test.mjs'];
+  assert.deepEqual(replaySource.programs.map(row=>row.path),replayPaths);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',replayParent,replayCommit])
+   .toString().trim().split('\n'),replayPaths);
+  const replayPrograms=new Map(replaySource.programs.map(row=>[row.path,row]));
+  for(const path of ['scripts/browser-evidence-paths.mjs','tests/overlay-inherited-live-test.mjs']){
+   const {before,after}=replayPrograms.get(path);
+   if(before===null){
+    assert.equal(path,replayPaths[0]);
+    assert.equal(inventoryGit(['ls-tree','-z',replayParent,'--',path]).length,0);
+   }else{
+    assert.equal(before.path,path);
+    matches(gitImages(root,[{commit:replayParent,path}]).get(replayParent+':'+path),before);
+   }
+   assert.equal(after.path,path);
+   matches(gitImages(root,[{commit:replayCommit,path}]).get(replayCommit+':'+path),after);
+   member(after);
+  }
   const overlaySealRef={path:'compatibility/rc/main-current-overlay-seal-source-v1.json',
    sha256:'0e5f86334c80b79f9c6e0a419a0dabc0c7ed0e11d6496325c890cb2fd18bf005',bytes:2330};
   const overlaySeal=JSON.parse(member(overlaySealRef));
@@ -834,8 +864,19 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if(before===null){
     assert.equal(path,'scripts/revalidate-overlay-inherited.mjs');
     assert.equal(inventoryGit(['ls-tree','-z',overlayParent,'--',path]).length,0);
-    assert.equal(inventoryGit(['log','--format=%H',overlayParent+'..HEAD','--',path]).toString().trim(),overlayCommit);
-    assert.ok(equalBytes(member(after),gitImages(root,[{commit:overlayCommit,path}]).get(overlayCommit+':'+path)));
+    assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',overlayParent+'..HEAD','--',path])
+     .toString().trim().split('\n'),[overlayCommit,replayCommit]);
+    const replay=replayPrograms.get(path);
+    assert.deepEqual(replay.before,after);
+    const history=gitImages(root,[{commit:overlayCommit,path},{commit:replayParent,path},{commit:replayCommit,path}]);
+    const old=history.get(overlayCommit+':'+path),current=history.get(replayCommit+':'+path);
+    matches(old,after);
+    assert.ok(equalBytes(history.get(replayParent+':'+path),old));
+    assert.equal(replay.after.path,path);
+    matches(current,replay.after);
+    assert.ok(equalBytes(member(replay.after),current));
+    verifierSassReaders.set(path,{before:after,after:replay.after,old,current,base:overlayCommit,
+     commits:[replayCommit],comparisons:new Map([[after.sha256,{ref:after,bytes:old,commit:overlayCommit}]])});
     continue;
    }
    assert.equal(before.path,path);
@@ -848,6 +889,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const prior=verifierPrograms.get(path);
    assert.deepEqual(prior.steps.at(-1).after,before);
    prior.steps.push({commit:overlayLifecycleStep.commit,parent:overlayLifecycleStep.parent,before,after});
+  }
+  for(const path of ['scripts/rc_acceptance.py','scripts/revalidate-datepicker-inherited.mjs',
+   'scripts/revalidate-table-inherited.mjs']){
+   const {before,after}=replayPrograms.get(path);
+   const prior=verifierPrograms.get(path);
+   assert.deepEqual(prior.steps.at(-1).after,before);
+   prior.steps.push({commit:replayCommit,parent:replayParent,before,after});
   }
   const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
   assert.ok(!verifierPrograms.has(historicalPath));

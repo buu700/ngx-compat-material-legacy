@@ -877,6 +877,32 @@ class CurrentSassToolReferences:
             for native_program in native_seal['programs']:
                 assert native_program['path'] not in verifier_programs
                 verifier_programs[native_program['path']] = native_program
+            replay_source = json.loads(self._member(dict(
+                path='compatibility/rc/main-relocated-native-browser-replay-source-v1.json',
+                sha256='b54a1a41b21ef8533539d203819e00820805e3573c55ce050033bb05b161b2cc', bytes=2834)))
+            assert replay_source['schema_version'] == 1 and replay_source['line'] == 'main'
+            assert replay_source['role'] == 'main-relocated-native-browser-replay-source'
+            assert replay_source['source_only'] is True and replay_source['artifact_or_audit_admission_granted'] is False
+            replay_commit, replay_parent = replay_source['source_commit'], replay_source['source_parent']
+            assert admission_git('rev-list','--parents','-n','1',replay_commit).split() == [replay_commit, replay_parent]
+            admission_git('merge-base','--is-ancestor',replay_commit,'HEAD')
+            replay_paths = ['scripts/browser-evidence-paths.mjs','scripts/rc_acceptance.py',
+                'scripts/revalidate-datepicker-inherited.mjs','scripts/revalidate-overlay-inherited.mjs',
+                'scripts/revalidate-table-inherited.mjs','tests/overlay-inherited-live-test.mjs']
+            assert [row['path'] for row in replay_source['programs']] == replay_paths
+            assert admission_git('diff','--name-only','--no-renames',replay_parent,replay_commit).splitlines() == replay_paths
+            replay_programs = {row['path']:row for row in replay_source['programs']}
+            for path in ('scripts/browser-evidence-paths.mjs','tests/overlay-inherited-live-test.mjs'):
+                before, after = (replay_programs[path][key] for key in ('before','after'))
+                if before is None:
+                    assert path == replay_paths[0]
+                    assert not admission_git('ls-tree','-z',replay_parent,'--',path)
+                else:
+                    assert before['path'] == path
+                    _matches(_git_images(self.root,[dict(commit=replay_parent,path=path)])[replay_parent,path],before)
+                assert after['path'] == path
+                _matches(_git_images(self.root,[dict(commit=replay_commit,path=path)])[replay_commit,path],after)
+                self._member(after)
             overlay_ref = dict(path='compatibility/rc/main-current-overlay-seal-source-v1.json',
                 sha256='0e5f86334c80b79f9c6e0a419a0dabc0c7ed0e11d6496325c890cb2fd18bf005', bytes=2330)
             overlay_seal = json.loads(self._member(overlay_ref))
@@ -897,9 +923,18 @@ class CurrentSassToolReferences:
                 if before is None:
                     assert path == 'scripts/revalidate-overlay-inherited.mjs'
                     assert not admission_git('ls-tree','-z',overlay_parent,'--',path)
-                    assert admission_git('log','--format=%H',overlay_parent+'..HEAD','--',path).strip() == overlay_commit
-                    actual = _git_images(self.root,[dict(commit=overlay_commit,path=path)])[overlay_commit,path]
-                    assert self._member(after) == actual
+                    assert admission_git('log','--format=%H','--reverse',overlay_parent+'..HEAD','--',path).splitlines() == [overlay_commit,replay_commit]
+                    replay = replay_programs[path]
+                    assert replay['before'] == after
+                    history = _git_images(self.root,[dict(commit=c,path=path) for c in (overlay_commit,replay_parent,replay_commit)])
+                    old, current = history[overlay_commit,path], history[replay_commit,path]
+                    _matches(old,after)
+                    assert history[replay_parent,path] == old
+                    assert replay['after']['path'] == path
+                    _matches(current,replay['after'])
+                    assert self._member(replay['after']) == current
+                    self._verifier_sass_readers[path] = (after,replay['after'],old,current,overlay_commit,
+                        [replay_commit],{after['sha256']:(after,old,overlay_commit)})
                     continue
                 assert before['path'] == path
                 prior_overlay_program = verifier_programs.get(path)
@@ -914,6 +949,12 @@ class CurrentSassToolReferences:
                 assert program_steps[-1]['after'] == lifecycle_program['before']
                 program_steps.append(dict(commit=lifecycle_step['commit'],parent=lifecycle_step['parent'],
                     before=lifecycle_program['before'],after=lifecycle_program['after']))
+            for path in ('scripts/rc_acceptance.py','scripts/revalidate-datepicker-inherited.mjs',
+                         'scripts/revalidate-table-inherited.mjs'):
+                before, after = (replay_programs[path][key] for key in ('before','after'))
+                steps = verifier_programs[path]['steps']
+                assert steps[-1]['after'] == before
+                steps.append(dict(commit=replay_commit,parent=replay_parent,before=before,after=after))
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,
