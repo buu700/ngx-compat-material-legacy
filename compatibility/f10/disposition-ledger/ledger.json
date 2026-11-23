@@ -122719,13 +122719,46 @@
         "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
       ],
       "diff_sha256": "62eefbd77847479d9bcca5754f0909810d97196cc47aff91833b3083abd332d8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/98065ce35931d395f5ffbf0054c94c69feff818a.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "adapt",
       "read_note_disposition": "owned-retained",
-      "reason": "Upstream paginated-tab-header calls updateActiveItem(Math.max(selectedIndex, 0)) so a tab nav with no selected link still exposes one tabindex target. legacy-tabs/internal/paginated-tab-header.ts had updateActiveItem(this._selectedIndex) and now uses the same Math.max fallback."
+      "reason": "Adapt the modern initial focus-index fallback for enabled legacy navigation links and preserve the first enabled keyboard entry in a tab panel when selection is absent. Keep disabled panel links out of the tab order and preserve legacy activation guards and no-panel configured tab indices. The original modern change also makes a sole disabled link tabbable through focused-item state; the legacy adaptation intentionally preserves the tagged disabled contract. The scope is the existing source decision and does not claim whole-patch equivalence or current peer execution.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "62eefbd77847479d9bcca5754f0909810d97196cc47aff91833b3083abd332d8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Adapt the modern initial focus-index fallback for enabled legacy navigation links and preserve the first enabled keyboard entry in a tab panel when selection is absent. Keep disabled panel links out of the tab order and preserve legacy activation guards and no-panel configured tab indices. The original modern change also makes a sole disabled link tabbable through focused-item state; the legacy adaptation intentionally preserves the tagged disabled contract. The scope is the existing source decision and does not claim whole-patch equivalence or current peer execution.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+            "sha256": "d4dd6b6b180ce5f7783c63b18f4db609fca76b9e48677b510b034f277ac53eff",
+            "bytes": 23107
+          }
+        ]
+      }
     },
     {
       "sha": "2971f139e9f455eda7a2898ebe47a8c80a2509c4",
@@ -152573,13 +152606,41 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "63037ea6fb8d37fa5d8b17cf9d15833e39e21c60cb8f031d3dba04bb1677f907",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/214a79397d33efac35a8c6c4f31b4062c11e1600.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/form-field/directives/line-ripple.ts changes `private _cleanupTransitionEnd: () => void;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern ripple, outline and owned form-field declaration changes are compile-time initialization annotations that emit identical JavaScript before and after, with both TypeScript class-field modes. The legacy form-field keeps its own view and control-query behavior. Its public legacy FormFieldControl is the installed Material token, so its abstract field defaults are inherited from the peer. On the minimum peer that means null value and ngControl and six false flags, whereas the corresponding tagged Material 16 declarations left them undefined; the current source review does not assert runtime equality of the abstract class defaults.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "63037ea6fb8d37fa5d8b17cf9d15833e39e21c60cb8f031d3dba04bb1677f907",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern ripple, outline and owned form-field declaration changes are compile-time initialization annotations that emit identical JavaScript before and after, with both TypeScript class-field modes. The legacy form-field keeps its own view and control-query behavior. Its public legacy FormFieldControl is the installed Material token, so its abstract field defaults are inherited from the peer. On the minimum peer that means null value and ngControl and six false flags, whereas the corresponding tagged Material 16 declarations left them undefined; the current source review does not assert runtime equality of the abstract class defaults.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
+            "bytes": 29688
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          }
+        ]
+      }
     },
     {
       "sha": "93b30773774a739783794d6ec0bd3991261b4908",
@@ -152755,13 +152816,41 @@
         "src/material/menu/menu.ts"
       ],
       "diff_sha256": "8561fb69d1d7f9b56d220a2ca441e0257f36aa16a06f0a5ac965999152fc69e2",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6dc46e5b11daf838f8d79e1bd1ef7114d6ad1c21.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/menu/menu-trigger-base.ts changes `private _portal: TemplatePortal;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Preserve the owned legacy trigger’s initially undefined panel and its explicit null assignment semantics. The modern patch initializes its trigger panel to null and the modern overlap input and one test fixture to false. Legacy overlap is initialized from its overrideable menu-defaults token, and the other changed modern declarations are strict initialization annotations. This review retains the distinct legacy default path and covers no additional menu behavior or peer scope.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "8561fb69d1d7f9b56d220a2ca441e0257f36aa16a06f0a5ac965999152fc69e2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Preserve the owned legacy trigger’s initially undefined panel and its explicit null assignment semantics. The modern patch initializes its trigger panel to null and the modern overlap input and one test fixture to false. Legacy overlap is initialized from its overrideable menu-defaults token, and the other changed modern declarations are strict initialization annotations. This review retains the distinct legacy default path and covers no additional menu behavior or peer scope.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          }
+        ]
+      }
     },
     {
       "sha": "aaafad9918c2c0109130386fc60bc72f059ef188",
@@ -152978,13 +153067,36 @@
         "src/material/slider/slider.ts"
       ],
       "diff_sha256": "7c702da7d7fe74a0a566dc4eb77b18b14c52c70e68e2eb08dade2581ebf6a4c8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/73f31e823a0b0f657d99e52deb02885e721dc380.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/slider/slider-input.ts changes `private _listenerCleanups: (() => void)[];`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern strict initialization patch assigns defaults to range-thumb flags and the visual thumb’s discrete field, and uses optional Directionality teardown. The legacy package owns its separate single-thumb slider, with no modern range or visual thumb declarations. Its Directionality subscription starts as Subscription.EMPTY, is replaced only when Directionality is present, and can always be unsubscribed. The remaining modern strict annotations and fixture-query changes do not require a legacy source change.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "7c702da7d7fe74a0a566dc4eb77b18b14c52c70e68e2eb08dade2581ebf6a4c8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern strict initialization patch assigns defaults to range-thumb flags and the visual thumb’s discrete field, and uses optional Directionality teardown. The legacy package owns its separate single-thumb slider, with no modern range or visual thumb declarations. Its Directionality subscription starts as Subscription.EMPTY, is replaced only when Directionality is present, and can always be unsubscribed. The remaining modern strict annotations and fixture-query changes do not require a legacy source change.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad",
+            "bytes": 36289
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.spec.ts",
+            "sha256": "034c2e3ec36a20574137ddc379bb22a8318739b1474c6ccc581d11473bf02407",
+            "bytes": 64223
+          }
+        ]
+      }
     },
     {
       "sha": "800b8c4650a27acabfd3ea50aef5b6bed17b82f2",
