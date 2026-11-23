@@ -954,6 +954,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   appendComponentReview(['services-and-peer-metadata',
    'ddd3840d24820b6ed23e41c98b9d4c4be613de93cfc879fda0ca54f57ca6b276',1350,
    'Current source decisions for owned services and peer metadata',7]);
+  appendComponentReview(['modules-and-selectors',
+   '6e05332183c8d4e4a53c96755207ec4a10f71b59fbe2e2c2f92767082645b7b5',1541,
+   'Current source reviews for legacy modules and peer selectors',11]);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',

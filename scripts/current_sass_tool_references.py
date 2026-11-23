@@ -981,6 +981,9 @@ class CurrentSassToolReferences:
             append_component_review(('services-and-peer-metadata',
                 'ddd3840d24820b6ed23e41c98b9d4c4be613de93cfc879fda0ca54f57ca6b276',1350,
                 'Current source decisions for owned services and peer metadata',7))
+            append_component_review(('modules-and-selectors',
+                '6e05332183c8d4e4a53c96755207ec4a10f71b59fbe2e2c2f92767082645b7b5',1541,
+                'Current source reviews for legacy modules and peer selectors',11))
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
