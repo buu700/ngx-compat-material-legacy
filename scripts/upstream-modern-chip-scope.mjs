@@ -163,15 +163,23 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
  const retained = JSON.parse(bytes);
  assert.equal(retained.schema_version, 1);
  let proof = retained;
- if (hash(JSON.stringify(current)) !== retained.current_context_sha256) {
-  const nextPath = 'compatibility/rc/main-retained-modern-chip-source-v2.json';
-  const next = readMember(nextPath);
-  assert.equal(hash(next), 'a8831af3e2c95e6d8437cb590d9eb4e9cf9293c6621a47210bc5d7453ed32ffe');
-  proof = JSON.parse(next);
-  assert.equal(proof.schema_version, 2);
-  assert.deepEqual(proof.previous,{path:'compatibility/rc/main-retained-modern-chip-source-v1.json',sha256:hash(bytes)});
-  assert.deepEqual(proof.original_report,retained.original_report);
-  assert.equal(proof.prior_context_sha256,retained.prior_context_sha256);
+ const currentContext = hash(JSON.stringify(current));
+ let lastRef = {path:'compatibility/rc/main-retained-modern-chip-source-v1.json',sha256:hash(bytes)};
+ for (const [path,sha256] of [
+  ['compatibility/rc/main-retained-modern-chip-source-v2.json','a8831af3e2c95e6d8437cb590d9eb4e9cf9293c6621a47210bc5d7453ed32ffe'],
+  ['compatibility/rc/main-retained-modern-chip-source-v3.json','c1cff4e8d713eded165118bf6a8186515e4d2167f816558385395c80613c1ca5'],
+ ]) {
+  if (currentContext === proof.current_context_sha256) break;
+  const raw = readMember(path);
+  assert.equal(hash(raw),sha256);
+  const next = JSON.parse(raw);
+  assert.equal(next.schema_version,proof.schema_version+1);
+  assert.deepEqual(next.previous,lastRef);
+  assert.deepEqual(next.original_report,retained.original_report);
+  assert.equal(next.prior_context_sha256,retained.prior_context_sha256);
+  if (next.schema_version === 3) assert.equal(next.previous_reviewed_context_sha256,proof.current_context_sha256);
+  proof = next;
+  lastRef = {path,sha256};
  }
  assert.equal(proof.role, 'main-retained-modern-chip-source-exclusion');
  assert.equal(proof.line, line);
@@ -184,7 +192,7 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
  assert.equal(hash(original), proof.original_report.sha256);
  assert.deepEqual(body, JSON.parse(original));
  assert.equal(hash(JSON.stringify(previous)), proof.prior_context_sha256);
- assert.equal(hash(JSON.stringify(current)), proof.current_context_sha256);
+ assert.equal(currentContext, proof.current_context_sha256);
  const priorMembers = new Map(previous.production_and_test_typescript_members.map(ref => [ref.path, ref.sha256]));
  const liveMembers = new Map(current.production_and_test_typescript_members.map(ref => [ref.path, ref.sha256]));
  assert.equal(priorMembers.size, proof.population.previous);

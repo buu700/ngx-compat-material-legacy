@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "role": "main-retained-chip-edit-input-modernization-source-contexts",
+  "line": "main",
+  "source_scope_only": true,
+  "report_or_decision_bytes_changed": false,
+  "actual_native_packed_or_floor_qualified": false,
+  "g11_claim": "not-passed",
+  "previous": {
+    "path": "compatibility/rc/main-retained-chip-exclusion-reports-v2.json",
+    "sha256": "01677acc8d27fd20402ed2eb7087fb9150b532461e8cb321a7691def45a1f0e6"
+  },
+  "prior_product_commit": "1e91dc91eaa1a30343db78c0d9984580c2f2d57e",
+  "reviewed_product_commit": "abfd4bfaff79cdd4685a070376e9945629534a40",
+  "product_members": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+      "before_sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
+      "after_sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+      "before_sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+      "after_sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+      "before_sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
+      "after_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+      "before_sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
+      "after_sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4"
+    },
+    {
+      "path": "projects/ngx-material-legacy/ng-package.json",
+      "before_sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+      "after_sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89"
+    }
+  ],
+  "reports": [
+    {
+      "path": "compatibility/rc/packed-upstream-source-chip-edit.json",
+      "sha256": "24dc2be5699696bc7afe1dbe34b4145ba2a105a8a578309a6de89d0c4065ca27",
+      "prior_context_sha256": "681809dd0b4891b6f28f07a1c34daef2ac8f9e4c14610c9e0f261099705ab9e5",
+      "current_context_sha256": "7e7242b8b8694e27744d6e0206f2db3e76b056ba06a6cef7b829bc82f853de43",
+      "shas": [
+        "68d7ea0351b489bfb9419e1fe28e560ed7280d3f",
+        "243845460d3842beee3f58b1bdb0679bd16e81f3",
+        "e31d3fd2477348bf9c47b39f05650735e6c4e536"
+      ],
+      "previous_reviewed_context_sha256": "7f9df5cbe554c777476387bb4c0060a5403dfc533c2564e4ac8f729b790d8f1f"
+    },
+    {
+      "path": "compatibility/rc/packed-upstream-source-chip-input-api.json",
+      "sha256": "65710a2c82ffcf88005bc6db6ff6aacfc3baea6bb1f73ab28605f5f8841770d9",
+      "prior_context_sha256": "6274a37fcb623144c995a67d9f5ddc1552d6915d294822b4108dfbe0fdf30591",
+      "current_context_sha256": "2a1ad9e8e84d0bbdbf8a55b5c57fbc5407c455ed1a08e8736bcf4b6db998b79e",
+      "shas": [
+        "67191681921550b7e4e0c587880e4db25686c589",
+        "29f0bb238a2a327ac6ed69071f6aa555693ab2d4",
+        "ef70029820423ff7ba6a5a1a372c24a0583a03f2"
+      ],
+      "previous_reviewed_context_sha256": "1778f511c1aa5400ad290be2c6394771aaa91f0c2002401553327563a4cdbc5e"
+    },
+    {
+      "path": "compatibility/rc/packed-upstream-source-chip-modernization.json",
+      "sha256": "7adc2fcc2bc4a7063863dbfacde378ecb5932b7d5b60cd4c6c6106ad53858cf5",
+      "prior_context_sha256": "0fcc1c55c5368eec2370f8169555ce66b006e659bc1eebc8f850de81f0b211da",
+      "current_context_sha256": "e2ff7b628d1beb8ea330d1ad489023b84fa5e521d0c9f243f89a8db0cc026387",
+      "shas": [
+        "dea7b236d1db3eec639298295a60535d704e003f",
+        "af4a9a761341baff6cd090d3d7b9c3ae45f9f247",
+        "81de147393d0404a9f72f4da55632fe435c2071b"
+      ],
+      "previous_reviewed_context_sha256": "9848cb46518a01bef0ec9231a3c16ae5ab0fa34c26a8c362bc57ce57479ee92b"
+    }
+  ],
+  "observations": [
+    "The current Dialog handler ignores a clicked aria-disabled close control. The Dialog spec exercises that guard.",
+    "The Form Field recalculates its outline and schedules an OnPush check when projected label presence changes. The Input spec exercises projected label replacement.",
+    "The packaging manifest includes the vendored MDC notice files. No Chip source, selector, template or Sass module changed."
+  ]
+}

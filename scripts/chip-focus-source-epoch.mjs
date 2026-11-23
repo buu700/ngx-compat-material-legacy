@@ -110,22 +110,32 @@ export function verifyRetainedChipSourceBody(body, current, entry, read) {
  const historical = rules.reports.find(row => row.path === entry.evidence_report);
  assert.ok(historical);
  let report = historical;
- if (hash(JSON.stringify(current.candidate_context)) !== historical.current_context_sha256) {
-  const bytes = read('compatibility/rc/main-retained-chip-exclusion-reports-v2.json');
-  assert.equal(hash(bytes),'01677acc8d27fd20402ed2eb7087fb9150b532461e8cb321a7691def45a1f0e6');
+ const contextHash = hash(JSON.stringify(current.candidate_context));
+ let lastRef = {path:'compatibility/rc/main-retained-chip-exclusion-reports-v1.json',sha256:hash(raw)};
+ let version = rules.schema_version;
+ for (const [path,sha256] of [
+  ['compatibility/rc/main-retained-chip-exclusion-reports-v2.json','01677acc8d27fd20402ed2eb7087fb9150b532461e8cb321a7691def45a1f0e6'],
+  ['compatibility/rc/main-retained-chip-exclusion-reports-v3.json','373b1a5fb700f720c505c2bbc9ff0aa05edda251105b232b577656f053d95bf8'],
+ ]) {
+  if (contextHash === report.current_context_sha256) break;
+  const bytes = read(path);
+  assert.equal(hash(bytes),sha256);
   const next = JSON.parse(bytes);
-  assert.equal(next.schema_version,2);
+  assert.equal(next.schema_version,version+1);
   for (const key of ['role','line','source_scope_only','report_or_decision_bytes_changed',
    'actual_native_packed_or_floor_qualified','g11_claim']) assert.deepEqual(next[key],rules[key]);
-  assert.deepEqual(next.previous,{path:'compatibility/rc/main-retained-chip-exclusion-reports-v1.json',sha256:hash(raw)});
-  report = next.reports.find(row => row.path === historical.path);
-  assert.ok(report);
-  assert.equal(report.previous_reviewed_context_sha256,historical.current_context_sha256);
-  for (const key of ['path','sha256','prior_context_sha256','shas']) assert.deepEqual(report[key],historical[key]);
+  assert.deepEqual(next.previous,lastRef);
+  const updated = next.reports.find(row => row.path === historical.path);
+  assert.ok(updated);
+  assert.equal(updated.previous_reviewed_context_sha256,report.current_context_sha256);
+  for (const key of ['path','sha256','prior_context_sha256','shas']) assert.deepEqual(updated[key],historical[key]);
+  report = updated;
+  version = next.schema_version;
+  lastRef = {path,sha256};
  }
  assert.deepEqual(report.shas, current.scope_sha_ids);
  assert.equal(hash(read(report.path)), report.sha256);
  assert.equal(hash(JSON.stringify(body.candidate_context)), report.prior_context_sha256);
- assert.equal(hash(JSON.stringify(current.candidate_context)), report.current_context_sha256);
+ assert.equal(contextHash, report.current_context_sha256);
  assert.deepEqual({...body, candidate_context: current.candidate_context}, current);
 }
