@@ -277,6 +277,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'2c3f0d19896b97c0f92111f6dbedc9feb2bb646bf910a2bdfa92d63f222908a3',bytes:5322};
   const dialogSassRef={path:'compatibility/rc/main-current-dialog-historical-sass-readers-v1.json',
    sha256:'eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac',bytes:5790};
+  const dialogDensityRef={path:'compatibility/rc/main-current-dialog-density-readers-v1.json',
+   sha256:'83993a3ced08cfcc33221569a8df7e4700dd75345df6051b550f3a6e11e50e79',bytes:6073};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -508,8 +510,24 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/current_sass_spinner_snack_admission.py',
     ],
    ]],
+   [dialogDensityRef,'main current Dialog density tool transitions',[
+    [
+     'scripts/main-density-native-owner-v2.mjs',
+     'scripts/main-density-resource-owner-v2.mjs',
+     'scripts/sass-ordinary-density-gate.mjs',
+     'scripts/sass_ordinary_density_gate.py',
+    ],
+    [
+     'scripts/sass-spinner-snack-gate-integration.mjs',
+     'scripts/sass_spinner_snack_gate_integration.py',
+     'scripts/select-program-transition-source-v2.mjs',
+     'scripts/select_program_transition_source_v2.py',
+    ],
+    ['compatibility/rc/main-current-dialog-density-source-v1.json','scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/rc/main-current-dialog-density-source-v1.json',
    'tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
    'compatibility/rc/main-browser-release-session-source-v1.json',
@@ -562,7 +580,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
-    dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef].includes(ref)){
+    dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
