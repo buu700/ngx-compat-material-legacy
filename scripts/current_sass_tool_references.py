@@ -397,6 +397,28 @@ class CurrentSassToolReferences:
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
                                                cwd=self.root, env=bidi_env, text=True)
 
+            control_transition = json.loads(self._member(dict(
+                path='compatibility/rc/qualification/api-autocomplete-control-state-v1/transition.json',
+                sha256='73ae712bb60c5e1a16bce099cbf553ab6f32d8ca1a6c7f808fbb7231b83e8d31',bytes=2887)))
+            assert control_transition['role'] == 'Exact legacy Autocomplete writable control API artifact transition'
+            assert control_transition['line'] == 'main' and control_transition['source_or_artifact_identity_only'] is True
+            assert control_transition['full_release_admission_granted'] is False
+            control_parent, control_commit = control_transition['source_parent'], control_transition['source_commit']
+            control_source = control_transition['source']
+            control_path = 'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts'
+            assert control_source['path'] == control_path
+            assert admission_git('rev-list', '--parents', '-n', '1', control_commit).split() == [control_commit, control_parent]
+            assert admission_git('log', '--format=%H', control_parent + '..HEAD', '--', control_path).strip() == control_commit
+            control_images = _git_images(self.root, [dict(commit=revision, path=control_path)
+                for revision in (control_parent, control_commit)])
+            control_before = dict(path=control_path, **control_source['before'])
+            control_after = dict(path=control_path, **control_source['after'])
+            old_control, current_control = (control_images[revision, control_path] for revision in (control_parent, control_commit))
+            _matches(old_control, control_before)
+            _matches(current_control, control_after)
+            assert self._read(control_path) == current_control
+            self._terminal_sass_readers[control_path] = (control_before, control_after, old_control, current_control, control_parent)
+
             api_terminal = json.loads(self._member(dict(path='compatibility/rc/main-autocomplete-control-api-programs-v1.json', sha256='93b2d10c5c63531c2230bce252ea5310f7655bc438792bfbc12219ac4a7b4734', bytes=4402)))
             assert api_terminal['schema_version'] == 1 and api_terminal['role'] == 'main-autocomplete-control-api-verification-programs'
             assert api_terminal['line'] == 'main' and api_terminal['source_only'] is True
@@ -855,7 +877,7 @@ class CurrentSassToolReferences:
                     '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).split()
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
+                    parent + '..' + self._tool_history_end(path), '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 peer = form_field_programs.get(path) or sass_reader_followups.get(path)
                 expected_history = [*reversed(peer[0].get('commits', [peer_commit])), commit] if peer else [commit]
                 runtime = self._node_sass_readers.get(path)

@@ -299,6 +299,25 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   specInventoryMatrix = currentInventory.matrix_spec_inventory_owner;
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
+  const controlTransition=JSON.parse(member({
+   path:'compatibility/rc/qualification/api-autocomplete-control-state-v1/transition.json',
+   sha256:'73ae712bb60c5e1a16bce099cbf553ab6f32d8ca1a6c7f808fbb7231b83e8d31',bytes:2887}));
+  assert.equal(controlTransition.role,'Exact legacy Autocomplete writable control API artifact transition');
+  assert.equal(controlTransition.line,'main');
+  assert.equal(controlTransition.source_or_artifact_identity_only,true);
+  assert.equal(controlTransition.full_release_admission_granted,false);
+  const {source_parent:controlParent,source_commit:controlCommit,source:controlSource}=controlTransition;
+  const {path:controlPath}=controlSource;
+  assert.equal(controlPath,'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts');
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',controlCommit]).toString().trim(),controlCommit+' '+controlParent);
+  assert.equal(inventoryGit(['log','--format=%H',controlParent+'..HEAD','--',controlPath]).toString().trim(),controlCommit);
+  const controlImages=gitImages(root,[{commit:controlParent,path:controlPath},{commit:controlCommit,path:controlPath}]);
+  const oldControl=controlImages.get(controlParent+':'+controlPath),currentControl=controlImages.get(controlCommit+':'+controlPath);
+  const controlBefore={path:controlPath,...controlSource.before},controlAfter={path:controlPath,...controlSource.after};
+  matches(oldControl,controlBefore);matches(currentControl,controlAfter);
+  assert.ok(equalBytes(read(controlPath),currentControl));
+  terminalSassReaders.set(controlPath,{before:controlBefore,after:controlAfter,old:oldControl,current:currentControl,base:controlParent});
+
   const apiTerminal=JSON.parse(member({path:'compatibility/rc/main-autocomplete-control-api-programs-v1.json',sha256:'93b2d10c5c63531c2230bce252ea5310f7655bc438792bfbc12219ac4a7b4734',bytes:4402}));
   assert.equal(apiTerminal.schema_version,1);
   assert.equal(apiTerminal.role,'main-autocomplete-control-api-verification-programs');
