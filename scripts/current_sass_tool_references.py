@@ -521,6 +521,29 @@ class CurrentSassToolReferences:
             assert tooltip_aria['before'] == tooltip_css_ledger['step']['after']
             assert tooltip_aria['step']['changed_sha_ids'] == ['fd416a30e8de0e741ac45f3fb45e695abecf5ded']
             disposition_ledger['steps'].append(tooltip_aria['step'])
+            tooltip_owned = json.loads(self._member(dict(path='compatibility/rc/main-current-tooltip-owned-verifier-programs-v1.json',
+                sha256='b773e91288c7c57100d91eeb5ab612f84250998e03608677ac69adf84c2dacb3', bytes=4210)))
+            assert tooltip_owned['schema_version'] == 1 and tooltip_owned['line'] == 'main'
+            assert tooltip_owned['role'] == 'main-current-tooltip-owned-verifier-programs'
+            assert tooltip_owned['source_only'] is True and tooltip_owned['artifact_or_audit_admission_granted'] is False
+            assert tooltip_owned['before'] == tooltip_aria['step']['after']
+            assert [len(step['changed_sha_ids']) for step in tooltip_owned['steps']] == [6,2]
+            disposition_ledger['steps'].extend(tooltip_owned['steps'])
+            tooltip_runtime_step = tooltip_owned['steps'][-1]
+            tooltip_fixture_comparisons = {}
+            tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
+            assert [ref['path'] for ref in tooltip_fixtures] == ['testing/overlay-inherited/consumer.ts',
+                'testing/overlay-inherited/contracts-fixture.mjs']
+            for after in tooltip_fixtures:
+                path = after['path']
+                before = next(ref for ref in tooltip_aria['step']['evidence'] if ref['path'] == path)
+                fixture_first, fixture_latest = tooltip_aria['step']['commit'], tooltip_runtime_step['commit']
+                assert admission_git('log','--format=%H','--reverse',fixture_first+'..HEAD','--',path).splitlines() == [fixture_latest]
+                fixture_images = _git_images(self.root, [dict(commit=commit,path=path) for commit in (fixture_first,fixture_latest)])
+                fixture_prior = fixture_images[fixture_first,path]
+                _matches(fixture_prior,before)
+                assert self._member(after) == fixture_images[fixture_latest,path]
+                tooltip_fixture_comparisons[path] = (before,fixture_prior)
             current_review_ref = dict(path='compatibility/rc/main-current-build-and-test-review-programs-v1.json',
                 sha256='b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71', bytes=3455)
             current_review_raw = self._member(current_review_ref)
@@ -599,7 +622,9 @@ class CurrentSassToolReferences:
                     current = images[commit, path]
                     _matches(current, after)
                     for ref in evidence:
-                        assert self._member(ref) == images[commit, ref['path']]
+                        fixture_comparison = tooltip_fixture_comparisons.get(ref['path'])
+                        evidence_bytes = fixture_comparison[1] if fixture_comparison and ref == fixture_comparison[0] else self._member(ref)
+                        assert evidence_bytes == images[commit, ref['path']]
                 assert self._read(path) == current
                 self._terminal_sass_readers[path] = (before, after, old, current, base)
                 self._terminal_reader_commits[path] = commits
@@ -652,14 +677,23 @@ class CurrentSassToolReferences:
             aria_paths = sorted([tooltip_aria['before']['path'], *aria_programs, *(ref['path'] for ref in aria_inputs)])
             assert admission_git('diff','--name-only','--no-renames',aria_parent,aria_commit).splitlines() == aria_paths
             verifier_programs = {row['path']: row for row in verifier['programs']}
-            for row in tooltip_aria['programs']:
-                path, before, after = (row[key] for key in ('path','before','after'))
-                prior_program = verifier_programs.get(path)
-                if prior_program:
-                    assert prior_program['steps'][-1]['after'] == before
-                step = dict(commit=aria_commit,parent=aria_parent,before=before,after=after)
-                verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
-                    steps=[*(prior_program['steps'] if prior_program else []),step])
+            owned_programs = [row['path'] for row in tooltip_owned['programs']]
+            assert owned_programs == ['scripts/upstream-artifact-behavior-evidence.mjs',
+                'scripts/upstream-overlay-inherited-evidence.mjs']
+            owned_paths = sorted([tooltip_owned['before']['path'], *owned_programs,
+                *(ref['path'] for ref in tooltip_runtime_step['evidence'])])
+            assert admission_git('diff','--name-only','--no-renames',tooltip_runtime_step['parent'],
+                tooltip_runtime_step['commit']).splitlines() == owned_paths
+            for programs, source_step in [(tooltip_aria['programs'],tooltip_aria['step']),
+                    (tooltip_owned['programs'],tooltip_runtime_step)]:
+                for row in programs:
+                    path, before, after = (row[key] for key in ('path','before','after'))
+                    prior_program = verifier_programs.get(path)
+                    if prior_program:
+                        assert prior_program['steps'][-1]['after'] == before
+                    step = dict(commit=source_step['commit'],parent=source_step['parent'],before=before,after=after)
+                    verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
+                        steps=[*(prior_program['steps'] if prior_program else []),step])
             for program in verifier_programs.values():
                 path,before,steps = (program[key] for key in ('path','before','steps'))
                 assert before['path'] == path and steps

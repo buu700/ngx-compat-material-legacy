@@ -443,6 +443,30 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(tooltipAria.before,tooltipCssLedger.step.after);
   assert.deepEqual(tooltipAria.step.changed_sha_ids,['fd416a30e8de0e741ac45f3fb45e695abecf5ded']);
   dispositionLedger.steps.push(tooltipAria.step);
+  const tooltipOwned=JSON.parse(member({path:'compatibility/rc/main-current-tooltip-owned-verifier-programs-v1.json',
+   sha256:'b773e91288c7c57100d91eeb5ab612f84250998e03608677ac69adf84c2dacb3',bytes:4210}));
+  assert.equal(tooltipOwned.schema_version,1);
+  assert.equal(tooltipOwned.role,'main-current-tooltip-owned-verifier-programs');
+  assert.equal(tooltipOwned.line,'main');
+  assert.equal(tooltipOwned.source_only,true);
+  assert.equal(tooltipOwned.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(tooltipOwned.before,tooltipAria.step.after);
+  assert.deepEqual(tooltipOwned.steps.map(step=>step.changed_sha_ids.length),[6,2]);
+  dispositionLedger.steps.push(...tooltipOwned.steps);
+  const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
+  const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
+  assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
+   'testing/overlay-inherited/contracts-fixture.mjs']);
+  for(const after of tooltipFixtures){
+   const path=after.path,before=tooltipAria.step.evidence.find(ref=>ref.path===path);
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',tooltipAria.step.commit+'..HEAD','--',path])
+    .toString().trim().split('\n'),[tooltipRuntimeStep.commit]);
+   const images=gitImages(root,[{commit:tooltipAria.step.commit,path},{commit:tooltipRuntimeStep.commit,path}]);
+   const prior=images.get(tooltipAria.step.commit+':'+path);
+   matches(prior,before);
+   assert.ok(equalBytes(member(after),images.get(tooltipRuntimeStep.commit+':'+path)));
+   tooltipFixtureComparisons.set(path,{before,prior});
+  }
   const currentReviewRef={path:'compatibility/rc/main-current-build-and-test-review-programs-v1.json',
    sha256:'b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71',bytes:3455};
   const currentReview=JSON.parse(member(currentReviewRef));
@@ -517,7 +541,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.ok(equalBytes(images.get(parent+':'+path),current));
     current=images.get(commit+':'+path);
     matches(current,after);
-    for(const ref of evidence) assert.ok(equalBytes(member(ref),images.get(commit+':'+ref.path)));
+    for(const ref of evidence){
+     const comparison=tooltipFixtureComparisons.get(ref.path);
+     const bytes=comparison&&isDeepStrictEqual(ref,comparison.before)?comparison.prior:member(ref);
+     assert.ok(equalBytes(bytes,images.get(commit+':'+ref.path)));
+    }
    }
    assert.ok(equalBytes(read(path),current));
    terminalSassReaders.set(path,{before,after:steps.at(-1).after,old,current,base,commits});
@@ -576,11 +604,19 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ariaPaths=[tooltipAria.before.path,...ariaPrograms,...ariaInputs.map(ref=>ref.path)].sort();
   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',ariaParent,ariaCommit]).toString().trim().split('\n'),ariaPaths);
   const verifierPrograms=new Map(verifier.programs.map(row=>[row.path,row]));
-  for(const row of tooltipAria.programs){
-   const previous=verifierPrograms.get(row.path);
-   if(previous)assert.deepEqual(previous.steps.at(-1).after,row.before);
-   const step={commit:ariaCommit,parent:ariaParent,before:row.before,after:row.after};
-   verifierPrograms.set(row.path,{path:row.path,before:previous?.before??row.before,steps:[...(previous?.steps??[]),step]});
+  assert.deepEqual(tooltipOwned.programs.map(row=>row.path),['scripts/upstream-artifact-behavior-evidence.mjs',
+   'scripts/upstream-overlay-inherited-evidence.mjs']);
+  const tooltipChangedPaths=[tooltipOwned.before.path,...tooltipOwned.programs.map(row=>row.path),
+   ...tooltipRuntimeStep.evidence.map(row=>row.path)].sort();
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',tooltipRuntimeStep.parent,tooltipRuntimeStep.commit])
+   .toString().trim().split('\n'),tooltipChangedPaths);
+  for(const {programs,step:{commit,parent}} of [tooltipAria,{programs:tooltipOwned.programs,step:tooltipRuntimeStep}]){
+   for(const row of programs){
+    const previous=verifierPrograms.get(row.path);
+    if(previous)assert.deepEqual(previous.steps.at(-1).after,row.before);
+    const step={commit,parent,before:row.before,after:row.after};
+    verifierPrograms.set(row.path,{path:row.path,before:previous?.before??row.before,steps:[...(previous?.steps??[]),step]});
+   }
   }
   for(const {path,before,steps} of verifierPrograms.values()){
    assert.equal(before.path,path);
