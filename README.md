@@ -49,13 +49,19 @@ Dialog containers support content attachment during their lifetime. Calling `dis
 
 ### Datepicker range filter
 
-Angular Material's `MatDateRangeInput` can leave the end control's validity stale when `dateFilter` changes or is cleared. This affects the tested Material 22.1.7 and 22.3.0 peers. Revalidate the end-date form control after applying the filter. For a template binding, run the revalidation after Angular has applied the new `[dateFilter]` value. When setting the public input directly, call it immediately afterward.
+Angular Material's `MatDateRangeInput` can leave the end control's validity stale when `dateFilter` changes or is cleared. This affects the tested Material 22.1.7 and 22.3.0 peers. After applying the filter, revalidate the end-date form control if its filter error disagrees with the new predicate. For a template binding, run the check after Angular has applied the new `[dateFilter]` value. The following example sets the public input directly and uses a form control that holds an adapter date value.
 
 ```ts
 rangeInput.dateFilter = nextFilter;
-// TODO: Remove this call when the minimum supported Material peer revalidates
-// the end control on filter replacement and clearing in both Angular modes.
-endDateControl.updateValueAndValidity();
+const endDate = endDateControl.value;
+if (endDate != null) {
+  const rejected = nextFilter != null && !nextFilter(endDate);
+  if (endDateControl.hasError('matDatepickerFilter') !== rejected) {
+    // TODO: Remove this workaround when the minimum supported Material peer
+    // revalidates the end control on replacement and clearing in both modes.
+    endDateControl.updateValueAndValidity();
+  }
+}
 ```
 
 Support only version combinations published in the tested matrix once that matrix exists. Build success alone is not visual parity. Contributions require preserved tests, provenance and explicit API/CSS exception review. No guaranteed response time or enterprise support is implied. See `CONTRIBUTING.md`, `SECURITY.md`, and `AGENTS.md`.
