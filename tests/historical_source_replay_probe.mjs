@@ -38,7 +38,9 @@ for(const path of [
  ...data.current_head_tooling_paths,
 ]){
  const before=cached(path),changed=Buffer.concat([before,Buffer.from('\n// unreviewed caller data\n')]);
- assert.throws(()=>inspect(name=>name===path?changed:cached(name)),/changed/,path);cases.push({id:'changed-current-subject-'+path,result:'rejected'});
+ const rejection = data.line === 'main' && path === 'compatibility/rc/historical-source-replay.md'
+  ? {message:'nonphysical checker seal member '+path} : /changed/;
+ assert.throws(()=>inspect(name=>name===path?changed:cached(name)),rejection,path);cases.push({id:'changed-current-subject-'+path,result:'rejected'});
 }
 const git=args=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,maxBuffer:16*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});
 for(const path of ['projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts','compatibility/f10/disposition-ledger/ledger.json']){

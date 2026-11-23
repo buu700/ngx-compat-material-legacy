@@ -11,6 +11,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {requiredProbeSource} from '../scripts/browser-required-cells.mjs';
 import {assessNativeMotionCache, nativeMotionCacheStamp, readNativeMotionLinkedTooling} from '../scripts/native-motion-run.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,11 +46,11 @@ function find(node) {
 find(build);
 assert.equal(declarations.length, 1);
 const expression = declarations[0].initializer.getText(sf);
-const evaluate = new Function('createHash', 'versions', 'spec', 'readFileSync', 'probePath', 'zoneless', 'join', 'root', 'return (' + expression + ');');
+const evaluate = new Function('createHash', 'versions', 'spec', 'readFileSync', 'requiredProbeSource', 'zoneless', 'join', 'root', 'return (' + expression + ');');
 for (const zoneless of [false, true]) {
   const compute = content => evaluate(createHash, {}, {dependencies: {}, npmrc: '', tsconfig: {}, labSource: '', themeSource: ''},
     file => file === join(root, 'scripts/npm-tooling-options.mjs') ? content : 'probe-marker',
-    'probe-path', zoneless, join, root);
+    requiredProbeSource, zoneless, join, root);
   assert.notEqual(compute(profile), compute(profile + '\n'));
 }
 console.log(JSON.stringify({result: 'pass', native_motion_runtime_variants: 2,

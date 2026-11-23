@@ -8,11 +8,10 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE = '/nix/store/w8jijs92barihdb0z54dsgq5szj2wd47-nodejs-24.21.0/bin/node'
 
 class CheckerSealV3(unittest.TestCase):
     def test_exact_and_rejection_controls(self):
-        result = subprocess.run([NODE, str(ROOT / 'tests/npm_replay_checker_self_pin_transport_v3_probe.mjs')],
+        result = subprocess.run(['node', str(ROOT / 'tests/npm_replay_checker_self_pin_transport_v3_probe.mjs')],
                                 cwd=ROOT, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-8000:])
         report = json.loads(result.stdout)
