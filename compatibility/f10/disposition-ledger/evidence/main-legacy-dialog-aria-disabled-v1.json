@@ -1,0 +1,95 @@
+{
+  "source_conclusion_only": true,
+  "execution_claim": "not-claimed",
+  "source_members": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+      "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+      "bytes": 6845
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+      "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+      "bytes": 100736
+    }
+  ],
+  "diff_sha256": "9cf80278579c563d126cb5097ec0e72e017cca542b79db54ab35b04fa96a4632",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The legacy close directive owns the mat-dialog-close click handler and delegates dismissal directly to its legacy dialog ref. Apply the peer guard at that handler so an enabled or re-enabled control closes normally and an aria-disabled control keeps the dialog open. Retain native disabled behavior, the close result and the existing keyboard or mouse focus origin.",
+  "sha": "dc64d7d793c8035d6912e72447d116b34e71b41c",
+  "status": "reviewed",
+  "final_disposition": "adapt",
+  "patch_file": "compatibility/f10/disposition-ledger/evidence/patches/dc64d7d793c8035d6912e72447d116b34e71b41c.patch",
+  "reference_previous_ledger_diff_sha256": "2b69fc9d083d981f4b0f3c0fbb9ba32adf40dc85139b49d18e7cabcbb1c7cb59",
+  "upstream_peer_source_attribution": {
+    "22.1.7": {
+      "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "source": {
+        "path": "src/material/dialog/dialog-content-directives.ts",
+        "sha256": "bbefa1da3730dcea5fab2afd2033976b50b17ce77f4c92f13350cec375b5f785",
+        "bytes": 6391
+      }
+    },
+    "22.3.0": {
+      "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+      "source": {
+        "path": "src/material/dialog/dialog-content-directives.ts",
+        "sha256": "bbefa1da3730dcea5fab2afd2033976b50b17ce77f4c92f13350cec375b5f785",
+        "bytes": 6391
+      }
+    }
+  },
+  "supplemental_focused_chromium": {
+    "negative": {
+      "source_commit": "028e2e0476d38b714d5b12fd691bc195aa41476d",
+      "tarball_sha256": "7a97084cfbf595a4617e73a4807c4545592bbe37dc68d59104f2c9bf3d2cf7e5",
+      "raw_report_sha256": "eb172db4f7ca0cffa2d55ec1fbe086225b82ec15f9c7c756a7a03e2dcdb51bcf",
+      "totals": {
+        "executed": 162,
+        "passed": 160,
+        "failed": 2,
+        "skipped": 0
+      },
+      "dialog_tests": [
+        {
+          "full_name": "MatDialog > dialog content elements > inside component dialog > should close the dialog when clicking on the close button",
+          "success": false,
+          "skipped": false
+        },
+        {
+          "full_name": "MatDialog > dialog content elements > inside template portal > should close the dialog when clicking on the close button",
+          "success": false,
+          "skipped": false
+        }
+      ]
+    },
+    "positive": {
+      "source_commit": "abfd4bfaff79cdd4685a070376e9945629534a40",
+      "tarball_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "raw_report_sha256": "bd38dbdc96ae5071caeffcf02d3d32bc13579781388ac3d795fd40e679a749c0",
+      "totals": {
+        "executed": 162,
+        "passed": 162,
+        "failed": 0,
+        "skipped": 0
+      },
+      "dialog_tests": [
+        {
+          "full_name": "MatDialog > dialog content elements > inside component dialog > should close the dialog when clicking on the close button",
+          "success": true,
+          "skipped": false
+        },
+        {
+          "full_name": "MatDialog > dialog content elements > inside template portal > should close the dialog when clicking on the close button",
+          "success": true,
+          "skipped": false
+        }
+      ]
+    }
+  },
+  "supplemental_scope": "Historical Chromium processes consumed the clean workspace dist generated in the same build as each verified tarball. These are focused Dialog observations and not a same-run full packed artifact gate.",
+  "g11_claim": "not-passed"
+}

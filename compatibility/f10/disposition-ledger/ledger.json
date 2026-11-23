@@ -168499,19 +168499,40 @@
         "src/material/dialog/dialog-content-directives.ts",
         "src/material/dialog/dialog.spec.ts"
       ],
-      "diff_sha256": "2b69fc9d083d981f4b0f3c0fbb9ba32adf40dc85139b49d18e7cabcbb1c7cb59",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/dc64d7d793c8035d6912e72447d116b34e71b41c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "9cf80278579c563d126cb5097ec0e72e017cca542b79db54ab35b04fa96a4632",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-dialog-aria-disabled-v1.json",
+      "batch_id": "main-legacy-dialog-close-accessibility",
+      "recorded_at_utc": "2026-11-23T17:36:52Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/dialog/dialog-content-directives.ts changes `if (this._elementRef.nativeElement.getAttribute('aria-disabled') === 'true') {`. That line is not in the legacy sources. @angular/material/dialog is exercised by projects/ngx-material-legacy/legacy-dialog/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/dialog imported by projects/ngx-material-legacy/legacy-dialog/public-api.ts"
+      "final_disposition": "adapt",
+      "read_note_disposition": "adapt",
+      "reason": "The legacy close directive owns the mat-dialog-close click handler and delegates dismissal directly to its legacy dialog ref. Apply the peer guard at that handler so an enabled or re-enabled control closes normally and an aria-disabled control keeps the dialog open. Retain native disabled behavior, the close result and the existing keyboard or mouse focus origin.",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          }
+        ],
+        "diff_sha256": "9cf80278579c563d126cb5097ec0e72e017cca542b79db54ab35b04fa96a4632",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy close directive owns the mat-dialog-close click handler and delegates dismissal directly to its legacy dialog ref. Apply the peer guard at that handler so an enabled or re-enabled control closes normally and an aria-disabled control keeps the dialog open. Retain native disabled behavior, the close result and the existing keyboard or mouse focus origin."
       }
     },
     {
