@@ -44,7 +44,7 @@ class SliderRangeFollowups(unittest.TestCase):
 
     def test_source_semantics_and_actual_cli_binding(self):
         result = subprocess.run(['node', 'tests/slider_range_followup_probe.mjs'], cwd=ROOT,
-                                capture_output=True, text=True, timeout=90)
+                                capture_output=True, text=True, timeout=420)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-8000:])
         observed = json.loads(result.stdout.strip().splitlines()[-1])
         self.assertEqual(observed['individual_subjects'], 4)

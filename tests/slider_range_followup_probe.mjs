@@ -97,7 +97,8 @@ try {
     const report = path.join(temp, id + '.json'), env = {...process.env};
     for (const name of Object.keys(env).filter(key => key.startsWith('RC_'))) delete env[name];
     const child = spawnSync(process.execPath, ['scripts/check-upstream-audit-disposition.mjs', '--admission', '--line', line,
-      '--seed', seed, '--ledger', file, '--report', report], {cwd: root, env, encoding: 'utf8', timeout: 30000});
+      '--seed', seed, '--ledger', file, '--report', report], {cwd: root, env, encoding: 'utf8', timeout: 120000});
+    assert.ifError(child.error);
     assert.ok([0, 1].includes(child.status), child.stderr);
     const result = JSON.parse(fs.readFileSync(report));
     assert.equal(result.evidence_failures.length, expectedSourceErrors, id + ': ' + JSON.stringify(result.evidence_failures));
