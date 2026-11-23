@@ -16,7 +16,7 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {prepareInventoryReferenceSourceMetadata as prepareSource,INVENTORY_REFERENCE_LEDGER as LEDGER,INVENTORY_REFERENCE_PATH} from './inventory-reference-proposal.mjs';
 import {currentSassToolReferenceSubject} from './current-sass-tool-references.mjs';
 const SELF='scripts/inventory-reference-live-source-epoch.mjs';
-const GUARD='scripts/inventory-reference-proposal.mjs',GUARD_SHA='42ed2d3e1aa8626faccaf43e02f247921b569d8a5640636a5e2bc7c3ed936aa9';
+const GUARD='scripts/inventory-reference-proposal.mjs',GUARD_SHA='1f4efaa7ed222cc888bc215d67f70e2b5240fb1c06008916d72e37676e1bbd6d';
 const GUARD_FUNCTION_SHA='e3f047b6b7ea04dda4f794f5c89c95274747d2ff7d6105bf12ded3a93835da15';
 const CURRENT_OWNER='compatibility/rc/current-sass-inventory-owner-source-v1.json';
 const DE40_COMMIT='2f67cf16620b7a91cd25c029f814f9744d187a88';

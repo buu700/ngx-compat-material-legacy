@@ -289,6 +289,27 @@ class SelectDialogFiniteSourceV8:
             assert (helper['sha256'], helper['bytes']) == (
                 '9f1d89fb314e6e38ea7c6962a14e1406990afef6e8a78c1a06396cfb5a8a5400', 3248)
             bound.extend([helper, _ref(packet_path, packet_bytes)])
+        dialog_path = TESTS[1]
+        dialog_commit = '028e2e0476d38b714d5b12fd691bc195aa41476d'
+        dialog_parent = '57c10b738d545551ad6cd6088d449f9d04b90df7'
+        dialog_history = git('log', '--format=%H', 'HEAD', '--', dialog_path).decode().splitlines()
+        if dialog_commit in dialog_history:
+            assert git('rev-list', '--parents', '-n', '1', dialog_commit).decode().split() == [
+                dialog_commit, dialog_parent]
+            assert git('log', '--format=%H', dialog_parent + '..HEAD', '--', dialog_path).decode().splitlines() == [
+                dialog_commit]
+            assert git('diff', '--name-only', '--no-renames', dialog_parent, dialog_commit).decode().splitlines() == [
+                dialog_path]
+            before, after = (_historical(root, revision, dialog_path)
+                             for revision in (dialog_parent, dialog_commit))
+            assert before == rendered[dialog_path]
+            after_ref = dict(path=dialog_path,
+                sha256='d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7', bytes=100736)
+            assert _ref(dialog_path, after) == after_ref
+            previous = next(row for row in effective if row['path'] == dialog_path)
+            intermediates.append(previous['after'])
+            previous['after'] = dict(after_ref, git_blob=_blob(after))
+            rendered[dialog_path] = after
         for row in effective:
             ref = {key: row['after'][key] for key in ('path', 'sha256', 'bytes')}
             assert _ref(row['path'], _physical(root, row['path'])) == ref, 'changed current product ' + row['path']

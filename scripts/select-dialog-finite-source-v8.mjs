@@ -191,6 +191,25 @@ export function selectDialogFiniteSuccessor({root, read, line}) {
     rendered.set(transition.path,current);
     bound.push(...refs.filter(row=>row.path!==transition.path));
   }
+  const dialogPath = TESTS[1];
+  const dialogCommit = '028e2e0476d38b714d5b12fd691bc195aa41476d';
+  const dialogParent = '57c10b738d545551ad6cd6088d449f9d04b90df7';
+  const dialogHistory = git('log', '--format=%H', 'HEAD', '--', dialogPath).toString().trim().split('\n');
+  if (dialogHistory.includes(dialogCommit)) {
+    assert.equal(git('rev-list', '--parents', '-n', '1', dialogCommit).toString().trim(),
+      dialogCommit + ' ' + dialogParent);
+    assert.equal(git('log', '--format=%H', dialogParent + '..HEAD', '--', dialogPath).toString().trim(), dialogCommit);
+    assert.equal(git('diff', '--name-only', '--no-renames', dialogParent, dialogCommit).toString().trim(), dialogPath);
+    const before = historical(root, dialogParent, dialogPath);
+    const after = historical(root, dialogCommit, dialogPath);
+    assert.ok(same(rendered.get(dialogPath), before));
+    assert.deepEqual(ref(dialogPath, after), {path: dialogPath,
+      sha256: 'd061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7', bytes: 100736});
+    const previous = effective.find(row => row.path === dialogPath);
+    intermediates.push(previous.after);
+    previous.after = {...ref(dialogPath, after), git_blob: blob(after)};
+    rendered.set(dialogPath, after);
+  }
   bound.push(...effective.map(row => ({path: row.path, sha256: row.after.sha256, bytes: row.after.bytes})));
   assert.equal(new Set(bound.map(row => row.path)).size, bound.length);
   let active = false, nestedAttempt = false;
