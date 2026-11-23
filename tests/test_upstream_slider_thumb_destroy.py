@@ -33,8 +33,11 @@ class SliderThumbDestroyTests(unittest.TestCase):
         ledger = json.loads((ROOT / 'compatibility/f10/disposition-ledger/ledger.json').read_text())
         entry = next(row for row in ledger['entries'] if row['sha'] == SHA)
         proof = json.loads((ROOT / entry['evidence_report']).read_text())
+        ledger['entries'] = [entry]
         with tempfile.TemporaryDirectory(prefix='.slider-thumb-review-', dir=ROOT) as temporary:
             directory = Path(temporary)
+            seed = directory / 'seed.json'
+            seed.write_text(json.dumps({'commits': [{'sha': SHA}], 'fixture_only': True}))
             for name in ['complete', 'missing-spec', 'renamed-bypass']:
                 changed = copy.deepcopy(ledger)
                 row = next(row for row in changed['entries'] if row['sha'] == SHA)
@@ -50,8 +53,9 @@ class SliderThumbDestroyTests(unittest.TestCase):
                 candidate = directory / (name + '-ledger.json')
                 candidate.write_text(json.dumps(changed))
                 child = subprocess.run(['node', 'scripts/check-upstream-audit-disposition.mjs', '--admission',
-                    '--line', proof['line'], '--ledger', str(candidate), '--report', str(directory / (name + '.json'))],
-                    cwd=ROOT, text=True, capture_output=True)
+                    '--line', proof['line'], '--seed', str(seed), '--ledger', str(candidate),
+                    '--report', str(directory / (name + '.json'))],
+                    cwd=ROOT, text=True, capture_output=True, timeout=120)
                 self.assertIn(child.returncode, [0, 1], child.stderr)
                 report = json.loads((directory / (name + '.json')).read_text())
                 failures = [r for r in report['evidence_failures'] if r['sha'] == SHA]

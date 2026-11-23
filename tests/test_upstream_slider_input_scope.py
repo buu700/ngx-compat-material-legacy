@@ -28,27 +28,36 @@ class SliderInputScopeTests(unittest.TestCase):
         ledger = json.loads((ROOT / 'compatibility/f10/disposition-ledger/ledger.json').read_text())
         anchor = next(row for row in ledger['entries'] if row['sha'] == '776e530f7d9dbec0208f5f6302ad46db66a4da16')
         body = json.loads((ROOT / anchor['evidence_report']).read_text())
+        subjects = [{'sha': row['sha']} for row in body['reviews']]
+        selected = {row['sha'] for row in subjects}
+        ledger['entries'] = [row for row in ledger['entries'] if row['sha'] in selected]
+        self.assertEqual(len(ledger['entries']), 3)
         with tempfile.TemporaryDirectory(prefix='.slider-input-review-', dir=ROOT) as directory:
             temporary = Path(directory)
-            baseline = subprocess.run(['node', 'scripts/check-upstream-audit-disposition.mjs',
-                '--admission', '--line', body['line'], '--report', str(temporary / 'baseline.json')],
-                cwd=ROOT, capture_output=True, text=True)
+            seed = temporary / 'seed.json'
+            seed.write_text(json.dumps({'commits': subjects, 'fixture_only': True}))
+            candidate = temporary / 'ledger.json'
+            candidate.write_text(json.dumps(ledger))
+            command = ['node', 'scripts/check-upstream-audit-disposition.mjs', '--admission',
+                       '--line', body['line'], '--seed', str(seed), '--ledger', str(candidate)]
+            baseline_path = temporary / 'baseline.json'
+            baseline = subprocess.run([*command, '--report', str(baseline_path)],
+                                      cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertIn(baseline.returncode, [0, 1], baseline.stderr)
-            baseline_report = json.loads(baseline.stdout)
+            baseline_report = json.loads(baseline_path.read_text())
+            self.assertEqual(baseline_report['evidence_failures'], [])
             body['reviews'][0]['paths'] = [p for p in body['reviews'][0]['paths']
                 if not p.endswith('.spec.ts') and not p.startswith('tools/')]
             altered = temporary / 'altered.json'
             altered.write_text(json.dumps(body))
             for entry in ledger['entries']:
-                if entry['sha'] in [r['sha'] for r in body['reviews']]:
-                    entry['evidence_report'] = str(altered.relative_to(ROOT))
-            candidate = temporary / 'ledger.json'
+                entry['evidence_report'] = str(altered.relative_to(ROOT))
             candidate.write_text(json.dumps(ledger))
-            run = subprocess.run(['node', 'scripts/check-upstream-audit-disposition.mjs',
-                '--admission', '--line', body['line'], '--ledger', str(candidate),
-                '--report', str(temporary / 'observed.json')], cwd=ROOT, capture_output=True, text=True)
+            observed_path = temporary / 'observed.json'
+            run = subprocess.run([*command, '--report', str(observed_path)],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertEqual(run.returncode, 1)
-            observed = json.loads(run.stdout)
+            observed = json.loads(observed_path.read_text())
             # Only the first commit lost hunks; the two complete reviews remain valid.
             self.assertEqual(observed['missing_evidence'], baseline_report['missing_evidence'] + 1)
             self.assertEqual(observed['g11_claim'], 'not-passed')
