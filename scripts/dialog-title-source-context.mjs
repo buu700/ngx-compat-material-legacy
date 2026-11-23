@@ -26,6 +26,17 @@ export const DIALOG_TITLE_SOURCE_IMAGES=Object.freeze([
   edits:[['export function removeLegacyDialogTitle(container: LegacyDialogTitleContainer, id: string): void {\n  const state = states.get(container);\n  const queue = container._ariaLabelledByQueue;',
    'export function removeLegacyDialogTitle(\n  container: LegacyDialogTitleContainer, id: string,\n  queue: string[] | undefined = container._ariaLabelledByQueue,\n): void {\n  const state = states.get(container);']]},
 ]);
+const mainCloseControl = Object.freeze({
+ path:'projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts',
+ before:'07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a',
+ before_bytes:6651,
+ after:'c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d',
+ after_bytes:6845,
+ edit:[
+  '  _onButtonClick(event: MouseEvent) {\n',
+  "  _onButtonClick(event: MouseEvent) {\n    // An aria-disabled control can still receive click events while remaining focusable.\n    if (this._elementRef.nativeElement.getAttribute('aria-disabled') === 'true') {\n      return;\n    }\n\n",
+ ],
+});
 const parents={"21.x":"da845d2c63153c6720c48f3fc5456ddb426ac625","main":"f9de4645f73d40f6d39b72af3209903acdcb1bbb"};
 const originalCache=new Map();
 function original(root,line,path){
@@ -41,7 +52,7 @@ function original(root,line,path){
 const ref=(image,side,bytes=true)=>({path:image.path,sha256:image[side],...(bytes?{bytes:image[side+'_bytes']}: {})});
 function qualify(images,member,side){
  const image=images.find(image=>image.path===member.path);if(!image)return null;
- const previous=member.sha256===image.before?'before':member.sha256===image.after?'after':null;
+ const previous=['before','intermediate','after'].find(key=>typeof image[key]==='string'&&member.sha256===image[key]);
  assert.ok(previous,'unqualified title source reference '+member.path);
  if(member.bytes!==undefined)assert.equal(member.bytes,image[previous+'_bytes']);
  return {...member,...ref(image,side,member.bytes!==undefined)};
@@ -50,16 +61,29 @@ function qualify(images,member,side){
 export function dialogTitleProductSubject({root=process.cwd(),read=path=>readFileSync(join(root,path)),line}={}){
  const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version;
  const actual=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(actual);line??=actual;assert.equal(line,actual);
- const bound=[];
+ const bound=[],images=[];
  for(const image of DIALOG_TITLE_SOURCE_IMAGES){
   const before=original(root,line,image.path);assert.equal(hash(before),image.before);assert.equal(before.length,image.before_bytes);
   let expected=before.toString();for(const [from,to]of image.edits){assert.equal(expected.split(from).length,2,'title source edit is not exact');expected=expected.replace(from,to);}
   assert.equal(hash(expected),image.after);assert.equal(Buffer.byteLength(expected),image.after_bytes);
-  const current=read(image.path);assert.equal(current.toString(),expected,'unqualified current title source '+image.path);bound.push(ref(image,'after'));
+  let updated=image;
+  if(line==='main'&&image.path===mainCloseControl.path){
+   assert.equal(image.after,mainCloseControl.before);
+   assert.equal(image.after_bytes,mainCloseControl.before_bytes);
+   const [from,to]=mainCloseControl.edit;
+   assert.equal(expected.split(from).length,2,'dialog close source edit is not exact');
+   expected=expected.replace(from,to);
+   updated={...image,intermediate:image.after,intermediate_bytes:image.after_bytes,
+    after:mainCloseControl.after,after_bytes:mainCloseControl.after_bytes};
+   assert.equal(hash(expected),updated.after);
+   assert.equal(Buffer.byteLength(expected),updated.after_bytes);
+  }
+  const current=read(image.path);assert.equal(current.toString(),expected,'unqualified current title source '+image.path);
+  images.push(updated);bound.push(ref(updated,'after'));
  }
  const module=read(ownPath);assert.equal(module.equals(ownImage),true,'changed title source owner');bound.push({path:ownPath,sha256:hash(ownImage),bytes:ownImage.length});
  const assertCurrent=()=>{for(const member of bound){const raw=read(member.path);assert.equal(hash(raw),member.sha256,'late title source change '+member.path);assert.equal(raw.length,member.bytes);}};
- assertCurrent();return {line,bound,assertCurrent,qualify:member=>qualify(DIALOG_TITLE_SOURCE_IMAGES,member,'after'),historicalReference:member=>qualify(DIALOG_TITLE_SOURCE_IMAGES,member,'before'),
+ assertCurrent();return {line,bound,assertCurrent,qualify:member=>qualify(images,member,'after'),historicalReference:member=>qualify(images,member,'before'),
   old_product_bytes_exposed:false,canonical_decisions_changed:0,current_native_or_packed_or_full_source_qualified:false};
 }
 

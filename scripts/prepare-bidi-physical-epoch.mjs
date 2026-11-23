@@ -106,6 +106,7 @@ const retainedEpoch='f9aac126ea70fd83731b62305c07fdb993aa3334';
 export function bidiProductSuccessors() {
  const formPath='projects/ngx-material-legacy/legacy-form-field/form-field.ts';
  const formCommit='fb4395c867538ab9bbe01c4b7eaf00b77008d49a';
+ const labelCommit='ddc0f75cf2fcd47845529cb29b39e7b6d9225177';
  const form=currentMainFormFieldPeerStateSource(root);
  const controlReceiptPath='compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json';
  const controlReceiptBytes=physical(controlReceiptPath);
@@ -115,13 +116,22 @@ export function bidiProductSuccessors() {
  assert.equal(control.source_before.path,controlPath);
  assert.equal(control.source_after.path,controlPath);
  const changes=[
-  {...form.getTransition(formPath),path:formPath,commit:formCommit},
-  {before:control.source_before,after:control.source_after,path:controlPath,commit:control.source_commit},
+  {
+   path:formPath,commits:[formCommit,labelCommit],
+   before:form.getTransition(formPath).before,after:form.getCurrent(formPath),
+  },
+  {before:control.source_before,after:control.source_after,path:controlPath,commits:[control.source_commit]},
+  {
+   path:'projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts',
+   commits:['abfd4bfaff79cdd4685a070376e9945629534a40'],
+   before:{sha256:'07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a'},
+   after:{sha256:'c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d'},
+  },
  ];
- for(const {path,commit,before,after} of changes) {
-  assert.equal(git('log','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commit);
-  assert.equal(hash(git('show',commit+'^:'+path)),before.sha256);
-  assert.equal(hash(git('show',commit+':'+path)),after.sha256);
+ for(const {path,commits,before,after} of changes) {
+  assert.equal(git('log','--reverse','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commits.join('\n'));
+  assert.equal(hash(git('show',commits[0]+'^:'+path)),before.sha256);
+  assert.equal(hash(git('show',commits.at(-1)+':'+path)),after.sha256);
   assert.equal(hash(git('show',retainedEpoch+':'+path)),before.sha256);
   assert.equal(hash(physical(path)),after.sha256);
  }
