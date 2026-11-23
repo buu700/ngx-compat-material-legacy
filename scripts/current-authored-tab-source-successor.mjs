@@ -12,6 +12,7 @@ import {readFileSync,realpathSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 const SELF='scripts/current-authored-tab-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const path='compatibility/f10/authored-dependency-current-dispositions.json';
@@ -35,6 +36,12 @@ const COMMON_MODULE_REVIEW = {path: 'compatibility/f10/authored-use-reviews/main
  sha256: '1b6eac0d47b552100b9d87a2a679f3d0699a7f2729e7c26802aa1c3dfd3f2cbf', bytes: 7889};
 const COMMON_MODULE_SOURCE = {path: 'projects/ngx-material-legacy/legacy-core/internal/common-module.ts',
  sha256: '8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6', bytes: 4603};
+const FORM_FIELD_SNAPSHOT = {path, sha256: 'caa4fcbc06099ec47561304520485b1edb6fe8a51b62321f80da4c57ddaef2d5',
+ bytes: 756342, parent: 'cbdf5e6a3187e809c064f0c0da3dc374e95ab17a', commit: 'beff362739e4aa968793f3e05892698d7bcc94c9'};
+const FORM_FIELD_REVIEW = {path: 'compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json',
+ sha256: 'a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84', bytes: 18611};
+const FORM_FIELD_RUNTIME = {path: 'compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json',
+ sha256: '55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4', bytes: 10656};
 const bufferEquals = Buffer.prototype.equals, isBuffer = Buffer.isBuffer, apply = Reflect.apply;
 const equal = (actual, supplied) => isBuffer(supplied) && apply(bufferEquals, actual, [supplied]);
 const roleKey = row => JSON.stringify([row.file, row.module, row.symbol]);
@@ -121,7 +128,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  }
  git(['merge-base', '--is-ancestor', previousCommit, 'HEAD']);
  assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
-  [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit, COMMON_MODULE_SNAPSHOT.commit].join('\n'));
+  [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit, COMMON_MODULE_SNAPSHOT.commit, FORM_FIELD_SNAPSHOT.commit].join('\n'));
  const priorBytes = git(['show', select.transition.parent + ':' + path]);
  check(priorBytes, select.transition.before);
  const selectBytes = git(['show', select.transition.commit + ':' + path]);
@@ -204,12 +211,20 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   .filter(([key, row]) => JSON.stringify(retiredRows.get(key)) !== JSON.stringify(row));
  assert.deepEqual(contextChanges.map(([key]) => JSON.parse(key)), context.changed_keys);
  assert.equal(contextChanges.length, 27);
- const contextSupport = [...context.docs, ...context.sources];
- for (const ref of contextSupport) {
-  const committed = git(['show', context.transition.commit + ':' + ref.path]);
+ const formSource = currentMainFormFieldPeerStateSource(root);
+ const retainedFormSupport = (ref, subject) => {
+  const committed = git(['show', subject + ':' + ref.path]);
   check(committed, ref);
+  const transition = formSource.getTransition(ref.path);
+  if (transition) {
+   assert.deepEqual(ref, transition.before);
+   check(physical(ref.path), transition.after);
+   return transition.after;
+  }
   assert.ok(equal(physical(ref.path), committed));
- }
+  return ref;
+ };
+ const contextSupport = [...context.docs, ...context.sources].map(ref => retainedFormSupport(ref, context.transition.commit));
  for (const [key, row] of contextChanges) {
   const prior = retiredRows.get(key);
   const source = context.sources.find(ref => ref.path === 'projects/ngx-material-legacy/' + row.file);
@@ -295,15 +310,14 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  check(git(['show', snapshotCommit + ':' + tooltipSource.path]), tooltipSource.after);
  check(physical(tooltipSource.path), tooltipSource.after);
 
- const {parent: commonParent, commit: commonCommit, ...CURRENT} = COMMON_MODULE_SNAPSHOT;
+ const {parent: commonParent, commit: commonCommit, ...commonRef} = COMMON_MODULE_SNAPSHOT;
  assert.equal(git(['rev-list', '--parents', '-n', '1', commonCommit]).toString().trim(),
   commonCommit + ' ' + commonParent);
  git(['merge-base', '--is-ancestor', snapshotCommit, commonParent]);
  assert.ok(equal(git(['show', commonParent + ':' + path]), tooltipRosterBytes));
- const currentBytes = git(['show', commonCommit + ':' + path]);
- check(currentBytes, CURRENT);
- assert.ok(equal(physical(path), currentBytes));
- const commonRoster = JSON.parse(currentBytes);
+ const commonBytes = git(['show', commonCommit + ':' + path]);
+ check(commonBytes, commonRef);
+ const commonRoster = JSON.parse(commonBytes);
  assert.deepEqual({...commonRoster, symbol_uses: current.symbol_uses}, current);
  assert.deepEqual(commonRoster.symbol_uses.map(roleKey), current.symbol_uses.map(roleKey));
  for (const ref of [COMMON_MODULE_REVIEW, COMMON_MODULE_SOURCE]) {
@@ -342,6 +356,78 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  }
  assert.deepEqual(changedCommonRoles, commonRoles);
 
+ const {parent: formParent, commit: formCommit, ...CURRENT} = FORM_FIELD_SNAPSHOT;
+ assert.equal(git(['rev-list', '--parents', '-n', '1', formCommit]).toString().trim(), formCommit + ' ' + formParent);
+ git(['merge-base', '--is-ancestor', commonCommit, formParent]);
+ assert.ok(equal(git(['show', formParent + ':' + path]), commonBytes));
+ const currentBytes = git(['show', formCommit + ':' + path]);
+ check(currentBytes, CURRENT);
+ assert.ok(equal(physical(path), currentBytes));
+ const formRoster = JSON.parse(currentBytes);
+ assert.equal(formRoster.current_source_population_sha256, 'a6e05752f384da934835f350c24ad475f1798c48617ccd13092ba64d0a15b0f2');
+ assert.equal(formRoster.current_uses, 1917);
+ assert.equal(formRoster.symbol_use_count, 343);
+ assert.equal(formRoster.live_symbol_use_count, 338);
+ assert.equal(formRoster.symbol_uses.length, 343);
+ assert.deepEqual(formRoster.source_snapshot_history.slice(0, -1), commonRoster.source_snapshot_history);
+ assert.deepEqual(formRoster.source_snapshot_history.at(-1), {
+  ledger_sha256: commonRef.sha256, source_population_sha256: commonRoster.current_source_population_sha256,
+  symbol_use_count: 338,
+  reason: 'Record the Form Field signal-state source, review its five new Angular Core roles, and preserve the retired role.',
+ });
+ assert.deepEqual({...formRoster, current_source_population_sha256: commonRoster.current_source_population_sha256,
+  current_uses: 1912, symbol_use_count: 338, live_symbol_use_count: 333,
+  source_snapshot_history: commonRoster.source_snapshot_history, symbol_uses: commonRoster.symbol_uses}, commonRoster);
+
+ const formFile = 'legacy-form-field/form-field.ts';
+ const fieldImage = formSource.getTransition('projects/ngx-material-legacy/' + formFile).after;
+ for (const ref of [FORM_FIELD_REVIEW, FORM_FIELD_RUNTIME]) {
+  const committed = git(['show', formCommit + ':' + ref.path]);
+  check(committed, ref);
+  assert.ok(equal(physical(ref.path), committed));
+ }
+ const formReview = JSON.parse(physical(FORM_FIELD_REVIEW.path));
+ assert.equal(formReview.status, 'reviewed');
+ assert.equal(formReview.line, 'main');
+ assert.equal(formReview.full_release_admission_granted, false);
+ assert.equal(formReview.reviews.length, 10);
+ assert.ok(formReview.reviews.every(row => row.file === formFile && row.candidate_source_sha256 === fieldImage.sha256));
+ const reviewedFormRoles = new Map(formReview.reviews.map(row => [roleKey(row), row]));
+ assert.equal(reviewedFormRoles.size, formReview.reviews.length);
+ const retainedRoles = [];
+ for (const [index, prior] of commonRoster.symbol_uses.entries()) {
+  const row = formRoster.symbol_uses[index];
+  if (prior.file !== formFile) {
+   assert.deepEqual(row, prior);
+   continue;
+  }
+  assert.equal(roleKey(row), roleKey(prior));
+  const review = reviewedFormRoles.get(roleKey(row));
+  assert.deepEqual(review.prior_source_review, prior.source_review);
+  assert.equal(row.candidate_source_sha256, fieldImage.sha256);
+  assert.deepEqual(row.source_review, FORM_FIELD_REVIEW);
+  assert.deepEqual(row.source_review_history.slice(0, -1), prior.source_review_history);
+  assert.deepEqual(row.source_review_history.at(-1).prior_source_review, prior.source_review);
+  assert.deepEqual({...row, candidate_source_sha256: prior.candidate_source_sha256,
+   source_review: prior.source_review, source_review_history: prior.source_review_history,
+   occurrences: prior.occurrences}, prior);
+  retainedRoles.push(row.symbol);
+ }
+ assert.deepEqual(retainedRoles, ['Injector','ValidatorFn','AfterViewChecked','assertInInjectionContext','inject']);
+ const newRoles = formRoster.symbol_uses.slice(338);
+ assert.deepEqual(newRoles.map(row => row.symbol), ['EffectRef','Signal','effect','isSignal','untracked']);
+ for (const row of newRoles) {
+  assert.equal(row.module, '@angular/core');
+  assert.equal(row.file, formFile);
+  assert.equal(row.candidate_source_sha256, fieldImage.sha256);
+  assert.equal(row.occurrences.length, 1);
+  assert.equal(row.status, 'reviewed');
+  assert.equal(row.disposition, 'closed');
+  assert.deepEqual(row.source_review, FORM_FIELD_REVIEW);
+  assert.equal(reviewedFormRoles.get(roleKey(row)).conclusion, 'stable-public-peer');
+ }
+
+
  const a=JSON.parse(old),b=JSON.parse(next),changed=[];assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);
  for(let i=0;i<336;i++){
   const x=a.symbol_uses[i],y=b.symbol_uses[i];assert.deepEqual([x.file,x.module,x.symbol],[y.file,y.module,y.symbol]);
@@ -364,7 +450,8 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  for (const ref of [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
   SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport,
   CONTEXT_CONTINUATION, ...contextSupport, WITNESS_CONTINUATION, ...witnessSupport, TOOLTIP_PRODUCT,
-  tooltipSource.after, COMMON_MODULE_REVIEW, COMMON_MODULE_SOURCE, ...support]) {
+  tooltipSource.after, COMMON_MODULE_REVIEW, COMMON_MODULE_SOURCE, FORM_FIELD_REVIEW, FORM_FIELD_RUNTIME,
+  ...formSource.bound, ...support]) {
   if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
   else references.set(ref.path, {...ref});
  }
@@ -374,7 +461,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const qualify=ref=>transaction(root,()=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
   const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
+  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,commonRef,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
  });
  consume();return {before:{...BEFORE},after:{...CURRENT},bound:structuredClone(bound),assertCurrent,qualify,
   retirementCheckTransition: structuredClone(animation.baseline), historical_bytes_exposed:false,audit_credit:false};

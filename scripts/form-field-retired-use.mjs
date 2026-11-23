@@ -72,9 +72,9 @@ function qualify({root,current,readMember}){
  const physical = member => readEvidenceMember(root, member);
  const sweep = () => {
   assert.equal(realpathSync(root), root);
-  peerState?.assertPhysical();
   assert.ok(equal(physical(path), source), 'changed form-field source frame');
   assert.equal(hash(physical(proof.path)), proof.sha256, 'changed form-field review frame');
+  peerState?.assertPhysical();
  };
  const checked = (member, digest) => {
   sweep();

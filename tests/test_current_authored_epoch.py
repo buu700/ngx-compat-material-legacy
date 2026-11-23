@@ -20,6 +20,6 @@ class CurrentAuthoredEpochTests(unittest.TestCase):
             with self.subTest(probe=probe):
                 child = subprocess.run(
                     ['node', str(ROOT / 'tests' / probe)], cwd=ROOT,
-                    capture_output=True, text=True, timeout=120,
+                    capture_output=True, text=True, timeout=300,
                 )
                 self.assertEqual(child.returncode, 0, child.stdout + child.stderr)

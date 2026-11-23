@@ -18,7 +18,15 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),current=scanCur
 const menu='projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts',menuProof='compatibility/rc/menu-panel-content-boundary-main.json',field='projects/ngx-material-legacy/legacy-form-field/form-field.ts',fieldProof='compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json';
 try{
  const gitdir=execFileSync('git',['rev-parse','--absolute-git-dir'],{cwd:root,encoding:'utf8'}).trim();writeFileSync(join(fixture,'.git'),'gitdir: '+gitdir+'\n');
- for(const path of [menu,menuProof,field,fieldProof]){mkdirSync(dirname(join(fixture,path)),{recursive:true});writeFileSync(join(fixture,path),readFileSync(join(root,path)));}
+ const fieldStateInputs = [
+  'compatibility/rc/current-main-form-field-peer-state-source-v1.json',
+  'scripts/current-main-form-field-peer-state-source.mjs',
+  'projects/ngx-material-legacy/legacy-form-field/form-field.html',
+ ];
+ for(const path of [menu,menuProof,field,fieldProof,...fieldStateInputs]){
+  mkdirSync(dirname(join(fixture,path)),{recursive:true});
+  writeFileSync(join(fixture,path),readFileSync(join(root,path)));
+ }
  let menuCalls=0;const menuRead=p=>{const bytes=readFileSync(join(fixture,p));if(p===menu&&++menuCalls===2)writeFileSync(join(fixture,menuProof),'tampered');return bytes;};
  assert.throws(()=>qualifyCurrentMenuRetirementReceipt({root:fixture,current,readMember:menuRead}),/changed menu receipt frame/);assert.equal(menuCalls,2);
  let fieldCalls=0;const fieldRead=p=>{const bytes=readFileSync(join(fixture,p));if(p===fieldProof&&++fieldCalls===2)writeFileSync(join(fixture,field),'tampered');return bytes;};
