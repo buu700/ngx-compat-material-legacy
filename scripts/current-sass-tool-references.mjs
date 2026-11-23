@@ -646,6 +646,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     'current explicit change detection source reviews',17],
    ['disabled-interaction','359b376f781cffe32ad3cfbd65f387ee795b7b2e33f3748928e8a4f2d6a2ce9f',1088,
     'current disabled interaction source decisions',2],
+   ['dialog-naming-and-peer-trusted-types','d92cee355b3af74e9e6f00d5ccb406a904e48bf8aa5c687e18c7edfbef0c43c9',1121,
+    'current dialog naming and peer trusted types source reviews',2],
   ];
   for(const [subject,sha256,bytes,role,count] of componentReviews){
    const name='main-current-'+subject;
