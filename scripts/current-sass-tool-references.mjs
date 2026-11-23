@@ -168,6 +168,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const verifierSassReaders = new Map();
  const buildInputPaths = [];
  let formMatrixEntrypointSha;
+ let formInventoryOwner;
  let matrixControl;
  const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? verifierSassReaders.get(path)?.base ?? 'HEAD';
  const read=path=>{
@@ -251,6 +252,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'58df724f9025d44085b2a28224a372e065274bd6f0425ecf52f1de7cadc1d4ae',bytes:9392};
   const formOwnerRef={path:'compatibility/rc/main-form-field-label-current-source-owners-v1.json',
    sha256:'95b487fd02e7e76261a1139a66dba0a038757ab3db54055b8e7316e2ca41cfd1',bytes:3261};
+  const formHistoricalRef={path:'compatibility/rc/main-form-field-label-current-historical-tool-source-v1.json',
+   sha256:'0ba90de304d420712ba21fc948553258758ccea9639ee2de0b0cb414017812d7',bytes:8517};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -315,6 +318,28 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/main_sass_graph_successor_v2.py',
     ],
    ]],
+   [formHistoricalRef,'main-form-field-label-current-historical-source-transitions',[
+    ['testing/legacy-runner/historical-inventory.json'],
+    ['compatibility/rc/matrices/full-verify.json'],
+    [
+     'scripts/current-authored-tab-source-successor.mjs',
+     'scripts/form-field-retired-use.mjs',
+    ],
+    [
+     'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json',
+     'scripts/current-historical-spec-inventory.mjs',
+     'scripts/current-inventory-source-subject.mjs',
+     'scripts/current-tool-matrix-source.mjs',
+     'scripts/current_tool_matrix_source.py',
+     'scripts/historical-repair-live-source-successor.mjs',
+     'scripts/tooltip-material16-routing-epoch.mjs',
+     'scripts/upstream-chip-lifecycle-admission.mjs',
+    ],
+    [
+     'compatibility/rc/current-inventory-historical-repair-source-v8.json',
+     'scripts/current-inventory-source-subject.mjs',
+    ],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -326,7 +351,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-3.gz',
    'compatibility/rc/qualification/api-form-field-label-lifetime-v1/transition.json',
    'scripts/api-form-field-label-lifetime-image.mjs',
-   'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json']);
+   'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',
+   'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json',
+   'compatibility/rc/current-inventory-historical-repair-source-v8.json']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
   const frames=new Map();
@@ -338,6 +365,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if(ref===formOwnerRef){
     assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
+   }
+   if(ref===formHistoricalRef){
+    assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
+    assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
+    assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
+    formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
+    formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
    assert.equal(packet.line,'main');
    assert.equal(packet.source_scope_only,true);
@@ -1128,8 +1162,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(before.path,path);
    assert.ok(steps.length);
    const commits=steps.map(step=>step.commit);
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',verifier.base+'..HEAD','--',path])
-    .toString().trim().split('\n'),commits);
+   const continuation=verifierSassReaders.get(path);
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',
+    verifier.base+'..'+(continuation?.base??'HEAD'),'--',path]).toString().trim().split('\n'),commits);
    const images=gitImages(root,[{commit:verifier.base,path},...steps.flatMap(step=>[
     {commit:step.parent,path},{commit:step.commit,path}])]);
    const old=images.get(verifier.base+':'+path),comparisons=new Map();
@@ -1145,8 +1180,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     matches(current,step.after);
     prior=step.after;
    }
-   assert.ok(equalBytes(read(path),current));
-   verifierSassReaders.set(path,{before,after:prior,old,current,base:verifier.base,commits,comparisons});
+   if(continuation){
+    assert.deepEqual(prior,continuation.before);
+    assert.ok(equalBytes(current,continuation.old));
+    verifierSassReaders.set(path,{before,after:continuation.after,old,current:continuation.current,
+     base:verifier.base,commits:[...commits,...continuation.commits],
+     comparisons:new Map([...comparisons,...continuation.comparisons])});
+   }else{
+    assert.ok(equalBytes(read(path),current));
+    verifierSassReaders.set(path,{before,after:prior,old,current,base:verifier.base,commits,comparisons});
+   }
   }
   const terminal = JSON.parse(member({path:'compatibility/rc/main-current-sass-terminal-verification-programs-v1.json',
    sha256:'487ef5a6d8d2fa71d8523a35e24a0577e055dedaa92c438d23783a42c09aa44f',bytes:10825}));
@@ -1333,7 +1376,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    .toString().trim().split('\n'),[overlaySealRef.path,ownerPath]);
   const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step,
    historicalReader.step,nativeSeal.owner,overlayOwner.owner];
-  const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
+  const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..${toolHistoryEnd(ownerPath)}`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'),
    [...history.map(row => row.commit),ownerRuntime.commit,...ownerTransitions.map(row=>row.commit)]);
   const sourceSupport = [...currentInventory.live, ...currentInventory.authored_tool_support,
@@ -1365,13 +1408,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   assert.ok(equalBytes(member(ownerCurrent),currentOwner));
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
-  assert.ok(equalBytes(ownerLocal,currentOwner));
+  const activeOwner = verifierSassReaders.get(ownerPath);
+  assert.equal(activeOwner === undefined, formInventoryOwner === undefined);
+  assert.ok(equalBytes(ownerLocal,activeOwner?.current ?? currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),overlayOwner.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),
+   formInventoryOwner?.sha256 ?? overlayOwner.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size,overlayOwner.bound_inputs);
+  assert.equal(inventoryBound.size,formInventoryOwner?.bound ?? overlayOwner.bound_inputs);
   for(const ref of historicalSupport)assert.deepEqual(inventoryBound.get(ref.path),ref);
   assert.deepEqual(inventoryBound.get(nativeSeal.support[0].path),nativeSeal.support[0]);
   assert.deepEqual(inventoryBound.get(overlaySealRef.path),overlaySealRef);

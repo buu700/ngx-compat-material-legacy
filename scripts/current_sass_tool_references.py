@@ -321,6 +321,8 @@ class CurrentSassToolReferences:
                 sha256='58df724f9025d44085b2a28224a372e065274bd6f0425ecf52f1de7cadc1d4ae',bytes=9392)
             form_owner_ref = dict(path='compatibility/rc/main-form-field-label-current-source-owners-v1.json',
                 sha256='95b487fd02e7e76261a1139a66dba0a038757ab3db54055b8e7316e2ca41cfd1',bytes=3261)
+            form_historical_ref = dict(path='compatibility/rc/main-form-field-label-current-historical-tool-source-v1.json',
+                sha256='0ba90de304d420712ba21fc948553258758ccea9639ee2de0b0cb414017812d7',bytes=8517)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -385,6 +387,28 @@ class CurrentSassToolReferences:
                      'scripts/main_sass_graph_successor_v2.py',
                     ],
                 ]),
+                (form_historical_ref,'main-form-field-label-current-historical-source-transitions',[
+                    ['testing/legacy-runner/historical-inventory.json'],
+                    ['compatibility/rc/matrices/full-verify.json'],
+                    [
+                     'scripts/current-authored-tab-source-successor.mjs',
+                     'scripts/form-field-retired-use.mjs',
+                    ],
+                    [
+                     'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json',
+                     'scripts/current-historical-spec-inventory.mjs',
+                     'scripts/current-inventory-source-subject.mjs',
+                     'scripts/current-tool-matrix-source.mjs',
+                     'scripts/current_tool_matrix_source.py',
+                     'scripts/historical-repair-live-source-successor.mjs',
+                     'scripts/tooltip-material16-routing-epoch.mjs',
+                     'scripts/upstream-chip-lifecycle-admission.mjs',
+                    ],
+                    [
+                     'compatibility/rc/current-inventory-historical-repair-source-v8.json',
+                     'scripts/current-inventory-source-subject.mjs',
+                    ],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -396,7 +420,9 @@ class CurrentSassToolReferences:
                 'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-3.gz',
                 'compatibility/rc/qualification/api-form-field-label-lifetime-v1/transition.json',
                 'scripts/api-form-field-label-lifetime-image.mjs',
-                'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json'}
+                'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',
+                'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json',
+                'compatibility/rc/current-inventory-historical-repair-source-v8.json'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
@@ -1166,7 +1192,9 @@ class CurrentSassToolReferences:
                 path,before,steps = (program[key] for key in ('path','before','steps'))
                 assert before['path'] == path and steps
                 commits = [step['commit'] for step in steps]
-                assert admission_git('log','--format=%H','--reverse',base+'..HEAD','--',path).splitlines() == commits
+                continuation = self._verifier_sass_readers.get(path)
+                terminal_revision = continuation[4] if continuation else 'HEAD'
+                assert admission_git('log','--format=%H','--reverse',base+'..'+terminal_revision,'--',path).splitlines() == commits
                 requests = [dict(commit=base,path=path)]
                 requests.extend(dict(commit=step[key],path=path) for step in steps for key in ('parent','commit'))
                 images = _git_images(self.root,requests)
@@ -1182,8 +1210,14 @@ class CurrentSassToolReferences:
                     assert after['path'] == path
                     _matches(current,after)
                     prior = after
-                assert self._read(path) == current
-                self._verifier_sass_readers[path] = (before,prior,old,current,base,commits,comparisons)
+                if continuation:
+                    later_before, later_after, later_old, later_current, _, later_commits, later_comparisons = continuation
+                    assert prior == later_before and current == later_old
+                    self._verifier_sass_readers[path] = (before,later_after,old,later_current,base,
+                        commits+later_commits,{**comparisons,**later_comparisons})
+                else:
+                    assert self._read(path) == current
+                    self._verifier_sass_readers[path] = (before,prior,old,current,base,commits,comparisons)
 
             terminal = json.loads(self._member(dict(path='compatibility/rc/main-current-sass-terminal-verification-programs-v1.json',
                 sha256='487ef5a6d8d2fa71d8523a35e24a0577e055dedaa92c438d23783a42c09aa44f', bytes=10825)))
@@ -1313,7 +1347,7 @@ class CurrentSassToolReferences:
             owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step'],
                 build_inventory_owner['step'], historical_reader['step'], native_seal['owner'],overlay_owner['owner']]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
+                '--reverse', owner38['source_base'] + '..' + self._tool_history_end(owner_path), '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
             assert actual_history == [*[row['commit'] for row in history], owner_commit,
                 *[row['commit'] for row in owner_transitions]]
@@ -1510,7 +1544,8 @@ class CurrentSassToolReferences:
                     '-n', '1', commit], cwd=self.root, env=bidi_env, text=True).split()
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
-                    '--reverse', parent + '..' + (self._tool_history_end(path) if path in frozen_current_programs else 'HEAD'),
+                    '--reverse', parent + '..' + (self._tool_history_end(path)
+                        if path in frozen_current_programs or path == tooltip_inventory_path else 'HEAD'),
                     '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 frames = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(frames[parent, path], row['before'])
