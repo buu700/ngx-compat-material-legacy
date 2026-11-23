@@ -281,13 +281,12 @@ class CurrentSassSource:
             for review in resource['reviews']: assert _ref(review['path'], current(review['path'])) == review
             tooltip_resource = resource
         assert current(SELF) == _IMAGE
+        js_ref = SOURCE_JS
         if initial_line == 'main':
             js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
             assert _ref(SOURCE_JS['path'], js_source) == js_ref
-            member(js_ref)
-        else:
-            member(SOURCE_JS)
+        member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA
         packet = json.loads(raw)
@@ -414,7 +413,7 @@ class CurrentSassSource:
             for row in list(bound.values()):
                 member(row)
             assert_physical()
-        descriptor = dict(source_subject=dict(SOURCE_JS), source_packet=_ref(INPUTS, raw), source_modules=[row['current'] for row in transitions])
+        descriptor = dict(source_subject=dict(js_ref), source_packet=_ref(INPUTS, raw), source_modules=[row['current'] for row in transitions])
         _STATES[self] = dict(root=root, graph_successor=graph_successor, graph_resource_transitions=graph_resource_transitions, line=line, bound=bound, transitions=transitions, resource_transitions=resource_transitions, source_sets=source_sets, source_set_successors=source_set_successors,
                              descriptor=descriptor, historical=historical, sixth=sixth, assert_current=assert_current, assert_physical=assert_physical)
         assert_current()
