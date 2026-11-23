@@ -133,3 +133,7 @@ CDK 22.3.0 inserts a moved DOM node or externally created component at the templ
 ## Reopening menus after data changes
 
 CDK 22.3.0 creates a fresh menu portal when the data object changes. In Chromium 151, both CDK button and context menus reopened with the initial message at 22.1.7 and the updated message at 22.3.0. Restoring the earlier cache condition reproduced the initial message on reopen. The packed Legacy Menu attaches the current data to its own lazy template and displayed the updated message on both peers. These results held in both Angular modes. [CDK menu data change](https://github.com/angular/components/commit/94fc67886dc073c390a4fe310806771b6eabc73e).
+
+## Focus within inert subtrees
+
+CDK 22.3.0 skips inert elements and their descendants during focusability checks. In Chromium 151, a CDK focus trap selected the last usable control, and the packed Legacy Dialog with `autoFocus: 'first-tabbable'` selected the first usable control. With CDK 22.1.7, attempting to focus an inert control left focus on the trigger in both tests. The stock Material 16.2.14 Legacy Dialog showed the same behavior. Removing the new predicate from the 22.3.0 test bundle reproduced the earlier result. Both Angular 22 modes passed the same checks, and dialog dismissal kept or restored focus to the trigger in all tested cases. [CDK inert focus change](https://github.com/angular/components/commit/92b97f6fb188fc2b686d027f50ae58dd8ff7812b).
