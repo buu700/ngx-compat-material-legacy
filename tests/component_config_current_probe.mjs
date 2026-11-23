@@ -15,11 +15,12 @@ import {qualifiedComponentConfigOwned} from '../scripts/component-config-current
 import {inspectComponentConfigOwnedHelpers,compareComponentConfigHelpers} from '../scripts/component-config-current-owned-helpers.mjs';
 const root=process.cwd(),read=path=>readFileSync(join(root,path)),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const historical=inspectComponentConfigHistoricalReceipt({root}),current=inspectComponentConfigCurrentReview({root}),q=qualifiedComponentConfigOwned({root});
-assert.equal(historical.reviews.length,73);assert.equal(current.reviews.length,73);assert.equal(current.current_source_epoch,'fe19811e9caf0979d30ee440d84a8bcaa06de1bb');
+assert.equal(historical.reviews.length,73);assert.equal(current.reviews.length,73);assert.equal(current.current_source_epoch,'ddc0f75cf2fcd47845529cb29b39e7b6d9225177');
 const helpers=inspectComponentConfigOwnedHelpers({qualified:q,read}),mutant=structuredClone(helpers.inputs),from='PEER_PROGRESS_BAR_DEFAULT_OPTIONS;',to="new InjectionToken<MatProgressBarDefaultOptions>('MAT_PROGRESS_BAR_DEFAULT_OPTIONS');";
 assert.equal(mutant.ownedDefaults.split(from).length,2);mutant.ownedDefaults=mutant.ownedDefaults.replace(from,to);assert.throws(()=>compareComponentConfigHelpers(mutant),/wrong default token binding/);
 const proofPaths=[COMPONENT_CONFIG_CURRENT_REVIEW,COMPONENT_CONFIG_REVIEW,'compatibility/rc/component-config-caller-current-main.json',
- 'compatibility/rc/component-config-caller-current-main-v2.json',q.publicBoundary.types.ref.path,q.publicBoundary.ref.path,q.ref.path,
+ 'compatibility/rc/component-config-caller-current-main-v2.json','compatibility/rc/component-config-caller-current-main-v3.json',
+ q.publicBoundary.types.ref.path,q.publicBoundary.ref.path,q.ref.path,
  'projects/ngx-material-legacy/legacy-paginator/paginator.ts','scripts/component-config-current-owned-helpers.mjs'];
 for(const path of proofPaths)assert.throws(()=>inspectComponentConfigCurrentReview({root,read:p=>p===path?Buffer.concat([read(p),Buffer.from('\n')]):read(p)}),e=>e?.code==='ERR_ASSERTION',path);
 const historicalCommit='fdef9be37d516b922efc5301c8f16d0e456f4d48', landedCommit='f689fec16f012cac75909849d957390c438efc27';

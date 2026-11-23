@@ -17,9 +17,47 @@ const ts=createRequire(import.meta.url)('typescript'), hash=value=>createHash('s
 const raw=root=>path=>{let cursor=root;for(const part of path.split('/')){assert.ok(part&&part!=='.'&&part!=='..');cursor=join(cursor,part);assert.equal(lstatSync(cursor).isSymbolicLink(),false);}assert.ok(lstatSync(cursor).isFile());return readFileSync(cursor);};
 export const COMPONENT_CONFIG_CURRENT_MAIN='compatibility/rc/component-config-caller-current-main.json';
 export const COMPONENT_CONFIG_LIVE_MAIN='compatibility/rc/component-config-caller-current-main-v2.json';
+export const COMPONENT_CONFIG_LIVE_SUCCESSOR='compatibility/rc/component-config-caller-current-main-v3.json';
 const CURRENT_MAIN_PIN='044a5f30efde42550c4c03ba2d2b52f776363921c981892fb3c45a89ab3f1bc4', authenticated=new Set();
 const LIVE_MAIN_PIN='961cd7d5b1d14610b9ca1463f1857e0905d09f300a526488fb6b9350a8aa6388';
+const LIVE_SUCCESSOR_PIN='146a34d8d826ba20618c0c3e93651b3bc15e2429f58a1aee8c57f7e281e58813';
 function original(root,parent,member){const key=JSON.stringify([root,parent,member.path,member.sha256]);if(authenticated.has(key))return;const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+member.path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(bytes),member.sha256,'unauthenticated current configuration input '+member.path);assert.equal(bytes.length,member.bytes);authenticated.add(key);}
+
+function continueConfigurationSource(root, read, epoch, previousBytes) {
+  const bytes = read(COMPONENT_CONFIG_LIVE_SUCCESSOR);
+  assert.equal(hash(bytes), LIVE_SUCCESSOR_PIN, 'changed configuration source continuation');
+  assert.ok(bytes.equals(raw(root)(COMPONENT_CONFIG_LIVE_SUCCESSOR)));
+  const next = JSON.parse(bytes);
+  assert.equal(next.schema_version, 1);
+  assert.equal(next.line, 'main');
+  assert.equal(next.role, 'current-component-configuration-graph-successor');
+  assert.deepEqual(next.predecessor, {path: COMPONENT_CONFIG_LIVE_MAIN, sha256: LIVE_MAIN_PIN, bytes: previousBytes.length});
+  assert.equal(next.source_files, epoch.graph.length);
+  assert.equal(next.selected_sources, epoch.selected_sources.length);
+  assert.equal(next.peer_modules, epoch.peers.length);
+  assert.deepEqual(next.transitions.map(row => row.before.path).sort(), [
+    'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts',
+    'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+  ]);
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'gc.auto=0',
+    '-c', 'maintenance.auto=0', ...args], {cwd: root, encoding: 'utf8',
+    env: {...process.env, GIT_NO_LAZY_FETCH: '1'}}).trim();
+  const {source_commit: commit} = next;
+  git('merge-base', '--is-ancestor', epoch.source_commit, commit);
+  git('merge-base', '--is-ancestor', commit, 'HEAD');
+  assert.equal(git('rev-parse', commit + '^{tree}'), next.source_tree);
+  const replacements = new Map();
+  for (const {before, after, commits} of next.transitions) {
+    assert.deepEqual(epoch.graph.find(member => member.path === before.path), before);
+    assert.equal(after.path, before.path);
+    assert.notEqual(after.sha256, before.sha256);
+    assert.deepEqual(git('log', '--format=%H', '--reverse', epoch.source_commit + '..' + commit, '--', before.path).split('\n'), commits);
+    original(root, commit, after);
+    replacements.set(after.path, after);
+  }
+  const update = members => members.map(member => replacements.get(member.path) ?? member);
+  return {...epoch, source_commit: commit, graph: update(epoch.graph), selected_sources: update(epoch.selected_sources)};
+}
 
 export function componentConfigSource({root = process.cwd(), read = raw(root)} = {}) {
   const prior = componentConfigPrior({root, read});
@@ -49,6 +87,7 @@ export function componentConfigSource({root = process.cwd(), read = raw(root)} =
     assert.deepEqual(epoch.metadata, previous.metadata);
     assert.deepEqual(epoch.peers, previous.peers);
     for (const member of [...epoch.graph, ...epoch.metadata, epoch.alias_allowlist]) original(root, epoch.source_commit, member);
+    epoch = continueConfigurationSource(root, read, epoch, live);
   }
   for (const member of [...(epoch.selected_sources || prior.sources), epoch.alias_allowlist]) {
     assert.equal(hash(read(member.path)), member.sha256, 'changed raw configuration caller ' + member.path);

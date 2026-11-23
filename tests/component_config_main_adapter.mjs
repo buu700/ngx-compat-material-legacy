@@ -30,7 +30,7 @@ for(const review of [historic,current]){
  assert.equal(review.reviews.filter(r=>r.conclusion==='owned-replacement').length,5);
  assert.equal(review.reviews.filter(r=>r.unused_header_binding).length,3);
 }
-assert.equal(current.current_source_epoch,'fe19811e9caf0979d30ee440d84a8bcaa06de1bb');
+assert.equal(current.current_source_epoch,'ddc0f75cf2fcd47845529cb29b39e7b6d9225177');
 const controls=[...new Set([COMPONENT_CONFIG_REVIEW,COMPONENT_CONFIG_CURRENT_REVIEW,
  ...historic.reviews[0].independent_evidence.map(m=>m.path),...current.reviews[0].independent_evidence.map(m=>m.path),
  ...legacyTests,'compatibility/rc/api/export-name-allowlist.json',...q.source.prior.sources.map(m=>m.path)])];
