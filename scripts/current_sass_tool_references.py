@@ -978,6 +978,9 @@ class CurrentSassToolReferences:
             append_component_review(('factories-and-virtual-table',
                 '785eb0d49abb70354dafeac83fe9250249e32b459897470b5f9e3b2ebf84d225',1302,
                 'Current source decisions for retained factories and virtual table fixtures',6))
+            append_component_review(('services-and-peer-metadata',
+                'ddd3840d24820b6ed23e41c98b9d4c4be613de93cfc879fda0ca54f57ca6b276',1350,
+                'Current source decisions for owned services and peer metadata',7))
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]

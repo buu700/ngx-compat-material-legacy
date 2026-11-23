@@ -951,6 +951,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   appendComponentReview(['factories-and-virtual-table',
    '785eb0d49abb70354dafeac83fe9250249e32b459897470b5f9e3b2ebf84d225',1302,
    'Current source decisions for retained factories and virtual table fixtures',6]);
+  appendComponentReview(['services-and-peer-metadata',
+   'ddd3840d24820b6ed23e41c98b9d4c4be613de93cfc879fda0ca54f57ca6b276',1350,
+   'Current source decisions for owned services and peer metadata',7]);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
