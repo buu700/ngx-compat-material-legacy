@@ -12,6 +12,7 @@ import {lstatSync,readFileSync,readdirSync,realpathSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
+import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),base='7e9ecb0a8fe31d44c1f37b8a509fc58c6ab705ad';
 const pinsPath='scripts/bidi-physical-pins.json',expectedPins='fc4f859358f0d2de44677ef377ddfed9b79e1d2a6557582b1ade7aa8b51b87ef';
 const hash=b=>createHash('sha256').update(b).digest('hex'),blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
@@ -99,6 +100,34 @@ function tree(commit, paths) {
 }
 function physicalPaths(){const files=[];const visit=p=>{for(const e of readdirSync(join(root,p),{withFileTypes:true})){if(e.name==='node_modules')continue;const q=p+'/'+e.name;assert.ok(!e.isSymbolicLink(),'linked product route '+q);if(e.isDirectory())visit(q);else{assert.ok(e.isFile(),'non-file product '+q);if(q.endsWith('.ts')&&!q.endsWith('.spec.ts'))files.push(q);}}};visit('projects/ngx-material-legacy');return files.sort();}
 function classification(snapshot){const graph=[],bidi=[],core=[];for(const [p,b]of snapshot){const s=b.toString('utf8');if(/\b(?:BidiModule|MatCommonModule|MatLegacyCommonModule)\b/.test(s))graph.push(p);if(s.includes('@angular/cdk/bidi'))bidi.push(p);if(s.includes('@ngx-compat/material-legacy/legacy-core'))core.push(p);}return {graph:graph.sort(),bidi:bidi.sort(),core:core.sort()};}
+const retainedEpoch='f9aac126ea70fd83731b62305c07fdb993aa3334';
+
+/** Authenticate the physical successors of the retained Bidi census. */
+export function bidiProductSuccessors() {
+ const formPath='projects/ngx-material-legacy/legacy-form-field/form-field.ts';
+ const formCommit='fb4395c867538ab9bbe01c4b7eaf00b77008d49a';
+ const form=currentMainFormFieldPeerStateSource(root);
+ const controlReceiptPath='compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json';
+ const controlReceiptBytes=physical(controlReceiptPath);
+ assert.equal(hash(controlReceiptBytes),'a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c');
+ const control=JSON.parse(controlReceiptBytes);
+ const controlPath='projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts';
+ assert.equal(control.source_before.path,controlPath);
+ assert.equal(control.source_after.path,controlPath);
+ const changes=[
+  {...form.getTransition(formPath),path:formPath,commit:formCommit},
+  {before:control.source_before,after:control.source_after,path:controlPath,commit:control.source_commit},
+ ];
+ for(const {path,commit,before,after} of changes) {
+  assert.equal(git('log','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commit);
+  assert.equal(hash(git('show',commit+'^:'+path)),before.sha256);
+  assert.equal(hash(git('show',commit+':'+path)),after.sha256);
+  assert.equal(hash(git('show',retainedEpoch+':'+path)),before.sha256);
+  assert.equal(hash(physical(path)),after.sha256);
+ }
+ return changes;
+}
+
 export function inspectBidiEpoch({target,requireHead=true}={}){
 assert.match(target??'',/^[0-9a-f]{40}$/);
 assert.equal(realpathSync(root),root,'linked root');const anchor=lstatSync(root),head=git('rev-parse','HEAD').toString().trim();if(requireHead)assert.equal(head,target,'target differs from actual HEAD');else git('merge-base','--is-ancestor',target,head);git('merge-base','--is-ancestor',base,target);
@@ -109,15 +138,18 @@ const historical=new Map(),current=new Map(),oldDigests={},newDigests={},objects
 for(const [p,id]of old){const b=objects.get(id);assert.equal(blob(b),id);assert.equal(hash(b),pins.product_ts_snapshot[p],'historic source mismatch '+p);historical.set(p,b);oldDigests[p]=hash(b);}
 // This retained census keeps its original cut and observes the later physical Tooltip
 // source separately. Its Bidi and common-module footprints must match that cut.
-const routing = !requireHead && target === 'f9aac126ea70fd83731b62305c07fdb993aa3334'
-  ? mainTooltipRoutingSource(root) : null;
+const retained = !requireHead && target === retainedEpoch;
+const routing = retained ? mainTooltipRoutingSource(root) : null;
 const tooltip = routing?.transitions[0];
+const successors = new Map((retained ? [...(tooltip ? [tooltip] : []), ...bidiProductSuccessors()] : [])
+  .map(row => [row.path,row]));
 for (const [p,id] of next) {
  const live=physical(p);
  const committed=objects.get(id);
- if (p===tooltip?.path) {
-  assert.equal(hash(committed),tooltip.before.sha256);
-  assert.equal(hash(live),tooltip.after.sha256);
+ const successor=successors.get(p);
+ if (successor) {
+  assert.equal(hash(committed),successor.before.sha256);
+  assert.equal(hash(live),successor.after.sha256);
   assert.deepEqual(classification(new Map([[p,live]])),classification(new Map([[p,committed]])));
   current.set(p,committed);
   newDigests[p]=hash(committed);
@@ -179,7 +211,7 @@ const transitions = histories.map(({path, history}) => ({
 const wrapperBefore = bidiWrapperPredecessors();
 for(const [p,expected]of Object.entries(pins.graph_and_evidence)){if(old.has(p)){assert.equal(oldDigests[p],expected,'old graph preimage mismatch '+p);}else assert.equal(hash(wrapperBefore.get(p) ?? physical(p)),expected,'non-product evidence changed '+p);}
 assert.deepEqual(physicalPaths(),[...next.keys()].sort(),'late product membership changed');
-for(const [p,b]of current)assert.equal(hash(physical(p)),p===tooltip?.path?tooltip.after.sha256:hash(b),'late physical change '+p);
+for(const [p,b]of current)assert.equal(hash(physical(p)),successors.get(p)?.after.sha256??hash(b),'late physical change '+p);
 routing?.assertCurrent();
 assert.equal(git('rev-parse','HEAD').toString().trim(),head,'HEAD changed during census');assert.equal(realpathSync(root),root);assert.equal(lstatSync(root).dev,anchor.dev);assert.equal(lstatSync(root).ino,anchor.ino);assert.equal(hash(physical(pinsPath)),expectedPins);
 return {schema_version:1,role:'provisional-bidi-product-source-identity-census-not-qualification',old_source:base,current_source:target,old_tree:git('rev-parse',base+'^{tree}').toString().trim(),current_tree:git('rev-parse',target+'^{tree}').toString().trim(),pins:{path:pinsPath,sha256:expectedPins},old_members:old.size,current_members:next.size,old_snapshot:oldDigests,current_snapshot:newDigests,old_census:oldClasses,current_census:newClasses,transitions,limits:['Manual independent per-path source review required before any immutable DATA or pin is created.','No current Bidi, NgModule, runtime, artifact or G11 qualification.']};

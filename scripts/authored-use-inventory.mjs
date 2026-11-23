@@ -102,7 +102,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
-import {bidiWrapperPredecessors, inspectBidiEpoch} from './prepare-bidi-physical-epoch.mjs';
+import {bidiProductSuccessors, bidiWrapperPredecessors, inspectBidiEpoch} from './prepare-bidi-physical-epoch.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {inspectA11yCallerReview} from './a11y-caller-reviews.mjs';
 const bidiOwnerRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -306,13 +306,15 @@ function qualifyBidiPhysical(epoch) {
   // All paths and hashes are fixed in module-pinned data, never supplied by the roster.
   const wrapperBefore = bidiWrapperPredecessors();
   const routing=mainTooltipRoutingSource(bidiOwnerRoot),tooltip=routing?.transitions[0];
+  const successors=new Map([...(tooltip?[tooltip]:[]),...bidiProductSuccessors()].map(row=>[row.path,row]));
   for (const [path,sha] of Object.entries(pins)) {
     if (Object.hasOwn(pinBody.product_ts_snapshot,path)) {
       need(epoch.old_snapshot[path]===sha,'historic evidence drift '+path);
       let expectedCurrent=epoch.current_snapshot[path];
-      if (path===tooltip?.path) {
-        need(expectedCurrent===tooltip.before.sha256,'unexpected Tooltip epoch predecessor');
-        expectedCurrent=tooltip.after.sha256;
+      const successor=successors.get(path);
+      if (successor) {
+        need(expectedCurrent===successor.before.sha256,'unexpected product epoch predecessor '+path);
+        expectedCurrent=successor.after.sha256;
       }
       need(bidiHash(physicalMember(path))===expectedCurrent,'current product evidence drift '+path);
     } else need(bidiHash(wrapperBefore.get(path) ?? physicalMember(path))===sha,'physical evidence drift '+path);
