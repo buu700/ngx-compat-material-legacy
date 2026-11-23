@@ -228,6 +228,21 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(currentReview.artifact_or_audit_admission_granted,false);
  const currentReviewSteps=new Map(currentReview.programs.map(step=>[step.path,step]));
  assert.equal(currentReviewSteps.size,4);
+ const historicalToolchainRef={path:'compatibility/rc/main-current-historical-toolchain-reader-v1.json',
+  sha256:'aab4051e9b9672f4f9667f450652912b46a8b99bdfac4fc3180727d6313b2a2f',bytes:932};
+ const historicalToolchainBytes=physical(historicalToolchainRef.path);
+ check(historicalToolchainBytes,historicalToolchainRef);
+ const historicalToolchain=JSON.parse(historicalToolchainBytes);
+ assert.equal(historicalToolchain.schema_version,1);
+ assert.equal(historicalToolchain.role,'main-current-historical-toolchain-reader');
+ assert.equal(historicalToolchain.line,'main');
+ assert.equal(historicalToolchain.source_only,true);
+ assert.equal(historicalToolchain.artifact_or_audit_admission_granted,false);
+ const historyToolStep=historicalToolchain.step;
+ assert.equal(historyToolStep.path,'scripts/historical-contract-repair-source.mjs');
+ assert.equal(git(['rev-list','--parents','-n','1',historyToolStep.commit]).toString().trim(),
+  historyToolStep.commit+' '+historyToolStep.parent);
+ check(physical(historicalToolchain.toolchain.path),historicalToolchain.toolchain);
  const selectLayoutPrograms = new Map(selectLayout.transitions.map(step=>{
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
@@ -239,6 +254,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   if(terminal)expected.unshift(...[...terminal.commits].reverse());
   const reviewUpdate=currentReviewSteps.get(path);
   if(reviewUpdate) expected.unshift(reviewUpdate.source_commit);
+  const toolchainUpdate=path===historyToolStep.path?historyToolStep:null;
+  if(toolchainUpdate)expected.unshift(toolchainUpdate.commit);
   assert.deepEqual(git(['log','--format=%H',parent+'..HEAD','--',path]).toString().trim().split('\n'), expected);
   check(git(['show',parent+':'+path]),before);
   const bytes=git(['show',commit+':'+path]);
@@ -255,10 +272,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    const current=git(['show',reviewUpdate.source_commit+':'+path]);
    check(current,reviewUpdate.after);
    assert.ok(equal(physical(path),current));
+  } else if(toolchainUpdate){
+   assert.deepEqual(cleanRetainedRef(after),toolchainUpdate.before);
+   assert.ok(equal(bytes,git(['show',toolchainUpdate.parent+':'+path])));
+   const live=git(['show',toolchainUpdate.commit+':'+path]);
+   check(live,toolchainUpdate.after);
+   assert.ok(equal(physical(path),live));
   } else {
    assert.ok(equal(physical(path), bytes));
   }
-  return [path, {...step, bytes, current:reviewUpdate?.after ?? terminal?.after ??
+  return [path, {...step, bytes, current:toolchainUpdate?.after ?? reviewUpdate?.after ?? terminal?.after ??
    (isRuntimeSource?runtime.after:(next?.after ?? after))}];
  }));
  assert.equal(selectLayoutPrograms.size,8);
@@ -1300,6 +1323,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const unique=new Map();
  unique.set(FROZEN_REVIEW_SUPPORT.path,FROZEN_REVIEW_SUPPORT);
  unique.set(SELECT_LAYOUT_PROGRAMS.path,SELECT_LAYOUT_PROGRAMS);
+ unique.set(historicalToolchainRef.path,historicalToolchainRef);
  for(const ref of selectFixture.refs)unique.set(ref.path,ref);
  for (const {current} of selectLayoutPrograms.values()) unique.set(current.path, cleanRetainedRef(current));
  unique.set(formFieldPeerRef.path, formFieldPeerRef);
