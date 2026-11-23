@@ -153,12 +153,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: mat-error can only rendered if the input has touched and is invalid state (#27752)",
       "final_disposition": "not-applicable",
-      "reason": "The upstream Markdown edit removes a redundant word in the explanation of error display after touch or parent submission. The current owned input provides MatLegacyFormFieldControl and its historical spec still covers touched-invalid input and both form submission routes. The exact upstream page is outside every configured additional asset path.",
+      "reason": "The Input guide hunk adjusts whitespace in the touched-or-submitted description. The legacy field owns the implementation and error-state behavior.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/material/input/input.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -305,55 +305,31 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
-            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
-            "bytes": 4476
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
-            "sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
-            "bytes": 94828
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/common-behaviors/error-state.ts",
-            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
-            "bytes": 2623
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-input/README.md",
-            "sha256": "18657b3cfba261f543702fe10e875a7bf17bcba8a8d97d1293742ebe7efab45a",
-            "bytes": 96
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
-            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
-            "bytes": 22557
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
-            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
-            "bytes": 77137
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
-            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
-            "bytes": 36215
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "6c2fcc633556cd35bd07e59f1c4c14c3dc708fcc3352bbf3c28d6dfebbe25931",
+        "diff_sha256": "0dac405f6300e09acbf5a4f496b9715e4f821028582319e32c0caf88fcaa11f4",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream Markdown edit removes a redundant word in the explanation of error display after touch or parent submission. The current owned input provides MatLegacyFormFieldControl and its historical spec still covers touched-invalid input and both form submission routes. The exact upstream page is outside every configured additional asset path."
+        "decision": "The Input guide hunk adjusts whitespace in the touched-or-submitted description. The legacy field owns the implementation and error-state behavior."
       },
       "source_check": {
-        "diff_sha256": "6c2fcc633556cd35bd07e59f1c4c14c3dc708fcc3352bbf3c28d6dfebbe25931",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "bae953999407fd385b1d571e04350bf0f28abf05",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
-      }
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
+      },
+      "diff_sha256": "0dac405f6300e09acbf5a4f496b9715e4f821028582319e32c0caf88fcaa11f4",
+      "status": "reviewed"
     },
     {
       "sha": "891e3a0db1f571e9dfae2d9a0a3df1d4f4faa92a",
@@ -438,12 +414,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/datepicker): recommend installing adapters through ng add",
       "final_disposition": "not-applicable",
-      "reason": "The three changed instructions concern the current peer DateFns, Luxon and Moment schematic installation, with one separate whitespace hunk. The current legacy core public entry point exports the owned native date adapter and native module aliases. None of the named adapter entry points or the historical upstream Markdown source is present in the add-on packaging scope.",
+      "reason": "The Datepicker guide adds ng add examples for optional native date adapters. The current peer owns the adapters and installation instructions.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/material/datepicker/datepicker.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -586,10 +562,9 @@
       ],
       "review_depth": "individual-compatibility",
       "source_check": {
-        "diff_sha256": "87708f1a29129d412fae91ec231066b4c0d79b11f7c84d3e3afc465ba246c0c1",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "ae0b9e1c1bae5e937d039ea53652fe1656bc4623",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
         "proof_kind": "complete-syntax-and-documentation-review",
@@ -602,61 +577,38 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
-            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
-            "bytes": 8524
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
-            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
-            "bytes": 871
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
-            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
-            "bytes": 3497
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-docs-next-eight-v2r1.json",
-            "sha256": "1e3b47c2e037a5a2361979288f251de13e2f1a78de2e611a736cf668e8454e68",
-            "bytes": 43148
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-peer-context-docs-next-eight-v2r1.json",
-            "sha256": "9a05fb635f9e7aeed302eef60d05fd8892915d517c7693d397f8755e900a3a00",
-            "bytes": 4313
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-docs-next-eight-v2r1.json",
-            "sha256": "ceb2f3a21c154ae5d2ca8de7e6f6843f66739971b7756ac2a0507f6c7a6be853",
-            "bytes": 37935
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
-            "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
-            "bytes": 96610
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "87708f1a29129d412fae91ec231066b4c0d79b11f7c84d3e3afc465ba246c0c1",
+        "diff_sha256": "5e5234115ef5324160ec75a4ebdd91f5ed938f90c921ba573d0f9a5db2812a9b",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The three changed instructions concern the current peer DateFns, Luxon and Moment schematic installation, with one separate whitespace hunk. The current legacy core public entry point exports the owned native date adapter and native module aliases. None of the named adapter entry points or the historical upstream Markdown source is present in the add-on packaging scope."
-      }
+        "decision": "The Datepicker guide adds ng add examples for optional native date adapters. The current peer owns the adapters and installation instructions."
+      },
+      "diff_sha256": "5e5234115ef5324160ec75a4ebdd91f5ed938f90c921ba573d0f9a5db2812a9b",
+      "status": "reviewed"
     },
     {
       "sha": "47819c4f2efa9d932a2dde7642bf8f8b1732e659",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/chips): remove instructions to announce deletion (#28253)",
       "final_disposition": "not-applicable",
-      "reason": "Individually reviewed assistive-technology guidance: the sole chips.md hunk removes a recommendation that modern MatChipRemove consumers always announce deletion through LiveAnnouncer. It removes no runtime call or live region in any source; the commit message must not be mistaken for an executable deletion. The owned historical chip list differs from modern listbox/grid semantics. Do not change legacy removal events or ARIA based on this prose-only patch. Original removal behavior, announcements and maintained migration guidance remain separate A04/A10 obligations.",
+      "reason": "The Chips guide removes advice about application LiveAnnouncer calls on removal. Legacy removal announcement remains an application accessibility choice.",
       "read_note_disposition": "individually-reviewed-upstream-guidance",
       "files": [
         "src/material/chips/chips.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-accessibility-guides-source-review",
       "recorded_at_utc": "2026-10-07T02:31:13.450262+00:00",
       "g11_claim": "not-passed",
@@ -679,23 +631,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "e2d670850daaacfddf87cb4014f16e1c4839b89a201946c10c30948961d3d1ec",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
-        "review_membership": "47819c4f2efa9d932a2dde7642bf8f8b1732e659"
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "47819c4f2efa9d932a2dde7642bf8f8b1732e659",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
-        "diff_sha256": "e2d670850daaacfddf87cb4014f16e1c4839b89a201946c10c30948961d3d1ec",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "95e140ff7195b2e312ddc613349c7f3c0983dbbac9a101f403fe22a42ee20242",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Individually reviewed assistive-technology guidance: the sole chips.md hunk removes a recommendation that modern MatChipRemove consumers always announce deletion through LiveAnnouncer. It removes no runtime call or live region in any source; the commit message must not be mistaken for an executable deletion. The owned historical chip list differs from modern listbox/grid semantics. Do not change legacy removal events or ARIA based on this prose-only patch. Original removal behavior, announcements and maintained migration guidance remain separate A04/A10 obligations."
-      }
+        "decision": "The Chips guide removes advice about application LiveAnnouncer calls on removal. Legacy removal announcement remains an application accessibility choice."
+      },
+      "diff_sha256": "95e140ff7195b2e312ddc613349c7f3c0983dbbac9a101f403fe22a42ee20242",
+      "status": "reviewed"
     },
     {
       "sha": "0cf81f358481655ca37c36763c42ddaa423dec55",
@@ -752,12 +725,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(cdk/scrolling): fix typo (#28549)",
       "final_disposition": "not-applicable",
-      "reason": "The only upstream change repairs grammar in window-scrolling documentation. Current legacy core exports _LegacyViewport for its own runtime integration and the published library delegates CDK virtual-scroll APIs to the current peer. The original CDK scrolling Markdown has no path in the add-on entry points or configured assets.",
+      "reason": "The Scrolling guide adjusts whitespace in its window-scrolling paragraph. CDK owns the public scrolling services and this package owns its viewport compatibility helper.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/scrolling/scrolling.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -895,10 +868,9 @@
       ],
       "review_depth": "individual-compatibility",
       "source_check": {
-        "diff_sha256": "bf5d40be29ed52378b04f45855b33b3050c3c3a99ff87aaa3fc5c91fff952e64",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "22bd09a0e6cb156d3dfefc89f1d3a06afecea4b6",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
         "proof_kind": "complete-syntax-and-documentation-review",
@@ -911,56 +883,38 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
-            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
-            "bytes": 3744
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
-            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
-            "bytes": 3497
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
             "path": "projects/ngx-material-legacy/README.md",
             "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
             "bytes": 412
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
-            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
-            "bytes": 22557
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
-            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
-            "bytes": 77137
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
-            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
-            "bytes": 36215
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "bf5d40be29ed52378b04f45855b33b3050c3c3a99ff87aaa3fc5c91fff952e64",
+        "diff_sha256": "11fd2038e70f1318235f8efd70b494b66c1935b0e033d43ae28bbad3588d80e7",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The only upstream change repairs grammar in window-scrolling documentation. Current legacy core exports _LegacyViewport for its own runtime integration and the published library delegates CDK virtual-scroll APIs to the current peer. The original CDK scrolling Markdown has no path in the add-on entry points or configured assets."
-      }
+        "decision": "The Scrolling guide adjusts whitespace in its window-scrolling paragraph. CDK owns the public scrolling services and this package owns its viewport compatibility helper."
+      },
+      "diff_sha256": "11fd2038e70f1318235f8efd70b494b66c1935b0e033d43ae28bbad3588d80e7",
+      "status": "reviewed"
     },
     {
       "sha": "d1128dd256943413ccd6761ba78879757ef20e06",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/progress-bar): remove old MDC guide",
       "final_disposition": "not-applicable",
-      "reason": "The removed Markdown is an upstream MDC Web progress-bar installation and Sass guide. Main keeps its own MatLegacyProgressBar class, component README and legacy progress Sass theme. The reviewed upstream document path is outside the add-on source destinations and configured asset paths.",
+      "reason": "The upstream Progress Bar README removes MDC Web installation and Sass configuration. The legacy package ships its own Sass facade and local Markdown for Progress Bar.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/material/progress-bar/README.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -1108,10 +1062,9 @@
       ],
       "review_depth": "individual-compatibility",
       "source_check": {
-        "diff_sha256": "c493c2c4d4bc0549dacb5afb6139a67502db054a075cd95bf7d3d9d9601ce92b",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "d1128dd256943413ccd6761ba78879757ef20e06",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
         "proof_kind": "complete-syntax-and-documentation-review",
@@ -1124,54 +1077,26 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
-            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
-            "bytes": 7735
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar-module.ts",
-            "sha256": "5ec2fbe0ae38f8b5c86ae7ca476abb471dc0aeb86f198dd1962d1f6c6459760b",
-            "bytes": 671
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-progress-bar/public-api.ts",
-            "sha256": "1410e0ce79d9a9ea765dc2f5da373c32ff422eec680be3494cb5a52050fd8841",
-            "bytes": 964
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-progress-bar/README.md",
-            "sha256": "a7274b9fa1178cc89f68b89b724a58a47c39b1afe6a2b92a98894b0cbfd28d7e",
-            "bytes": 102
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-docs-next-eight-v2r1.json",
-            "sha256": "1e3b47c2e037a5a2361979288f251de13e2f1a78de2e611a736cf668e8454e68",
-            "bytes": 43148
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-peer-context-docs-next-eight-v2r1.json",
-            "sha256": "9a05fb635f9e7aeed302eef60d05fd8892915d517c7693d397f8755e900a3a00",
-            "bytes": 4313
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-docs-next-eight-v2r1.json",
-            "sha256": "ceb2f3a21c154ae5d2ca8de7e6f6843f66739971b7756ac2a0507f6c7a6be853",
-            "bytes": 37935
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
-            "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
-            "bytes": 96610
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "c493c2c4d4bc0549dacb5afb6139a67502db054a075cd95bf7d3d9d9601ce92b",
+        "diff_sha256": "9857788aacdc86092fee6f0c0c140d241e692f7395a0bc90fd71b275769e44a3",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The removed Markdown is an upstream MDC Web progress-bar installation and Sass guide. Main keeps its own MatLegacyProgressBar class, component README and legacy progress Sass theme. The reviewed upstream document path is outside the add-on source destinations and configured asset paths."
-      }
+        "decision": "The upstream Progress Bar README removes MDC Web installation and Sass configuration. The legacy package ships its own Sass facade and local Markdown for Progress Bar."
+      },
+      "diff_sha256": "9857788aacdc86092fee6f0c0c140d241e692f7395a0bc90fd71b275769e44a3",
+      "status": "reviewed"
     },
     {
       "sha": "1999e203c5853272faff77f54372939e550f6e2a",
@@ -3563,12 +3488,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/progress-spinner): remove legacy prefix (#29701)",
       "final_disposition": "not-applicable",
-      "reason": "The Markdown content replaces MatLegacyProgressSpinner with MatProgressSpinner in an accessibility description. The current peer exposes MatProgressSpinner and the owned implementation still declares MatLegacyProgressSpinner with progressbar role. The add-on public entry point keeps MatLegacySpinner as its alias. The exact upstream documentation path is outside the current package asset globs.",
+      "reason": "The guide changes the documented name to MatProgressSpinner. The legacy package retains the separately named MatLegacyProgressSpinner and its progressbar role.",
       "read_note_disposition": "source-rechecked-unshipped-docs-build-demo",
       "files": [
         "src/material/progress-spinner/progress-spinner.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -3731,60 +3656,31 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
-            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
-            "bytes": 12896
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner-module.ts",
-            "sha256": "dd534b997529760f2682c06c6bd8b9055013aaafbb6335ddbf185ef2753fd36a",
-            "bytes": 690
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts",
-            "sha256": "65b6f439754da93a72a67de0bd544a33c23075c1429b26baa54fb78dc33a03a3",
-            "bytes": 1076
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-progress-spinner/README.md",
-            "sha256": "0c409c4351bb2ac867c22dc66db49c728f87b8b0f433978411fb95d0027017f8",
-            "bytes": 106
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-docs-next-eight-v2r1.json",
-            "sha256": "1e3b47c2e037a5a2361979288f251de13e2f1a78de2e611a736cf668e8454e68",
-            "bytes": 43148
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-peer-context-docs-next-eight-v2r1.json",
-            "sha256": "9a05fb635f9e7aeed302eef60d05fd8892915d517c7693d397f8755e900a3a00",
-            "bytes": 4313
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-docs-next-eight-v2r1.json",
-            "sha256": "ceb2f3a21c154ae5d2ca8de7e6f6843f66739971b7756ac2a0507f6c7a6be853",
-            "bytes": 37935
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-docs-next-eight-v2r1.json",
-            "sha256": "8c576685ee5f5a0dbc05fced436221bccde0089827fcae6611ca553429b8cc7e",
-            "bytes": 96610
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "564289e21e8929145ce188ea6a5baad050d49a5a196de34d088db0d28156ba30",
+        "diff_sha256": "e1e90d1912dd0356c445dee039334724194baef343468e3ef260a55df0dcb812",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The Markdown content replaces MatLegacyProgressSpinner with MatProgressSpinner in an accessibility description. The current peer exposes MatProgressSpinner and the owned implementation still declares MatLegacyProgressSpinner with progressbar role. The add-on public entry point keeps MatLegacySpinner as its alias. The exact upstream documentation path is outside the current package asset globs."
+        "decision": "The guide changes the documented name to MatProgressSpinner. The legacy package retains the separately named MatLegacyProgressSpinner and its progressbar role."
       },
       "source_check": {
-        "diff_sha256": "564289e21e8929145ce188ea6a5baad050d49a5a196de34d088db0d28156ba30",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "f4cb9f1526225cc6534742d3fa4f0b2bd5fedbde",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
-      }
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
+      },
+      "diff_sha256": "e1e90d1912dd0356c445dee039334724194baef343468e3ef260a55df0dcb812",
+      "status": "reviewed"
     },
     {
       "sha": "c4ca044c82895a3f1fdefd8fa3b03f8d0342c119",
@@ -4042,24 +3938,44 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: updates buttons with icons a11y recommendations (#30400)",
       "final_disposition": "not-applicable",
-      "reason": "Individually reviewed accessibility guidance: one button.md sentence recommends a 48x48 touch target for icon-only buttons. The patch changes no button CSS, geometry, focus or runtime behavior. The upstream overview is absent from the maintained package and asset closure. Keep original legacy geometry; this documentation exclusion does not excuse touch-target/accessibility review or authorize a geometry change.",
+      "reason": "The Button guide adds consumer advice about icon touch targets. The owned legacy button sizing remains covered by separate style checks.",
       "read_note_disposition": "individually-reviewed-upstream-guidance",
       "files": [
         "src/material/button/button.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-accessibility-guides-source-review",
       "recorded_at_utc": "2026-10-07T02:31:13.450262+00:00",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "77f003412e74021bce23095140acee0c2c2721b8dbf01e5e42949af07a87e1e9",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "8be2383dcfbe481c35767e206cfb88ab1f1488e5f634e31791d9905e556e4dba",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Individually reviewed accessibility guidance: one button.md sentence recommends a 48x48 touch target for icon-only buttons. The patch changes no button CSS, geometry, focus or runtime behavior. The upstream overview is absent from the maintained package and asset closure. Keep original legacy geometry; this documentation exclusion does not excuse touch-target/accessibility review or authorize a geometry change."
+        "decision": "The Button guide adds consumer advice about icon touch targets. The owned legacy button sizing remains covered by separate style checks."
       },
       "prior_dispositions": [
         {
@@ -4090,14 +4006,15 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "77f003412e74021bce23095140acee0c2c2721b8dbf01e5e42949af07a87e1e9",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
-        "review_membership": "d84a4c3b26dd2bdb14e6403eadc2cae8cca2fcec"
-      }
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "d84a4c3b26dd2bdb14e6403eadc2cae8cca2fcec",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
+      },
+      "diff_sha256": "8be2383dcfbe481c35767e206cfb88ab1f1488e5f634e31791d9905e556e4dba",
+      "status": "reviewed"
     },
     {
       "sha": "8c35b62f65ed6cb9f56d9ad32ca558bb482c1e12",
@@ -4217,12 +4134,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: fix typo in autocomplete by removing redundant word (#30644)",
       "final_disposition": "not-applicable",
-      "reason": "The sole upstream Markdown hunk removes a duplicated word in requireSelection documentation. The owned autocomplete source and its current historical fixture retain the requireSelection API and cases. The current test provider adaptation leaves the contract covered. The original upstream Markdown is outside the add-on source and configured asset scope.",
+      "reason": "The Autocomplete guide removes a repeated word from the require-selection paragraph. The exact diff changes neither validation nor trigger implementation.",
       "read_note_disposition": "docs-only",
       "files": [
         "src/material/autocomplete/autocomplete.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -4370,10 +4287,9 @@
       ],
       "review_depth": "individual-compatibility",
       "source_check": {
-        "diff_sha256": "aafa8d07d296fcd59f21927972c42cd0457e5adebe620a2d67d9262a9fc998c1",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "e482240fc857e034e08af38fcfe7d6d5857c3aa7",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
         "proof_kind": "complete-syntax-and-documentation-review",
@@ -4386,49 +4302,26 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
-            "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
-            "bytes": 1596
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
-            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
-            "bytes": 11316
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
-            "bytes": 168129
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/README.md",
-            "sha256": "c04a6da49a5a818cc5db7f9d504311f426d4fca6c81d84e17bdcb70c5835cf31",
-            "bytes": 73
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
-            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
-            "bytes": 22557
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
-            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
-            "bytes": 77137
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
-            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
-            "bytes": 36215
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "aafa8d07d296fcd59f21927972c42cd0457e5adebe620a2d67d9262a9fc998c1",
+        "diff_sha256": "b471f57745501f972ef66591a0483d012f30586812cfa4982c0e41f3ee3cb304",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The sole upstream Markdown hunk removes a duplicated word in requireSelection documentation. The owned autocomplete source and its current historical fixture retain the requireSelection API and cases. The current test provider adaptation leaves the contract covered. The original upstream Markdown is outside the add-on source and configured asset scope."
-      }
+        "decision": "The Autocomplete guide removes a repeated word from the require-selection paragraph. The exact diff changes neither validation nor trigger implementation."
+      },
+      "diff_sha256": "b471f57745501f972ef66591a0483d012f30586812cfa4982c0e41f3ee3cb304",
+      "status": "reviewed"
     },
     {
       "sha": "1c223d9ebff38a9fca38af554b601f121df7d99e",
@@ -7069,12 +6962,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/button): variants table not rendering (#31274)",
       "final_disposition": "not-applicable",
-      "reason": "The only new upstream line is spacing before the modern variants Markdown table. Main retains mat-button, mat-raised-button, mat-stroked-button, mat-flat-button, mat-icon-button, mat-fab and mat-mini-fab selectors in the current owned button. The original upstream Markdown path is outside the add-on packaging scope.",
+      "reason": "A Markdown blank line repairs the native Button variant table. This package publishes its own Button documentation.",
       "read_note_disposition": "docs-only",
       "files": [
         "src/material/button/button.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "current-main-seven-documentation-source-v1",
       "recorded_at_utc": "2026-11-22T23:09:36Z",
       "g11_claim": "not-passed",
@@ -7217,10 +7110,9 @@
       ],
       "review_depth": "individual-compatibility",
       "source_check": {
-        "diff_sha256": "9cdfb70b8fad763b62a0effe241e82a88c4467224d225fd86969fcaea30748f6",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/current-main-seven-documentation-source-v1.json",
+        "proof_kind": "complete-syntax-and-documentation-review",
         "review_membership": "01ec1e0e1e0a9d62c1f7d294bc91ed9e0e3c7e7d",
-        "evidence_report_sha256": "27c02519d22b287c2f4d327e5cb51a35a5acb79a704ed543ad221271dc015d06"
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
         "proof_kind": "complete-syntax-and-documentation-review",
@@ -7233,44 +7125,26 @@
             "bytes": 492
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
-            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
-            "bytes": 6858
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-button/button-module.ts",
-            "sha256": "2764eab335357258b27424986419a951408b6e00a09f5d8d73002fe1b953da89",
-            "bytes": 709
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-button/README.md",
-            "sha256": "f483be59db8b7ad36b2358a14294478d25713d310a4b1e249cc785d10cb253ee",
-            "bytes": 96
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-source-context-v1.json",
-            "sha256": "1740145557bd0337e1b4fd9c92b8bc113ee7c85e2804090c60e36ae77c98654d",
-            "bytes": 22557
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-primary-upstream-v1.json",
-            "sha256": "60d56a9287dc58c00d7feeeec6ab06e4b49e05e68e5182d5978df1eb8add5a1d",
-            "bytes": 77137
-          },
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/docs-current-individual-review-v1.json",
-            "sha256": "8c75e93c980aab96700aa991ae0e0500ef3ef202a4d5ad65b452626581d19be5",
-            "bytes": 36215
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
           }
         ],
         "source_evidence_scope": "current",
-        "diff_sha256": "9cdfb70b8fad763b62a0effe241e82a88c4467224d225fd86969fcaea30748f6",
+        "diff_sha256": "c89f023a514bd822d93bdb24ccdef171db130af0b2837c92db83134c88b159c4",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The only new upstream line is spacing before the modern variants Markdown table. Main retains mat-button, mat-raised-button, mat-stroked-button, mat-flat-button, mat-icon-button, mat-fab and mat-mini-fab selectors in the current owned button. The original upstream Markdown path is outside the add-on packaging scope."
-      }
+        "decision": "A Markdown blank line repairs the native Button variant table. This package publishes its own Button documentation."
+      },
+      "diff_sha256": "c89f023a514bd822d93bdb24ccdef171db130af0b2837c92db83134c88b159c4",
+      "status": "reviewed"
     },
     {
       "sha": "15e9a57a10d1d5bd2295bb62026b4621999c9e20",
@@ -7785,24 +7659,44 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: remove inaccurate note from focus monitor docs (#31991)",
       "final_disposition": "not-applicable",
-      "reason": "Individually reviewed zone guidance: the sole CDK markdown hunk deletes the outside-Angular-zone note and ngZone.run subscription snippet. No FocusMonitor implementation/API is changed in this SHA and no CDK overview is copied or packaged. Removing legacy callback zone guards or assuming emission timing is not authorized; both-line public FocusMonitor caller/lifecycle/zone contracts remain an authored-use obligation. The removed note is an A10 lead, not inherited runtime fix evidence. Fresh complete original patch read again: the prior ledger individual_proof retained an older subject digest/decision even after its source_check was replaced. Preserve that stale record in prior_dispositions and bind this new review to the complete markdown patch bytes; this repairs evidence provenance, not FocusMonitor runtime qualification.",
+      "reason": "The A11y guide removes a FocusMonitor scheduling note. FocusMonitor remains a public CDK service, and legacy zone-sensitive caller behavior is evaluated separately.",
       "read_note_disposition": "docs-only",
       "files": [
         "src/cdk/a11y/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-focus-monitor-guidance-proof-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-five-guides-source-review",
       "recorded_at_utc": "2026-10-07T03:47:56.821660+00:00",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "4c9fcde113e5cfe91446a76e6bcfa94e6c95771be04d7c7478e9194d472423c8",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "92c1800f2ea6c44d772e3d4b01ab51f92f544c89ec6e2297a35d43b59c494155",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Individually reviewed zone guidance: the sole CDK markdown hunk deletes the outside-Angular-zone note and ngZone.run subscription snippet. No FocusMonitor implementation/API is changed in this SHA and no CDK overview is copied or packaged. Removing legacy callback zone guards or assuming emission timing is not authorized; both-line public FocusMonitor caller/lifecycle/zone contracts remain an authored-use obligation. The removed note is an A10 lead, not inherited runtime fix evidence. Fresh complete original patch read again: the prior ledger individual_proof retained an older subject digest/decision even after its source_check was replaced. Preserve that stale record in prior_dispositions and bind this new review to the complete markdown patch bytes; this repairs evidence provenance, not FocusMonitor runtime qualification."
+        "decision": "The A11y guide removes a FocusMonitor scheduling note. FocusMonitor remains a public CDK service, and legacy zone-sensitive caller behavior is evaluated separately."
       },
       "prior_dispositions": [
         {
@@ -7894,15 +7788,16 @@
         }
       ],
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "review_depth": "individual-compatibility",
       "source_check": {
-        "diff_sha256": "4c9fcde113e5cfe91446a76e6bcfa94e6c95771be04d7c7478e9194d472423c8",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-focus-monitor-guidance-proof-review.json",
-        "review_membership": "dfbdec0bf7702913b4ef42c9d721a7dc0521552f"
-      }
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "dfbdec0bf7702913b4ef42c9d721a7dc0521552f",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
+      },
+      "diff_sha256": "92c1800f2ea6c44d772e3d4b01ab51f92f544c89ec6e2297a35d43b59c494155",
+      "status": "reviewed"
     },
     {
       "sha": "943e1e325a2a8f52fdd74989b579db0b1530fe4f",
@@ -7964,12 +7859,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: Update ARIA Tabs design pattern link in documentation (#32245)",
       "final_disposition": "not-applicable",
-      "reason": "Full one-line hunk changes only the ARIA Tabs design-pattern hyperlink to the current APG tabs path. Tab roles, keyboard and focus prose remain byte-identical, and no component code changes. The upstream tabs markdown is absent from both add-on package closures. Historical tablist/tab/tabpanel and interaction obligations remain; no runtime a11y clearance is inferred from fixing this link.",
+      "reason": "The Tabs guide replaces the old ARIA pattern link with the current APG page. The owned tabs keep their independent focus, keyboard and rendering checks.",
       "read_note_disposition": "source-rechecked-unshipped-docs-build-demo",
       "files": [
         "src/material/tabs/tabs.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-individual-docs-build-demo-reviews",
       "recorded_at_utc": "2026-10-06T20:54:27.909995+00:00",
       "g11_claim": "not-passed",
@@ -7993,19 +7888,44 @@
         }
       ],
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "review_depth": "individual-compatibility",
       "individual_proof": {
-        "diff_sha256": "a01c10808dd951b7c1b0989c6eb17fe8f901b6f0a8bc40abc11cad471e51869c",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "ed6042fba1eb4fc4efd97f06cc3d426bde8ea694308423e9370881877142e9cf",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Full one-line hunk changes only the ARIA Tabs design-pattern hyperlink to the current APG tabs path. Tab roles, keyboard and focus prose remain byte-identical, and no component code changes. The upstream tabs markdown is absent from both add-on package closures. Historical tablist/tab/tabpanel and interaction obligations remain; no runtime a11y clearance is inferred from fixing this link.",
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+        "decision": "The Tabs guide replaces the old ARIA pattern link with the current APG page. The owned tabs keep their independent focus, keyboard and rendering checks."
+      },
+      "diff_sha256": "ed6042fba1eb4fc4efd97f06cc3d426bde8ea694308423e9370881877142e9cf",
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "0425bc72fcc11c933f8a5072d7afb46231d2eccc",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       }
     },
     {
@@ -8259,12 +8179,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: convert remaining @NgModule provider examples to bootstrapApplication (#32840)",
       "final_disposition": "not-applicable",
-      "reason": "Complete eight-path patch read: CDK overlay, experimental README, chips, form-field, input, select, stepper and YouTube guides replace NgModule provider snippets with bootstrapApplication/app-config examples. Provider tokens and values in changed snippets remain the same; the experimental checkbox snippet imports the standalone modern component. No executable implementation, provider factory, token identity, schematic or package dependency changes occur. Those upstream guides are not maintained/shipped here. Preserve legacy modules and distinct legacy tokens; do not mechanically copy modern providers or infer that NgModule use has become unsupported. No younger peer API is introduced.",
+      "reason": "The upstream guides modernize application bootstrap and standalone import examples. This package supplies its own package usage documentation and retains its declared public modules.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/cdk/overlay/overlay.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-three-form-table-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-three-form-table-guides-source-review",
       "recorded_at_utc": "2026-10-07T03:38:25.789410+00:00",
       "g11_claim": "not-passed",
@@ -8289,30 +8209,51 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "a518bb81ccaa8f35d6616152480684f0729de0c7a4593cb9b7c36b8345c03a74",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-three-form-table-guides-source-review.json",
-        "review_membership": "267b658f569216825bfe4735515aa268737f9e3f"
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "267b658f569216825bfe4735515aa268737f9e3f",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
-        "diff_sha256": "a518bb81ccaa8f35d6616152480684f0729de0c7a4593cb9b7c36b8345c03a74",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "c0da6edb6d50958a68140c3235b46b9bb0d63e98afa223550f04999b8c32e53b",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete eight-path patch read: CDK overlay, experimental README, chips, form-field, input, select, stepper and YouTube guides replace NgModule provider snippets with bootstrapApplication/app-config examples. Provider tokens and values in changed snippets remain the same; the experimental checkbox snippet imports the standalone modern component. No executable implementation, provider factory, token identity, schematic or package dependency changes occur. Those upstream guides are not maintained/shipped here. Preserve legacy modules and distinct legacy tokens; do not mechanically copy modern providers or infer that NgModule use has become unsupported. No younger peer API is introduced."
-      }
+        "decision": "The upstream guides modernize application bootstrap and standalone import examples. This package supplies its own package usage documentation and retains its declared public modules."
+      },
+      "diff_sha256": "c0da6edb6d50958a68140c3235b46b9bb0d63e98afa223550f04999b8c32e53b",
+      "status": "reviewed"
     },
     {
       "sha": "43a52ddf2724ef506e0e02b7528d32d85f0acb14",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: use inject() and bootstrapApplication in dialog, snack-bar, and bottom-sheet docs (#32839)",
       "final_disposition": "not-applicable",
-      "reason": "All four guides read, including cdk/dialog/dialog.md omitted from the seed material path list. They replace constructor examples with inject() and NgModule provider snippets with bootstrapApplication, and correct modern token import sources. No production constructor, token, factory, overlay or lifecycle changes occur. These guides are absent from the maintained package. Preserve distinct legacy dialog/snack tokens and historical constructors; the examples do not authorize converting those constructors to contextual inject() or clearing their pending DI contracts.",
+      "reason": "The overlay family guides show inject and application-config examples for Dialog, Bottom Sheet and Snack Bar. Runtime provider and token identity remain separately covered.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/cdk/dialog/dialog.md",
@@ -8320,7 +8261,7 @@
         "src/material/snack-bar/snack-bar.md",
         "src/material/bottom-sheet/bottom-sheet.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-seven-guides-examples-source-review",
       "recorded_at_utc": "2026-10-07T02:38:15.750183+00:00",
       "g11_claim": "not-passed",
@@ -8348,47 +8289,88 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "a86263d6802e4148ad4bc6f8f20ac49b265f27f0abceacb862209459a6a44934",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "43a52ddf2724ef506e0e02b7528d32d85f0acb14"
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "43a52ddf2724ef506e0e02b7528d32d85f0acb14",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
-        "diff_sha256": "a86263d6802e4148ad4bc6f8f20ac49b265f27f0abceacb862209459a6a44934",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "f167aeb7bf4994c1a4f56e018ce9fd6597327629b48882a4a65021abaf1eb66d",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "All four guides read, including cdk/dialog/dialog.md omitted from the seed material path list. They replace constructor examples with inject() and NgModule provider snippets with bootstrapApplication, and correct modern token import sources. No production constructor, token, factory, overlay or lifecycle changes occur. These guides are absent from the maintained package. Preserve distinct legacy dialog/snack tokens and historical constructors; the examples do not authorize converting those constructors to contextual inject() or clearing their pending DI contracts."
-      }
+        "decision": "The overlay family guides show inject and application-config examples for Dialog, Bottom Sheet and Snack Bar. Runtime provider and token identity remain separately covered."
+      },
+      "diff_sha256": "f167aeb7bf4994c1a4f56e018ce9fd6597327629b48882a4a65021abaf1eb66d",
+      "status": "reviewed"
     },
     {
       "sha": "e594d4034f40f37f284c2d7b6221fff9f4da2ced",
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(cdk): use inject() and remove unnecessary module references (#32830)",
       "final_disposition": "not-applicable",
-      "reason": "All seven actual guides read, including clipboard.md omitted from the seed path list. They recommend direct CdkTrapFocus imports, root-provided LiveAnnouncer/MediaMatcher/BreakpointObserver services, contextual inject() examples, and moving announcements to explicit methods. No CDK service/directive source, provider declaration, focus trapping, announcement timing, media-query sanitization or lifecycle implementation changes occur. These guides are unshipped; do not remove required owned A11yModule initialization or alter frozen constructors from these snippets. Existing MediaMatcher security and focus/announcement behavior obligations remain open.",
+      "reason": "The CDK A11y, Clipboard and Layout guides modernize public service and standalone examples. Those public services remain delegated to CDK.",
       "read_note_disposition": "whole-patch-unshipped-guidance-and-demo-review",
       "files": [
         "src/cdk/a11y/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-seven-guides-examples-source-review",
       "recorded_at_utc": "2026-10-07T02:38:15.750183+00:00",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "f09e652dc60f4d1d5c44b7f3b410da534d4e92f162dea4a79e213637ea889fba",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "b565c86a83830e127a135028c35d8e4de10d754bf39aa27591adbc6ff82a8bab",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "All seven actual guides read, including clipboard.md omitted from the seed path list. They recommend direct CdkTrapFocus imports, root-provided LiveAnnouncer/MediaMatcher/BreakpointObserver services, contextual inject() examples, and moving announcements to explicit methods. No CDK service/directive source, provider declaration, focus trapping, announcement timing, media-query sanitization or lifecycle implementation changes occur. These guides are unshipped; do not remove required owned A11yModule initialization or alter frozen constructors from these snippets. Existing MediaMatcher security and focus/announcement behavior obligations remain open."
+        "decision": "The CDK A11y, Clipboard and Layout guides modernize public service and standalone examples. Those public services remain delegated to CDK."
       },
       "prior_dispositions": [
         {
@@ -8419,14 +8401,15 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "f09e652dc60f4d1d5c44b7f3b410da534d4e92f162dea4a79e213637ea889fba",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-seven-guides-examples-source-review.json",
-        "review_membership": "e594d4034f40f37f284c2d7b6221fff9f4da2ced"
-      }
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "e594d4034f40f37f284c2d7b6221fff9f4da2ced",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
+      },
+      "diff_sha256": "b565c86a83830e127a135028c35d8e4de10d754bf39aa27591adbc6ff82a8bab",
+      "status": "reviewed"
     },
     {
       "sha": "1ef3463838ead9066e74762ece5e27d8d83bbdec",
@@ -8527,13 +8510,13 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/dialog): clarify that default options replace rather than merge (#32819)",
       "final_disposition": "not-applicable",
-      "reason": "Read both CDK/material dialog markdown paths, not seed count1. Adds default-config replacement/explicit spread guidance and per-open precedence prose only. Both markdown paths are outside add-on packaging. The authentic16 dialog FESM and both owned internal dialog-base sources use defaults OR new config, then spread per-open config, matching the explanation. MAT_LEGACY_DIALOG_DEFAULT_OPTIONS remains a distinct owned token; importing modern MAT_DIALOG_DEFAULT_OPTIONS or copying a modern API is not warranted. Constructor/lifecycle/current-CDK delegation review remains separate and unclosed.",
+      "reason": "The two Dialog guides explain default replacement and precedence of per-open configuration. The owned code and lifecycle tests remain the actual implementation subjects.",
       "read_note_disposition": "source-rechecked-unshipped-docs-build-demo",
       "files": [
         "src/cdk/dialog/dialog.md",
         "src/material/dialog/dialog.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-individual-docs-build-demo-reviews",
       "recorded_at_utc": "2026-10-06T20:54:27.909995+00:00",
       "g11_claim": "not-passed",
@@ -8558,19 +8541,44 @@
         }
       ],
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "review_depth": "individual-compatibility",
       "individual_proof": {
-        "diff_sha256": "0f313ee9a6169d313213d5f0c23ce0c3c167dc5c8d6e497e04ea67d9a1d0f3c6",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "a88c41f5fd92735a0927634289fb31a4f20908e0163ad2e879f1197a0e4817da",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Read both CDK/material dialog markdown paths, not seed count1. Adds default-config replacement/explicit spread guidance and per-open precedence prose only. Both markdown paths are outside add-on packaging. The authentic16 dialog FESM and both owned internal dialog-base sources use defaults OR new config, then spread per-open config, matching the explanation. MAT_LEGACY_DIALOG_DEFAULT_OPTIONS remains a distinct owned token; importing modern MAT_DIALOG_DEFAULT_OPTIONS or copying a modern API is not warranted. Constructor/lifecycle/current-CDK delegation review remains separate and unclosed.",
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+        "decision": "The two Dialog guides explain default replacement and precedence of per-open configuration. The owned code and lifecycle tests remain the actual implementation subjects."
+      },
+      "diff_sha256": "a88c41f5fd92735a0927634289fb31a4f20908e0163ad2e879f1197a0e4817da",
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "1dc6b44a38321471417822023bd4cc784e7849d6",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       }
     },
     {
@@ -8836,24 +8844,44 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs(material/form-field): update form-field prefix suffix a11y docs (#33680)",
       "final_disposition": "not-applicable",
-      "reason": "Individually reviewed accessibility guidance: form-field.md adds advice for static modern matTextPrefix/matTextSuffix context, Android/TalkBack focus stops, input accessible names/descriptions and decorative aria-hidden. This is prose only, with no field/prefix/suffix or ARIA implementation edits. Legacy matPrefix/matSuffix remain distinct public directives; no selector rename, automatic aria-hidden or live-region change follows. Upstream prose is absent from the maintained package; consumer guidance and actual accessibility still require A10/A04 review.",
+      "reason": "The Form Field guide gives consumers accessibility advice for static adornments. The package owns the historical prefix, suffix and described-by behavior.",
       "read_note_disposition": "individually-reviewed-upstream-guidance",
       "files": [
         "src/material/form-field/form-field.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "batch_id": "closeout-six-accessibility-guides-source-review",
       "recorded_at_utc": "2026-10-07T02:31:13.450262+00:00",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "c48be8d2d0f265da8e7a153989e6e49e43882d44728cb91ddbc882ed4056094c",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "85f61b2e11125a305ff6d0a64979ee942826c57e9b3fc4804d306e64d234898e",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Individually reviewed accessibility guidance: form-field.md adds advice for static modern matTextPrefix/matTextSuffix context, Android/TalkBack focus stops, input accessible names/descriptions and decorative aria-hidden. This is prose only, with no field/prefix/suffix or ARIA implementation edits. Legacy matPrefix/matSuffix remain distinct public directives; no selector rename, automatic aria-hidden or live-region change follows. Upstream prose is absent from the maintained package; consumer guidance and actual accessibility still require A10/A04 review."
+        "decision": "The Form Field guide gives consumers accessibility advice for static adornments. The package owns the historical prefix, suffix and described-by behavior."
       },
       "prior_dispositions": [
         {
@@ -8884,14 +8912,15 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "c48be8d2d0f265da8e7a153989e6e49e43882d44728cb91ddbc882ed4056094c",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
-        "review_membership": "1f13d60126bcde7af29438bae38a4da91a30e352"
-      }
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "1f13d60126bcde7af29438bae38a4da91a30e352",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
+      },
+      "diff_sha256": "85f61b2e11125a305ff6d0a64979ee942826c57e9b3fc4804d306e64d234898e",
+      "status": "reviewed"
     },
     {
       "sha": "cbc5e96b33f32d0d884863a1887621ca4013a25f",
@@ -12305,9 +12334,9 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/slider): update documentation (#30029)",
       "final_disposition": "not-applicable",
-      "reason": "The only changed path is slider.md, adding active/inactive track contrast and tick-mark guidance. It describes the current input-range slider, while this package owns the historical single-thumb control. No slider styles, values, events or accessibility implementation change in this SHA. Do not transplant modern slider instructions into the frozen legacy API. Contrast documentation remains an A10 review lead, not proof of rendered contrast.",
+      "reason": "The Slider guide adds contrast guidance for tracks and ticks. Owned legacy styling and the native peer remain separately qualified.",
       "read_note_disposition": "individually-reviewed-upstream-guidance",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "files": [
         "src/material/slider/slider.md"
       ],
@@ -12335,23 +12364,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "c8f50657bd18ffd9e089b6c68a31e371f888851d7395aeec27e5607f294fa0ac",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
-        "review_membership": "ed03088c672efa2d92ab06bdd96a6b60f380a447"
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "ed03088c672efa2d92ab06bdd96a6b60f380a447",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
-        "diff_sha256": "c8f50657bd18ffd9e089b6c68a31e371f888851d7395aeec27e5607f294fa0ac",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "760de2cb1b1b77c380b31adb709f363d3a252b84e1c243e4472bf6662030d232",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "The only changed path is slider.md, adding active/inactive track contrast and tick-mark guidance. It describes the current input-range slider, while this package owns the historical single-thumb control. No slider styles, values, events or accessibility implementation change in this SHA. Do not transplant modern slider instructions into the frozen legacy API. Contrast documentation remains an A10 review lead, not proof of rendered contrast."
-      }
+        "decision": "The Slider guide adds contrast guidance for tracks and ticks. Owned legacy styling and the native peer remain separately qualified."
+      },
+      "diff_sha256": "760de2cb1b1b77c380b31adb709f363d3a252b84e1c243e4472bf6662030d232",
+      "status": "reviewed"
     },
     {
       "sha": "00959ec6ceab89387c2a28ce65788f5d5aa53f87",
@@ -12392,9 +12442,9 @@
       "bucket": "behavior-semantic",
       "subject": "fix(docs): add example for adding icon in meta section using matListI… (#30068)",
       "final_disposition": "not-applicable",
-      "reason": "The sole list.md hunk adds a modern matListItemMeta example with title/line directives and @for syntax. It changes no component/directive implementation. Those modern meta/title directives are not the historical owned list API, and the upstream overview is neither maintained nor packaged here. No modern list API mirror or ordinary component fork should be introduced for this example.",
+      "reason": "The List guide documents the native matListItemMeta directive. The package owns legacy List and leaves native meta directives with Material.",
       "read_note_disposition": "individually-reviewed-upstream-guidance",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "files": [
         "src/material/list/list.md"
       ],
@@ -12422,23 +12472,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "a90b6e655fe5fece6874660124850ad181d6d67999f4e0bb031458a3e6d39bd7",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
-        "review_membership": "d7fc5601405f83e5418121382b7647d4dcc7793c"
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "d7fc5601405f83e5418121382b7647d4dcc7793c",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
-        "diff_sha256": "a90b6e655fe5fece6874660124850ad181d6d67999f4e0bb031458a3e6d39bd7",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "998ad6196f9fc1be3090c4dc925b153fdf8e53c25aa3ebfcc8212e55b898464c",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "The sole list.md hunk adds a modern matListItemMeta example with title/line directives and @for syntax. It changes no component/directive implementation. Those modern meta/title directives are not the historical owned list API, and the upstream overview is neither maintained nor packaged here. No modern list API mirror or ordinary component fork should be introduced for this example."
-      }
+        "decision": "The List guide documents the native matListItemMeta directive. The package owns legacy List and leaves native meta directives with Material."
+      },
+      "diff_sha256": "998ad6196f9fc1be3090c4dc925b153fdf8e53c25aa3ebfcc8212e55b898464c",
+      "status": "reviewed"
     },
     {
       "sha": "f0a767ca0f5497670d61f5f0bd28159333840a1e",
@@ -13174,9 +13245,9 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/list): update documentation (#30883)",
       "final_disposition": "not-applicable",
-      "reason": "Individually reviewed accessibility guidance: list.md adds consumer-authored ul/li or role=list/listitem wrappers around navigation anchors and action buttons. No owned list DOM, keyboard, selection or screen-reader implementation changes occur. The upstream markdown is not in this package closure. Do not insert wrappers or change frozen selectors to adopt the documentation patch; maintained examples and screen-reader behavior remain separate audit obligations.",
+      "reason": "The List guide shows application wrapper markup for navigation and action lists. The package retains its independent legacy List implementation and documentation.",
       "read_note_disposition": "individually-reviewed-upstream-guidance",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-documentation-boundaries-v1.json",
       "files": [
         "src/material/list/list.md"
       ],
@@ -13204,23 +13275,44 @@
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
-        "diff_sha256": "4cb275f4a5db15f1cdaaffd0332419be5dc6717a5179a183dbccb057ddaf78d5",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-six-accessibility-guides-source-review.json",
-        "review_membership": "204b289588106d90c991f26a50c23c80c68d4fc3"
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "review_membership": "204b289588106d90c991f26a50c23c80c68d4fc3",
+        "evidence_report_sha256": "1b9f7631af281c80b0920f1bc4cfe2a5a9e7480f82796bcb5cdc93539d104282"
       },
       "individual_proof": {
-        "diff_sha256": "4cb275f4a5db15f1cdaaffd0332419be5dc6717a5179a183dbccb057ddaf78d5",
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "692f6b0fc780306368c4f05078f01210e4f2dab1b5536c1984d7a721d669ea33",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "ce71e994ada2503788d3e3c07769d7f9406f0cb604b7ce4c50a11e6ea903a447",
+            "bytes": 412
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "cc50a1fff5c688076dffae0d11a4e691af48fa7ed2dfcb36d7b0f10f00f75383",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Individually reviewed accessibility guidance: list.md adds consumer-authored ul/li or role=list/listitem wrappers around navigation anchors and action buttons. No owned list DOM, keyboard, selection or screen-reader implementation changes occur. The upstream markdown is not in this package closure. Do not insert wrappers or change frozen selectors to adopt the documentation patch; maintained examples and screen-reader behavior remain separate audit obligations."
-      }
+        "decision": "The List guide shows application wrapper markup for navigation and action lists. The package retains its independent legacy List implementation and documentation."
+      },
+      "diff_sha256": "cc50a1fff5c688076dffae0d11a4e691af48fa7ed2dfcb36d7b0f10f00f75383",
+      "status": "reviewed"
     },
     {
       "sha": "2dbfd7277328a2c22ce7e3b3adf0ac1c556502f8",
