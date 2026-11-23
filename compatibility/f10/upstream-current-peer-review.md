@@ -18,6 +18,12 @@ Four changed files in the marker-clusterer patch belong to the deprecated and cu
 
 The async setup and fixture reuse refactors touch 54 test-file paths across two patches. Every changed path is a `.spec.ts` file. The retained Material 16 tests use the legacy runner and its own fixture inventory. [Upstream async setup changes](https://github.com/angular/components/commit/ce92a4d3f9032b80bda8c3113a41ab943401bca9) · [Upstream fixture reuse changes](https://github.com/angular/components/commit/278e05d5666d63339fabf0cda475e20ff2cd98bc)
 
+## Upstream workspace build tooling
+
+Seven cutoff commits update the Angular Components Bazel version, module graph or lock. Two pin Node 22.23.3 and then 22.23.4 for the upstream workspace. This release builds through `scripts/pack-library.mjs` in the pinned Chainman environment with Node 24.22.3 and pnpm 12.21.0. The published consumer Node ranges come from the library manifest and the consumer floor tests. [Upstream Bazel update](https://github.com/angular/components/commit/4343b246038282887c0f2325b9c8f87d7b0e3045)
+
+Two further changes remove an obsolete Angular Components caretaker command and set dependency verification to warn when running upstream pnpm commands. The local workspace uses exact tool pins and checks lockfile supply-chain metadata under its own release policy. [Upstream caretaker cleanup](https://github.com/angular/components/commit/46f61fe01efe3d0cf5f85a6d59584ff01e4039f3) · [Upstream pnpm setting](https://github.com/angular/components/commit/270ece87aa66d7a58d51d67042d56aa2c453726e)
+
 ## Stepper icon-shape token
 
 **Disposition for `9fb490792ecd2dc528c9c97769f71cbeb9a6b708` on main:** delegate icon shape to the installed Material Stepper. The upstream patch moves the literal border radius into a token slot, with a 50% M2 setting and the M3 full-corner setting. The legacy package ships the M2 Sass bridge and uses the peer component's runtime styles. Its bridge deliberately supplies the shared token set accepted by both peer releases. An unconditional `header-icon-shape` override would cause the 22.1.7 Sass compiler path to fail. The latest peer supports its own `mat.stepper-overrides` mixin for consumers who require 22.3.0. [Upstream patch](https://github.com/angular/components/commit/9fb490792ecd2dc528c9c97769f71cbeb9a6b708).
