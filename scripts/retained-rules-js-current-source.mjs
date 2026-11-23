@@ -73,11 +73,14 @@ export function retainedRulesJsBuildCurrentSource({root=process.cwd(),read,line=
   current.candidate_context.product_member_count=source.products.length;
   const productPaths = current.candidate_context.product_members.map(ref=>ref.path);
   current.candidate_context.tracked_product_paths_sha256=hash(productPaths.join('\n')+'\n');
-  // The retained source context already authenticates the new local hint allocator.
-  // Compare the previous exact population separately from this one internal source addition.
-  const hintAllocator = 'projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts';
-  assert.equal(productPaths.filter(path=>path===hintAllocator).length, 1);
-  const priorProductPaths = productPaths.filter(path=>path!==hintAllocator);
+  // Retained source identity already authenticates these exact added members.
+  const additions = new Set([
+    'projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts',
+    'projects/ngx-material-legacy/styles/vendor/mdc/LICENSE-APACHE-2.0',
+    'projects/ngx-material-legacy/styles/vendor/mdc/README.md',
+  ]);
+  assert.equal(productPaths.filter(path=>additions.has(path)).length,additions.size);
+  const priorProductPaths = productPaths.filter(path=>!additions.has(path));
   assert.equal(priorProductPaths.length,review.current_product_members);
   assert.equal(hash(priorProductPaths.join('\n')+'\n'),review.current_product_paths_sha256);
   assert.deepEqual(Object.keys(current.candidate_context).filter(key=>
