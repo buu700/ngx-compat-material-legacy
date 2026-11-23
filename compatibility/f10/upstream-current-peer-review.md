@@ -10,6 +10,12 @@ Replaying all 150 parent edges confirmed 668 raw path records. Sixteen new commi
 
 The installation-link change also reached the retained schematics guide. Its old fragment no longer existed in the local getting-started guide. The repaired link resolves to that guide's Install Angular Material heading. [Upstream patch](https://github.com/angular/components/commit/00f35c4eda2732de53db5a6af551656d9b853160), [retained guide](../../guides/schematics.md).
 
+## Generated component tests and Google Maps
+
+The current CDK and Material schematics remove `waitForAsync` from six generated component spec templates. The packed legacy collection exposes only `migrate-legacy`. The library and migration CLI contain zero component-generation templates. [Upstream schematic change](https://github.com/angular/components/commit/8239d0445b5849205f07574c7e46e8b2e28dab37)
+
+Four changed files in the marker-clusterer patch belong to the deprecated and current Google Maps marker clusterers and their tests. The packed library and CLI contain zero `@angular/google-maps` references in their code and manifests. [Upstream Google Maps change](https://github.com/angular/components/commit/52a1ef36c68c763656aeb070bfa9b7fa24905894)
+
 ## Stepper icon-shape token
 
 **Disposition for `9fb490792ecd2dc528c9c97769f71cbeb9a6b708` on main:** delegate icon shape to the installed Material Stepper. The upstream patch moves the literal border radius into a token slot, with a 50% M2 setting and the M3 full-corner setting. The legacy package ships the M2 Sass bridge and uses the peer component's runtime styles. Its bridge deliberately supplies the shared token set accepted by both peer releases. An unconditional `header-icon-shape` override would cause the 22.1.7 Sass compiler path to fail. The latest peer supports its own `mat.stepper-overrides` mixin for consumers who require 22.3.0. [Upstream patch](https://github.com/angular/components/commit/9fb490792ecd2dc528c9c97769f71cbeb9a6b708).
@@ -35,6 +41,8 @@ The clean tarball from that commit has SHA-256 `2ee8c6cc4c85034def2071a2b345b50d
 The [packed Dialog fixture](../../tests/fixtures/dialog-current-peer-inert/consumer.ts) renders an inert button before an ordinary button and records focus at `afterOpened`. It compiled with strict AOT and ran in sandboxed Chromium 158 with the same `2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e` tarball in both consumers. At 22.3.0 the checker rejected the inert button and Dialog focused the ordinary button. At 22.1.7 the checker accepted both buttons as focusable and the active element had no ID when Dialog opened. The accessibility fix is inherited on CDK 22.3.0 and the floor retains the historical limitation. This fixture covers default initial focus. The owned explicitly selected heading and selector paths and anchor wrapping require their own observations.
 
 ## Overlay attachment and navigation
+
+CDK 22.1.7 exports `getAttachedOverlays` from its overlay entry point. CDK 22.3.0 omits that export, and both installed peers expose `Overlay`, `OverlayRef`, `CdkConnectedOverlay` and `FullscreenOverlayContainer`. The packed legacy library and migration CLI contain no reference to `getAttachedOverlays`. [Upstream export change](https://github.com/angular/components/commit/a9cb8a3b0d97eccbde712051465dfb0e1f45d520)
 
 The earlier `b513b50bb44fc17d28e9d022f9eba609d5e4b509` fix runs `CdkConnectedOverlay.positionChange` inside Angular's zone. Packed Legacy Select receives that directive event when settling panel position and scrolling to the active option. Chromium observed the expected zone on both installed peers. Removing the peer wrapper in a control bundle changed the zone used for settling in zoneful apps. Legacy Menu subscribes directly to `FlexibleConnectedPositionStrategy.positionChanges`, where it retains its own zone wrapper for class updates. [Original CDK fix](https://github.com/angular/components/commit/b513b50bb44fc17d28e9d022f9eba609d5e4b509).
 
