@@ -496,6 +496,27 @@ class CurrentSassToolReferences:
             assert slider_owner['path'] == 'scripts/upstream-slider-range-followups.mjs'
             assert [step['commit'] for step in slider_owner['steps']] == [slider_ledger['step']['commit']]
             disposition_ledger['steps'].append(slider_ledger['step'])
+            current_review_ref = dict(path='compatibility/rc/main-current-build-and-test-review-programs-v1.json',
+                sha256='b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71', bytes=3455)
+            current_review_raw = self._member(current_review_ref)
+            current_review = json.loads(current_review_raw)
+            assert current_review['schema_version'] == 1 and current_review['line'] == 'main'
+            assert current_review['role'] == 'main-current-build-and-test-review-program-continuation'
+            assert current_review['source_only'] is True and current_review['artifact_or_audit_admission_granted'] is False
+            review_programs = {row['path']: row for row in current_review['programs']}
+            assert list(review_programs) == ['scripts/retained-current-build-context.mjs',
+                'scripts/retained-current-consolidation-context.mjs', 'scripts/retained-current-context-identity.mjs',
+                'scripts/upstream-test-import-cleanup-evidence.mjs']
+            validator_path = 'scripts/retained-validator-program-source.mjs'
+            current_review_validator = dict(path=validator_path, source_parent='4610c00f1c7ff71c223dd7fc6d28cec6b939b6c2',
+                source_commit='4d82e9e3d40ff9af2bd796caf38132baf41b7e11',
+                before=dict(path=validator_path, sha256='730d15d2aa759e0873c4b7728aab41b98bf4d56018d6fcb44052087f5779a764', bytes=21248),
+                after=dict(path=validator_path, sha256='e1f6c2f802d6f9ca3dbaf8db2352150a316a20646b41cecf9a230dea11147077', bytes=22890))
+            review_programs[validator_path] = current_review_validator
+            review_updates = [dict(path=path, base=step['source_parent'], before=step['before'], steps=[
+                dict(parent=step['source_parent'], commit=step['source_commit'], after=step['after'],
+                    evidence=(current_review['support'] if index == 0 else [current_review_ref] if path == validator_path else []))])
+                for index, (path, step) in enumerate(review_programs.items())]
             matrix_control = json.loads(self._member(dict(path='compatibility/rc/main-current-matrix-control-owner-v1.json',
                 sha256='b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26', bytes=1759)))
             assert matrix_control['schema_version'] == 1 and matrix_control['line'] == 'main'
@@ -508,6 +529,14 @@ class CurrentSassToolReferences:
             assert frozen_inventory_owner['schema_version'] == 1 and frozen_inventory_owner['line'] == 'main'
             assert frozen_inventory_owner['role'] == 'main-current-frozen-inventory-programs'
             assert frozen_inventory_owner['source_only'] is True and frozen_inventory_owner['artifact_or_audit_admission_granted'] is False
+            build_inventory_owner = json.loads(self._member(dict(path='compatibility/rc/main-current-build-test-inventory-owner-v1.json',
+                sha256='06be72468c07d90a50c1eae87fa47820db3e92386755008626adabd0df68cf51', bytes=1009)))
+            assert build_inventory_owner['schema_version'] == 1 and build_inventory_owner['line'] == 'main'
+            assert build_inventory_owner['role'] == 'main-current-build-and-test-inventory-owner-continuation'
+            assert build_inventory_owner['source_only'] is True and build_inventory_owner['artifact_or_audit_admission_granted'] is False
+            assert build_inventory_owner['previous'] == dict(path='compatibility/rc/main-current-frozen-inventory-programs-v1.json',
+                sha256='b7ea8de9181558302fe7aae674b431bf097dd3a77b691b66d3c35f9054a9abbf', bytes=1195)
+            assert build_inventory_owner['step']['before'] == frozen_inventory_owner['step']['after']
             self._member(frozen_inventory_owner['previous'])
             frozen_current_peer = json.loads(self._member(frozen_inventory_owner['frozen']))
             assert frozen_current_peer['role'] == 'main-current-frozen-peer-source-continuation'
@@ -522,7 +551,8 @@ class CurrentSassToolReferences:
                 base=frozen_roster_steps[0]['source_parent'],before=frozen_roster_steps[0]['before'],
                 steps=[dict(parent=row['source_parent'],commit=row['source_commit'],after=row['after'],
                             evidence=[*row['evidence'], *row['support']]) for row in frozen_roster_steps]))
-            for update in [*ledger_continuations['updates'], slider_owner, *matrix_control['updates'], *frozen_updates]:
+            for update in [*ledger_continuations['updates'], slider_owner, *review_updates,
+                    *matrix_control['updates'], *frozen_updates]:
                 path, base, before, steps = (update[key] for key in ('path', 'base', 'before', 'steps'))
                 assert before['path'] == path and steps and path not in self._terminal_sass_readers
                 commits = [step['commit'] for step in steps]
@@ -687,7 +717,7 @@ class CurrentSassToolReferences:
             assert owner_terminal['previous'] == dict(path='compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
                 sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)
             assert len(owner_terminal['steps']) == 2
-            owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step']]
+            owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step'], build_inventory_owner['step']]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
@@ -1013,6 +1043,8 @@ class CurrentSassToolReferences:
                     steps = [*steps, test_programs[member]]
                 if member in layout_retained:
                     steps = [*steps, layout_retained[member]]
+                if member in review_programs:
+                    steps = [*steps, review_programs[member]]
                 refs = [(step['source_parent'], step['before'], step['source_commit'], step['after']) for step in steps]
                 history_start = refs[0][0]
                 actual = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',

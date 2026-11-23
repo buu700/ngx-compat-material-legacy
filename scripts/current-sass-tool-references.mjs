@@ -403,6 +403,26 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(sliderLedger.source_owner.path,'scripts/upstream-slider-range-followups.mjs');
   assert.deepEqual(sliderLedger.source_owner.steps.map(({commit})=>commit),[sliderLedger.step.commit]);
   dispositionLedger.steps.push(sliderLedger.step);
+  const currentReviewRef={path:'compatibility/rc/main-current-build-and-test-review-programs-v1.json',
+   sha256:'b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71',bytes:3455};
+  const currentReview=JSON.parse(member(currentReviewRef));
+  assert.equal(currentReview.schema_version,1);
+  assert.equal(currentReview.role,'main-current-build-and-test-review-program-continuation');
+  assert.equal(currentReview.line,'main');
+  assert.equal(currentReview.source_only,true);
+  assert.equal(currentReview.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(currentReview.programs.map(row=>row.path),['scripts/retained-current-build-context.mjs',
+   'scripts/retained-current-consolidation-context.mjs','scripts/retained-current-context-identity.mjs',
+   'scripts/upstream-test-import-cleanup-evidence.mjs']);
+  const reviewValidatorPath='scripts/retained-validator-program-source.mjs';
+  const reviewValidator={path:reviewValidatorPath,source_parent:'4610c00f1c7ff71c223dd7fc6d28cec6b939b6c2',
+   source_commit:'4d82e9e3d40ff9af2bd796caf38132baf41b7e11',
+   before:{path:reviewValidatorPath,sha256:'730d15d2aa759e0873c4b7728aab41b98bf4d56018d6fcb44052087f5779a764',bytes:21248},
+   after:{path:reviewValidatorPath,sha256:'e1f6c2f802d6f9ca3dbaf8db2352150a316a20646b41cecf9a230dea11147077',bytes:22890}};
+  const cleanReviewRef=({path,sha256,bytes})=>({path,sha256,bytes});
+  const reviewUpdates=[...currentReview.programs,reviewValidator].map(({path,source_parent:parent,source_commit:commit,before,after},index)=>
+   ({path,base:parent,before:cleanReviewRef(before),steps:[{parent,commit,after:cleanReviewRef(after),
+    evidence:index===0 ? currentReview.support : path===reviewValidatorPath ? [currentReviewRef] : []}]}));
   matrixControl=JSON.parse(member({path:'compatibility/rc/main-current-matrix-control-owner-v1.json',
    sha256:'b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26',bytes:1759}));
   assert.equal(matrixControl.schema_version,1);
@@ -418,6 +438,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(frozenInventoryOwner.line,'main');
   assert.equal(frozenInventoryOwner.source_only,true);
   assert.equal(frozenInventoryOwner.artifact_or_audit_admission_granted,false);
+  const buildInventoryOwner=JSON.parse(member({path:'compatibility/rc/main-current-build-test-inventory-owner-v1.json',
+   sha256:'06be72468c07d90a50c1eae87fa47820db3e92386755008626adabd0df68cf51',bytes:1009}));
+  assert.equal(buildInventoryOwner.schema_version,1);
+  assert.equal(buildInventoryOwner.role,'main-current-build-and-test-inventory-owner-continuation');
+  assert.equal(buildInventoryOwner.line,'main');
+  assert.equal(buildInventoryOwner.source_only,true);
+  assert.equal(buildInventoryOwner.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(buildInventoryOwner.previous,{path:'compatibility/rc/main-current-frozen-inventory-programs-v1.json',
+   sha256:'b7ea8de9181558302fe7aae674b431bf097dd3a77b691b66d3c35f9054a9abbf',bytes:1195});
+  assert.deepEqual(buildInventoryOwner.step.before,frozenInventoryOwner.step.after);
   member(frozenInventoryOwner.previous);
   const frozenCurrentPeer=JSON.parse(member(frozenInventoryOwner.frozen));
   assert.equal(frozenCurrentPeer.role,'main-current-frozen-peer-source-continuation');
@@ -430,7 +460,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    steps:frozenRosterSteps.map(({source_parent,source_commit,after,evidence,support})=>
     ({parent:source_parent,commit:source_commit,after,evidence:[...evidence,...support]}))};
   for(const {path,base,before,steps} of [...ledgerContinuations.updates,sliderLedger.source_owner,
-   ...matrixControl.updates,...frozenProgramUpdates,frozenRosterUpdate]){
+   ...reviewUpdates,...matrixControl.updates,...frozenProgramUpdates,frozenRosterUpdate]){
    assert.equal(before.path,path);
    assert.ok(steps.length);
    assert.ok(!terminalSassReaders.has(path));
@@ -653,7 +683,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(ownerTerminal.previous,{path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
    sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772});
   assert.equal(ownerTerminal.steps.length,2);
-  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step];
+  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step];
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'),
    [...history.map(row => row.commit),ownerRuntime.commit,...ownerTransitions.map(row=>row.commit)]);
@@ -688,11 +718,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
   assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),frozenInventoryOwner.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),buildInventoryOwner.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size, frozenInventoryOwner.bound_inputs);
+  assert.equal(inventoryBound.size, buildInventoryOwner.bound_inputs);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
   for (const ref of currentInventory.live_owner_support) {
