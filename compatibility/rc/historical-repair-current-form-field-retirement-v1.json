@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "role": "main-historical-repair-current-form-field-retirement",
+  "line": "main",
+  "source_only": true,
+  "historical_programs_executed": false,
+  "artifact_or_audit_admission_granted": false,
+  "steps": [
+    {
+      "path": "scripts/form-field-retired-use.mjs",
+      "parent": "beff362739e4aa968793f3e05892698d7bcc94c9",
+      "commit": "2b126c4797a5e08469374da301068eda4bca53cb",
+      "before": {
+        "path": "scripts/form-field-retired-use.mjs",
+        "sha256": "7cf9c870c327ccfedc695bc95f03b13fb70863c5c7013bc1a8dab2890299b091",
+        "bytes": 7778
+      },
+      "after": {
+        "path": "scripts/form-field-retired-use.mjs",
+        "sha256": "d2538d37cebc204a156a18de0df31402ba60c77ae433a69a24265cbc1af89ce6",
+        "bytes": 8573
+      },
+      "edits": [
+        {
+          "offset": 496,
+          "before": "",
+          "after": "import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';\n"
+        },
+        {
+          "offset": 1328,
+          "before": "",
+          "after": "const peerStateCommit = 'fb4395c867538ab9bbe01c4b7eaf00b77008d49a';\n"
+        },
+        {
+          "offset": 4209,
+          "before": " const later = git('log', '--format=%H', '--reverse', currentEpoch + '..HEAD', '--', path).toString().trim();\n",
+          "after": " const later = git('log', '--format=%H', '--reverse', currentEpoch + '..HEAD', '--', path)\n  .toString().trim().split('\\n').filter(Boolean);\n let peerState;\n"
+        },
+        {
+          "offset": 4347,
+          "before": " if (later) {\n  assert.equal(later, motion.commit, 'unqualified form-field retirement source epoch');\n",
+          "after": " if (later.length) {\n  assert.deepEqual(later, later.includes(peerStateCommit) ? [motion.commit, peerStateCommit] : [motion.commit],\n   'unqualified form-field retirement source epoch');\n"
+        },
+        {
+          "offset": 4842,
+          "before": "",
+          "after": "  if (later.length === 2) {\n   peerState = currentMainFormFieldPeerStateSource(root);\n   const transition = peerState.getTransition(path);\n   assert.deepEqual(transition.before, {path, sha256: hash(source), bytes: source.length});\n   source = git('show', peerStateCommit + ':' + path);\n   assert.deepEqual(transition.after, {path, sha256: hash(source), bytes: source.length});\n  }\n"
+        },
+        {
+          "offset": 5006,
+          "before": "",
+          "after": "  peerState?.assertPhysical();\n"
+        },
+        {
+          "offset": 5936,
+          "before": "",
+          "after": " if (peerState) for (const ref of peerState.bound) checked(ref.path, ref.sha256);\n"
+        }
+      ]
+    },
+    {
+      "path": "scripts/form-field-retired-use.mjs",
+      "parent": "9f6f0668e1c5dd1f5c457f0d64f7bc59f180922b",
+      "commit": "9bc03e83b50d598d3acd6256b1092731e656c913",
+      "before": {
+        "path": "scripts/form-field-retired-use.mjs",
+        "sha256": "d2538d37cebc204a156a18de0df31402ba60c77ae433a69a24265cbc1af89ce6",
+        "bytes": 8573
+      },
+      "after": {
+        "path": "scripts/form-field-retired-use.mjs",
+        "sha256": "08903690eab8780520e0455487323c771e626a12c62be4ce235471bb8809e941",
+        "bytes": 8573
+      },
+      "edits": [
+        {
+          "offset": 5688,
+          "before": "  peerState?.assertPhysical();\n",
+          "after": ""
+        },
+        {
+          "offset": 5891,
+          "before": "",
+          "after": "  peerState?.assertPhysical();\n"
+        }
+      ]
+    }
+  ]
+}

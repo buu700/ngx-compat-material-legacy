@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {types} from 'node:util';
+import {isDeepStrictEqual,types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentAuthoredTabSourceSuccessor} from './current-authored-tab-source-successor.mjs';
 import {currentInventorySourceSubject} from './current-inventory-source-subject.mjs';
@@ -69,15 +69,52 @@ export function historicalRepairLiveSourceSuccessor({root}){
   assert.deepEqual(step.before, group.steps.at(-1).after);
   checksByPath.set(step.path, step);
  }
+ const peerStateRef={path:'compatibility/rc/current-main-form-field-peer-state-source-v1.json',
+  sha256:'eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b',bytes:6316};
+ const retiredFieldRef={path:'compatibility/rc/historical-repair-current-form-field-retirement-v1.json',
+  sha256:'c41d1f46a47ae7522f3c27ef1d6d9523bde8126b903a7f3d7677aa49e7805ed3',bytes:3551};
+ const packet=ref=>{const raw=physical(ref.path);exact(raw,ref);return JSON.parse(raw);};
+ const peerState=packet(peerStateRef),retiredField=packet(retiredFieldRef);
+ assert.equal(peerState.role,'finite-current-main-form-field-peer-state-source');
+ assert.equal(retiredField.role,'main-historical-repair-current-form-field-retirement');
+ for (const scope of [peerState,retiredField]) {
+  assert.equal(scope.schema_version,1);
+  assert.equal(scope.line,'main');
+  assert.equal(scope.source_only,true);
+  assert.equal(scope.historical_programs_executed,false);
+ }
+ assert.equal(peerState.release_admission_granted,false);
+ assert.equal(retiredField.artifact_or_audit_admission_granted,false);
+ const [field,fieldTemplate]=peerState.transitions;
+ assert.deepEqual(peerState.transitions.map(row=>row.path),[
+  'projects/ngx-material-legacy/legacy-form-field/form-field.ts',
+  'projects/ngx-material-legacy/legacy-form-field/form-field.html']);
+ const identity=({path,sha256,bytes})=>({path,sha256,bytes});
+ const fieldStep={path:field.path,parent:peerState.parent,commit:peerState.commit,
+  before:identity(field.before),after:identity(field.after),edits:field.edits};
+ const retiredPath='scripts/form-field-retired-use.mjs';
+ assert.deepEqual(retiredField.steps.map(step=>step.path),[retiredPath,retiredPath]);
+ for (const {path,parent,commits} of [
+  {path:field.path,parent:fieldStep.parent,commits:[fieldStep.commit]},
+  {path:retiredPath,parent:retiredField.steps[0].parent,commits:retiredField.steps.map(step=>step.commit)},
+ ]) assert.deepEqual(git(['log','--format=%H','--reverse',parent+'..HEAD','--',path]).toString().trim().split('\n'),commits);
+ const templateBefore=git(['show',peerState.parent+':'+fieldTemplate.path]);
+ const templateAfter=git(['show',peerState.commit+':'+fieldTemplate.path]);
+ exact(templateBefore,fieldTemplate.before);
+ exact(templateAfter,fieldTemplate.after);
+ assert.ok(same(replay(templateBefore,fieldTemplate.edits),templateAfter));
+ assert.ok(same(physical(fieldTemplate.path),templateAfter));
  const currentGroups = continuation.groups.map(group => {
   const step = checksByPath.get(group.path);
-  if (!step) return group;
-  const steps = [...group.steps, step];
+  const steps = [...group.steps];
   const retirement = authoredTab.retirementCheckTransition;
-  if (retirement.path === group.path) {
+  if (step) steps.push(step);
+  if (step && retirement.path === group.path) {
    assert.deepEqual(retirement.before, step.after);
    steps.push(retirement);
   }
+  if (group.path===field.path) steps.push(fieldStep);
+  if (group.path===retiredPath) steps.push(...retiredField.steps);
   return {...group, steps};
  });
  const histories = new Map();
@@ -86,6 +123,9 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const comparison=ref=>{const history=histories.get(ref.path);if(!history)return physical(ref.path);project(ref);return Buffer.from(history.images.get(ref.sha256));};
  const add=historical=>{const ref=authoredTab.qualify(historical)??project(historical)??historical;const prior=bound.get(ref.path);if(prior){assert.deepEqual(prior,ref);return;}const bytes=physical(ref.path);exact(bytes,ref);bound.set(ref.path,{...ref});};
  add({path:SELF,sha256:hash(image),bytes:image.length});for(const r of refs)add(r);add(authoredEpochRef);add(continuationRef);add(fieldChecksRef);for(const ref of [...authoredTab.bound,...sourceRouting.bound])add(ref);
+ add(peerStateRef);
+ add(retiredFieldRef);
+ add(identity(fieldTemplate.after));
  const [signature,tab,form,authored,support]=refs.map(r=>JSON.parse(physical(r.path)));
  assert.equal(signature.role,'current-tool-signature-differences-live-source-successor');assert.equal(tab.role,'current-tool-tab-nav-live-source-successor');assert.equal(form.role,'current-tool-matrix-reviewed-live-product-source-successor');assert.equal(authored.role,'historical-repair-live-authored-use-source-successor');assert.equal(support.role,'historical-repair-live-support-source-successor');for(const p of [signature,tab,form,authored,support]){assert.equal(p.schema_version,1);assert.equal(p.source_only,true);assert.equal(p.historical_programs_executed,false);assert.equal(p.artifact_or_audit_admission_granted,false);}
  assert.deepEqual(signature.steps.map(s=>s.source_commit),['87ba1a73bfb5fad632b7232a7ed0e98f2ad7ad14','66875e0e810e0b2b7173c05fe4597a1809e57374']);assert.equal(tab.source_parent,'66875e0e810e0b2b7173c05fe4597a1809e57374');assert.equal(tab.source_commit,'35807fe63d87c22bd18d04ac406cb457d9058645');assert.equal(form.form_field.parent,'d0b99b5b6975859ca4eff8aa55dd97e4dfeb4749');assert.equal(form.form_field.commit,'a798ff9c58cdd539f115eda00b7cdd898d035353');assert.equal(authored.source_parent,'4c29be143432bcb5b2ca99d4f83ca6ff162b4554');assert.equal(authored.source_commit,'547abe83d86c4682a173a6e01d2c783b6bb1d855');
@@ -223,24 +263,57 @@ export function historicalRepairLiveSourceSuccessor({root}){
   'compatibility/f10/authored-dependency-dispositions.json',
   'compatibility/f10/authored-dependency-current-dispositions.json',
  ].map(path => [path, JSON.parse(physical(path)).symbol_uses]));
+ const autocompleteChange={path:'compatibility/rc/qualification/main-current-autocomplete-control-value-roles-v1.json',
+  sha256:'a8366c45d1367fd0be59389c7e13c8bcaca31fafe7996febf67a3e9e1d87b80c',bytes:5822};
+ const layoutReview={path:'compatibility/f10/authored-use-reviews/main-current-autocomplete-control-value-roles-v1.json',
+  sha256:'6c44a3937c717c88d8ab689122e768472d221b748f7a738aa2a7fcc8bba53bcc',bytes:4671};
+ const portalReview={path:'compatibility/f10/authored-use-reviews/main-frozen-autocomplete-value-write-roles-v1.json',
+  sha256:'77691750dfbd7c467d00ee125197b9ddc69120463e6823a14cac11fc0297ffd1',bytes:130373};
+ const valueWrite=packet(autocompleteChange),autoPath=valueWrite.source_after.path;
+ assert.equal(valueWrite.line,'main');
+ assert.equal(autoPath,'projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts');
+ assert.equal(valueWrite.source_before.path,autoPath);
+ const autoParent=git(['rev-parse',valueWrite.source_commit+'^']).toString().trim();
+ exact(git(['show',autoParent+':'+autoPath]),valueWrite.source_before);
+ exact(git(['show',valueWrite.source_commit+':'+autoPath]),valueWrite.source_after);
+ assert.equal(git(['log','--format=%H',autoParent+'..HEAD','--',autoPath]).toString().trim(),valueWrite.source_commit);
+ assert.equal(git(['diff','--full-index','--no-ext-diff','--no-textconv',autoParent,valueWrite.source_commit,'--',autoPath])
+  .toString(),valueWrite.source_change);
+ for (const ref of [autocompleteChange,layoutReview,portalReview,valueWrite.source_after]) add(ref);
+ const currentRoles=new Map([
+  [roleKey({file:autoPath.slice('projects/ngx-material-legacy/'.length),module:'@angular/cdk/layout',symbol:'BreakpointObserver'}),layoutReview],
+  [roleKey({file:autoPath.slice('projects/ngx-material-legacy/'.length),module:'@angular/cdk/layout',symbol:'Breakpoints'}),layoutReview],
+  [roleKey({file:autoPath.slice('projects/ngx-material-legacy/'.length),module:'@angular/cdk/portal',symbol:'TemplatePortal'}),portalReview],
+ ]);
+ const continuedRoles=new Set();
  for (const role of callers.reviewed_current_roles) {
   const {ledger, old_report: oldReport, review, current_source_sha256: currentSha} = role;
   const identity = JSON.stringify(role.key);
   const row = ledgers.get(ledger)?.find(item => roleKey(item) === identity);
   assert.equal(row?.status, 'reviewed');
   assert.equal(row.disposition, 'closed');
-  assert.equal(row.source_review.path, review.path);
-  assert.equal(row.source_review.sha256, review.sha256);
+  const continued=currentRoles.get(identity),currentReview=continued??review;
+  assert.equal(row.source_review.path,currentReview.path);
+  assert.equal(row.source_review.sha256,currentReview.sha256);
   add(review);
-  const current = JSON.parse(physical(review.path)).reviews.find(item => roleKey(item) === identity);
+  const priorCurrent = JSON.parse(physical(review.path)).reviews.find(item => roleKey(item) === identity);
   const previous = JSON.parse(physical(oldReport)).reviews.find(item => roleKey(item) === identity);
   assert.equal(previous.candidate_source_sha256, role.old_source_sha256);
-  assert.equal(current.candidate_source_sha256, currentSha);
+  assert.equal(priorCurrent.candidate_source_sha256,currentSha);
   assert.equal(role.same_conclusion, true);
-  assert.equal(current.conclusion, previous.conclusion);
-  const path = 'projects/ngx-material-legacy/' + current.file;
-  add({path, sha256:currentSha, bytes:physical(path).length});
+  assert.equal(priorCurrent.conclusion,previous.conclusion);
+  const path='projects/ngx-material-legacy/'+priorCurrent.file;
+  if (continued) {
+   assert.equal(path,autoPath);
+   assert.equal(currentSha,valueWrite.source_before.sha256);
+   const current=JSON.parse(physical(continued.path)).reviews.find(item=>roleKey(item)===identity);
+   assert.equal(current.candidate_source_sha256,valueWrite.source_after.sha256);
+   assert.equal(current.conclusion,priorCurrent.conclusion);
+   assert.ok(current.independent_evidence.some(ref=>isDeepStrictEqual(ref,autocompleteChange)));
+   continuedRoles.add(identity);
+  } else add({path,sha256:currentSha,bytes:physical(path).length});
  }
+ assert.equal(continuedRoles.size,currentRoles.size);
  const nav=transition(tab.source_parent,tab.source_commit,tab.before,tab.after,tab.edits),f=form.form_field,ff=transition(f.parent,f.commit,f.before,f.after,f.edits);assert.ok(same(nav.next,comparison(tab.after)));assert.ok(same(ff.next,comparison(f.after)));const auth=transition(authored.source_parent,authored.source_commit,authored.before,authored.after,authored.edits);assert.ok(same(auth.next,physical(authored.after.path)));
  const sigPrior=JSON.parse(sig[0].old),sigTab=JSON.parse(sig[0].next),sigDialog=JSON.parse(sig[1].next);assert.equal(sigPrior.differences.length,114);assert.equal(sigTab.differences.length,119);assert.equal(sigDialog.differences.length,124);assert.deepEqual(sigTab.differences.slice(0,114),sigPrior.differences);assert.ok(sigTab.differences.slice(114).every(x=>x.symbol_id.startsWith('legacy-tabs/primary/')));assert.deepEqual(sigDialog.differences.slice(5),sigTab.differences);assert.ok(sigDialog.differences.slice(0,5).every(x=>x.symbol_id.startsWith('legacy-dialog/primary/')));assert.deepEqual({...sigPrior,differences:[]},{...sigTab,differences:[]});assert.deepEqual({...sigPrior,differences:[]},{...sigDialog,differences:[]});
  const tabReceipt=JSON.parse(physical(tab.receipt.path)),formReceipt=JSON.parse(physical(form.receipt.path));assert.equal(tabReceipt.base_head,tab.source_parent);assert.deepEqual(tabReceipt.files,tab.support);assert.equal(tabReceipt.before_product_sha256,tab.before.sha256);assert.equal(formReceipt.base_head,f.parent);assert.equal(formReceipt.changes.length,9);for(const r of form.support){const a=formReceipt.changes.filter(x=>x.path.endsWith('/'+r.path));assert.equal(a.length,1);assert.equal(a[0].sha256,r.sha256);assert.equal(a[0].bytes,r.bytes);}
