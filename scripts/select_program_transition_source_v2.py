@@ -67,7 +67,7 @@ def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWN
     if len(matches)!=1:raise ValueError('density path')
     row=matches[0]
     if initial_ref!={'path':path,'sha256':row[1],'bytes':row[2]}:raise ValueError('density predecessor')
-    for name in ['compatibility/rc/current-main-density-input-successor-v2.json','compatibility/rc/current-main-density-input-successor-v3.json','compatibility/rc/main-tooltip-resource-source-programs-v1.json','compatibility/rc/main-sass-graph-resource-source-programs-v2.json','compatibility/rc/main-sass-resource-contract-programs-v1.json','compatibility/rc/current-main-density-source-ae9-successor-v1.json','compatibility/rc/current-main-ordinary-density-select-spec-source-v1.json','compatibility/rc/current-main-sass-form-field-executable-source-v1.json','compatibility/rc/current-main-form-field-source-successor-v1.json','compatibility/rc/current-main-sass-core-animation-export-v1.json','compatibility/rc/current-main-sass-protected-product-v1.json','scripts/main-density-native-owner-v2.mjs','scripts/main-density-resource-owner-v2.mjs']:read(name)
+    for name in ['compatibility/rc/current-main-density-input-successor-v2.json','compatibility/rc/current-main-density-input-successor-v3.json','compatibility/rc/main-tooltip-resource-source-programs-v1.json','compatibility/rc/main-sass-graph-resource-source-programs-v2.json','compatibility/rc/main-sass-resource-contract-programs-v1.json','compatibility/rc/current-main-density-source-ae9-successor-v1.json','compatibility/rc/current-main-ordinary-density-select-spec-source-v1.json','compatibility/rc/current-main-sass-form-field-executable-source-v1.json','compatibility/rc/current-main-form-field-source-successor-v1.json','compatibility/rc/current-main-sass-core-animation-export-v1.json','compatibility/rc/current-main-sass-protected-product-v1.json','compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json','scripts/main-density-native-owner-v2.mjs','scripts/main-density-resource-owner-v2.mjs']:read(name)
     current=read(path)
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,node_path,dup2,close_action,nohang,launcher=native;current_defaults=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current_defaults is not mapping or tuple(current_defaults.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
@@ -134,20 +134,16 @@ def _make_select_program_transitions(density_checked):
                     # The archived card image contains exact loader pins. Bind the same
                     # card program to the authenticated successor loaders.
                     js_loader='scripts/select-program-transition-source-v2.mjs'
-                    js_pin='40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'
+                    js_pin='869800e3c596dddfad2fd1eabe0b793fe2dec18a4bf2a0026e304a423f6fae88'
                     assert digest(take(js_loader))==js_pin
-                    reviewed='7d052b865fa4249f189f142136bb085a5efec6d1'
+                    reviewed='d88ed5e9a8fed9a7d6aaa9711ff2673227ea7ea8'
                     command=['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0']
                     subprocess.check_call([*command,'merge-base','--is-ancestor',reviewed,'HEAD'],cwd=root,env=env)
                     after=subprocess.check_output([*command,'show',reviewed+':'+row['path']],cwd=root,env=env)
-                    assert len(after)==16671 and digest(after)=='98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
+                    assert digest(after)=='c32670920d75710eb72f23bd12dbbe58e9e66b3b6406fdd30eeaa7c1b790ceaf'
                     literals=(
-                        ('97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda',js_pin,1),
-                        ('0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc',digest(_IMAGE),1),
-                        ('v24.21.0','v24.22.3',1),
-                        ('bde7f5ea938282acfcf98e5c8f03f9c9660650ddd815287b76a832dbeeb16d54','23813dfc4b338405bd7dfc3877051d21bd336381a77490a7154268d021d8d465',1),
-                        ('7adf1a44d80a49b2a61d197fd449e0218db1c391d7f6d8c9f44ce8e34b6eb810','d1cc77e8efccaee614d1cf62fcc1b1c1354f0490710989261601637aaf2440d3',1),
-                        ('356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383','f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d',1),
+                        ('40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635',js_pin,1),
+                        ('729717acff78794b6a2cbd2fa58aae90f381a268d51399ce420a87e55688f533',digest(_IMAGE),1),
                     )
                     for before,new,count in literals:
                         assert after.count(before.encode())==count
