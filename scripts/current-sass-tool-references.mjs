@@ -1139,6 +1139,27 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ariaPaths=[tooltipAria.before.path,...ariaPrograms,...ariaInputs.map(ref=>ref.path)].sort();
   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',ariaParent,ariaCommit]).toString().trim().split('\n'),ariaPaths);
   const verifierPrograms=new Map(verifier.programs.map(row=>[row.path,row]));
+  const aggregateGuard=JSON.parse(member({path:'compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v1.json',
+   sha256:'7889fae1ca789c3959a4c79e9c742f04f8d75502379ea3aca5d813b40aa2962b',bytes:1479}));
+  assert.equal(aggregateGuard.schema_version,1);
+  assert.equal(aggregateGuard.role,'main-current-ordered-aggregate-source-guard-programs');
+  assert.equal(aggregateGuard.line,'main');
+  assert.equal(aggregateGuard.source_only,true);
+  assert.equal(aggregateGuard.artifact_or_audit_admission_granted,false);
+  const {source_parent:aggregateParent,source_commit:aggregateCommit,resource:aggregateResource}=aggregateGuard;
+  const aggregatePrograms=aggregateGuard.programs.map(row=>row.path);
+  assert.deepEqual(aggregatePrograms,['scripts/sass-ordered-button-source-guard.mjs','scripts/sass_ordered_button_source_guard.py']);
+  assert.equal(aggregateResource.path,'fixtures/sass/main-ordered-aggregate-density-reader-continuation-v1.json');
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',aggregateCommit]).toString().trim(),aggregateCommit+' '+aggregateParent);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',aggregateParent,aggregateCommit]).toString().trim().split('\n'),
+   [aggregateResource.path,...aggregatePrograms]);
+  const aggregateImage=gitImages(root,[{commit:aggregateCommit,path:aggregateResource.path}]);
+  assert.ok(equalBytes(member(aggregateResource),aggregateImage.get(aggregateCommit+':'+aggregateResource.path)));
+  for(const {path,before,after} of aggregateGuard.programs){
+   const program=verifierPrograms.get(path);
+   assert.deepEqual(program.steps.at(-1).after,before);
+   program.steps.push({commit:aggregateCommit,parent:aggregateParent,before,after});
+  }
   assert.deepEqual(tooltipOwned.programs.map(row=>row.path),['scripts/upstream-artifact-behavior-evidence.mjs',
    'scripts/upstream-overlay-inherited-evidence.mjs']);
   const tooltipChangedPaths=[tooltipOwned.before.path,...tooltipOwned.programs.map(row=>row.path),
