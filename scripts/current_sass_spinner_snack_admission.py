@@ -189,19 +189,42 @@ class CurrentSpinnerSnackContract:
             assert layout['role'] == 'current-main-select-layout-program-source' and layout['line'] == 'main'
             expected_layout = ['scripts/select-dialog-finite-source-v8.mjs', 'scripts/select_dialog_finite_source_successor_v8.py',
                 'scripts/current-sass-source.mjs', 'scripts/current_sass_source.py']
+            peer = json.loads(member(dict(path='compatibility/rc/current-main-form-field-peer-state-programs-v1.json',
+                sha256='a61bbfbbcb93ec2d046bf2e79b44d2d7e32999070cb8d95d9117f10a06bf34c4', bytes=3748)))
+            assert peer['role'] == 'main-current-form-field-peer-state-programs' and peer['line'] == 'main'
+            assert peer['source_only'] is True and peer['release_admission_granted'] is False
+            peer_parent, peer_commit = peer['parent'], peer['commit']
+            assert git_form('rev-list', '--parents', '-n', '1', peer_commit).decode().split() == [peer_commit, peer_parent]
+            peer_programs = ['scripts/current-sass-source.mjs', 'scripts/current_sass_source.py',
+                'scripts/main-sass-graph-successor-v2.mjs', 'scripts/main_sass_graph_successor_v2.py']
+            peer_steps = {row['path']: row for row in peer['transitions'] if row['path'] in peer_programs}
+            assert list(peer_steps) == peer_programs
             for step in layout['transitions']:
                 path, parent, commit = step['path'], step['source_parent'], step['source_commit']
                 if path not in expected_layout:
                     continue
                 assert git_form('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent]
-                assert git_form('log', '--format=%H', parent + '..HEAD', '--', path).decode().splitlines() == [commit]
+                continuation = peer_steps.get(path)
+                history = [commit, peer_commit] if continuation else [commit]
+                assert git_form('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).decode().splitlines() == history
                 before, after = (git_form('show', revision + ':' + path) for revision in (parent, commit))
                 transition = [_ref(path, before), _ref(path, after)]
                 assert all(value == {key: step[side][key] for key in ('path', 'sha256', 'bytes')}
                            for value, side in zip(transition, ('before', 'after')))
-                assert member(transition[1]) == after
+                if continuation:
+                    assert continuation['before'] == transition[1]
+                else:
+                    assert member(transition[1]) == after
                 layout_programs[path] = transition
             assert list(layout_programs) == expected_layout
+            for path, step in peer_steps.items():
+                previous = layout_programs.get(path)
+                if previous is None:
+                    assert git_form('log', '--format=%H', peer_parent + '..HEAD', '--', path).decode().splitlines() == [peer_commit]
+                before, after = (git_form('show', revision + ':' + path) for revision in (peer_parent, peer_commit))
+                assert _ref(path, before) == step['before'] and _ref(path, after) == step['after']
+                assert member(step['after']) == after
+                layout_programs[path] = [previous[0] if previous else step['before'], step['after']]
             for support in form_source_successor['support']:
                 path = support['path']
                 committed = git_form('show', form_source_successor['commit'] + ':' + path)
