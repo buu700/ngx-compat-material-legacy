@@ -81,10 +81,10 @@ const currentDensityPrograms = new Map([
   '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'd7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7', 32679]],
 ]);
 const toolchainUpdatedDensitySources = {
- 'scripts/current-sass-source.mjs': [['77e1c3a83db33bb766554a9d3e3a722fde3bc306', 'cc545f21d32707e73452ee66c0625b53b9b73515', '4186b1bff47bba15902d22f3d5532680a234176e'], '6f46f25fc49a6f60d97589c2920b7bd8c14ba53b67e931f4210443874933dc15', 36060],
- 'scripts/current_sass_source.py': [['cc545f21d32707e73452ee66c0625b53b9b73515', '7a6d90da7fcedad111b1b582d06e8e95fe5c5805', '727e92e2bc1d6075269277dfc424515ddf26f64f', '4186b1bff47bba15902d22f3d5532680a234176e'], 'f93f078d7231de5d363a7ee6d2aa5ba7800e6f7501ecf27a470438eee2ecf6ed', 35238],
- 'scripts/current-sass-spinner-snack-contract.mjs': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780', '74e88d20cc2da639d5fe48002b07f26bed655ff7'], '4a469b7958788b71a35dd3dfb8f6e4df35f5b7d5edce996be5bb8315839ee6b0', 35468],
- 'scripts/current_sass_spinner_snack_admission.py': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780', '74e88d20cc2da639d5fe48002b07f26bed655ff7'], '8cab3387866ba80137030e0770bb2c86d92f6578f50acb085cffc6a79ac36c04', 35476],
+ 'scripts/current-sass-source.mjs': [['77e1c3a83db33bb766554a9d3e3a722fde3bc306', 'cc545f21d32707e73452ee66c0625b53b9b73515', '4186b1bff47bba15902d22f3d5532680a234176e', '0543b902b18c9110550a5917a6a780a30c531b14'], '7b1d95477400178189c14e6fd47a84dbbbfc879ba710e8a3e05be1429aaa78c4', 36060],
+ 'scripts/current_sass_source.py': [['cc545f21d32707e73452ee66c0625b53b9b73515', '7a6d90da7fcedad111b1b582d06e8e95fe5c5805', '727e92e2bc1d6075269277dfc424515ddf26f64f', '4186b1bff47bba15902d22f3d5532680a234176e', '0543b902b18c9110550a5917a6a780a30c531b14'], '5bf0c8ba8be480f3be5d575198cd798b6016ab44a80f15641054c194732fe9de', 35238],
+ 'scripts/current-sass-spinner-snack-contract.mjs': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780', '74e88d20cc2da639d5fe48002b07f26bed655ff7', 'd3d3187263004a7fbfba86ead7593384548e0d94'], 'f5c4040ee0513c5ac0cf5627f5d4f7b438729df7815b506ac4153cb073dcf377', 36400],
+ 'scripts/current_sass_spinner_snack_admission.py': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780', '74e88d20cc2da639d5fe48002b07f26bed655ff7', 'd3d3187263004a7fbfba86ead7593384548e0d94'], 'b0a2a1cb48ad385f49ce49f3339def2b2a4ff76fa28d72873e5f6dd616896e99', 36678],
 };
 function continueSelectDensitySource({step, preceding, precedingRef, git, gitCommand}) {
  const {path, source_commit: commit, source_parent: parent, before, after} = step;
