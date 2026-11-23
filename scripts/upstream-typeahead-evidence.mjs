@@ -16,7 +16,7 @@ import {readEvidenceMember, validatePackedConsumerRun} from './upstream-packed-r
 
 export const TYPEAHEAD_SHA = 'ff36c80f9c7a14f0e9f36eafc3e1423d34e7c916';
 export const TYPEAHEAD_KIND = 'packed-required-individual-public-typeahead';
-const PRODUCER = '8881c99409fac3b0ef9f49b6b964c1b99b349d9ba907d9119564fda3d099ad44';
+const PRODUCER = '1ac041a741dc3012f9f0a57acb6839db30496964cc2946859eafc4c52e7a4fcd';
 const PATCH = 'bc2fea20f0eb151177ebf5e93853294c61f03c6cd9ff0b8630fd2ab471b005c1';
 const PEERS = {'fesm2022/_list-key-manager-chunk.mjs':'63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057','fesm2022/_typeahead-chunk.mjs':'c26eed04140a44b175020b75b3a16bf73c2913a064ae61c79dc744d5fa3e4622'};
 const FIXTURES = {
