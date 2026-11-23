@@ -497,6 +497,14 @@ class CurrentSassToolReferences:
             assert slider_owner['path'] == 'scripts/upstream-slider-range-followups.mjs'
             assert [step['commit'] for step in slider_owner['steps']] == [slider_ledger['step']['commit']]
             disposition_ledger['steps'].append(slider_ledger['step'])
+            tooltip_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-tooltip-ledger-continuation-v1.json',
+                sha256='55d5d97131251163fa3777f28c50216270e1a33e106b3fa609420c4aef5875e8', bytes=1233)))
+            assert tooltip_ledger['schema_version'] == 1 and tooltip_ledger['line'] == 'main'
+            assert tooltip_ledger['role'] == 'main-current-tooltip-ledger-continuation'
+            assert tooltip_ledger['source_only'] is True and tooltip_ledger['artifact_or_audit_admission_granted'] is False
+            assert tooltip_ledger['before'] == slider_ledger['step']['after']
+            assert len(tooltip_ledger['step']['changed_sha_ids']) == 5
+            disposition_ledger['steps'].append(tooltip_ledger['step'])
             current_review_ref = dict(path='compatibility/rc/main-current-build-and-test-review-programs-v1.json',
                 sha256='b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71', bytes=3455)
             current_review_raw = self._member(current_review_ref)

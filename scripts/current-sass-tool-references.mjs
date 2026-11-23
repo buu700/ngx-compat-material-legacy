@@ -413,6 +413,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(sliderLedger.source_owner.path,'scripts/upstream-slider-range-followups.mjs');
   assert.deepEqual(sliderLedger.source_owner.steps.map(({commit})=>commit),[sliderLedger.step.commit]);
   dispositionLedger.steps.push(sliderLedger.step);
+  const tooltipLedger=JSON.parse(member({path:'compatibility/rc/main-current-tooltip-ledger-continuation-v1.json',
+   sha256:'55d5d97131251163fa3777f28c50216270e1a33e106b3fa609420c4aef5875e8',bytes:1233}));
+  assert.equal(tooltipLedger.schema_version,1);
+  assert.equal(tooltipLedger.role,'main-current-tooltip-ledger-continuation');
+  assert.equal(tooltipLedger.line,'main');
+  assert.equal(tooltipLedger.source_only,true);
+  assert.equal(tooltipLedger.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(tooltipLedger.before,sliderLedger.step.after);
+  assert.equal(tooltipLedger.step.changed_sha_ids.length,5);
+  dispositionLedger.steps.push(tooltipLedger.step);
   const currentReviewRef={path:'compatibility/rc/main-current-build-and-test-review-programs-v1.json',
    sha256:'b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71',bytes:3455};
   const currentReview=JSON.parse(member(currentReviewRef));
