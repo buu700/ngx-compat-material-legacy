@@ -245,6 +245,7 @@ class CurrentSassToolReferences:
         self._strict_callbacks = False
         self._browser_readers = {}
         self._form_field_readers = {}
+        form_field_admission = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
         def bind_image(path, raw):
@@ -377,6 +378,47 @@ class CurrentSassToolReferences:
                 sha256='2591f05e899f847148710d7f47b1d15b1a6975aecd8312ae4187bcede5b733af', bytes=111337)))
             assert owner_source['schema_version'] == 1 and owner_source['role'] == 'current-sass-inventory-owner-source'
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
+            admission = json.loads(self._member(dict(
+                path='compatibility/rc/current-main-form-field-admission-source-v1.json',
+                sha256='fc7cb6cb8964a7f871022677d0c363e0b8d827069bcb913f589a1b343298977a', bytes=15089)))
+            assert admission['schema_version'] == 1
+            assert admission['role'] == 'main-current-form-field-admission-source'
+            assert admission['line'] == 'main' and admission['source_only'] is True
+            assert admission['historical_programs_executed'] is False
+            assert admission['artifact_or_audit_admission_granted'] is False and admission['g11_claim'] == 'not-passed'
+            admission_base, admission_tip = admission['source_base'], admission['source_tip']
+            assert admission_base == 'e6d95eb58f5e39c73ae5f98ffcc363082fb8c991'
+            assert admission_tip == '09b9cb9a446bd608a69e87e7d7c64f16bf3f7d33'
+
+            def admission_git(*args):
+                return subprocess.check_output(['git', '--no-replace-objects', *args],
+                                               cwd=self.root, env=bidi_env, text=True)
+
+            admission_git('merge-base', '--is-ancestor', admission_base, admission_tip)
+            admission_git('merge-base', '--is-ancestor', admission_tip, 'HEAD')
+            changes = admission['changes']
+            assert len({row['path'] for row in changes}) == 28
+            expected = [('M' if row['before'] else 'A') + '\t' + row['path'] for row in changes]
+            assert admission_git('diff', '--name-status', '--no-renames',
+                                 admission_base+'..'+admission_tip).splitlines() == expected
+            admission_images = _git_images(self.root, [
+                dict(commit=revision, path=row['path']) for row in changes
+                for revision in ((admission_base, admission_tip) if row['before'] else (admission_tip,))])
+            for row in changes:
+                path, before, after = row['path'], row['before'], row['after']
+                assert path == after['path']
+                assert admission_git('log', '--format=%H', '--reverse', admission_base+'..HEAD',
+                                     '--', path).splitlines() == row['commits']
+                current = admission_images[admission_tip, path]
+                _matches(current, after)
+                assert self._member(after) == current
+                if before:
+                    assert path == before['path']
+                    old = admission_images[admission_base, path]
+                    _matches(old, before)
+                    assert path not in self._form_field_readers
+                    self._form_field_readers[path] = (before, after, old, current)
+                    form_field_admission[path] = row
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
             assert [row['path'] for row in history] == [owner_path] * 35
@@ -982,8 +1024,12 @@ class CurrentSassToolReferences:
                 assert commits
                 observed = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     '--reverse', base + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
-                assert observed == commits
-                last = commits[-1]
+                continued = form_field_admission.get(path)
+                if continued:
+                    assert transition['after'] == continued['before']
+                    transition = dict(transition, after=continued['after'], commits=commits+continued['commits'])
+                assert observed == transition['commits']
+                last = transition['commits'][-1]
                 latest = _git_images(self.root, [dict(commit=last, path=path)])[last, path]
                 assert self._member(transition['after']) == latest
                 return transition, latest
@@ -2708,6 +2754,9 @@ class CurrentSassToolReferences:
             before, after = transition['before'], transition['after']
             assert before == dict(path=path, **row['after'])
             self._add(row, before, cold_data(before))
+            if path in form_field_admission:
+                old, _, raw, _ = self._form_field_readers[path]
+                self._add(row, old, raw)
             self._add(row, after, self._member(after))
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
         for path, (before, after, old, current) in self._browser_readers.items():

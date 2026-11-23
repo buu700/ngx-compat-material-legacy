@@ -162,7 +162,7 @@ export function currentSassToolReferenceSubject(options={}){
 function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,captureBound,captureReader){
  let providedRead=initialRead,sealed=prebound!==undefined,consuming=false,batching=false,strictCallbacks=false;
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map(prebound?.bound??[]),images=new Map(prebound?.images??[]);let scratch=Buffer.allocUnsafe(1);
- const browserReaders=new Map(), formFieldComparisons=new Map();
+ const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map();
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -172,7 +172,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.ok(equalBytes(actual,readEvidenceMember(root,path)),'current tool changed during callback '+path);return actual;
  };
  const member=ref=>{
-  const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path);
+  const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path) ?? formFieldAdmission.get(ref.path);
   // An archived comparison still binds the actual current file in read().
   if(reader&&ref.sha256===reader.before.sha256){
    matches(reader.old,ref);
@@ -275,6 +275,43 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   specInventoryMatrix = currentInventory.matrix_spec_inventory_owner;
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
+  const admission = JSON.parse(member({
+   path: 'compatibility/rc/current-main-form-field-admission-source-v1.json',
+   sha256: 'fc7cb6cb8964a7f871022677d0c363e0b8d827069bcb913f589a1b343298977a', bytes: 15089,
+  }));
+  assert.equal(admission.schema_version, 1);
+  assert.equal(admission.role, 'main-current-form-field-admission-source');
+  assert.equal(admission.line, 'main');
+  assert.equal(admission.source_only, true);
+  assert.equal(admission.historical_programs_executed, false);
+  assert.equal(admission.artifact_or_audit_admission_granted, false);
+  assert.equal(admission.g11_claim, 'not-passed');
+  const {source_base: admissionBase, source_tip: admissionTip, changes: admissionChanges} = admission;
+  assert.equal(admissionBase, 'e6d95eb58f5e39c73ae5f98ffcc363082fb8c991');
+  assert.equal(admissionTip, '09b9cb9a446bd608a69e87e7d7c64f16bf3f7d33');
+  inventoryGit(['merge-base', '--is-ancestor', admissionBase, admissionTip]);
+  inventoryGit(['merge-base', '--is-ancestor', admissionTip, 'HEAD']);
+  const changedPaths = admissionChanges.map(row => row.path);
+  assert.equal(new Set(changedPaths).size, 28);
+  const changeStatus = admissionChanges.map(({path,before}) => (before ? 'M' : 'A') + '\t' + path);
+  assert.deepEqual(inventoryGit(['diff','--name-status','--no-renames',admissionBase+'..'+admissionTip])
+   .toString().trim().split('\n'), changeStatus);
+  const admissionImages = gitImages(root, admissionChanges.flatMap(({path,before}) =>
+   [...(before ? [{commit: admissionBase,path}] : []), {commit: admissionTip,path}]));
+  for (const {path, commits, before, after} of admissionChanges) {
+   assert.equal(path, after.path);
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',admissionBase+'..HEAD','--',path])
+    .toString().trim().split('\n'), commits);
+   const current = admissionImages.get(admissionTip+':'+path);
+   matches(current, after);
+   assert.ok(equalBytes(member(after), current));
+   if (before) {
+    assert.equal(path, before.path);
+    const old = admissionImages.get(admissionBase+':'+path);
+    matches(old, before);
+    formFieldAdmission.set(path, {before, after, old, current, commits});
+   }
+  }
   const history = currentInventory.owner_history;
   assert.equal(history.length, 35);
   assert.deepEqual(history.map(row => row.path), Array(history.length).fill(ownerPath));
@@ -459,12 +496,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.equal(before.path, path);
     assert.equal(after.path, path);
     assert.ok(commits.length);
+    const continued = formFieldAdmission.get(path);
+    if (continued) assert.deepEqual(after, continued.before);
+    const qualifiedHistory = continued ? [...commits, ...continued.commits] : commits;
+    const qualifiedAfter = continued?.after ?? after;
     assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..HEAD`, '--', path])
-      .toString().trim().split('\n'), commits);
-    const last = commits.at(-1);
+      .toString().trim().split('\n'), qualifiedHistory);
+    const last = qualifiedHistory.at(-1);
     const latest = gitImages(root, [{commit: last, path}]).get(`${last}:${path}`);
-    assert.ok(equalBytes(member(after), latest));
-    return {base, before, after, bytes: latest, intermediate: transition.intermediate ?? []};
+    assert.ok(equalBytes(member(qualifiedAfter), latest));
+    return {base, before, after: qualifiedAfter, bytes: latest, intermediate: transition.intermediate ?? []};
   };
   for (const transition of [...currentInventory.c02_tool_history, ...currentInventory.hint_tool_history, ...currentInventory.retained_tool_history, ...currentInventory.domain_tool_history, ...currentInventory.v3_support_history]) {
    assert.ok(!sassToolCurrent.has(transition.path));
@@ -1581,6 +1622,8 @@ assert.deepEqual(v4.product_paths,[]);
   const row=rows.get(path),{before,after}=continuation;
   assert.deepEqual(before,{path,...row.after});
   addIdentity(row,before,coldData(before));
+  const continued = formFieldAdmission.get(path);
+  if (continued) addIdentity(row,continued.before,continued.old);
   addIdentity(row,after,member(after));
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
