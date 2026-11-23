@@ -59,10 +59,10 @@ import binascii as _owner_binascii
 _owner_b2a=_owner_binascii.b2a_base64
 if type(_owner_b2a) is not _owner_types.BuiltinFunctionType:raise RuntimeError('native base64 required')
 def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWNER_NATIVE,b2a=_owner_b2a,rows=(
- ('scripts/current-sass-source.mjs','357a76daa5221d9dc9da095e23f11be4d7a627ed102a2078eb079f25ec7fccf8',23987,'f173497d4a16acb5c7e248363f214343f7c76f456212839b0da815064d09b4d9','50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283'),
- ('scripts/current-sass-spinner-snack-contract.mjs','21b211398260e1801cf02a72b139f5c9371482872763ca6168915377a5ea39c4',20042,'98d54a01132d1c8e4c14331b1902efa1f019988e9264c256e0622c97b5e33020','ed78143616dc6467e70aebebfabd53fe1835f7f4bdec5a356fad7aad058dd2ef'),
- ('scripts/current_sass_source.py','dc9e9a681d4bc67df377111ce8d119d82d8101c3c3657b037282fc68098adc8a',21241,'fca2a1ebdc8828e38b98ef73f16e36be3c60e8af95ee44644ef96333326e3a9e','b50a6bc23eaf4cabb82e8cf652ae55e15aa39dd6a071493a18fdb16da38a02d5'),
- ('scripts/current_sass_spinner_snack_admission.py','ea27e7956065d5be34a5306f55a8a4a891af70ecb21a145f4b20cc818493f15b',18382,'77754a29a76781c956dab7e7af88382ab83290c66c0c9f00d7b1b73a89f9d938','d7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7'))):
+ ('scripts/current-sass-source.mjs','357a76daa5221d9dc9da095e23f11be4d7a627ed102a2078eb079f25ec7fccf8',23987,'f173497d4a16acb5c7e248363f214343f7c76f456212839b0da815064d09b4d9','ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f'),
+ ('scripts/current-sass-spinner-snack-contract.mjs','21b211398260e1801cf02a72b139f5c9371482872763ca6168915377a5ea39c4',20042,'98d54a01132d1c8e4c14331b1902efa1f019988e9264c256e0622c97b5e33020','b453277672e673e89e7c46bc7779c2f658ab0c3ef018db29dcc9783956e3ec99'),
+ ('scripts/current_sass_source.py','dc9e9a681d4bc67df377111ce8d119d82d8101c3c3657b037282fc68098adc8a',21241,'fca2a1ebdc8828e38b98ef73f16e36be3c60e8af95ee44644ef96333326e3a9e','d1f842e7b348f06ae948a07a5e445a0342b4cf37ae84221c1f615a3ede0eea2a'),
+ ('scripts/current_sass_spinner_snack_admission.py','ea27e7956065d5be34a5306f55a8a4a891af70ecb21a145f4b20cc818493f15b',18382,'77754a29a76781c956dab7e7af88382ab83290c66c0c9f00d7b1b73a89f9d938','e417fc6e44cfef4b6a491f10c57a3ca8d6b6131f16e88f0bb9633aaf01de2710'))):
     matches=[row for row in rows if row[0]==path]
     if len(matches)!=1:raise ValueError('density path')
     row=matches[0]
@@ -111,7 +111,7 @@ _CONTEXTS=weakref.WeakKeyDictionary()
 _ROOT_CONTEXTS={}
 _DEPENDENCIES={
  'scripts/current_sass_spinner_snack_admission.py':'1af5a8902551ceddaf6d773d6b0abef10e2733ffa85ec5472bae0f6a9feb6c5b',
- 'scripts/sass_spinner_snack_bridge_admission.py':'66a9ad634bede4e0eeef23ece0fe50d49d6fbf28d5bc619da0873d6ec8fae0f3',
+ 'scripts/sass_spinner_snack_bridge_admission.py':'3fb3312534be779fc423f5ad4990bf4e03daadc2a2475e6f8275a66ad80b301e',
  'scripts/sass_spinner_snack_aggregate_admission.py':'2d55dedfe1d1da672337389730e3c31882b8993e0fd40a375950b714a61b6cba',
  'scripts/current_sass_card_aggregate.py':'7088b5636766affcde42210908c9dec0902a91d80d253aebac4675f2e1150856',
  'scripts/sass_ordinary_aggregate_admission.py':'0f8451f8a6d398631a70edc810c2c19bd816bf43710eb0f1d83722a3e0f13447',
