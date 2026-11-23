@@ -57,7 +57,7 @@ _OWNER_NATIVE=(_native_owner,_native_owner.__code__,_native_owner.__defaults__,_
 
 def _run_select_owner(root,read,*,native=_OWNER_NATIVE):
     for path in ('compatibility/rc/current-main-select-density-program-v1.json','scripts/select-program-transition-source.mjs','scripts/select_program_transition_source.py'):read(path)
-    for path,pin in (('scripts/select-program-transition-source-v2.mjs','40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),('scripts/select_program_transition_source_v2.py','b7090ec2de960701f2b0c8e9d09f03012cbef1763492bc54c279b0fbf758b57c')):
+    for path,pin in (('scripts/select-program-transition-source-v2.mjs','40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),('scripts/select_program_transition_source_v2.py','729717acff78794b6a2cbd2fa58aae90f381a268d51399ce420a87e55688f533')):
         if hashlib.sha256(read(path)).hexdigest()!=pin:raise ValueError('changed current select successor')
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,path,dup2,close_action,nohang,launcher=native;current=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current is not mapping or tuple(current.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
@@ -70,7 +70,7 @@ from current_sass_spinner_snack_admission import CurrentSpinnerSnackContract
 from select_program_transition_source_v2 import select_program_transitions
 _ROOT=Path(__file__).resolve().parents[1];_IMAGE=Path(__file__).read_bytes();_CONTEXTS=weakref.WeakKeyDictionary()
 _CASE='mixin-css/private-check-duplicate-theme-styles';_CONTRACT='historical-private-card-with-public-peer-overrides';_PROGRAM='f74770ded45c82a9caa9ae8b630ffb39aafa7a6bd1b2050004ba5e46a4776c7d';_ORIGINAL='b4e40842f13244e578d93b26919c69f5668e24a0736a46742c1d79cc747fe9ca'
-_PINS={'scripts/current_sass_spinner_snack_admission.py':'1af5a8902551ceddaf6d773d6b0abef10e2733ffa85ec5472bae0f6a9feb6c5b','scripts/current_sass_source.py':'1bf1bd2ff60bf3ee7b1aa44c7e0f443ae0642098cdac8f1d9d81f2aa0587bbbb','scripts/sass-private-card-gate.mjs':'46792f1e6f2b128c206c31d0f1edbfe9ca542c45ff1833bacd9da917cc8f6f5e','scripts/private-card-composition.mjs':'bde7f5ea938282acfcf98e5c8f03f9c9660650ddd815287b76a832dbeeb16d54','scripts/private-card-peer-check.mjs':'7f85cf94963c240325393367786faae1984a822000aa48935b77270c50b11bca','scripts/private_card_composition.py':'7adf1a44d80a49b2a61d197fd449e0218db1c391d7f6d8c9f44ce8e34b6eb810','fixtures/sass/private-card-peer-pins.json':'975904b6287c0be803cff023d58603fcc2a565be4515545718e60e604a6ea69c','fixtures/sass/private-card-peer.scss':'28bcb7a6c8c582ad187d46f9705ba6898aede018555f6088df6481487fad7ca5','compatibility/rc/original16-sass-source-diagnostic-identity.json':'324762d77a76762518b1a1b4328a4abaf2c388597fd03b1ef4323d736441ddbe','compatibility/rc/oracles/material-16.2.14-sass-api.json':'76908825fdbb55fc188f0add372d371f473cd7874cbf575894247231ab854e2d','compatibility/rc/oracles/material-16.2.14-sass-argument-cases.json':'8613cc1432b2ae351e655a59b3e39b2c48d80da12c875b5233f4fac2192d657a','reference/material-16.2.14/PROVENANCE.json':'d13d466669cbf96d386ceabfe3de0241b91bcbd3dce98ac70c31093609100f34','reference/material-16.2.14/environment-package-lock.json':'ad2f9d62bf04758f87650cae408f805e667236f992cd6d8e481c5577c939d130'}
+_PINS={'scripts/current_sass_spinner_snack_admission.py':'1af5a8902551ceddaf6d773d6b0abef10e2733ffa85ec5472bae0f6a9feb6c5b','scripts/current_sass_source.py':'1bf1bd2ff60bf3ee7b1aa44c7e0f443ae0642098cdac8f1d9d81f2aa0587bbbb','scripts/sass-private-card-gate.mjs':'46792f1e6f2b128c206c31d0f1edbfe9ca542c45ff1833bacd9da917cc8f6f5e','scripts/private-card-composition.mjs':'23813dfc4b338405bd7dfc3877051d21bd336381a77490a7154268d021d8d465','scripts/private-card-peer-check.mjs':'7f85cf94963c240325393367786faae1984a822000aa48935b77270c50b11bca','scripts/private_card_composition.py':'d1cc77e8efccaee614d1cf62fcc1b1c1354f0490710989261601637aaf2440d3','fixtures/sass/private-card-peer-pins.json':'975904b6287c0be803cff023d58603fcc2a565be4515545718e60e604a6ea69c','fixtures/sass/private-card-peer.scss':'28bcb7a6c8c582ad187d46f9705ba6898aede018555f6088df6481487fad7ca5','compatibility/rc/original16-sass-source-diagnostic-identity.json':'324762d77a76762518b1a1b4328a4abaf2c388597fd03b1ef4323d736441ddbe','compatibility/rc/oracles/material-16.2.14-sass-api.json':'76908825fdbb55fc188f0add372d371f473cd7874cbf575894247231ab854e2d','compatibility/rc/oracles/material-16.2.14-sass-argument-cases.json':'8613cc1432b2ae351e655a59b3e39b2c48d80da12c875b5233f4fac2192d657a','reference/material-16.2.14/PROVENANCE.json':'d13d466669cbf96d386ceabfe3de0241b91bcbd3dce98ac70c31093609100f34','reference/material-16.2.14/environment-package-lock.json':'ad2f9d62bf04758f87650cae408f805e667236f992cd6d8e481c5577c939d130'}
 _hash=lambda x:hashlib.sha256(x.encode() if type(x) is str else x).hexdigest()
 def _plain(x):
     if x is None or type(x) in (str,bool):return x
@@ -135,7 +135,7 @@ def _verify_private_js_owner(root):
     assert command('rev-list', '--parents', '-n', '1', select_commit).decode().split() == [select_commit, select_parent]
     current_select = {
         'scripts/select-program-transition-source-v2.mjs': (['08a22e759abb7f863209f850cdf008f21a8b91d2', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5'], '40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),
-        'scripts/select_program_transition_source_v2.py': (['6127613a1d438c79df5a0914f94f2386a0a4555a', '08a22e759abb7f863209f850cdf008f21a8b91d2', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5'], 'b7090ec2de960701f2b0c8e9d09f03012cbef1763492bc54c279b0fbf758b57c'),
+        'scripts/select_program_transition_source_v2.py': (['6c4739bf40e8b2557958c78112c9e292158da9af', '6127613a1d438c79df5a0914f94f2386a0a4555a', '08a22e759abb7f863209f850cdf008f21a8b91d2', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5'], '729717acff78794b6a2cbd2fa58aae90f381a268d51399ce420a87e55688f533'),
     }
     for item in successor['support']:
         member = item['path']
@@ -158,11 +158,11 @@ def _verify_private_js_owner(root):
     gate_commit = '7d052b865fa4249f189f142136bb085a5efec6d1'
     assert command('rev-list', '--parents', '-n', '1', gate_commit).decode().split() == [gate_commit, select_commit]
     history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', name).decode().split()
-    current_gate_commits = ['6127613a1d438c79df5a0914f94f2386a0a4555a', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5']
+    current_gate_commits = ['6c4739bf40e8b2557958c78112c9e292158da9af', '6127613a1d438c79df5a0914f94f2386a0a4555a', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5']
     assert history == [*current_gate_commits, gate_commit] and git(select_commit) == current
     assert _hash(git(gate_commit)) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
     current = git(current_gate_commits[0])
-    assert _hash(current) == 'c5322a9cfcdd1610df140da6674cf8246b2c66659ce48f0f4269e5d5501b71ff'
+    assert _hash(current) == '7bce493ae405c4c2cef0595f4318520eaa0a6d2b3450eaec801e17d5843576d3'
     assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
     return _hash(current)
