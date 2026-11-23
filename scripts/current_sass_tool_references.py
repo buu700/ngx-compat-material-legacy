@@ -364,6 +364,7 @@ class CurrentSassToolReferences:
             browser_hover_ref = dict(path='compatibility/rc/main-current-browser-hover-readers-v1.json',sha256='ef65a0477a07744455f124dd23f35bb6d3f44d4f27c3d06bc9397ab9e4977184',bytes=2153)
             native_source_ref = dict(path='compatibility/rc/main-current-registered-runtime-readers-v1.json',sha256='5978268c8d83c3a33e8286d119c496957bf58546facc82b3f45ebfc63ff665c1',bytes=1537)
             packed_behavior_ref = dict(path='compatibility/rc/main-current-packed-behavior-readers-v1.json',sha256='454e2c1eedfa5ea844008cdc96b3adb0beb17d388a9d4e54341b928cd37f0e77',bytes=1530)
+            owned_style_ref = dict(path='compatibility/rc/main-current-owned-style-readers-v1.json',sha256='951158a2005de4e634a8572ec336fd6f2a5bb5f0e0d8e00903ef2eb5c8d946c3',bytes=2176)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -658,8 +659,13 @@ class CurrentSassToolReferences:
                 (packed_behavior_ref,'main current packed behavior source inventory transition',[
                     ['compatibility/f10/disposition-ledger/evidence/main-current-packed-behavior-source-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (owned_style_ref,'main current owned style source inventory transition',[
+                    ['tests/test_owned_rendered_styles.py'],
+                    ['compatibility/f10/disposition-ledger/evidence/main-current-owned-style-behavior-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-owned-style-behavior-v2.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-packed-behavior-source-v2.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json',
                 'compatibility/rc/main-retained-chip-exclusion-reports-v3.json',
