@@ -281,7 +281,13 @@ class CurrentSassSource:
             for review in resource['reviews']: assert _ref(review['path'], current(review['path'])) == review
             tooltip_resource = resource
         assert current(SELF) == _IMAGE
-        member(SOURCE_JS)
+        if initial_line == 'main':
+            js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
+            js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
+            assert _ref(SOURCE_JS['path'], js_source) == js_ref
+            member(js_ref)
+        else:
+            member(SOURCE_JS)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA
         packet = json.loads(raw)
