@@ -568,7 +568,25 @@ class CurrentSassToolReferences:
                 *['compatibility/rc/datepicker-inherited-original-patches/' + sha + '.diff' for sha in datepicker_shas]]
             assert admission_git('diff','--name-only','--no-renames',datepicker_step['parent'],datepicker_step['commit']).splitlines() == [
                 datepicker_review_path,datepicker_ledger['before']['path']]
-            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step])
+            package_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-package-audit-ledger-source-v1.json',
+                sha256='3854751b25428a0d1583db11c8cfb806faa5c0d7c9762f578e379a4251595e79', bytes=4122)))
+            assert package_ledger['schema_version'] == 1 and package_ledger['line'] == 'main'
+            assert package_ledger['role'] == 'main-current-package-source-ledger-transition'
+            assert package_ledger['source_only'] is True and package_ledger['artifact_or_audit_admission_granted'] is False
+            assert package_ledger['before'] == datepicker_step['after']
+            package_step = package_ledger['step']
+            package_review_ref = package_step['evidence'][0]
+            assert package_review_ref['path'] == 'compatibility/f10/disposition-ledger/evidence/main-current-package-asset-source-rebind-v1.json'
+            package_review = json.loads(self._member(package_review_ref))
+            assert package_review['role'] == 'main-current-package-source-disposition-review'
+            assert package_review['current_packaging_source'] == package_step['parent']
+            assert len(package_review['reviews']) == 47
+            assert package_step['changed_sha_ids'] == [row['sha'] for row in package_review['reviews']]
+            assert package_step['evidence'][1:] == [*package_review['package_reviews'],
+                *[row['after'] for row in package_review['affected_subjects'].values()]]
+            assert admission_git('diff','--name-only','--no-renames',package_step['parent'],package_step['commit']).splitlines() == [
+                package_review_ref['path'],package_ledger['before']['path']]
+            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step])
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]

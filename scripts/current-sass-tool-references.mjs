@@ -497,7 +497,27 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ...datepickerShas.map(sha=>'compatibility/rc/datepicker-inherited-original-patches/'+sha+'.diff')]);
   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',datepickerStep.parent,datepickerStep.commit])
    .toString().trim().split('\n'),[datepickerReviewPath,datepickerLedger.before.path]);
-  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep);
+  const packageLedger=JSON.parse(member({path:'compatibility/rc/main-current-package-audit-ledger-source-v1.json',
+   sha256:'3854751b25428a0d1583db11c8cfb806faa5c0d7c9762f578e379a4251595e79',bytes:4122}));
+  assert.equal(packageLedger.schema_version,1);
+  assert.equal(packageLedger.role,'main-current-package-source-ledger-transition');
+  assert.equal(packageLedger.line,'main');
+  assert.equal(packageLedger.source_only,true);
+  assert.equal(packageLedger.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(packageLedger.before,datepickerStep.after);
+  const {step:packageStep}=packageLedger;
+  const [packageReviewRef]=packageStep.evidence;
+  assert.equal(packageReviewRef.path,'compatibility/f10/disposition-ledger/evidence/main-current-package-asset-source-rebind-v1.json');
+  const packageReview=JSON.parse(member(packageReviewRef));
+  assert.equal(packageReview.role,'main-current-package-source-disposition-review');
+  assert.equal(packageReview.current_packaging_source,packageStep.parent);
+  assert.equal(packageReview.reviews.length,47);
+  assert.deepEqual(packageStep.changed_sha_ids,packageReview.reviews.map(row=>row.sha));
+  assert.deepEqual(packageStep.evidence.slice(1),[...packageReview.package_reviews,
+   ...Object.values(packageReview.affected_subjects).map(row=>row.after)]);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',packageStep.parent,packageStep.commit])
+   .toString().trim().split('\n'),[packageReviewRef.path,packageLedger.before.path]);
+  dispositionLedger.steps.push(overlayLifecycleStep,datepickerStep,packageStep);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
