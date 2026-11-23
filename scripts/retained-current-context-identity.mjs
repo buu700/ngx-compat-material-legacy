@@ -29,6 +29,10 @@ const DOCUMENTATION_SOURCE = {
  path: 'compatibility/rc/qualification/api-package-documentation-v1.json',
  sha256: '87195d15772c41d9d4a4556758b80a50fb31f2df3cb7d6d395de3dd530fa0ef8', bytes: 7424,
 };
+const DIALOG_CLOSE_SOURCE = {
+ path: 'compatibility/rc/main-current-dialog-close-aria-source-v1.json',
+ sha256: '8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e', bytes: 7727,
+};
 const FIELD_SOURCE = 'projects/ngx-material-legacy/legacy-form-field/form-field.ts';
 const LABEL_SOURCE_PARENT = '783944041ed607e2c50d3aa9d9da08acb1fe64ea';
 const BASE='4e6f608402e99da9fb550bb46040aa68a648440a';
@@ -906,9 +910,35 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const frameUpdates = [...currentFrame.updated_tool_inputs, ...currentFrame.updated_product_members].sort();
  assert.equal(new Set(frameUpdates).size, 12);
  assert.deepEqual(currentFrame.transitions.map(row=>row.path), frameUpdates);
+ const dialogClose = JSON.parse(member(DIALOG_CLOSE_SOURCE));
+ assert.equal(dialogClose.schema_version, 1);
+ assert.equal(dialogClose.line, 'main');
+ assert.equal(dialogClose.role, 'main current Dialog close accessibility transitions');
+ assert.equal(dialogClose.source_scope_only, true);
+ assert.equal(dialogClose.artifact_or_audit_admission_granted, false);
+ const dialogProducts = [
+  'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
+  'projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts',
+ ];
+ const dialogChanges = dialogClose.steps.slice(0, 2);
+ assert.deepEqual(dialogChanges.map(step => step.updates.map(row => row.path)), dialogProducts.map(path => [path]));
+ for (const {parent, commit, updates: [row]} of dialogChanges) {
+  const {path, before, after} = row;
+  assert.equal(path, before.path);
+  assert.equal(path, after.path);
+  assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(), commit+' '+parent);
+  assert.deepEqual(git(['diff','--name-only','--no-renames',parent,commit]).toString().trim().split('\n'), [path]);
+  assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',path]).toString().trim(), commit);
+  assert.deepEqual(clean(before), readLatest(path));
+  exact(git(['show',parent+':'+path]), before);
+  exact(git(['show',commit+':'+path]), after);
+  identity(before);
+  latestRefs.set(path, after);
+ }
+ add(DIALOG_CLOSE_SOURCE);
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
-   ...repositionedTests, ...frameUpdates].map(path => 'M\t' + path),
+   ...repositionedTests, ...frameUpdates, ...dialogProducts].map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
  verifyGit(latestCut, currentFrame.transitions.map(row=>row.before), latestCut);
