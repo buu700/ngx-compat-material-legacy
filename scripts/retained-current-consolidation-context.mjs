@@ -32,6 +32,15 @@ const SELECT_LAYOUT_IDENTITY = {
  sha256: '6ab040eb9af7904fa7306005f469df3b5ae9c7f3f627e106acdf5a99e12e2bd9', bytes: 48916,
  commit: 'c667fd4d3ee5ae07bd62bbb06761ba587964c7a4',
 };
+const CURRENT_FRAME_COMMIT = 'ac0df3beec6fff0c202b5bc70721268443475686';
+const CURRENT_FRAME_IDENTITY = {
+ path: IDENTITY_CONTINUATION.path,
+ sha256: '5085f1a6e008da6eef4a11b7711dc14bcd4b7ef810e8996fc553bcf0efbdabaf', bytes: 51270,
+};
+const CURRENT_FRAME_BUILD = {
+ path: 'scripts/retained-current-build-context.mjs',
+ sha256: '1414d5289510904a0ae82fd74b6d3f05baa27c8a6a20397fb2ac0952e6a5bdb1', bytes: 10827,
+};
 const COMMIT='768dfecc21b297e9c4d89940283c63c31a03dab2';
 const PROGRAMS=[
  {path:'scripts/upstream-build-scope-evidence.mjs',sha256:'6136c1ec1a83b93086b056c2f73cd533f6f0abab59dd50b642b0579f1b7ad1c8',bytes:18011},
@@ -79,10 +88,15 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  const identityHead = IDENTITY_CONTINUATION.commit;
  assert.deepEqual(git(['log', '--format=%H', '--reverse', continuation.source_commit + '..HEAD', '--',
   IDENTITY_CONTINUATION.path]).toString().trim().split('\n'),
-  [identityHead, '59d51bc9e708abeb4441a62d1929a768ca46c863', CURRENT_IDENTITY.commit, SELECT_LAYOUT_IDENTITY.commit]);
- assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path), {
-  path: SELECT_LAYOUT_IDENTITY.path, sha256: SELECT_LAYOUT_IDENTITY.sha256, bytes: SELECT_LAYOUT_IDENTITY.bytes,
- });
+  [identityHead, '59d51bc9e708abeb4441a62d1929a768ca46c863', CURRENT_IDENTITY.commit, SELECT_LAYOUT_IDENTITY.commit,
+   CURRENT_FRAME_COMMIT]);
+ assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path), CURRENT_FRAME_IDENTITY);
+ const currentProgram = (ref, before) => {
+  assert.ok(git(['show', CURRENT_FRAME_COMMIT + '^:' + ref.path]).equals(before));
+  const committed = git(['show', CURRENT_FRAME_COMMIT + ':' + ref.path]);
+  assert.ok(member(ref.path, ref.sha256, ref.bytes).equals(committed));
+  return ref;
+ };
  const programs = new Map();
  assert.deepEqual(continuation.programs.map(row=>row.path),PROGRAMS.map(ref=>ref.path));
  for(let i=0;i<PROGRAMS.length;i++){
@@ -99,8 +113,13 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    assert.equal(priorCurrent.length,CURRENT_IDENTITY.bytes);
    assert.ok(git(['show',SELECT_LAYOUT_IDENTITY.commit+'^:'+row.path]).equals(priorCurrent));
    const live = git(['show', SELECT_LAYOUT_IDENTITY.commit + ':' + row.path]);
-   assert.ok(member(row.path, SELECT_LAYOUT_IDENTITY.sha256, SELECT_LAYOUT_IDENTITY.bytes).equals(live));
-   programs.set(row.path, SELECT_LAYOUT_IDENTITY);
+   assert.equal(sha(live), SELECT_LAYOUT_IDENTITY.sha256);
+   assert.equal(live.length, SELECT_LAYOUT_IDENTITY.bytes);
+   programs.set(row.path, currentProgram(CURRENT_FRAME_IDENTITY, live));
+  } else if (row.path === CURRENT_FRAME_BUILD.path) {
+   assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--', row.path]).toString().trim(),
+    CURRENT_FRAME_COMMIT);
+   programs.set(row.path, currentProgram(CURRENT_FRAME_BUILD, after));
   } else {
    assert.ok(member(row.path,row.current.sha256,row.current.bytes).equals(after));
    programs.set(row.path, row.current);
@@ -131,9 +150,11 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  assert.ok(tooltip);
  const inventoryStep = tooltip.transitions.find(step => step.path === inventoryPath);
  assert.equal(inventoryStep.before.sha256, sha(reviewedInventory));
- assert.equal(inventoryStep.after.sha256, sha(actual));
+ assert.deepEqual(inventoryStep.after, tooltip.currentInventory.before);
+ assert.deepEqual(current.get(inventoryPath), tooltip.currentInventory.after);
+ assert.ok(actual.equals(tooltip.currentInventory.currentBytes));
  const {rows: reviewedRows, ...reviewedHeader} = JSON.parse(reviewedInventory);
- const {rows: currentRows, ...currentHeader} = JSON.parse(actual);
+ const {rows: currentRows, ...currentHeader} = JSON.parse(tooltip.currentInventory.previousBytes);
  assert.deepEqual(currentHeader, reviewedHeader);
  assert.equal(currentRows.length, reviewedRows.length);
  const tooltipSpecPath = 'projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts';
