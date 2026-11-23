@@ -323,7 +323,7 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
   assert.ok(line);
   const source = base.branches[line], branch = packet.branches[line];
   member(css.branches[line].observation);
-  assert.equal(process.versions.node, '24.21.0');
+  assert.equal(process.versions.node, '24.22.3');
   assert.deepEqual(branch.minimum_versions, source.minimum_versions);
   assert.equal(source.inputs.length, branch.historical_loaded_input_count);
   assert.equal(source.unchanged_owned_sass_before_inputs.length, branch.unchanged_owned_before_count);

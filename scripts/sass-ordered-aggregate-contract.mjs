@@ -15,7 +15,7 @@ import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual,types} from 'node:util';
 const toolPath=process.env.PATH||'';
-const expectedSha=b=>createHash('sha256').update(b).digest('hex'),expectedEngineHash='356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383';
+const expectedSha=b=>createHash('sha256').update(b).digest('hex'),expectedEngineHash='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d';
 function expectedPlain(v){
  if(v===null||['string','boolean'].includes(typeof v))return v;
  if(typeof v==='number'){if(!Number.isSafeInteger(v))throw Error('number');return v;}

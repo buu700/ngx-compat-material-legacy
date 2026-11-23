@@ -61,7 +61,7 @@ def create_private_card_context(root, line):
     assert _hash(script.read_bytes())==_JS and _hash(runner.read_bytes())==_RUNNER
     root=Path(root).resolve(strict=True);_check(root,branch)
     runtime=subprocess.run(['node','--version'],capture_output=True,text=True,timeout=10)
-    assert runtime.returncode==0 and runtime.stdout.strip()=='v24.21.0'
+    assert runtime.returncode==0 and runtime.stdout.strip()=='v24.22.3'
     result=subprocess.run(['node',str(runner),str(root),line],capture_output=True,text=True,timeout=90)
     assert result.returncode==0 and result.stdout=='private-card-peer-ok\n'
     _check(root,branch)

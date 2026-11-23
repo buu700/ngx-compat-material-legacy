@@ -146,7 +146,7 @@ def _check(line):
             if p.is_symlink():raise ValueError('linked input')
         b=p.read_bytes()
         if len(b)!=e['bytes'] or hashlib.sha256(b).hexdigest()!=e['sha256']:raise ValueError('changed input')
-_EXPECTED_ENGINE='356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383'
+_EXPECTED_ENGINE='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d'
 def _expected_plain(value):
     if value is None or type(value) in (str,bool):return value
     if type(value) is int and abs(value)<=9007199254740991:return value

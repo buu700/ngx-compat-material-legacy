@@ -206,7 +206,7 @@ class SpinnerSnackBridgeContract:
         for name, version in branch['minimum_versions'].items():
             assert json.loads(member('node_modules/@angular/' + name + '/package.json'))['version'] == version
         assert json.loads(member('package.json'))['devDependencies']['sass'] == '1.104.1'
-        assert json.loads(member('toolchain-lock.json'))['repository']['node'] == '24.21.0'
+        assert json.loads(member('toolchain-lock.json'))['repository']['node'] == '24.22.3'
         member(branch['observation']['path'], branch['observation'])
         commit = _git(root, 'cat-file', 'commit', source['before_commit'])
         assert hashlib.sha1(b'commit ' + str(len(commit)).encode() + b'\0' + commit).hexdigest() == source['before_commit']

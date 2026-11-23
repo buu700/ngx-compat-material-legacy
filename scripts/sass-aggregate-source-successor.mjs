@@ -13,7 +13,7 @@ import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const oldManifest='3908ab44ef318fdebb2638edadc9670e71e415787cd731269a2514042785e7d8',newManifest='617fc6b5ac0c5f95c6c4e2fc96720a0777b060e2deaceb1ae3b10e76f8de2cb5';
-const oldEngine='356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383',newEngine='982357bc4b61f22d6d2ac5b8d168899e1c8dfd1851c90e85ce14f57d8a28eaa0';
+const oldEngine='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d',newEngine='df7a95185e4b9ab5eb7f8167e409324696f055a1119b7badac3cb4cda4477977';
 const before='42d02491648097656ccb3c590dbaaea066c3e603',after='8baa761eca624c9d71293c3d31750a2b3fdeebf0';
 const transitions=Object.freeze({
  'projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss':['fe42eacb9b974bd546b8ae7cb192bce3021fcc4c0a3828e3a765c745988cf161',35593,'3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee',35009],

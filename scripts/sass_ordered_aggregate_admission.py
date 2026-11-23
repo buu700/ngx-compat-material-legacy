@@ -9,7 +9,7 @@ from sass_ordered_core_admission import ordered_core_expected_css
 from sass_ripple_color_admission import insert_ripple_color_in_expected_model, ripple_color_measurement_ok
 ROOT=Path(__file__).resolve().parents[1]
 _TOOL_PATH=os.environ.get('PATH','');_NODE=shutil.which('node',path=_TOOL_PATH);_GIT=shutil.which('git',path=_TOOL_PATH)
-_EXPECTED_ENGINE='356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383'
+_EXPECTED_ENGINE='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d'
 def _expected_plain(value):
     if value is None or type(value) in (str,bool):return value
     if type(value) is int and abs(value)<=9007199254740991:return value

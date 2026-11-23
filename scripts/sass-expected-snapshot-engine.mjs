@@ -14,7 +14,7 @@ import {createRequire} from 'node:module';
 const pins={'21.x':{'private-card':'2452ab4c806fb61e53602bc3b15427ae8b03a69dba58f6bd7bfbe7598c04dda3','ordered-aggregate-06':'740dd34662b39dfbdebdb3ca6ac162cfb92b87f3da4f349d4b75f0ebce84f7fb'},main:{'private-card':'518508f0c6fe3b9e477be1b87bed1607bda6d7433696a8ed4c0dd7932d2867d6','ordered-aggregate-06':'3908ab44ef318fdebb2638edadc9670e71e415787cd731269a2514042785e7d8'}};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const [rootArg,line,operation]=process.argv.slice(1),root=realpathSync(rootArg);
-if(process.version!=='v24.21.0'||!Object.hasOwn(pins,line)||!Object.hasOwn(pins[line],operation))throw Error('execution identity');
+if(process.version!=='v24.22.3'||!Object.hasOwn(pins,line)||!Object.hasOwn(pins[line],operation))throw Error('execution identity');
 const safePath=p=>{if(typeof p!=='string'||!p||p.startsWith('/')||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..'))throw Error('invalid closure path');return p;};
 function readInput(row){
  const logical=safePath(row.path);let base=root,tail=logical;
