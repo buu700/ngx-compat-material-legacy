@@ -36,6 +36,8 @@ The [packed Dialog fixture](../../tests/fixtures/dialog-current-peer-inert/consu
 
 ## Overlay attachment and navigation
 
+The earlier `b513b50bb44fc17d28e9d022f9eba609d5e4b509` fix runs `CdkConnectedOverlay.positionChange` inside Angular's zone. Packed Legacy Select receives that directive event when settling panel position and scrolling to the active option. Chromium observed the expected zone on both installed peers. Removing the peer wrapper in a control bundle changed the zone used for settling in zoneful apps. Legacy Menu subscribes directly to `FlexibleConnectedPositionStrategy.positionChanges`, where it retains its own zone wrapper for class updates. [Original CDK fix](https://github.com/angular/components/commit/b513b50bb44fc17d28e9d022f9eba609d5e4b509).
+
 **Disposition for `198f43d3b25fbf48c55bac6f5afdc0e6794f2d29` on main.** The attachment bookkeeping lives in the peer's `OverlayRef`. The patch replaces its local Set and function with a readonly signal and uses untracked writes on attach, detach, and dispose. The authored legacy TypeScript has no reference to either attachment roster. The public methods used by the owned components retain their signatures. This is a source-level disposition for the peer-owned attachment bookkeeping. [Upstream patch](https://github.com/angular/components/commit/198f43d3b25fbf48c55bac6f5afdc0e6794f2d29).
 
 **Disposition for `3de1f05411f9e723df57f97f83d2431c58fb1dad` on main.** CDK Overlay owns navigation-driven disposal. Legacy Dialog derives the `closeOnNavigation` type from the installed Material configuration and forwards the supplied value to CDK Dialog. A strict packed declaration probe accepted both booleans at 22.1.7 and 22.3.0 and accepted the two new string settings at 22.3.0. The installed floor rejected `url-change` on both Legacy Dialog and CDK Overlay. The probes rejected a deliberately unknown setting at each peer. [Upstream patch](https://github.com/angular/components/commit/3de1f05411f9e723df57f97f83d2431c58fb1dad).
@@ -97,6 +99,8 @@ Material 22.3.0 revalidates the Datepicker input when the parse state changes an
 With the packed Legacy Form Field and Input, the installed Datepicker produced the same Signal Forms errors as a standalone native Datepicker in both Angular modes. At the 22.1.7 floor, entering invalid text into an empty input left the parse error absent. Erasing invalid text entered after a valid date left the parse error set. At 22.3.0 the two transitions set and cleared the parse error correctly while the model remained `null`. These observations cover parse-state changes for a single input. Range-filter validation has its own compatibility entry.
 
 The period button rule gains an element qualifier so its minimum width and margins win over the native Material Button rules. The legacy Datepicker Sass assigns theme tokens and scopes its fixed-density geometry to the calendar navigation icon buttons. The peer’s calendar component stylesheet owns the period button selector. [Native calendar style change](https://github.com/angular/components/commit/d1a4c23fdd1efb9cf4f7aa79b296a0bda85e5bf3)
+
+With the packed legacy Input and Form Field, Chromium measured a `64px` minimum width on 22.1.7 when the Datepicker rendered before the first native Button. Rendering a Button first yielded `0px`. Material 22.3.0 yielded `0px` in both orders. Adding the compiled legacy Datepicker theme alongside the native Button theme preserved these results, and both peers used `8px` horizontal margins in all cases.
 
 ## Angular Tab input changes
 
