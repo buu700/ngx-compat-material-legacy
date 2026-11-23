@@ -57,7 +57,7 @@ _OWNER_NATIVE=(_native_owner,_native_owner.__code__,_native_owner.__defaults__,_
 
 def _run_select_owner(root,read,*,native=_OWNER_NATIVE):
     for path in ('compatibility/rc/current-main-select-density-program-v1.json','scripts/select-program-transition-source.mjs','scripts/select_program_transition_source.py'):read(path)
-    for path,pin in (('scripts/select-program-transition-source-v2.mjs','7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df'),('scripts/select_program_transition_source_v2.py','290c1f525e82164f673f2e02e18d552694d11735a2f0ad5e6c6ae311f712f097')):
+    for path,pin in (('scripts/select-program-transition-source-v2.mjs','40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),('scripts/select_program_transition_source_v2.py','b7090ec2de960701f2b0c8e9d09f03012cbef1763492bc54c279b0fbf758b57c')):
         if hashlib.sha256(read(path)).hexdigest()!=pin:raise ValueError('changed current select successor')
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,path,dup2,close_action,nohang,launcher=native;current=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current is not mapping or tuple(current.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')

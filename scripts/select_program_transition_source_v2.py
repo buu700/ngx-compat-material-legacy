@@ -134,7 +134,7 @@ def _make_select_program_transitions(density_checked):
                     # The archived card image contains exact loader pins. Bind the same
                     # card program to the authenticated successor loaders.
                     js_loader='scripts/select-program-transition-source-v2.mjs'
-                    js_pin='7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df'
+                    js_pin='40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'
                     assert digest(take(js_loader))==js_pin
                     reviewed='7d052b865fa4249f189f142136bb085a5efec6d1'
                     command=['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0']
@@ -144,6 +144,8 @@ def _make_select_program_transitions(density_checked):
                     literals=(
                         ('97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda',js_pin,1),
                         ('0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc',digest(_IMAGE),1),
+                        ('v24.21.0','v24.22.3',1),
+                        ('356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383','f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d',1),
                     )
                     for before,new,count in literals:
                         assert after.count(before.encode())==count
