@@ -293,6 +293,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'fdd055b25a25ca1adf924f457743966ca225658f40b78dde2cab5855d833c506',bytes:3375};
   const browserHoverRef={path:'compatibility/rc/main-current-browser-hover-readers-v1.json',sha256:'ef65a0477a07744455f124dd23f35bb6d3f44d4f27c3d06bc9397ab9e4977184',bytes:2153};
   const nativeSourceRef={path:'compatibility/rc/main-current-registered-runtime-readers-v1.json',sha256:'5978268c8d83c3a33e8286d119c496957bf58546facc82b3f45ebfc63ff665c1',bytes:1537};
+  const packedBehaviorRef={path:'compatibility/rc/main-current-packed-behavior-readers-v1.json',sha256:'454e2c1eedfa5ea844008cdc96b3adb0beb17d388a9d4e54341b928cd37f0e77',bytes:1530};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -581,8 +582,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [nativeSourceRef,'main current mandatory native source inventory transition',[
     ['compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [packedBehaviorRef,'main current packed behavior source inventory transition',[
+    ['compatibility/f10/disposition-ledger/evidence/main-current-packed-behavior-source-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-packed-behavior-source-v2.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json',
    'compatibility/rc/main-retained-chip-exclusion-reports-v3.json',
    'compatibility/rc/main-retained-modern-chip-source-v3.json',
