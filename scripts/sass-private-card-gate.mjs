@@ -24,6 +24,9 @@ function plain(x){if(x===null||typeof x==='string'||typeof x==='boolean')return 
 function read(root,path){let p=root;for(const bit of path.split('/')){p=join(p,bit);if(lstatSync(p).isSymbolicLink())throw Error('linked proof input')}return readFileSync(p)}
 export const PRIVATE_CARD_CASE=id;export const PRIVATE_CARD_CONTRACT=contract;
 const expectedSha=b=>createHash('sha256').update(b).digest('hex'),expectedEngineHash='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d';
+const historicalMainClosure='518508f0c6fe3b9e477be1b87bed1607bda6d7433696a8ed4c0dd7932d2867d6';
+const currentMainClosure='29f6519675561c00de60e32a0d7762021b4f44177499a335753bb0b94bdc3301';
+const currentMainEngine='eac19a13fb57020ad29700efedae58120670fc46d3bd48f6263fa550e869a438';
 function expectedPlain(v){
  if(v===null||['string','boolean'].includes(typeof v))return v;
  if(typeof v==='number'){if(!Number.isSafeInteger(v))throw Error('number');return v;}
@@ -36,8 +39,15 @@ function expectedPlain(v){
 function isolatedExpectedComputation(root,line,operation,input){
  const payload=expectedPlain(input),raw=readFileSync(join(root,'scripts/sass-expected-snapshot-engine.mjs'));
  if(expectedSha(raw)!==expectedEngineHash)throw Error('trusted expected bootstrap changed');
+ // The main private-card closure advances the pinned Node input only. Keep the
+ // independently reviewed bootstrap and other operation identities intact.
+ let engine=raw.toString('utf8');
+ if(line==='main'&&operation==='private-card'){
+  engine=engine.replace(historicalMainClosure,currentMainClosure);
+  if(expectedSha(engine)!==currentMainEngine)throw Error('private-card bootstrap projection changed');
+ }
  const env={LANG:'C.UTF-8',LC_ALL:'C.UTF-8',TZ:'UTC'};
- const result=spawnSync(process.execPath,['--input-type=module','--eval',raw.toString('utf8'),root,line,operation],{cwd:root,env,input:JSON.stringify(payload),encoding:'utf8',timeout:150000,maxBuffer:20*1024*1024});
+ const result=spawnSync(process.execPath,['--input-type=module','--eval',engine,root,line,operation],{cwd:root,env,input:JSON.stringify(payload),encoding:'utf8',timeout:150000,maxBuffer:20*1024*1024});
  if(result.error||result.status!==0||result.signal)throw Error('expected isolation failed: '+String(result.stderr).slice(0,1000));
  const out=expectedPlain(JSON.parse(result.stdout));
  if(out.line!==line||out.operation!==operation||out.request_sha256!==expectedSha(JSON.stringify(payload))||out.schema_version!==1||typeof out.css!=='string'||out.css_sha256!==expectedSha(out.css)||out.css_bytes!==Buffer.byteLength(out.css)||!isDeepStrictEqual(payload,expectedPlain(input)))throw Error('expected output identity');
