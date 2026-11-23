@@ -14,10 +14,10 @@ import {qualifiedA11yCallerTypes} from './a11y-caller-type-evidence.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const raw = root => path => readFileSync(join(root, path));
-const predecessorMain = {path: 'compatibility/rc/a11y-caller-runtime-current-main-v1.json',
-  sha256: '707beb805dda965e43d29aa49fd01af6904398e362b3c936cc5ae1461f0221b5'};
+const predecessorMain = {path: 'compatibility/rc/a11y-caller-runtime-current-main-v2.json',
+  sha256: '921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b'};
 const pins = {
-  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v2.json', sha256: '921027c7f4d9db7820a29a02b3412b32f63b29d37d8cb13925014c722a303f5b'},
+  main: {path: 'compatibility/rc/a11y-caller-runtime-current-main-v3.json', sha256: '91abcc8f1ee64b1f35ca3bdf94487a5d260879ce7e44460913f1643d90a7727d'},
   '21.x': {path: 'compatibility/rc/a11y-caller-runtime-21.json', sha256: '824adccb87c998cd1399e38b2809688ed37bb77dba81f706e23253bafd6ebfb3'},
 };
 const publicCases = [
@@ -73,7 +73,7 @@ export function qualifiedA11yCallerRuntime({root = process.cwd(), read = raw(roo
   assert.equal(proof.source_closures, 0);
   assert.equal(proof.actual_native_packed_AOT_or_full_floor_qualified, false);
   assert.equal(proof.g11_claim, 'not-passed');
-  assert.equal(proof.node, line === 'main' ? 'v24.21.0' : 'v22.23.3');
+  assert.equal(proof.node, line === 'main' ? 'v24.22.3' : 'v22.23.3');
   assert.equal(proof.typescript, line === 'main' ? '6.0.3' : '5.9.2');
 
   const inputs = new Map();

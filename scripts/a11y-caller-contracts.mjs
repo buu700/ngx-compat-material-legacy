@@ -18,15 +18,17 @@ const pins={main:'8f526b397123f93800d74ae0dd6a6643afa5759184bd2fc4b084fcb6617cab
 export const A11Y_CALLER_PRIOR='compatibility/rc/a11y-caller-prior.json.gz';
 const A11Y_CURRENT_SOURCE_CONTINUATION='compatibility/rc/a11y-caller-current-source-continuation-main-v1.json';
 const A11Y_CURRENT_SOURCE_CONTINUATION_SHA='639bb4b319c4f43e40a1bf8eadf2e6145061ac2058fdc5c8a3dc58d2e374bb86';
-export const A11Y_CURRENT_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-current-source-continuation-main-v2.json';
-const A11Y_CURRENT_SOURCE_SUCCESSOR_SHA='840e478eaf0fc06ed8e3dd9aeedd59fee24054bca21238d7ad2237f6e7e459cd';
+export const A11Y_PREVIOUS_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-current-source-continuation-main-v2.json';
+const A11Y_PREVIOUS_SOURCE_SUCCESSOR_SHA='840e478eaf0fc06ed8e3dd9aeedd59fee24054bca21238d7ad2237f6e7e459cd';
+export const A11Y_CURRENT_SOURCE_SUCCESSOR='compatibility/rc/a11y-caller-current-source-continuation-main-v3.json';
+const A11Y_CURRENT_SOURCE_SUCCESSOR_SHA='c4bd0f07f0b5c2a7bf31a3f2e92f0bd3249d7ea45c33dcee2085f3dfbf6f581b';
 const SHARED_CURRENT_SOURCE_OWNER='compatibility/rc/snack-dom-source-context-inputs.json';
 function original(root,parent,member){const key=JSON.stringify([root,parent,member.path,member.sha256]);if(authenticated.has(key))return;const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+member.path],{cwd:root,maxBuffer:24*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:'1'}});assert.equal(hash(bytes),member.sha256,'unauthenticated a11y capture '+member.path);assert.equal(bytes.length,member.bytes);authenticated.add(key);}
 
 function qualifyCurrentGraph(root, read, continuation, sources, context) {
- const bytes = read(A11Y_CURRENT_SOURCE_SUCCESSOR);
- assert.equal(hash(bytes), A11Y_CURRENT_SOURCE_SUCCESSOR_SHA, 'changed a11y graph successor');
- assert.ok(bytes.equals(raw(root)(A11Y_CURRENT_SOURCE_SUCCESSOR)));
+ const bytes = read(A11Y_PREVIOUS_SOURCE_SUCCESSOR);
+ assert.equal(hash(bytes), A11Y_PREVIOUS_SOURCE_SUCCESSOR_SHA, 'changed a11y graph successor');
+ assert.ok(bytes.equals(raw(root)(A11Y_PREVIOUS_SOURCE_SUCCESSOR)));
  const successor = JSON.parse(bytes);
  assert.equal(successor.schema_version, 1);
  assert.equal(successor.role, 'a11y-current-source-graph-successor');
@@ -53,7 +55,28 @@ function qualifyCurrentGraph(root, read, continuation, sources, context) {
   original(root, commit, after);
   members.set(after.path, after);
  }
- return {source_commit: commit, path: A11Y_CURRENT_SOURCE_SUCCESSOR, sha256: A11Y_CURRENT_SOURCE_SUCCESSOR_SHA};
+ const currentBytes = read(A11Y_CURRENT_SOURCE_SUCCESSOR);
+ assert.equal(hash(currentBytes), A11Y_CURRENT_SOURCE_SUCCESSOR_SHA, 'changed a11y Form Field successor');
+ assert.ok(currentBytes.equals(raw(root)(A11Y_CURRENT_SOURCE_SUCCESSOR)));
+ const current = JSON.parse(currentBytes);
+ assert.equal(current.schema_version, 1);
+ assert.equal(current.line, 'main');
+ assert.equal(current.role, 'a11y-current-form-field-source-successor');
+ assert.deepEqual(current.predecessor, {path: A11Y_PREVIOUS_SOURCE_SUCCESSOR, sha256: A11Y_PREVIOUS_SOURCE_SUCCESSOR_SHA});
+ assert.equal(current.source_files, sources.size);
+ assert.equal(current.context_files, context.size);
+ const path = 'projects/ngx-material-legacy/legacy-form-field/form-field.ts';
+ const {before, after, commits} = current.form_field;
+ assert.deepEqual(sources.get(path), before);
+ assert.equal(after.path, path);
+ assert.notEqual(after.sha256, before.sha256);
+ git('merge-base', '--is-ancestor', commit, current.source_commit);
+ git('merge-base', '--is-ancestor', current.source_commit, 'HEAD');
+ assert.equal(git('rev-parse', current.source_commit + '^{tree}'), current.source_tree);
+ assert.deepEqual(git('log', '--format=%H', '--reverse', commit + '..' + current.source_commit, '--', path).split('\n'), commits);
+ original(root, current.source_commit, after);
+ sources.set(path, after);
+ return {source_commit: current.source_commit, path: A11Y_CURRENT_SOURCE_SUCCESSOR, sha256: A11Y_CURRENT_SOURCE_SUCCESSOR_SHA};
 }
 
 export function a11yCallerPrior({root=process.cwd(),read=raw(root)}={}){

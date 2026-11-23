@@ -11,7 +11,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {join,dirname} from 'node:path';
-import {a11yCallerSource} from '../scripts/a11y-caller-contracts.mjs';
+import {a11yCallerSource, A11Y_PREVIOUS_SOURCE_SUCCESSOR} from '../scripts/a11y-caller-contracts.mjs';
 import {prepareA11yOwnedCallerPublicSubjects} from '../scripts/a11y-caller-public-subjects.mjs';
 const root=process.cwd(),read=p=>readFileSync(join(root,p)),hash=b=>createHash('sha256').update(b).digest('hex'),ts=createRequire(import.meta.url)('typescript'),source=a11yCallerSource({root}),loaded=prepareA11yOwnedCallerPublicSubjects(root),names=['A11yModule','AriaDescriber','HighContrastModeDetector','LiveAnnouncer','FocusTrap','FocusTrapFactory','InteractivityChecker'],unstable=new Set(['docs-private','deprecated','breaking-change','experimental','developerPreview']),subjects=[];
 try{
@@ -40,7 +40,7 @@ try{
  }
  const active = source.current_continuation;
  const continuation = active && {path: active.path, sha256: active.sha256};
- const graphEvidence = continuation ? [continuation.path, 'compatibility/rc/a11y-caller-current-source-continuation-main-v1.json'] : [];
+ const graphEvidence = continuation ? [continuation.path, A11Y_PREVIOUS_SOURCE_SUCCESSOR, 'compatibility/rc/a11y-caller-current-source-continuation-main-v1.json'] : [];
  const paths = new Set(['scripts/a11y-caller-contracts.mjs','scripts/a11y-caller-public-subjects.mjs','tests/a11y_caller_public_type_probe.mjs','compatibility/rc/a11y-caller-prior.json.gz','compatibility/rc/a11y-caller-public-subjects.json','compatibility/rc/api/export-name-allowlist.json',...graphEvidence,...source.sources.keys(),...source.metadata.map(m=>m.path)]);
  const caps=['compatibility/rc/material-public-subjects.json','compatibility/rc/element-ref-public-subjects.json','compatibility/rc/cdk-module-type-public-subjects.json','compatibility/rc/overlay-caller-public-subjects.json','compatibility/rc/overlay-caller-contract-sdk.json','compatibility/rc/tabs-caller-public-subjects.json'];
  for(const cap of caps){paths.add(cap);const body=JSON.parse(read(cap));for(const subject of body.subjects)for(const member of subject.members??subject.additions??[])paths.add(member.path);if(body.tagged_original_mixin)paths.add(body.tagged_original_mixin.path);}
