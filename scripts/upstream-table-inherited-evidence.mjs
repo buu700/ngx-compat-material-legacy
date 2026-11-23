@@ -19,6 +19,7 @@ const members=new Map([
   ["compatibility/rc/inherited-native-profiles.json", "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2"],
   ["compatibility/rc/overlay-inherited-toolchain-main.json", "ad74c81bd537a16a7324cd440ad3b36e9788030d21a0ad1bc1ab36772f26e503"],
   ["compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json", "2e7c5d5b11cf001f06dcb8db6714d50e0bef440d63580a8ffa090760461f33f0"],
+  ["compatibility/rc/overlay-inherited-toolchain-main-x64-current.json", "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad"],
   ["scripts/table-inherited-toolchain.mjs", "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d"],
   ["compatibility/rc/table-inherited-toolchain-main.json", "b8e843e43cd9ed5cb9696086dd8a3a80f5f16c4e2bd5cbb3cffc877f36e98de0"],
   ["projects/ngx-material-legacy/legacy-table/table.ts", "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"],
@@ -35,7 +36,7 @@ const members=new Map([
   ["projects/ngx-material-legacy/legacy-table/internal/definition-owner.ts", "6a115eb4ae6c5d50814d1460fd4ba7c2a6cab2eab6d213af5964ab1e3aa6b5dc"],
   ["projects/ngx-material-legacy/legacy-table/internal/column-classes.ts", "58ad7e5915fd944328fa3442ad0a5c02f09623694219dbdb04fa1b11907d5f64"],
   ["projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts", "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e"],
-  ["scripts/table-inherited-native-run.mjs", "fe32415c858fd37d61a41b996225ace85f9b9a0672800346d86724da38bee567"],
+  ["scripts/table-inherited-native-run.mjs", "7507bda7394416f38d4997bb963dd9d31c26b67fd8282183d46b28483c151bf8"],
   ["testing/table-inherited/consumer.ts", "32517f6ec055a791a8230155b6354dc67943ca27e91c0d9ffabfe6dafc8ad027"],
   ["testing/table-inherited/supplemental.ts", "b217165e8ac3584b0b1726f232439ed9e44a7f75780d8232ec8053687417b0cf"],
   ["testing/table-inherited/negative.ts", "b2879f41ffe1dea008f9af0c2701b9560cd0ea529e185dea52aea954d0edf8e0"],
@@ -51,9 +52,9 @@ const members=new Map([
   ["scripts/companion-computed-cases.mjs", "a1f821021b0a726980897cd745df23538a89e58bbd8c9b2b82d77480a4cd148a"],
   ["scripts/companion-bridge-peer-oracle.mjs", "0d569ba0f3bb3d389b0cd0001b25dec373184a2606c566defab63cb4c058123e"],
   ["compatibility/rc/table-inherited-deps-main.json", "3117e18c03cba6173d2c0da57399d9383dc1f73a4fdddc7fee3b69e4e0140aef"],
-  ["pnpm-lock.yaml", "4aa1a53cd8947fa48a5088007a615bc788471d40fefd40f8fb0cd6202871a068"],
-  ["toolchain-lock.json", "5e20f11d3a06b03fb5194af421e4ba11aafa2609fa4d0a34793b39097b65278b"],
-  ["package.json", "e55e954caf2e9313f8f6e94d7427ac27fc1c1e780f91dff1a3ee988cdd7ee6d6"],
+  ["pnpm-lock.yaml", "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0"],
+  ["toolchain-lock.json", "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e"],
+  ["package.json", "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b"],
   ["scripts/upstream-packed-run-evidence.mjs", "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac"],
 ]);
 const kind='main-table-inherited-native',hash=b=>createHash('sha256').update(b).digest('hex'),need=(x,m)=>{if(!x)throw Error(m)},cache=new Map();
@@ -70,18 +71,19 @@ export function validateTableInherited({root,entry,proof,request,line}){
   need(proof.reachable_behavior?.kind==='executed-delegation'&&proof.reachable_behavior.id==='table-inherited-native/'+entry.sha,'wrong table delegation');
   for(const [path,digest] of members)need(hash(readEvidenceMember(root,path))===digest,'table source identity changed: '+path);
   const runtime=validatePackedConsumerRun({root,request});need(runtime.ok,'packed run not accepted: '+runtime.detail);need(tableOutputDirectoryOk(request),'invalid table assertion output directory');
-  const profile=selectInheritedNativeProfile(root);profile.check();const key=JSON.stringify([profile.id,request.runDir,request.runId,runtime.library.sha256,request.invocation]);let live=cache.get(key);
+  const profile=selectInheritedNativeProfile(root);profile.check();
+  const recordHash=members.get(profile.id==='linux-x64-nix-node24.22.3-chromium151'?'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json':
+ profile.arch==='arm64'?'compatibility/rc/overlay-inherited-toolchain-main.json':'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json');const key=JSON.stringify([profile.id,request.runDir,request.runId,runtime.library.sha256,request.invocation]);let live=cache.get(key);
   if(!live){
    const manifest=JSON.parse(readEvidenceMember(request.runDir,'run.json')),lib=manifest.artifacts.find(x=>x.id==='library'),nonce=randomBytes(16).toString('hex');const env={PATH:process.env.PATH,HOME:process.env.HOME,CHROME_BIN:process.env.CHROME_BIN,NODE_OPTIONS:'',LANG:'C.UTF-8'};
    const child=spawnSync(process.execPath,[join(root,'scripts/table-inherited-native-run.mjs'),join(request.runDir,lib.path),runtime.library.sha256,request.outputDir,nonce],{cwd:root,env,encoding:'utf8',timeout:240000,maxBuffer:8*1024*1024});
    need(child.status===0&&!child.error&&!child.signal,'table producer failed: '+String(child.error?.message||child.stderr||child.status).slice(-1000));const observation=JSON.parse(child.stdout);
-   const recordHash=members.get(profile.arch==='arm64'?'compatibility/rc/overlay-inherited-toolchain-main.json':'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json');
    const body={run_id:request.runId,invocation_id:request.invocation,binding:request.binding,source_commit:request.binding.source_commit,source_tree:request.binding.source_tree,library:runtime.library,role:'table-inherited-live-evidence',...observation};
    const combined=verifyTableLiveBody(body,{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins:Object.fromEntries(members)});
    for(const [path,digest] of members)if(Object.hasOwn(observation.source_before,path))need(observation.source_before[path]===digest,'table producer source mismatch '+path);
    profile.check();const output=`table-live-${nonce}.json`,bytes=Buffer.from(JSON.stringify(body)+'\n');writeFileSync(join(request.outputDir,output),bytes,{flag:'wx'});live={output,sha256:hash(bytes),bytes:bytes.length,nonce,run_id:request.runId,invocation_id:request.invocation,library:runtime.library,modes:combined};cache.set(key,live);
   }
-  const raw=readEvidenceMember(request.runDir,`evidence/upstream-audit-disposition/${request.invocation}/${live.output}`);need(raw.length===live.bytes&&hash(raw)===live.sha256,'table live evidence changed');const recordHash=members.get(profile.arch==='arm64'?'compatibility/rc/overlay-inherited-toolchain-main.json':'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json');const replay=verifyTableLiveBody(JSON.parse(raw),{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins:Object.fromEntries(members)});need(eq(replay,live.modes),'table cached observations changed');
+  const raw=readEvidenceMember(request.runDir,`evidence/upstream-audit-disposition/${request.invocation}/${live.output}`);need(raw.length===live.bytes&&hash(raw)===live.sha256,'table live evidence changed');const replay=verifyTableLiveBody(JSON.parse(raw),{binding:request.binding,runId:request.runId,invocation:request.invocation,library:runtime.library,profile:{id:profile.id,browser_product:profile.browser_product,recordHash},sourcePins:Object.fromEntries(members)});need(eq(replay,live.modes),'table cached observations changed');
   need(['zoneless','zoneful'].every(mode=>live.modes[mode].cases[entry.sha]===true),'table case failed');return{ok:true,detail:'Fixed producer ran the same packed artifact with the minimum peer and native browser; observation mutation controls are not upstream implementation mutants. Full audit remains separate.',execution:'live-packed-native-table',...live};
  }catch(error){return{ok:false,detail:error.message}}
 }
