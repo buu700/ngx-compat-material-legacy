@@ -380,6 +380,17 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(ledgerContinuations.g11_claim,'not-passed');
   assert.deepEqual(ledgerContinuations.updates.map(({path})=>path),['compatibility/f10/disposition-ledger/ledger.json',
    'compatibility/f10/authored-dependency-current-dispositions.json','scripts/inventory-reference-live-source-epoch.mjs']);
+  const demoLedger=JSON.parse(member({path:'compatibility/rc/main-current-demo-ledger-continuation-v1.json',
+   sha256:'f265aad38814327da00bf7672b38ebaa4a814f6d034fccb1039a43856d289399',bytes:1773}));
+  assert.equal(demoLedger.schema_version,1);
+  assert.equal(demoLedger.role,'main-current-demo-ledger-continuation');
+  assert.equal(demoLedger.line,'main');
+  assert.equal(demoLedger.source_only,true);
+  assert.equal(demoLedger.artifact_or_audit_admission_granted,false);
+  const dispositionLedger=ledgerContinuations.updates[0];
+  assert.deepEqual(demoLedger.before,dispositionLedger.steps.at(-1).after);
+  assert.equal(demoLedger.step.changed_sha_ids.length,16);
+  dispositionLedger.steps.push(demoLedger.step);
   matrixControl=JSON.parse(member({path:'compatibility/rc/main-current-matrix-control-owner-v1.json',
    sha256:'b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26',bytes:1759}));
   assert.equal(matrixControl.schema_version,1);

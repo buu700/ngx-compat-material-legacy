@@ -476,6 +476,15 @@ class CurrentSassToolReferences:
             assert [update['path'] for update in ledger_continuations['updates']] == [
                 'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/f10/authored-dependency-current-dispositions.json',
                 'scripts/inventory-reference-live-source-epoch.mjs']
+            demo_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-demo-ledger-continuation-v1.json',
+                sha256='f265aad38814327da00bf7672b38ebaa4a814f6d034fccb1039a43856d289399', bytes=1773)))
+            assert demo_ledger['schema_version'] == 1 and demo_ledger['line'] == 'main'
+            assert demo_ledger['role'] == 'main-current-demo-ledger-continuation'
+            assert demo_ledger['source_only'] is True and demo_ledger['artifact_or_audit_admission_granted'] is False
+            disposition_ledger = ledger_continuations['updates'][0]
+            assert demo_ledger['before'] == disposition_ledger['steps'][-1]['after']
+            assert len(demo_ledger['step']['changed_sha_ids']) == 16
+            disposition_ledger['steps'].append(demo_ledger['step'])
             matrix_control = json.loads(self._member(dict(path='compatibility/rc/main-current-matrix-control-owner-v1.json',
                 sha256='b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26', bytes=1759)))
             assert matrix_control['schema_version'] == 1 and matrix_control['line'] == 'main'
