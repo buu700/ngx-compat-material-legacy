@@ -339,6 +339,8 @@ class CurrentSassToolReferences:
                 sha256='8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e', bytes=7727)
             dialog_bidi_inventory_ref = dict(path='compatibility/rc/main-current-dialog-bidi-inventory-source-v1.json',
                 sha256='83b52b04d02d6b46e7aca5fd52ecacadc48722c29b8b061abd9363530db34af3', bytes=1226)
+            dialog_injection_ref = dict(path='compatibility/rc/main-current-dialog-injection-source-v1.json',
+                sha256='268f28747f73e2729510cf3462b323741e56c5aadd8a1c254f00b70d15e0601f', bytes=2635)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -535,6 +537,10 @@ class CurrentSassToolReferences:
                 ]),
                 (dialog_bidi_inventory_ref,'main current Dialog Bidi inventory source transition',[
                     ['scripts/current-inventory-source-subject.mjs']]),
+                (dialog_injection_ref,'main current Dialog injection verification transition',[[
+                    'scripts/api-dialog-close-aria-image.mjs','scripts/api-dialog-service-mode-context.mjs',
+                    'scripts/api-focus-portal-combined-image.mjs','scripts/api-owned-dialog-focus-context.mjs',
+                ]]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
