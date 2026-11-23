@@ -656,7 +656,7 @@ def private_npm_brace_validation(root: Path, line: str, triage: dict) -> dict:
 
 # Intentionally unsealed until an independently reviewed current manifest is pinned.
 NPM_CURRENT_BRACE_MANIFEST_PATH = "compatibility/rc/main-brace-current-static-receipts-v1.json"
-NPM_CURRENT_BRACE_MANIFEST_SHA256 = "unsealed"
+NPM_CURRENT_BRACE_MANIFEST_SHA256 = "0233aa4c532c5b1e7b479257bbd596bd8061002d59b32bd474094350cb55afd1"
 NPM_CURRENT_BRACE_POLICY = {"SECURITY.md": "af7990d3225836d34c9f20085229b13d27ae36be76df6dd8d166df8994a35017",
                             "scripts/npm-tooling-options.mjs": "cf285c2d3d81d5a51cddfafd03e8307741530224a6cfb94e175a7cdd2acf3e71"}
 NPM_CURRENT_BRACE_SCOPE = "Pinned npm11.19.0 private generated fixtures/local packs; current main static source-boundary review only."
@@ -752,7 +752,7 @@ def private_npm_source_paths(root: Path) -> set[str]:
 NPM_CURRENT_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json"
 # Sealed only after complete current source and command preconditions are reviewed.
 # An absent or unsealed profile fails closed during development.
-NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "f16b82348f90185cd5acd79d8367adb4d4dd55554e5aa9198dab955b70138045"
+NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "0cc2ce8ec97dbd06bf570643af39995718e9a3b896ba689d920d9bd39892c8b0"
 
 
 NPM_HISTORICAL_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v1.json"
