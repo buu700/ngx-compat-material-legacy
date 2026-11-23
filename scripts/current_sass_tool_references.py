@@ -343,6 +343,8 @@ class CurrentSassToolReferences:
                 sha256='268f28747f73e2729510cf3462b323741e56c5aadd8a1c254f00b70d15e0601f', bytes=2635)
             authored_inventory_ref = dict(path='compatibility/rc/main-current-authored-use-inventory-source-v1.json',
                 sha256='6afce05fc661cfe21f9be53c5d2912b9003428cbcfb3e189dd7d06aab4be4db3', bytes=2729)
+            dialog_historical_ref = dict(path='compatibility/rc/main-current-dialog-historical-inventory-source-v1.json',
+                sha256='2c3f0d19896b97c0f92111f6dbedc9feb2bb646bf910a2bdfa92d63f222908a3', bytes=5322)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -548,6 +550,18 @@ class CurrentSassToolReferences:
                      'compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json'],
                     ['compatibility/rc/main-current-authored-use-roster-source-v1.json',
                      'scripts/current-inventory-source-subject.mjs'],
+                ]),
+                (dialog_historical_ref,'main current Dialog historical inventory source transitions',[
+                    ['testing/legacy-runner/historical-inventory.json'],
+                    [
+                     'scripts/current-historical-spec-inventory.mjs',
+                     'scripts/current-tool-matrix-source.mjs',
+                     'scripts/current_tool_matrix_source.py',
+                     'scripts/retained-current-context-identity.mjs',
+                     'scripts/tooltip-material16-routing-epoch.mjs',
+                     'scripts/upstream-test-import-cleanup-evidence.mjs',
+                    ],
+                    ['scripts/current-inventory-source-subject.mjs'],
                 ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
