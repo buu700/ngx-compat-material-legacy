@@ -11,10 +11,11 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdtempSync,mkdirSync,symlinkSync,rmSync,lstatSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {tmpdir} from 'node:os';
+import {availableParallelism,tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
+import {isMainThread,parentPort,Worker,workerData} from 'node:worker_threads';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..'),SELF='tests/checker_reference_source_probe.mjs';
 const PACKET='compatibility/rc/c04-checker-reference-source-inputs.json',LEDGER='compatibility/f10/disposition-ledger/ledger.json';
 const CHECKER='scripts/check-upstream-audit-disposition.mjs';
@@ -127,22 +128,94 @@ export async function inspectCheckerSource({read=disk}={}){
  const raw=read(LEDGER);assert.equal(hash(raw),source.protected_canonical_before.sha256,'unregistered strict source image');
  source.assertCurrent();return source;
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+
+const CHECKER_WORKER_ROLE = 'checker-source-fault-partition';
+const workerLimit = Math.min(12, availableParallelism());
+
+function partitionIndices(length, index, count) {
+ const indices = [];
+ for (let i = index; i < length; i += count) indices.push(i);
+ return indices;
+}
+
+async function runFaultPartition({metadata, index, count}) {
+ assert.equal(typeof metadata, 'boolean');
+ assert.ok(Number.isInteger(count) && count >= 1 && count <= workerLimit);
+ assert.ok(Number.isInteger(index) && index >= 0 && index < count);
+ const inspect = metadata ? inspectCheckerSourceMetadata : inspectCheckerSource;
+ let fault = null;
+ const read = path => {
+  const source = disk(path);
+  return path === fault ? Buffer.concat([source, Buffer.from(' ')]) : source;
+ };
+ const before = disk(LEDGER), subject = await inspect({read});
+ const indices = partitionIndices(subject.bound.length, index, count);
+ assert.ok(indices.length);
+ for (const position of indices) {
+  fault = subject.bound[position].path;
+  try {
+   assert.throws(() => subject.assertCurrent(), undefined, 'late ' + fault);
+   await assert.rejects(inspect({read}), undefined, 'cold ' + fault);
+  } finally {
+   fault = null;
+  }
+ }
+ subject.assertCurrent();
+ assert.ok(before.equals(disk(LEDGER)));
+ return {indices, bound: subject.bound, report: subject.report};
+}
+
+async function checkFaultPartitions(subject, metadata) {
+ const count = Math.min(workerLimit, subject.bound.length);
+ const workers = [];
+ try {
+  const reports = [];
+  for (let index = 0; index < count; index++) {
+   const worker = new Worker(new URL(import.meta.url), {
+    workerData: {role: CHECKER_WORKER_ROLE, metadata, index, count},
+   });
+   workers.push(worker);
+   reports.push(new Promise((resolve, reject) => {
+    let report;
+    worker.once('message', value => { report = value; });
+    worker.once('error', reject);
+    worker.once('exit', code => {
+     if (code === 0 && report) resolve(report);
+     else reject(new Error('checker source fault worker exit ' + code));
+    });
+   }));
+  }
+  const completed = new Set();
+  for (const [index, report] of (await Promise.all(reports)).entries()) {
+   assert.deepEqual(report.bound, subject.bound);
+   assert.deepEqual(report.report, subject.report);
+   assert.deepEqual(report.indices, partitionIndices(subject.bound.length, index, count));
+   for (const position of report.indices) {
+    assert.ok(!completed.has(position));
+    completed.add(position);
+   }
+  }
+  assert.equal(completed.size, subject.bound.length);
+  return subject.bound.map(ref => ref.path);
+ } finally {
+  await Promise.all(workers.map(worker => worker.terminate()));
+ }
+}
+
+if (!isMainThread && workerData?.role === CHECKER_WORKER_ROLE) {
+ parentPort.postMessage(await runFaultPartition(workerData));
+} else if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const args=process.argv.slice(2);let metadata=false,sourceOnly=false;
  if(args[0]==='--metadata'){metadata=true;args.shift();}
  else if(args[0]==='--source-metadata'){metadata=true;sourceOnly=true;args.shift();}
  assert.ok(args.length<=1,'expected at most one report output path');
  if(args[0]?.startsWith('-'))assert.fail('unknown option '+args[0]);
  const inspect=metadata?inspectCheckerSourceMetadata:inspectCheckerSource;
- const before=disk(LEDGER);let tamper=null;const read=path=>{const raw=disk(path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
- const subject=await inspect({read});let cold=0,late=0;const coldPaths=[],latePaths=[];
- if(!sourceOnly){
-  for(const ref of subject.bound){tamper=ref.path;assert.throws(()=>subject.assertCurrent(),undefined,'late '+tamper);late++;latePaths.push(ref.path);tamper=null;}
-  for(const ref of subject.bound){tamper=ref.path;await assert.rejects(inspect({read}),undefined,'cold '+tamper);cold++;coldPaths.push(ref.path);tamper=null;}
-  assert.deepEqual(latePaths,subject.bound.map(ref=>ref.path));assert.deepEqual(coldPaths,subject.bound.map(ref=>ref.path));
- }
+ const before=disk(LEDGER);
+ const subject=await inspect();
+ const faultPaths=sourceOnly?[]:await checkFaultPartitions(subject, metadata);
  subject.assertCurrent();assert.ok(before.equals(disk(LEDGER)));
  const report={...subject.report,source_execution_mode:sourceOnly?'source-metadata':'complete-regression',full_source_fault_lifetimes_executed:!sourceOnly,bound_current_paths:subject.bound.length,
-  ...(sourceOnly?{}:{cold_source_faults_rejected:cold,late_source_faults_rejected:late,cold_source_fault_paths_rejected:coldPaths,late_source_fault_paths_rejected:latePaths})};
+  ...(sourceOnly?{}:{cold_source_faults_rejected:faultPaths.length,late_source_faults_rejected:faultPaths.length,cold_source_fault_paths_rejected:faultPaths,late_source_fault_paths_rejected:faultPaths})};
  if(args[0])writeFileSync(args[0],JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(report));
 }

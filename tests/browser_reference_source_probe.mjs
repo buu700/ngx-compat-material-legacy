@@ -12,6 +12,7 @@ import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {availableParallelism} from 'node:os';
 import {runInNewContext} from 'node:vm';
 import {inspectBrowserReferenceSource} from '../scripts/browser-reference-source.mjs';
 import {readCheckerOwnerMember} from '../scripts/checker-owner-source.mjs';
@@ -20,7 +21,7 @@ import {browserPeerVersions} from '../scripts/browser-peer-versions.mjs';
 import {legacyDialogTitleLifetimeNativeOkay as okay} from '../scripts/dialog-title-lifetime-fixture.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),hash=raw=>createHash('sha256').update(raw).digest('hex');
 // The child protocol is deliberately not the public report schema.
-const WORKERS=4,MAX_OUTPUT=4*1024*1024;
+const WORKERS=Math.min(12,availableParallelism()),MAX_OUTPUT=4*1024*1024;
 function partitionIndices(length,part){
  assert.ok(Number.isSafeInteger(length)&&length>=0);assert.ok(Number.isSafeInteger(part)&&part>=0&&part<WORKERS);
  return Array.from({length},(_,index)=>index).filter(index=>index%WORKERS===part);
@@ -72,7 +73,8 @@ const args=process.argv.slice(2);
 const worker=args[0]==='--internal-cold-partition';
 if(worker){
  const lostParent=requireWorkerParent();
- assert.equal(args.length,2);assert.match(args[1],/^[0-3]$/);const part=Number(args[1]);
+ assert.equal(args.length,2);assert.match(args[1],/^(?:0|[1-9][0-9]*)$/);const part=Number(args[1]);
+ assert.ok(part<WORKERS);
  let tamper=null;const read=path=>{const raw=readCheckerOwnerMember(root,path);return path===tamper?Buffer.concat([raw,Buffer.from(' ')]):raw;};
  const before=read('compatibility/f10/disposition-ledger/ledger.json'),subject=inspectBrowserReferenceSource({root,read});
  const roster=structuredClone(subject.bound),report=structuredClone(subject.report);

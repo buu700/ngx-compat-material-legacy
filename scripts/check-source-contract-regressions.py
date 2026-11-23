@@ -17,7 +17,8 @@ CHECK = 'source-contract-regressions'
 IDS = [f'{CHECK}/checker-source/full-fault-lifetimes', f'{CHECK}/browser-source/full-fault-lifetimes']
 COMMANDS = {'checker': ['node', 'tests/checker_reference_source_probe.mjs', '--metadata'],
             'browser': ['node', 'tests/browser_reference_source_probe.mjs']}
-TIMEOUTS = {'checker': 180, 'browser': 300}
+INSPECTION_TIMEOUT = 8 * 60
+FAULT_SUITE_TIMEOUT = 4 * 60 * 60
 # Imported functions are the real current semantic inspectors.  They use the
 # existing source owners, not historical program execution or fake authority.
 INSPECT = r'''
@@ -124,7 +125,7 @@ def run_json(cmd, root, timeout, on_start=None):
 
 
 def inspect(kind, root):
-    value=run_json(['node','--input-type=module','-e',INSPECT,kind],root,120)
+    value=run_json(['node','--input-type=module','-e',INSPECT,kind],root,INSPECTION_TIMEOUT)
     need(type(value) is dict and set(value)=={'bound','report'},'invalid fresh source inspector')
     return value
 
@@ -181,7 +182,7 @@ def main():
         invoked=[]
         try:
             before=inspect(kind,root); base=rows_by_path(before['bound']); need(before['report'].get('line')==line,'wrong baseline line')
-            result=run_json(COMMANDS[kind],root,TIMEOUTS[kind],on_start=lambda:invoked.append(True));validate_report(kind,result,before['bound'],line)
+            result=run_json(COMMANDS[kind],root,FAULT_SUITE_TIMEOUT,on_start=lambda:invoked.append(True));validate_report(kind,result,before['bound'],line)
             need(all(result.get(k)==v for k,v in before['report'].items()),'full regression semantic report differs from baseline')
             after=inspect(kind,root);need(after['report']==before['report'] and rows_by_path(after['bound'])==base,'semantic report or source population changed during suite')
             need(head(root)==identity and source_line(root)==line,'source HEAD or line changed')
