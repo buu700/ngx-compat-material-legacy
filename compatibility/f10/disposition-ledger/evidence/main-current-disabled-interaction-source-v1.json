@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current disabled interaction source decisions",
+  "source_commit": "bc9f43d7fb66ba6d46bce45e0564a78adfb27633",
+  "source_conclusion_only": true,
+  "status": "reviewed",
+  "reviews": [
+    {
+      "diff_sha256": "5dbd497474dc2d0a0df3f31400733fde39c9d59711a971254bd301e41bd074e3",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "Retain the legacy slide-toggle input surface and native disabled binding. The complete modern change adds an opt-in input and config member, allows a disabled host to receive native interaction, and updates its markup, CSS, fixtures and API snapshots. Angular Material 22.1.7 already exposes the modern input; the packaged legacy control exposes disabled and preserves its separate Material 16 input and template behavior.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+          "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+          "bytes": 5827
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+          "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+          "bytes": 1596
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/internal/slide-toggle-base.ts",
+          "sha256": "567257c64fec60ccf3dc277f3bc9e446b8cba61d2b25b9a31049d3e35b3ae07b",
+          "bytes": 7137
+        }
+      ],
+      "sha": "4292e1b3a05492e62413f3a62e082f2b8b012026",
+      "subject": "feat(material/slide-toggle): add the ability to interact with disabled toggle (#29502)",
+      "final_disposition": "do-not-adopt",
+      "status": "reviewed",
+      "diff": "diff --git a/src/dev-app/slide-toggle/slide-toggle-demo.html b/src/dev-app/slide-toggle/slide-toggle-demo.html\nindex 7c63ab9c0..b9e67a0ba 100644\n--- a/src/dev-app/slide-toggle/slide-toggle-demo.html\n+++ b/src/dev-app/slide-toggle/slide-toggle-demo.html\n@@ -4,0 +5 @@\n+  <mat-slide-toggle disabled disabledInteractive [(ngModel)]=\"firstToggle\">Disabled Interactive Toggle</mat-slide-toggle>\ndiff --git a/src/dev-app/slide-toggle/slide-toggle-demo.ts b/src/dev-app/slide-toggle/slide-toggle-demo.ts\nindex a09f11e02..321f54308 100644\n--- a/src/dev-app/slide-toggle/slide-toggle-demo.ts\n+++ b/src/dev-app/slide-toggle/slide-toggle-demo.ts\n@@ -23,2 +23,2 @@ export class SlideToggleDemo {\n-  firstToggle: boolean = false;\n-  formToggle: boolean = false;\n+  firstToggle = false;\n+  formToggle = false;\ndiff --git a/src/material/slide-toggle/slide-toggle-config.ts b/src/material/slide-toggle/slide-toggle-config.ts\nindex 4b1936e83..f2150a3d3 100644\n--- a/src/material/slide-toggle/slide-toggle-config.ts\n+++ b/src/material/slide-toggle/slide-toggle-config.ts\n@@ -26,0 +27,3 @@ export interface MatSlideToggleDefaultOptions {\n+\n+  /** Whether disabled slide toggles should remain interactive. */\n+  disabledInteractive?: boolean;\n@@ -34 +37 @@ export const MAT_SLIDE_TOGGLE_DEFAULT_OPTIONS = new InjectionToken<MatSlideToggl\n-    factory: () => ({disableToggleValue: false, hideIcon: false}),\n+    factory: () => ({disableToggleValue: false, hideIcon: false, disabledInteractive: false}),\ndiff --git a/src/material/slide-toggle/slide-toggle.html b/src/material/slide-toggle/slide-toggle.html\nindex 969598d17..a48e753e1 100644\n--- a/src/material/slide-toggle/slide-toggle.html\n+++ b/src/material/slide-toggle/slide-toggle.html\n@@ -10,2 +10,3 @@\n-    [tabIndex]=\"disabled ? -1 : tabIndex\"\n-    [disabled]=\"disabled\"\n+    [class.mat-mdc-slide-toggle-disabled-interactive]=\"disabledInteractive\"\n+    [tabIndex]=\"disabled && !disabledInteractive ? -1 : tabIndex\"\n+    [disabled]=\"disabled && !disabledInteractive\"\n@@ -18,0 +20 @@\n+    [attr.aria-disabled]=\"disabledInteractive && disabledInteractive ? 'true' : null\"\ndiff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex b499bdb7c..2ee4027d2 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -8,0 +9 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n+$_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc-switch--disabled';\n@@ -23 +24 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-  &:disabled {\n+  &.mdc-switch--disabled {\n@@ -27,0 +29,4 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n+  &.mat-mdc-slide-toggle-disabled-interactive {\n+    pointer-events: auto;\n+  }\n+\n@@ -42 +47 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch:disabled & {\n+    .mdc-switch--disabled.mdc-switch & {\n@@ -120 +125,4 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-      .mdc-switch:disabled & {\n+      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n+      #{$_interactive-disabled-selector}:focus:not(:active) &,\n+      #{$_interactive-disabled-selector}:active &,\n+      .mdc-switch.mdc-switch--disabled & {\n@@ -164 +172,4 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-      .mdc-switch:disabled & {\n+      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n+      #{$_interactive-disabled-selector}:focus:not(:active) &,\n+      #{$_interactive-disabled-selector}:active &,\n+      .mdc-switch.mdc-switch--disabled & {\n@@ -313 +324,4 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-      .mdc-switch--selected:disabled & {\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:hover:not(:focus):not(:active) &,\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:focus:not(:active) &,\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:active &,\n+      .mdc-switch--selected.mdc-switch--disabled & {\n@@ -333 +347 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-      .mdc-switch--unselected:disabled & {\n+      .mdc-switch--unselected.mdc-switch--disabled & {\n@@ -357 +371,4 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch:disabled & {\n+    #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n+    #{$_interactive-disabled-selector}:focus:not(:active) &,\n+    #{$_interactive-disabled-selector}:active &,\n+    .mdc-switch.mdc-switch--disabled & {\n@@ -379 +396 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch:disabled & {\n+    .mdc-switch--disabled & {\n@@ -382,0 +400,4 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n+    .mat-mdc-slide-toggle-disabled-interactive & {\n+      display: block;\n+    }\n+\n@@ -393,0 +415,3 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n+      #{$_interactive-disabled-selector}:enabled:focus &,\n+      #{$_interactive-disabled-selector}:enabled:active &,\n+      #{$_interactive-disabled-selector}:enabled:hover:not(:focus) &,\n@@ -432 +456 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch--unselected:disabled & {\n+    .mdc-switch--disabled.mdc-switch--unselected & {\n@@ -436 +460 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch--selected:disabled & {\n+    .mdc-switch--disabled.mdc-switch--selected & {\n@@ -459 +483 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch--unselected:disabled & {\n+    .mdc-switch--unselected.mdc-switch--disabled & {\n@@ -469 +493 @@ $_mat-slots: (tokens-mat-switch.$prefix, tokens-mat-switch.get-token-slots());\n-    .mdc-switch--selected:disabled & {\n+    .mdc-switch--selected.mdc-switch--disabled & {\ndiff --git a/src/material/slide-toggle/slide-toggle.spec.ts b/src/material/slide-toggle/slide-toggle.spec.ts\nindex 546d6e656..1cf3b83a6 100644\n--- a/src/material/slide-toggle/slide-toggle.spec.ts\n+++ b/src/material/slide-toggle/slide-toggle.spec.ts\n@@ -381,0 +382,34 @@ describe('MDC-based MatSlideToggle without forms', () => {\n+\n+    it('should be able to mark a slide toggle as interactive while it is disabled', fakeAsync(() => {\n+      testComponent.isDisabled = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(buttonElement.disabled).toBe(true);\n+      expect(buttonElement.hasAttribute('aria-disabled')).toBe(false);\n+      expect(buttonElement.getAttribute('tabindex')).toBe('-1');\n+      expect(buttonElement.classList).not.toContain('mat-mdc-slide-toggle-disabled-interactive');\n+\n+      testComponent.disabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(buttonElement.disabled).toBe(false);\n+      expect(buttonElement.getAttribute('aria-disabled')).toBe('true');\n+      expect(buttonElement.getAttribute('tabindex')).toBe('0');\n+      expect(buttonElement.classList).toContain('mat-mdc-slide-toggle-disabled-interactive');\n+    }));\n+\n+    it('should not change its state when clicked while disabled and interactive', fakeAsync(() => {\n+      expect(slideToggle.checked).toBe(false);\n+\n+      testComponent.isDisabled = testComponent.disabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      buttonElement.click();\n+      fixture.detectChanges();\n+      tick();\n+\n+      expect(slideToggle.checked).toBe(false);\n+    }));\n@@ -831,17 +865,20 @@ describe('MDC-based MatSlideToggle with forms', () => {\n-    <mat-slide-toggle [dir]=\"direction\" [required]=\"isRequired\"\n-                     [disabled]=\"isDisabled\"\n-                     [color]=\"slideColor\"\n-                     [id]=\"slideId\"\n-                     [checked]=\"slideChecked\"\n-                     [name]=\"slideName\"\n-                     [aria-label]=\"slideLabel\"\n-                     [aria-labelledby]=\"slideLabelledBy\"\n-                     [aria-describedby]=\"slideAriaDescribedBy\"\n-                     [tabIndex]=\"slideTabindex\"\n-                     [labelPosition]=\"labelPosition\"\n-                     [disableRipple]=\"disableRipple\"\n-                     [hideIcon]=\"hideIcon\"\n-                     (toggleChange)=\"onSlideToggleChange()\"\n-                     (dragChange)=\"onSlideDragChange()\"\n-                     (change)=\"onSlideChange($event)\"\n-                     (click)=\"onSlideClick($event)\">\n+    <mat-slide-toggle\n+      [dir]=\"direction\"\n+      [required]=\"isRequired\"\n+      [disabled]=\"isDisabled\"\n+      [color]=\"slideColor\"\n+      [id]=\"slideId\"\n+      [checked]=\"slideChecked\"\n+      [name]=\"slideName\"\n+      [aria-label]=\"slideLabel\"\n+      [aria-labelledby]=\"slideLabelledBy\"\n+      [aria-describedby]=\"slideAriaDescribedBy\"\n+      [tabIndex]=\"slideTabindex\"\n+      [labelPosition]=\"labelPosition\"\n+      [disableRipple]=\"disableRipple\"\n+      [hideIcon]=\"hideIcon\"\n+      [disabledInteractive]=\"disabledInteractive\"\n+      (toggleChange)=\"onSlideToggleChange()\"\n+      (dragChange)=\"onSlideDragChange()\"\n+      (change)=\"onSlideChange($event)\"\n+      (click)=\"onSlideClick($event)\">\n@@ -854,4 +891,4 @@ class SlideToggleBasic {\n-  isDisabled: boolean = false;\n-  isRequired: boolean = false;\n-  disableRipple: boolean = false;\n-  slideChecked: boolean = false;\n+  isDisabled = false;\n+  isRequired = false;\n+  disableRipple = false;\n+  slideChecked = false;\n@@ -867,2 +904,2 @@ class SlideToggleBasic {\n-  toggleTriggered: number = 0;\n-  dragTriggered: number = 0;\n+  toggleTriggered = 0;\n+  dragTriggered = 0;\n@@ -870,0 +908 @@ class SlideToggleBasic {\n+  disabledInteractive = false;\ndiff --git a/src/material/slide-toggle/slide-toggle.ts b/src/material/slide-toggle/slide-toggle.ts\nindex 2e4501a8b..28837bcf8 100644\n--- a/src/material/slide-toggle/slide-toggle.ts\n+++ b/src/material/slide-toggle/slide-toggle.ts\n@@ -189,0 +190,3 @@ export class MatSlideToggle\n+  /** Whether the slide toggle should remain interactive when it is disabled. */\n+  @Input({transform: booleanAttribute}) disabledInteractive: boolean;\n+\n@@ -217,0 +221 @@ export class MatSlideToggle\n+    this.disabledInteractive = defaults.disabledInteractive ?? false;\n@@ -298 +302,2 @@ export class MatSlideToggle\n-    this.toggleChange.emit();\n+    if (!this.disabled) {\n+      this.toggleChange.emit();\n@@ -300,4 +305,5 @@ export class MatSlideToggle\n-    if (!this.defaults.disableToggleValue) {\n-      this.checked = !this.checked;\n-      this._onChange(this.checked);\n-      this.change.emit(new MatSlideToggleChange(this, this.checked));\n+      if (!this.defaults.disableToggleValue) {\n+        this.checked = !this.checked;\n+        this._onChange(this.checked);\n+        this.change.emit(new MatSlideToggleChange(this, this.checked));\n+      }\ndiff --git a/tools/public_api_guard/material/slide-toggle.md b/tools/public_api_guard/material/slide-toggle.md\nindex faf590458..1e14c8840 100644\n--- a/tools/public_api_guard/material/slide-toggle.md\n+++ b/tools/public_api_guard/material/slide-toggle.md\n@@ -55,0 +56 @@ export class MatSlideToggle implements OnDestroy, AfterContentInit, OnChanges, C\n+    disabledInteractive: boolean;\n@@ -75,0 +77,2 @@ export class MatSlideToggle implements OnDestroy, AfterContentInit, OnChanges, C\n+    static ngAcceptInputType_disabledInteractive: unknown;\n+    // (undocumented)\n@@ -102 +105 @@ export class MatSlideToggle implements OnDestroy, AfterContentInit, OnChanges, C\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatSlideToggle, \"mat-slide-toggle\", [\"matSlideToggle\"], { \"name\": { \"alias\": \"name\"; \"required\": false; }; \"id\": { \"alias\": \"id\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"hideIcon\": { \"alias\": \"hideIcon\"; \"required\": false; }; }, { \"change\": \"change\"; \"toggleChange\": \"toggleChange\"; }, never, [\"*\"], true, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatSlideToggle, \"mat-slide-toggle\", [\"matSlideToggle\"], { \"name\": { \"alias\": \"name\"; \"required\": false; }; \"id\": { \"alias\": \"id\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"hideIcon\": { \"alias\": \"hideIcon\"; \"required\": false; }; \"disabledInteractive\": { \"alias\": \"disabledInteractive\"; \"required\": false; }; }, { \"change\": \"change\"; \"toggleChange\": \"toggleChange\"; }, never, [\"*\"], true, never>;\n@@ -118,0 +122 @@ export interface MatSlideToggleDefaultOptions {\n+    disabledInteractive?: boolean;\n",
+      "peer_tag_sources": [
+        {
+          "tag": "v22.1.7",
+          "path": "src/material/slide-toggle/slide-toggle.ts",
+          "sha256": "af2565f618b62c31c13185594e6ac125715994efe4e4486427c9db82d982a3a7",
+          "has_input": true
+        },
+        {
+          "tag": "v22.3.0",
+          "path": "src/material/slide-toggle/slide-toggle.ts",
+          "sha256": "dab3762d3c89ca58270498eac5cb91345c6ebaaf1b519719c379804f84ff07f7",
+          "has_input": true
+        }
+      ],
+      "minimum_packed_input_observation": {
+        "family": "slide-toggle",
+        "legacy": "MatLegacySlideToggle",
+        "modern": "MatSlideToggle",
+        "currentInputs": [
+          "aria-describedby",
+          "aria-label",
+          "aria-labelledby",
+          "checked",
+          "color",
+          "disableRipple",
+          "disabled",
+          "disabledInteractive",
+          "fullWidth",
+          "hideIcon",
+          "id",
+          "labelPosition",
+          "name",
+          "required",
+          "tabIndex"
+        ],
+        "legacyInputs": [
+          "aria-describedby",
+          "aria-label",
+          "aria-labelledby",
+          "checked",
+          "color",
+          "disableRipple",
+          "disabled",
+          "hideIcon",
+          "id",
+          "labelPosition",
+          "name",
+          "required",
+          "tabIndex"
+        ],
+        "legacyDisabledInteractive": false,
+        "minimumPeerDisabledInteractive": true
+      }
+    },
+    {
+      "diff_sha256": "b868de182050b4f0c31dfde53e73dfd13e35a3e800e44adac0f619fe391ac0f2",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "Retain the legacy menu-item input surface, tabindex -1 for disabled items, native disabled and aria-disabled host attributes, and the owned click guard. The complete modern change adds opt-in input metadata and disabled styling, distinguishes anchor and button host attributes, and adjusts the modern harness and test fixture. Its input is absent at Material 22.1.7 and present in the Material 22.3.0 source. The packaged legacy menu item exposes disabled without the modern opt-in.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        }
+      ],
+      "sha": "cacab5551ba8a4af365b0e99132ef21e87c3b3f5",
+      "subject": "feat(material/menu): add disabledInteractive input to MatMenuItem (#33693)",
+      "final_disposition": "do-not-adopt",
+      "status": "reviewed",
+      "diff": "diff --git a/goldens/material/menu/index.api.md b/goldens/material/menu/index.api.md\nindex 27b6b16eb..eac476ccc 100644\n--- a/goldens/material/menu/index.api.md\n+++ b/goldens/material/menu/index.api.md\n@@ -174,0 +175 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+    disabledInteractive: boolean;\n@@ -177,0 +179,2 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+    _getAriaDisabled(): boolean | null;\n+    _getDisabled(): boolean | null;\n@@ -186,0 +190,2 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+    protected _isAnchor: boolean;\n+    // (undocumented)\n@@ -188,0 +194,2 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+    static ngAcceptInputType_disabledInteractive: unknown;\n+    // (undocumented)\n@@ -203 +210 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatMenuItem, \"[mat-menu-item]\", [\"matMenuItem\"], { \"role\": { \"alias\": \"role\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; }, {}, never, [\"mat-icon, [matMenuItemIcon]\", \"*\"], true, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatMenuItem, \"[mat-menu-item]\", [\"matMenuItem\"], { \"role\": { \"alias\": \"role\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"disabledInteractive\": { \"alias\": \"disabledInteractive\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; }, {}, never, [\"mat-icon, [matMenuItemIcon]\", \"*\"], true, never>;\ndiff --git a/src/material/menu/menu-item.ts b/src/material/menu/menu-item.ts\nindex e16ea30a4..7776ca067 100644\n--- a/src/material/menu/menu-item.ts\n+++ b/src/material/menu/menu-item.ts\n@@ -40,2 +40,4 @@ import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n-    '[attr.aria-disabled]': 'disabled',\n-    '[attr.disabled]': 'disabled || null',\n+    '[attr.aria-disabled]': '_getAriaDisabled()',\n+    '[attr.disabled]': '_getDisabled()',\n+    '[class.mat-mdc-menu-item-disabled]': 'disabled',\n+    '[class.mat-mdc-menu-item-disabled-interactive]': 'disabledInteractive',\n@@ -49,0 +52 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+  protected _isAnchor: boolean;\n@@ -61,0 +65,7 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+  /**\n+   * Natively disabled menu items prevent focus and any pointer events from reaching the item.\n+   * In some scenarios this might not be desirable, because it can prevent users from finding out\n+   * why the item is disabled (e.g. via tooltip).\n+   */\n+  @Input({transform: booleanAttribute}) disabledInteractive: boolean = false;\n+\n@@ -79,0 +90 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n+    this._isAnchor = this._elementRef.nativeElement.tagName === 'A';\n@@ -117 +128,15 @@ export class MatMenuItem implements FocusableOption, AfterViewInit, OnDestroy {\n-    return this.disabled ? '-1' : '0';\n+    return this.disabled && !this.disabledInteractive ? '-1' : '0';\n+  }\n+\n+  /** Gets the `aria-disabled` value for the menu item. */\n+  _getAriaDisabled(): boolean | null {\n+    if (this._isAnchor) {\n+      return this.disabled || null;\n+    }\n+\n+    return this.disabled && this.disabledInteractive ? true : null;\n+  }\n+\n+  /** Gets the `disabled` attribute value for the menu item. */\n+  _getDisabled(): boolean | null {\n+    return this.disabledInteractive || !this.disabled ? null : true;\ndiff --git a/src/material/menu/menu.scss b/src/material/menu/menu.scss\nindex 4f8d64d46..08d1c63b4 100644\n--- a/src/material/menu/menu.scss\n+++ b/src/material/menu/menu.scss\n@@ -164 +164,2 @@ mat-menu {\n-  &[disabled] {\n+  &[disabled],\n+  &.mat-mdc-menu-item-disabled {\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex 969a34725..cfa158b3a 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -1636,0 +1637,22 @@ describe('MatMenu', () => {\n+\n+    it('should set disabled interactive classes and attributes', () => {\n+      const fixture = TestBed.createComponent(DisabledInteractiveMenuItem);\n+      fixture.detectChanges();\n+\n+      fixture.componentInstance.trigger.openMenu();\n+      fixture.detectChanges();\n+\n+      const items = fixture.debugElement.queryAll(By.css('.mat-mdc-menu-item'));\n+      const disabledNativeItem = items[0].nativeElement;\n+      const disabledInteractiveItem = items[1].nativeElement;\n+\n+      expect(disabledNativeItem.hasAttribute('disabled')).toBe(true);\n+      expect(disabledNativeItem.getAttribute('aria-disabled')).toBeNull();\n+      expect(disabledNativeItem.classList).toContain('mat-mdc-menu-item-disabled');\n+      expect(disabledNativeItem.classList).not.toContain('mat-mdc-menu-item-disabled-interactive');\n+\n+      expect(disabledInteractiveItem.hasAttribute('disabled')).toBe(false);\n+      expect(disabledInteractiveItem.getAttribute('aria-disabled')).toBe('true');\n+      expect(disabledInteractiveItem.classList).toContain('mat-mdc-menu-item-disabled');\n+      expect(disabledInteractiveItem.classList).toContain('mat-mdc-menu-item-disabled-interactive');\n+    });\n@@ -2556,0 +2579,16 @@ class DisabledMenu {\n+@Component({\n+  template: `\n+    <button [matMenuTriggerFor]=\"menu\" #triggerEl>Toggle menu</button>\n+    <mat-menu #menu=\"matMenu\">\n+      <button mat-menu-item disabled> Native disabled </button>\n+      <button mat-menu-item disabled [disabledInteractive]=\"true\"> Disabled Interactive </button>\n+    </mat-menu>\n+  `,\n+  imports: [MatMenuTrigger, MatMenu, MatMenuItem],\n+  changeDetection: ChangeDetectionStrategy.Eager,\n+})\n+class DisabledInteractiveMenuItem {\n+  @ViewChild(MatMenuTrigger) trigger!: MatMenuTrigger;\n+  @ViewChild('triggerEl', {read: ElementRef}) triggerEl!: ElementRef<HTMLElement>;\n+}\n+\ndiff --git a/src/material/menu/testing/menu-harness.ts b/src/material/menu/testing/menu-harness.ts\nindex 55951213b..824da48ed 100644\n--- a/src/material/menu/testing/menu-harness.ts\n+++ b/src/material/menu/testing/menu-harness.ts\n@@ -173,2 +173 @@ export class MatMenuItemHarness extends ContentContainerComponentHarness<string>\n-    const disabled = (await this.host()).getAttribute('disabled');\n-    return coerceBooleanProperty(await disabled);\n+    return (await this.host()).hasClass('mat-mdc-menu-item-disabled');\n",
+      "peer_tag_sources": [
+        {
+          "tag": "v22.1.7",
+          "path": "src/material/menu/menu-item.ts",
+          "sha256": "74b4ab0afe8320f68dad3b3e165e0479d027882bebd46c05c4159e4d4b968746",
+          "has_input": false
+        },
+        {
+          "tag": "v22.3.0",
+          "path": "src/material/menu/menu-item.ts",
+          "sha256": "9575903317d8ca8a6b132ea8b123ce7d1b3cea09434985cad9aa42c616ed06ff",
+          "has_input": true
+        }
+      ],
+      "minimum_packed_input_observation": {
+        "family": "menu",
+        "legacy": "MatLegacyMenuItem",
+        "modern": "MatMenuItem",
+        "currentInputs": [
+          "disableRipple",
+          "disabled",
+          "role"
+        ],
+        "legacyInputs": [
+          "disableRipple",
+          "disabled",
+          "role"
+        ],
+        "legacyDisabledInteractive": false,
+        "minimumPeerDisabledInteractive": false
+      }
+    }
+  ],
+  "g11_claim": "not-passed"
+}

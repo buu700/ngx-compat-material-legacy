@@ -119817,13 +119817,41 @@
         "tools/public_api_guard/material/slide-toggle.md"
       ],
       "diff_sha256": "5dbd497474dc2d0a0df3f31400733fde39c9d59711a971254bd301e41bd074e3",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4292e1b3a05492e62413f3a62e082f2b8b012026.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-disabled-interaction-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/dev-app/slide-toggle/slide-toggle-demo.ts changes `firstToggle: boolean = false;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Retain the legacy slide-toggle input surface and native disabled binding. The complete modern change adds an opt-in input and config member, allows a disabled host to receive native interaction, and updates its markup, CSS, fixtures and API snapshots. Angular Material 22.1.7 already exposes the modern input; the packaged legacy control exposes disabled and preserves its separate Material 16 input and template behavior.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "5dbd497474dc2d0a0df3f31400733fde39c9d59711a971254bd301e41bd074e3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "decision": "Retain the legacy slide-toggle input surface and native disabled binding. The complete modern change adds an opt-in input and config member, allows a disabled host to receive native interaction, and updates its markup, CSS, fixtures and API snapshots. Angular Material 22.1.7 already exposes the modern input; the packaged legacy control exposes disabled and preserves its separate Material 16 input and template behavior.",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/internal/slide-toggle-base.ts",
+            "sha256": "567257c64fec60ccf3dc277f3bc9e446b8cba61d2b25b9a31049d3e35b3ae07b",
+            "bytes": 7137
+          }
+        ]
+      }
     },
     {
       "sha": "1abb484aa72177a748eecdf9b850cc1c07d1a42b",
@@ -168961,13 +168989,36 @@
         "src/material/menu/testing/menu-harness.ts"
       ],
       "diff_sha256": "b868de182050b4f0c31dfde53e73dfd13e35a3e800e44adac0f619fe391ac0f2",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/cacab5551ba8a4af365b0e99132ef21e87c3b3f5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-disabled-interaction-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/menu/menu-item.ts changes `'[attr.aria-disabled]': 'disabled',`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is not in v22.1.7, so it is not claimed as an inherited peer fix."
+      "reason": "Retain the legacy menu-item input surface, tabindex -1 for disabled items, native disabled and aria-disabled host attributes, and the owned click guard. The complete modern change adds opt-in input metadata and disabled styling, distinguishes anchor and button host attributes, and adjusts the modern harness and test fixture. Its input is absent at Material 22.1.7 and present in the Material 22.3.0 source. The packaged legacy menu item exposes disabled without the modern opt-in.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "b868de182050b4f0c31dfde53e73dfd13e35a3e800e44adac0f619fe391ac0f2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "decision": "Retain the legacy menu-item input surface, tabindex -1 for disabled items, native disabled and aria-disabled host attributes, and the owned click guard. The complete modern change adds opt-in input metadata and disabled styling, distinguishes anchor and button host attributes, and adjusts the modern harness and test fixture. Its input is absent at Material 22.1.7 and present in the Material 22.3.0 source. The packaged legacy menu item exposes disabled without the modern opt-in.",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          }
+        ]
+      }
     },
     {
       "sha": "e0fd08c058132653a1fc740475aa194f6b73c969",
