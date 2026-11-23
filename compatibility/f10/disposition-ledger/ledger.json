@@ -14252,12 +14252,12 @@
       "bucket": "behavior-semantic",
       "subject": "docs: omit repetitions (#27746)",
       "final_disposition": "not-applicable",
-      "reason": "Corrects is is to it is solely in the public InteractivityChecker class description. Focusability logic is unchanged and CDK remains peer-owned; no accessibility clearance is inferred.",
+      "reason": "The sole upstream change fixes a repeated word in the CDK InteractivityChecker class comment. TypeScript emits identical JavaScript before and after with comments removed. The pinned CDK source contains the corrected wording and the owned dialog continues to import the public CDK class.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/a11y/interactivity-checker/interactivity-checker.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-comment-typos-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -14315,7 +14315,101 @@
         "diff_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71",
         "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-comment-typos-source-review.json",
         "review_membership": "09433fb436bc1b6b426f388b9cac740df01e8391"
-      }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The sole upstream change fixes a repeated word in the CDK InteractivityChecker class comment. TypeScript emits identical JavaScript before and after with comments removed. The pinned CDK source contains the corrected wording and the owned dialog continues to import the public CDK class.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
+            "bytes": 4332
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
+            "bytes": 21797
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "09433fb436bc1b6b426f388b9cac740df01e8391",
+        "bucket": "behavior-semantic",
+        "subject": "docs: omit repetitions (#27746)",
+        "final_disposition": "not-applicable",
+        "reason": "Corrects is is to it is solely in the public InteractivityChecker class description. Focusability logic is unchanged and CDK remains peer-owned; no accessibility clearance is inferred.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/interactivity-checker/interactivity-checker.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-comment-typos-source-review.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "closeout-comment-typos-source-review",
+        "recorded_at_utc": "2026-10-06T22:56:18.309591+00:00",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "prior_dispositions": [
+          {
+            "sha": "09433fb436bc1b6b426f388b9cac740df01e8391",
+            "bucket": "behavior-semantic",
+            "subject": "docs: omit repetitions (#27746)",
+            "final_disposition": "inherited",
+            "reason": "The patch only changes a comment on InteractivityChecker, from whether is is focusable to whether it is focusable. This package does not define that class. No source was changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+            "read_note_disposition": "not-owned",
+            "files": [
+              "src/cdk/a11y/interactivity-checker/interactivity-checker.ts"
+            ],
+            "evidence_report": "compatibility/f10/disposition-ledger/evidence/09433fb436bc1b6b426f388b9cac740df01e8391.json",
+            "peer_floor": {
+              "package": "@angular/cdk",
+              "advertised_range": "^22.1.7",
+              "installed_version": "22.1.7",
+              "contains_fix_tag": "v22.1.7",
+              "sha_is_ancestor_of_tag": true,
+              "cdk_modules": [
+                "a11y"
+              ],
+              "owned_import_intersection": [
+                "a11y"
+              ]
+            },
+            "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+            "recorded_at_utc": "2026-10-01T16:49:17Z",
+            "g11_claim": "not-passed",
+            "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+          }
+        ],
+        "affected_branches": [
+          "main",
+          "21.x"
+        ],
+        "review_depth": "bounded-documentation-source-review",
+        "source_check": {
+          "diff_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71",
+          "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-comment-typos-source-review.json",
+          "review_membership": "09433fb436bc1b6b426f388b9cac740df01e8391"
+        }
+      },
+      "diff_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71"
     },
     {
       "sha": "d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5",
@@ -137746,14 +137840,66 @@
         "src/material/autocomplete/autocomplete-trigger.ts",
         "src/material/autocomplete/autocomplete.ts"
       ],
-      "diff_sha256": "a7d64fdbeb585a4f9018c2a5badafbdc3c643290756e88846152350630cd9b69",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/255df78cb154b613d5f7db2b64b66fbcca27da45.json",
+      "diff_sha256": "49a3933b04efa7ec72f36c1853e21628d10b10d43325e4f5593c57fd86ae1513",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/autocomplete/autocomplete-module.ts changes `MatAutocompleteTrigger,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The upstream peer removes all three historical factory/provider exports and inlines its current default values and root wiring. The packed legacy entry preserves the four original default option fields, a fresh options object per call, and the Overlay dependency and lazy reposition closure used by the legacy NgModule.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "49a3933b04efa7ec72f36c1853e21628d10b10d43325e4f5593c57fd86ae1513",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream peer removes all three historical factory/provider exports and inlines its current default values and root wiring. The packed legacy entry preserves the four original default option fields, a fresh options object per call, and the Overlay dependency and lazy reposition closure used by the legacy NgModule.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/public-api.ts",
+            "sha256": "4a2771dc7b3ca7f9715bc3191542e89d07df8c111c89498e7665a936b933165b",
+            "bytes": 1786
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete-module.ts",
+            "sha256": "b597b0fb41a42d7a14d48512a685471dd0fd54ecb699880f499d42fe1dbba743",
+            "bytes": 1401
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "255df78cb154b613d5f7db2b64b66fbcca27da45",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/autocomplete): remove deprecated factory functions",
+        "files": [
+          "goldens/material/autocomplete/index.api.md",
+          "src/material/autocomplete/autocomplete-module.ts",
+          "src/material/autocomplete/autocomplete-trigger.ts",
+          "src/material/autocomplete/autocomplete.ts"
+        ],
+        "diff_sha256": "a7d64fdbeb585a4f9018c2a5badafbdc3c643290756e88846152350630cd9b69",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/255df78cb154b613d5f7db2b64b66fbcca27da45.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "retained-legacy-differs",
+        "reason": "The diff in src/material/autocomplete/autocomplete-module.ts changes `MatAutocompleteTrigger,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      }
     },
     {
       "sha": "69316b8713b0ae54de39cc893bc7a10ff356bb74",
@@ -138161,14 +138307,60 @@
         "src/material/paginator/paginator-intl.ts",
         "src/material/paginator/paginator-module.ts"
       ],
-      "diff_sha256": "69f01d789a638fccce77f36c7d764c263eb3d6b44eaed6b395dcce150635127a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6d26c0fc1a382c6f4cd5f24761b93944ec3a0966.json",
+      "diff_sha256": "a4e692ae59436a6dfa8bb79731ed4931b071ccee86abdc188df875ad1e3a6b5b",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/paginator/paginator-intl.ts changes `export function MAT_PAGINATOR_INTL_PROVIDER_FACTORY(parentIntl: MatPaginatorIntl) {`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The upstream peer removes the legacy Paginator internationalization factory and module provider. The packed legacy module retains both historical exports and uses the current public MatPaginatorIntl token, reuses the parent instance and makes an independent default in a separate root injector.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "a4e692ae59436a6dfa8bb79731ed4931b071ccee86abdc188df875ad1e3a6b5b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream peer removes the legacy Paginator internationalization factory and module provider. The packed legacy module retains both historical exports and uses the current public MatPaginatorIntl token, reuses the parent instance and makes an independent default in a separate root injector.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/public-api.ts",
+            "sha256": "de4896e1ea794f2b0a9e4928e52343b13abb3ace1525e55b7ded779a94a0ce87",
+            "bytes": 867
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator-module.ts",
+            "sha256": "7c10265d272674af8810e006964be36da6732b2af073ba22545ebfbc5a95b610",
+            "bytes": 1199
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/internal/paginator-base.ts",
+            "sha256": "e4d141cb81e6133ce23446afb3a74f13a3f827684517b224e1426796ed5a97e7",
+            "bytes": 9453
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "6d26c0fc1a382c6f4cd5f24761b93944ec3a0966",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/paginator): remove deprecated factory functions",
+        "files": [
+          "goldens/material/paginator/index.api.md",
+          "src/material/paginator/paginator-intl.ts",
+          "src/material/paginator/paginator-module.ts"
+        ],
+        "diff_sha256": "69f01d789a638fccce77f36c7d764c263eb3d6b44eaed6b395dcce150635127a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6d26c0fc1a382c6f4cd5f24761b93944ec3a0966.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "retained-legacy-differs",
+        "reason": "The diff in src/material/paginator/paginator-intl.ts changes `export function MAT_PAGINATOR_INTL_PROVIDER_FACTORY(parentIntl: MatPaginatorIntl) {`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      }
     },
     {
       "sha": "8fc72e93194edc3c6f49c5ef9ac9caf227d7ef3e",
@@ -138248,14 +138440,60 @@
         "src/material/select/select-module.ts",
         "src/material/select/select.ts"
       ],
-      "diff_sha256": "4ba2b9b8ddf052fc7e18fca1093e9dfa3a6300c5704fa435c6dd5289d4526ee1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/479b4e343c55dc9227566d85ee7525b2e6c67e02.json",
+      "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/select/select-module.ts changes `providers: [MAT_SELECT_SCROLL_STRATEGY_PROVIDER],`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The upstream peer removes its previous Select factory and provider. The packed legacy module retains both exports, depends on Overlay and lazily returns the reposition strategy. Its provider targets the distinct legacy token so current Select keeps its own scroll strategy binding.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream peer removes its previous Select factory and provider. The packed legacy module retains both exports, depends on Overlay and lazily returns the reposition strategy. Its provider targets the distinct legacy token so current Select keeps its own scroll strategy binding.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+            "bytes": 969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+            "bytes": 47471
+          }
+        ]
+      },
+      "prior_disposition_record": {
+        "sha": "479b4e343c55dc9227566d85ee7525b2e6c67e02",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/select): remove deprecated factory functions",
+        "files": [
+          "goldens/material/select/index.api.md",
+          "src/material/select/select-module.ts",
+          "src/material/select/select.ts"
+        ],
+        "diff_sha256": "4ba2b9b8ddf052fc7e18fca1093e9dfa3a6300c5704fa435c6dd5289d4526ee1",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/479b4e343c55dc9227566d85ee7525b2e6c67e02.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "retained-legacy-differs",
+        "reason": "The diff in src/material/select/select-module.ts changes `providers: [MAT_SELECT_SCROLL_STRATEGY_PROVIDER],`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      }
     },
     {
       "sha": "4ec00baf54e739ccf7e8af686b0fa0ef7c2ad750",

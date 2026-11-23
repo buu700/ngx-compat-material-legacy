@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current packed legacy factory and CDK comment review",
+  "source_commit": "fe78a31b0405cea31ac4ffa915d1eb5d74d06f82",
+  "library_sha256": "026690d40b02f732224d7526601bff1280096607a48b9b73cacd73ec5b9fdcfc",
+  "angular_peer": "22.1.7",
+  "scope": "Complete upstream patches and scoped source and packed Node DI tests.",
+  "reviews": [
+    {
+      "sha": "09433fb436bc1b6b426f388b9cac740df01e8391",
+      "subject": "docs: omit repetitions (#27746)",
+      "final_disposition": "not-applicable",
+      "decision": "The sole upstream change fixes a repeated word in the CDK InteractivityChecker class comment. TypeScript emits identical JavaScript before and after with comments removed. The pinned CDK source contains the corrected wording and the owned dialog continues to import the public CDK class.",
+      "diff": "diff --git a/src/cdk/a11y/interactivity-checker/interactivity-checker.ts b/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\nindex 31b8d127c..10cee5be7 100644\n--- a/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\n+++ b/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\n@@ -24,7 +24,7 @@ export class IsFocusableConfig {\n // supported.\n \n /**\n- * Utility for checking the interactivity of an element, such as whether is is focusable or\n+ * Utility for checking the interactivity of an element, such as whether it is focusable or\n  * tabbable.\n  */\n @Injectable({providedIn: 'root'})\n",
+      "diff_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+          "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
+          "bytes": 4332
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+          "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
+          "bytes": 21797
+        }
+      ],
+      "runtime_observations": [],
+      "status": "reviewed",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed"
+    },
+    {
+      "sha": "255df78cb154b613d5f7db2b64b66fbcca27da45",
+      "subject": "fix(material/autocomplete): remove deprecated factory functions",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream peer removes all three historical factory/provider exports and inlines its current default values and root wiring. The packed legacy entry preserves the four original default option fields, a fresh options object per call, and the Overlay dependency and lazy reposition closure used by the legacy NgModule.",
+      "diff": "diff --git a/goldens/material/autocomplete/index.api.md b/goldens/material/autocomplete/index.api.md\nindex 734b7b16a..8eb6792b1 100644\n--- a/goldens/material/autocomplete/index.api.md\n+++ b/goldens/material/autocomplete/index.api.md\n@@ -35,22 +35,9 @@ export function getMatAutocompleteMissingPanelError(): Error;\n // @public\n export const MAT_AUTOCOMPLETE_DEFAULT_OPTIONS: InjectionToken<MatAutocompleteDefaultOptions>;\n \n-// @public @deprecated\n-export function MAT_AUTOCOMPLETE_DEFAULT_OPTIONS_FACTORY(): MatAutocompleteDefaultOptions;\n-\n // @public\n export const MAT_AUTOCOMPLETE_SCROLL_STRATEGY: InjectionToken<() => ScrollStrategy>;\n \n-// @public @deprecated\n-export function MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY(_overlay: unknown): () => ScrollStrategy;\n-\n-// @public @deprecated\n-export const MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY_PROVIDER: {\n-    provide: InjectionToken<() => ScrollStrategy>;\n-    deps: any[];\n-    useFactory: typeof MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY;\n-};\n-\n // @public\n export const MAT_AUTOCOMPLETE_VALUE_ACCESSOR: any;\n \ndiff --git a/src/material/autocomplete/autocomplete-module.ts b/src/material/autocomplete/autocomplete-module.ts\nindex 95f50a893..a77056ed9 100644\n--- a/src/material/autocomplete/autocomplete-module.ts\n+++ b/src/material/autocomplete/autocomplete-module.ts\n@@ -11,10 +11,7 @@ import {MatCommonModule, MatOptionModule} from '../core';\n import {CdkScrollableModule} from '@angular/cdk/scrolling';\n import {OverlayModule} from '@angular/cdk/overlay';\n import {MatAutocomplete} from './autocomplete';\n-import {\n-  MatAutocompleteTrigger,\n-  MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY_PROVIDER,\n-} from './autocomplete-trigger';\n+import {MatAutocompleteTrigger} from './autocomplete-trigger';\n import {MatAutocompleteOrigin} from './autocomplete-origin';\n \n @NgModule({\n@@ -34,6 +31,5 @@ import {MatAutocompleteOrigin} from './autocomplete-origin';\n     MatAutocompleteTrigger,\n     MatAutocompleteOrigin,\n   ],\n-  providers: [MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY_PROVIDER],\n })\n export class MatAutocompleteModule {}\ndiff --git a/src/material/autocomplete/autocomplete-trigger.ts b/src/material/autocomplete/autocomplete-trigger.ts\nindex 942637ca6..486c7a607 100644\n--- a/src/material/autocomplete/autocomplete-trigger.ts\n+++ b/src/material/autocomplete/autocomplete-trigger.ts\n@@ -97,27 +97,6 @@ export const MAT_AUTOCOMPLETE_SCROLL_STRATEGY = new InjectionToken<() => ScrollS\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY(_overlay: unknown): () => ScrollStrategy {\n-  const injector = inject(Injector);\n-  return () => createRepositionScrollStrategy(injector);\n-}\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY_PROVIDER = {\n-  provide: MAT_AUTOCOMPLETE_SCROLL_STRATEGY,\n-  deps: [] as any[],\n-  useFactory: MAT_AUTOCOMPLETE_SCROLL_STRATEGY_FACTORY,\n-};\n-\n /** Base class with all of the `MatAutocompleteTrigger` functionality. */\n @Directive({\n   selector: `input[matAutocomplete], textarea[matAutocomplete]`,\ndiff --git a/src/material/autocomplete/autocomplete.ts b/src/material/autocomplete/autocomplete.ts\nindex 54078571d..82b5be533 100644\n--- a/src/material/autocomplete/autocomplete.ts\n+++ b/src/material/autocomplete/autocomplete.ts\n@@ -88,25 +88,16 @@ export const MAT_AUTOCOMPLETE_DEFAULT_OPTIONS = new InjectionToken<MatAutocomple\n   'mat-autocomplete-default-options',\n   {\n     providedIn: 'root',\n-    factory: MAT_AUTOCOMPLETE_DEFAULT_OPTIONS_FACTORY,\n+    factory: () => ({\n+      autoActiveFirstOption: false,\n+      autoSelectActiveOption: false,\n+      hideSingleSelectionIndicator: false,\n+      requireSelection: false,\n+      hasBackdrop: false,\n+    }),\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_AUTOCOMPLETE_DEFAULT_OPTIONS_FACTORY(): MatAutocompleteDefaultOptions {\n-  return {\n-    autoActiveFirstOption: false,\n-    autoSelectActiveOption: false,\n-    hideSingleSelectionIndicator: false,\n-    requireSelection: false,\n-    hasBackdrop: false,\n-  };\n-}\n-\n /** Autocomplete component. */\n @Component({\n   selector: 'mat-autocomplete',\n",
+      "diff_sha256": "49a3933b04efa7ec72f36c1853e21628d10b10d43325e4f5593c57fd86ae1513",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/public-api.ts",
+          "sha256": "4a2771dc7b3ca7f9715bc3191542e89d07df8c111c89498e7665a936b933165b",
+          "bytes": 1786
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete-module.ts",
+          "sha256": "b597b0fb41a42d7a14d48512a685471dd0fd54ecb699880f499d42fe1dbba743",
+          "bytes": 1401
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+          "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+          "bytes": 11316
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+          "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+          "bytes": 43286
+        }
+      ],
+      "runtime_observations": [
+        {
+          "name": "Autocomplete legacy defaults factory",
+          "result": "pass"
+        },
+        {
+          "name": "Autocomplete legacy module scroll strategy provider",
+          "result": "pass"
+        },
+        {
+          "name": "Current peer entry points omit the removed factory and provider exports",
+          "result": "pass"
+        }
+      ],
+      "status": "reviewed",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed"
+    },
+    {
+      "sha": "6d26c0fc1a382c6f4cd5f24761b93944ec3a0966",
+      "subject": "fix(material/paginator): remove deprecated factory functions",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream peer removes the legacy Paginator internationalization factory and module provider. The packed legacy module retains both historical exports and uses the current public MatPaginatorIntl token, reuses the parent instance and makes an independent default in a separate root injector.",
+      "diff": "diff --git a/goldens/material/paginator/index.api.md b/goldens/material/paginator/index.api.md\nindex b5390709d..d9ccd8637 100644\n--- a/goldens/material/paginator/index.api.md\n+++ b/goldens/material/paginator/index.api.md\n@@ -39,7 +39,6 @@ import { Observable } from 'rxjs';\n import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { OnInit } from '@angular/core';\n-import { Optional } from '@angular/core';\n import { OriginConnectionPosition } from '@angular/cdk/overlay';\n import { OverlayConnectionPosition } from '@angular/cdk/overlay';\n import { OverlayRef } from '@angular/cdk/overlay';\n@@ -53,16 +52,6 @@ import { ViewportRuler } from '@angular/cdk/scrolling';\n // @public\n export const MAT_PAGINATOR_DEFAULT_OPTIONS: InjectionToken<MatPaginatorDefaultOptions>;\n \n-// @public @deprecated\n-export const MAT_PAGINATOR_INTL_PROVIDER: {\n-    provide: typeof MatPaginatorIntl;\n-    deps: Optional[][];\n-    useFactory: typeof MAT_PAGINATOR_INTL_PROVIDER_FACTORY;\n-};\n-\n-// @public @deprecated\n-export function MAT_PAGINATOR_INTL_PROVIDER_FACTORY(parentIntl: MatPaginatorIntl): MatPaginatorIntl;\n-\n // @public\n export class MatPaginator implements OnInit, OnDestroy {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/paginator/paginator-intl.ts b/src/material/paginator/paginator-intl.ts\nindex 94a187c59..1b43ee47a 100644\n--- a/src/material/paginator/paginator-intl.ts\n+++ b/src/material/paginator/paginator-intl.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, Optional, SkipSelf} from '@angular/core';\n+import {Injectable} from '@angular/core';\n import {Subject} from 'rxjs';\n \n /**\n@@ -57,24 +57,3 @@ export class MatPaginatorIntl {\n     return `${startIndex + 1} \u2013 ${endIndex} of ${length}`;\n   };\n }\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_PAGINATOR_INTL_PROVIDER_FACTORY(parentIntl: MatPaginatorIntl) {\n-  return parentIntl || new MatPaginatorIntl();\n-}\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_PAGINATOR_INTL_PROVIDER = {\n-  // If there is already an MatPaginatorIntl available, use that. Otherwise, provide a new one.\n-  provide: MatPaginatorIntl,\n-  deps: [[new Optional(), new SkipSelf(), MatPaginatorIntl]],\n-  useFactory: MAT_PAGINATOR_INTL_PROVIDER_FACTORY,\n-};\ndiff --git a/src/material/paginator/paginator-module.ts b/src/material/paginator/paginator-module.ts\nindex 7555721fb..c5f3d99d2 100644\n--- a/src/material/paginator/paginator-module.ts\n+++ b/src/material/paginator/paginator-module.ts\n@@ -7,7 +7,6 @@\n  */\n \n import {NgModule} from '@angular/core';\n-import {MAT_PAGINATOR_INTL_PROVIDER} from './paginator-intl';\n import {MatButtonModule} from '../button';\n import {MatSelectModule} from '../select';\n import {MatTooltipModule} from '../tooltip';\n@@ -16,6 +15,5 @@ import {MatPaginator} from './paginator';\n @NgModule({\n   imports: [MatButtonModule, MatSelectModule, MatTooltipModule, MatPaginator],\n   exports: [MatPaginator],\n-  providers: [MAT_PAGINATOR_INTL_PROVIDER],\n })\n export class MatPaginatorModule {}\n",
+      "diff_sha256": "a4e692ae59436a6dfa8bb79731ed4931b071ccee86abdc188df875ad1e3a6b5b",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-paginator/public-api.ts",
+          "sha256": "de4896e1ea794f2b0a9e4928e52343b13abb3ace1525e55b7ded779a94a0ce87",
+          "bytes": 867
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-paginator/paginator-module.ts",
+          "sha256": "7c10265d272674af8810e006964be36da6732b2af073ba22545ebfbc5a95b610",
+          "bytes": 1199
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-paginator/internal/paginator-base.ts",
+          "sha256": "e4d141cb81e6133ce23446afb3a74f13a3f827684517b224e1426796ed5a97e7",
+          "bytes": 9453
+        }
+      ],
+      "runtime_observations": [
+        {
+          "name": "Paginator legacy module internationalization provider",
+          "result": "pass"
+        },
+        {
+          "name": "Current peer entry points omit the removed factory and provider exports",
+          "result": "pass"
+        }
+      ],
+      "status": "reviewed",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed"
+    },
+    {
+      "sha": "479b4e343c55dc9227566d85ee7525b2e6c67e02",
+      "subject": "fix(material/select): remove deprecated factory functions",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream peer removes its previous Select factory and provider. The packed legacy module retains both exports, depends on Overlay and lazily returns the reposition strategy. Its provider targets the distinct legacy token so current Select keeps its own scroll strategy binding.",
+      "diff": "diff --git a/goldens/material/select/index.api.md b/goldens/material/select/index.api.md\nindex 4ae879767..8e28335de 100644\n--- a/goldens/material/select/index.api.md\n+++ b/goldens/material/select/index.api.md\n@@ -48,16 +48,6 @@ export const MAT_SELECT_CONFIG: InjectionToken<MatSelectConfig>;\n // @public\n export const MAT_SELECT_SCROLL_STRATEGY: InjectionToken<() => ScrollStrategy>;\n \n-// @public @deprecated\n-export const MAT_SELECT_SCROLL_STRATEGY_PROVIDER: {\n-    provide: InjectionToken<() => ScrollStrategy>;\n-    deps: any[];\n-    useFactory: typeof MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY;\n-};\n-\n-// @public @deprecated\n-export function MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY(_overlay: unknown): () => ScrollStrategy;\n-\n // @public\n export const MAT_SELECT_TRIGGER: InjectionToken<MatSelectTrigger>;\n \ndiff --git a/src/material/select/select-module.ts b/src/material/select/select-module.ts\nindex 73719296f..3a66dfca8 100644\n--- a/src/material/select/select-module.ts\n+++ b/src/material/select/select-module.ts\n@@ -11,7 +11,7 @@ import {NgModule} from '@angular/core';\n import {MatCommonModule, MatOptionModule} from '../core';\n import {MatFormFieldModule} from '../form-field';\n import {CdkScrollableModule} from '@angular/cdk/scrolling';\n-import {MatSelect, MatSelectTrigger, MAT_SELECT_SCROLL_STRATEGY_PROVIDER} from './select';\n+import {MatSelect, MatSelectTrigger} from './select';\n \n @NgModule({\n   imports: [OverlayModule, MatOptionModule, MatCommonModule, MatSelect, MatSelectTrigger],\n@@ -23,6 +23,5 @@ import {MatSelect, MatSelectTrigger, MAT_SELECT_SCROLL_STRATEGY_PROVIDER} from '\n     MatOptionModule,\n     MatCommonModule,\n   ],\n-  providers: [MAT_SELECT_SCROLL_STRATEGY_PROVIDER],\n })\n export class MatSelectModule {}\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex daa407e43..1252711bb 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -105,18 +105,6 @@ export const MAT_SELECT_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrateg\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY(\n-  _overlay: unknown,\n-): () => ScrollStrategy {\n-  const injector = inject(Injector);\n-  return () => createRepositionScrollStrategy(injector);\n-}\n-\n /** Object that can be used to configure the default options for the select module. */\n export interface MatSelectConfig {\n   /** Whether option centering should be disabled. */\n@@ -147,17 +135,6 @@ export interface MatSelectConfig {\n /** Injection token that can be used to provide the default options the select module. */\n export const MAT_SELECT_CONFIG = new InjectionToken<MatSelectConfig>('MAT_SELECT_CONFIG');\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_SELECT_SCROLL_STRATEGY_PROVIDER = {\n-  provide: MAT_SELECT_SCROLL_STRATEGY,\n-  deps: [] as any[],\n-  useFactory: MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY,\n-};\n-\n /**\n  * Injection token that can be used to reference instances of `MatSelectTrigger`. It serves as\n  * alternative token to the actual `MatSelectTrigger` class which could cause unnecessary\n",
+      "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+          "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+          "bytes": 969
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+          "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+          "bytes": 1261
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+          "bytes": 47471
+        }
+      ],
+      "runtime_observations": [
+        {
+          "name": "Select legacy module scroll strategy provider",
+          "result": "pass"
+        },
+        {
+          "name": "Select legacy strategy token identity",
+          "result": "pass"
+        },
+        {
+          "name": "Current peer entry points omit the removed factory and provider exports",
+          "result": "pass"
+        }
+      ],
+      "status": "reviewed",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed"
+    }
+  ],
+  "cdk_comment_source_check": {
+    "result": "pass",
+    "sha": "09433fb436bc1b6b426f388b9cac740df01e8391",
+    "source": "src/cdk/a11y/interactivity-checker/interactivity-checker.ts",
+    "upstreamPeer": "v22.1.7",
+    "peerSourceSha256": "ace10fd73d63c279bf21602b8485279e609da952b1921fc934bada82f56551db",
+    "diffSha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71",
+    "beforeSha256": "859eefe2d818c4241b520487cdf7773587e461b9309e07d8c088daca54fa4e0f",
+    "afterSha256": "2548453e98179d8775bee595b7ab2d74b747dd5679c7faf3678b00b4eccf23c6",
+    "unchangedEmittedJavaScriptSha256": "aeae769f2f387457b11c8b805f439209d9f09da83aad8f81b64b159a8e338a9d",
+    "TypeScript": "6.0.3"
+  },
+  "status": "reviewed",
+  "source_conclusion_only": true,
+  "g11_claim": "not-passed"
+}
