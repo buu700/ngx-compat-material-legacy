@@ -728,6 +728,34 @@ class CurrentSassToolReferences:
             assert verifier_programs[packed_behavior_path]['steps'][-1]['after'] == packed_behavior_program['before']
             verifier_programs[packed_behavior_path]['steps'].append(
                 {key:value for key,value in packed_behavior_program.items() if key != 'path'})
+            table_verifier = json.loads(self._member(dict(path='compatibility/rc/main-current-table-verifier-programs-v1.json',
+                sha256='dd0bca9e56064a1a30b031c005d56a0c42bbf00e2efe1977d314f6de04f9c848', bytes=3403)))
+            assert table_verifier['schema_version'] == 1 and table_verifier['line'] == 'main'
+            assert table_verifier['role'] == 'main-current-inherited-table-verifier-programs'
+            assert table_verifier['source_only'] is True and table_verifier['artifact_or_audit_admission_granted'] is False
+            table_parent, table_commit = (table_verifier[key] for key in ('source_parent','source_commit'))
+            table_paths = [row['path'] for row in table_verifier['programs']]
+            assert table_paths == ['scripts/table-inherited-native-run.mjs','scripts/upstream-table-inherited-evidence.mjs']
+            assert admission_git('diff','--name-only','--no-renames',table_parent,table_commit).splitlines() == table_paths
+            self._member(table_verifier['toolchain_record'])
+            assert [row['path'] for row in table_verifier['tool_inputs']] == ['pnpm-lock.yaml','toolchain-lock.json','package.json']
+            for table_input in table_verifier['tool_inputs']:
+                path, tool_previous, before, after, commits, patch = (table_input[key] for key in
+                    ('path','before_commit','before','after','commits','patch_sha256'))
+                tool_images = _git_images(self.root,[dict(commit=revision,path=path) for revision in (tool_previous,table_parent)])
+                _matches(tool_images[tool_previous,path],before)
+                assert self._member(after) == tool_images[table_parent,path]
+                assert admission_git('log','--format=%H','--reverse',tool_previous+'..HEAD','--',path).splitlines() == commits
+                delta = admission_git('diff','--full-index','--no-ext-diff','--no-textconv',tool_previous,table_parent,'--',path)
+                assert hashlib.sha256(delta.encode()).hexdigest() == patch
+            for table_program in table_verifier['programs']:
+                path, before, after = (table_program[key] for key in ('path','before','after'))
+                prior_program = verifier_programs.get(path)
+                if prior_program:
+                    assert prior_program['steps'][-1]['after'] == before
+                step = dict(commit=table_commit,parent=table_parent,before=before,after=after)
+                verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
+                    steps=[*(prior_program['steps'] if prior_program else []),step])
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,

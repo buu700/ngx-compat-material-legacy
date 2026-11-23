@@ -654,6 +654,35 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const packedBehaviorProgram=verifierPrograms.get(packedBehaviorPath);
   assert.deepEqual(packedBehaviorProgram.steps.at(-1).after,packedBehaviorStep.before);
   packedBehaviorProgram.steps.push(packedBehaviorStep);
+  const tableVerifier=JSON.parse(member({path:'compatibility/rc/main-current-table-verifier-programs-v1.json',
+   sha256:'dd0bca9e56064a1a30b031c005d56a0c42bbf00e2efe1977d314f6de04f9c848',bytes:3403}));
+  assert.equal(tableVerifier.schema_version,1);
+  assert.equal(tableVerifier.role,'main-current-inherited-table-verifier-programs');
+  assert.equal(tableVerifier.line,'main');
+  assert.equal(tableVerifier.source_only,true);
+  assert.equal(tableVerifier.artifact_or_audit_admission_granted,false);
+  const {source_parent:tableParent,source_commit:tableCommit}=tableVerifier;
+  const tablePaths=tableVerifier.programs.map(row=>row.path);
+  assert.deepEqual(tablePaths,['scripts/table-inherited-native-run.mjs','scripts/upstream-table-inherited-evidence.mjs']);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',tableParent,tableCommit])
+   .toString().trim().split('\n'),tablePaths);
+  member(tableVerifier.toolchain_record);
+  assert.deepEqual(tableVerifier.tool_inputs.map(row=>row.path),['pnpm-lock.yaml','toolchain-lock.json','package.json']);
+  for(const input of tableVerifier.tool_inputs){
+   const {path,before_commit:previous,before,after,commits,patch_sha256:patch}=input;
+   const images=gitImages(root,[{commit:previous,path},{commit:tableParent,path}]);
+   matches(images.get(previous+':'+path),before);
+   assert.ok(equalBytes(member(after),images.get(tableParent+':'+path)));
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',previous+'..HEAD','--',path])
+    .toString().trim().split('\n'),commits);
+   assert.equal(hash(inventoryGit(['diff','--full-index','--no-ext-diff','--no-textconv',previous,tableParent,'--',path])),patch);
+  }
+  for(const {path,before,after} of tableVerifier.programs){
+   const previous=verifierPrograms.get(path);
+   if(previous)assert.deepEqual(previous.steps.at(-1).after,before);
+   verifierPrograms.set(path,{path,before:previous?.before??before,
+    steps:[...(previous?.steps??[]),{commit:tableCommit,parent:tableParent,before,after}]});
+  }
   const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
   assert.ok(!verifierPrograms.has(historicalPath));
   verifierPrograms.set(historicalPath,{path:historicalPath,before:historicalBefore,
