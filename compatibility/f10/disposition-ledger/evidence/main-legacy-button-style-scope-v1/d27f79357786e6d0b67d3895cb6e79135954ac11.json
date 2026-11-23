@@ -1,0 +1,173 @@
+{
+  "sha": "d27f79357786e6d0b67d3895cb6e79135954ac11",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The native MDC mixin applies parent border radius to two interactive indicators and exempts its FAB template. The existing legacy ripple and focus overlay already inherit the owned outer geometry, including the round FAB, while the stroked variant separately compensates for its borders. The packed non-FAB overlay follows a customized 12px radius and the 56px-wide legacy FAB retains a circular overlay.",
+  "diff_sha256": "77f33d33fa2575f9aa5c15cc3ee4c552c729d24cbaae16e7078c504cc555e240",
+  "diff": "diff --git a/src/material/button/_button-base.scss b/src/material/button/_button-base.scss\nindex bd452c589ad763cc167e675fdf4d15211c8ced27..33d25abf3bdeb7c29456a209af28d1322008d3ec 100644\n--- a/src/material/button/_button-base.scss\n+++ b/src/material/button/_button-base.scss\n@@ -6,7 +6,7 @@\n // color and opacity for states like hover, active, and focus. Additionally, adds styles to the\n // ripple and state container so that they fill the button, match the border radius, and avoid\n // pointer events.\n-@mixin mat-private-button-interactive() {\n+@mixin mat-private-button-interactive($focus-indicator-inherits-shape: true) {\n   -webkit-tap-highlight-color: transparent;\n \n   // The ripple container should match the bounds of the entire button.\n@@ -50,10 +50,18 @@\n   // The focus indicator should match the bounds of the entire button.\n   .mat-focus-indicator {\n     @include layout-common.fill();\n+\n+    @if ($focus-indicator-inherits-shape) {\n+      border-radius: inherit;\n+    }\n   }\n \n   &:focus > .mat-focus-indicator::before {\n     content: '';\n+\n+    @if ($focus-indicator-inherits-shape) {\n+      border-radius: inherit;\n+    }\n   }\n }\n \ndiff --git a/src/material/button/fab.scss b/src/material/button/fab.scss\nindex 8da19ef2230eaa136511a76ea5bcdc8d041cae9e..327532994e5ef92931033439cfaaaea6a24e7851 100644\n--- a/src/material/button/fab.scss\n+++ b/src/material/button/fab.scss\n@@ -26,7 +26,8 @@\n     transform 270ms 0ms cubic-bezier(0, 0, 0.2, 1);\n   flex-shrink: 0; // Prevent the button from shrinking since it's always supposed to be a circle.\n \n-  @include button-base.mat-private-button-interactive();\n+  // Due to the shape of the FAB, inheriting the shape looks off. Disable it explicitly.\n+  @include button-base.mat-private-button-interactive($focus-indicator-inherits-shape: false);\n   @include style-private.private-animation-noop();\n \n   &::before {\n",
+  "upstream_parent": "a86c547b5daa5d83fb10375d9fecbdfb9e370b90",
+  "upstream_path_images": [
+    {
+      "path": "src/material/button/_button-base.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "bd452c589ad763cc167e675fdf4d15211c8ced27",
+        "path": "src/material/button/_button-base.scss",
+        "sha256": "2df9bd7a8911118b17d0760586193bb896e689cfc785c1bc436c8631f825cc5b",
+        "bytes": 5673
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "33d25abf3bdeb7c29456a209af28d1322008d3ec",
+        "path": "src/material/button/_button-base.scss",
+        "sha256": "6a26e9ab8d579af4ab6e9fe2ba3699177ef46e5b94b4e0ae5a5b9e9b7210cc46",
+        "bytes": 5872
+      }
+    },
+    {
+      "path": "src/material/button/fab.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "8da19ef2230eaa136511a76ea5bcdc8d041cae9e",
+        "path": "src/material/button/fab.scss",
+        "sha256": "13c201af13d3ac1e0eb36c23f604aa1e2c7954c9cba4fb25f8fb84c7a45664f7",
+        "bytes": 6876
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "327532994e5ef92931033439cfaaaea6a24e7851",
+        "path": "src/material/button/fab.scss",
+        "sha256": "c839f462c3480a964f0d019c8bad2224781ee95a2a567bc2e8c2aabd0d3e5715",
+        "bytes": 7003
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "d27f79357786e6d0b67d3895cb6e79135954ac11",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/button): inherit button shape in focus indicator (#31065)",
+    "final_disposition": "already-adapted",
+    "reason": "Non-FAB legacy button focus indicators inherit border-radius from the button; FAB keeps the default indicator radius.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/button/_button-base.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-button/button.scss mat-focus-indicator::before border-radius inherit",
+    "batch_id": "product-adapt-residual-2026-10-01-l",
+    "recorded_at_utc": "2026-10-01T18:30:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "category": "button-focus-shape",
+    "product_adaptation": true
+  },
+  "source_checkpoint": "9efba0239007e443ee1ead08c690a2f57ed45779",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+        "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+        "bytes": 3168
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+        "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+        "bytes": 6546
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.html",
+        "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+        "bytes": 367
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+        "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+        "bytes": 6858
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+        "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+        "bytes": 7639
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+        "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+        "bytes": 317
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "77f33d33fa2575f9aa5c15cc3ee4c552c729d24cbaae16e7078c504cc555e240",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The native MDC mixin applies parent border radius to two interactive indicators and exempts its FAB template. The existing legacy ripple and focus overlay already inherit the owned outer geometry, including the round FAB, while the stroked variant separately compensates for its borders. The packed non-FAB overlay follows a customized 12px radius and the 56px-wide legacy FAB retains a circular overlay."
+  },
+  "bounded_independent_browser_context": [
+    {
+      "version": "22.1.7",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7ad828b3070b32858504b74d88dd98e3678cec454f95df316c779577869da29f",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "fabWidth": "56px",
+          "roundedOverlay": [
+            "12px",
+            "50%"
+          ]
+        },
+        {
+          "mode": "zoneless",
+          "fabWidth": "56px",
+          "roundedOverlay": [
+            "12px",
+            "50%"
+          ]
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    },
+    {
+      "version": "22.3.0",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7c6478779279e6cc5f7fda89c312ddec6df861719fa64754b3762d6ee3dce88a",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "fabWidth": "56px",
+          "roundedOverlay": [
+            "12px",
+            "50%"
+          ]
+        },
+        {
+          "mode": "zoneless",
+          "fabWidth": "56px",
+          "roundedOverlay": [
+            "12px",
+            "50%"
+          ]
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    }
+  ],
+  "g11_claim": "not-passed"
+}

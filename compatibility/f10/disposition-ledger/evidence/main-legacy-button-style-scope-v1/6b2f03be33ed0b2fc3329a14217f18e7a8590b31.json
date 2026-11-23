@@ -1,0 +1,166 @@
+{
+  "sha": "6b2f03be33ed0b2fc3329a14217f18e7a8590b31",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The native theme extends inherited line height to the MDC outlined variant. The owned stroked button compensates for its two 1px borders with a 34px line box, preserving the historical overall control dimensions. The packed legacy control retains this geometry with a different parent line height.",
+  "diff_sha256": "acebfabcb0f41501928ee016fc0bd4d1a6ca614aa9ebd221f14005ad711c50c3",
+  "diff": "diff --git a/src/material/button/_button-theme.scss b/src/material/button/_button-theme.scss\nindex 9623d542f4ded4bbea16a45eff259b3cf4899cab..c01c25a39509c9bcef6635a42bc958ba3994995c 100644\n--- a/src/material/button/_button-theme.scss\n+++ b/src/material/button/_button-theme.scss\n@@ -171,6 +171,7 @@\n \n   .mat-mdc-button,\n   .mat-mdc-raised-button,\n+  .mat-mdc-outlined-button,\n   .mat-mdc-unelevated-button {\n     line-height: inherit;\n   }\n",
+  "upstream_parent": "d38adb9d3a1bebc3edc2e834cf7d79225d46ddfd",
+  "upstream_path_images": [
+    {
+      "path": "src/material/button/_button-theme.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "9623d542f4ded4bbea16a45eff259b3cf4899cab",
+        "path": "src/material/button/_button-theme.scss",
+        "sha256": "702a19105842f045421b4b42aebb5dbb590906607de5fa26b9211571eb691786",
+        "bytes": 6992
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c01c25a39509c9bcef6635a42bc958ba3994995c",
+        "path": "src/material/button/_button-theme.scss",
+        "sha256": "fb2d5d75fb562a067fcea08d5d2ae17f3cb2fd17d6b02ef50fef223c1ceae3d5",
+        "bytes": 7020
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "6b2f03be33ed0b2fc3329a14217f18e7a8590b31",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/button): fix outlined button line-height (#28092)",
+    "final_disposition": "already-adapted",
+    "reason": "Typography mixins set line-height: inherit on outlined/stroked button variants.",
+    "read_note_disposition": "not-applied",
+    "files": [
+      "src/material/button/_button-theme.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "styles/button/_button-theme.scss + legacy-button/_button-theme.scss",
+    "batch_id": "product-adapt-priority-2026-10-01-j",
+    "recorded_at_utc": "2026-10-01T17:22:07Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "source_checkpoint": "9efba0239007e443ee1ead08c690a2f57ed45779",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+        "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+        "bytes": 3168
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+        "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+        "bytes": 6546
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.html",
+        "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+        "bytes": 367
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+        "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+        "bytes": 6858
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+        "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+        "bytes": 7639
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+        "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+        "bytes": 317
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "acebfabcb0f41501928ee016fc0bd4d1a6ca614aa9ebd221f14005ad711c50c3",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The native theme extends inherited line height to the MDC outlined variant. The owned stroked button compensates for its two 1px borders with a 34px line box, preserving the historical overall control dimensions. The packed legacy control retains this geometry with a different parent line height."
+  },
+  "bounded_independent_browser_context": [
+    {
+      "version": "22.1.7",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7ad828b3070b32858504b74d88dd98e3678cec454f95df316c779577869da29f",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        },
+        {
+          "mode": "zoneless",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    },
+    {
+      "version": "22.3.0",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7c6478779279e6cc5f7fda89c312ddec6df861719fa64754b3762d6ee3dce88a",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        },
+        {
+          "mode": "zoneless",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    }
+  ],
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,166 @@
+{
+  "sha": "a6582b51082955cec4c61f04d1407ff02c749c88",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream rule covers its native unelevated selector in addition to raised and text variants. The owned flat button uses the historical line-height from the legacy base and a different selector. The packed flat button independently retains its 36px line box inside a parent at 17px.",
+  "diff_sha256": "8616693b4ccf685c93c7e6985908b1948156f76cf8c147601307b6ca28abda3c",
+  "diff": "diff --git a/src/material/button/_button-theme.scss b/src/material/button/_button-theme.scss\nindex 29ed87750f83e7e5f97aa275a506bc8e8035bceb..9623d542f4ded4bbea16a45eff259b3cf4899cab 100644\n--- a/src/material/button/_button-theme.scss\n+++ b/src/material/button/_button-theme.scss\n@@ -169,8 +169,9 @@\n     @include mdc-button.without-ripple($query: mdc-helpers.$mdc-typography-styles-query);\n   }\n \n+  .mat-mdc-button,\n   .mat-mdc-raised-button,\n-  .mat-mdc-button {\n+  .mat-mdc-unelevated-button {\n     line-height: inherit;\n   }\n }\n",
+  "upstream_parent": "e2ba68acc279a8b077eaecb189eb574d3c9b8bc3",
+  "upstream_path_images": [
+    {
+      "path": "src/material/button/_button-theme.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "29ed87750f83e7e5f97aa275a506bc8e8035bceb",
+        "path": "src/material/button/_button-theme.scss",
+        "sha256": "48231b3f0f056b91f81260a5778693361d00273d564eb7169d4a6eb66699e39e",
+        "bytes": 6962
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9623d542f4ded4bbea16a45eff259b3cf4899cab",
+        "path": "src/material/button/_button-theme.scss",
+        "sha256": "702a19105842f045421b4b42aebb5dbb590906607de5fa26b9211571eb691786",
+        "bytes": 6992
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "a6582b51082955cec4c61f04d1407ff02c749c88",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/button): fix flat button line-height (#28090)",
+    "final_disposition": "already-adapted",
+    "reason": "Typography mixins set line-height: inherit on unelevated/flat button variants.",
+    "read_note_disposition": "not-applied",
+    "files": [
+      "src/material/button/_button-theme.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "styles/button/_button-theme.scss + legacy-button/_button-theme.scss",
+    "batch_id": "product-adapt-priority-2026-10-01-j",
+    "recorded_at_utc": "2026-10-01T17:22:07Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "source_checkpoint": "9efba0239007e443ee1ead08c690a2f57ed45779",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+        "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+        "bytes": 3168
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+        "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+        "bytes": 6546
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.html",
+        "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+        "bytes": 367
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+        "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+        "bytes": 6858
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+        "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+        "bytes": 7639
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+        "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+        "bytes": 317
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "8616693b4ccf685c93c7e6985908b1948156f76cf8c147601307b6ca28abda3c",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream rule covers its native unelevated selector in addition to raised and text variants. The owned flat button uses the historical line-height from the legacy base and a different selector. The packed flat button independently retains its 36px line box inside a parent at 17px."
+  },
+  "bounded_independent_browser_context": [
+    {
+      "version": "22.1.7",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7ad828b3070b32858504b74d88dd98e3678cec454f95df316c779577869da29f",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        },
+        {
+          "mode": "zoneless",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    },
+    {
+      "version": "22.3.0",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7c6478779279e6cc5f7fda89c312ddec6df861719fa64754b3762d6ee3dce88a",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        },
+        {
+          "mode": "zoneless",
+          "parentLineHeight": "17px",
+          "lineHeights": {
+            "raised": "36px",
+            "text": "36px",
+            "flat": "36px",
+            "outline": "34px",
+            "fab": "36px"
+          }
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    }
+  ],
+  "g11_claim": "not-passed"
+}

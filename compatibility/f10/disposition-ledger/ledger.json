@@ -68139,73 +68139,253 @@
       "sha": "59c8bb9a14c61c3932d6701994366f05ef719a91",
       "bucket": "behavior-semantic",
       "subject": "fix(material/button): fix raised button line-height (#28073)",
-      "final_disposition": "already-adapted",
-      "reason": "Typography mixins set line-height: inherit on raised/text/flat/outlined (MDC bridge + legacy) buttons.",
-      "read_note_disposition": "not-applied",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC theme adds inherited line height for .mat-mdc-raised-button only. The legacy raised button uses its own Material 16 base sizing, including a 36px line box. The packed legacy control retains that line box inside a container with a different inherited line height. Keep the legacy rule.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/button/_button-theme.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/59c8bb9a14c61c3932d6701994366f05ef719a91.json",
       "source_check": "styles/button/_button-theme.scss + legacy-button/_button-theme.scss",
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "00b0fa6ec8cc388f26ab29235ef4e915cf93087c9ff3b70c7cc039dec410dc79",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+            "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+            "bytes": 3168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.html",
+            "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+            "bytes": 367
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "00b0fa6ec8cc388f26ab29235ef4e915cf93087c9ff3b70c7cc039dec410dc79",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC theme adds inherited line height for .mat-mdc-raised-button only. The legacy raised button uses its own Material 16 base sizing, including a 36px line box. The packed legacy control retains that line box inside a container with a different inherited line height. Keep the legacy rule."
+      }
     },
     {
       "sha": "8fb5b6b413f7a80d41d3052b7c4703451767d1f1",
       "bucket": "behavior-semantic",
       "subject": "fix(material/button): fix text button line-height (#28091)",
-      "final_disposition": "already-adapted",
-      "reason": "Typography mixins set line-height: inherit on mat-mdc-button / .mat-button variants.",
-      "read_note_disposition": "not-applied",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC theme extends the inherited line height rule from its raised selector to the text button. The owned text button uses the historical Material 16 base line box and a different selector. The packed artifact independently renders 36px for the legacy text button inside a 17px parent. Keep the historical sizing.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/button/_button-theme.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/8fb5b6b413f7a80d41d3052b7c4703451767d1f1.json",
       "source_check": "styles/button/_button-theme.scss + legacy-button/_button-theme.scss",
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "1c85a9e98c0a3dca79a516bfdfc5f121695624c5809135ba29af6ef5d447a13a",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+            "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+            "bytes": 3168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.html",
+            "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+            "bytes": 367
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "1c85a9e98c0a3dca79a516bfdfc5f121695624c5809135ba29af6ef5d447a13a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC theme extends the inherited line height rule from its raised selector to the text button. The owned text button uses the historical Material 16 base line box and a different selector. The packed artifact independently renders 36px for the legacy text button inside a 17px parent. Keep the historical sizing."
+      }
     },
     {
       "sha": "a6582b51082955cec4c61f04d1407ff02c749c88",
       "bucket": "behavior-semantic",
       "subject": "fix(material/button): fix flat button line-height (#28090)",
-      "final_disposition": "already-adapted",
-      "reason": "Typography mixins set line-height: inherit on unelevated/flat button variants.",
-      "read_note_disposition": "not-applied",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream rule covers its native unelevated selector in addition to raised and text variants. The owned flat button uses the historical line-height from the legacy base and a different selector. The packed flat button independently retains its 36px line box inside a parent at 17px.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/button/_button-theme.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/a6582b51082955cec4c61f04d1407ff02c749c88.json",
       "source_check": "styles/button/_button-theme.scss + legacy-button/_button-theme.scss",
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "8616693b4ccf685c93c7e6985908b1948156f76cf8c147601307b6ca28abda3c",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+            "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+            "bytes": 3168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.html",
+            "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+            "bytes": 367
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "8616693b4ccf685c93c7e6985908b1948156f76cf8c147601307b6ca28abda3c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream rule covers its native unelevated selector in addition to raised and text variants. The owned flat button uses the historical line-height from the legacy base and a different selector. The packed flat button independently retains its 36px line box inside a parent at 17px."
+      }
     },
     {
       "sha": "6b2f03be33ed0b2fc3329a14217f18e7a8590b31",
       "bucket": "behavior-semantic",
       "subject": "fix(material/button): fix outlined button line-height (#28092)",
-      "final_disposition": "already-adapted",
-      "reason": "Typography mixins set line-height: inherit on outlined/stroked button variants.",
-      "read_note_disposition": "not-applied",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native theme extends inherited line height to the MDC outlined variant. The owned stroked button compensates for its two 1px borders with a 34px line box, preserving the historical overall control dimensions. The packed legacy control retains this geometry with a different parent line height.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/button/_button-theme.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/6b2f03be33ed0b2fc3329a14217f18e7a8590b31.json",
       "source_check": "styles/button/_button-theme.scss + legacy-button/_button-theme.scss",
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "acebfabcb0f41501928ee016fc0bd4d1a6ca614aa9ebd221f14005ad711c50c3",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+            "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+            "bytes": 3168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.html",
+            "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+            "bytes": 367
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "acebfabcb0f41501928ee016fc0bd4d1a6ca614aa9ebd221f14005ad711c50c3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native theme extends inherited line height to the MDC outlined variant. The owned stroked button compensates for its two 1px borders with a 34px line box, preserving the historical overall control dimensions. The packed legacy control retains this geometry with a different parent line height."
+      }
     },
     {
       "sha": "657885e893f4693197d428c51bf74ec80f662f26",
@@ -69772,20 +69952,65 @@
       "sha": "f67ffa5c0f3c45ca4ce1661b8be6356dd615feed",
       "bucket": "behavior-semantic",
       "subject": "fix(material/button): stack icons on top of touch target (#29291)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy button icons and i elements stack above ripple/state layers with relative positioning and z-index 1.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC mixin raises its projected label and icon above its touch target element. The legacy button has the original projected-content and ripple structure, with non-interactive ripple and focus overlays. A packed legacy fixture has no MDC touch surface, and a browser hit test at the projected icon returns the icon. Keep the legacy stacking rules.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/button/_button-base.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/f67ffa5c0f3c45ca4ce1661b8be6356dd615feed.json",
       "source_check": "legacy-button/button.scss mat-button-wrapper .mat-icon z-index",
       "batch_id": "product-adapt-residual-2026-10-01-l",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "button-icon-stack",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "561b72d528f0db2281dd31c6d1620ffd440deea23e417e8dadeb1dd6ed3d23c5",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+            "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+            "bytes": 3168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.html",
+            "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+            "bytes": 367
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "561b72d528f0db2281dd31c6d1620ffd440deea23e417e8dadeb1dd6ed3d23c5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC mixin raises its projected label and icon above its touch target element. The legacy button has the original projected-content and ripple structure, with non-interactive ripple and focus overlays. A packed legacy fixture has no MDC touch surface, and a browser hit test at the projected icon returns the icon. Keep the legacy stacking rules."
+      }
     },
     {
       "sha": "051917432ad18aadd1747c5b6e8d5af0e861cc52",
@@ -70914,20 +71139,66 @@
       "sha": "d27f79357786e6d0b67d3895cb6e79135954ac11",
       "bucket": "behavior-semantic",
       "subject": "fix(material/button): inherit button shape in focus indicator (#31065)",
-      "final_disposition": "already-adapted",
-      "reason": "Non-FAB legacy button focus indicators inherit border-radius from the button; FAB keeps the default indicator radius.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC mixin applies parent border radius to two interactive indicators and exempts its FAB template. The existing legacy ripple and focus overlay already inherit the owned outer geometry, including the round FAB, while the stroked variant separately compensates for its borders. The packed non-FAB overlay follows a customized 12px radius and the 56px-wide legacy FAB retains a circular overlay.",
+      "read_note_disposition": "individual source and package review",
       "files": [
-        "src/material/button/_button-base.scss"
+        "src/material/button/_button-base.scss",
+        "src/material/button/fab.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/d27f79357786e6d0b67d3895cb6e79135954ac11.json",
       "source_check": "legacy-button/button.scss mat-focus-indicator::before border-radius inherit",
       "batch_id": "product-adapt-residual-2026-10-01-l",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "button-focus-shape",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "77f33d33fa2575f9aa5c15cc3ee4c552c729d24cbaae16e7078c504cc555e240",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+            "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+            "bytes": 3168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.html",
+            "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+            "bytes": 367
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "77f33d33fa2575f9aa5c15cc3ee4c552c729d24cbaae16e7078c504cc555e240",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC mixin applies parent border radius to two interactive indicators and exempts its FAB template. The existing legacy ripple and focus overlay already inherit the owned outer geometry, including the round FAB, while the stroked variant separately compensates for its borders. The packed non-FAB overlay follows a customized 12px radius and the 56px-wide legacy FAB retains a circular overlay."
+      }
     },
     {
       "sha": "82ecf0d24aabbb156463903c45667a10b5606a79",

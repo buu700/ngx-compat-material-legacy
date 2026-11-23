@@ -1,0 +1,159 @@
+{
+  "sha": "f67ffa5c0f3c45ca4ce1661b8be6356dd615feed",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The native MDC mixin raises its projected label and icon above its touch target element. The legacy button has the original projected-content and ripple structure, with non-interactive ripple and focus overlays. A packed legacy fixture has no MDC touch surface, and a browser hit test at the projected icon returns the icon. Keep the legacy stacking rules.",
+  "diff_sha256": "561b72d528f0db2281dd31c6d1620ffd440deea23e417e8dadeb1dd6ed3d23c5",
+  "diff": "diff --git a/src/material/button/_button-base.scss b/src/material/button/_button-base.scss\nindex 58d90e9e74d8f0368ec831f446997ebed2b54579..cb5de5769cb25f7756719ce2a05dcc36d17f725f 100644\n--- a/src/material/button/_button-base.scss\n+++ b/src/material/button/_button-base.scss\n@@ -44,8 +44,10 @@\n \n   // The content should appear over the state and ripple layers, otherwise they may adversely affect\n   // the accessibility of the text content.\n-  .mdc-button__label {\n+  .mdc-button__label,\n+  .mat-icon {\n     z-index: 1;\n+    position: relative;\n   }\n \n   // The focus indicator should match the bounds of the entire button.\n",
+  "upstream_parent": "e74065ad9439e37eb2fd36d30ba62564c4bdcbce",
+  "upstream_path_images": [
+    {
+      "path": "src/material/button/_button-base.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "58d90e9e74d8f0368ec831f446997ebed2b54579",
+        "path": "src/material/button/_button-base.scss",
+        "sha256": "14e72212c5a0d11ddf6618fea7c13d64432d4be0d941575ae8c660e3a699b0a7",
+        "bytes": 6853
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "cb5de5769cb25f7756719ce2a05dcc36d17f725f",
+        "path": "src/material/button/_button-base.scss",
+        "sha256": "7f37a61b27fc89215458d6ee73a2bb94efc3ec7bec1a96a9f767502de204aaff",
+        "bytes": 6890
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "f67ffa5c0f3c45ca4ce1661b8be6356dd615feed",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/button): stack icons on top of touch target (#29291)",
+    "final_disposition": "already-adapted",
+    "reason": "Legacy button icons and i elements stack above ripple/state layers with relative positioning and z-index 1.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/button/_button-base.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-button/button.scss mat-button-wrapper .mat-icon z-index",
+    "batch_id": "product-adapt-residual-2026-10-01-l",
+    "recorded_at_utc": "2026-10-01T18:30:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "category": "button-icon-stack",
+    "product_adaptation": true
+  },
+  "source_checkpoint": "9efba0239007e443ee1ead08c690a2f57ed45779",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-base.scss",
+        "sha256": "f6b28607a1ba5d2f02818cd14b0bc6ef854202aead7a9161a8b7ceb132030f7f",
+        "bytes": 3168
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+        "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+        "bytes": 6546
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.html",
+        "sha256": "72ba2baa6286f061743e08da0d43bd3fa3d435587e6b9a653eed7e3295a0d3f9",
+        "bytes": 367
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+        "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+        "bytes": 6858
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+        "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+        "bytes": 7639
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+        "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+        "bytes": 317
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "561b72d528f0db2281dd31c6d1620ffd440deea23e417e8dadeb1dd6ed3d23c5",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The native MDC mixin raises its projected label and icon above its touch target element. The legacy button has the original projected-content and ripple structure, with non-interactive ripple and focus overlays. A packed legacy fixture has no MDC touch surface, and a browser hit test at the projected icon returns the icon. Keep the legacy stacking rules."
+  },
+  "bounded_independent_browser_context": [
+    {
+      "version": "22.1.7",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7ad828b3070b32858504b74d88dd98e3678cec454f95df316c779577869da29f",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "overlayPointerEvents": [
+            "none",
+            "none"
+          ],
+          "iconReceivesHit": true,
+          "mdcTargets": 0
+        },
+        {
+          "mode": "zoneless",
+          "overlayPointerEvents": [
+            "none",
+            "none"
+          ],
+          "iconReceivesHit": true,
+          "mdcTargets": 0
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    },
+    {
+      "version": "22.3.0",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "7c6478779279e6cc5f7fda89c312ddec6df861719fa64754b3762d6ee3dce88a",
+      "independent_report_bytes": 764,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "overlayPointerEvents": [
+            "none",
+            "none"
+          ],
+          "iconReceivesHit": true,
+          "mdcTargets": 0
+        },
+        {
+          "mode": "zoneless",
+          "overlayPointerEvents": [
+            "none",
+            "none"
+          ],
+          "iconReceivesHit": true,
+          "mdcTargets": 0
+        }
+      ],
+      "candidate_entry_sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+      "coordinated_admission": false
+    }
+  ],
+  "g11_claim": "not-passed"
+}
