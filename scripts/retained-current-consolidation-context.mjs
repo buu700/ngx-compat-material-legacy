@@ -43,6 +43,14 @@ const CURRENT_PACKAGE_AND_LABEL_IDENTITY = {
  path: IDENTITY_CONTINUATION.path,
  sha256: 'e533105ce25703e575ad6159295b36cb2f303b9a90ea33dac56dacda8cd73d6f', bytes: 54439,
 };
+const DIALOG_IDENTITY_HISTORY = [
+ {commit: '5da83fb15087bd75d97ce36f8cd79c31b2b89085',
+  ref: {path: IDENTITY_CONTINUATION.path,
+   sha256: 'c9ddf22757ec7bd685f86f1ef4891ed05ac8c83852aea296f9fad742e63db18c', bytes: 54549}},
+ {commit: '83efc1f217a00783d09b5318ecde72184b2db6ee',
+  ref: {path: IDENTITY_CONTINUATION.path,
+   sha256: 'cd4a17a7bc62931a5494f1d26fe94973ae953b44a2a7e73e4820466496dde57b', bytes: 56180}},
+];
 const CURRENT_FRAME_BUILD = {
  path: 'scripts/retained-current-build-context.mjs',
  sha256: '1414d5289510904a0ae82fd74b6d3f05baa27c8a6a20397fb2ac0952e6a5bdb1', bytes: 10827,
@@ -95,9 +103,10 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
  assert.deepEqual(git(['log', '--format=%H', '--reverse', continuation.source_commit + '..HEAD', '--',
   IDENTITY_CONTINUATION.path]).toString().trim().split('\n'),
   [identityHead, '59d51bc9e708abeb4441a62d1929a768ca46c863', CURRENT_IDENTITY.commit, SELECT_LAYOUT_IDENTITY.commit,
-   CURRENT_FRAME_COMMIT,CURRENT_PACKAGE_AND_LABEL_COMMIT,CURRENT_PACKAGE_MANIFEST_COMMIT]);
+   CURRENT_FRAME_COMMIT, CURRENT_PACKAGE_AND_LABEL_COMMIT, CURRENT_PACKAGE_MANIFEST_COMMIT,
+   ...DIALOG_IDENTITY_HISTORY.map(step => step.commit)]);
  assert.deepEqual(source.bound.find(ref => ref.path === IDENTITY_CONTINUATION.path),
-  CURRENT_PACKAGE_AND_LABEL_IDENTITY);
+  DIALOG_IDENTITY_HISTORY.at(-1).ref);
  const currentProgram = (ref, before) => {
   assert.ok(git(['show', CURRENT_FRAME_COMMIT + '^:' + ref.path]).equals(before));
   const committed = git(['show', CURRENT_FRAME_COMMIT + ':' + ref.path]);
@@ -130,9 +139,17 @@ function createRetainedCurrentConsolidationContext({root,read,body}){
    const intermediate=git(['show',CURRENT_PACKAGE_AND_LABEL_COMMIT+':'+row.path]);
    assert.equal(sha(intermediate),'38d8fc7726e8a81a498534163d5394c054de8f5e99b6c55551627a8e789bf543');
    assert.ok(git(['show',CURRENT_PACKAGE_MANIFEST_COMMIT+'^:'+row.path]).equals(intermediate));
-   const finalRef = CURRENT_PACKAGE_AND_LABEL_IDENTITY;
-   assert.ok(member(row.path,finalRef.sha256,finalRef.bytes).equals(
-    git(['show',CURRENT_PACKAGE_MANIFEST_COMMIT+':'+row.path])));
+   let latest = git(['show', CURRENT_PACKAGE_MANIFEST_COMMIT + ':' + row.path]);
+   assert.equal(sha(latest), CURRENT_PACKAGE_AND_LABEL_IDENTITY.sha256);
+   assert.equal(latest.length, CURRENT_PACKAGE_AND_LABEL_IDENTITY.bytes);
+   for (const {commit, ref} of DIALOG_IDENTITY_HISTORY) {
+    assert.ok(git(['show', commit + '^:' + row.path]).equals(latest));
+    latest = git(['show', commit + ':' + row.path]);
+    assert.equal(sha(latest), ref.sha256);
+    assert.equal(latest.length, ref.bytes);
+   }
+   const finalRef = DIALOG_IDENTITY_HISTORY.at(-1).ref;
+   assert.ok(member(row.path, finalRef.sha256, finalRef.bytes).equals(latest));
    programs.set(row.path,finalRef);
   } else if (row.path === CURRENT_FRAME_BUILD.path) {
    assert.equal(git(['log', '--format=%H', continuation.source_commit + '..HEAD', '--', row.path]).toString().trim(),
