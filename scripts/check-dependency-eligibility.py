@@ -1795,6 +1795,60 @@ def assess_age_exceptions(records: list[dict], excludes: list[str] | None, now: 
     return {"active": active, "expired": expired, "problems": problems}
 
 
+def physical_main_common_module_subjects(root: Path, package: dict, profile: dict,
+                                         profile_paths: set[str]) -> set[str]:
+    """Keep the exact removed stub census and take live inputs from sealed v3."""
+    if profile.get("schema_version") != 2:
+        raise ValueError("current main private npm profile requires source review")
+    if any(package.get("peerDependencies", {}).get(name) != "^22.1.7"
+           for name in ("@angular/core", "@angular/cdk", "@angular/material")):
+        raise ValueError("changed main peer floor")
+    integration_path = "compatibility/rc/parent-main-common-module-integration-review-v1.json"
+    integration = json.loads(_tool_proof_bytes(root, integration_path, {
+        "sha256": "ee2e21f5718fbeb84f2d138c56ea4b50d13bb008f346520ff470b09c96260a66",
+    }))
+    reviewed = integration["source_afterimages"]
+    removed = sorted(row["path"] for row in reviewed if row["sha256"] is None)
+    if (len(removed) != 23 or hashlib.sha256(("\n".join(removed) + "\n").encode()).hexdigest() !=
+            "c80274870cceb114b44ec733b7d705dceeb183fcbff46365aa29b425c2ba4797"):
+        raise ValueError("changed common stub population")
+    if set(removed) & profile_paths:
+        raise ValueError("retired common stub still appears in the v3 live profile")
+
+    current = {row["path"] for row in reviewed if row["sha256"] is not None}
+    current.update({"projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+                    "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts"})
+    if not current.issubset(profile_paths):
+        raise ValueError("v3 common integration inputs are incomplete")
+
+    review_ref = profile["review"]
+    review = json.loads(_tool_proof_bytes(root, review_ref["path"], review_ref))
+    retirement_path = "compatibility/rc/parent-main-private-npm-current-support-retirements-v3.json"
+    semantic_ref = review["current_source_reviews"]["main"]
+    semantic = json.loads(_tool_proof_bytes(root, semantic_ref["path"], semantic_ref))
+    retirement_refs = [ref for ref in semantic["evidence_refs"] if ref["path"] == retirement_path]
+    if len(retirement_refs) != 1 or retirement_refs[0] not in review["semantic_review_refs"]:
+        raise ValueError("missing authenticated v3 stub retirement review")
+    retirements = json.loads(_tool_proof_bytes(root, retirement_path, retirement_refs[0]))
+    if (retirements["role"] != "retired-current-support-review" or retirements["line"] != "main" or
+            retirements["source_parent"] != profile["lines"]["main"]["source_parent"] or
+            sorted(row["path"] for row in retirements["retired"]) != removed):
+        raise ValueError("v3 retirement scope changed")
+
+    for path in removed:
+        parts = PurePosixPath(path).parts
+        if (any(root.joinpath(*parts[:i]).is_symlink() for i in range(1, len(parts) + 1)) or
+                root.joinpath(*parts).exists()):
+            raise ValueError("historical common stub returned or linked: " + path)
+    # The underlying source-snapshot predicate authenticates every current row.
+    evidence_root = "compatibility/rc/tool-advisory-triage/"
+    inputs = {name: json.loads(_tool_proof_bytes(root, evidence_root+name, {"sha256": digest}))
+              for name, digest in NPM_PRIVATE_PROFILE_ARTIFACTS.items()}
+    _private_npm_current_profile(root, "main", inputs["private-profile-source-manifests.json"],
+                                inputs["private-profile-remaining-evidence.json"])
+    return {integration_path, review_ref["path"], *(ref["path"] for ref in review["semantic_review_refs"])}
+
+
 def physical_subject_binding(root: Path) -> dict:
     """Bind this lookup to final physical inputs, including disposition membership."""
     if root.is_symlink() or not root.is_dir():
@@ -1819,52 +1873,18 @@ def physical_subject_binding(root: Path) -> dict:
     paths.update(private_npm_source_paths(root))
     catalog = json.loads((root / "compatibility/toolchain-advisory-subjects.json").read_text())
     paths.update(catalog["pnpm_source"][key]["path"] for key in ("cargo_lock", "registry_attestations"))
-    profile = json.loads((root / NPM_CURRENT_PRIVATE_PROFILE_PATH).read_text())["lines"][line]
-    profile_paths = {row["path"] for group in ("source_files", "support_files", "input_files") for row in profile[group]}
-    # Historical profile bytes remain the authority for their original evaluation.
-    # This finite MAIN physical-subject successor only replaces the 23 deleted
-    # common stubs after the complete reviewed integration afterimage is verified.
-    successor_path = "compatibility/rc/parent-main-common-module-integration-review-v1.json"
+    raw_profile = (root / NPM_CURRENT_PRIVATE_PROFILE_PATH).read_bytes()
+    profile = json.loads(raw_profile)
+    branch = profile["lines"][line]
+    profile_paths = {row["path"] for group in ("source_files", "support_files", "input_files") for row in branch[group]}
     successor_invalid = False
     if line == "main":
-        paths.add(successor_path)
         try:
-            if hashlib.sha256((root / NPM_CURRENT_PRIVATE_PROFILE_PATH).read_bytes()).hexdigest() != NPM_CURRENT_PRIVATE_PROFILE_SHA256:
-                raise ValueError("changed historical private npm profile")
-            if any(package.get("peerDependencies", {}).get(name) != "^22.1.7" for name in ("@angular/core", "@angular/cdk", "@angular/material")):
-                raise ValueError("changed main peer floor")
-            proof_path = root / successor_path
-            proof_bytes = proof_path.read_bytes()
-            if hashlib.sha256(proof_bytes).hexdigest() != "ee2e21f5718fbeb84f2d138c56ea4b50d13bb008f346520ff470b09c96260a66":
-                raise ValueError("changed common integration proof")
-            proof = json.loads(proof_bytes)
-            rows = proof["source_afterimages"]
-            removed = sorted(row["path"] for row in rows if row["sha256"] is None)
-            if len(removed) != 23 or hashlib.sha256(("\n".join(removed) + "\n").encode()).hexdigest() != "c80274870cceb114b44ec733b7d705dceeb183fcbff46365aa29b425c2ba4797":
-                raise ValueError("changed common stub population")
-            if not set(removed).issubset(profile_paths):
-                raise ValueError("common stub profile membership changed")
-            current = {row["path"]: row["sha256"] for row in rows if row["sha256"] is not None}
-            current.update({
-                "projects/ngx-material-legacy/legacy-core/internal/common-module.ts": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
-                "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts": "11512cc4728417252cb1d24b98be7e9e11992d90817e2f9da64cf54f20b2e48b",
-            })
-            paths.update(current)
-            for name in removed:
-                parts = PurePosixPath(name).parts
-                p = root.joinpath(*parts)
-                if any(root.joinpath(*parts[:i]).is_symlink() for i in range(1, len(parts) + 1)) or p.exists():
-                    raise ValueError("historical common stub returned or linked")
-            for name, expected in current.items():
-                parts = PurePosixPath(name).parts
-                p = root.joinpath(*parts)
-                if any(root.joinpath(*parts[:i]).is_symlink() for i in range(1, len(parts) + 1)) or not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != expected:
-                    raise ValueError("common integration afterimage changed: " + name)
-            profile_paths.difference_update(removed)
-        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
-            # Do not silently waive physical obligations when the finite proof
-            # or any subject drifts, including a tampered profile that omits
-            # those paths. Never infer validity from its remaining population.
+            if hashlib.sha256(raw_profile).hexdigest() != NPM_CURRENT_PRIVATE_PROFILE_SHA256:
+                raise ValueError("changed private npm profile")
+            paths.update(physical_main_common_module_subjects(root, package, profile, profile_paths))
+        except (OSError, ValueError, KeyError, TypeError):
+            # An incomplete current profile must never qualify a dependency lookup.
             successor_invalid = True
     paths.update(profile_paths)
     # These are the complete retained proof/source populations consumed by tool dispositions.

@@ -9,6 +9,7 @@ ROOTS=['tests','compatibility/handoff/codex-closeout/tools','compatibility/rc/ty
 CHECKER='scripts/check-dependency-eligibility.py'
 CURRENT_NPM_ROSTER='compatibility/rc/npm-tooling-current-callers-v2.json'
 MAIN_PROFILE_NPM_ROSTER='compatibility/rc/npm-tooling-current-callers-v3.json'
+COMMON_MODULE_REVIEW=RC+'parent-main-common-module-integration-review-v1.json'
 CAP=3000000
 SOURCE_CAP=4000000
 
@@ -141,7 +142,14 @@ def run(a):
     if candidate in tree and candidate!=CHECKER and candidate not in primary and candidate not in support:
      support.add(candidate); pending.append(candidate)
  # Include previously bound finite inputs and independently enumerated sources.
- inputs=({r['path'] for r in profile['lines']['main']['input_files']}|{r['path'] for r in brace}|set(evidence['roots']['main']['source_hashes'])|{'toolchain-lock.json','.node-version','.npm-version','SECURITY.md',CURRENT_NPM_ROSTER,MAIN_PROFILE_NPM_ROSTER})-primary-support
+ common_review_raw=safe_bytes(root,COMMON_MODULE_REVIEW)
+ if digest(common_review_raw)!='ee2e21f5718fbeb84f2d138c56ea4b50d13bb008f346520ff470b09c96260a66':
+  fail('shared CommonModule integration review changed')
+ common_review=json.loads(common_review_raw)
+ common_inputs={row['path'] for row in common_review['source_afterimages'] if row['sha256'] is not None}
+ common_inputs.update({'projects/ngx-material-legacy/legacy-core/internal/common-module.ts',
+                       'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts'})
+ inputs=({r['path'] for r in profile['lines']['main']['input_files']}|{r['path'] for r in brace}|set(evidence['roots']['main']['source_hashes'])|{'toolchain-lock.json','.node-version','.npm-version','SECURITY.md',CURRENT_NPM_ROSTER,MAIN_PROFILE_NPM_ROSTER}|common_inputs)-primary-support
  if primary&support or CHECKER in primary|support|inputs: fail('overlapping rows or checker self-reference')
  # Reject untracked files inside both executable discovery roots, including ignored
  # files if their suffix would enter discovery; relevant names must be Git blobs.
