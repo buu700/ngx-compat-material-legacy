@@ -1212,25 +1212,36 @@ def tool_disposition_evidence(root: Path, review: dict) -> dict:
 MAIN_NATIVE_PNPM_12_21_COMMIT = "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600"
 MAIN_NATIVE_PNPM_12_21_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v1.json",
-    "sha256": "671db8766e6d2d78014fa020bc0b006de85656a30d22d0d1b243ad6a1511d7c0",
-    "bytes": 95870,
+    "sha256": "4bdd6f2b452452dd8f841240ea2d220685c3a80f4fe08b50bd5bc77873a0e101",
+    "bytes": 99342,
 }
 
 
-def observe_native_pnpm_file_store(root: Path, profile: dict) -> dict | None:
-    """Observe the selected native binary and its existing file-backed workspace store."""
+def verified_native_pnpm(executables: dict) -> tuple[Path, str, str] | None:
     selected = shutil.which("pnpm")
     if selected is None:
         return None
     try:
         executable = Path(selected).resolve(strict=True)
         if not executable.is_file() or all(executable.stat().st_size != binary["bytes"]
-                                          for binary in profile["executables"].values()):
+                                          for binary in executables.values()):
             return None
         digest = sha256_file(executable)
-        arch = next((arch for arch, binary in profile["executables"].items() if binary["sha256"] == digest), None)
+        arch = next((arch for arch, binary in executables.items() if binary["sha256"] == digest), None)
         if arch is None:
             return None
+    except (OSError, ValueError):
+        return None
+    return executable, digest, arch
+
+
+def observe_native_pnpm_file_store(root: Path, profile: dict) -> dict | None:
+    """Observe the selected native binary and its existing file-backed workspace store."""
+    selected = verified_native_pnpm(profile["executables"])
+    if selected is None:
+        return None
+    executable, digest, arch = selected
+    try:
         selected_format = subprocess.check_output([executable, "config", "get", "store-index-format"],
                                                   cwd=root, text=True, timeout=20).strip()
         selected_path = subprocess.check_output([executable, "store", "path"], cwd=root, text=True, timeout=20).strip()
@@ -1252,6 +1263,33 @@ def observe_native_pnpm_file_store(root: Path, profile: dict) -> dict | None:
             "format": selected_format, "file_index_present": True, "sqlite_index_present": False}
 
 
+def observe_native_pnpm_registry(root: Path, executables: dict, expected: dict) -> dict | None:
+    """Verify the effective registry table for the frozen npm-only workspace."""
+    selected = verified_native_pnpm(executables)
+    if selected is None:
+        return None
+    executable, digest, arch = selected
+    def get(key):
+        return subprocess.check_output([executable, "config", "get", key], cwd=root, text=True, timeout=15).strip()
+
+    empty = {"undefined", "", "null", "{}"}
+    try:
+        registry = get("registry")
+        routes = json.loads(get("registries"))
+        if (registry != expected["generic_registry"] or routes != expected["configured_registry_routes"]
+                or get("named-registries") not in empty or get("registry-server-type") not in empty):
+            return None
+        for scope in expected["scopes_checked"]:
+            if get(scope + ":registry") not in empty:
+                return None
+        if sha256_file(executable) != digest:
+            return None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return {"architecture": arch, "executable_sha256": digest, "registry": registry, "routes": routes,
+            "scopes_checked": len(expected["scopes_checked"]), "lock_sha256": expected["lock_sha256"]}
+
+
 def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> dict:
     """Check exact released target graphs and informational notices against live hits."""
     proof_ref = MAIN_NATIVE_PNPM_12_21_PROOF
@@ -1266,7 +1304,7 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             or proof["inputs"].get("compatibility/toolchain-advisory-subjects.json") != inventory["catalog_sha256"]):
         raise ValueError("main native pnpm release graph scope differs from tool inventory")
     expected_inputs = {"compatibility/toolchain-advisory-subjects.json", "toolchain-lock.json", "nix/tool-sources.json",
-                       "SECURITY.md", "flake.nix", "pnpm-workspace.yaml"}
+                       "SECURITY.md", "flake.nix", "pnpm-workspace.yaml", "pnpm-lock.yaml", ".npmrc"}
     if set(proof["inputs"]) != expected_inputs:
         raise ValueError("main native pnpm release graph has an incomplete input roster")
     for path, digest in proof["inputs"].items():
@@ -1291,6 +1329,7 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
         ("crates.io/humantime@2.4.0", "RUSTSEC-2026-0542"): "native-release-graph-absent",
         ("crates.io/libsqlite3-sys@0.37.0", "RUSTSEC-2026-0459"): "native-pnpm-file-store",
         ("crates.io/rsa@0.9.10", "RUSTSEC-2023-0071"): "native-pnpm-public-signature-verification",
+        ("crates.io/url@2.5.8", "RUSTSEC-2026-0592"): "native-pnpm-https-registry-origin",
     }
     file_store = proof["file_store"]
     install = file_store["observed_install"]
@@ -1316,6 +1355,17 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             required = {tuple(coordinate.rsplit("@", 1)), ("pgp", "0.21.1"), ("pnpm-crypto-shasums-file", "0.0.1")}
             if not required <= packages <= graphs[target]:
                 raise ValueError("native pnpm crypto route is outside the reviewed release graph")
+    origin_review = proof["https_registry_origins"]
+    observed_routes = origin_review["observed_routes"]
+    if (observed_routes["lock_sha256"] != proof["inputs"]["pnpm-lock.yaml"]
+            or observed_routes["workspace_config_sha256"] != proof["inputs"]["pnpm-workspace.yaml"]
+            or observed_routes["generic_registry"] != "https://registry.npmjs.org/"
+            or set(observed_routes["configured_registry_routes"]) != {
+                "https://npm.jsr.io/", "https://npm.pkg.github.com/", "https://registry.npmjs.org/"}
+            or origin_review["only_for_frozen_npm_workspace"] is not True
+            or origin_review["ordinary_http_request_and_redirect_scheme_checked"] is not True
+            or origin_review["origin_on_registry_revision_routes_requires_explicit_revision"] is not True):
+        raise ValueError("native pnpm HTTPS registry scope changed")
     records = {}
     for record in proof["records"]:
         key = record["subject_id"], record["advisory_id"]
@@ -1340,6 +1390,9 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             if valid and record["rule_id"] == "native-pnpm-file-store":
                 result["pnpm_file_store"] = observe_native_pnpm_file_store(root, file_store)
                 valid = result["pnpm_file_store"] is not None
+            if valid and record["rule_id"] == "native-pnpm-https-registry-origin":
+                result["pnpm_registry"] = observe_native_pnpm_registry(root, file_store["executables"], observed_routes)
+                valid = result["pnpm_registry"] is not None
             result["classified"].append({**subject, "classification": "not-applicable" if valid else "unresolved",
                 "rule_id": record["rule_id"] if valid else None,
                 "source_proof_sha256": proof_ref["sha256"] if valid else None, "private_profile_evidence": None})
@@ -2006,7 +2059,7 @@ def physical_subject_binding(root: Path) -> dict:
     paths = {
         "package.json", "projects/ngx-material-legacy/package.json", "pnpm-lock.yaml",
         "pnpm-workspace.yaml", "toolchain-lock.json", "chainman.toml", "chainman.lock",
-        "flake.nix", "nix/tool-sources.json",
+        "flake.nix", "nix/tool-sources.json", ".npmrc",
         "compatibility/vendored-sass-manifest.json", f"compatibility/peers-{package['version'].split('.')[0]}.proposed.json",
         "compatibility/toolchain-advisory-subjects.json", "compatibility/tooling-release-evidence.json",
         "chainman/minimum-age-exceptions.toml",
