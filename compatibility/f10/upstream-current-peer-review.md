@@ -78,6 +78,12 @@ An AOT consumer with strict templates rendered the unchecked required variants f
 
 The native harness fixes follow the peer's moved label content. The owned legacy Checkbox harness reads `.mat-checkbox-label`. The Radio harness reads `.mat-radio-label-content` and uses the distinct `.mat-radio-label` element for interaction. Those selectors match the owned templates. Consumers using the native harnesses receive the current peer's label lookup. [Checkbox harness patch](https://github.com/angular/components/commit/ea588da1ece60b96f3bf2a942d1443d22422fd1a), [Radio harness patch](https://github.com/angular/components/commit/a8808e252a5f737c11b31010d5498daf89332fb0).
 
+## Angular Aria directives and behaviors
+
+Thirteen upstream changes are confined to Angular Aria implementation, tests, and API goldens. The [per-commit review](upstream-current-peer-aria-v22.3.0.json) records each affected behavior and authenticates the parent-relative changes against the published 22.3.0 source tree.
+
+The legacy package sources and the packed JavaScript and declarations contain no `@angular/aria` references. The published CDK and Material 22.3.0 JavaScript and declarations also contain no references. Their manifests mention Angular Aria solely in `ng-update.packageGroup`, which coordinates framework migration versions. The thirteen changes apply to applications that opt into Angular Aria separately.
+
 ## Native Chip touch target and leading icon
 
 The three patches add the 48 px touch target at default M2 density and a separate leading-icon slot to native Chips. The owned legacy Chip keeps its original avatar and trailing-icon directives. The package's unprefixed Chip Sass applies to native Material's selectors, so the current-peer test combined both sets of Chip theme mixins. [Touch target change](https://github.com/angular/components/commit/c0207b5d84a2903ed846b2ef82698f212bdf0b27), [leading icon change](https://github.com/angular/components/commit/c60928437494), [icon shape fix](https://github.com/angular/components/commit/78e0484efd4b2d71a9f78fa4d6077d47486ca97c).
