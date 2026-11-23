@@ -27,8 +27,16 @@ CURRENT_SPEC_INVENTORY_COMMIT = '9e6737eaae71496f88fb1f9b8f8067ff6c826b7a'
 CURRENT_SPEC_INVENTORY_PARENT = 'd699763812243a06c6bf8eaade81d84afbc8e81d'
 CURRENT_SPEC_INVENTORY = dict(path='testing/legacy-runner/historical-inventory.json',
     sha256='2d769fc9e41f390e3ec1eeee83a16b4d04faca4222e4d8b901640a798783b8c0', bytes=121089)
+LABEL_INPUT_INVENTORY_PARENT = '4e51c0a74bb90da4e71e7964476ac9c88599c77b'
+LABEL_INPUT_INVENTORY_COMMIT = '5c463f947662d438a70eddb67537b808bfdf6c29'
+LABEL_INPUT_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
+    sha256='f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e', bytes=121630)
+LABEL_INPUT_MATRIX_COMMIT = '4efbac88bb9f64fed6e77878d8258e18c34e1f50'
+LABEL_INPUT_MATRIX = dict(path='compatibility/rc/matrices/full-verify.json',
+    sha256='b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes=636014)
+LABEL_INPUT_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-input/input.spec.ts#119'
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='e0329798339400d4fe9b29d1bf7652a9d0bc3f939020cdf72c039399bf767c90', bytes=3567)
+    sha256='f648671c9e38742926c24ee3f87ff5418f45ef7a8d5a6a9d5b84d8418f0e41de', bytes=8614)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -222,7 +230,7 @@ class CurrentToolMatrixSource:
         def tooltip_edge(row):
             path, parent, commit = row['path'], row['source_parent'], row['source_commit']
             _require(hint_git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
-            history = [CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit]
+            history = [LABEL_INPUT_INVENTORY_COMMIT, CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit]
             _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == history)
             before, after = (hint_git('show', revision + ':' + path) for revision in (parent, commit))
             _match(before, row['before'])
@@ -313,6 +321,42 @@ class CurrentToolMatrixSource:
         _require(previous_input == input_frame['after'])
         _match(current_input, input_label['after'])
         input_frame.update(prior_last=input_frame['last'], last=input_label['after'], after=current_input)
+        _require(hint_git('rev-list', '--parents', '-n', '1', LABEL_INPUT_INVENTORY_COMMIT).decode().split()
+                 == [LABEL_INPUT_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_PARENT])
+        _require(hint_git('show', LABEL_INPUT_INVENTORY_PARENT + ':' + inventory_path) == live_inventory)
+        label_inventory = hint_git('show', LABEL_INPUT_INVENTORY_COMMIT + ':' + inventory_path)
+        _match(label_inventory, LABEL_INPUT_INVENTORY)
+        old_inventory, next_inventory = map(json.loads, (live_inventory, label_inventory))
+        old_row = next(row for row in old_inventory['rows'] if row['candidate'] == input_path)
+        next_row = next(row for row in next_inventory['rows'] if row['candidate'] == input_path)
+        _require(old_row['candidate_sha256'] == input_label['before']['sha256'])
+        _require(next_row['candidate_sha256'] == input_label['after']['sha256'])
+        _require(next_row['execution']['bound_to_current_head'] is False and next_row['execution']['receipt'] is None)
+        saved_input = next_row['prior_candidate_snapshots'].pop()
+        _require(saved_input['candidate_sha256'] == old_row['candidate_sha256'])
+        _require(saved_input['adaptation'] == old_row['adaptation'] and saved_input['execution'] == old_row['execution'])
+        _require(saved_input['current_source_binding'] is False and bool(saved_input['reason']))
+        next_row['candidate_sha256'] = old_row['candidate_sha256']
+        _require(next_inventory == old_inventory)
+        inventory_frame.update(after=label_inventory, last=LABEL_INPUT_INVENTORY)
+        matrix_path = LABEL_INPUT_MATRIX['path']
+        matrix_frame = frames[matrix_path]
+        _require(hint_git('rev-list', '--parents', '-n', '1', LABEL_INPUT_MATRIX_COMMIT).decode().split()
+                 == [LABEL_INPUT_MATRIX_COMMIT, LABEL_INPUT_INVENTORY_COMMIT])
+        _require(hint_git('log', '--format=%H', LABEL_INPUT_INVENTORY_COMMIT + '..HEAD', '--', matrix_path)
+                 .decode().splitlines() == [LABEL_INPUT_MATRIX_COMMIT])
+        old_matrix = hint_git('show', LABEL_INPUT_INVENTORY_COMMIT + ':' + matrix_path)
+        _require(old_matrix == matrix_frame['after'])
+        label_matrix = hint_git('show', LABEL_INPUT_MATRIX_COMMIT + ':' + matrix_path)
+        _match(label_matrix, LABEL_INPUT_MATRIX)
+        next_matrix = json.loads(label_matrix)
+        historical = next(check for check in next_matrix['checks'] if check['check_id'] == 'historical-legacy-artifact')
+        case_ids = historical['acceptance']['cases_by_line']['main']['original-and-shared-cases']
+        case_index = case_ids.index(LABEL_INPUT_CASE)
+        _require(case_index > 0 and case_ids[case_index - 1].endswith('/legacy-input/input.spec.ts#118'))
+        case_ids.pop(case_index)
+        _require(next_matrix == json.loads(old_matrix))
+        matrix_frame.update(prior_last=matrix_frame['last'], last=LABEL_INPUT_MATRIX, after=label_matrix)
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''

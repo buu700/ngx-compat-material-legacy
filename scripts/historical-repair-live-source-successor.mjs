@@ -92,11 +92,31 @@ export function historicalRepairLiveSourceSuccessor({root}){
  const identity=({path,sha256,bytes})=>({path,sha256,bytes});
  const fieldStep={path:field.path,parent:peerState.parent,commit:peerState.commit,
   before:identity(field.before),after:identity(field.after),edits:field.edits};
+ const labelRef = {path: 'compatibility/rc/current-main-form-field-label-lifetime-source-v1.json',
+  sha256: '41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c', bytes: 1723};
+ const label = packet(labelRef);
+ assert.equal(label.schema_version, 1);
+ assert.equal(label.line, 'main');
+ assert.equal(label.source_only, true);
+ assert.deepEqual(label.previous, peerStateRef);
+ const labelFieldStep = {path: field.path, parent: label.parent, commit: label.commit,
+  before: identity(label.transition.before), after: identity(label.transition.after), edits: label.transition.edits};
+ assert.deepEqual(labelFieldStep.before, fieldStep.after);
+ const labelRetiredRef = {path: 'compatibility/rc/historical-repair-form-field-label-lifetime-retirement-source-v1.json', sha256: '2cf100015b49a1698a274aa5ea7e1b577aa8206baf733c6d75058c2281032e3b', bytes: 1752};
+ const labelRetired = packet(labelRetiredRef);
+ assert.equal(labelRetired.schema_version, 1);
+ assert.equal(labelRetired.line, 'main');
+ assert.equal(labelRetired.role, 'historical Form Field retirement source after projected-label repair');
+ assert.equal(labelRetired.source_only, true);
+ const labelRetiredStep = labelRetired.step;
  const retiredPath='scripts/form-field-retired-use.mjs';
  assert.deepEqual(retiredField.steps.map(step=>step.path),[retiredPath,retiredPath]);
+ assert.equal(labelRetiredStep.path, retiredPath);
+ assert.deepEqual(labelRetiredStep.before, retiredField.steps.at(-1).after);
+ const retirementSteps = [...retiredField.steps, labelRetiredStep];
  for (const {path,parent,commits} of [
-  {path:field.path,parent:fieldStep.parent,commits:[fieldStep.commit]},
-  {path:retiredPath,parent:retiredField.steps[0].parent,commits:retiredField.steps.map(step=>step.commit)},
+  {path:field.path,parent:fieldStep.parent,commits:[fieldStep.commit,labelFieldStep.commit]},
+  {path:retiredPath,parent:retiredField.steps[0].parent,commits:retirementSteps.map(step=>step.commit)},
  ]) assert.deepEqual(git(['log','--format=%H','--reverse',parent+'..HEAD','--',path]).toString().trim().split('\n'),commits);
  const templateBefore=git(['show',peerState.parent+':'+fieldTemplate.path]);
  const templateAfter=git(['show',peerState.commit+':'+fieldTemplate.path]);
@@ -113,8 +133,8 @@ export function historicalRepairLiveSourceSuccessor({root}){
    assert.deepEqual(retirement.before, step.after);
    steps.push(retirement);
   }
-  if (group.path===field.path) steps.push(fieldStep);
-  if (group.path===retiredPath) steps.push(...retiredField.steps);
+  if (group.path===field.path) steps.push(fieldStep,labelFieldStep);
+  if (group.path===retiredPath) steps.push(...retirementSteps);
   return {...group, steps};
  });
  const histories = new Map();
@@ -125,6 +145,8 @@ export function historicalRepairLiveSourceSuccessor({root}){
  add({path:SELF,sha256:hash(image),bytes:image.length});for(const r of refs)add(r);add(authoredEpochRef);add(continuationRef);add(fieldChecksRef);for(const ref of [...authoredTab.bound,...sourceRouting.bound])add(ref);
  add(peerStateRef);
  add(retiredFieldRef);
+ add(labelRef);
+ add(labelRetiredRef);
  add(identity(fieldTemplate.after));
  const [signature,tab,form,authored,support]=refs.map(r=>JSON.parse(physical(r.path)));
  assert.equal(signature.role,'current-tool-signature-differences-live-source-successor');assert.equal(tab.role,'current-tool-tab-nav-live-source-successor');assert.equal(form.role,'current-tool-matrix-reviewed-live-product-source-successor');assert.equal(authored.role,'historical-repair-live-authored-use-source-successor');assert.equal(support.role,'historical-repair-live-support-source-successor');for(const p of [signature,tab,form,authored,support]){assert.equal(p.schema_version,1);assert.equal(p.source_only,true);assert.equal(p.historical_programs_executed,false);assert.equal(p.artifact_or_audit_admission_granted,false);}

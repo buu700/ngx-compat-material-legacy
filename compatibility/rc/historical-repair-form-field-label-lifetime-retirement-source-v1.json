@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "historical Form Field retirement source after projected-label repair",
+  "source_only": true,
+  "step": {
+    "path": "scripts/form-field-retired-use.mjs",
+    "parent": "4efbac88bb9f64fed6e77878d8258e18c34e1f50",
+    "commit": "d1287f897fb1dd6b87d85b4fa8013514046eec58",
+    "before": {
+      "path": "scripts/form-field-retired-use.mjs",
+      "sha256": "08903690eab8780520e0455487323c771e626a12c62be4ce235471bb8809e941",
+      "bytes": 8573
+    },
+    "after": {
+      "path": "scripts/form-field-retired-use.mjs",
+      "sha256": "14992a8dc42228a3c07d20dc5fdd8465aff584bcb761779021a7d9831078863c",
+      "bytes": 8885
+    },
+    "edits": [
+      {
+        "offset": 1497,
+        "before": "",
+        "after": "const labelLifetimeCommit = 'ddc0f75cf2fcd47845529cb29b39e7b6d9225177';\n"
+      },
+      {
+        "offset": 4584,
+        "before": "  assert.deepEqual(later, later.includes(peerStateCommit) ? [motion.commit, peerStateCommit] : [motion.commit],\n   'unqualified form-field retirement source epoch');\n",
+        "after": "  const epochs = [motion.commit, peerStateCommit, labelLifetimeCommit];\n  assert.deepEqual(later, epochs.slice(0, later.length), 'unqualified form-field retirement source epoch');\n"
+      },
+      {
+        "offset": 5143,
+        "before": "  if (later.length === 2) {\n",
+        "after": "  if (later.includes(peerStateCommit)) {\n"
+      },
+      {
+        "offset": 5520,
+        "before": "",
+        "after": "   if (later.includes(labelLifetimeCommit)) {\n    source = git('show', labelLifetimeCommit + ':' + path);\n    assert.deepEqual(peerState.getCurrent(path), {path, sha256: hash(source), bytes: source.length});\n   }\n"
+      }
+    ]
+  }
+}

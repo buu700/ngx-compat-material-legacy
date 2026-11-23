@@ -10,7 +10,8 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {currentHistoricalSpecInventory, historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
+import {currentHistoricalSpecInventory, historicalSpecInventoryCommit, labelInputInventoryCommit,
+ currentLabelInputMatrix, currentLabelInputSource} from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 const SELF='scripts/current-tool-matrix-source.mjs',image=readFileSync(fileURLToPath(import.meta.url)),GIT_PATH=process.env.PATH;assert.equal(typeof GIT_PATH,'string');
 const hash=x=>createHash('sha256').update(x).digest('hex');
@@ -183,7 +184,7 @@ export function currentToolMatrixSource(options={}){
  const readTooltipEdge = row => {
   const {path, source_parent: parent, source_commit: commit} = row;
   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  const history = row === tooltipInventory ? [historicalSpecInventoryCommit, commit] : [commit];
+  const history = row === tooltipInventory ? [labelInputInventoryCommit, historicalSpecInventoryCommit, commit] : [commit];
   assert.deepEqual(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'), history);
   const before = hintGit(['show', parent + ':' + path]), after = hintGit(['show', commit + ':' + path]);
   match(before, row.before);
@@ -227,26 +228,19 @@ export function currentToolMatrixSource(options={}){
  match(controlCurrent,controlAfter);
  assert.ok(!sourceFrames.has(controlBefore.path));
  sourceFrames.set(controlBefore.path,{before:controlPrior,after:controlCurrent,first:controlBefore,last:controlAfter});
- const inputLabelRef={path:'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',sha256:'c109930be64d3122fe5b653828871f11263355d0ec55ce7b607d21d6a23edf96',bytes:748};
- const inputLabelBytes=readEvidenceMember(root,inputLabelRef.path);
- match(inputLabelBytes,inputLabelRef);
- const inputLabel=JSON.parse(inputLabelBytes);
- assert.equal(inputLabel.schema_version,1);
- assert.equal(inputLabel.line,'main');
- assert.equal(inputLabel.role,'current Form Field label lifetime Input source');
- assert.equal(inputLabel.source_only,true);
- const inputPath='projects/ngx-material-legacy/legacy-input/input.spec.ts';
- const inputFrame=sourceFrames.get(inputPath);
- assert.deepEqual(inputFrame.last,inputLabel.before);
- assert.equal(inputLabel.after.path,inputPath);
- assert.deepEqual(hintGit(['log','--format=%H','--reverse',inputLabel.before_commit+'..HEAD','--',inputPath])
-  .toString().trim().split('\n'),inputLabel.commits);
- assert.equal(inputLabel.commits.at(-1),inputLabel.after_commit);
- const previousInput=hintGit(['show',inputLabel.before_commit+':'+inputPath]);
- const currentInput=hintGit(['show',inputLabel.after_commit+':'+inputPath]);
- assert.ok(previousInput.equals(inputFrame.after));
- match(currentInput,inputLabel.after);
- Object.assign(inputFrame,{priorLast:inputFrame.last,last:inputLabel.after,after:currentInput});
+ const physicalLabels = path => readEvidenceMember(root, path);
+ const inputLabel = currentLabelInputSource({physical: physicalLabels, git: hintGit});
+ const inputLabelRef = inputLabel.receipt;
+ const inputFrame = sourceFrames.get(inputLabel.after.path);
+ assert.deepEqual(inputFrame.last, inputLabel.before);
+ assert.ok(inputLabel.previousBytes.equals(inputFrame.after));
+ Object.assign(inputFrame, {priorLast: inputFrame.last, last: inputLabel.after, after: inputLabel.currentBytes});
+ const labelMatrix = currentLabelInputMatrix({physical: physicalLabels, git: hintGit});
+ const labelMatrixFrame = sourceFrames.get(labelMatrix.after.path);
+ assert.deepEqual(labelMatrixFrame.last, labelMatrix.before);
+ assert.ok(labelMatrix.previousBytes.equals(labelMatrixFrame.after));
+ Object.assign(labelMatrixFrame, {priorLast: labelMatrixFrame.last, last: labelMatrix.after,
+  after: labelMatrix.currentBytes});
  for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
  const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){if(ref.sha256===frame.first.sha256)assert.deepEqual(ref,frame.first);else if(ref.sha256===frame.priorLast?.sha256)assert.deepEqual(ref,frame.priorLast);else assert.deepEqual(ref,frame.last);return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?currentField:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
