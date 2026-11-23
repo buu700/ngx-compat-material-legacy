@@ -246,6 +246,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'8803a1b46857cb9c00a235e48a7f710cd637eb8738f8edc5753c58251d064966',bytes:6049};
   const faultBudgetRef={path:'compatibility/rc/main-current-source-fault-inspection-budget-v1.json',
    sha256:'a5ff04c6b2b8fc135d48a9c3916aba0675af947a51e227b0be1434e9ad0c3cdb',bytes:1098};
+  const formLabelRef={path:'compatibility/rc/main-form-field-label-lifetime-verifier-tool-source-v1.json',
+   sha256:'58df724f9025d44085b2a28224a372e065274bd6f0425ecf52f1de7cadc1d4ae',bytes:9392};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -276,11 +278,40 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
    ]],
    [faultBudgetRef,'main-current-source-fault-inspection-budget-transition',[['scripts/check-source-contract-regressions.py']]],
+   [formLabelRef,'main-form-field-label-lifetime-verifier-tool-source-transition',[
+    ['projects/ngx-material-legacy/legacy-form-field/form-field.ts'],
+    ['projects/ngx-material-legacy/legacy-input/input.spec.ts'],
+    [
+     'compatibility/rc/current-main-form-field-label-lifetime-source-v1.json',
+     'scripts/current-main-form-field-peer-state-source.mjs',
+     'scripts/current_main_form_field_peer_state_source.py',
+    ],
+    [
+     'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-1.gz',
+     'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-2.gz',
+     'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-3.gz',
+     'compatibility/rc/qualification/api-form-field-label-lifetime-v1/transition.json',
+     'scripts/api-attribute-owned-mode-successor.mjs',
+     'scripts/api-combined-d70-image.mjs',
+     'scripts/api-form-constructor-contract.mjs',
+     'scripts/api-form-field-label-lifetime-image.mjs',
+     'scripts/api-form-field-peer-state-image.mjs',
+     'scripts/api-owned-node-injector-context.mjs',
+     'scripts/api-package-documentation-image.mjs',
+    ]
+    ['projects/ngx-material-legacy/legacy-input/input.spec.ts'],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
    'compatibility/rc/main-browser-release-session-source-v1.json',
-   'compatibility/rc/qualification/api-package-documentation-v1.json','scripts/api-package-documentation-image.mjs']);
+   'compatibility/rc/qualification/api-package-documentation-v1.json','scripts/api-package-documentation-image.mjs',
+   'compatibility/rc/current-main-form-field-label-lifetime-source-v1.json',
+   'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-1.gz',
+   'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-2.gz',
+   'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-3.gz',
+   'compatibility/rc/qualification/api-form-field-label-lifetime-v1/transition.json',
+   'scripts/api-form-field-label-lifetime-image.mjs']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
   const frames=new Map();
@@ -313,12 +344,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
       frames.set(path,{before,after,current,base:parent,commits:[commit],comparisons:new Map()});
      }else{
       assert.equal(before.path,path);
-      assert.ok(!additions.has(path));
+      assert.ok(!additions.has(path)||frame);
       const old=source.get(parent+':'+path);
       matches(old,before);
       if(frame){
        assert.deepEqual(before,frame.after);
        assert.ok(equalBytes(old,frame.current));
+       if(frame.before===null){frame.before=before;frame.old=old;}
        frame.comparisons.set(before.sha256,{ref:before,bytes:old,commit:parent});
        frame.commits.push(commit);
        frame.after=after;
