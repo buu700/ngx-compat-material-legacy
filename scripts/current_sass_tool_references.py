@@ -605,7 +605,26 @@ class CurrentSassToolReferences:
                 '--','projects','migration')
             assert admission_git('diff','--name-only','--no-renames',factory_step['parent'],factory_step['commit']).splitlines() == [
                 factory_review_ref['path'],factory_ledger['before']['path']]
-            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step,factory_step])
+            review_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-package-review-ledger-source-v1.json',
+                sha256='63277dad9d294e851f129235d804b1b562f6e310871602824193c311a621b975', bytes=3345)))
+            assert review_ledger['schema_version'] == 1 and review_ledger['line'] == 'main'
+            assert review_ledger['role'] == 'main-current-package-review-source-ledger-transition'
+            assert review_ledger['source_only'] is True and review_ledger['artifact_or_audit_admission_granted'] is False
+            assert review_ledger['before'] == factory_step['after']
+            review_step = review_ledger['step']
+            assert len(review_step['evidence']) == 1
+            review_ref = review_step['evidence'][0]
+            assert review_ref['path'] == 'compatibility/f10/disposition-ledger/evidence/main-current-package-individual-review-proofs-v1.json'
+            reviewed_proofs = json.loads(self._member(review_ref))
+            assert reviewed_proofs['role'] == 'main current individual review records for package assets'
+            assert reviewed_proofs['source_only'] is True
+            assert reviewed_proofs['base'] == review_step['parent']
+            assert reviewed_proofs['packaging_source_review'] == package_review_ref
+            assert review_step['changed_sha_ids'] == package_step['changed_sha_ids']
+            assert review_step['changed_sha_ids'] == [row['sha'] for row in reviewed_proofs['reviews']]
+            assert admission_git('diff','--name-only','--no-renames',review_step['parent'],review_step['commit']).splitlines() == [
+                review_ref['path'],review_ledger['before']['path']]
+            disposition_ledger['steps'].extend([lifecycle_step,datepicker_step,package_step,factory_step,review_step])
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}
             tooltip_fixtures = [ref for ref in tooltip_runtime_step['evidence'] if ref['path'].startswith('testing/overlay-inherited/')]
