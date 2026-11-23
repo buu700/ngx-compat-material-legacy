@@ -55,3 +55,25 @@ The [packed SSR fixture](../../tests/fixtures/slider-current-peer-ssr/consumer.t
 ## Nested virtual scrolling
 
 **Disposition for `aa1afc744ac9` on main.** The patch changes how `CdkVirtualForOf` obtains a parent scrollable in nested lists. The authored legacy package has zero references to `CdkVirtualForOf`. Applications composing the peer directive with legacy components use their installed CDK's scoping logic. The owned table and its CDK table base leave virtual-loop provision to the application. This is source evidence about peer ownership and leaves consumer-specific nesting tests open. [Upstream patch](https://github.com/angular/components/commit/aa1afc744ac9).
+
+## SVG icon handling
+
+The two fixes are inherited through Material's `MatIcon` and `MatIconRegistry`. One preserves the document origin when resolving an SVG reference. The other omits event attributes when creating an SVG from a symbol. The legacy package supplies M2 Sass for icon styles. Its Chips tests import the peer's `MatIconModule` and `MatIconHarness`. Applications using the peer Icon at 22.1.7 retain that version's SVG behavior. The source review covers ownership of these two paths. [Origin fix](https://github.com/angular/components/commit/f7e3a012f729bc1ef562d0b39e05272614f736c1), [attribute fix](https://github.com/angular/components/commit/cffa9cfea89ec1f1ec32295a5d1670172db4b653).
+
+## Input events in Testbed
+
+CDK 22.3.0 makes simulated input and selection-change events bubble and keeps the fallback focus and blur events non-bubbling. Legacy harnesses take the installed CDK's public testing environment through their test elements. The separate owned historical spec helpers dispatch the same non-bubbling synthetic input events as before, and the maintained historical runner uses those helpers in Angular component specs. Browser-generated events still follow the browser's own propagation. This is a source disposition for the separation between peer harness behavior and the historical fixtures. [Upstream patch](https://github.com/angular/components/commit/315a7757111111c62573b01526d091e39d7bf82d).
+
+## Lazy menu reopen context
+
+CDK 22.3.0 refreshes the CDK Menu portal when its trigger data changes. The legacy menu attaches its own lazy content with `this.menuData` on each open. Its content directive passes that context on every portal attachment. In the packed historical run on Chromium 151 at the 22.1.7 floor, the same lazy panel rendered `one` from its first legacy trigger and `two` after close and reopen from its second trigger. The source review also found that a reused trigger reads its current data along the same attachment path. [Upstream patch](https://github.com/angular/components/commit/94fc67886dc073c390a4fe310806771b6eabc73e).
+
+## Required validation for Boolean controls
+
+The native Checkbox and Slide Toggle suppress their component-level required validator when a signal form supplies that validation. The owned legacy components use separate classic Forms directives with selectors for `formControl`, `formControlName`, and `ngModel`. The signal form template uses `formField`, so those classic directives stay outside its validation path. [Checkbox patch](https://github.com/angular/components/commit/79af796a9aa6c9348a045cda76532c13798717db), [Slide Toggle patch](https://github.com/angular/components/commit/19c1610274069dc8d40e7a947995027348acc752).
+
+An AOT consumer with strict templates rendered the unchecked required variants from tarball `2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e`. With Angular and Material 22.1.7, each legacy control reported one required error and each native control reported two. With Angular and Material 22.3.0, all four controls reported one required error. The result covers initial signal-form validation and the required state rendered by the legacy input elements.
+
+## Checkbox and Radio harness labels
+
+The native harness fixes follow the peer's moved label content. The owned legacy Checkbox harness reads `.mat-checkbox-label`. The Radio harness reads `.mat-radio-label-content` and uses the distinct `.mat-radio-label` element for interaction. Those selectors match the owned templates. Consumers using the native harnesses receive the current peer's label lookup. [Checkbox harness patch](https://github.com/angular/components/commit/ea588da1ece60b96f3bf2a942d1443d22422fd1a), [Radio harness patch](https://github.com/angular/components/commit/a8808e252a5f737c11b31010d5498daf89332fb0).
