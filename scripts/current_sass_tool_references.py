@@ -513,8 +513,10 @@ class CurrentSassToolReferences:
                 before=dict(path=validator_path, sha256='730d15d2aa759e0873c4b7728aab41b98bf4d56018d6fcb44052087f5779a764', bytes=21248),
                 after=dict(path=validator_path, sha256='e1f6c2f802d6f9ca3dbaf8db2352150a316a20646b41cecf9a230dea11147077', bytes=22890))
             review_programs[validator_path] = current_review_validator
-            review_updates = [dict(path=path, base=step['source_parent'], before=step['before'], steps=[
-                dict(parent=step['source_parent'], commit=step['source_commit'], after=step['after'],
+            def build_review_ref(ref):
+                return {key: ref[key] for key in ('path', 'sha256', 'bytes')}
+            review_updates = [dict(path=path, base=step['source_parent'], before=build_review_ref(step['before']), steps=[
+                dict(parent=step['source_parent'], commit=step['source_commit'], after=build_review_ref(step['after']),
                     evidence=(current_review['support'] if index == 0 else [current_review_ref] if path == validator_path else []))])
                 for index, (path, step) in enumerate(review_programs.items())]
             matrix_control = json.loads(self._member(dict(path='compatibility/rc/main-current-matrix-control-owner-v1.json',

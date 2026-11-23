@@ -820,7 +820,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   }
   assert.equal(selectLayoutImages.size,10);
   const layoutValidator = currentInventory.select_layout_validator_successor;
-  assert.deepEqual(inventoryBound.get(layoutValidator.path),layoutValidator.after);
+  assert.deepEqual(inventoryBound.get(layoutValidator.path),
+   terminalSassReaders.get(layoutValidator.path)?.after ?? layoutValidator.after);
   const viewportMotion = currentInventory.viewport_motion_successor;
   assert.deepEqual(inventoryBound.get(viewportMotion.path), viewportMotion);
   const tabBase = currentInventory.tab_base_successor;
