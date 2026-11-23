@@ -2086,6 +2086,21 @@ class CurrentSassToolReferences:
             final_steps.extend(tooltip_steps)
             assert frozen_roster_steps[0]['before'] == bidi_live[roster_path]
             final_steps.extend(frozen_roster_steps)
+            authored_roster = json.loads(self._member(dict(
+                path='compatibility/rc/main-current-authored-use-roster-source-v1.json',
+                sha256='282d1a9764bde112d1b8121b2dd9e1d678c2baf4e5bca778d530b541b9fc7685', bytes=76531)))
+            assert authored_roster['schema_version'] == 1 and authored_roster['line'] == 'main'
+            assert authored_roster['role'] == 'main current authored-use roster source transition'
+            assert authored_roster['previous'] == frozen_inventory_owner['frozen']
+            assert authored_roster['source_scope_only'] is True
+            assert authored_roster['artifact_or_audit_admission_granted'] is False
+            authored_step = authored_roster['transition']
+            assert authored_step['before'] == frozen_roster_steps[-1]['after']
+            assert len(authored_step['rows']) == 60
+            assert authored_step['evidence'] == authored_step['support']
+            assert [row['path'] for row in authored_step['support']] == [
+                'compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json']
+            final_steps.append(authored_step)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -2098,7 +2113,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == frozen_roster_steps[-1]['after']
+            assert previous_after == authored_step['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -2128,7 +2143,11 @@ class CurrentSassToolReferences:
                             del normalized['source_review_history']
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
-                for ref in [*step['support'], *(evidence if step in frozen_roster_steps else [evidence])]:
+                if step in frozen_roster_steps or step is authored_step:
+                    refs = [*step['support'], *evidence]
+                else:
+                    refs = [*step['support'], evidence]
+                for ref in refs:
                     raw = _git_images(self.root, [dict(commit=step_commit, path=ref['path'])])
                     assert self._member(ref) == raw[step_commit, ref['path']]
             bidi_wrapper = json.loads(self._member(retained_bidi['previous_wrapper']))
