@@ -248,6 +248,7 @@ class CurrentSassToolReferences:
         self._node_api_readers = {}
         self._node_sass_readers = {}
         self._terminal_sass_readers = {}
+        self._terminal_reader_commits = {}
         form_field_admission = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
@@ -418,6 +419,7 @@ class CurrentSassToolReferences:
             _matches(current_control, control_after)
             assert self._read(control_path) == current_control
             self._terminal_sass_readers[control_path] = (control_before, control_after, old_control, current_control, control_parent)
+            self._terminal_reader_commits[control_path] = [control_commit]
 
             api_terminal = json.loads(self._member(dict(path='compatibility/rc/main-autocomplete-control-api-programs-v1.json', sha256='63cf31a0c27282e98ff3829ff4ea61180bb14be2601c6c2699b35f09127f0298', bytes=4940)))
             assert api_terminal['schema_version'] == 1 and api_terminal['role'] == 'main-autocomplete-control-api-verification-programs'
@@ -463,6 +465,7 @@ class CurrentSassToolReferences:
                     old = api_terminal_images[api_terminal_parent, path]
                     _matches(old, before)
                     self._terminal_sass_readers[path] = (before, after, old, current, api_terminal_parent)
+                    self._terminal_reader_commits[path] = list(reversed(expected))
 
             api_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-packed-api-node-runtime-followup-v1.json',
                 sha256='591847ffe961b2e0da022e699d18368d028b26791c97d5dc3a9046620be21d58', bytes=6394)))
@@ -515,6 +518,7 @@ class CurrentSassToolReferences:
                 _matches(current, after)
                 assert self._read(path) == current
                 self._terminal_sass_readers[path] = (before, after, old, current, terminal_base)
+                self._terminal_reader_commits[path] = row['commits']
 
             sass_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
                 sha256='8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c', bytes=10323)))
@@ -1311,6 +1315,12 @@ class CurrentSassToolReferences:
                     assert transition['after'] == node_api[0]
                     intermediate = [*transition.get('intermediate', []), dict(commit=transition['commits'][-1], ref=transition['after'])]
                     transition = dict(transition, after=node_api[1], commits=[*transition['commits'], node_api[4]], intermediate=intermediate)
+                terminal = self._terminal_sass_readers.get(path)
+                if terminal:
+                    assert transition['after'] == terminal[0]
+                    intermediate = [*transition.get('intermediate', []), dict(commit=transition['commits'][-1], ref=transition['after'])]
+                    transition = dict(transition, after=terminal[1], commits=[*transition['commits'],
+                        *self._terminal_reader_commits[path]], intermediate=intermediate)
                 assert observed == transition['commits']
                 last = transition['commits'][-1]
                 latest = _git_images(self.root, [dict(commit=last, path=path)])[last, path]

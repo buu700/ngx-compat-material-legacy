@@ -316,7 +316,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const controlBefore={path:controlPath,...controlSource.before},controlAfter={path:controlPath,...controlSource.after};
   matches(oldControl,controlBefore);matches(currentControl,controlAfter);
   assert.ok(equalBytes(read(controlPath),currentControl));
-  terminalSassReaders.set(controlPath,{before:controlBefore,after:controlAfter,old:oldControl,current:currentControl,base:controlParent});
+  terminalSassReaders.set(controlPath,{before:controlBefore,after:controlAfter,old:oldControl,current:currentControl,base:controlParent,commits:[controlCommit]});
 
   const apiTerminal=JSON.parse(member({path:'compatibility/rc/main-autocomplete-control-api-programs-v1.json',sha256:'63cf31a0c27282e98ff3829ff4ea61180bb14be2601c6c2699b35f09127f0298',bytes:4940}));
   assert.equal(apiTerminal.schema_version,1);
@@ -364,7 +364,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.equal(before.path,path);
     const old=apiTerminalImages.get(apiTerminalParent+':'+path);
     matches(old,before);
-    terminalSassReaders.set(path,{before,after:currentRef,old,current,base:apiTerminalParent});
+    terminalSassReaders.set(path,{before,after:currentRef,old,current,base:apiTerminalParent,commits:[...expected].reverse()});
    }
   }
 
@@ -421,7 +421,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const old=terminalImages.get(terminalBase+':'+path),current=terminalImages.get(terminalTip+':'+path);
    matches(old,before);matches(current,after);
    assert.ok(equalBytes(read(path),current));
-   terminalSassReaders.set(path,{before,after,old,current,base:terminalBase});
+   terminalSassReaders.set(path,{before,after,old,current,base:terminalBase,commits});
   }
 
   const sassRuntime=JSON.parse(member({path:'compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
@@ -792,7 +792,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      qualifiedHistory = [...qualifiedHistory,nodeApi.commit];
      qualifiedAfter = nodeApi.after;
     }
-    assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..${toolHistoryEnd(path)}`, '--', path])
+    const terminal=terminalSassReaders.get(path);
+    if(terminal){
+     assert.deepEqual(qualifiedAfter,terminal.before);
+     intermediate.push({commit:qualifiedHistory.at(-1),ref:qualifiedAfter});
+     qualifiedHistory=[...qualifiedHistory,...terminal.commits];
+     qualifiedAfter=terminal.after;
+    }
+    assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..HEAD`, '--', path])
       .toString().trim().split('\n'), qualifiedHistory);
     const last = qualifiedHistory.at(-1);
     const latest = gitImages(root, [{commit: last, path}]).get(`${last}:${path}`);
