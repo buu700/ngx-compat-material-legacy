@@ -327,6 +327,12 @@ class CurrentSassToolReferences:
                 sha256='0806cecc46b5d423924d239071c0bb4fd2086c7e3c7e5ef959777ef67d87fb9b',bytes=10939)
             packed_sass_launchers_ref = dict(path='compatibility/rc/main-packed-sass-launcher-source-v1.json',sha256='ab7d2b0eef8357c197df42c8b6f8cd515a3d10b57a2bc2d95bbbd253d84ff0b8',bytes=4481)
             packed_sass_inventory_ref = dict(path='compatibility/rc/main-packed-sass-inventory-source-v1.json',sha256='2553f9ce368a1a350b298e29b42ebfc28222828651b3aaa91d2914ffe310cba1',bytes=1213)
+            rules_and_chip_programs_ref = dict(path='compatibility/rc/main-current-rules-js-and-chip-programs-v1.json',
+                sha256='b96025a520f82225eed826b88e33057dd4b71cd47822502f7143c91ff16c83fd',bytes=2829)
+            rules_inventory_ref = dict(path='compatibility/rc/main-current-rules-js-inventory-source-v1.json',
+                sha256='0ac207b1403e2f8f88b3482b24ff07bf45ff72074a56aad7ccd4e1505b17984f',bytes=1225)
+            chip_execution_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
+                sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -459,6 +465,13 @@ class CurrentSassToolReferences:
                     ],
                 ]),
                 (packed_sass_inventory_ref,'main packed Sass inventory source transition',[['scripts/current-inventory-source-subject.mjs']]),
+                (rules_and_chip_programs_ref,'main current rules_js and Chip source transitions',[
+                    ['scripts/retained-rules-js-current-source.mjs','tests/retained_rules_js_current_source_probe.mjs',
+                     'tests/test_retained_rules_js_current_source.py'],
+                    ['scripts/upstream-chip-lifecycle-admission.mjs'],
+                ]),
+                (rules_inventory_ref,'main current rules_js inventory source transition',[['scripts/current-inventory-source-subject.mjs']]),
+                (chip_execution_ref,'main current Chip historical execution transition',[['scripts/upstream-historical-behavior-evidence.mjs']]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -916,6 +929,31 @@ class CurrentSassToolReferences:
                 assert step['changed_sha_ids'] == [row['sha'] for row in review['reviews']]
                 assert admission_git('diff','--name-only','--no-renames',step['parent'],step['commit']).splitlines() == [
                     ref['path'], ledger_packet['before']['path']]
+                disposition_ledger['steps'].append(step)
+            chip_ledger_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-ledger-source-v1.json',
+                sha256='daa01e5684b7018786b4ddfcbae600e1c42ead7d6dd38ac36421a72e98b7fc68',bytes=1113)
+            chip_runtime_ledger_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-ledger-source-v2.json',
+                sha256='5986faed9d1648fb1dc83ddce76ee3bda54bde4ce03024e702c82a2a36d9695b',bytes=1326)
+            chip_ledger = json.loads(self._member(chip_ledger_ref))
+            chip_runtime_ledger = json.loads(self._member(chip_runtime_ledger_ref))
+            assert chip_ledger['schema_version'] == 1 and chip_ledger['role'] == 'main-current-chip-lifecycle-ledger-transition'
+            assert chip_runtime_ledger['schema_version'] == 2 and chip_runtime_ledger['role'] == 'main-current-chip-lifecycle-ledger-execution-transition'
+            assert chip_runtime_ledger['previous'] == chip_ledger_ref
+            assert chip_runtime_ledger['step']['changed_sha_ids'] == chip_ledger['step']['changed_sha_ids']
+            assert chip_runtime_ledger['step']['evidence'] == chip_ledger['step']['evidence']
+            chip_report, = chip_ledger['step']['evidence']
+            assert chip_report['path'] == 'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v2.json'
+            chip_review = json.loads(self._member(chip_report))
+            assert chip_review['source_scope_only'] is True and chip_review['actual_native_packed_or_floor_qualified'] is False
+            assert sorted(chip_ledger['step']['changed_sha_ids']) == sorted(
+                row['sha'] for row in chip_review['reviews'] if row['native_admission_required'])
+            for ledger_packet, files in ((chip_ledger, [disposition_ledger['path'], chip_report['path']]),
+                                         (chip_runtime_ledger, [disposition_ledger['path']])):
+                assert ledger_packet['line'] == 'main' and ledger_packet['source_only'] is True
+                assert ledger_packet['artifact_or_audit_admission_granted'] is False
+                assert ledger_packet['before'] == disposition_ledger['steps'][-1]['after']
+                step = ledger_packet['step']
+                assert admission_git('diff','--name-only','--no-renames',step['parent'],step['commit']).splitlines() == files
                 disposition_ledger['steps'].append(step)
             tooltip_runtime_step = tooltip_owned['steps'][-1]
             tooltip_fixture_comparisons = {}

@@ -258,6 +258,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'0806cecc46b5d423924d239071c0bb4fd2086c7e3c7e5ef959777ef67d87fb9b',bytes:10939};
   const packedSassLaunchersRef={path:'compatibility/rc/main-packed-sass-launcher-source-v1.json',sha256:'ab7d2b0eef8357c197df42c8b6f8cd515a3d10b57a2bc2d95bbbd253d84ff0b8',bytes:4481};
   const packedSassInventoryRef={path:'compatibility/rc/main-packed-sass-inventory-source-v1.json',sha256:'2553f9ce368a1a350b298e29b42ebfc28222828651b3aaa91d2914ffe310cba1',bytes:1213};
+  const rulesAndChipProgramsRef={path:'compatibility/rc/main-current-rules-js-and-chip-programs-v1.json',
+   sha256:'b96025a520f82225eed826b88e33057dd4b71cd47822502f7143c91ff16c83fd',bytes:2829};
+  const rulesInventoryRef={path:'compatibility/rc/main-current-rules-js-inventory-source-v1.json',
+   sha256:'0ac207b1403e2f8f88b3482b24ff07bf45ff72074a56aad7ccd4e1505b17984f',bytes:1225};
+  const chipExecutionRef={path:'compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
+   sha256:'95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes:1100};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -390,6 +396,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
    ]],
    [packedSassInventoryRef,'main packed Sass inventory source transition',[['scripts/current-inventory-source-subject.mjs']]],
+   [rulesAndChipProgramsRef,'main current rules_js and Chip source transitions',[
+    ['scripts/retained-rules-js-current-source.mjs','tests/retained_rules_js_current_source_probe.mjs',
+     'tests/test_retained_rules_js_current_source.py'],
+    ['scripts/upstream-chip-lifecycle-admission.mjs'],
+   ]],
+   [rulesInventoryRef,'main current rules_js inventory source transition',[['scripts/current-inventory-source-subject.mjs']]],
+   [chipExecutionRef,'main current Chip historical execution transition',[['scripts/upstream-historical-behavior-evidence.mjs']]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -425,7 +438,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
-   if(ref===retainedCurrentToolsRef||ref===packedSassInventoryRef){
+   if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
@@ -881,6 +894,36 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.deepEqual(step.changed_sha_ids,review.reviews.map(row=>row.sha));
    assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',step.parent,step.commit])
     .toString().trim().split('\n'),[ref.path,ledger.before.path]);
+   dispositionLedger.steps.push(step);
+  }
+  const chipLedgerRef={path:'compatibility/rc/main-current-chip-lifecycle-ledger-source-v1.json',
+   sha256:'daa01e5684b7018786b4ddfcbae600e1c42ead7d6dd38ac36421a72e98b7fc68',bytes:1113};
+  const chipRuntimeLedgerRef={path:'compatibility/rc/main-current-chip-lifecycle-ledger-source-v2.json',
+   sha256:'5986faed9d1648fb1dc83ddce76ee3bda54bde4ce03024e702c82a2a36d9695b',bytes:1326};
+  const chipLedger=JSON.parse(member(chipLedgerRef));
+  const chipRuntimeLedger=JSON.parse(member(chipRuntimeLedgerRef));
+  assert.equal(chipLedger.schema_version,1);
+  assert.equal(chipLedger.role,'main-current-chip-lifecycle-ledger-transition');
+  assert.equal(chipRuntimeLedger.schema_version,2);
+  assert.equal(chipRuntimeLedger.role,'main-current-chip-lifecycle-ledger-execution-transition');
+  assert.deepEqual(chipRuntimeLedger.previous,chipLedgerRef);
+  assert.deepEqual(chipRuntimeLedger.step.changed_sha_ids,chipLedger.step.changed_sha_ids);
+  assert.deepEqual(chipRuntimeLedger.step.evidence,chipLedger.step.evidence);
+  const chipReport=chipLedger.step.evidence[0];
+  assert.equal(chipReport.path,'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v2.json');
+  const chipReview=JSON.parse(member(chipReport));
+  assert.equal(chipReview.source_scope_only,true);
+  assert.equal(chipReview.actual_native_packed_or_floor_qualified,false);
+  assert.deepEqual([...chipLedger.step.changed_sha_ids].sort(),
+   chipReview.reviews.filter(row=>row.native_admission_required).map(row=>row.sha).sort());
+  for(const [ledger,files] of [[chipLedger,[dispositionLedger.path,chipReport.path]],[chipRuntimeLedger,[dispositionLedger.path]]]){
+   assert.equal(ledger.line,'main');
+   assert.equal(ledger.source_only,true);
+   assert.equal(ledger.artifact_or_audit_admission_granted,false);
+   assert.deepEqual(ledger.before,dispositionLedger.steps.at(-1).after);
+   const {step}=ledger;
+   assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',step.parent,step.commit])
+    .toString().trim().split('\n'),files);
    dispositionLedger.steps.push(step);
   }
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
