@@ -333,6 +333,7 @@ class CurrentSassToolReferences:
                 sha256='0ac207b1403e2f8f88b3482b24ff07bf45ff72074a56aad7ccd4e1505b17984f',bytes=1225)
             chip_execution_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
                 sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
+            chip_matrix_readers_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-matrix-source-v1.json',sha256='86807d267b14f2bcb851c7a1da5aaa509dbc05489b2b2eb254323efb9e411815',bytes=3520)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -472,6 +473,10 @@ class CurrentSassToolReferences:
                 ]),
                 (rules_inventory_ref,'main current rules_js inventory source transition',[['scripts/current-inventory-source-subject.mjs']]),
                 (chip_execution_ref,'main current Chip historical execution transition',[['scripts/upstream-historical-behavior-evidence.mjs']]),
+                (chip_matrix_readers_ref,'main current Chip matrix and inventory reader transitions',[
+                    ['scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py'],
+                    ['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py'],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',

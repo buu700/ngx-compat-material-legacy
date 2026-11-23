@@ -264,6 +264,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'0ac207b1403e2f8f88b3482b24ff07bf45ff72074a56aad7ccd4e1505b17984f',bytes:1225};
   const chipExecutionRef={path:'compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
    sha256:'95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes:1100};
+  const chipMatrixReadersRef={path:'compatibility/rc/main-current-chip-lifecycle-matrix-source-v1.json',sha256:'86807d267b14f2bcb851c7a1da5aaa509dbc05489b2b2eb254323efb9e411815',bytes:3520};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -403,6 +404,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ]],
    [rulesInventoryRef,'main current rules_js inventory source transition',[['scripts/current-inventory-source-subject.mjs']]],
    [chipExecutionRef,'main current Chip historical execution transition',[['scripts/upstream-historical-behavior-evidence.mjs']]],
+   [chipMatrixReadersRef,'main current Chip matrix and inventory reader transitions',[
+    ['scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py'],
+    ['scripts/current-inventory-source-subject.mjs', 'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py'],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -438,7 +443,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
-   if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef].includes(ref)){
+   if(ref===chipMatrixReadersRef){
+    assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
+    formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
+   }
+   if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
