@@ -295,6 +295,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const nativeSourceRef={path:'compatibility/rc/main-current-registered-runtime-readers-v1.json',sha256:'5978268c8d83c3a33e8286d119c496957bf58546facc82b3f45ebfc63ff665c1',bytes:1537};
   const packedBehaviorRef={path:'compatibility/rc/main-current-packed-behavior-readers-v1.json',sha256:'454e2c1eedfa5ea844008cdc96b3adb0beb17d388a9d4e54341b928cd37f0e77',bytes:1530};
   const ownedStyleRef={path:'compatibility/rc/main-current-owned-style-readers-v1.json',sha256:'951158a2005de4e634a8572ec336fd6f2a5bb5f0e0d8e00903ef2eb5c8d946c3',bytes:2176};
+  const historicalRuntimeRef={path:'compatibility/rc/main-current-historical-runtime-readers-v1.json',sha256:'8973aaf89c46c46f789dd1d90f9cabf89de63a7c2331e7943a95189145eaeae4',bytes:3431};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -590,8 +591,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['tests/test_owned_rendered_styles.py'],
     ['compatibility/f10/disposition-ledger/evidence/main-current-owned-style-behavior-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [historicalRuntimeRef,'main current named historical review source inventory transition',[
+    ['scripts/upstream-historical-behavior-evidence.mjs'],
+    ['tests/test_historical_main_epoch.py','tests/upstream/historical-main-epoch-admission.mjs'],
+    ['compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v3.json','compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v3.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-style-behavior-v2.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-packed-behavior-source-v2.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json',
