@@ -1,0 +1,323 @@
+{
+  "sha": "af065e8fe892e55a9ac0f9f747df003351f7ebf4",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The modern Tabs change adds definite assignment annotations and initializes selected ink-bar, scroll, tab-body and content-index fields. The owned legacy body already initializes its own lifecycle guard to false and implements its separate cancellation and completion protocol. The owned tab group exposes the getter backed by its historical content tab index field. Retain its original initial value and the existing legacy header, ink-bar, tab body and navigation implementations.",
+  "diff_sha256": "1c6ea1d8d1c1a3b35eb7ca92e571c47d5273fdfd4b9b340154ce07cce09daee7",
+  "diff": "diff --git a/src/material/tabs/ink-bar.ts b/src/material/tabs/ink-bar.ts\nindex b07d8fafcc167fb08ee453cced9aaff83392b160..d1dc457c022cca764d7881b63fb865d31ea5a9bf 100644\n--- a/src/material/tabs/ink-bar.ts\n+++ b/src/material/tabs/ink-bar.ts\n@@ -75,8 +75,8 @@ export class MatInkBar {\n @Directive()\n export abstract class InkBarItem implements OnInit, OnDestroy {\n   private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n-  private _inkBarElement: HTMLElement | null;\n-  private _inkBarContentElement: HTMLElement | null;\n+  private _inkBarElement: HTMLElement | null = null;\n+  private _inkBarContentElement: HTMLElement | null = null;\n   private _fitToContent = false;\n \n   /** Whether the ink bar should fit to the entire tab or just its content. */\ndiff --git a/src/material/tabs/paginated-tab-header.ts b/src/material/tabs/paginated-tab-header.ts\nindex 407b49418c48745085b5552a67d21eb81181d279..ffae76b49494328484f611f61da509926cfdef35 100644\n--- a/src/material/tabs/paginated-tab-header.ts\n+++ b/src/material/tabs/paginated-tab-header.ts\n@@ -113,16 +113,16 @@ export abstract class MatPaginatedTabHeader\n    * The number of tab labels that are displayed on the header. When this changes, the header\n    * should re-evaluate the scroll position.\n    */\n-  private _tabLabelCount: number;\n+  private _tabLabelCount!: number;\n \n   /** Whether the scroll distance has changed and should be applied after the view is checked. */\n-  private _scrollDistanceChanged: boolean;\n+  private _scrollDistanceChanged = false;\n \n   /** Used to manage focus between the tabs. */\n   protected _keyManager: FocusKeyManager<MatPaginatedTabHeaderItem> | undefined;\n \n   /** Cached text content of the header. */\n-  private _currentTextContent: string;\n+  private _currentTextContent!: string;\n \n   /** Stream that will stop the automated scrolling. */\n   private _stopScrolling = new Subject<void>();\ndiff --git a/src/material/tabs/tab-body.spec.ts b/src/material/tabs/tab-body.spec.ts\nindex a2269219790d8b327b478b6c3b916b5a5733ea1a..e6df95651fefc4e65095ec4bdf66d81a3fea3fc0 100644\n--- a/src/material/tabs/tab-body.spec.ts\n+++ b/src/material/tabs/tab-body.spec.ts\n@@ -139,10 +139,10 @@ describe('MatTabBody', () => {\n })\n class SimpleTabBodyApp implements AfterViewInit {\n   content = signal<TemplatePortal | undefined>(undefined);\n-  position: number;\n+  position!: number;\n \n-  @ViewChild(MatTabBody) tabBody: MatTabBody;\n-  @ViewChild(TemplateRef) template: TemplateRef<any>;\n+  @ViewChild(MatTabBody) tabBody!: MatTabBody;\n+  @ViewChild(TemplateRef) template!: TemplateRef<any>;\n \n   private readonly _viewContainerRef = inject(ViewContainerRef);\n \ndiff --git a/src/material/tabs/tab-body.ts b/src/material/tabs/tab-body.ts\nindex 7973666972976492b369426a85b257204a78a62b..0e8d459186d5aa1f7a0a8d9b2c653648aec79183 100644\n--- a/src/material/tabs/tab-body.ts\n+++ b/src/material/tabs/tab-body.ts\n@@ -141,17 +141,17 @@ export class MatTabBody implements OnInit, OnDestroy {\n   private _renderer = inject(Renderer2);\n   private _diAnimationsDisabled = _animationsDisabled();\n   private _eventCleanups?: (() => void)[];\n-  private _initialized: boolean;\n-  private _fallbackTimer: ReturnType<typeof setTimeout>;\n+  private _initialized = false;\n+  private _fallbackTimer: ReturnType<typeof setTimeout> | undefined;\n \n   /** Current position of the tab-body in the tab-group. Zero means that the tab is visible. */\n-  private _positionIndex: number;\n+  private _positionIndex!: number;\n \n   /** Subscription to the directionality change observable. */\n   private _dirChangeSubscription = Subscription.EMPTY;\n \n   /** Current position of the body within the tab group. */\n-  _position: MatTabBodyPositionState;\n+  _position!: MatTabBodyPositionState;\n \n   /** Previous position of the body. */\n   protected _previousPosition: MatTabBodyPositionState | undefined;\n@@ -169,13 +169,13 @@ export class MatTabBody implements OnInit, OnDestroy {\n   @Output() readonly _onCentered: EventEmitter<void> = new EventEmitter<void>(true);\n \n   /** The portal host inside of this container into which the tab body content will be loaded. */\n-  @ViewChild(MatTabBodyPortal) _portalHost: MatTabBodyPortal;\n+  @ViewChild(MatTabBodyPortal) _portalHost!: MatTabBodyPortal;\n \n   /** Element in which the content is rendered. */\n   @ViewChild('content') _contentElement: ElementRef<HTMLElement> | undefined;\n \n   /** The tab body content to display. */\n-  @Input('content') _content: TemplatePortal;\n+  @Input('content') _content!: TemplatePortal;\n \n   // Note that the default value will always be overwritten by `MatTabBody`, but we need one\n   // anyway to prevent the animations module from throwing an error if the body is used on its own.\ndiff --git a/src/material/tabs/tab-group.spec.ts b/src/material/tabs/tab-group.spec.ts\nindex 3f03f5801ef6b0f49dc96c57541f37920cbb71c4..f212f177f6a858df5b27d2028e55dd73fb33960f 100644\n--- a/src/material/tabs/tab-group.spec.ts\n+++ b/src/material/tabs/tab-group.spec.ts\n@@ -1246,16 +1246,16 @@ describe('MatTabGroup labels aligned with a config', () => {\n   imports: [MatTabsModule],\n })\n class SimpleTabsTestApp {\n-  @ViewChild(MatTabGroup) tabGroup: MatTabGroup;\n-  @ViewChildren(MatTab) tabs: QueryList<MatTab>;\n+  @ViewChild(MatTabGroup) tabGroup!: MatTabGroup;\n+  @ViewChildren(MatTab) tabs!: QueryList<MatTab>;\n   selectedIndex: number = 1;\n   focusEvent: any;\n   selectEvent: any;\n   disableRipple: boolean = false;\n   contentTabIndex: number | null = null;\n   headerPosition: MatTabHeaderPosition = 'above';\n-  ariaLabel: string;\n-  ariaLabelledby: string;\n+  ariaLabel!: string;\n+  ariaLabelledby!: string;\n   secondTabId: string | null = null;\n   handleFocus(event: any) {\n     this.focusEvent = event;\n@@ -1347,7 +1347,7 @@ class BindedTabsTestApp {\n   imports: [MatTabsModule],\n })\n class DisabledTabsTestApp {\n-  @ViewChildren(MatTab) tabs: QueryList<MatTab>;\n+  @ViewChildren(MatTab) tabs!: QueryList<MatTab>;\n   isDisabled = false;\n }\n \n@@ -1370,7 +1370,7 @@ class AsyncTabsTestApp implements OnInit {\n     {label: 'two', content: 'two'},\n   ];\n \n-  tabs: Observable<any>;\n+  tabs!: Observable<any>;\n \n   ngOnInit() {\n     // Use ngOnInit because there is some issue with scheduling the async task in the constructor.\n@@ -1414,7 +1414,7 @@ class TabGroupWithSimpleApi {\n   imports: [MatTabsModule],\n })\n class NestedTabs {\n-  @ViewChildren(MatTabGroup) groups: QueryList<MatTabGroup>;\n+  @ViewChildren(MatTabGroup) groups!: QueryList<MatTabGroup>;\n }\n \n @Component({\n@@ -1443,8 +1443,8 @@ class TemplateTabs {}\n   imports: [MatTabsModule],\n })\n class TabGroupWithAriaInputs {\n-  ariaLabel: string;\n-  ariaLabelledby: string;\n+  ariaLabel!: string;\n+  ariaLabelledby!: string;\n }\n \n @Component({\n@@ -1485,7 +1485,7 @@ class TabsWithCustomAnimationDuration {}\n   imports: [MatTabsModule],\n })\n class TabGroupWithIndirectDescendantTabs {\n-  @ViewChild(MatTabGroup) tabGroup: MatTabGroup;\n+  @ViewChild(MatTabGroup) tabGroup!: MatTabGroup;\n }\n \n @Component({\n@@ -1520,7 +1520,7 @@ class TabGroupWithInkBarFitToContent {\n   imports: [MatTabsModule],\n })\n class TabGroupWithSpaceAbove {\n-  @ViewChild(MatTabGroup) tabGroup: MatTabGroup;\n+  @ViewChild(MatTabGroup) tabGroup!: MatTabGroup;\n }\n \n @Component({\n@@ -1559,8 +1559,8 @@ class NestedTabGroupWithLabel {}\n   imports: [MatTabsModule],\n })\n class TabsWithClassesTestApp {\n-  labelClassList: string | string[];\n-  bodyClassList: string | string[];\n+  labelClassList!: string | string[];\n+  bodyClassList!: string | string[];\n }\n \n @Component({\ndiff --git a/src/material/tabs/tab-group.ts b/src/material/tabs/tab-group.ts\nindex 8077f02e13966ce53d0d27568b42c4b609a74a25..f55c04888402001687eb20e0a9e59a4bb2244792 100644\n--- a/src/material/tabs/tab-group.ts\n+++ b/src/material/tabs/tab-group.ts\n@@ -105,10 +105,10 @@ export class MatTabGroup\n    * All tabs inside the tab group. This includes tabs that belong to groups that are nested\n    * inside the current one. We filter out only the tabs that belong to this group in `_tabs`.\n    */\n-  @ContentChildren(MatTab, {descendants: true}) _allTabs: QueryList<MatTab>;\n+  @ContentChildren(MatTab, {descendants: true}) _allTabs!: QueryList<MatTab>;\n   @ViewChildren(MatTabBody) _tabBodies: QueryList<MatTabBody> | undefined;\n-  @ViewChild('tabBodyWrapper') _tabBodyWrapper: ElementRef;\n-  @ViewChild('tabHeader') _tabHeader: MatTabHeader;\n+  @ViewChild('tabBodyWrapper') _tabBodyWrapper!: ElementRef;\n+  @ViewChild('tabHeader') _tabHeader!: MatTabHeader;\n \n   /** All of the tabs that belong to the group. */\n   _tabs: QueryList<MatTab> = new QueryList<MatTab>();\n@@ -177,7 +177,7 @@ export class MatTabGroup\n     const stringValue = value + '';\n     this._animationDuration = /^\\d+$/.test(stringValue) ? value + 'ms' : stringValue;\n   }\n-  private _animationDuration: string;\n+  private _animationDuration!: string;\n \n   /**\n    * `tabindex` to be set on the inner element that wraps the tab content. Can be used for improved\n@@ -194,7 +194,7 @@ export class MatTabGroup\n     this._contentTabIndex = isNaN(value) ? null : value;\n   }\n \n-  private _contentTabIndex: number | null;\n+  private _contentTabIndex: number | null = null;\n \n   /**\n    * Whether pagination should be disabled. This can be used to avoid unnecessary\n@@ -246,13 +246,13 @@ export class MatTabGroup\n     this._backgroundColor = value;\n   }\n \n-  private _backgroundColor: ThemePalette;\n+  private _backgroundColor!: ThemePalette;\n \n   /** Aria label of the inner `tablist` of the group. */\n-  @Input('aria-label') ariaLabel: string;\n+  @Input('aria-label') ariaLabel!: string;\n \n   /** Sets the `aria-labelledby` of the inner `tablist` of the group. */\n-  @Input('aria-labelledby') ariaLabelledby: string;\n+  @Input('aria-labelledby') ariaLabelledby!: string;\n \n   /** Output to enable support for two-way binding on `[(selectedIndex)]` */\n   @Output() readonly selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();\n@@ -589,7 +589,7 @@ export class MatTabGroup\n /** A simple change event emitted on focus or selection changes. */\n export class MatTabChangeEvent {\n   /** Index of the currently-selected tab. */\n-  index: number;\n+  index!: number;\n   /** Reference to the currently-selected tab. */\n-  tab: MatTab;\n+  tab!: MatTab;\n }\ndiff --git a/src/material/tabs/tab-header.spec.ts b/src/material/tabs/tab-header.spec.ts\nindex 4e39edaf6442c4ce0606ae05375554511b426a6f..296ca6ac292e9c640178134aa69623eb1e47ffb3 100644\n--- a/src/material/tabs/tab-header.spec.ts\n+++ b/src/material/tabs/tab-header.spec.ts\n@@ -743,13 +743,13 @@ interface Tab {\n class SimpleTabHeaderApp {\n   disableRipple: boolean = false;\n   selectedIndex: number = 0;\n-  focusedIndex: number;\n+  focusedIndex!: number;\n   disabledTabIndex = 1;\n   tabs: Tab[] = [{label: 'tab one'}, {label: 'tab one'}, {label: 'tab one'}, {label: 'tab one'}];\n   dir: Direction = 'ltr';\n-  disablePagination: boolean;\n+  disablePagination: boolean = false;\n \n-  @ViewChild(MatTabHeader, {static: true}) tabHeader: MatTabHeader;\n+  @ViewChild(MatTabHeader, {static: true}) tabHeader!: MatTabHeader;\n \n   private readonly _changeDetectorRef = inject(ChangeDetectorRef);\n \ndiff --git a/src/material/tabs/tab-header.ts b/src/material/tabs/tab-header.ts\nindex f1cdd8b8d17d2bda4824e63a5fb76253b692c332..a46c9bb1ca5612df93f7bf539e3b3504df419854 100644\n--- a/src/material/tabs/tab-header.ts\n+++ b/src/material/tabs/tab-header.ts\n@@ -52,19 +52,19 @@ export class MatTabHeader\n   extends MatPaginatedTabHeader\n   implements AfterContentChecked, AfterContentInit, AfterViewInit, OnDestroy\n {\n-  @ContentChildren(MatTabLabelWrapper, {descendants: false}) _items: QueryList<MatTabLabelWrapper>;\n-  @ViewChild('tabListContainer', {static: true}) _tabListContainer: ElementRef;\n-  @ViewChild('tabList', {static: true}) _tabList: ElementRef;\n-  @ViewChild('tabListInner', {static: true}) _tabListInner: ElementRef;\n-  @ViewChild('nextPaginator') _nextPaginator: ElementRef<HTMLElement>;\n-  @ViewChild('previousPaginator') _previousPaginator: ElementRef<HTMLElement>;\n-  _inkBar: MatInkBar;\n+  @ContentChildren(MatTabLabelWrapper, {descendants: false}) _items!: QueryList<MatTabLabelWrapper>;\n+  @ViewChild('tabListContainer', {static: true}) _tabListContainer!: ElementRef;\n+  @ViewChild('tabList', {static: true}) _tabList!: ElementRef;\n+  @ViewChild('tabListInner', {static: true}) _tabListInner!: ElementRef;\n+  @ViewChild('nextPaginator') _nextPaginator!: ElementRef<HTMLElement>;\n+  @ViewChild('previousPaginator') _previousPaginator!: ElementRef<HTMLElement>;\n+  _inkBar!: MatInkBar;\n \n   /** Aria label of the header. */\n-  @Input('aria-label') ariaLabel: string;\n+  @Input('aria-label') ariaLabel!: string;\n \n   /** Sets the `aria-labelledby` of the header. */\n-  @Input('aria-labelledby') ariaLabelledby: string;\n+  @Input('aria-labelledby') ariaLabelledby!: string;\n \n   /** Whether the ripple effect is disabled or not. */\n   @Input({transform: booleanAttribute})\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\nindex 56b28a981dc237bfd48a40d42d0fbb4181243a8e..5eba684bff93abb53ef9d03f57344f6ed4664283 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n@@ -554,8 +554,8 @@ describe('MatTabNavBar with enabled animations', () => {\n   imports: [MatTabsModule],\n })\n class SimpleTabNavBarTestApp {\n-  @ViewChild(MatTabNav) tabNavBar: MatTabNav;\n-  @ViewChildren(MatTabLink) tabLinks: QueryList<MatTabLink>;\n+  @ViewChild(MatTabNav) tabNavBar!: MatTabNav;\n+  @ViewChildren(MatTabLink) tabLinks!: QueryList<MatTabLink>;\n \n   label = '';\n   disabled = false;\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\nindex c40ff234a247be6f8b0058565afd1818766375e3..d0e39c5a6db2a1867f8577d10e324224fe9af430 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -99,10 +99,11 @@ export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit\n     this._animationDuration = /^\\d+$/.test(stringValue) ? value + 'ms' : stringValue;\n   }\n \n-  private _animationDuration: string;\n+  private _animationDuration!: string;\n \n   /** Query list of all tab links of the tab navigation. */\n-  @ContentChildren(forwardRef(() => MatTabLink), {descendants: true}) _items: QueryList<MatTabLink>;\n+  @ContentChildren(forwardRef(() => MatTabLink), {descendants: true})\n+  _items!: QueryList<MatTabLink>;\n \n   /**\n    * Theme color of the background of the tab nav. This API is supported in M2 themes only, it\n@@ -155,12 +156,12 @@ export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit\n    */\n   @Input() tabPanel?: MatTabNavPanel;\n \n-  @ViewChild('tabListContainer', {static: true}) _tabListContainer: ElementRef;\n-  @ViewChild('tabList', {static: true}) _tabList: ElementRef;\n-  @ViewChild('tabListInner', {static: true}) _tabListInner: ElementRef;\n-  @ViewChild('nextPaginator') _nextPaginator: ElementRef<HTMLElement>;\n-  @ViewChild('previousPaginator') _previousPaginator: ElementRef<HTMLElement>;\n-  _inkBar: MatInkBar;\n+  @ViewChild('tabListContainer', {static: true}) _tabListContainer!: ElementRef;\n+  @ViewChild('tabList', {static: true}) _tabList!: ElementRef;\n+  @ViewChild('tabListInner', {static: true}) _tabListInner!: ElementRef;\n+  @ViewChild('nextPaginator') _nextPaginator!: ElementRef<HTMLElement>;\n+  @ViewChild('previousPaginator') _previousPaginator!: ElementRef<HTMLElement>;\n+  _inkBar!: MatInkBar;\n \n   constructor(...args: unknown[]);\n \ndiff --git a/src/material/tabs/tab.ts b/src/material/tabs/tab.ts\nindex e54b106c610af4879400756044dab112102c8b14..c270ae530adb1c996c61e5f254cf801810345418 100644\n--- a/src/material/tabs/tab.ts\n+++ b/src/material/tabs/tab.ts\n@@ -72,7 +72,7 @@ export class MatTab implements OnInit, OnChanges, OnDestroy {\n   set templateLabel(value: MatTabLabel) {\n     this._setTemplateLabelInput(value);\n   }\n-  private _templateLabel: MatTabLabel;\n+  private _templateLabel!: MatTabLabel;\n \n   /**\n    * Template provided in the tab content that will be used if present, used to enable lazy-loading\n@@ -82,25 +82,25 @@ export class MatTab implements OnInit, OnChanges, OnDestroy {\n   private _explicitContent: TemplateRef<any> = undefined!;\n \n   /** Template inside the MatTab view that contains an `<ng-content>`. */\n-  @ViewChild(TemplateRef, {static: true}) _implicitContent: TemplateRef<any>;\n+  @ViewChild(TemplateRef, {static: true}) _implicitContent!: TemplateRef<any>;\n \n   /** Plain text label for the tab, used when there is no template label. */\n   @Input('label') textLabel: string = '';\n \n   /** Aria label for the tab. */\n-  @Input('aria-label') ariaLabel: string;\n+  @Input('aria-label') ariaLabel!: string;\n \n   /**\n    * Reference to the element that the tab is labelled by.\n    * Will be cleared if `aria-label` is set at the same time.\n    */\n-  @Input('aria-labelledby') ariaLabelledby: string;\n+  @Input('aria-labelledby') ariaLabelledby!: string;\n \n   /** Classes to be passed to the tab label inside the mat-tab-header container. */\n-  @Input() labelClass: string | string[];\n+  @Input() labelClass!: string | string[];\n \n   /** Classes to be passed to the tab mat-tab-body container. */\n-  @Input() bodyClass: string | string[];\n+  @Input() bodyClass!: string | string[];\n \n   /**\n    * Custom ID for the tab, overriding the auto-generated one by Material.\n",
+  "upstream_parent": "dabbf3e97b65f06832995b217f3c680d89675515",
+  "upstream_file_images": [
+    {
+      "path": "src/material/tabs/ink-bar.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "b07d8fafcc167fb08ee453cced9aaff83392b160",
+        "path": "src/material/tabs/ink-bar.ts",
+        "sha256": "d41b6ce7b9cc44c64fe8ccd3ed4b318dd3525a1c1f5b73482c2bc7e3523e65fc",
+        "bytes": 6514
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "d1dc457c022cca764d7881b63fb865d31ea5a9bf",
+        "path": "src/material/tabs/ink-bar.ts",
+        "sha256": "558de978bbe34f47cccaf4a91d089c19bf4b325c9791b8a9b5cdc1d32a6d2fb3",
+        "bytes": 6528
+      }
+    },
+    {
+      "path": "src/material/tabs/paginated-tab-header.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "407b49418c48745085b5552a67d21eb81181d279",
+        "path": "src/material/tabs/paginated-tab-header.ts",
+        "sha256": "b232607d7ef253bc99fcd4168ecb0bb7655606d02272f90de05c6a3fb59efd61",
+        "bytes": 25732
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "ffae76b49494328484f611f61da509926cfdef35",
+        "path": "src/material/tabs/paginated-tab-header.ts",
+        "sha256": "4a3d5af172ff7004d1dd8b16c2c3cfb244384cf5ef4c849d85945306d7b2e05a",
+        "bytes": 25733
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-body.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "a2269219790d8b327b478b6c3b916b5a5733ea1a",
+        "path": "src/material/tabs/tab-body.spec.ts",
+        "sha256": "d2c2078315cb5708d9584796f1d36cf013fbf282f4b2822ebf542ca4c1ff4cad",
+        "bytes": 4857
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "e6df95651fefc4e65095ec4bdf66d81a3fea3fc0",
+        "path": "src/material/tabs/tab-body.spec.ts",
+        "sha256": "e15a79d0bafa44a65be82cc7cb2d2c8f6c84ca71f59655b98ca935afdd48ef87",
+        "bytes": 4860
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-body.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "7973666972976492b369426a85b257204a78a62b",
+        "path": "src/material/tabs/tab-body.ts",
+        "sha256": "a7c4fbf60bb5e440b185a7d7d42bc6e54e38c40e4ab1d2f1122bc5487a42011e",
+        "bytes": 12009
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "0e8d459186d5aa1f7a0a8d9b2c653648aec79183",
+        "path": "src/material/tabs/tab-body.ts",
+        "sha256": "d27716acd5c02369b2a16d21bc2588baaf96b813d39744e9246683fa7c2a2407",
+        "bytes": 12024
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-group.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "3f03f5801ef6b0f49dc96c57541f37920cbb71c4",
+        "path": "src/material/tabs/tab-group.spec.ts",
+        "sha256": "08e1e86aff001989ea7f8e07c40e6eaefe60d2475d9ceb84b0d660c31b9366ad",
+        "bytes": 52984
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "f212f177f6a858df5b27d2028e55dd73fb33960f",
+        "path": "src/material/tabs/tab-group.spec.ts",
+        "sha256": "3b817ff3f3e3fdf2874b217b33f41d20057058cfda4da32b9c3c01599c19c1c4",
+        "bytes": 52997
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-group.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "8077f02e13966ce53d0d27568b42c4b609a74a25",
+        "path": "src/material/tabs/tab-group.ts",
+        "sha256": "921c02405b27738cb5da4a9bc684943671df587af2d16654f772c6bac29ab9a7",
+        "bytes": 21896
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "f55c04888402001687eb20e0a9e59a4bb2244792",
+        "path": "src/material/tabs/tab-group.ts",
+        "sha256": "4845a8a0cdd24c2c06548662da5fd83c61ecea51a28c923757756599c65534c0",
+        "bytes": 21912
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-header.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "4e39edaf6442c4ce0606ae05375554511b426a6f",
+        "path": "src/material/tabs/tab-header.spec.ts",
+        "sha256": "ac51354bf5e2389a70c408e8105e36f8ef527054b434cef5b0e3c15b26cef114",
+        "bytes": 27809
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "296ca6ac292e9c640178134aa69623eb1e47ffb3",
+        "path": "src/material/tabs/tab-header.spec.ts",
+        "sha256": "0987dc207588691b5e45c1c6a3587dc4ec25bc326254819f0593d14503a65373",
+        "bytes": 27819
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-header.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "f1cdd8b8d17d2bda4824e63a5fb76253b692c332",
+        "path": "src/material/tabs/tab-header.ts",
+        "sha256": "8ea365eb983923c94566969bf83ab725c47d591f9f788ca7324204fbc63e35bc",
+        "bytes": 2697
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "a46c9bb1ca5612df93f7bf539e3b3504df419854",
+        "path": "src/material/tabs/tab-header.ts",
+        "sha256": "5a6e666287ce90c29ea18f20c42c1a258ea6720b4d2d09b48162e2db408f73e1",
+        "bytes": 2706
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "56b28a981dc237bfd48a40d42d0fbb4181243a8e",
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+        "sha256": "e2553b98ada53b05417bc919e90ee42491cf644db08b1db17d05f2f2d38809fd",
+        "bytes": 22154
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "5eba684bff93abb53ef9d03f57344f6ed4664283",
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+        "sha256": "82ec2056adcc07cfb61bb846b897948a9ab9493683edffcc1941cbda31f65b0e",
+        "bytes": 22156
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "c40ff234a247be6f8b0058565afd1818766375e3",
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "55c7a7021e827a7abb630b7f494236b1ddd24772212676b1581a37c40ed58059",
+        "bytes": 14161
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "d0e39c5a6db2a1867f8577d10e324224fe9af430",
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "9c1db637ff9921c643e3742fc509699237ff1a38efe36cff352934c1b7915de0",
+        "bytes": 14171
+      }
+    },
+    {
+      "path": "src/material/tabs/tab.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "e54b106c610af4879400756044dab112102c8b14",
+        "path": "src/material/tabs/tab.ts",
+        "sha256": "f6ad51c24c28dc90b817156128b17806fb8a6d6d208e4ead91a252af6688302a",
+        "bytes": 5926
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c270ae530adb1c996c61e5f254cf801810345418",
+        "path": "src/material/tabs/tab.ts",
+        "sha256": "751c07338b78d8a1ac20a096a30efa437ecc627ab7d2e6e46f985db5c5ef2296",
+        "bytes": 5932
+      }
+    }
+  ],
+  "source_review_details": {
+    "upstream_runtime_files": [
+      "src/material/tabs/ink-bar.ts",
+      "src/material/tabs/paginated-tab-header.ts",
+      "src/material/tabs/tab-body.ts",
+      "src/material/tabs/tab-group.ts",
+      "src/material/tabs/tab-header.ts",
+      "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+      "src/material/tabs/tab.ts"
+    ],
+    "upstream_test_files": [
+      "src/material/tabs/tab-body.spec.ts",
+      "src/material/tabs/tab-group.spec.ts",
+      "src/material/tabs/tab-header.spec.ts",
+      "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts"
+    ]
+  },
+  "previous_ledger_row": {
+    "sha": "af065e8fe892e55a9ac0f9f747df003351f7ebf4",
+    "bucket": "behavior-semantic",
+    "subject": "refactor(material/tabs): fix strict property initialization errors",
+    "files": [
+      "src/material/tabs/ink-bar.ts",
+      "src/material/tabs/paginated-tab-header.ts",
+      "src/material/tabs/tab-body.spec.ts",
+      "src/material/tabs/tab-body.ts",
+      "src/material/tabs/tab-group.spec.ts",
+      "src/material/tabs/tab-group.ts",
+      "src/material/tabs/tab-header.spec.ts",
+      "src/material/tabs/tab-header.ts",
+      "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+      "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+      "src/material/tabs/tab.ts"
+    ],
+    "diff_sha256": "7e74da1e83aa3cac3303f6bc88aa32d4ff717ef34c98af058ba9c9df85b90778",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/af065e8fe892e55a9ac0f9f747df003351f7ebf4.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "do-not-adopt",
+    "read_note_disposition": "retained-legacy-differs",
+    "reason": "The diff in src/material/tabs/ink-bar.ts changes `private _inkBarElement: HTMLElement | null;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+  },
+  "source_checkpoint": "1177e3850cd418b1c00855b1b9ea94cf4f46c9a9",
+  "scope": "owned legacy Tabs initial scroll, content tab index and motion state",
+  "packed_candidate": {
+    "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+        "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+        "bytes": 2501
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+        "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+        "bytes": 2457
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+        "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+        "bytes": 27321
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+        "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926",
+        "bytes": 20364
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+        "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+        "bytes": 18419
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+        "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+        "bytes": 2768
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "bytes": 5364
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab.ts",
+        "sha256": "e58220c6f0e19f4f6395bd13756926d6cd140ad9c1bcc38877c011a353b61fae",
+        "bytes": 1699
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "1c6ea1d8d1c1a3b35eb7ca92e571c47d5273fdfd4b9b340154ce07cce09daee7",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The modern Tabs change adds definite assignment annotations and initializes selected ink-bar, scroll, tab-body and content-index fields. The owned legacy body already initializes its own lifecycle guard to false and implements its separate cancellation and completion protocol. The owned tab group exposes the getter backed by its historical content tab index field. Retain its original initial value and the existing legacy header, ink-bar, tab body and navigation implementations."
+  },
+  "g11_claim": "not-passed"
+}

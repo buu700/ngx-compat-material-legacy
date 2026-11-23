@@ -1,0 +1,188 @@
+{
+  "sha": "eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The production changes add definite-assignment markers and an explicit null initial value for native MatDialogRef.componentRef. The historical legacy ref accepts an unresolved component reference. Owned Dialog assigns a component ref when the CDK supplies one and assigns undefined for a template. Keep the legacy type and initialization, along with the owned ARIA directive and its separate animation fallback. The upstream strictness edits in native specs do not apply to those owned fixtures.",
+  "diff_sha256": "ae1b1d8d4a6f06afac5d499f682fbaa09af4d944e8931d783a784c3b714f4e83",
+  "diff": "diff --git a/src/material/dialog/dialog-content-directives.ts b/src/material/dialog/dialog-content-directives.ts\nindex 97aba9812f9b9c1ccb79e2104072b1ac14e17246..76c65a9bf47d00b23c96c637dcb800012802782b 100644\n--- a/src/material/dialog/dialog-content-directives.ts\n+++ b/src/material/dialog/dialog-content-directives.ts\n@@ -40,7 +40,7 @@ export class MatDialogClose implements OnInit, OnChanges {\n   private _dialog = inject(MatDialog);\n \n   /** Screen-reader label for the button. */\n-  @Input('aria-label') ariaLabel: string;\n+  @Input('aria-label') ariaLabel!: string;\n \n   /** Default to \"button\" to prevents accidental form submits. */\n   @Input() type: 'submit' | 'button' | 'reset' = 'button';\ndiff --git a/src/material/dialog/dialog-ref.ts b/src/material/dialog/dialog-ref.ts\nindex 21a048acdd7d1e72af4c7615fbc0ef900fe3da39..1220932c524263eb1bf3d99762b5f56d1283c91a 100644\n--- a/src/material/dialog/dialog-ref.ts\n+++ b/src/material/dialog/dialog-ref.ts\n@@ -28,13 +28,13 @@ export enum MatDialogState {\n  */\n export class MatDialogRef<T, R = any> {\n   /** The instance of component opened into the dialog. */\n-  componentInstance: T;\n+  componentInstance!: T;\n \n   /**\n    * `ComponentRef` of the component opened into the dialog. Will be\n    * null when the dialog is opened using a `TemplateRef`.\n    */\n-  readonly componentRef: ComponentRef<T> | null;\n+  readonly componentRef: ComponentRef<T> | null = null;\n \n   /** Whether the user is allowed to close the dialog. */\n   disableClose: boolean | undefined;\n@@ -52,7 +52,7 @@ export class MatDialogRef<T, R = any> {\n   private _result: R | undefined;\n \n   /** Handle to the timeout that's running as a fallback in case the exit animation doesn't fire. */\n-  private _closeFallbackTimeout: ReturnType<typeof setTimeout>;\n+  private _closeFallbackTimeout: ReturnType<typeof setTimeout> | undefined;\n \n   /** Current state of the dialog. */\n   private _state = MatDialogState.OPEN;\ndiff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex 1b79514231fe9ff6507ceaabe8630756dcbd8801..23b687650a0eee9d9dbb2722f669a700fb9236b2 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -1781,7 +1781,7 @@ describe('MatDialog', () => {\n         changeDetection: ChangeDetectionStrategy.OnPush,\n       })\n       class OnPushHost {\n-        @ViewChild(Child, {static: true}) child: Child;\n+        @ViewChild(Child, {static: true}) child!: Child;\n       }\n \n       const hostFixture = TestBed.createComponent(OnPushHost);\n@@ -2287,7 +2287,7 @@ class ComponentWithOnPushViewContainer {\n class ComponentWithChildViewContainer {\n   showChildView = true;\n \n-  @ViewChild(DirectiveWithViewContainer) childWithViewContainer: DirectiveWithViewContainer;\n+  @ViewChild(DirectiveWithViewContainer) childWithViewContainer!: DirectiveWithViewContainer;\n \n   get childViewContainer() {\n     return this.childWithViewContainer.viewContainerRef;\n@@ -2300,10 +2300,10 @@ class ComponentWithChildViewContainer {\n     Cheese {{localValue}} {{data?.value}}{{setDialogRef(dialogRef)}}</ng-template>`,\n })\n class ComponentWithTemplateRef {\n-  localValue: string;\n-  dialogRef: MatDialogRef<any>;\n+  localValue!: string;\n+  dialogRef!: MatDialogRef<any>;\n \n-  @ViewChild(TemplateRef) templateRef: TemplateRef<any>;\n+  @ViewChild(TemplateRef) templateRef!: TemplateRef<any>;\n \n   setDialogRef(dialogRef: MatDialogRef<any>): string {\n     this.dialogRef = dialogRef;\n@@ -2382,7 +2382,7 @@ class ContentElementDialog {\n   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose],\n })\n class ComponentWithContentElementTemplateRef {\n-  @ViewChild(TemplateRef) templateRef: TemplateRef<any>;\n+  @ViewChild(TemplateRef) templateRef!: TemplateRef<any>;\n \n   shownTitle: 'first' | 'second' | 'third' | 'all' = 'first';\n \ndiff --git a/src/material/dialog/dialog.zone.spec.ts b/src/material/dialog/dialog.zone.spec.ts\nindex 3abcb9ceeea1221ac3084554f8a7e9894d3a4022..4c96983e9e3382194ea268f26ad095d5660c2d90 100644\n--- a/src/material/dialog/dialog.zone.spec.ts\n+++ b/src/material/dialog/dialog.zone.spec.ts\n@@ -80,7 +80,7 @@ class DirectiveWithViewContainer {\n class ComponentWithChildViewContainer {\n   showChildView = true;\n \n-  @ViewChild(DirectiveWithViewContainer) childWithViewContainer: DirectiveWithViewContainer;\n+  @ViewChild(DirectiveWithViewContainer) childWithViewContainer!: DirectiveWithViewContainer;\n \n   get childViewContainer() {\n     return this.childWithViewContainer.viewContainerRef;\ndiff --git a/src/material/dialog/testing/dialog-harness.spec.ts b/src/material/dialog/testing/dialog-harness.spec.ts\nindex 56b9c6ff2bebe5e6caa8fe5423c07343799616dc..3c8d43973bfffcfe2d8584b7d2c6fed9e50edc2c 100644\n--- a/src/material/dialog/testing/dialog-harness.spec.ts\n+++ b/src/material/dialog/testing/dialog-harness.spec.ts\n@@ -127,7 +127,7 @@ describe('MatDialogHarness', () => {\n class DialogHarnessTest {\n   readonly dialog = inject(MatDialog);\n \n-  @ViewChild(TemplateRef) dialogTmpl: TemplateRef<any>;\n+  @ViewChild(TemplateRef) dialogTmpl!: TemplateRef<any>;\n \n   open(config?: MatDialogConfig) {\n     return this.dialog.open(this.dialogTmpl, config);\n",
+  "upstream_parent": "4382f742dcd37132a3e452952920bc75be8656f5",
+  "upstream_file_images": [
+    {
+      "path": "src/material/dialog/dialog-content-directives.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "97aba9812f9b9c1ccb79e2104072b1ac14e17246",
+        "path": "src/material/dialog/dialog-content-directives.ts",
+        "sha256": "137e9d4a4c64125c55f4fa73a5e7a2cfc4aee7a7241065d9999c3702dfc873a1",
+        "bytes": 6248
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "76c65a9bf47d00b23c96c637dcb800012802782b",
+        "path": "src/material/dialog/dialog-content-directives.ts",
+        "sha256": "74877c23bb7a6df7c541c48f709a23fdcfdea6bdfe3db5db294b29705f2505a7",
+        "bytes": 6249
+      }
+    },
+    {
+      "path": "src/material/dialog/dialog-ref.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "21a048acdd7d1e72af4c7615fbc0ef900fe3da39",
+        "path": "src/material/dialog/dialog-ref.ts",
+        "sha256": "0c695faa869554831513040507ff294f26c423abd35cdb08aa0a32dfcc093454",
+        "bytes": 8560
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "1220932c524263eb1bf3d99762b5f56d1283c91a",
+        "path": "src/material/dialog/dialog-ref.ts",
+        "sha256": "5042e651c4bcdd432cab9b472c8e2e73d1dcbc3cfd82aaaf22d561fdd9648139",
+        "bytes": 8580
+      }
+    },
+    {
+      "path": "src/material/dialog/dialog.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "1b79514231fe9ff6507ceaabe8630756dcbd8801",
+        "path": "src/material/dialog/dialog.spec.ts",
+        "sha256": "7a258dbbe32fb2a7f977003272618a1785269000c8644e5fa88899c891b1f0d8",
+        "bytes": 83113
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "23b687650a0eee9d9dbb2722f669a700fb9236b2",
+        "path": "src/material/dialog/dialog.spec.ts",
+        "sha256": "08742cbd3c63edbe660b23c7d7afa0fdf86119e2a0f9fa723d4f8b13e656310c",
+        "bytes": 83119
+      }
+    },
+    {
+      "path": "src/material/dialog/dialog.zone.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "3abcb9ceeea1221ac3084554f8a7e9894d3a4022",
+        "path": "src/material/dialog/dialog.zone.spec.ts",
+        "sha256": "e0fa8be602a36e88d52548b0a4012b11e4e677438255b1d2fc311d85e2983e17",
+        "bytes": 2943
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4c96983e9e3382194ea268f26ad095d5660c2d90",
+        "path": "src/material/dialog/dialog.zone.spec.ts",
+        "sha256": "d4ebad62779b6eea086a10e29a33fefcaade71d81e32c990930123111bbb11c8",
+        "bytes": 2944
+      }
+    },
+    {
+      "path": "src/material/dialog/testing/dialog-harness.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "56b9c6ff2bebe5e6caa8fe5423c07343799616dc",
+        "path": "src/material/dialog/testing/dialog-harness.spec.ts",
+        "sha256": "8509f69f9d0ff00d0b730087521f33a74761444de21c65f53b66c131f5e08d80",
+        "bytes": 5141
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "3c8d43973bfffcfe2d8584b7d2c6fed9e50edc2c",
+        "path": "src/material/dialog/testing/dialog-harness.spec.ts",
+        "sha256": "607e382050c26bfc13ea3de96893ff67c91b429398459a779ae421d9da14b076",
+        "bytes": 5142
+      }
+    }
+  ],
+  "source_review_details": {
+    "upstream_runtime_files": [
+      "src/material/dialog/dialog-content-directives.ts",
+      "src/material/dialog/dialog-ref.ts"
+    ],
+    "upstream_test_files": [
+      "src/material/dialog/dialog.spec.ts",
+      "src/material/dialog/dialog.zone.spec.ts",
+      "src/material/dialog/testing/dialog-harness.spec.ts"
+    ]
+  },
+  "previous_ledger_row": {
+    "sha": "eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea",
+    "bucket": "behavior-semantic",
+    "subject": "refactor(material/dialog): fix strict property initialization errors",
+    "files": [
+      "src/material/dialog/dialog-content-directives.ts",
+      "src/material/dialog/dialog-ref.ts",
+      "src/material/dialog/dialog.spec.ts",
+      "src/material/dialog/dialog.zone.spec.ts",
+      "src/material/dialog/testing/dialog-harness.spec.ts"
+    ],
+    "diff_sha256": "167444a5dcc2f6e0a8ecccbf478cc1b74e5ef16c325cf802fa2042bf5e34109c",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "do-not-adopt",
+    "read_note_disposition": "retained-legacy-differs",
+    "reason": "The diff in src/material/dialog/dialog-content-directives.ts changes `@Input('aria-label') ariaLabel: string;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+  },
+  "source_checkpoint": "1177e3850cd418b1c00855b1b9ea94cf4f46c9a9",
+  "scope": "owned legacy Dialog initial component reference and type surface",
+  "packed_candidate": {
+    "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
+        "sha256": "273dd4fd713136586b30790fa9ff4d7cc5d8ac0e77d61f5c6c9be9f552529fc3",
+        "bytes": 1877
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+        "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+        "bytes": 6845
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog-ref.ts",
+        "sha256": "5807dd454c82b5b328166da9dbf1a165dc7c2743c6c15737571694e2fe475b3c",
+        "bytes": 9377
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+        "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+        "bytes": 8226
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+        "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+        "bytes": 100736
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "ae1b1d8d4a6f06afac5d499f682fbaa09af4d944e8931d783a784c3b714f4e83",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The production changes add definite-assignment markers and an explicit null initial value for native MatDialogRef.componentRef. The historical legacy ref accepts an unresolved component reference. Owned Dialog assigns a component ref when the CDK supplies one and assigns undefined for a template. Keep the legacy type and initialization, along with the owned ARIA directive and its separate animation fallback. The upstream strictness edits in native specs do not apply to those owned fixtures."
+  },
+  "g11_claim": "not-passed"
+}

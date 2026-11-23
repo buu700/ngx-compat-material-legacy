@@ -132775,6 +132775,7 @@
         "src/dev-app/paginator/BUILD.bazel",
         "src/dev-app/performance/BUILD.bazel",
         "src/dev-app/platform/BUILD.bazel",
+        "src/dev-app/polyfills.ts",
         "src/dev-app/popover-edit/BUILD.bazel",
         "src/dev-app/portal/BUILD.bazel",
         "src/dev-app/progress-bar/BUILD.bazel",
@@ -132895,19 +132896,62 @@
         "src/universal-app/main.ts",
         "src/universal-app/prerender.ts"
       ],
-      "diff_sha256": "280dd08ce81ac754df3d53b12037b1fff4299f72f71910df60e17b8c25a19d7e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/29a9ee69fbbaf16bf359b646055cbd60e538d177.json",
+      "diff_sha256": "08facd96efbe9dcea58661c6e48bf0b1f53cd545ae788cbb93d16c036f9aa8e5",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/29a9ee69fbbaf16bf359b646055cbd60e538d177.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/esbuild.config.mjs changes `export default {`. That line is not in the legacy sources. @angular/cdk/testing is exercised by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/testing imported by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The patch reverts upstream Bazel first-party workspace links and their example, experimental, end-to-end and Universal application wiring. The CDK config also stops publishing upstream testing/private, which has no caller in the owned source or packed library. The legacy package uses its own pnpm and ng-packagr build. Its artifact contains neither the upstream executable applications nor the experimental package manifests or private testing entry.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "BUILD.bazel",
+            "sha256": "a9a42f80baa74207dd95e3b4cc055ccd5a5d93129ad5bfd8154cc8a07690a0be",
+            "bytes": 1273
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-workspace.yaml",
+            "sha256": "980480e5759c2c4d59d51b1bde211e02350d04de4dfd68014059ebd68f22e90a",
+            "bytes": 1623
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "scripts/pack-library.mjs",
+            "sha256": "0b9f86b5731d90fdbea5582246d6e6601c8220d2bab8f29c5e54d68a3b88f749",
+            "bytes": 4936
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "08facd96efbe9dcea58661c6e48bf0b1f53cd545ae788cbb93d16c036f9aa8e5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch reverts upstream Bazel first-party workspace links and their example, experimental, end-to-end and Universal application wiring. The CDK config also stops publishing upstream testing/private, which has no caller in the owned source or packed library. The legacy package uses its own pnpm and ng-packagr build. Its artifact contains neither the upstream executable applications nor the experimental package manifests or private testing entry."
       }
     },
     {
@@ -147260,23 +147304,28 @@
         "src/material/autocomplete/BUILD.bazel",
         "src/material/autocomplete/autocomplete-module.ts",
         "src/material/autocomplete/autocomplete.zone.spec.ts",
+        "src/material/autocomplete/module.ts",
         "src/material/autocomplete/public-api.ts",
         "src/material/autocomplete/testing/autocomplete-harness.spec.ts",
         "src/material/button/BUILD.bazel",
         "src/material/button/button-module.ts",
+        "src/material/button/module.ts",
         "src/material/button/public-api.ts",
         "src/material/button/testing/button-harness.spec.ts",
         "src/material/card/BUILD.bazel",
         "src/material/card/card-module.ts",
         "src/material/card/card.spec.ts",
+        "src/material/card/module.ts",
         "src/material/card/public-api.ts",
         "src/material/card/testing/card-harness.spec.ts",
         "src/material/checkbox/BUILD.bazel",
         "src/material/checkbox/checkbox-module.ts",
+        "src/material/checkbox/module.ts",
         "src/material/checkbox/public-api.ts",
         "src/material/checkbox/testing/checkbox-harness.spec.ts",
         "src/material/chips/BUILD.bazel",
         "src/material/chips/chips-module.ts",
+        "src/material/chips/module.ts",
         "src/material/chips/public-api.ts",
         "src/material/core/BUILD.bazel",
         "src/material/core/option/BUILD.bazel",
@@ -147286,83 +147335,146 @@
         "src/material/core/ripple/ripple-module.ts",
         "src/material/dialog/BUILD.bazel",
         "src/material/dialog/dialog-module.ts",
+        "src/material/dialog/module.ts",
         "src/material/dialog/public-api.ts",
         "src/material/form-field/BUILD.bazel",
         "src/material/form-field/form-field-module.ts",
+        "src/material/form-field/module.ts",
         "src/material/form-field/public-api.ts",
         "src/material/input/BUILD.bazel",
         "src/material/input/input-module.ts",
+        "src/material/input/module.ts",
         "src/material/input/public-api.ts",
         "src/material/input/testing/input-harness.spec.ts",
         "src/material/input/testing/native-select-harness.spec.ts",
         "src/material/menu/BUILD.bazel",
         "src/material/menu/menu-module.ts",
+        "src/material/menu/module.ts",
         "src/material/menu/public-api.ts",
         "src/material/menu/testing/context-menu-harness.spec.ts",
         "src/material/menu/testing/menu-harness.spec.ts",
         "src/material/paginator/BUILD.bazel",
+        "src/material/paginator/module.ts",
         "src/material/paginator/paginator-module.ts",
         "src/material/paginator/public-api.ts",
         "src/material/progress-bar/BUILD.bazel",
+        "src/material/progress-bar/module.ts",
         "src/material/progress-bar/progress-bar-module.ts",
         "src/material/progress-bar/public-api.ts",
         "src/material/progress-bar/testing/progress-bar-harness.spec.ts",
         "src/material/progress-spinner/BUILD.bazel",
+        "src/material/progress-spinner/module.ts",
         "src/material/progress-spinner/progress-spinner-module.ts",
         "src/material/progress-spinner/progress-spinner.spec.ts",
         "src/material/progress-spinner/public-api.ts",
         "src/material/progress-spinner/testing/progress-spinner-harness.spec.ts",
         "src/material/radio/BUILD.bazel",
+        "src/material/radio/module.ts",
         "src/material/radio/public-api.ts",
         "src/material/radio/radio-module.ts",
         "src/material/radio/testing/radio-harness.spec.ts",
         "src/material/select/BUILD.bazel",
+        "src/material/select/module.ts",
         "src/material/select/public-api.ts",
         "src/material/select/select-module.ts",
         "src/material/select/testing/select-harness.spec.ts",
         "src/material/slide-toggle/BUILD.bazel",
+        "src/material/slide-toggle/module.ts",
         "src/material/slide-toggle/public-api.ts",
         "src/material/slide-toggle/slide-toggle-module.ts",
         "src/material/slide-toggle/testing/slide-toggle-harness.spec.ts",
         "src/material/slider/BUILD.bazel",
+        "src/material/slider/module.ts",
         "src/material/slider/public-api.ts",
         "src/material/slider/slider-module.ts",
         "src/material/slider/slider.spec.ts",
         "src/material/slider/testing/slider-harness.spec.ts",
         "src/material/snack-bar/BUILD.bazel",
+        "src/material/snack-bar/module.ts",
         "src/material/snack-bar/public-api.ts",
         "src/material/snack-bar/snack-bar-module.ts",
         "src/material/snack-bar/snack-bar.zone.spec.ts",
         "src/material/table/BUILD.bazel",
+        "src/material/table/module.ts",
         "src/material/table/public-api.ts",
         "src/material/table/table-module.ts",
         "src/material/table/testing/table-harness.spec.ts",
         "src/material/tabs/BUILD.bazel",
+        "src/material/tabs/module.ts",
         "src/material/tabs/public-api.ts",
         "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
         "src/material/tabs/tabs-module.ts",
         "src/material/tabs/testing/tab-group-harness.spec.ts",
         "src/material/tabs/testing/tab-nav-bar-harness.spec.ts",
         "src/material/tooltip/BUILD.bazel",
+        "src/material/tooltip/module.ts",
         "src/material/tooltip/public-api.ts",
         "src/material/tooltip/testing/tooltip-harness.spec.ts",
         "src/material/tooltip/tooltip-module.ts",
         "src/material/tooltip/tooltip.zone.spec.ts",
         "src/youtube-player/BUILD.bazel"
       ],
-      "diff_sha256": "e308c631424950c894a80e492d9feda022d80979949224a22b643b2155999014",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d06d969c8c8abbb23f4dfda77cb329730583686a.json",
+      "diff_sha256": "1c8e16238a1195e3cf5506db2f22c249269cde16b1ae73949bbe807b1e9e89b1",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/d06d969c8c8abbb23f4dfda77cb329730583686a.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/public-api.ts changes `export * from './module';`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream change updates its TypeScript and Bazel workspace and moves native Material NgModule declarations with the corresponding exports and specs. The twenty pure moves preserve their Git blob identities. The two extracted Option and Ripple NgModule bodies keep their imports and exports in the same order, and their public barrels keep exposing them. This package compiles with its independent TypeScript 6.0.3 and ng-packagr configuration. The owned legacy modules have distinct sources and independent declarations.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-workspace.yaml",
+            "sha256": "980480e5759c2c4d59d51b1bde211e02350d04de4dfd68014059ebd68f22e90a",
+            "bytes": 1623
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "scripts/pack-library.mjs",
+            "sha256": "0b9f86b5731d90fdbea5582246d6e6601c8220d2bab8f29c5e54d68a3b88f749",
+            "bytes": 4936
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "1c8e16238a1195e3cf5506db2f22c249269cde16b1ae73949bbe807b1e9e89b1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change updates its TypeScript and Bazel workspace and moves native Material NgModule declarations with the corresponding exports and specs. The twenty pure moves preserve their Git blob identities. The two extracted Option and Ripple NgModule bodies keep their imports and exports in the same order, and their public barrels keep exposing them. This package compiles with its independent TypeScript 6.0.3 and ng-packagr configuration. The owned legacy modules have distinct sources and independent declarations."
       }
     },
     {
@@ -168876,14 +168988,53 @@
         "src/material/dialog/dialog.zone.spec.ts",
         "src/material/dialog/testing/dialog-harness.spec.ts"
       ],
-      "diff_sha256": "167444a5dcc2f6e0a8ecccbf478cc1b74e5ef16c325cf802fa2042bf5e34109c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea.json",
+      "diff_sha256": "ae1b1d8d4a6f06afac5d499f682fbaa09af4d944e8931d783a784c3b714f4e83",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/eb4e07d8a84fd16e26fdb81a63154ae0e29a01ea.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/dialog/dialog-content-directives.ts changes `@Input('aria-label') ariaLabel: string;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The production changes add definite-assignment markers and an explicit null initial value for native MatDialogRef.componentRef. The historical legacy ref accepts an unresolved component reference. Owned Dialog assigns a component ref when the CDK supplies one and assigns undefined for a template. Keep the legacy type and initialization, along with the owned ARIA directive and its separate animation fallback. The upstream strictness edits in native specs do not apply to those owned fixtures.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
+            "sha256": "273dd4fd713136586b30790fa9ff4d7cc5d8ac0e77d61f5c6c9be9f552529fc3",
+            "bytes": 1877
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-ref.ts",
+            "sha256": "5807dd454c82b5b328166da9dbf1a165dc7c2743c6c15737571694e2fe475b3c",
+            "bytes": 9377
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "ae1b1d8d4a6f06afac5d499f682fbaa09af4d944e8931d783a784c3b714f4e83",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The production changes add definite-assignment markers and an explicit null initial value for native MatDialogRef.componentRef. The historical legacy ref accepts an unresolved component reference. Owned Dialog assigns a component ref when the CDK supplies one and assigns undefined for a template. Keep the legacy type and initialization, along with the owned ARIA directive and its separate animation fallback. The upstream strictness edits in native specs do not apply to those owned fixtures."
+      }
     },
     {
       "sha": "aa7280c02026537e47bc627f59dce3150a98169c",
@@ -169182,14 +169333,58 @@
         "src/material/list/testing/list-harness-base.ts",
         "src/material/list/testing/list-harness.spec.ts"
       ],
-      "diff_sha256": "8f00946c5440b3f47bac2672f9eb9a70a5dbdbcbee18be91cf3676bd16960a8f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7555b772fe5b954e652c163347a1bdfe9df2ee54.json",
+      "diff_sha256": "0d0cf41ce4164a7073c743930889abbd2e3b8016767b7b812ecf30bb1c61f38d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/7555b772fe5b954e652c163347a1bdfe9df2ee54.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/list/list-base.ts changes `@ContentChildren(MatListItemAvatar, {descendants: false}) _avatars: QueryList<never>;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream MDC List edits add assignment assertions to Angular queries and harness fields and explicitly initialize two selection-list fields to false and null. The legacy class has a separate selection and content projection implementation. Its own _value is assigned through the legacy list lifecycle and its destruction guard changes when the instance tears down. Retain the historical initial state and the owned query and harness types.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/public-api.ts",
+            "sha256": "8d41a1301df99bcb8b54ef437322431d3910136cf554f90550426d1b80889b00",
+            "bytes": 795
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+            "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+            "bytes": 6980
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+            "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+            "bytes": 603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/testing/list-harness-base.ts",
+            "sha256": "c511626638a75dc4ef705e01c706765b6eb90975e42291395144de94794d468f",
+            "bytes": 6954
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "0d0cf41ce4164a7073c743930889abbd2e3b8016767b7b812ecf30bb1c61f38d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream MDC List edits add assignment assertions to Angular queries and harness fields and explicitly initialize two selection-list fields to false and null. The legacy class has a separate selection and content projection implementation. Its own _value is assigned through the legacy list lifecycle and its destruction guard changes when the instance tears down. Retain the historical initial state and the owned query and harness types."
+      }
     },
     {
       "sha": "6dc46e5b11daf838f8d79e1bd1ef7114d6ad1c21",
@@ -169669,14 +169864,68 @@
         "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
         "src/material/tabs/tab.ts"
       ],
-      "diff_sha256": "7e74da1e83aa3cac3303f6bc88aa32d4ff717ef34c98af058ba9c9df85b90778",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/af065e8fe892e55a9ac0f9f747df003351f7ebf4.json",
+      "diff_sha256": "1c6ea1d8d1c1a3b35eb7ca92e571c47d5273fdfd4b9b340154ce07cce09daee7",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-build-and-initializer-scope-v1/af065e8fe892e55a9ac0f9f747df003351f7ebf4.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/tabs/ink-bar.ts changes `private _inkBarElement: HTMLElement | null;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The modern Tabs change adds definite assignment annotations and initializes selected ink-bar, scroll, tab-body and content-index fields. The owned legacy body already initializes its own lifecycle guard to false and implements its separate cancellation and completion protocol. The owned tab group exposes the getter backed by its historical content tab index field. Retain its original initial value and the existing legacy header, ink-bar, tab body and navigation implementations.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+            "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+            "bytes": 2457
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+            "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926",
+            "bytes": 20364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+            "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+            "bytes": 18419
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+            "bytes": 2768
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab.ts",
+            "sha256": "e58220c6f0e19f4f6395bd13756926d6cd140ad9c1bcc38877c011a353b61fae",
+            "bytes": 1699
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "1c6ea1d8d1c1a3b35eb7ca92e571c47d5273fdfd4b9b340154ce07cce09daee7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Tabs change adds definite assignment annotations and initializes selected ink-bar, scroll, tab-body and content-index fields. The owned legacy body already initializes its own lifecycle guard to false and implements its separate cancellation and completion protocol. The owned tab group exposes the getter backed by its historical content tab index field. Retain its original initial value and the existing legacy header, ink-bar, tab body and navigation implementations."
+      }
     },
     {
       "sha": "126faaa38be980ec5e8bc8a4af99f1ffa650938e",

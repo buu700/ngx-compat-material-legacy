@@ -1,0 +1,253 @@
+{
+  "sha": "7555b772fe5b954e652c163347a1bdfe9df2ee54",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream MDC List edits add assignment assertions to Angular queries and harness fields and explicitly initialize two selection-list fields to false and null. The legacy class has a separate selection and content projection implementation. Its own _value is assigned through the legacy list lifecycle and its destruction guard changes when the instance tears down. Retain the historical initial state and the owned query and harness types.",
+  "diff_sha256": "0d0cf41ce4164a7073c743930889abbd2e3b8016767b7b812ecf30bb1c61f38d",
+  "diff": "diff --git a/src/material/list/list-base.ts b/src/material/list/list-base.ts\nindex 401ba785631810b03a15afd4b5fd6f388ee395c9..cca24c2d5dbdf724e4e722902804fca5555898da 100644\n--- a/src/material/list/list-base.ts\n+++ b/src/material/list/list-base.ts\n@@ -112,8 +112,8 @@ export abstract class MatListItemBase implements AfterViewInit, OnDestroy, Rippl\n   /** Whether animations are disabled. */\n   _noopAnimations = _animationsDisabled();\n \n-  @ContentChildren(MatListItemAvatar, {descendants: false}) _avatars: QueryList<never>;\n-  @ContentChildren(MatListItemIcon, {descendants: false}) _icons: QueryList<never>;\n+  @ContentChildren(MatListItemAvatar, {descendants: false}) _avatars!: QueryList<never>;\n+  @ContentChildren(MatListItemIcon, {descendants: false}) _icons!: QueryList<never>;\n \n   /**\n    * The number of lines this list item should reserve space for. If not specified,\ndiff --git a/src/material/list/list-option.ts b/src/material/list/list-option.ts\nindex 420ae7677d4ece11c1270bed95d3005ebb8f3e20..c8aa35ad7cde7e3b44b0b77a45a0ef777f679508 100644\n--- a/src/material/list/list-option.ts\n+++ b/src/material/list/list-option.ts\n@@ -103,9 +103,9 @@ export class MatListOption extends MatListItemBase implements ListOption, OnInit\n   protected _selectionList = inject<SelectionList>(SELECTION_LIST);\n   private _changeDetectorRef = inject(ChangeDetectorRef);\n \n-  @ContentChildren(MatListItemLine, {descendants: true}) _lines: QueryList<MatListItemLine>;\n-  @ContentChildren(MatListItemTitle, {descendants: true}) _titles: QueryList<MatListItemTitle>;\n-  @ViewChild('unscopedContent') _unscopedContent: ElementRef<HTMLSpanElement>;\n+  @ContentChildren(MatListItemLine, {descendants: true}) _lines!: QueryList<MatListItemLine>;\n+  @ContentChildren(MatListItemTitle, {descendants: true}) _titles!: QueryList<MatListItemTitle>;\n+  @ViewChild('unscopedContent') _unscopedContent!: ElementRef<HTMLSpanElement>;\n \n   /**\n    * Emits when the selected state of the option has changed.\ndiff --git a/src/material/list/list.spec.ts b/src/material/list/list.spec.ts\nindex 8bbe49a85432a5afb48bf58c8c85221c9b671dd8..4a6f13e9f8c7fc93a0133c611ef41abeeac4daab 100644\n--- a/src/material/list/list.spec.ts\n+++ b/src/material/list/list.spec.ts\n@@ -415,7 +415,7 @@ class BaseTestList {\n class ListWithOneAnchorItem extends BaseTestList {\n   // This needs to be declared directly on the class; if declared on the BaseTestList superclass,\n   // it doesn't get populated.\n-  @ViewChildren(MatListItem) listItems: QueryList<MatListItem>;\n+  @ViewChildren(MatListItem) listItems!: QueryList<MatListItem>;\n }\n \n @Component({\n@@ -428,7 +428,7 @@ class ListWithOneAnchorItem extends BaseTestList {\n   imports: [MatListModule],\n })\n class NavListWithOneAnchorItem extends BaseTestList {\n-  @ViewChildren(MatListItem) listItems: QueryList<MatListItem>;\n+  @ViewChildren(MatListItem) listItems!: QueryList<MatListItem>;\n   disableItemRipple: boolean = false;\n   disableListRipple: boolean = false;\n }\n@@ -446,7 +446,7 @@ class NavListWithOneAnchorItem extends BaseTestList {\n   imports: [MatListModule],\n })\n class NavListWithActivatedItem extends BaseTestList {\n-  @ViewChildren(MatListItem) listItems: QueryList<MatListItem>;\n+  @ViewChildren(MatListItem) listItems!: QueryList<MatListItem>;\n   disableItemRipple: boolean = false;\n   disableListRipple: boolean = false;\n \n@@ -464,7 +464,7 @@ class NavListWithActivatedItem extends BaseTestList {\n   imports: [MatListModule],\n })\n class ActionListWithoutType extends BaseTestList {\n-  @ViewChildren(MatListItem) listItems: QueryList<MatListItem>;\n+  @ViewChildren(MatListItem) listItems!: QueryList<MatListItem>;\n   disableListRipple = false;\n   disableItemRipple = false;\n }\n@@ -479,7 +479,7 @@ class ActionListWithoutType extends BaseTestList {\n   imports: [MatListModule],\n })\n class ActionListWithType extends BaseTestList {\n-  @ViewChildren(MatListItem) listItems: QueryList<MatListItem>;\n+  @ViewChildren(MatListItem) listItems!: QueryList<MatListItem>;\n }\n \n @Component({\n@@ -505,7 +505,7 @@ class ActionListWithDisabledList extends BaseTestList {\n   imports: [MatListModule],\n })\n class ActionListWithDisabledItem extends BaseTestList {\n-  @ViewChild(MatListItem) buttonItem: MatListItem;\n+  @ViewChild(MatListItem) buttonItem!: MatListItem;\n   disableItem = true;\n }\n \ndiff --git a/src/material/list/list.ts b/src/material/list/list.ts\nindex 19855b882619fbf635ff6d363eb9fbb1520eb7d5..8eec1784c9b4eca3b6d7bbaf53ae0f6b37810259 100644\n--- a/src/material/list/list.ts\n+++ b/src/material/list/list.ts\n@@ -64,11 +64,11 @@ export class MatList extends MatListBase {}\n   imports: [CdkObserveContent],\n })\n export class MatListItem extends MatListItemBase {\n-  @ContentChildren(MatListItemLine, {descendants: true}) _lines: QueryList<MatListItemLine>;\n-  @ContentChildren(MatListItemTitle, {descendants: true}) _titles: QueryList<MatListItemTitle>;\n-  @ContentChildren(MatListItemMeta, {descendants: true}) _meta: QueryList<MatListItemMeta>;\n-  @ViewChild('unscopedContent') _unscopedContent: ElementRef<HTMLSpanElement>;\n-  @ViewChild('text') _itemText: ElementRef<HTMLElement>;\n+  @ContentChildren(MatListItemLine, {descendants: true}) _lines!: QueryList<MatListItemLine>;\n+  @ContentChildren(MatListItemTitle, {descendants: true}) _titles!: QueryList<MatListItemTitle>;\n+  @ContentChildren(MatListItemMeta, {descendants: true}) _meta!: QueryList<MatListItemMeta>;\n+  @ViewChild('unscopedContent') _unscopedContent!: ElementRef<HTMLSpanElement>;\n+  @ViewChild('text') _itemText!: ElementRef<HTMLElement>;\n \n   /** Indicates whether an item in a `<mat-nav-list>` is the currently active page. */\n   @Input()\ndiff --git a/src/material/list/selection-list.spec.ts b/src/material/list/selection-list.spec.ts\nindex 03d0e24866f05e875876f62a54053e8e34e6a229..ecc23e5470ccf585806cb7521ba3253903ac4e02 100644\n--- a/src/material/list/selection-list.spec.ts\n+++ b/src/material/list/selection-list.spec.ts\n@@ -1707,8 +1707,8 @@ class SelectionListWithListOptions {\n   showLastOption = true;\n   listRippleDisabled = false;\n   multiple = true;\n-  selectionListColor: ThemePalette;\n-  firstOptionColor: ThemePalette;\n+  selectionListColor!: ThemePalette;\n+  firstOptionColor!: ThemePalette;\n \n   onSelectionChange(_change: MatSelectionListChange) {}\n }\n@@ -1849,7 +1849,7 @@ class SelectionListWithFormControl {\n   imports: [MatListModule, FormsModule, ReactiveFormsModule],\n })\n class SelectionListWithPreselectedOption {\n-  selectedOptions: string[];\n+  selectedOptions!: string[];\n }\n \n @Component({\n@@ -1890,9 +1890,9 @@ class SelectionListWithPreselectedFormControlOnPush {\n   imports: [MatListModule, FormsModule, ReactiveFormsModule],\n })\n class SelectionListWithCustomComparator {\n-  @ViewChildren(MatListOption) optionInstances: QueryList<MatListOption>;\n+  @ViewChildren(MatListOption) optionInstances!: QueryList<MatListOption>;\n   selectedOptions: {id: number; label: string}[] = [];\n-  compareWith: (o1: any, o2: any) => boolean;\n+  compareWith!: (o1: any, o2: any) => boolean;\n   options = [\n     {id: 1, label: 'One'},\n     {id: 2, label: 'Two'},\n@@ -1912,7 +1912,7 @@ class SelectionListWithCustomComparator {\n   imports: [MatListModule],\n })\n class SelectionListWithAvatar {\n-  togglePosition: MatListOptionTogglePosition;\n+  togglePosition!: MatListOptionTogglePosition;\n }\n \n @Component({\n@@ -1927,7 +1927,7 @@ class SelectionListWithAvatar {\n   imports: [MatListModule],\n })\n class SelectionListWithIcon {\n-  togglePosition: MatListOptionTogglePosition;\n+  togglePosition!: MatListOptionTogglePosition;\n }\n \n @Component({\n@@ -1942,7 +1942,7 @@ class SelectionListWithIcon {\n   imports: [MatListModule],\n })\n class SelectionListWithIndirectChildOptions {\n-  @ViewChildren(MatListOption) optionInstances: QueryList<MatListOption>;\n+  @ViewChildren(MatListOption) optionInstances!: QueryList<MatListOption>;\n }\n \n @Component({\ndiff --git a/src/material/list/selection-list.ts b/src/material/list/selection-list.ts\nindex 9a8d186c4ceace35be5089663d0b4b16be3d4b76..8f44513aa748836365e523f41e2537daa88debf6 100644\n--- a/src/material/list/selection-list.ts\n+++ b/src/material/list/selection-list.ts\n@@ -83,19 +83,19 @@ export class MatSelectionList\n   private _renderer = inject(Renderer2);\n \n   private _initialized = false;\n-  private _keyManager: FocusKeyManager<MatListOption>;\n+  private _keyManager!: FocusKeyManager<MatListOption>;\n   private _listenerCleanups: (() => void)[] | undefined;\n \n   /** Emits when the list has been destroyed. */\n   private _destroyed = new Subject<void>();\n \n   /** Whether the list has been destroyed. */\n-  private _isDestroyed: boolean;\n+  private _isDestroyed = false;\n \n   /** View to model callback that should be called whenever the selected options change. */\n   private _onChange: (value: any) => void = (_: any) => {};\n \n-  @ContentChildren(MatListOption, {descendants: true}) _items: QueryList<MatListOption>;\n+  @ContentChildren(MatListOption, {descendants: true}) _items!: QueryList<MatListOption>;\n \n   /** Emits a change event whenever the selected state of an option changes. */\n   @Output() readonly selectionChange: EventEmitter<MatSelectionListChange> =\n@@ -154,7 +154,7 @@ export class MatSelectionList\n   selectedOptions = new SelectionModel<MatListOption>(this._multiple);\n \n   /** Keeps track of the currently-selected value. */\n-  _value: string[] | null;\n+  _value: string[] | null = null;\n \n   /** View to model callback that should be called if the list or its options lost focus. */\n   _onTouched: () => void = () => {};\ndiff --git a/src/material/list/testing/list-harness-base.ts b/src/material/list/testing/list-harness-base.ts\nindex 7166168d331c940a774f87c19b43acfc8f5827a8..877357738678be07a06bcc55696f74b8987a31b8 100644\n--- a/src/material/list/testing/list-harness-base.ts\n+++ b/src/material/list/testing/list-harness-base.ts\n@@ -37,7 +37,7 @@ export abstract class MatListHarnessBase<\n   C extends ComponentHarness,\n   F extends BaseListItemHarnessFilters,\n > extends ComponentHarness {\n-  protected _itemHarness: T;\n+  protected _itemHarness!: T;\n \n   /**\n    * Gets a list of harnesses representing the items in this list.\ndiff --git a/src/material/list/testing/list-harness.spec.ts b/src/material/list/testing/list-harness.spec.ts\nindex 0b542fb98306befffdd23421dd8867ec236f83b4..281df3ceca5d1e146827c00a680061e6ae1435f8 100644\n--- a/src/material/list/testing/list-harness.spec.ts\n+++ b/src/material/list/testing/list-harness.spec.ts\n@@ -568,7 +568,7 @@ class ListHarnessTest {\n   imports: [MatListModule],\n })\n class ActionListHarnessTest {\n-  lastClicked: string;\n+  lastClicked!: string;\n   disableThirdItem = signal(false);\n }\n \n@@ -610,7 +610,7 @@ class ActionListHarnessTest {\n   imports: [MatListModule],\n })\n class NavListHarnessTest {\n-  lastClicked: string;\n+  lastClicked!: string;\n   disableThirdItem = signal(false);\n \n   onClick(event: Event, value: string) {\n",
+  "upstream_parent": "a4c89e6c24ca61acfb74c58bf98db3c6bb7e8ba0",
+  "upstream_file_images": [
+    {
+      "path": "src/material/list/list-base.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "401ba785631810b03a15afd4b5fd6f388ee395c9",
+        "path": "src/material/list/list-base.ts",
+        "sha256": "d47c3cf1199d4c244ac084da1264c4e200ee69d6d16e48fe7fce41824bb7b8bb",
+        "bytes": 11919
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "cca24c2d5dbdf724e4e722902804fca5555898da",
+        "path": "src/material/list/list-base.ts",
+        "sha256": "c92a2b7f924142e39e4f155203a81f14d098a6c967950e085d99c367af4862e3",
+        "bytes": 11921
+      }
+    },
+    {
+      "path": "src/material/list/list-option.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "420ae7677d4ece11c1270bed95d3005ebb8f3e20",
+        "path": "src/material/list/list-option.ts",
+        "sha256": "b5a32c12a9560c8a44bf4c2906ac2c882c47c21ae60ed771bad35526f2c6b5ec",
+        "bytes": 11997
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c8aa35ad7cde7e3b44b0b77a45a0ef777f679508",
+        "path": "src/material/list/list-option.ts",
+        "sha256": "eff83448ad5d65443797131620349a793b563af83e3e66ccf9303cf2d64a529c",
+        "bytes": 12000
+      }
+    },
+    {
+      "path": "src/material/list/list.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "8bbe49a85432a5afb48bf58c8c85221c9b671dd8",
+        "path": "src/material/list/list.spec.ts",
+        "sha256": "9373e31144dfe125dd9f808a54c5665be3add6176f1bb7cce32df0b9d927d6fc",
+        "bytes": 21060
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "4a6f13e9f8c7fc93a0133c611ef41abeeac4daab",
+        "path": "src/material/list/list.spec.ts",
+        "sha256": "9f5517c0c6eb821b85d6c6c447041e51225b5ce1275c57c323d91d467f7f4e1b",
+        "bytes": 21066
+      }
+    },
+    {
+      "path": "src/material/list/list.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "19855b882619fbf635ff6d363eb9fbb1520eb7d5",
+        "path": "src/material/list/list.ts",
+        "sha256": "43f3ce2136d46913793e5c008ede10e7cd5268695392b30be17c866b088760ca",
+        "bytes": 3521
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "8eec1784c9b4eca3b6d7bbaf53ae0f6b37810259",
+        "path": "src/material/list/list.ts",
+        "sha256": "ea06f03c21669e611276aa524dfd048b7001ef4a41757d8d3faff2a1fb82d9da",
+        "bytes": 3526
+      }
+    },
+    {
+      "path": "src/material/list/selection-list.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "03d0e24866f05e875876f62a54053e8e34e6a229",
+        "path": "src/material/list/selection-list.spec.ts",
+        "sha256": "0194e488a3ff189ba3e029cb6a8ef0d16c57ccb4a06394d0f41a09e7b5ae5f97",
+        "bytes": 71490
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "ecc23e5470ccf585806cb7521ba3253903ac4e02",
+        "path": "src/material/list/selection-list.spec.ts",
+        "sha256": "f08b6aecbeb729d4eb5000aaa3078a6df2fcbd6febd42c9543a6712486b4aa83",
+        "bytes": 71498
+      }
+    },
+    {
+      "path": "src/material/list/selection-list.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "9a8d186c4ceace35be5089663d0b4b16be3d4b76",
+        "path": "src/material/list/selection-list.ts",
+        "sha256": "4be3cee41a57e7ec7b136041cd499021c2da503f869e8f83d8036679f50b0049",
+        "bytes": 16310
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "8f44513aa748836365e523f41e2537daa88debf6",
+        "path": "src/material/list/selection-list.ts",
+        "sha256": "ca6999d227b31c137a61244f18bb1110e4afaf37b92f9fa6d8f980bb6a7c3954",
+        "bytes": 16318
+      }
+    },
+    {
+      "path": "src/material/list/testing/list-harness-base.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "7166168d331c940a774f87c19b43acfc8f5827a8",
+        "path": "src/material/list/testing/list-harness-base.ts",
+        "sha256": "71312a994954b0d66a11a7ac0dbf33b3207e1f98e2316e2274ff2c626ab3febb",
+        "bytes": 6796
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "877357738678be07a06bcc55696f74b8987a31b8",
+        "path": "src/material/list/testing/list-harness-base.ts",
+        "sha256": "4565b30dbb1448df3a282421ab1038820a81eb51bfc312b3fde3218747df73d4",
+        "bytes": 6797
+      }
+    },
+    {
+      "path": "src/material/list/testing/list-harness.spec.ts",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "0b542fb98306befffdd23421dd8867ec236f83b4",
+        "path": "src/material/list/testing/list-harness.spec.ts",
+        "sha256": "e39c1f1f29cab6e4c5b06652059cd2a0d9fbe0f53d0f66330b0bf5fe220b643e",
+        "bytes": 25516
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "281df3ceca5d1e146827c00a680061e6ae1435f8",
+        "path": "src/material/list/testing/list-harness.spec.ts",
+        "sha256": "c247dafc1e79983c18b6ec1f29f00b86d856f44108318fee88848a6516cac0e8",
+        "bytes": 25518
+      }
+    }
+  ],
+  "source_review_details": {
+    "upstream_runtime_files": [
+      "src/material/list/list-base.ts",
+      "src/material/list/list-option.ts",
+      "src/material/list/list.ts",
+      "src/material/list/selection-list.ts",
+      "src/material/list/testing/list-harness-base.ts"
+    ],
+    "upstream_test_files": [
+      "src/material/list/list.spec.ts",
+      "src/material/list/selection-list.spec.ts",
+      "src/material/list/testing/list-harness.spec.ts"
+    ]
+  },
+  "previous_ledger_row": {
+    "sha": "7555b772fe5b954e652c163347a1bdfe9df2ee54",
+    "bucket": "behavior-semantic",
+    "subject": "refactor(material/list): fix strict property initialization errors",
+    "files": [
+      "src/material/list/list-base.ts",
+      "src/material/list/list-option.ts",
+      "src/material/list/list.spec.ts",
+      "src/material/list/list.ts",
+      "src/material/list/selection-list.spec.ts",
+      "src/material/list/selection-list.ts",
+      "src/material/list/testing/list-harness-base.ts",
+      "src/material/list/testing/list-harness.spec.ts"
+    ],
+    "diff_sha256": "8f00946c5440b3f47bac2672f9eb9a70a5dbdbcbee18be91cf3676bd16960a8f",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7555b772fe5b954e652c163347a1bdfe9df2ee54.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "do-not-adopt",
+    "read_note_disposition": "retained-legacy-differs",
+    "reason": "The diff in src/material/list/list-base.ts changes `@ContentChildren(MatListItemAvatar, {descendants: false}) _avatars: QueryList<never>;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+  },
+  "source_checkpoint": "1177e3850cd418b1c00855b1b9ea94cf4f46c9a9",
+  "scope": "owned legacy selection-list initial value and destruction state",
+  "packed_candidate": {
+    "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+    "regular_members": 550,
+    "manifest": {
+      "path": "package/package.json",
+      "sha256": "252144295470393ba5cd56ee0fc3ead5d63e84a49e15139fad7bf4d8fbe8ff93",
+      "bytes": 10270
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/public-api.ts",
+        "sha256": "8d41a1301df99bcb8b54ef437322431d3910136cf554f90550426d1b80889b00",
+        "bytes": 795
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+        "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+        "bytes": 6980
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+        "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+        "bytes": 603
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+        "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+        "bytes": 24059
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/testing/list-harness-base.ts",
+        "sha256": "c511626638a75dc4ef705e01c706765b6eb90975e42291395144de94794d468f",
+        "bytes": 6954
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+        "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+        "bytes": 68784
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "0d0cf41ce4164a7073c743930889abbd2e3b8016767b7b812ecf30bb1c61f38d",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream MDC List edits add assignment assertions to Angular queries and harness fields and explicitly initialize two selection-list fields to false and null. The legacy class has a separate selection and content projection implementation. Its own _value is assigned through the legacy list lifecycle and its destruction guard changes when the instance tears down. Retain the historical initial state and the owned query and harness types."
+  },
+  "g11_claim": "not-passed"
+}
