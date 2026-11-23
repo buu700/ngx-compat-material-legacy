@@ -368,6 +368,7 @@ class CurrentSassToolReferences:
             historical_runtime_ref = dict(path='compatibility/rc/main-current-historical-runtime-readers-v1.json',sha256='8973aaf89c46c46f789dd1d90f9cabf89de63a7c2331e7943a95189145eaeae4',bytes=3431)
             historical_matrix_ref = dict(path='compatibility/rc/main-current-historical-matrix-readers-v1.json',sha256='134d98612629f22a387f918638e203c2fdc6d57b09e624017bec366e506b4043',bytes=1672)
             tab_motion_ref = dict(path='compatibility/rc/main-current-tab-completion-readers-v1.json',sha256='d6d844983b7c850281763786d36233cbe37bf304d5287e995232fa6960a3b917',bytes=1527)
+            historical_inventory_ref = dict(path='compatibility/rc/main-current-historical-inventory-reader-v1.json',sha256='ec14b11564681e675349003ff4bb3db57f300b1fb69ced70ca2116ca780bae85',bytes=1223)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -676,6 +677,9 @@ class CurrentSassToolReferences:
                 ]),
                 (tab_motion_ref,'main current Tabs motion source inventory transition',[
                     ['compatibility/f10/disposition-ledger/evidence/main-current-tab-completion-behavior-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
+                (historical_inventory_ref,'main current historical inventory reader transition',[
+                    ['scripts/current-inventory-source-subject.mjs'],
                 ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
