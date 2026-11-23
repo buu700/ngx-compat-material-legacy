@@ -278,6 +278,111 @@ def validate_datepicker_live_outputs(snapshot, root, run_path, run, report, bind
     return [assertion_path, *expected]
 
 
+OVERLAY_INHERITED_SHAS = frozenset({
+    "01cc6f3265903cc6c3a58ea4ae5e03c917597e8f", "09df51d8ebb86a3ee76614b6775dd62136660567",
+    "0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af", "1a92e22eff7728d92b6af8834701f78acbb4d2cc",
+    "332f78607b409c7158e7153ef0ed044a09922a99",
+})
+OWNED_TOOLTIP_NATIVE_SHAS = frozenset({
+    "fd416a30e8de0e741ac45f3fb45e695abecf5ded", "01540bb924472fd22276b62a9d72b401a13bfe77",
+    "cdcae54a471906dbccdfbe905520eea855bebc23",
+})
+OVERLAY_LOADED_FILES = frozenset({
+    "scripts/revalidate-overlay-inherited.mjs", "scripts/upstream-overlay-inherited-evidence.mjs",
+    "scripts/upstream-packed-run-evidence.mjs", "scripts/upstream-artifact-behavior-evidence.mjs",
+    "scripts/upstream-inherited-execution-evidence.mjs", "scripts/check-upstream-audit-disposition.mjs",
+    "scripts/rc_acceptance.py", "scripts/inherited-native-profiles.mjs", "scripts/overlay-inherited-native-run.mjs",
+    "scripts/overlay-inherited-browser.mjs", "scripts/overlay-inherited-archive.mjs", "scripts/overlay-inherited-toolchain.mjs",
+    "testing/overlay-inherited/consumer.ts", "testing/overlay-inherited/contracts-fixture.mjs",
+    "compatibility/rc/inherited-native-profiles.json", "compatibility/rc/overlay-inherited-deps-main.json",
+    "compatibility/rc/main-overlay-current-owned-caller-source-v1.json",
+    "compatibility/rc/overlay-inherited-toolchain-main.json",
+    "compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json",
+    "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+})
+
+
+def validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    prefix = assertion_directory("upstream-audit-disposition", invocation) + "/"
+    outputs = report.get("outputs")
+    require(isinstance(outputs, list), "overlay: missing output roster")
+    live_outputs = [row for row in outputs if isinstance(row, dict) and isinstance(row.get("path"), str)
+                    and row["path"].startswith(prefix + "overlay-live-")]
+    ledger_path = "compatibility/f10/disposition-ledger/ledger.json"
+    if binding.get("source_line") != "main" or not (root / ledger_path).is_file():
+        require(not live_outputs, "overlay: live output outside main scope")
+        return []
+    ledger_key = ("repository", ledger_path)
+    ledger = snapshot.json("repository", ledger_path, snapshot.roles.get(ledger_key, "overlay-ledger"))
+    scopes = (
+        ("inherited_execution_evidence", "live-packed-native-overlay", "main-overlay-inherited-native", OVERLAY_INHERITED_SHAS),
+        ("artifact_behavior_evidence", "live-packed-native-owned-tooltip", "artifact-required-individual-behavior", OWNED_TOOLTIP_NATIVE_SHAS),
+    )
+    required = {}
+    for group, execution, proof_kind, shas in scopes:
+        required[group] = {row["sha"] for row in ledger.get("entries", []) if isinstance(row, dict)
+                           and row.get("sha") in shas and isinstance(row.get("individual_proof"), dict)
+                           and row["individual_proof"].get("proof_kind") == proof_kind}
+    if not any(required.values()) and not live_outputs:
+        return []
+    assertion_path = prefix + "disposition-observations.json"
+    assertions = [row for row in outputs if isinstance(row, dict) and row.get("path") == assertion_path]
+    require(len(assertions) == 1, "overlay: expected one disposition assertion")
+    assertion = snapshot.json("run", assertion_path, "assertion-output", assertions[0])
+    require(assertion.get("run_id") == run["run_id"] and assertion.get("invocation_id") == invocation
+            and assertion.get("binding") == binding, "overlay: stale disposition assertion")
+
+    rows = []
+    for group, execution, _, _ in scopes:
+        entries = assertion.get(group)
+        require(isinstance(entries, list), f"overlay: missing {group}")
+        selected = [row for row in entries if isinstance(row, dict) and row.get("execution") == execution]
+        require({row.get("sha") for row in selected} == required[group] and len(selected) == len(required[group]),
+                f"overlay: missing, duplicate or unexpected {group} subject")
+        rows.extend(selected)
+    require(rows and len(live_outputs) == 1, "overlay: expected one shared raw observation")
+    record = live_outputs[0]
+    for row in rows:
+        nonce = row.get("nonce")
+        require(isinstance(nonce, str) and re.fullmatch(r"[a-f0-9]{32}", nonce) and
+                row.get("output") == f"overlay-live-{nonce}.json" and row.get("run_id") == run["run_id"]
+                and row.get("invocation_id") == invocation and row.get("library") == library and
+                record == {"path": prefix + row["output"], "sha256": row.get("sha256"), "bytes": row.get("bytes")},
+                "overlay: wrong raw observation identity")
+    snapshot.checked("run", record, "assertion-output")
+    for path in OVERLAY_LOADED_FILES:
+        key = ("repository", path)
+        if key in snapshot.files:
+            checked_file(root, snapshot.files[key], "overlay existing source identity")
+        else:
+            snapshot.capture("repository", path, "overlay-checker")
+    args = {"root": str(root), "runDir": str(run_path.parent), "record": record, "binding": binding,
+            "runId": run["run_id"], "invocation": invocation, "library": library}
+    completed = subprocess.run(["node", str(root / "scripts/revalidate-overlay-inherited.mjs")],
+                               input=json.dumps(args), text=True, capture_output=True, cwd=root)
+    require(completed.returncode == 0, "overlay: revalidation failed: " + completed.stderr.strip())
+    replay = parse_json_value(completed.stdout.encode(), "overlay revalidation")
+    require(replay.get("ok") is True and replay.get("record") == record, "overlay: wrong revalidated output")
+    contracts = replay.get("contracts")
+    require(isinstance(contracts, list) and all(isinstance(case, dict) for case in contracts),
+            "overlay: missing revalidated contracts")
+    for row in rows:
+        matching = [case for case in contracts if case.get("sha") == row["sha"]]
+        require(row.get("ok") is True and row.get("contracts") == contracts and len(matching) == 1
+                and matching[0].get("baseline") is True and matching[0].get("fault_accepted") is False,
+                "overlay: reported subject differs from re-evaluated observations")
+    stage_inputs = replay.get("validated_run_files")
+    require(isinstance(stage_inputs, list) and len(stage_inputs) >= 5, "overlay: missing staged inputs")
+    seen = set()
+    for item in stage_inputs:
+        require(isinstance(item, dict) and isinstance(item.get("path"), str) and
+                item["path"].startswith(prefix + "overlay-native-") and item["path"] not in seen,
+                "overlay: wrong or duplicate staged input")
+        seen.add(item["path"])
+        snapshot.checked("run", item, "overlay-live-input")
+    return [assertion_path, record["path"]]
+
+
 TABLE_LOADED_FILES = frozenset({
     'scripts/packed-consumer-evidence.mjs',
     'compatibility/rc/inherited-native-profiles.json',
@@ -702,6 +807,8 @@ def evaluate_run(
                 captured = validate_datepicker_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured)
                 captured = validate_table_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel
