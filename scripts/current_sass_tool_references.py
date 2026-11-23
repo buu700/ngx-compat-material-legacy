@@ -308,6 +308,49 @@ class CurrentSassToolReferences:
         self.line = '21.x' if version.startswith('21.') else 'main' if version.startswith('22.') else None
         assert self.line is not None
         if self.line == 'main':
+            browser_tools = json.loads(self._member(dict(path='compatibility/rc/main-chromium-verifier-tool-source-v1.json',
+                sha256='a05e18514502ce83c3a7f51936e1e868f53cd8825e2838744df8bcf7558764c8',bytes=4486)))
+            assert browser_tools['schema_version'] == 1 and browser_tools['line'] == 'main'
+            assert browser_tools['role'] == 'main-chromium-verifier-tool-source-transitions'
+            assert browser_tools['source_scope_only'] is True and browser_tools['artifact_or_audit_admission_granted'] is False
+            browser_paths = [
+                ['scripts/browser-required-cells.mjs','tests/browser-required-chromium-transport.mjs'],
+                ['scripts/checkbox-timer-lifetime-fixture.mjs'],
+                ['compatibility/rc/main-browser-chromium-transport-source-v1.json','scripts/browser-reference-source.mjs',
+                 'scripts/browser-zone-source-successor.mjs','tests/browser_reference_independent_support.py',
+                 'tests/test_browser_reference_independent_metadata.py'],
+            ]
+            additions = {browser_paths[0][1],browser_paths[2][0]}
+            env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
+            def browser_git(*args):
+                return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
+            assert [[row['path'] for row in step['updates']] for step in browser_tools['steps']] == browser_paths
+            preceding = browser_tools['steps'][0]['parent']
+            for transport_step in browser_tools['steps']:
+                parent, commit, updates = (transport_step[key] for key in ('parent','commit','updates'))
+                assert parent == preceding
+                assert browser_git('rev-list','--parents','-n','1',commit).split() == [commit,parent]
+                browser_git('merge-base','--is-ancestor',commit,'HEAD')
+                assert browser_git('diff','--name-only','--no-renames',parent,commit).splitlines() == [
+                    row['path'] for row in updates]
+                for update in updates:
+                    path, before, after = (update[key] for key in ('path','before','after'))
+                    assert after['path'] == path
+                    assert browser_git('log','--format=%H','--reverse',parent+'..HEAD','--',path).splitlines() == [commit]
+                    revisions = (commit,) if before is None else (parent,commit)
+                    source = _git_images(self.root,[dict(commit=revision,path=path) for revision in revisions])
+                    current = source[commit,path]
+                    _matches(current,after)
+                    assert self._read(path) == current
+                    if before is None:
+                        assert path in additions and not browser_git('ls-tree','--name-only',parent,'--',path)
+                    else:
+                        assert before['path'] == path and path not in additions and path not in self._verifier_sass_readers
+                        old = source[parent,path]
+                        _matches(old,before)
+                        self._verifier_sass_readers[path] = (before,after,old,current,parent,[commit],
+                            {before['sha256']:(before,old,parent)})
+                preceding = commit
             packet = json.loads(self._member(dict(path='compatibility/rc/main-browser-fixture-reader-continuation-v1.json',
                 sha256='a293f5539eda3f03c815daf673668d801b0a19351411ba7abab74520ee8a6c92', bytes=2887)))
             assert packet['role'] == 'main-current-browser-fixture-reader-continuation'
@@ -324,7 +367,7 @@ class CurrentSassToolReferences:
                 before, after = update['before'], update['after']
                 path = before['path']
                 assert path == after['path']
-                assert git('log', '--format=%H', '--reverse', parent + '..HEAD', '--', path).splitlines() == update['commits']
+                assert git('log', '--format=%H', '--reverse', parent+'..'+self._tool_history_end(path), '--', path).splitlines() == update['commits']
                 old, current = source[parent, path], source[commit, path]
                 _matches(old, before)
                 _matches(current, after)
