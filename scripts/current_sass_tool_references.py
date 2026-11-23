@@ -513,6 +513,14 @@ class CurrentSassToolReferences:
             assert tooltip_css_ledger['before'] == tooltip_ledger['step']['after']
             assert len(tooltip_css_ledger['step']['changed_sha_ids']) == 2
             disposition_ledger['steps'].append(tooltip_css_ledger['step'])
+            tooltip_aria = json.loads(self._member(dict(path='compatibility/rc/main-current-tooltip-aria-verifier-programs-v1.json',
+                sha256='9724e81988bc488fd18b7a2d4266b1e76a1b1f760021e592dd3ea1eccc1a58e3', bytes=3097)))
+            assert tooltip_aria['schema_version'] == 1 and tooltip_aria['line'] == 'main'
+            assert tooltip_aria['role'] == 'main-current-tooltip-aria-verifier-programs'
+            assert tooltip_aria['source_only'] is True and tooltip_aria['artifact_or_audit_admission_granted'] is False
+            assert tooltip_aria['before'] == tooltip_css_ledger['step']['after']
+            assert tooltip_aria['step']['changed_sha_ids'] == ['fd416a30e8de0e741ac45f3fb45e695abecf5ded']
+            disposition_ledger['steps'].append(tooltip_aria['step'])
             current_review_ref = dict(path='compatibility/rc/main-current-build-and-test-review-programs-v1.json',
                 sha256='b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71', bytes=3455)
             current_review_raw = self._member(current_review_ref)
@@ -637,7 +645,22 @@ class CurrentSassToolReferences:
             for ref in verifier['resources']:
                 current = _git_images(self.root,[dict(commit=tip,path=ref['path'])])[tip,ref['path']]
                 assert self._member(ref) == current
-            for program in verifier['programs']:
+            aria_programs = [row['path'] for row in tooltip_aria['programs']]
+            assert aria_programs == ['scripts/overlay-inherited-native-run.mjs',
+                'scripts/upstream-artifact-behavior-evidence.mjs', 'scripts/upstream-overlay-inherited-evidence.mjs']
+            aria_commit, aria_parent, aria_inputs = (tooltip_aria['step'][key] for key in ('commit','parent','evidence'))
+            aria_paths = sorted([tooltip_aria['before']['path'], *aria_programs, *(ref['path'] for ref in aria_inputs)])
+            assert admission_git('diff','--name-only','--no-renames',aria_parent,aria_commit).splitlines() == aria_paths
+            verifier_programs = {row['path']: row for row in verifier['programs']}
+            for row in tooltip_aria['programs']:
+                path, before, after = (row[key] for key in ('path','before','after'))
+                previous = verifier_programs.get(path)
+                if previous:
+                    assert previous['steps'][-1]['after'] == before
+                step = dict(commit=aria_commit,parent=aria_parent,before=before,after=after)
+                verifier_programs[path] = dict(path=path,before=previous['before'] if previous else before,
+                    steps=[*(previous['steps'] if previous else []),step])
+            for program in verifier_programs.values():
                 path,before,steps = (program[key] for key in ('path','before','steps'))
                 assert before['path'] == path and steps
                 commits = [step['commit'] for step in steps]

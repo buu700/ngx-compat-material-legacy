@@ -433,6 +433,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(tooltipCssLedger.before,tooltipLedger.step.after);
   assert.equal(tooltipCssLedger.step.changed_sha_ids.length,2);
   dispositionLedger.steps.push(tooltipCssLedger.step);
+  const tooltipAria=JSON.parse(member({path:'compatibility/rc/main-current-tooltip-aria-verifier-programs-v1.json',
+   sha256:'9724e81988bc488fd18b7a2d4266b1e76a1b1f760021e592dd3ea1eccc1a58e3',bytes:3097}));
+  assert.equal(tooltipAria.schema_version,1);
+  assert.equal(tooltipAria.role,'main-current-tooltip-aria-verifier-programs');
+  assert.equal(tooltipAria.line,'main');
+  assert.equal(tooltipAria.source_only,true);
+  assert.equal(tooltipAria.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(tooltipAria.before,tooltipCssLedger.step.after);
+  assert.deepEqual(tooltipAria.step.changed_sha_ids,['fd416a30e8de0e741ac45f3fb45e695abecf5ded']);
+  dispositionLedger.steps.push(tooltipAria.step);
   const currentReviewRef={path:'compatibility/rc/main-current-build-and-test-review-programs-v1.json',
    sha256:'b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71',bytes:3455};
   const currentReview=JSON.parse(member(currentReviewRef));
@@ -559,7 +569,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const current=gitImages(root,[{commit:verifier.tip,path:ref.path}]).get(verifier.tip+':'+ref.path);
    assert.ok(equalBytes(member(ref),current));
   }
-  for(const {path,before,steps} of verifier.programs){
+  const ariaPrograms=tooltipAria.programs.map(row=>row.path);
+  assert.deepEqual(ariaPrograms,['scripts/overlay-inherited-native-run.mjs',
+   'scripts/upstream-artifact-behavior-evidence.mjs','scripts/upstream-overlay-inherited-evidence.mjs']);
+  const {commit:ariaCommit,parent:ariaParent,evidence:ariaInputs}=tooltipAria.step;
+  const ariaPaths=[tooltipAria.before.path,...ariaPrograms,...ariaInputs.map(ref=>ref.path)].sort();
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',ariaParent,ariaCommit]).toString().trim().split('\n'),ariaPaths);
+  const verifierPrograms=new Map(verifier.programs.map(row=>[row.path,row]));
+  for(const row of tooltipAria.programs){
+   const previous=verifierPrograms.get(row.path);
+   if(previous)assert.deepEqual(previous.steps.at(-1).after,row.before);
+   const step={commit:ariaCommit,parent:ariaParent,before:row.before,after:row.after};
+   verifierPrograms.set(row.path,{path:row.path,before:previous?.before??row.before,steps:[...(previous?.steps??[]),step]});
+  }
+  for(const {path,before,steps} of verifierPrograms.values()){
    assert.equal(before.path,path);
    assert.ok(steps.length);
    const commits=steps.map(step=>step.commit);
