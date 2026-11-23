@@ -319,6 +319,8 @@ class CurrentSassToolReferences:
                 sha256='a5ff04c6b2b8fc135d48a9c3916aba0675af947a51e227b0be1434e9ad0c3cdb',bytes=1098)
             form_label_ref = dict(path='compatibility/rc/main-form-field-label-lifetime-verifier-tool-source-v1.json',
                 sha256='58df724f9025d44085b2a28224a372e065274bd6f0425ecf52f1de7cadc1d4ae',bytes=9392)
+            form_owner_ref = dict(path='compatibility/rc/main-form-field-label-current-source-owners-v1.json',
+                sha256='95b487fd02e7e76261a1139a66dba0a038757ab3db54055b8e7316e2ca41cfd1',bytes=3261)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -372,6 +374,17 @@ class CurrentSassToolReferences:
                     ],
                     ['projects/ngx-material-legacy/legacy-input/input.spec.ts'],
                 ]),
+                (form_owner_ref,'main-form-field-label-current-source-owners-transition',[
+                    [
+                     'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',
+                     'scripts/current-tool-matrix-source.mjs',
+                     'scripts/current_tool_matrix_source.py',
+                    ],
+                    [
+                     'scripts/main-sass-graph-successor-v2.mjs',
+                     'scripts/main_sass_graph_successor_v2.py',
+                    ],
+                ]),
             )
             additions = {'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -382,7 +395,8 @@ class CurrentSassToolReferences:
                 'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-2.gz',
                 'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-3.gz',
                 'compatibility/rc/qualification/api-form-field-label-lifetime-v1/transition.json',
-                'scripts/api-form-field-label-lifetime-image.mjs'}
+                'scripts/api-form-field-label-lifetime-image.mjs',
+                'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json'}
             env = dict(PATH=os.environ['PATH'],GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_TERMINAL_PROMPT='0')
             def browser_git(*args):
                 return subprocess.check_output(['git','--no-replace-objects',*args],cwd=self.root,env=env,text=True).strip()
@@ -918,7 +932,7 @@ class CurrentSassToolReferences:
                 path, base, before, steps = (update[key] for key in ('path', 'base', 'before', 'steps'))
                 assert before['path'] == path and steps and path not in self._terminal_sass_readers
                 commits = [step['commit'] for step in steps]
-                assert admission_git('log', '--format=%H', '--reverse', base + '..HEAD', '--', path).splitlines() == commits
+                assert admission_git('log', '--format=%H', '--reverse', base + '..' + self._tool_history_end(path), '--', path).splitlines() == commits
                 requests = [dict(commit=base, path=path)]
                 for step in steps:
                     requests.extend([dict(commit=step['parent'], path=path), dict(commit=step['commit'], path=path)])
@@ -938,7 +952,7 @@ class CurrentSassToolReferences:
                         archived_bytes = next((image for identity,image in fixture_comparisons if identity == ref),None)
                         evidence_bytes = self._member(ref) if archived_bytes is None else archived_bytes
                         assert evidence_bytes == images[commit, ref['path']]
-                assert self._read(path) == current
+                assert self._member(steps[-1]['after']) == current
                 self._terminal_sass_readers[path] = (before, after, old, current, base)
                 self._terminal_reader_commits[path] = commits
 
@@ -2880,6 +2894,9 @@ class CurrentSassToolReferences:
             assert matrix_next['transitions'][1]['before'] == MATRIX_OWNER
             matrix_before, matrix_current, _, _, _ = self._terminal_sass_readers[matrix_paths[1]]
             assert matrix_before == form_field_programs[matrix_paths[1]][0]['after']
+            matrix_continuation = self._verifier_sass_readers.get(matrix_paths[1])
+            if matrix_continuation:
+                matrix_current = matrix_continuation[1]
             owner_raw = _physical(self.root, MATRIX_OWNER['path']); _matches(owner_raw, matrix_current)
             local_path = Path(__file__).with_name('current_tool_matrix_source.py'); local_raw = local_path.read_bytes(); _matches(local_raw, matrix_current)
             spec = importlib.util.spec_from_file_location('_current_tool_matrix_source_guard', local_path)

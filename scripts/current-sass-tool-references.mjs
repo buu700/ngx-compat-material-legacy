@@ -167,6 +167,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const terminalSassReaders = new Map();
  const verifierSassReaders = new Map();
  const buildInputPaths = [];
+ let formMatrixEntrypointSha;
  let matrixControl;
  const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? verifierSassReaders.get(path)?.base ?? 'HEAD';
  const read=path=>{
@@ -248,6 +249,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'a5ff04c6b2b8fc135d48a9c3916aba0675af947a51e227b0be1434e9ad0c3cdb',bytes:1098};
   const formLabelRef={path:'compatibility/rc/main-form-field-label-lifetime-verifier-tool-source-v1.json',
    sha256:'58df724f9025d44085b2a28224a372e065274bd6f0425ecf52f1de7cadc1d4ae',bytes:9392};
+  const formOwnerRef={path:'compatibility/rc/main-form-field-label-current-source-owners-v1.json',
+   sha256:'95b487fd02e7e76261a1139a66dba0a038757ab3db54055b8e7316e2ca41cfd1',bytes:3261};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -301,6 +304,17 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
     ['projects/ngx-material-legacy/legacy-input/input.spec.ts'],
    ]],
+   [formOwnerRef,'main-form-field-label-current-source-owners-transition',[
+    [
+     'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',
+     'scripts/current-tool-matrix-source.mjs',
+     'scripts/current_tool_matrix_source.py',
+    ],
+    [
+     'scripts/main-sass-graph-successor-v2.mjs',
+     'scripts/main_sass_graph_successor_v2.py',
+    ],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -311,7 +325,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-2.gz',
    'compatibility/rc/qualification/api-form-field-label-lifetime-v1/prior-3.gz',
    'compatibility/rc/qualification/api-form-field-label-lifetime-v1/transition.json',
-   'scripts/api-form-field-label-lifetime-image.mjs']);
+   'scripts/api-form-field-label-lifetime-image.mjs',
+   'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
   const frames=new Map();
@@ -320,6 +335,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    const packet=JSON.parse(member(ref));
    assert.equal(packet.schema_version,1);
    assert.equal(packet.role,role);
+   if(ref===formOwnerRef){
+    assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
+    formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
+   }
    assert.equal(packet.line,'main');
    assert.equal(packet.source_scope_only,true);
    assert.equal(packet.artifact_or_audit_admission_granted,false);
@@ -867,7 +886,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(steps.length);
    assert.ok(!terminalSassReaders.has(path));
    const commits=steps.map(({commit})=>commit);
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',base+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',base+'..'+toolHistoryEnd(path),'--',path])
     .toString().trim().split('\n'),commits);
    const old=gitImages(root,[{commit:base,path}]).get(base+':'+path);
    matches(old,before);
@@ -885,7 +904,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      assert.ok(equalBytes(bytes,images.get(commit+':'+ref.path)));
     }
    }
-   assert.ok(equalBytes(read(path),current));
+   assert.ok(equalBytes(member(steps.at(-1).after),current));
    terminalSassReaders.set(path,{before,after:steps.at(-1).after,old,current,base,commits});
   }
 
@@ -2182,13 +2201,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(matrixNext.transitions[0].before, MATRIX_OWNER);
   const matrixProgram=terminalSassReaders.get(matrixPaths[0]);
   assert.deepEqual(matrixProgram.before,formFieldPrograms.get(matrixPaths[0]).after);
-  const matrixCurrent=matrixProgram.after;
+  const matrixCurrent=verifierSassReaders.get(matrixPaths[0])?.after??matrixProgram.after;
   const ownFile = readFileSync(fileURLToPath(new URL('./current-tool-matrix-source.mjs', import.meta.url)));
   matches(ownFile, matrixCurrent);
   const loaded = requireLocal('./current-tool-matrix-source.mjs');
   assert.ok(Object.isFrozen(loaded.currentToolMatrixSourceLoadedImage));
   assert.deepEqual(loaded.currentToolMatrixSourceLoadedImage, matrixCurrent);
-  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), matrixControl.js_factory_sha256);
+  assert.equal(hash(functionToString.call(loaded.currentToolMatrixSource)), formMatrixEntrypointSha??matrixControl.js_factory_sha256);
   matrixOwner = loaded.currentToolMatrixSource({root, read});
   assert.equal(matrixOwner.line, 'main');
   const domain=JSON.parse(member(DOMAIN_PACKET));assert.equal(domain.schema_version,1);assert.equal(domain.role,'current-tool-domain-source-successor');assert.equal(domain.line,'main');assert.equal(domain.source_scope_only,true);assert.equal(domain.historical_programs_executed,false);assert.equal(domain.artifact_or_audit_admission_granted,false);
