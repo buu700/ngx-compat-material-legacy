@@ -14,6 +14,7 @@ import {
   API_FORM_FIELD_LABEL_LIFETIME_SHA, LABEL_LIFETIME_BUNDLE_SHA,
   LABEL_LIFETIME_MAP_SHA, LABEL_LIFETIME_SOURCE_SHA,
 } from './api-form-field-label-lifetime-image.mjs';
+import {API_DIALOG_CLOSE_ARIA_SHA} from './api-dialog-close-aria-image.mjs';
 
 export const API_COMBINED_FORM_FIELD_PEER_STATE_SHA =
   '2ee8c6cc4c85034def2071a2b345b50dd9dcc594ddc6d6549522142ec01bab7e';
@@ -89,7 +90,7 @@ export function isFormFieldPeerStateArtifact(sha256) {
 }
 
 export function formFieldPeerArtifactImage(sha256) {
-  if (sha256 === API_FORM_FIELD_LABEL_LIFETIME_SHA) {
+  if (sha256 === API_FORM_FIELD_LABEL_LIFETIME_SHA || sha256 === API_DIALOG_CLOSE_ARIA_SHA) {
     return {bundle: LABEL_LIFETIME_BUNDLE_SHA, sourceMap: LABEL_LIFETIME_MAP_SHA,
       source: LABEL_LIFETIME_SOURCE_SHA};
   }

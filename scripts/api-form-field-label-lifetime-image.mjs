@@ -76,12 +76,9 @@ function verifyMaps(previous, current, sourceProof) {
   assert.ok(current.get(declarations).equals(previous.get(declarations)));
 }
 
-/** Authenticate the current extraction and the exact predecessor of its three changed Form Field members. */
-export function qualifyFormFieldLabelLifetimeArchive(archive, packageRoot) {
+/** Authenticate the Form Field successor and its three changed members. */
+export function verifyFormFieldLabelLifetimeMembers(files) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(hash(archive), API_FORM_FIELD_LABEL_LIFETIME_SHA);
-    assert.equal(archive.length, 1167248);
     const raw = readEvidenceMember(root, directory + '/transition.json');
     assert.equal(hash(raw), '74c70fd3c68f331ea0d3ff50e21ff2a0bc6bdc0964496769ac4f175bc36135e9');
     const packet = JSON.parse(raw);
@@ -94,8 +91,7 @@ export function qualifyFormFieldLabelLifetimeArchive(archive, packageRoot) {
     assert.deepEqual(packet.current, {sha256: API_FORM_FIELD_LABEL_LIFETIME_SHA, bytes: 1167248, members: 550});
     assert.equal(packet.unchanged_members, 547);
     assert.deepEqual(packet.changed.map(row => row.path), changed);
-    const files = combinedTarMembers(archive, packet.current.members);
-    if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+    assert.equal(files.size, packet.current.members);
     const previous = new Map(files);
     for (const [index, row] of packet.changed.entries()) {
       assert.equal(row.predecessor_image.path, directory + '/prior-' + (index + 1) + '.gz');
@@ -113,6 +109,19 @@ export function qualifyFormFieldLabelLifetimeArchive(archive, packageRoot) {
     assert.equal(verifyPackageDocumentationMembers(previous), true);
     field.assertPhysical();
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export function qualifyFormFieldLabelLifetimeArchive(archive, packageRoot) {
+  try {
+    assert.ok(Buffer.isBuffer(archive));
+    assert.equal(hash(archive), API_FORM_FIELD_LABEL_LIFETIME_SHA);
+    assert.equal(archive.length, 1167248);
+    const files = combinedTarMembers(archive, 550);
+    if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+    return verifyFormFieldLabelLifetimeMembers(files);
   } catch {
     return false;
   }
