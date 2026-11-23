@@ -43,7 +43,7 @@ class ProgressCspAdmissionTests(unittest.TestCase):
                 for packed in [None, 0, 7]:
                     codes = {key: value for key, value in [('browser-matrix', browser), ('packed-consumer', packed)] if value is not None}
                     active = SimpleNamespace(run_dir=Path(temp), manifest={'run_id': 'synthetic'}, binding={'fixture_only': True},
-                        exit_codes=codes, invocations={key: 'captured-' + key for key in codes},
+                        exit_codes=codes, invocations={key: 'captured-' + key for key in codes}, outputs={},
                         invocation=lambda check_id: 'captured-upstream', record_exit=lambda check_id, code: None)
                     with patch.object(verify, 'ACTIVE_RUN', active), patch.dict(os.environ, {'RC_UPSTREAM_BROWSER_MATRIX': 'forged'}), \
                             patch.object(verify.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as child:

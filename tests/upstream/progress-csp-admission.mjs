@@ -95,17 +95,36 @@ for (const [index, sha] of PROGRESS_CSP_SHAS.entries()) {
   const raw = runtime => observation.closeout_diagnostics[runtime].observation;
   try {
     assert.equal(check().ok, true, JSON.stringify(check())); helperCases++;
+    const diagnosticPath = `evidence/browser-matrix/${browserExecution.invocation_id}/browser-diagnostics.json`;
+    const diagnostic = {schema_version: 1, check_id: 'browser-matrix',
+      role: 'diagnostic browser-matrix detail; acceptance is the coordinator report',
+      g10_claim: 'not-passed', derived_cases: ids.length, closeout_diagnostics: observation.closeout_diagnostics,
+      hydration_replay: observation.hydration_replay, webkit_backend: observation.webkit_backend,
+      safari_certification: observation.safari_certification};
+    function attachDiagnostic(value) {
+      f.runPut(diagnosticPath, value);
+      const bytes = readFileSync(join(f.runDir, diagnosticPath));
+      report.outputs = [report.outputs[0], {path: diagnosticPath, sha256: hash(bytes), bytes: bytes.length}];
+      f.runPut('reports/browser-matrix.json', report);
+    }
+    attachDiagnostic(diagnostic);
+    assert.equal(check().ok, true, JSON.stringify(check())); helperCases++;
+    f.runPut(diagnosticPath, {...diagnostic, derived_cases: 0});
+    assert.match(check().detail, /diagnostic bytes\/hash mismatch/); helperCases++;
+    attachDiagnostic({...diagnostic, derived_cases: 0});
+    assert.match(check().detail, /wrong browser diagnostic subject/); helperCases++;
+    reset();
     for (const runtime of ['zoneful', 'zoneless']) {
       for (const mutate of badProgress) {negative('raw-progress-' + runtime, () => mutate(raw(runtime).progress_csp), /insufficient .* observations/); semanticCases++;}
       for (const [field, value] of [['schema_version', 2], ['tarball_sha256', '0'.repeat(64)], ['error', 'fixture'], ['browser', 'Firefox/130'],
         ['zoneless', runtime !== 'zoneless'], ['bundle_has_zone', runtime === 'zoneless'], ['zone_global', 'object'], ['angular_zone_entered', runtime === 'zoneless']])
-        negative(runtime + '-raw-' + field, () => {raw(runtime)[field] = value;}, /native progress identity/);
-      negative(runtime + '-missing-raw', () => {delete observation.closeout_diagnostics[runtime].observation;}, /native progress identity/);
+        negative(runtime + '-raw-' + field, () => {raw(runtime)[field] = value;}, /native identity/);
+      negative(runtime + '-missing-raw', () => {delete observation.closeout_diagnostics[runtime].observation;}, /native identity/);
       negative(runtime + '-core', () => {raw(runtime).core_high_contrast.forced_colors.fallback.final_connected = true;}, /insufficient .* observations/);
       for (const [field, value] of [['status', 'not-run'], ['exit_code', 1], ['artifact_bound', false], ['runtime_passed', false],
         ['acceptance_credit', true], ['progress_csp_passed', false], ['core_high_contrast_passed', false], ['report', 'reports/foreign.json']])
-        negative(runtime + '-summary-' + field, () => {observation.closeout_diagnostics[runtime][field] = value;}, /native progress diagnostic/);
-      negative(runtime + '-missing', () => {delete observation.closeout_diagnostics[runtime];}, /both native progress runtimes/);
+        negative(runtime + '-summary-' + field, () => {observation.closeout_diagnostics[runtime][field] = value;}, /native diagnostic/);
+      negative(runtime + '-missing', () => {delete observation.closeout_diagnostics[runtime];}, /both native runtimes/);
     }
     for (const field of ['run_id', 'invocation_id', 'exit_code']) negative('captured-browser-' + field,
       () => {f.request.browserExecution[field] = field === 'exit_code' ? 3 : 'foreign';}, /coordinator-observed|report subject/);
