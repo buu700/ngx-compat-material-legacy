@@ -955,7 +955,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   for (const ref of currentInventory.live_owner_support) {
    const runtime=nodeSassReaders.get(ref.path);
    if(runtime)assert.deepEqual(ref,runtime.before);
-   assert.deepEqual(inventoryBound.get(ref.path),terminalSassReaders.get(ref.path)?.after ?? runtime?.after ?? ref);
+   assert.deepEqual(inventoryBound.get(ref.path),
+    verifierSassReaders.get(ref.path)?.after ?? terminalSassReaders.get(ref.path)?.after ?? runtime?.after ?? ref);
   }
   const retainedBidi = currentInventory.retained_bidi_successor;
   assert.deepEqual(inventoryBound.get(retainedBidi.path), retainedBidi);
