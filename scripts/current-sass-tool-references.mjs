@@ -165,8 +165,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map(), nodeApiReaders=new Map(), nodeSassReaders=new Map();
  const nodeReader = path => nodeApiReaders.get(path) ?? nodeSassReaders.get(path);
  const terminalSassReaders = new Map();
+ const verifierSassReaders = new Map();
  let matrixControl;
- const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? 'HEAD';
+ const toolHistoryEnd = path => terminalSassReaders.get(path)?.base ?? verifierSassReaders.get(path)?.base ?? 'HEAD';
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -176,7 +177,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.ok(equalBytes(actual,readEvidenceMember(root,path)),'current tool changed during callback '+path);return actual;
  };
  const member=ref=>{
-  const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path) ?? formFieldAdmission.get(ref.path);
+  let raw=read(ref.path);
+  const verifier=verifierSassReaders.get(ref.path);
+  if(verifier){
+   matches(raw,verifier.after);
+   if(ref.sha256===verifier.after.sha256){matches(raw,ref);return raw;}
+   const comparison=verifier.comparisons.get(ref.sha256);
+   if(comparison){matches(comparison.bytes,ref);return Buffer.from(comparison.bytes);}
+   raw=verifier.old;
+  }
+  const reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path) ?? formFieldAdmission.get(ref.path);
   const terminal = terminalSassReaders.get(ref.path);
   if (terminal) {
    matches(raw,terminal.after);
@@ -512,6 +522,47 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(equalBytes(member(after),current));
    nodeApiReaders.set(path,{before,after,old,current,commit:apiCommit});
   }
+  const verifier=JSON.parse(member({path:'compatibility/rc/main-current-sass-and-overlay-verifier-programs-v1.json',
+   sha256:'4650a164eb241c20bf57cc93d61c11802af15f25169c20b9ae740edb4b30083b',bytes:12134}));
+  assert.equal(verifier.schema_version,1);
+  assert.equal(verifier.role,'Current main Sass and inherited Overlay verification source programs');
+  assert.equal(verifier.line,'main');
+  assert.equal(verifier.source_only,true);
+  assert.equal(verifier.artifact_or_audit_admission_granted,false);
+  inventoryGit(['merge-base','--is-ancestor',verifier.base,verifier.tip]);
+  inventoryGit(['merge-base','--is-ancestor',verifier.tip,'HEAD']);
+  const verifierPaths=[...verifier.programs,...verifier.resources].map(row=>row.path);
+  assert.equal(new Set(verifierPaths).size,16);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',verifier.base,verifier.tip]).toString().trim().split('\n'),
+   [...verifierPaths].sort());
+  for(const ref of verifier.resources){
+   const current=gitImages(root,[{commit:verifier.tip,path:ref.path}]).get(verifier.tip+':'+ref.path);
+   assert.ok(equalBytes(member(ref),current));
+  }
+  for(const {path,before,steps} of verifier.programs){
+   assert.equal(before.path,path);
+   assert.ok(steps.length);
+   const commits=steps.map(step=>step.commit);
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',verifier.base+'..HEAD','--',path])
+    .toString().trim().split('\n'),commits);
+   const images=gitImages(root,[{commit:verifier.base,path},...steps.flatMap(step=>[
+    {commit:step.parent,path},{commit:step.commit,path}])]);
+   const old=images.get(verifier.base+':'+path),comparisons=new Map();
+   matches(old,before);
+   let current=old,prior=before;
+   for(const step of steps){
+    assert.equal(inventoryGit(['rev-list','--parents','-n','1',step.commit]).toString().trim(),step.commit+' '+step.parent);
+    assert.deepEqual(step.before,prior);
+    assert.ok(equalBytes(current,images.get(step.parent+':'+path)));
+    comparisons.set(prior.sha256,{ref:prior,bytes:current,commit:step.parent});
+    current=images.get(step.commit+':'+path);
+    assert.equal(step.after.path,path);
+    matches(current,step.after);
+    prior=step.after;
+   }
+   assert.ok(equalBytes(read(path),current));
+   verifierSassReaders.set(path,{before,after:prior,old,current,base:verifier.base,commits,comparisons});
+  }
   const terminal = JSON.parse(member({path:'compatibility/rc/main-current-sass-terminal-verification-programs-v1.json',
    sha256:'487ef5a6d8d2fa71d8523a35e24a0577e055dedaa92c438d23783a42c09aa44f',bytes:10825}));
   assert.equal(terminal.schema_version,1);
@@ -531,11 +582,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   for (const {path,before,after,commits} of terminalPrograms) {
    assert.equal(before.path,path);
    assert.equal(after.path,path);
-   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',terminalBase+'..HEAD','--',path])
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',terminalBase+'..'+(verifierSassReaders.get(path)?.base ?? 'HEAD'),'--',path])
     .toString().trim().split('\n'),commits);
    const old=terminalImages.get(terminalBase+':'+path),current=terminalImages.get(terminalTip+':'+path);
    matches(old,before);matches(current,after);
-   assert.ok(equalBytes(read(path),current));
+   assert.ok(equalBytes(member(after),current));
    terminalSassReaders.set(path,{before,after,old,current,base:terminalBase,commits});
   }
 
@@ -918,6 +969,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      intermediate.push({commit:qualifiedHistory.at(-1),ref:qualifiedAfter});
      qualifiedHistory=[...qualifiedHistory,...terminal.commits];
      qualifiedAfter=terminal.after;
+    }
+    const verifier=verifierSassReaders.get(path);
+    if(verifier){
+     assert.deepEqual(qualifiedAfter,verifier.before);
+     for(const {ref,commit} of verifier.comparisons.values())intermediate.push({ref,commit});
+     qualifiedHistory=[...qualifiedHistory,...verifier.commits];
+     qualifiedAfter=verifier.after;
     }
     assert.deepEqual(inventoryGit(['log', '--format=%H', '--reverse', `${base}..HEAD`, '--', path])
       .toString().trim().split('\n'), qualifiedHistory);
@@ -2115,7 +2173,8 @@ assert.deepEqual(v4.product_paths,[]);
   const prior={path,...row.after};
   const later=terminalSassReaders.get(path);
   if(later)assert.deepEqual(later.before,after,'terminal source must continue the Node runtime input '+path);
-  assert.ok([before,after,later?.after].some(ref=>isDeepStrictEqual(prior,ref)),'Node runtime input continuity '+path);
+  assert.ok([before,after,later?.after,verifierSassReaders.get(path)?.after].some(ref=>isDeepStrictEqual(prior,ref)),
+   'Node runtime input continuity '+path);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
@@ -2123,8 +2182,18 @@ assert.deepEqual(v4.product_paths,[]);
   const row=rows.get(path);
   if(!row)continue;
   const prior={path,...row.after};
-  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Sass terminal input continuity '+path);
+  assert.ok([before,after,verifierSassReaders.get(path)?.after].some(ref=>isDeepStrictEqual(prior,ref)),
+   'Sass terminal input continuity '+path);
   addIdentity(row,before,old);addIdentity(row,after,current);
+  row.after={sha256:after.sha256,bytes:after.bytes};
+ }
+ for(const [path,{before,after,current,comparisons}] of verifierSassReaders){
+  const row=rows.get(path);
+  if(!row)continue;
+  const prior={path,...row.after};
+  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Sass verifier program continuity '+path);
+  for(const {ref,bytes} of comparisons.values())addIdentity(row,ref,bytes);
+  addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
  for(const row of rows.values())member({path:row.path,...row.after});
