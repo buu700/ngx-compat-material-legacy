@@ -359,6 +359,8 @@ class CurrentSassToolReferences:
             slider_scope_reader_ref = dict(path='compatibility/rc/main-current-slider-scope-readers-v1.json',sha256='32b5d305fd6223cf7289043eda6edb0e8ae16e2099252e5f130035c2f401f613', bytes=2780)
             dialog_consolidation_ref = dict(path='compatibility/rc/main-current-dialog-consolidation-readers-v1.json',
                 sha256='16b4e0a9367253eb96d4b727be97d3ddfa7b816bac65bf02324db14f8651845f', bytes=5060)
+            chip_scope_ref = dict(path='compatibility/rc/main-current-chip-scope-readers-v1.json',
+                sha256='fdd055b25a25ca1adf924f457743966ca225658f40b78dde2cab5855d833c506', bytes=3375)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -639,8 +641,16 @@ class CurrentSassToolReferences:
                     ['tests/test_retained_validator_program_source.py'],
                     ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (chip_scope_ref,'main current Chip source verifier transitions',[
+                    ['compatibility/rc/main-retained-chip-exclusion-reports-v3.json','compatibility/rc/main-retained-modern-chip-source-v3.json',
+                     'scripts/chip-focus-source-epoch.mjs','scripts/upstream-modern-chip-scope.mjs'],
+                    ['compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v3.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/rc/main-retained-chip-exclusion-reports-v3.json',
+                'compatibility/rc/main-retained-modern-chip-source-v3.json',
+                'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v3.json',
                 'compatibility/rc/main-current-slider-source-continuation-v2.json',
                 'compatibility/rc/packed-upstream-source-slider-destroy-main-current-v3.json',
                 'compatibility/rc/packed-upstream-source-slider-input-main-current-v3.json',
