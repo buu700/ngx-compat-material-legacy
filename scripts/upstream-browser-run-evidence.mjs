@@ -46,7 +46,11 @@ export function validateBrowserMatrixRun({root, request}) {
     for (const field of ['failed_case_ids', 'skipped_case_ids', 'unresolved_case_ids', 'exceptions'])
       demand(Array.isArray(report[field]) && report[field].length === 0, 'unresolved browser ' + field);
     const relative = `evidence/browser-matrix/${execution.invocation_id}/browser-observations.json`;
-    demand(Array.isArray(report.outputs) && report.outputs.length === 1 && report.outputs[0].path === relative, 'wrong browser assertion ownership');
+    const diagnosticPath = `evidence/browser-matrix/${execution.invocation_id}/browser-diagnostics.json`;
+    demand(Array.isArray(report.outputs) && [1, 2].includes(report.outputs.length)
+      && report.outputs[0].path === relative
+      && (report.outputs.length === 1 || report.outputs[1].path === diagnosticPath),
+      'wrong browser assertion ownership');
     const output = report.outputs[0], bytes = readEvidenceMember(runDir, relative);
     demand(/^[0-9a-f]{64}$/.test(output.sha256) && Number.isSafeInteger(output.bytes) && output.bytes > 0
       && bytes.length === output.bytes && hash(bytes) === output.sha256, 'browser assertion bytes/hash mismatch');
@@ -56,6 +60,20 @@ export function validateBrowserMatrixRun({root, request}) {
       && observation.library_sha256 === packed.library.sha256 && observation.source_clean === true
       && observation.source_commit === binding.source_commit && observation.source_tree === binding.source_tree,
       'wrong browser assertion subject');
+    if (report.outputs.length === 2) {
+      const reference = report.outputs[1];
+      const raw = readEvidenceMember(runDir, diagnosticPath);
+      demand(raw.length === reference.bytes && hash(raw) === reference.sha256, 'browser diagnostic bytes/hash mismatch');
+      const diagnostic = JSON.parse(raw);
+      demand(diagnostic.schema_version === 1 && diagnostic.check_id === 'browser-matrix'
+        && diagnostic.role === 'diagnostic browser-matrix detail; acceptance is the coordinator report'
+        && diagnostic.g10_claim === 'not-passed' && diagnostic.derived_cases === expected.length
+        && isDeepStrictEqual(diagnostic.closeout_diagnostics, observation.closeout_diagnostics)
+        && isDeepStrictEqual(diagnostic.hydration_replay, observation.hydration_replay)
+        && diagnostic.webkit_backend === observation.webkit_backend
+        && diagnostic.safari_certification === observation.safari_certification,
+        'wrong browser diagnostic subject');
+    }
     demand(Array.isArray(report.case_results) && sameIds(report.case_results.map(row => row?.case_id), expected)
       && report.case_results.every(row => row.result === 'pass' && row.kind === 'assertion' && isDeepStrictEqual(row.output_paths, [relative])),
       'incomplete browser report assertions');
