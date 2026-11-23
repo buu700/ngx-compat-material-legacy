@@ -1130,6 +1130,30 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  assert.ok(!lateImages.has(browserCapture.path));
  lateImages.set(browserCapture.path, {update: browserCapture, before: browserCaptureBefore, after: browserCaptureAfter});
+ const autocompleteControlRef={path:'compatibility/rc/qualification/api-autocomplete-control-state-v1/transition.json',
+  sha256:'73ae712bb60c5e1a16bce099cbf553ab6f32d8ca1a6c7f808fbb7231b83e8d31',bytes:2887};
+ const autocompleteControlRaw=physical(autocompleteControlRef.path);
+ check(autocompleteControlRaw,autocompleteControlRef);
+ const autocompleteControl=JSON.parse(autocompleteControlRaw);
+ assert.equal(autocompleteControl.role,'Exact legacy Autocomplete writable control API artifact transition');
+ assert.equal(autocompleteControl.line,'main');
+ assert.equal(autocompleteControl.source_or_artifact_identity_only,true);
+ assert.equal(autocompleteControl.full_release_admission_granted,false);
+ const {source:controlSource,source_parent:controlParent,source_commit:controlCommit}=autocompleteControl;
+ const controlPath='projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts';
+ assert.equal(controlSource.path,controlPath);
+ assert.equal(git(['rev-list','--parents','-n','1',controlCommit]).toString().trim(),controlCommit+' '+controlParent);
+ git(['merge-base','--is-ancestor',controlCommit,'HEAD']);
+ assert.deepEqual(git(['diff','--name-only','--no-renames',controlParent,controlCommit]).toString().trim().split('\n'),[controlPath]);
+ assert.equal(git(['log','--format=%H',late.support_commit+'..HEAD','--',controlPath]).toString().trim(),controlCommit);
+ const controlBefore={path:controlPath,...controlSource.before},controlAfter={path:controlPath,...controlSource.after};
+ assert.deepEqual(late.support.find(ref=>ref.path===controlPath),controlBefore);
+ const beforeControl=git(['show',controlParent+':'+controlPath]);
+ const afterControl=git(['show',controlCommit+':'+controlPath]);
+ check(beforeControl,controlBefore);check(afterControl,controlAfter);
+ assert.ok(equal(physical(controlPath),afterControl));
+ assert.ok(!lateImages.has(controlPath));
+ lateImages.set(controlPath,{update:{path:controlPath,before:controlBefore,after:controlAfter},before:beforeControl,after:afterControl});
  for(const ref of late.support){const comparison=supportComparison(ref);check(comparison,ref);const committed=git(['show',late.support_commit+':'+ref.path]);check(committed,ref);assert.ok(committed.equals(comparison));}
 
  const identityRaw=physical(IDENTITY_CONTINUATION.path);check(identityRaw,IDENTITY_CONTINUATION);const identity=JSON.parse(identityRaw);
@@ -1180,6 +1204,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(formFieldPeerRef.path, formFieldPeerRef);
  unique.set(nodeRuntimeRef.path,nodeRuntimeRef);
  unique.set(terminalSassRef.path,terminalSassRef);
+ unique.set(autocompleteControlRef.path,autocompleteControlRef);
  for(const ref of [{path:SELF,sha256:hash(image),bytes:image.length},{...PACKET},{...CONTINUATION},{...LATE_CONTINUATION},{...IDENTITY_CONTINUATION},{...WRAPPER_CONTINUATION},{...TEST_CONTINUATION},{...SASS_CONTINUATION},{...STAGE_CONTINUATION},{...GUARD_TEST_CONTINUATION},{...CHECKER_COMPARISON_CONTINUATION},{...CHECKER_CONTEXT_CONTINUATION},{...BROWSER_OWNER_CONTINUATION},{...INDEPENDENT_CONTINUATION},{...COLD_CONTINUATION},{...BIDI_CONTINUATION},{...F9_CONTINUATION},{...BIDI_WRAPPER_CONTINUATION},...currentF9Support,sassCheckerRef,LATE_PROGRAM_CONTINUATION,browserCaptureRef,...browserCapture.support,autocompleteNoop.receipt,autocompleteReadersRef,repairRef,...repair.support,latestRepairRef,...latestRepair.support,retainedRepairRef,...retainedRepair.support,callerRepairRef,...callerRepair.support,binaryRepairRef,a11yRepairRef,...a11yRepair.support,...[...bidiWrapperMembers.values()].map(member=>member.after),...currentMetadataSupport,de40Ref,windowRef,callerRef,finiteRef,proposalRef,buildRef,buildSupport,consolidationRef,consolidationSupport,validatorFinalRef,...validatorFinal.support,retainedRef,retainedCurrentRef,validatorCurrentRef,...validatorCurrent.support,metadataRef,...metadata.support,...retainedBuildSupport,lateSupportRef,frozen38Ref,rosterSuccessorRef,currentRosterRef,...rosterSupport.values(),...frozen38.support,...radioSupport,...bidi.support,SELECT_ROSTER_CONTINUATION,selectRoster.evidence,REVIEWED_ROSTER_CONTINUATION,RETAINED_BIDI_CONTINUATION,retainedBidi.evidence,...retainedProof.evidence,...peerEvidence,...[...rows.values()].map(row=>({...row.after})),...next.support.map(ref=>retainedImages.get(ref.path)?.update.after??ref),...late.support.map(currentSupport),...identity.support]){
   const prior=unique.get(ref.path);if(prior)assert.deepEqual(prior,ref);else unique.set(ref.path,{...ref});
  }
