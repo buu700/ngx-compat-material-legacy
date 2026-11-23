@@ -70,17 +70,41 @@ if (layout.schema_version !== 1 || layout.line !== 'main' || layout.role !== 'ma
     layout.source_only !== true || layout.g11_claim !== 'not-passed' ||
     !isDeepStrictEqual(layout.transitions.map(step => step.path), densityPaths)) throw Error('density Select source scope');
 const step = layout.transitions.find(step => step.path === path);
-const {source_parent: parent, source_commit: commit, before, after} = step;
-if (!isDeepStrictEqual(before, result.expected) || !git(parent, path).equals(result.current) ||
-    cmd('rev-list', '--parents', '-n', '1', commit).toString().trim() !== commit + ' ' + parent ||
-    cmd('log', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== commit) {
-  throw Error('density Select source history ' + path);
+const currentDensityPrograms = new Map([
+ ['scripts/current-sass-source.mjs', ['fb4395c867538ab9bbe01c4b7eaf00b77008d49a',
+  'df139355c43977f4676cc5e2cf0c9ea0802a9a2f', '50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283', 34281]],
+ ['scripts/current_sass_source.py', ['fb4395c867538ab9bbe01c4b7eaf00b77008d49a',
+  'df139355c43977f4676cc5e2cf0c9ea0802a9a2f', 'b50a6bc23eaf4cabb82e8cf652ae55e15aa39dd6a071493a18fdb16da38a02d5', 32695]],
+ ['scripts/current-sass-spinner-snack-contract.mjs', ['1df3ff1b24e578efea8fc7f60884ab106d2a7fbf',
+  '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'ed78143616dc6467e70aebebfabd53fe1835f7f4bdec5a356fad7aad058dd2ef', 33073]],
+ ['scripts/current_sass_spinner_snack_admission.py', ['1df3ff1b24e578efea8fc7f60884ab106d2a7fbf',
+  '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'd7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7', 32679]],
+]);
+function continueSelectDensitySource({step, preceding, precedingRef, git, gitCommand}) {
+ const {path, source_commit: commit, source_parent: parent, before, after} = step;
+ const [nextParent, nextCommit, sha256, bytes] = currentDensityPrograms.get(path);
+ const context = 'density Select source ' + path;
+ if (!isDeepStrictEqual(precedingRef, before) || !git(parent, path).equals(preceding)) {
+  throw Error(context + ' predecessor');
+ }
+ if (gitCommand('rev-list', '--parents', '-n', '1', commit).toString().trim() !== commit + ' ' + parent ||
+     gitCommand('rev-list', '--parents', '-n', '1', nextCommit).toString().trim() !== nextCommit + ' ' + nextParent ||
+     gitCommand('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== commit + '\n' + nextCommit) {
+  throw Error(context + ' history');
+ }
+ const current = git(commit, path);
+ if (after.path !== path || sha(current) !== after.sha256 || current.length !== after.bytes) {
+  throw Error(context + ' identity');
+ }
+ const next = git(nextCommit, path);
+ if (!git(nextParent, path).equals(current) || sha(next) !== sha256 || next.length !== bytes) {
+  throw Error(context + ' current identity');
+ }
+ return {current: next, expected: {path, sha256, bytes}};
 }
-const layoutCurrent = git(commit, path);
-if (after.path !== path || sha(layoutCurrent) !== after.sha256 || layoutCurrent.length !== after.bytes) {
-  throw Error('density Select source identity ' + path);
-}
-result.current = layoutCurrent;
-result.expected = after;
+const accepted = continueSelectDensitySource({step, preceding: result.current,
+ precedingRef: result.expected, git, gitCommand: cmd});
+result.current = accepted.current;
+result.expected = accepted.expected;
 if(!physical(request.path).equals(result.current))throw Error('density physical afterimage ' + path);finalRead();
 process.stdout.write(JSON.stringify({current:result.current.toString('base64'),expected:result.expected}));

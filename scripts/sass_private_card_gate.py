@@ -57,7 +57,7 @@ _OWNER_NATIVE=(_native_owner,_native_owner.__code__,_native_owner.__defaults__,_
 
 def _run_select_owner(root,read,*,native=_OWNER_NATIVE):
     for path in ('compatibility/rc/current-main-select-density-program-v1.json','scripts/select-program-transition-source.mjs','scripts/select_program_transition_source.py'):read(path)
-    for path,pin in (('scripts/select-program-transition-source-v2.mjs','97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda'),('scripts/select_program_transition_source_v2.py','0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc')):
+    for path,pin in (('scripts/select-program-transition-source-v2.mjs','7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df'),('scripts/select_program_transition_source_v2.py','290c1f525e82164f673f2e02e18d552694d11735a2f0ad5e6c6ae311f712f097')):
         if hashlib.sha256(read(path)).hexdigest()!=pin:raise ValueError('changed current select successor')
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,path,dup2,close_action,nohang,launcher=native;current=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current is not mapping or tuple(current.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
@@ -130,8 +130,8 @@ def _verify_private_js_owner(root):
     select_commit = 'f7c875d3095a4fc61df0d73be6705bd3d0c68825'
     select_parent = 'bc2595bf6329e3f95ecbc8bc801854a2237e4d39'
     select_pins = dict(zip(supports[:2], (
-        '97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda',
-        '0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc')))
+        '7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df',
+        '290c1f525e82164f673f2e02e18d552694d11735a2f0ad5e6c6ae311f712f097')))
     assert command('rev-list', '--parents', '-n', '1', select_commit).decode().split() == [select_commit, select_parent]
     for item in successor['support']:
         member = item['path']
