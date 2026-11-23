@@ -21,7 +21,7 @@ export function selectInheritedNativeProfile(root){
  const python=search('python3',profile.python),tar=search('tar',profile.tar);
  const launcher=profile.browser_layout==='entry-is-launcher'?browser:profile.browser_layout==='adjacent-chrome-launcher'?join(dirname(browser),'chrome'):fail('unrecognized browser layout');
  if(digest(launcher)!==profile.browser_launcher)fail('unrecognized approved browser launcher');
- const match=readFileSync(launcher,'utf8').match(/exec -a "\$0" "([^"\n]+)"/);if(!match||!isAbsolute(match[1]))fail('unrecognized browser launcher');const binary=realpathSync(match[1]);
+ const match=readFileSync(launcher,'utf8').match(/^exec (?:-a "\$0" )?"([^"\n]+)"/m);if(!match||!isAbsolute(match[1]))fail('unrecognized browser launcher');const binary=realpathSync(match[1]);
  const check=()=>{for(const [path,expected,name] of [[process.execPath,profile.node,'node'],[python,profile.python,'python'],[tar,profile.tar,'tar'],[browser,profile.browser_entry,'browser entry'],[launcher,profile.browser_launcher,'browser launcher'],[binary,profile.browser_binary,'browser binary']])if(digest(path)!==expected)fail('unrecognized approved executable '+name)};
  check();return {id:profile.id,arch:profile.arch,python,tar,browser,browser_product:profile.browser_product,check};
 }

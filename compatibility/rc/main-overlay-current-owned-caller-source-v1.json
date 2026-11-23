@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "role": "Current main owned caller inputs for five inherited Overlay assertions",
+  "line": "main",
+  "checked_source": "65ab060fc9c5a4b7d875157e5fcefe73143a557b",
+  "source_only": true,
+  "actual_runtime_qualified": false,
+  "callers": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+      "base": "ea976240e4f0fdaaaa76536827cbc26a7253983f",
+      "before_sha256": "fc29490be443cdb544e553f762be572fb4e6635216ad47dbb492a5dffa113aad",
+      "after_sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+      "commits": [
+        "ceb5ab6ff0b910436768384a622299f4b01d2da3",
+        "870d0408baca135ed08816b4864df43df99c007a",
+        "ed48418972dced0093db69615bce795257d6b5c7"
+      ],
+      "full_patch_sha256": "441f8ab678d16ef4f0bf934fdab5188d63cfe9b0892a591cebb9689c09f13cec",
+      "decision": "The complete net change moves the owned tooltip animation-mode injection to the local motion token. An intermediate keydown event predicate was removed when restoring Material 16 keyboard dispatch. The final overlay creation, position strategy, pointer subscriptions and close-on-scroll callback retain the source used for the position, outside-pointer and scroll-target contracts."
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+      "base": "4e605d28d6cbb0a321bc42e97a326f0d8b745649",
+      "before_sha256": "120ab123d79e58ea256211cafa50268dba3ce26524426e88b0347a8624aee68d",
+      "after_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "commits": [
+        "5afaffe9dabb7a2e314b73b7e535a718edef70dc"
+      ],
+      "full_patch_sha256": "cf96860d0cde3538859ca66180703681876a3038295ed5131c2258f53ed00aa1",
+      "decision": "The complete change adds AfterViewInit and a subscription for unmodified Escape so the owned select exit can complete. The retained connected overlay template and creation inputs are byte-identical, and the new disableClose setting controls Escape rather than selecting a popover location. The direct CDK and public legacy select opt-out routes remain subject to the native fixture."
+    }
+  ]
+}
