@@ -14,6 +14,7 @@ import {
   Type,
   Provider,
   NgZone,
+  signal,
   Directive,
   ViewEncapsulation,
   ElementRef,
@@ -410,6 +411,24 @@ describe('MatInput without forms', () => {
     expect(input.hasAttribute('placeholder')).toBe(false);
     expect(input.getAttribute('data-placeholder')).toBe('Static hint');
     expect(fixture.nativeElement.querySelector('label').textContent).toContain('Static hint');
+  });
+
+  it('refreshes the legacy label when a projected label is removed and restored', async () => {
+    const fixture = createComponent(MatInputWithSwitchingLabel);
+    fixture.autoDetectChanges();
+    const labelText = () =>
+      fixture.nativeElement.querySelector('label.mat-form-field-label')?.textContent.trim();
+
+    await fixture.whenStable();
+    expect(labelText()).toBe('Projected label');
+
+    fixture.componentInstance.showLabel.set(false);
+    await fixture.whenStable();
+    expect(labelText()).toBe('Fallback label');
+
+    fixture.componentInstance.showLabel.set(true);
+    await fixture.whenStable();
+    expect(labelText()).toBe('Projected label');
   });
 
   it('keeps bound promoted placeholders out of the native attribute through changes', () => {
@@ -2451,6 +2470,21 @@ class CustomMatInputAccessor {
   }
   set value(_value: any) {}
   private _value = null;
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <mat-form-field appearance="legacy" floatLabel="always">
+      @if (showLabel()) {
+        <mat-label>Projected label</mat-label>
+      }
+      <input matInput placeholder="Fallback label" value="existing">
+    </mat-form-field>
+  `,
+})
+class MatInputWithSwitchingLabel {
+  readonly showLabel = signal(true);
 }
 
 // Note that the DOM structure is slightly weird, but it's
