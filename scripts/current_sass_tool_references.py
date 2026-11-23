@@ -463,6 +463,34 @@ class CurrentSassToolReferences:
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
                                                cwd=self.root, env=bidi_env)
 
+            followup = json.loads(self._member(dict(
+                path='compatibility/rc/current-main-sass-source-reader-followups-v1.json',
+                sha256='1389654a1a2732d2450a634fbf49007ac9190e7d6780ef43ff802eb87416a880', bytes=9667)))
+            assert followup['schema_version'] == 1 and followup['role'] == 'current-main-sass-source-reader-followups'
+            assert followup['line'] == 'main' and followup['source_only'] is True
+            assert followup['historical_programs_executed'] is False and followup['artifact_or_audit_admission_granted'] is False
+            followup_base, followup_tip, groups = followup['source_base'], followup['source_tip'], followup['groups']
+            assert list(groups) == ['select_layout', 'tool_history', 'isolated_density']
+            assert [len(rows) for rows in groups.values()] == [2, 10, 4]
+            peer_git('merge-base', '--is-ancestor', followup_base, followup_tip)
+            peer_git('merge-base', '--is-ancestor', followup_tip, 'HEAD')
+            followup_rows = [row for rows in groups.values() for row in rows]
+            assert peer_git('diff', '--name-only', '--no-renames', followup_base, followup_tip).decode().splitlines() == sorted(
+                row['path'] for row in followup_rows)
+            followup_images = _git_images(self.root, [dict(commit=commit, path=row['path'])
+                for row in followup_rows for commit in (followup_base, followup_tip)])
+            sass_reader_followups = {}
+            for row in followup_rows:
+                path = row['path']
+                assert path == row['before']['path'] == row['after']['path'] and path not in sass_reader_followups
+                followup_history = peer_git('log', '--format=%H', '--reverse', followup_base + '..HEAD', '--', path)
+                assert followup_history.decode().splitlines() == row['commits']
+                old, current = (followup_images[commit, path] for commit in (followup_base, followup_tip))
+                _matches(old, row['before'])
+                _matches(current, row['after'])
+                assert self._member(row['after']) == current
+                sass_reader_followups[path] = (row, old, current)
+
             assert peer_git('rev-list', '--parents', '-n', '1', peer_commit).decode().split() == [peer_commit, peer_parent]
             peer_git('merge-base', '--is-ancestor', peer_commit, 'HEAD')
             expected_peer_paths = ['scripts/current-sass-source.mjs', 'scripts/current_sass_source.py',
@@ -662,8 +690,9 @@ class CurrentSassToolReferences:
                 assert actual_parent == [commit, parent]
                 path_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
-                peer = form_field_programs.get(path)
-                assert path_history == ([peer_commit, commit] if peer else [commit])
+                peer = form_field_programs.get(path) or sass_reader_followups.get(path)
+                expected_history = [*reversed(peer[0].get('commits', [peer_commit])), commit] if peer else [commit]
+                assert path_history == expected_history
                 images = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(images[parent, path], step['before'])
                 _matches(images[commit, path], step['after'])
@@ -711,7 +740,12 @@ class CurrentSassToolReferences:
                 assert self._member(previous_after) == images[commit, member]
             bidi_live = {row['path']: reference_at(row) for row in owner_source['live']}
             for row in current_inputs:
-                assert self._member(reference_at(row)) == committed_at(row)
+                followup = sass_reader_followups.get(row['path'])
+                if followup:
+                    assert reference_at(row) == followup[0]['before']
+                    assert committed_at(row) == followup[1]
+                else:
+                    assert self._member(reference_at(row)) == committed_at(row)
             roster_packet = json.loads(self._member(owner_source['roster_successor']))
             assert roster_packet['schema_version'] == 1
             assert roster_packet['role'] == 'current-inventory-main-select-roster-source-successor'
@@ -984,7 +1018,41 @@ class CurrentSassToolReferences:
         browser_owner_programs = {}
         independent_programs = {}
         cold_programs = {}
+        fault_execution_programs = {}
+        def fault_execution_data(ref):
+            continuation = fault_execution_programs.get(ref['path'])
+            if continuation is None:
+                return self._member(ref)
+            update, identities = continuation
+            meta = _metadata(ref)
+            found = [raw for identity, raw in identities if identity == meta]
+            assert len(found) == 1, 'unknown current source fault execution program ' + ref['path']
+            self._member(update['after'])
+            return bytes(found[0])
         if self.line == 'main':
+            execution = json.loads(self._member(dict(path='compatibility/rc/main-current-source-fault-execution-followup-v1.json',
+                sha256='d651a7a21d4a990f470035e2b1cef8a0d86cd53bca7797c17690df4670613598', bytes=1712)))
+            assert execution['schema_version'] == 1 and execution['role'] == 'main-current-source-fault-execution-followup'
+            assert execution['line'] == 'main' and execution['source_only'] is True
+            assert execution['artifact_or_audit_admission_granted'] is False
+            execution_base, execution_tip = execution['source_base'], execution['source_tip']
+            assert peer_git('rev-list', '--parents', '-n', '1', execution_tip).decode().split() == [execution_tip, execution_base]
+            peer_git('merge-base', '--is-ancestor', execution_tip, 'HEAD')
+            execution_paths = ['scripts/check-source-contract-regressions.py', 'tests/browser_reference_source_probe.mjs',
+                               'tests/checker_reference_source_probe.mjs']
+            assert [row['path'] for row in execution['transitions']] == execution_paths
+            assert peer_git('diff', '--name-only', '--no-renames', execution_base, execution_tip).decode().splitlines() == execution_paths
+            execution_images = _git_images(self.root, [dict(commit=commit, path=path)
+                for path in execution_paths for commit in (execution_base, execution_tip)])
+            for update in execution['transitions']:
+                path = update['path']
+                assert path == update['before']['path'] == update['after']['path']
+                assert peer_git('log', '--format=%H', execution_base + '..HEAD', '--', path).decode().strip() == execution_tip
+                before, after = (execution_images[commit, path] for commit in (execution_base, execution_tip))
+                _matches(before, update['before'])
+                _matches(after, update['after'])
+                assert self._member(update['after']) == after
+                fault_execution_programs[path] = (update, [(update['before'], before), (update['after'], after)])
             p = json.loads(self._member(dict(path='compatibility/rc/main-browser-cold-fault-source-routing-v15.json', sha256='18cd12cfc56e47cc5ea4d7d93363a972c1af691423408fb45637619e99b564e6', bytes=12895)))
             assert p['schema_version'] == 1 and p['role'] == 'main-browser-cold-fault-source-routing'
             assert p['base_head'] == 'fe7bbe6cdb1fea0f7b574a680726b5d677b2749f'
@@ -1011,7 +1079,7 @@ class CurrentSassToolReferences:
                 assert update['before']['path'] == update['after']['path'] == update['path']
                 before = originals[(p['base_head'], update['path'])]; _matches(before, update['before'])
                 after = _edited(before, update['edits']); _matches(after, update['after'])
-                assert self._member(update['after']) == after
+                assert fault_execution_data(update['after']) == after
                 cold_programs[update['path']] = (update, [(update['before'], before), (update['after'], after)])
         c02_images={};hint_images={};de40_images={}
         tool_history = {}
@@ -1025,6 +1093,8 @@ class CurrentSassToolReferences:
                 observed = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                     '--reverse', base + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 continued = form_field_admission.get(path)
+                if continued is None and path in sass_reader_followups:
+                    continued = sass_reader_followups[path][0]
                 if continued:
                     assert transition['after'] == continued['before']
                     transition = dict(transition, after=continued['after'], commits=commits+continued['commits'])
@@ -1088,6 +1158,9 @@ class CurrentSassToolReferences:
         inspection_scope_path = 'scripts/current-sass-inspection-scope.mjs'
         inspection_scope_continuation = tool_history.get(inspection_scope_path)
         def cold_data(ref):
+            execution = fault_execution_programs.get(ref['path'])
+            if execution and any(identity == _metadata(ref) for identity, _ in execution[1]):
+                return fault_execution_data(ref)
             if ref['path'] in (inspection_scope_path, 'scripts/upstream-chip-lifecycle-admission.mjs', 'compatibility/rc/fixed-report-catalog.json', 'scripts/rc-verify.py') and ref['path'] in tool_history:
                 transition, _ = tool_history[ref['path']]
                 live = self._member(transition['after'])
@@ -1113,11 +1186,11 @@ class CurrentSassToolReferences:
                 assert continuation and ref == live_ref
                 return continuation[1]
             overlay = cold_programs.get(ref['path'])
-            if overlay is None: return self._member(ref)
+            if overlay is None: return fault_execution_data(ref)
             update, identities = overlay; meta = _metadata(ref)
             found = [raw for identity, raw in identities if identity == meta]
             assert len(found) == 1, 'unknown cold fault program'
-            self._member(update['after']); return bytes(found[0])
+            fault_execution_data(update['after']); return bytes(found[0])
         if self.line == 'main':
             p = json.loads(self._member(dict(path='compatibility/rc/main-browser-independent-terminal-source-routing-v14.json',
                 sha256='5d81b11b54001f750889df5bc4c4d7cdb3723eaf9c483a3c027a9b8969286caf', bytes=15493)))
@@ -1491,7 +1564,7 @@ class CurrentSassToolReferences:
                         assert layout[0] == live
                         live = layout[1]
                         identities.append((live, layout[2]))
-                    peer = form_field_programs.get(path)
+                    peer = form_field_programs.get(path) or sass_reader_followups.get(path)
                     if peer:
                         peer_update, peer_before, peer_after = peer
                         assert live == peer_update['before'] and identities[-1][1] == peer_before
@@ -2311,6 +2384,13 @@ class CurrentSassToolReferences:
                 assert prior[0]['after'] == update['before'], 'cold fault program must follow exact source frame'
                 domain_overlays[path] = ({**prior[0], 'after': update['after']}, prior[1] + identities)
             else: domain_overlays[path] = (update, identities)
+        for path, (update, identities) in fault_execution_programs.items():
+            prior = domain_overlays.get(path)
+            if prior is None:
+                domain_overlays[path] = (update, identities)
+            else:
+                assert prior[0]['after'] == update['before'], 'source fault execution must follow exact source frame'
+                domain_overlays[path] = ({**prior[0], 'after': update['after']}, [*prior[1], identities[-1]])
         inventory_prior = dict(path='testing/legacy-runner/historical-inventory.json', sha256='a3ebe782d8757db92b392c9c5ced70de7f25cca550a705363ccab825037d6403', bytes=106309)
         inventory_current = next((ref for ref in self._matrix_owner.bound if ref['path'] == inventory_prior['path']), None) if self._matrix_owner else None
         def current_comparison(ref):

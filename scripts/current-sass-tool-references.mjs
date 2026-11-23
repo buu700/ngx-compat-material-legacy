@@ -260,6 +260,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  let matrixOwner;const domainOverlays=new Map(),tooltipPrograms=new Map(),lateResourcePrograms=new Map(),retainedTestBefore=new Map(),inspectionPrograms=new Map(),stagePrograms=new Map(),retainedStageBefore=new Map(),guardTestPrograms=new Map(),checkerComparisonPrograms=new Map(),checkerOwnerBefore=new Map(),checkerContextPrograms=new Map(),checkerContextBefore=new Map(),browserOwnerPrograms=new Map(),independentPrograms=new Map(),coldPrograms=new Map();
  let bidiOwner,bidiInventory,bidiChecker,bidiHelper,specInventoryMatrix,formFieldPeer;
  const formFieldPrograms=new Map();
+ const sassReaderFollowups = new Map();
  const sassToolCurrent = new Map();
   const selectLayoutImages = new Map();
  const inventorySupportCurrent = new Map();
@@ -275,6 +276,39 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   specInventoryMatrix = currentInventory.matrix_spec_inventory_owner;
   const ownerPath = bidiOwner.before.path;
   const inventoryGit = args => execFileSync('git', ['--no-replace-objects', ...args], {cwd: root, env: ownerEnv});
+  const followup = JSON.parse(member({path:'compatibility/rc/current-main-sass-source-reader-followups-v1.json',
+   sha256:'1389654a1a2732d2450a634fbf49007ac9190e7d6780ef43ff802eb87416a880',bytes:9667}));
+  assert.equal(followup.schema_version,1);
+  assert.equal(followup.role,'current-main-sass-source-reader-followups');
+  assert.equal(followup.line,'main');
+  assert.equal(followup.source_only,true);
+  assert.equal(followup.historical_programs_executed,false);
+  assert.equal(followup.artifact_or_audit_admission_granted,false);
+  const {source_base: followupBase,source_tip: followupTip,groups} = followup;
+  assert.deepEqual(Object.keys(groups),['select_layout','tool_history','isolated_density']);
+  assert.deepEqual(Object.values(groups).map(rows=>rows.length),[2,10,4]);
+  inventoryGit(['merge-base','--is-ancestor',followupBase,followupTip]);
+  inventoryGit(['merge-base','--is-ancestor',followupTip,'HEAD']);
+  const followupRows = Object.values(groups).flat();
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',followupBase,followupTip])
+   .toString().trim().split('\n'),followupRows.map(row=>row.path).sort());
+  const followupImages = gitImages(root,followupRows.flatMap(({path})=>[
+   {commit:followupBase,path},{commit:followupTip,path},
+  ]));
+  for (const row of followupRows) {
+   const {path,before,after,commits} = row;
+   assert.equal(path,before.path);
+   assert.equal(path,after.path);
+   assert.ok(!sassReaderFollowups.has(path));
+   assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',followupBase+'..HEAD','--',path])
+    .toString().trim().split('\n'),commits);
+   const previous = followupImages.get(followupBase+':'+path);
+   const bytes = followupImages.get(followupTip+':'+path);
+   matches(previous,before);
+   matches(bytes,after);
+   assert.ok(equalBytes(member(after),bytes));
+   sassReaderFollowups.set(path,{...row,previous,bytes});
+  }
   const admission = JSON.parse(member({
    path: 'compatibility/rc/current-main-form-field-admission-source-v1.json',
    sha256: '0885c9c362be9b0a1a23092ab54ba76748a66a27d6ceebc01c89d31fb3aa91be', bytes: 14135,
@@ -406,8 +440,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   for (const step of [...selectLayoutProof.transitions,...currentInventory.select_layout_sass_successor]) {
    const {path,source_parent:parent,source_commit:commit}=step;
    assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
-   const peer = formFieldPrograms.get(path);
-   const history = peer ? [formFieldPeer.commit, commit] : [commit];
+   const peer = formFieldPrograms.get(path) ?? sassReaderFollowups.get(path);
+   const history = peer ? [...(peer.commits ?? [formFieldPeer.commit]).toReversed(),commit] : [commit];
    assert.deepEqual(inventoryGit(['log','--format=%H',parent+'..HEAD','--',path])
     .toString().trim().split('\n'), history);
    const clean = ({path,sha256,bytes}) => ({path,sha256,bytes});
@@ -457,7 +491,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(currentInventory.live.map(row => row.path), ['scripts/check-upstream-audit-disposition.mjs',
     'scripts/authored-use-inventory.mjs', 'compatibility/f10/authored-dependency-dispositions.json']);
   for (const row of sourceSupport) {
-   assert.ok(equalBytes(member(referenceAt(row)), committedAt(row)));
+   const current = sassReaderFollowups.get(row.path);
+   if (current) {
+    assert.deepEqual(referenceAt(row),current.before);
+    assert.ok(equalBytes(committedAt(row),current.previous));
+   } else assert.ok(equalBytes(member(referenceAt(row)), committedAt(row)));
   }
 
   const bidi = JSON.parse(member(bidiOwner.bidi_packet));
@@ -496,7 +534,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.equal(before.path, path);
     assert.equal(after.path, path);
     assert.ok(commits.length);
-    const continued = formFieldAdmission.get(path);
+    const continued = formFieldAdmission.get(path) ?? sassReaderFollowups.get(path);
     if (continued) assert.deepEqual(after, continued.before);
     const qualifiedHistory = continued ? [...commits, ...continued.commits] : commits;
     const qualifiedAfter = continued?.after ?? after;
@@ -543,18 +581,57 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if(current){assert.equal(current.base,packet.source_commit);assert.deepEqual(current.before,update.after);}
    else assert.ok(equalBytes(member(update.after),after));
    hintImages.set(update.path,{update,before,after});}for(const ref of packet.support){const committed=gitImages(root,[{commit:packet.source_commit,path:ref.path}]).get(packet.source_commit+':'+ref.path);matches(committed,ref);assert.ok(equalBytes(member(ref),committed));}const roster=hintImages.get('compatibility/f10/authored-dependency-current-dispositions.json'),a=JSON.parse(roster.before),b=JSON.parse(roster.after);assert.equal(a.symbol_uses.length,336);assert.equal(b.symbol_uses.length,336);assert.equal(a.symbol_uses.filter((row,i)=>JSON.stringify(row)!==JSON.stringify(b.symbol_uses[i])).length,13);assert.deepEqual({...b,symbol_uses:a.symbol_uses,current_source_population_sha256:a.current_source_population_sha256,current_source_files:a.current_source_files,source_snapshot_history:a.source_snapshot_history},a);}
+ const faultExecutionPrograms = new Map();
+ const faultExecutionData = ref => {
+  const continuation = faultExecutionPrograms.get(ref.path);
+  if (!continuation) return member(ref);
+  const identity = continuation.identities.find(row => isDeepStrictEqual(row.ref, metadata(ref)));
+  assert.ok(identity,'unknown current source fault execution program '+ref.path);
+  member(continuation.update.after);
+  return Buffer.from(identity.bytes);
+ };
  if(line==='main'){
+  const execution = JSON.parse(member({path:'compatibility/rc/main-current-source-fault-execution-followup-v1.json',
+   sha256:'d651a7a21d4a990f470035e2b1cef8a0d86cd53bca7797c17690df4670613598',bytes:1712}));
+  assert.equal(execution.schema_version,1);
+  assert.equal(execution.role,'main-current-source-fault-execution-followup');
+  assert.equal(execution.line,'main');
+  assert.equal(execution.source_only,true);
+  assert.equal(execution.artifact_or_audit_admission_granted,false);
+  const {source_base: base, source_tip: tip, transitions} = execution;
+  const env={PATH:process.env.PATH,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
+  const git = args => execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'});
+  assert.equal(git(['rev-list','--parents','-n','1',tip]).trim(),tip+' '+base);
+  git(['merge-base','--is-ancestor',tip,'HEAD']);
+  const executionPaths = ['scripts/check-source-contract-regressions.py','tests/browser_reference_source_probe.mjs','tests/checker_reference_source_probe.mjs'];
+  assert.deepEqual(transitions.map(row=>row.path),executionPaths);
+  assert.deepEqual(git(['diff','--name-only','--no-renames',base,tip]).trim().split('\n'),executionPaths);
+  const images = gitImages(root,executionPaths.flatMap(path=>[{commit:base,path},{commit:tip,path}]));
+  for (const update of transitions) {
+   const {path,before,after} = update;
+   assert.equal(path,before.path);
+   assert.equal(path,after.path);
+   assert.equal(git(['log','--format=%H',base+'..HEAD','--',path]).trim(),tip);
+   const old = images.get(base+':'+path), live = images.get(tip+':'+path);
+   matches(old,before);
+   matches(live,after);
+   assert.ok(equalBytes(member(after),live));
+   faultExecutionPrograms.set(path,{update,identities:[{ref:before,bytes:old},{ref:after,bytes:live}]});
+  }
   const p=JSON.parse(member({path:'compatibility/rc/main-browser-cold-fault-source-routing-v15.json',sha256:'18cd12cfc56e47cc5ea4d7d93363a972c1af691423408fb45637619e99b564e6',bytes:12895}));
   assert.equal(p.schema_version,1);assert.equal(p.role,'main-browser-cold-fault-source-routing');assert.equal(p.base_head,'fe7bbe6cdb1fea0f7b574a680726b5d677b2749f');assert.deepEqual(p.previous_packet,{path:'compatibility/rc/main-browser-independent-terminal-source-routing-v14.json',sha256:'5d81b11b54001f750889df5bc4c4d7cdb3723eaf9c483a3c027a9b8969286caf',bytes:15493});assert.deepEqual(p.product_paths,[]);
   const paths=['tests/browser_reference_source_probe.mjs','tests/test_browser_reference_source.py','tests/test_browser_reference_proposal.py','tests/test_retained_landscape_tool_replay.py'];assert.deepEqual(p.updates.map(row=>row.path),paths);
   assert.deepEqual(p.support.map(row=>row.path),['tests/browser_reference_owned_process.py','tests/test_browser_reference_owned_process.py','tests/browser_reference_cold_partition_protocol.mjs','tests/browser_reference_cold_lifecycle.mjs']);for(const support of p.support)member(support);
   for(const[key,value]of Object.entries({source_scope_only:true,cold_worker_count:4,cold_constructions_parallelized:true,ordered_same_subject_late_loop_preserved:true,full_fault_lifetimes_preserved:true,own_process_groups_only:true,original_deadlines_preserved:true,root_transaction_policy_changed:false,historical_programs_executed:false,historical_packets_rewritten:false,original_ledger_metadata_recipe_changed:false,source_judgments_changed:0,css_or_artifact_admission_granted:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(p[key],value);
-  const env={PATH:process.env.PATH,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',p.base_head,'HEAD'],{cwd:root,env});const originals=gitImages(root,paths.map(path=>({commit:p.base_head,path})));
-  for(const update of p.updates){assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=originals.get(p.base_head+':'+update.path);matches(before,update.before);const after=edited(before,update.edits);matches(after,update.after);assert.ok(equalBytes(member(update.after),after));coldPrograms.set(update.path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});}
+  git(['merge-base','--is-ancestor',p.base_head,'HEAD']);const originals=gitImages(root,paths.map(path=>({commit:p.base_head,path})));
+  for(const update of p.updates){assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const before=originals.get(p.base_head+':'+update.path);matches(before,update.before);const after=edited(before,update.edits);matches(after,update.after);assert.ok(equalBytes(faultExecutionData(update.after),after));coldPrograms.set(update.path,{update,identities:[{ref:update.before,bytes:before},{ref:update.after,bytes:after}]});}
  }
  const inspectionScopePath='scripts/current-sass-inspection-scope.mjs';
  const inspectionScopeContinuation=sassToolCurrent.get(inspectionScopePath);
  const coldData=ref=>{
+  if (faultExecutionPrograms.get(ref.path)?.identities.some(row=>isDeepStrictEqual(row.ref,metadata(ref)))) {
+   return faultExecutionData(ref);
+  }
   const continuation=[inspectionScopePath,'scripts/upstream-chip-lifecycle-admission.mjs','compatibility/rc/fixed-report-catalog.json', 'scripts/rc-verify.py'].includes(ref.path)
    ?sassToolCurrent.get(ref.path):undefined;
   if(continuation){
@@ -572,7 +649,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   if(JSON.stringify(ref)===JSON.stringify(c02.update.before))return Buffer.from(c02.before);
   if(JSON.stringify(ref)===JSON.stringify(c02.update.after))return Buffer.from(c02.after);
   assert.deepEqual(ref,current?.after);return Buffer.from(current.bytes);
- }if(bidiInventory&&['scripts/upstream-candidate-source-evidence.mjs','scripts/upstream-individual-evidence-scope.mjs'].includes(ref.path)){const current=bidiInventory.qualify(ref);member(current);return bidiInventory.comparisonBytes(ref);}const overlay=coldPrograms.get(ref.path);if(!overlay)return member(ref);const meta=metadata(ref),identity=overlay.identities.find(row=>row.ref.path===meta.path&&row.ref.sha256===meta.sha256&&row.ref.bytes===meta.bytes);assert.ok(identity,'unknown cold fault program');member(overlay.update.after);return Buffer.from(identity.bytes);};
+ }if(bidiInventory&&['scripts/upstream-candidate-source-evidence.mjs','scripts/upstream-individual-evidence-scope.mjs'].includes(ref.path)){const current=bidiInventory.qualify(ref);member(current);return bidiInventory.comparisonBytes(ref);}const overlay=coldPrograms.get(ref.path);if(!overlay)return faultExecutionData(ref);const meta=metadata(ref),identity=overlay.identities.find(row=>row.ref.path===meta.path&&row.ref.sha256===meta.sha256&&row.ref.bytes===meta.bytes);assert.ok(identity,'unknown cold fault program');faultExecutionData(overlay.update.after);return Buffer.from(identity.bytes);};
  if(line==='main'){
   const p=JSON.parse(member({path:'compatibility/rc/main-browser-independent-terminal-source-routing-v14.json',sha256:'5d81b11b54001f750889df5bc4c4d7cdb3723eaf9c483a3c027a9b8969286caf',bytes:15493}));
   assert.equal(p.schema_version,1);assert.equal(p.role,'main-browser-independent-terminal-source-routing');assert.equal(p.base_head,'fca2e66cb4fcfdc24c960640e8a7237978f3a0c8');assert.deepEqual(p.previous_packet,{path:'compatibility/rc/main-browser-private-owner-source-routing-v13.json',sha256:'e93f90dbb4bf9c546b9c411398037dd98e381b88069714f047d2cfa9db9bbcda',bytes:45174});assert.deepEqual(p.support,[]);assert.deepEqual(p.product_paths,[]);
@@ -763,7 +840,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      identities.push({ref:layout.after,bytes:layout.bytes});
      live=layout.after;
     }
-    const peer = formFieldPrograms.get(update.path);
+    const peer = formFieldPrograms.get(update.path) ?? sassReaderFollowups.get(update.path);
     if (peer) {
      assert.deepEqual(live, peer.before);
      assert.ok(equalBytes(identities.at(-1).bytes, peer.previous));
@@ -1346,6 +1423,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  for(const[path,continuation]of browserOwnerPrograms){const prior=domainOverlays.get(path);if(prior){assert.deepEqual(prior.update.after,continuation.update.before,'browser owner program must follow exact source frame');domainOverlays.set(path,{update:{...prior.update,after:continuation.update.after},identities:[...prior.identities,...continuation.identities]});}else domainOverlays.set(path,continuation);}
  for(const[path,continuation]of independentPrograms){const prior=domainOverlays.get(path);if(prior){assert.deepEqual(prior.update.after,continuation.update.before,'independent checker program must follow exact source frame');domainOverlays.set(path,{update:{...prior.update,after:continuation.update.after},identities:[...prior.identities,...continuation.identities]});}else domainOverlays.set(path,continuation);}
  for(const[path,continuation]of coldPrograms){const prior=domainOverlays.get(path);if(prior){assert.deepEqual(prior.update.after,continuation.update.before,'cold fault program must follow exact source frame');domainOverlays.set(path,{update:{...prior.update,after:continuation.update.after},identities:[...prior.identities,...continuation.identities]});}else domainOverlays.set(path,continuation);}
+ for(const [path, continuation] of faultExecutionPrograms) {
+  const prior = domainOverlays.get(path);
+  if (prior) {
+   assert.deepEqual(prior.update.after,continuation.update.before,'source fault execution must follow exact source frame');
+   domainOverlays.set(path,{update:{...prior.update,after:continuation.update.after},
+    identities:[...prior.identities,continuation.identities.at(-1)]});
+  } else domainOverlays.set(path,continuation);
+ }
  const inventoryPrior=Object.freeze({path:'testing/legacy-runner/historical-inventory.json',sha256:'a3ebe782d8757db92b392c9c5ced70de7f25cca550a705363ccab825037d6403',bytes:106309});
  const inventoryCurrent = matrixOwner?.bound.find(ref => ref.path === inventoryPrior.path);
  const currentComparison=ref=>{
