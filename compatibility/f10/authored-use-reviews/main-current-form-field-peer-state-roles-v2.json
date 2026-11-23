@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "Current Form Field peer state roles after the projected label update",
+  "current_source_transition": {
+    "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+    "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+    "bytes": 1723
+  },
+  "prior_review": {
+    "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+    "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+    "bytes": 18611
+  },
+  "source_only": true,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "Injector",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The existing public injector still identifies the injection context for the legacy form field. The new per-control accessibility update binds its effect to that same injector and uses Angular cleanup on replacement and destruction. Installed public declarations and SSR agree at both supported peer versions. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-form-field-input-use-source-v1.json",
+          "sha256": "cc8033dca32b90434042e48b78b2ef627c7b09dc9d3b332d96c4f1aa22d81471",
+          "bytes": 24652
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/forms",
+      "symbol": "ValidatorFn",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The existing Angular Forms ValidatorFn type still describes the validator cached from the AbstractControlDirective. The Form Field peer-state change leaves the validator observation and its change-detection path intact. The prior validator review and strict peer-floor compiler continue to anchor this public type route. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-form-field-input-use-source-v1.json",
+          "sha256": "cc8033dca32b90434042e48b78b2ef627c7b09dc9d3b332d96c4f1aa22d81471",
+          "bytes": 24652
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "AfterViewChecked",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "removed-use",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The retired AfterViewChecked import remains absent from the entire current form-field source after the peer adaptation. The new effect has an explicit per-control lifetime, while the retained role keeps its original removal evidence and the roster does not drop the obligation. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-form-field-input-use-source-v1.json",
+          "sha256": "cc8033dca32b90434042e48b78b2ef627c7b09dc9d3b332d96c4f1aa22d81471",
+          "bytes": 24652
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/form-field-render-subclass-current-v2.json",
+          "sha256": "92516f5b8162ec646914eba916c3a33e001a4541b90ae6d7ad90c2317d448a63"
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "assertInInjectionContext",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The legacy injector helper still calls the stable Angular assertion before invoking inject and keeps its outside-context fallback. The reactive description effect is installed only with a real injector. Strict compilation and rendering on both installed peers preserve the helper contract. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-component-context-source-v1.json",
+          "sha256": "741886ce047d70c44ff0c6bc4fa68b211987188a0e6a8878e5a4dcffd857ea79",
+          "bytes": 28891
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "inject",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The legacy form-field helper still obtains the scoped public Injector by calling the Angular Core inject function after the context assertion. The identity continues into the new effect without changing the declared constructor. Both peer installations expose the same public operation. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/f10/authored-use-reviews/current-authored-component-context-source-v1.json",
+          "sha256": "741886ce047d70c44ff0c6bc4fa68b211987188a0e6a8878e5a4dcffd857ea79",
+          "bytes": 28891
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "EffectRef",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The public EffectRef type records the lifetime handle returned by the scoped described-by effect. The form field destroys the old handle on a projected control change and during component teardown. Both installed peer declaration sets expose the type, and the latest signal fixture runs through the handle-bearing operation. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "Signal",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The public Signal type describes a callable Angular value in the form-field reader without changing the existing plain-value path. The companion Material type admits signals in 22.3.0. Both installed Angular Core declaration sets expose Signal, and the strict packed test observes inactive, active and updated controls. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "effect",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The public Angular effect tracks a projected control’s error and user described-by signals, rerunning the legacy accessibility update when those inputs change. The current control identity guards the write and the handle is destroyed on replacement. The live Angular 22.3 test observes a change after initial rendering. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "isSignal",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The public Angular isSignal predicate identifies actual signal values before reading them and decides whether dynamic ARIA tracking is needed. It preserves classic booleans and strings and avoids treating the callable object as truthy state. Both versions export the predicate and the packed tests distinguish both cases. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    },
+    {
+      "file": "legacy-form-field/form-field.ts",
+      "module": "@angular/core",
+      "symbol": "untracked",
+      "candidate_source_sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+      "conclusion": "stable-public-peer",
+      "reviewer": "Current Form Field public API review",
+      "decision": "The Angular untracked function scopes the imperative aria-describedby update outside the signal reads that schedule it. Any reactive collaborators invoked by the setter cannot accidentally become effect dependencies. The compiled latest fixture changes error state and checks the final error ID, while the floor classic rendering remains identical. The exact projected-label follow-up adds a presence flag and marks the view and outline for refresh inside ngAfterContentChecked. The existing peer role remains as described above.",
+      "independent_evidence": [
+        {
+          "path": "compatibility/rc/current-main-form-field-peer-state-source-v1.json",
+          "sha256": "eb60d2315581378f403773c217e85139f6b021424a67d3623bbb63cec8a3125b",
+          "bytes": 6316
+        },
+        {
+          "path": "compatibility/rc/qualification/current-form-field-peer-state-runtime-v1.json",
+          "sha256": "55dd5c9c05464c148e63375302f6003af27c3e66112639ba425f8d4c1ec75ce4",
+          "bytes": 10656
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/consumer.ts",
+          "sha256": "2426eb1cd7d14ac282cdbc78dbe3a5eaae2f8563ef677b52e5ac32ae1fc29ca8",
+          "bytes": 3129
+        },
+        {
+          "path": "tests/fixtures/form-field-current-peer/assert-states.mjs",
+          "sha256": "71610d6b624bf7e4ab60c0c0e645516b1563e87a0e590b42648431de495d10f0",
+          "bytes": 1580
+        },
+        {
+          "path": "compatibility/rc/current-main-form-field-label-lifetime-source-v1.json",
+          "sha256": "41bfe05abd0b264d32c95c667bb039413804227e3a9e3e48c83633df90e2910c",
+          "bytes": 1723
+        },
+        {
+          "path": "scripts/current-main-form-field-peer-state-source.mjs",
+          "sha256": "35f24dcfd957f80b25d11df9a08128666253270f3fd9439ac32b1a65dd7082d3",
+          "bytes": 6357
+        }
+      ],
+      "prior_source_review": {
+        "path": "compatibility/f10/authored-use-reviews/main-current-form-field-peer-state-roles-v1.json",
+        "sha256": "a1b7cd061485f634d6e25ffb09e5a13b121a72aa2fc6d6fc3f089c92b5d9cc84",
+        "bytes": 18611
+      }
+    }
+  ]
+}

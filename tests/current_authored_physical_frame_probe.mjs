@@ -20,6 +20,7 @@ try{
  const gitdir=execFileSync('git',['rev-parse','--absolute-git-dir'],{cwd:root,encoding:'utf8'}).trim();writeFileSync(join(fixture,'.git'),'gitdir: '+gitdir+'\n');
  const fieldStateInputs = [
   'compatibility/rc/current-main-form-field-peer-state-source-v1.json',
+  'compatibility/rc/current-main-form-field-label-lifetime-source-v1.json',
   'scripts/current-main-form-field-peer-state-source.mjs',
   'projects/ngx-material-legacy/legacy-form-field/form-field.html',
  ];
