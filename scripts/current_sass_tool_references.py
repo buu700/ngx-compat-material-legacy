@@ -805,12 +805,12 @@ class CurrentSassToolReferences:
                     assert self._member(after) == actual
                     continue
                 assert before['path'] == path
-                previous = verifier_programs.get(path)
-                if previous:
-                    assert previous['steps'][-1]['after'] == before
+                prior_overlay_program = verifier_programs.get(path)
+                if prior_overlay_program:
+                    assert prior_overlay_program['steps'][-1]['after'] == before
                 step = dict(commit=overlay_commit,parent=overlay_parent,before=before,after=after)
-                verifier_programs[path] = dict(path=path,before=previous['before'] if previous else before,
-                    steps=[*(previous['steps'] if previous else []),step])
+                verifier_programs[path] = dict(path=path,before=prior_overlay_program['before'] if prior_overlay_program else before,
+                    steps=[*(prior_overlay_program['steps'] if prior_overlay_program else []),step])
             historical_path, historical_before = (historical_program[key] for key in ('path','before'))
             assert historical_path not in verifier_programs
             verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,
