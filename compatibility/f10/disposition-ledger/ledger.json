@@ -84488,7 +84488,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(multiple): remove unnecessary compileComponents calls",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not wholesale remove historical compilation preparation or substitute a new error boundary. The guide and experimental accordion/listbox/radio fixtures drop compileComponents calls and some async/await setup. The Overlay app-initialization case moves configureTestingModule inside not.toThrow and removes the compileComponents operation previously inside that assertion; this changes what failure phase is asserted. All 226 cases survive and 225 complete callbacks are equal, while full helpers/hooks retain the other preparation changes. Preserve owned module-era compileComponents and strict public stability/errors unless an individually executed fixture proves a narrow repair. No actual Angular compilation, app-initialization or advertised-floor pass is claimed. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream guide removes some compileComponents calls. Its Overlay app-initialization assertion also moves module setup into the error boundary while removing the compile step from that boundary. Preserve the maintained legacy table and chip fixtures that compile their declarations and retain the current public TestBed error and stability setup.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "guides/using-component-harnesses.md",
@@ -84497,15 +84497,15 @@
         "src/cdk-experimental/radio/radio.spec.ts",
         "src/cdk/overlay/overlay.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-544257ad0f58e70688abe0d80eccaa73d25ba5d8.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "batch_id": "needs-triage-companion-docs-examples-spec-2026-10-01",
-      "recorded_at_utc": "2026-10-17T03:26:02.251229+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "g11_claim": "not-passed",
       "patch_sha256": "4ad53a735824197b89f92b9d0f73fa8731a22d5bee6a219c6cadd23c46b39fef",
       "source_check": {
-        "kind": "individual-complete-original-fixture-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "12176daa2c8a727dbd5e28ed29bcb3053f49e42ed88a1b3e0ab043b714db96b3",
-        "evidence_report_sha256": "fef65b09053184b22c6b80b0e8ea64c9d4ac4534b7ceb15b8cec01e66d5ca0b8"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-fixture-build-source-applicability",
@@ -84514,150 +84514,59 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not wholesale remove historical compilation preparation or substitute a new error boundary. The guide and experimental accordion/listbox/radio fixtures drop compileComponents calls and some async/await setup. The Overlay app-initialization case moves configureTestingModule inside not.toThrow and removes the compileComponents operation previously inside that assertion; this changes what failure phase is asserted. All 226 cases survive and 225 complete callbacks are equal, while full helpers/hooks retain the other preparation changes. Preserve owned module-era compileComponents and strict public stability/errors unless an individually executed fixture proves a narrow repair. No actual Angular compilation, app-initialization or advertised-floor pass is claimed. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream guide removes some compileComponents calls. Its Overlay app-initialization assertion also moves module setup into the error boundary while removing the compile step from that boundary. Preserve the maintained legacy table and chip fixtures that compile their declarations and retain the current public TestBed error and stability setup.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-fixture-build-source-review.mjs",
-            "sha256": "c97f3adb73def6bb5eeb43d3260cfb3d48350c8ca6cf0ddb6d8628a7fb4274e0"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-544257ad0f58e70688abe0d80eccaa73d25ba5d8.json",
+            "sha256": "fef65b09053184b22c6b80b0e8ea64c9d4ac4534b7ceb15b8cec01e66d5ca0b8",
+            "bytes": 36251
           },
           {
-            "path": "tests/mixed_fixture_build_source_probe.mjs",
-            "sha256": "91d93c2589efa668b80ce3922d80e97dc464ec77b0c5c42438b3d2ba0cc025cb"
+            "path": "compatibility/rc/mixed-fixture-build-source-544257ad0f58e70688abe0d80eccaa73d25ba5d8.original.patch",
+            "sha256": "12176daa2c8a727dbd5e28ed29bcb3053f49e42ed88a1b3e0ab043b714db96b3",
+            "bytes": 9950
           },
           {
-            "path": "tests/test_mixed_fixture_build_source.py",
-            "sha256": "59983638b6906bb469261e377e52ec29d84f393b2b2fcd61fc1547d4fa816440"
+            "path": "testing/legacy-runner/init-test-env.ts",
+            "sha256": "c74c044e7869eb96e8a704b62e36e4c27a2115cb3e0b4815ebb634035f4de15c",
+            "bytes": 2827
           },
           {
-            "path": "compatibility/rc/mixed-fixture-build-source-qualification-record.py",
-            "sha256": "0abf790ec252f15d414df7c282cf40d06f02d5c63c1bfd8bb5cb5026c36c87b3"
+            "path": "testing/legacy-runner/adapt-spec.mjs",
+            "sha256": "668f2a08a004a9ba0b97a1738df051dcb9f81eb50a98672155c83c842b0cc6b3",
+            "bytes": 13813
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-fixture-build-originals.py",
-            "sha256": "d2daa61695a33a5dffce4475ebf5c7fc8e85d9f34546b750703a0aa5867d483e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authenticator.mjs",
-            "sha256": "a51b250960598cec181e87e916ccd313313ba038414ab9b191fccff271a7fcda"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-subjects.json.gz",
-            "sha256": "4f6e6615472479909868ad093197763e2aae7997141f463e9f4ae17faf6995c3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition.json.gz",
-            "sha256": "3aad484601039473e1088e02b061624d1f1b3b2ff3af5e13793249c35bd629d0"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authentication.json.gz",
-            "sha256": "7239000a610801b64eefc22a8513c106de3f0a35d0ac562dc3be11cedc85363e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.json",
-            "sha256": "23511ac65c58300d9be1865bebff5ed2bcc7a55947bd80fed0be848ca6920856"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.py",
-            "sha256": "08fbd7a8581e6fb0b87370c3175131785896f679e012f999c56ea57c0b5ecd7b"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-inspector.mjs",
-            "sha256": "3e647aeae29b650c9b9b3a81320e42ef3a398651d25eedee9aad196f1c6e5277"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-checkpoint.json",
-            "sha256": "9a969d2edb6bba4da74c1f63942dce459096d27e9a8db4f35ba8413b531730d3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-intake.json",
-            "sha256": "aa2d73755020288dc73d62b31c7f73ccc1ba4d1081c12dd7a2230edbd1c10530"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-observation-pins.json.gz",
-            "sha256": "345feb090aac7a4a63a8a8ba7f80c6b138348004a22d028412c130cd14b6b03c"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-prior.json.gz",
-            "sha256": "19f4e2e57f4d1de9414b717e48d70ecb81f254926a006eefb6422c39713e1cd3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-review.json.gz",
-            "sha256": "46d7106e8e27b66fd04c033536cad1882b5c88b519903a5a348c3c324194c475"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-controls.json",
-            "sha256": "ae815d304888dffaef04fdd1e56762f4400f6b90b47afe878e36e75297d14b3e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-python.log.gz",
-            "sha256": "5d674723370e986d2275d779ca4a5c7597e8a9678c3ffc4e0e130b934c0ec35a"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-cyph-sanity.json",
-            "sha256": "e8a2d0ea54f025e7e1e3496a731cdc5e0cf415ed0c9821b80d897b26037d1c1b"
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-input.spec.ts",
+            "sha256": "09db1d48ab557bb392182a5fb168f9ee3210a12acc04a60796e6f2382633f4ba",
+            "bytes": 9391
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "88d858326414695092b8e9669a9245980c8ca4e99a7b6390a97d1f00b6ac7b7c",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-544257ad0f58e70688abe0d80eccaa73d25ba5d8.json",
-            "sha256": "417b098bdef121902b9595632e0b59f043a115534351182c0590821dc27ff667",
-            "bytes": 32663
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-544257ad0f58e70688abe0d80eccaa73d25ba5d8.json",
-            "sha256": "417b098bdef121902b9595632e0b59f043a115534351182c0590821dc27ff667",
-            "bytes": 32663
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "12176daa2c8a727dbd5e28ed29bcb3053f49e42ed88a1b3e0ab043b714db96b3",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "eb4648387aaf0bb40801154a699050bb3014650b4b9b6369870507e2fdadae9d",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-544257ad0f58e70688abe0d80eccaa73d25ba5d8.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "456741a61a8e85e597e82503941ccab97777bc97",
@@ -91502,7 +91411,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "build: update to TypeScript 5.2 and Angular 17 (#27792)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not adopt the obsolete Angular17/TypeScript5.2 prerelease toolchain or the upstream ng-add application-builder migration. Complete root/integration metadata and locks are captured; our exact private tools, advertised current peer minima and consumer engines remain independent. The CDK schematic main-file utility changes from main to browser with a required-path error, default build target changes to application, and Material target validation uses optional chaining. The owned migration scans TS/Sass files and rewrites finite module sources without using those CDK ng-add main/target utilities or changing builders. Three Sass API test importers and the local Sass importer add URL assertions; all77 case callbacks remain equal while full hooks/helpers and schematic fixture options are retained. Preserve independently owned M2 namespace/map/style semantics and strict migration transactions. Actual compiler/Sass/CLI/consumer/floor results remain unproved. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "This upstream update targets Angular 17 and TypeScript 5.2. Its CDK schematic resolves a browser entry and switches the default application builder. The maintained migration rewrites finite module references and Sass, with its own CLI, compiler and library version pins. Retain the current migration contract and M2 Sass sources.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "integration/ng-add-standalone/BUILD.bazel",
@@ -91526,15 +91435,15 @@
         "yarn.lock"
       ],
       "patch_sha256": "af227be231587bd8b5df661bcf09a42cb03a01c006a87bd13d28bf7cf55ca1b1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-6d4051797150721b35858786ce41c53b98870718.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:11:21.223161+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-compiler-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "1449ce02e4adc4d308ecadd1c3b254b792035feb07339d431672aec7d20fbe7b",
-        "evidence_report_sha256": "2bbc81305d5d550c05784c6553805ef547ee6f25d68d9147ce442c43230aa724"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-compiler-build-source-applicability",
@@ -91543,157 +91452,76 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not adopt the obsolete Angular17/TypeScript5.2 prerelease toolchain or the upstream ng-add application-builder migration. Complete root/integration metadata and locks are captured; our exact private tools, advertised current peer minima and consumer engines remain independent. The CDK schematic main-file utility changes from main to browser with a required-path error, default build target changes to application, and Material target validation uses optional chaining. The owned migration scans TS/Sass files and rewrites finite module sources without using those CDK ng-add main/target utilities or changing builders. Three Sass API test importers and the local Sass importer add URL assertions; all77 case callbacks remain equal while full hooks/helpers and schematic fixture options are retained. Preserve independently owned M2 namespace/map/style semantics and strict migration transactions. Actual compiler/Sass/CLI/consumer/floor results remain unproved. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "This upstream update targets Angular 17 and TypeScript 5.2. Its CDK schematic resolves a browser entry and switches the default application builder. The maintained migration rewrites finite module references and Sass, with its own CLI, compiler and library version pins. Retain the current migration contract and M2 Sass sources.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-6d4051797150721b35858786ce41c53b98870718.json",
+            "sha256": "2bbc81305d5d550c05784c6553805ef547ee6f25d68d9147ce442c43230aa724",
+            "bytes": 339723
           },
           {
-            "path": "tests/mixed_compiler_build_source_probe.mjs",
-            "sha256": "32be702d805010c9a0588f97ad7eb253c89a6464ba8481a6391a8d221f39d85a"
+            "path": "compatibility/rc/mixed-compiler-build-source-6d4051797150721b35858786ce41c53b98870718.original.patch",
+            "sha256": "1449ce02e4adc4d308ecadd1c3b254b792035feb07339d431672aec7d20fbe7b",
+            "bytes": 819668
           },
           {
-            "path": "tests/test_mixed_compiler_build_source.py",
-            "sha256": "3cf662c6c1aa7bac2ce315d7b4ceb66b2f14ca3135016e20bb88c2b97d9f8133"
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
           },
           {
-            "path": "compatibility/rc/mixed-compiler-build-source-qualification-record.py",
-            "sha256": "6fb73f4338fef8564981347e001e233226208a7f0d5eda36a29aa25bfa84fea5"
+            "path": "toolchain-lock.json",
+            "sha256": "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e",
+            "bytes": 2064
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "scripts/build-migrate-legacy-cli.mjs",
+            "sha256": "36d59e4b74f93f166465b58e6e927d2694afa911eb6e492d04b28c5120e49db1",
+            "bytes": 10370
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
+            "path": "projects/ngx-material-legacy/schematics/migration.json",
+            "sha256": "6ae8035e43d740da721fc567598bc648337a5dff2c5baec194dead6b6a227547",
+            "bytes": 111
           },
           {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-compiler-build-originals.py",
-            "sha256": "918fe9f35dfeec2aa9efa026a8178cb7200c9ccfe83e1645180df99c41b97ff5"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authenticator.mjs",
-            "sha256": "caa78441fc52900725053326ccaf511e43cb4d28d5fa341904c0bb98bffa7c45"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-subjects.json.gz",
-            "sha256": "f2dcfb208be353ab1638714ecd146ded7a113f5c36177a9515be790a14445e3b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition.json.gz",
-            "sha256": "09dfbb589ea91f2de8945314d6ee0edd4f7ffa78468b0f6030b42cb143042187"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authentication.json.gz",
-            "sha256": "41cef36697ddbb9464fcc05c4e5d968bf143ddd732be1def492185b5b7c0a5c7"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.json",
-            "sha256": "379b0b758b65eb0e4adc8bec1077cd38d4cbad556b24355469d517ee0b48c78c"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.py",
-            "sha256": "b028aa4a01af1a40dc3cafed233e013a5eade0e6d792865e8c34b5d412a0ddc6"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-inspector.mjs",
-            "sha256": "f3218773d12fb78056f8f080990427c288941e6ef7a898867bef44fcfd2fc370"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-checkpoint.json",
-            "sha256": "9e3c0ef95f91229ff70286e68cbb441818a0559fd418a17ee8b0a2d2cb1942e0"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-intake.json",
-            "sha256": "2c29f0d4d635813e7e106c4f922e5ca89176ea295a19f570c5db85e4dd5c71c4"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-observation-pins.json.gz",
-            "sha256": "382ac7ebfce7cf152024e1faeacd19c4b3b14202012cc68918af63220fbdb67d"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-prior.json.gz",
-            "sha256": "b5bf0f7bcf1a936d3082417866a11f3342b0d354b2191f10ee43cfbbb2cced28"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-review.json.gz",
-            "sha256": "9fe6c652e3b51d9736b35e0013b3954f8c976e12b4faf832ea1d09e71b8ac58f"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-controls.json",
-            "sha256": "f2912062a37ea73cb5595e5d3af2350650011856dc97352fc0ad28ba43c8aa6b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-python.log.gz",
-            "sha256": "6d7e0cbda382b9c948fc568387b0744863315069878824c070704fdad1f97e57"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-cyph-sanity.json",
-            "sha256": "6e182b9de470a170941aa778aaa4cfe62642b0391d7b5dc407c8a82c9d1f8930"
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "1f760aab71cfc771726b02d299a40fc2896c0d3db68f3fd29f4becf0dd4bd572",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-6d4051797150721b35858786ce41c53b98870718.json",
-            "sha256": "b90dfea0e250a7ceb1dfb129c37a5b7d086a4b664bf3c214a26dfb586b959941",
-            "bytes": 336127
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-6d4051797150721b35858786ce41c53b98870718.json",
-            "sha256": "b90dfea0e250a7ceb1dfb129c37a5b7d086a4b664bf3c214a26dfb586b959941",
-            "bytes": 336127
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "1449ce02e4adc4d308ecadd1c3b254b792035feb07339d431672aec7d20fbe7b",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "5fc742634678fe4b952182423fdc1066e4e0578328d498ae38faae821b257dc1",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-6d4051797150721b35858786ce41c53b98870718.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "f3602573ad8c79ccbcf76ac2355a9a95ab377566",
       "bucket": "test-only-batch-candidate",
       "subject": "build: replace custom lint rule with compiler option (#27833)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not adopt this obsolete lint/compiler-policy migration or inherit its upstream build/deploy scripts. The deleted80-line TypedRule/Walker specifically examined ngOnChanges SimpleChanges-like accesses, with name/type-checker resolution and a hasOwnProperty exemption; compiler noPropertyAccessFromIndexSignature has a different scope. Complete scripts/schematic/test sources use literal-key accesses, with22 full-source projections equal after only static dot/literal-property normalization and the explicitly retained getProjectStyleFile function exclusion. That function caches buildOptions styles once, so do not claim arbitrary getter/retrieval-count equivalence. All86 cases remain;78 callbacks are byte-semantically equal, and eight changed callbacks use exact literal error/style keys. Preserve owned finite module-source migration, historical callback inventory and current private compiler policy. No command, deploy, notification, credential access, old lint helper execution or native/compiler/floor pass is part of this source decision. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The former typed lint rule targets SimpleChanges access and includes a hasOwnProperty exemption. The replacement compiler option applies to index signatures generally. Preserve the maintained explicit private compiler setting and its migration behavior, including existing style-path and file transaction semantics.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "integration/mdc-migration/verify-golden.ts",
@@ -91728,15 +91556,15 @@
         "tslint.json"
       ],
       "patch_sha256": "c227cb2474ebbf8b0bc97d2ebdaae5a176187f9b98a26c7b9726fe136f4a0b65",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f3602573ad8c79ccbcf76ac2355a9a95ab377566.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:47:44.941906+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-build-harness-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "d6de8f8233d01ac1d5aae8ae2e6b6822175778e67927bd6d0cc0ad9eccc6fd76",
-        "evidence_report_sha256": "5bf6a5a9e1df2020ebf794e305d79c7670d8eef85fba9b77a66eb2c092317ca7"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-build-harness-source-applicability",
@@ -91745,169 +91573,71 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not adopt this obsolete lint/compiler-policy migration or inherit its upstream build/deploy scripts. The deleted80-line TypedRule/Walker specifically examined ngOnChanges SimpleChanges-like accesses, with name/type-checker resolution and a hasOwnProperty exemption; compiler noPropertyAccessFromIndexSignature has a different scope. Complete scripts/schematic/test sources use literal-key accesses, with22 full-source projections equal after only static dot/literal-property normalization and the explicitly retained getProjectStyleFile function exclusion. That function caches buildOptions styles once, so do not claim arbitrary getter/retrieval-count equivalence. All86 cases remain;78 callbacks are byte-semantically equal, and eight changed callbacks use exact literal error/style keys. Preserve owned finite module-source migration, historical callback inventory and current private compiler policy. No command, deploy, notification, credential access, old lint helper execution or native/compiler/floor pass is part of this source decision. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The former typed lint rule targets SimpleChanges access and includes a hasOwnProperty exemption. The replacement compiler option applies to index signatures generally. Preserve the maintained explicit private compiler setting and its migration behavior, including existing style-path and file transaction semantics.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-build-harness-source-review.mjs",
-            "sha256": "962018fd64d277a4d83ff2c8c84f38d366849e5a0c3d8b8cfefc36b9c993890a"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f3602573ad8c79ccbcf76ac2355a9a95ab377566.json",
+            "sha256": "5bf6a5a9e1df2020ebf794e305d79c7670d8eef85fba9b77a66eb2c092317ca7",
+            "bytes": 79672
           },
           {
-            "path": "tests/mixed_build_harness_source_probe.mjs",
-            "sha256": "baa7f180a1249ab45626789d722bc9c614df7a058c61318558710bd6b7fcebf7"
+            "path": "compatibility/rc/mixed-build-harness-source-f3602573ad8c79ccbcf76ac2355a9a95ab377566.original.patch",
+            "sha256": "d6de8f8233d01ac1d5aae8ae2e6b6822175778e67927bd6d0cc0ad9eccc6fd76",
+            "bytes": 31792
           },
           {
-            "path": "tests/test_mixed_build_harness_source.py",
-            "sha256": "31576acc96dc47f4eec890af02605989e615eee4e88bcefd911001324a9d982a"
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
           },
           {
-            "path": "compatibility/rc/mixed-build-harness-source-qualification-record.py",
-            "sha256": "c64aaabca5f2fd4a731bd024d774472379e878e0ff94856893fb3540780b2be2"
+            "path": "tsconfig.json",
+            "sha256": "bce3ae1393dfd7d51a9b2b9e411e9cad0d48238ca1e54161216fbfb0f5030aa4",
+            "bytes": 1174
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "scripts/build-migrate-legacy-cli.mjs",
+            "sha256": "36d59e4b74f93f166465b58e6e927d2694afa911eb6e492d04b28c5120e49db1",
+            "bytes": 10370
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "scripts/migration-transaction.mjs",
+            "sha256": "872d491584aeb0d03eff2855400490fd63423b8df8533de2b6b48d51c34eb06b",
+            "bytes": 12649
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-build-harness-originals.py",
-            "sha256": "cff4b5317d1a3f0cde577fe5a7786f265738ddacec2faaf35adb8fd83288420f"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authenticator.mjs",
-            "sha256": "f391b38ab1767e1b40033d64fb5e5cc58757be0b47aad7e2d3408b047ce3be74"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-subjects.json.gz",
-            "sha256": "35cb769fa6769f1b982d2155969b009d6e67cae6fdd5b6f7e18cbd460b9a452c"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition.json.gz",
-            "sha256": "0fd5cbe8d53999c79f3ca0a7fa948f94e0ce5d40f435e1ea6667a3b5023bb46d"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authentication.json.gz",
-            "sha256": "b9ae67015a545f5870c811c18fefee2f894eea109f76c504184498ad7cdece18"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.json",
-            "sha256": "697f70877693c445aa6d1d158f6b84edf3e4415b42bcd5ba8c75ed735ee0d5bd"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.py",
-            "sha256": "9bda39b9237fc5e7124c4d9007d022179f8c992cc70015874dd44a93155396f2"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-inspector.mjs",
-            "sha256": "fd06e6635066ce89d73e5f8ce3ee151a4400d8be3775c0c940b03b741772bc24"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-control-results.json",
-            "sha256": "32340c7560b1225b19c9b300656691c229a155fd0fbdbf502327fc2ce64052c0"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-controls.mjs",
-            "sha256": "53c645f8745793e1106426d6d20d8b818bb198c3edd294f14bef15dc57f3e1b7"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-checkpoint.json",
-            "sha256": "90bcd420ff21732938503ae186ec0641e1652766274cc5c2c4296611d89d5fe9"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-intake.json",
-            "sha256": "bdb15d853efd90f996c987f29c65cfda633387331714ee816314f5c952bb3507"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-observation-pins.json.gz",
-            "sha256": "5875983308eeba6f75c33fa5dae4a03d186bc7ee73beb64f8f1528bef933b314"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-prior.json.gz",
-            "sha256": "5ed83316694ef61fa7f42262b6a625205994e07acf3d17e45df63f477b33ee16"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-review.json.gz",
-            "sha256": "ff329ea251fd6be9e1f2cacb8a3b89d10f3aa911b07ef2656358cc293b24e2cf"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-controls.json",
-            "sha256": "420d3a2ee48fb42c3e3c35c6ef0104745623a9e647a409691beb4b0540af449e"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-python.log.gz",
-            "sha256": "0051f37d59ce5116cb104ca2c8c9da942603a015ea32d1cbac2f43925e0e5415"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-cyph-sanity.json",
-            "sha256": "80f0c8426d6c7450e9ff062232e6f6e55021f4d447c25c21dc6046d5f572c686"
+            "path": "migration/dist/package/lib/ts-rewrite.js",
+            "sha256": "5a60df24c40782369fdcd635ec2d7ea60056cd057558bb6dccb99420d329e7f7",
+            "bytes": 46423
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "dedf7aba8b4b7f6d62ddb5d67e81fdd4abbfa2a1023a7f6d1bd1ab12f59601b1",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-f3602573ad8c79ccbcf76ac2355a9a95ab377566.json",
-            "sha256": "88cbff770e26850e7ab4b947e6d85961e8877c9af7d8ffe3accef2bd93cce938",
-            "bytes": 76084
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-f3602573ad8c79ccbcf76ac2355a9a95ab377566.json",
-            "sha256": "88cbff770e26850e7ab4b947e6d85961e8877c9af7d8ffe3accef2bd93cce938",
-            "bytes": 76084
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "d6de8f8233d01ac1d5aae8ae2e6b6822175778e67927bd6d0cc0ad9eccc6fd76",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "b8337956ad8085702bbba649b8d334618de7ded4f14370fa2e83d4ffff1c3851",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f3602573ad8c79ccbcf76ac2355a9a95ab377566.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "47b3be5f6fe9bc23e62b2036210ec31f79ab22d4",
       "bucket": "test-only-batch-candidate",
       "subject": "build: update to TypeScript 5.3 (#28227)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not adopt the historical TypeScript5.3/Angular17.1 prerelease/Yarn4 tool migration. Complete deleted/added executable Yarn bundles, metadata and both lock formats are authenticated inert artifacts; their internals are not behavior/security reviewed or executed, and they are outside the owned legacy runtime. Current exact Node/pnpm/npm/compiler/peer pins and published consumer engines stay independent. Dev/e2e/Karma/Bazel Zone paths move from dist to bundles, but that is not an owned loading-order/runtime proof. The modern form-field harness adds MatOption to fixture imports; the radio transcluding wrapper moves before its user and is explicitly imported. All85 case callbacks remain equal, while complete fixture/decorator/helper and tooling frames remain distinct. Retain owned historical module fixtures and no required consumer HTML/CSS/SCSS changes; no historical install, tool advisory clearance or modern API mirror. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream toolchain move adds historical Yarn and Angular prerelease artifacts, changes the Zone bundle locations, and alters modern form-field and radio fixture imports. The maintained pnpm toolchain and public historical TestBed entry retain their installed Zone module loading and the legacy radio and Form Field structures.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "integration/yarn-pnp-compat/.yarn/releases/yarn-3.6.3.cjs",
@@ -91927,15 +91657,15 @@
         "yarn.lock"
       ],
       "patch_sha256": "4a3f1acc4609a2b26e5b765ca6e294ba671bf9d4befef9cd84ff42a8a6602fbe",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-47b3be5f6fe9bc23e62b2036210ec31f79ab22d4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:47:44.951060+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-build-harness-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "6a2487f35a173f192dd43593016065264050974eb9957d51b67c05aa7216696a",
-        "evidence_report_sha256": "a3484cab09f54fc44124ca14e3be10214cd04583d823428f80d09e527b680ae1"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-build-harness-source-applicability",
@@ -91944,169 +91674,76 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not adopt the historical TypeScript5.3/Angular17.1 prerelease/Yarn4 tool migration. Complete deleted/added executable Yarn bundles, metadata and both lock formats are authenticated inert artifacts; their internals are not behavior/security reviewed or executed, and they are outside the owned legacy runtime. Current exact Node/pnpm/npm/compiler/peer pins and published consumer engines stay independent. Dev/e2e/Karma/Bazel Zone paths move from dist to bundles, but that is not an owned loading-order/runtime proof. The modern form-field harness adds MatOption to fixture imports; the radio transcluding wrapper moves before its user and is explicitly imported. All85 case callbacks remain equal, while complete fixture/decorator/helper and tooling frames remain distinct. Retain owned historical module fixtures and no required consumer HTML/CSS/SCSS changes; no historical install, tool advisory clearance or modern API mirror. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream toolchain move adds historical Yarn and Angular prerelease artifacts, changes the Zone bundle locations, and alters modern form-field and radio fixture imports. The maintained pnpm toolchain and public historical TestBed entry retain their installed Zone module loading and the legacy radio and Form Field structures.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-build-harness-source-review.mjs",
-            "sha256": "962018fd64d277a4d83ff2c8c84f38d366849e5a0c3d8b8cfefc36b9c993890a"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-47b3be5f6fe9bc23e62b2036210ec31f79ab22d4.json",
+            "sha256": "a3484cab09f54fc44124ca14e3be10214cd04583d823428f80d09e527b680ae1",
+            "bytes": 283312
           },
           {
-            "path": "tests/mixed_build_harness_source_probe.mjs",
-            "sha256": "baa7f180a1249ab45626789d722bc9c614df7a058c61318558710bd6b7fcebf7"
+            "path": "compatibility/rc/mixed-build-harness-source-47b3be5f6fe9bc23e62b2036210ec31f79ab22d4.original.patch",
+            "sha256": "6a2487f35a173f192dd43593016065264050974eb9957d51b67c05aa7216696a",
+            "bytes": 5746746
           },
           {
-            "path": "tests/test_mixed_build_harness_source.py",
-            "sha256": "31576acc96dc47f4eec890af02605989e615eee4e88bcefd911001324a9d982a"
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
           },
           {
-            "path": "compatibility/rc/mixed-build-harness-source-qualification-record.py",
-            "sha256": "c64aaabca5f2fd4a731bd024d774472379e878e0ff94856893fb3540780b2be2"
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "toolchain-lock.json",
+            "sha256": "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e",
+            "bytes": 2064
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "testing/legacy-runner/init-test-env.ts",
+            "sha256": "c74c044e7869eb96e8a704b62e36e4c27a2115cb3e0b4815ebb634035f4de15c",
+            "bytes": 2827
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+            "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+            "bytes": 54742
           },
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-build-harness-originals.py",
-            "sha256": "cff4b5317d1a3f0cde577fe5a7786f265738ddacec2faaf35adb8fd83288420f"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authenticator.mjs",
-            "sha256": "f391b38ab1767e1b40033d64fb5e5cc58757be0b47aad7e2d3408b047ce3be74"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-subjects.json.gz",
-            "sha256": "35cb769fa6769f1b982d2155969b009d6e67cae6fdd5b6f7e18cbd460b9a452c"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition.json.gz",
-            "sha256": "0fd5cbe8d53999c79f3ca0a7fa948f94e0ce5d40f435e1ea6667a3b5023bb46d"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authentication.json.gz",
-            "sha256": "b9ae67015a545f5870c811c18fefee2f894eea109f76c504184498ad7cdece18"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.json",
-            "sha256": "697f70877693c445aa6d1d158f6b84edf3e4415b42bcd5ba8c75ed735ee0d5bd"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.py",
-            "sha256": "9bda39b9237fc5e7124c4d9007d022179f8c992cc70015874dd44a93155396f2"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-inspector.mjs",
-            "sha256": "fd06e6635066ce89d73e5f8ce3ee151a4400d8be3775c0c940b03b741772bc24"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-control-results.json",
-            "sha256": "32340c7560b1225b19c9b300656691c229a155fd0fbdbf502327fc2ce64052c0"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-controls.mjs",
-            "sha256": "53c645f8745793e1106426d6d20d8b818bb198c3edd294f14bef15dc57f3e1b7"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-checkpoint.json",
-            "sha256": "90bcd420ff21732938503ae186ec0641e1652766274cc5c2c4296611d89d5fe9"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-intake.json",
-            "sha256": "bdb15d853efd90f996c987f29c65cfda633387331714ee816314f5c952bb3507"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-observation-pins.json.gz",
-            "sha256": "5875983308eeba6f75c33fa5dae4a03d186bc7ee73beb64f8f1528bef933b314"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-prior.json.gz",
-            "sha256": "5ed83316694ef61fa7f42262b6a625205994e07acf3d17e45df63f477b33ee16"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-review.json.gz",
-            "sha256": "ff329ea251fd6be9e1f2cacb8a3b89d10f3aa911b07ef2656358cc293b24e2cf"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-controls.json",
-            "sha256": "420d3a2ee48fb42c3e3c35c6ef0104745623a9e647a409691beb4b0540af449e"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-python.log.gz",
-            "sha256": "0051f37d59ce5116cb104ca2c8c9da942603a015ea32d1cbac2f43925e0e5415"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-cyph-sanity.json",
-            "sha256": "80f0c8426d6c7450e9ff062232e6f6e55021f4d447c25c21dc6046d5f572c686"
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.spec.ts",
+            "sha256": "3c4eb8fff2e07edd8243bff934f226a80a8004a29a69f93896322977d8fe218f",
+            "bytes": 1607
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "e21455908c3d8255a3f7305e5d8218347a8d3ba7e2836a170749b09e258ae8b8",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-47b3be5f6fe9bc23e62b2036210ec31f79ab22d4.json",
-            "sha256": "d29bca5db61ad1805271ef6e2598c1fd600a22113f42019caa8c53f4ec9689f8",
-            "bytes": 279720
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-47b3be5f6fe9bc23e62b2036210ec31f79ab22d4.json",
-            "sha256": "d29bca5db61ad1805271ef6e2598c1fd600a22113f42019caa8c53f4ec9689f8",
-            "bytes": 279720
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "6a2487f35a173f192dd43593016065264050974eb9957d51b67c05aa7216696a",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "2e73b5f6702ac5b46f00d8e656eb55c424a0aa4747b087e4efbae1af52e226c5",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-47b3be5f6fe9bc23e62b2036210ec31f79ab22d4.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "a0eb8b06917b6fc83e13578a8a7358e008844c6f",
       "bucket": "test-only-batch-candidate",
       "subject": "build: update angular version",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not adopt the obsolete Angular17 prerelease dependency/tooling update. The complete package/lock changes raise framework ranges to next.5 and pin CLI/Devkit/schematics next.1 alongside transitive updates. Our exact private Node/pnpm/npm/compiler/peer pins and published consumer ranges remain independent. The portal spec changes ChocolateInjector.get to accept and forward notFoundValue for non-Chocolate tokens; all 39 complete case callbacks are equal but injector fallback behavior changes. Three owned borrowed-dependency constructor contexts forward notFoundValue through public Injector.NULL; the distinct table viewport wrapper forwards it to its parent together with InjectOptions, except for the intentionally hidden viewport token. No upstream test injector is copied. Actual injector/default/lifetime and floor execution remains a separate obligation. No historical dependency install, peer-floor narrowing or advisory-clearance claim. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream prerelease update adds forwarding of notFoundValue in a test-only Portal injector. The maintained package uses its pinned Angular toolchain and already forwards the fallback in the table constructor adapter. The separate viewport adapter retains its parent delegation and the explicit construction boundary for the viewport token.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "package.json",
@@ -92114,15 +91751,15 @@
         "yarn.lock"
       ],
       "patch_sha256": "9750fa9e44a807a861299a657ba0628596b63490ec73220fdf5677bf69b561ee",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-a0eb8b06917b6fc83e13578a8a7358e008844c6f.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T03:26:02.247199+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-fixture-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "0a0fe49c8bf7e9f38940f747bdc919eabd504570dfffa9545bbef19448c6b205",
-        "evidence_report_sha256": "df472be15707d62989f53e28c6640747e2f08fa2cc58ff3405fa4e368322eb57"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-fixture-build-source-applicability",
@@ -92131,162 +91768,63 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not adopt the obsolete Angular17 prerelease dependency/tooling update. The complete package/lock changes raise framework ranges to next.5 and pin CLI/Devkit/schematics next.1 alongside transitive updates. Our exact private Node/pnpm/npm/compiler/peer pins and published consumer ranges remain independent. The portal spec changes ChocolateInjector.get to accept and forward notFoundValue for non-Chocolate tokens; all 39 complete case callbacks are equal but injector fallback behavior changes. Three owned borrowed-dependency constructor contexts forward notFoundValue through public Injector.NULL; the distinct table viewport wrapper forwards it to its parent together with InjectOptions, except for the intentionally hidden viewport token. No upstream test injector is copied. Actual injector/default/lifetime and floor execution remains a separate obligation. No historical dependency install, peer-floor narrowing or advisory-clearance claim. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream prerelease update adds forwarding of notFoundValue in a test-only Portal injector. The maintained package uses its pinned Angular toolchain and already forwards the fallback in the table constructor adapter. The separate viewport adapter retains its parent delegation and the explicit construction boundary for the viewport token.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-fixture-build-source-review.mjs",
-            "sha256": "c97f3adb73def6bb5eeb43d3260cfb3d48350c8ca6cf0ddb6d8628a7fb4274e0"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-a0eb8b06917b6fc83e13578a8a7358e008844c6f.json",
+            "sha256": "df472be15707d62989f53e28c6640747e2f08fa2cc58ff3405fa4e368322eb57",
+            "bytes": 47433
           },
           {
-            "path": "tests/mixed_fixture_build_source_probe.mjs",
-            "sha256": "91d93c2589efa668b80ce3922d80e97dc464ec77b0c5c42438b3d2ba0cc025cb"
+            "path": "compatibility/rc/mixed-fixture-build-source-a0eb8b06917b6fc83e13578a8a7358e008844c6f.original.patch",
+            "sha256": "0a0fe49c8bf7e9f38940f747bdc919eabd504570dfffa9545bbef19448c6b205",
+            "bytes": 32122
           },
           {
-            "path": "tests/test_mixed_fixture_build_source.py",
-            "sha256": "59983638b6906bb469261e377e52ec29d84f393b2b2fcd61fc1547d4fa816440"
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
           },
           {
-            "path": "compatibility/rc/mixed-fixture-build-source-qualification-record.py",
-            "sha256": "0abf790ec252f15d414df7c282cf40d06f02d5c63c1bfd8bb5cb5026c36c87b3"
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "projects/ngx-material-legacy/legacy-table/internal/public-constructor-context.ts",
+            "sha256": "5fb6a70fbcab6e06d16a72d3d888a74b94a56d8620e543666191297569b369ef",
+            "bytes": 1410
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-fixture-build-originals.py",
-            "sha256": "d2daa61695a33a5dffce4475ebf5c7fc8e85d9f34546b750703a0aa5867d483e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authenticator.mjs",
-            "sha256": "a51b250960598cec181e87e916ccd313313ba038414ab9b191fccff271a7fcda"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-subjects.json.gz",
-            "sha256": "4f6e6615472479909868ad093197763e2aae7997141f463e9f4ae17faf6995c3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition.json.gz",
-            "sha256": "3aad484601039473e1088e02b061624d1f1b3b2ff3af5e13793249c35bd629d0"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authentication.json.gz",
-            "sha256": "7239000a610801b64eefc22a8513c106de3f0a35d0ac562dc3be11cedc85363e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.json",
-            "sha256": "23511ac65c58300d9be1865bebff5ed2bcc7a55947bd80fed0be848ca6920856"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.py",
-            "sha256": "08fbd7a8581e6fb0b87370c3175131785896f679e012f999c56ea57c0b5ecd7b"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-inspector.mjs",
-            "sha256": "3e647aeae29b650c9b9b3a81320e42ef3a398651d25eedee9aad196f1c6e5277"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-checkpoint.json",
-            "sha256": "9a969d2edb6bba4da74c1f63942dce459096d27e9a8db4f35ba8413b531730d3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-intake.json",
-            "sha256": "aa2d73755020288dc73d62b31c7f73ccc1ba4d1081c12dd7a2230edbd1c10530"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-observation-pins.json.gz",
-            "sha256": "345feb090aac7a4a63a8a8ba7f80c6b138348004a22d028412c130cd14b6b03c"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-prior.json.gz",
-            "sha256": "19f4e2e57f4d1de9414b717e48d70ecb81f254926a006eefb6422c39713e1cd3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-review.json.gz",
-            "sha256": "46d7106e8e27b66fd04c033536cad1882b5c88b519903a5a348c3c324194c475"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-controls.json",
-            "sha256": "ae815d304888dffaef04fdd1e56762f4400f6b90b47afe878e36e75297d14b3e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-python.log.gz",
-            "sha256": "5d674723370e986d2275d779ca4a5c7597e8a9678c3ffc4e0e130b934c0ec35a"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-cyph-sanity.json",
-            "sha256": "e8a2d0ea54f025e7e1e3496a731cdc5e0cf415ed0c9821b80d897b26037d1c1b"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-injector-correction.json",
-            "sha256": "220cbe3e5eb3baa0b1c4a293aaf2b352c30708212afd6a451654130d938a007d"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-injector-correction.py",
-            "sha256": "860c88acf27b2916c5132e5d8655f0a484d2ebdccf7d9817da1770d53a84e22d"
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "bb98ebf553d8e223220fba4a342fe5388c7bb8bb03b8d19e2a684922f8f28275",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-injector-corrected-a0eb8b06917b6fc83e13578a8a7358e008844c6f.json",
-            "sha256": "e0bf518db5f50e4ff1eb435d24ebf279d6db133ea6ce8dfe198452a175669ec6",
-            "bytes": 43769
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-injector-corrected-a0eb8b06917b6fc83e13578a8a7358e008844c6f.json",
-            "sha256": "e0bf518db5f50e4ff1eb435d24ebf279d6db133ea6ce8dfe198452a175669ec6",
-            "bytes": 43769
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
       "source_conclusion_only": true,
       "source_note_correction": {
         "path": "compatibility/rc/mixed-fixture-build-source-injector-correction.json",
         "sha256": "220cbe3e5eb3baa0b1c4a293aaf2b352c30708212afd6a451654130d938a007d"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "0a0fe49c8bf7e9f38940f747bdc919eabd504570dfffa9545bbef19448c6b205",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "19150a67a5cf0b36f898bb5174a615c3d20bf46efb2520af88f535265aaab0ac",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-a0eb8b06917b6fc83e13578a8a7358e008844c6f.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "d38798a474278c3d4b1533ae3ad7273786be9372",
@@ -94233,7 +93771,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "build: switch karma tests to `rules_browsers` (#30820)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not wholesale adopt this rules_browsers/Bazel/web-test-runner harness migration. The old36-line initializer and new40-line initializer are equal after removing exactly three newly added side-effect imports (zone.js, zone.js/testing, reflect-metadata), but loading responsibility/order changes along with Karma bootstrap removal and Bazel bootstrap/spec bundling. Both originals retain experimental zoneless setup and a throwing ErrorHandler, which is distinct from the owned explicit public zoneful runner. The upstream legacy bundler adds treeShaking:false, changes async Sass compilation to synchronous compile plus deferred writes and uses the new initializer path. Three key-manager suites replace suite-this context with explicitly owned context objects; the82 complete case callbacks remain equal but hook/registration context differs. Preserve the owned runner public stability/error behavior and actual discovery/lifetime/floor obligations; never restore the removed false-stability shortcut or infer a native suite pass from these source frames. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream Bazel rules_browsers transition rewires the initializer imports, bundler and Karma bootstrap. The maintained historical runner loads Zone and Angular testing through public package imports, uses one-shot Karma, and binds its own discovery and browser lifecycle. Its zoneful and zoneless consumer checks keep their separate runtime setup.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "WORKSPACE",
@@ -94250,11 +93788,11 @@
         "tools/defaults2.bzl"
       ],
       "patch_sha256": "0890dce2d731b255801364ece02d1e7b9c87b6e9c2f8bf565ee4391cf56a6e41",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f81b620f62179350d008b069d0d7228695a00ce0.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:47:44.958965+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "individual_proof": {
         "proof_kind": "individual-complete-build-harness-source-applicability",
         "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
@@ -94262,167 +93800,74 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not wholesale adopt this rules_browsers/Bazel/web-test-runner harness migration. The old36-line initializer and new40-line initializer are equal after removing exactly three newly added side-effect imports (zone.js, zone.js/testing, reflect-metadata), but loading responsibility/order changes along with Karma bootstrap removal and Bazel bootstrap/spec bundling. Both originals retain experimental zoneless setup and a throwing ErrorHandler, which is distinct from the owned explicit public zoneful runner. The upstream legacy bundler adds treeShaking:false, changes async Sass compilation to synchronous compile plus deferred writes and uses the new initializer path. Three key-manager suites replace suite-this context with explicitly owned context objects; the82 complete case callbacks remain equal but hook/registration context differs. Preserve the owned runner public stability/error behavior and actual discovery/lifetime/floor obligations; never restore the removed false-stability shortcut or infer a native suite pass from these source frames. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream Bazel rules_browsers transition rewires the initializer imports, bundler and Karma bootstrap. The maintained historical runner loads Zone and Angular testing through public package imports, uses one-shot Karma, and binds its own discovery and browser lifecycle. Its zoneful and zoneless consumer checks keep their separate runtime setup.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-build-harness-source-review.mjs",
-            "sha256": "962018fd64d277a4d83ff2c8c84f38d366849e5a0c3d8b8cfefc36b9c993890a"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f81b620f62179350d008b069d0d7228695a00ce0.json",
+            "sha256": "8ec0548a7f73f4999326fe8f748560c62ca89b1dc013d2d8d23a85ba82e7311a",
+            "bytes": 45978
           },
           {
-            "path": "tests/mixed_build_harness_source_probe.mjs",
-            "sha256": "baa7f180a1249ab45626789d722bc9c614df7a058c61318558710bd6b7fcebf7"
+            "path": "compatibility/rc/mixed-build-harness-source-f81b620f62179350d008b069d0d7228695a00ce0.original.patch",
+            "sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+            "bytes": 21372
           },
           {
-            "path": "tests/test_mixed_build_harness_source.py",
-            "sha256": "31576acc96dc47f4eec890af02605989e615eee4e88bcefd911001324a9d982a"
+            "path": "chainman.toml",
+            "sha256": "e485a9a0dcea9d76824cbb293f250d9d07bb9ceeb23fe6f3e5fdd310cc6f61cf",
+            "bytes": 1661
           },
           {
-            "path": "compatibility/rc/mixed-build-harness-source-qualification-record.py",
-            "sha256": "c64aaabca5f2fd4a731bd024d774472379e878e0ff94856893fb3540780b2be2"
+            "path": ".github/workflows/ci.yml",
+            "sha256": "8ca1520dfe3ed7f0b475d2e660c26e90a6c720465a22942c41d5c0deecd9de9e",
+            "bytes": 20854
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "testing/legacy-runner/init-test-env.ts",
+            "sha256": "c74c044e7869eb96e8a704b62e36e4c27a2115cb3e0b4815ebb634035f4de15c",
+            "bytes": 2827
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
+            "path": "testing/legacy-runner/karma.conf.cjs",
+            "sha256": "1a4789fe581af6903a6cdf719d9548632a885879c8b3929ed6a3f839d588c9e0",
+            "bytes": 1910
           },
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-build-harness-originals.py",
-            "sha256": "cff4b5317d1a3f0cde577fe5a7786f265738ddacec2faaf35adb8fd83288420f"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authenticator.mjs",
-            "sha256": "f391b38ab1767e1b40033d64fb5e5cc58757be0b47aad7e2d3408b047ce3be74"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-subjects.json.gz",
-            "sha256": "35cb769fa6769f1b982d2155969b009d6e67cae6fdd5b6f7e18cbd460b9a452c"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition.json.gz",
-            "sha256": "0fd5cbe8d53999c79f3ca0a7fa948f94e0ce5d40f435e1ea6667a3b5023bb46d"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authentication.json.gz",
-            "sha256": "b9ae67015a545f5870c811c18fefee2f894eea109f76c504184498ad7cdece18"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.json",
-            "sha256": "697f70877693c445aa6d1d158f6b84edf3e4415b42bcd5ba8c75ed735ee0d5bd"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.py",
-            "sha256": "9bda39b9237fc5e7124c4d9007d022179f8c992cc70015874dd44a93155396f2"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-inspector.mjs",
-            "sha256": "fd06e6635066ce89d73e5f8ce3ee151a4400d8be3775c0c940b03b741772bc24"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-control-results.json",
-            "sha256": "32340c7560b1225b19c9b300656691c229a155fd0fbdbf502327fc2ce64052c0"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-controls.mjs",
-            "sha256": "53c645f8745793e1106426d6d20d8b818bb198c3edd294f14bef15dc57f3e1b7"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-checkpoint.json",
-            "sha256": "90bcd420ff21732938503ae186ec0641e1652766274cc5c2c4296611d89d5fe9"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-intake.json",
-            "sha256": "bdb15d853efd90f996c987f29c65cfda633387331714ee816314f5c952bb3507"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-observation-pins.json.gz",
-            "sha256": "5875983308eeba6f75c33fa5dae4a03d186bc7ee73beb64f8f1528bef933b314"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-prior.json.gz",
-            "sha256": "5ed83316694ef61fa7f42262b6a625205994e07acf3d17e45df63f477b33ee16"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-review.json.gz",
-            "sha256": "ff329ea251fd6be9e1f2cacb8a3b89d10f3aa911b07ef2656358cc293b24e2cf"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-controls.json",
-            "sha256": "420d3a2ee48fb42c3e3c35c6ef0104745623a9e647a409691beb4b0540af449e"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-python.log.gz",
-            "sha256": "0051f37d59ce5116cb104ca2c8c9da942603a015ea32d1cbac2f43925e0e5415"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-cyph-sanity.json",
-            "sha256": "80f0c8426d6c7450e9ff062232e6f6e55021f4d447c25c21dc6046d5f572c686"
+            "path": "testing/legacy-runner/owned-chrome-lifecycle.cjs",
+            "sha256": "e3178631d4a3b00e9f003d8c701421179d51d61d9a3167de18bf00407899aaa6",
+            "bytes": 14663
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "13a93b55f7b45804d06a406b3e39cfd5e2e02defbc626e27822084f37ff29ae7",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-f81b620f62179350d008b069d0d7228695a00ce0.json",
-            "sha256": "9267dc6aa826b8474ffcf467808e48f196699f5ef6722044850d4cd1dd5a58fc",
-            "bytes": 42390
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-f81b620f62179350d008b069d0d7228695a00ce0.json",
-            "sha256": "9267dc6aa826b8474ffcf467808e48f196699f5ef6722044850d4cd1dd5a58fc",
-            "bytes": 42390
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
       "source_check": {
-        "kind": "individual-complete-original-build-harness-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
-        "evidence_report_sha256": "8ec0548a7f73f4999326fe8f748560c62ca89b1dc013d2d8d23a85ba82e7311a"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "ff905dd3c4f153f9f7f50b9d5ff734d7ba4c65256c0381cfe8657a6735c852e9",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "91eb162503a0a621f043457ca77db5a1c11f3c527b095e46ce74e4bf14286196",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f81b620f62179350d008b069d0d7228695a00ce0.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "839dfba8fc3a7bd9f7865a5eeed6aff1155c5d80",
@@ -94622,7 +94067,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "build: update cross-repo angular dependencies (#31186)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not inherit this upstream cross-repo dependency/workflow update or use the changed viewport assertion as proof of owned notification behavior. Thirteen complete workflow bodies and WORKSPACE differ only by the exact dev-infra SHA substitution; root/private ng-dev, Angular20 prerelease catalog/integration metadata and locks are captured without executing or adopting them. The viewport listener case replaces spying on ApplicationRef.tick with registering afterNextRender using a TestBed Injector and asserting its callback once. This is a different observed signal, with1 of2 complete callbacks changed. The owned legacy table viewport-construction wrapper intentionally hides the public viewport token only during parent construction and otherwise forwards to its parent with notFoundValue and InjectOptions; this source relationship does not execute scroll/render delivery. Keep actual zoneful/zoneless listener/lifetime/fixture-error and advertised-floor obligations open. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream workflow changes advance dev-infra and framework dependencies. A viewport listener test changes the observation from ApplicationRef.tick to a registered afterNextRender callback. Keep the maintained toolchain and evidence requirements independent. The local legacy table constructor adapter retains its specific viewport-token boundary and delegates remaining injection requests to the parent.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         ".github/workflows/assistant-to-the-branch-manager.yml",
@@ -94653,15 +94098,15 @@
         "src/cdk/scrolling/virtual-scroll-viewport.zone.spec.ts"
       ],
       "patch_sha256": "b620a4243d2655de4e676f4f1724bbd08fe1a0e43ffe9c38e1171b19c96f7edd",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-43d34030e3421049be6a561f54eed3864d36e361.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:11:21.228306+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-compiler-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
-        "evidence_report_sha256": "f19774f7a2258d42ecc031fddd30dde4b5f63ecc31b3e62c02e75074d151e22d"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-compiler-build-source-applicability",
@@ -94670,172 +94115,91 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not inherit this upstream cross-repo dependency/workflow update or use the changed viewport assertion as proof of owned notification behavior. Thirteen complete workflow bodies and WORKSPACE differ only by the exact dev-infra SHA substitution; root/private ng-dev, Angular20 prerelease catalog/integration metadata and locks are captured without executing or adopting them. The viewport listener case replaces spying on ApplicationRef.tick with registering afterNextRender using a TestBed Injector and asserting its callback once. This is a different observed signal, with1 of2 complete callbacks changed. The owned legacy table viewport-construction wrapper intentionally hides the public viewport token only during parent construction and otherwise forwards to its parent with notFoundValue and InjectOptions; this source relationship does not execute scroll/render delivery. Keep actual zoneful/zoneless listener/lifetime/fixture-error and advertised-floor obligations open. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream workflow changes advance dev-infra and framework dependencies. A viewport listener test changes the observation from ApplicationRef.tick to a registered afterNextRender callback. Keep the maintained toolchain and evidence requirements independent. The local legacy table constructor adapter retains its specific viewport-token boundary and delegates remaining injection requests to the parent.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-43d34030e3421049be6a561f54eed3864d36e361.json",
+            "sha256": "f19774f7a2258d42ecc031fddd30dde4b5f63ecc31b3e62c02e75074d151e22d",
+            "bytes": 140232
           },
           {
-            "path": "tests/mixed_compiler_build_source_probe.mjs",
-            "sha256": "32be702d805010c9a0588f97ad7eb253c89a6464ba8481a6391a8d221f39d85a"
+            "path": "compatibility/rc/mixed-compiler-build-source-43d34030e3421049be6a561f54eed3864d36e361.original.patch",
+            "sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+            "bytes": 301928
           },
           {
-            "path": "tests/test_mixed_compiler_build_source.py",
-            "sha256": "3cf662c6c1aa7bac2ce315d7b4ceb66b2f14ca3135016e20bb88c2b97d9f8133"
+            "path": ".github/workflows/ci.yml",
+            "sha256": "8ca1520dfe3ed7f0b475d2e660c26e90a6c720465a22942c41d5c0deecd9de9e",
+            "bytes": 20854
           },
           {
-            "path": "compatibility/rc/mixed-compiler-build-source-qualification-record.py",
-            "sha256": "6fb73f4338fef8564981347e001e233226208a7f0d5eda36a29aa25bfa84fea5"
+            "path": "chainman.toml",
+            "sha256": "e485a9a0dcea9d76824cbb293f250d9d07bb9ceeb23fe6f3e5fdd310cc6f61cf",
+            "bytes": 1661
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "toolchain-lock.json",
+            "sha256": "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e",
+            "bytes": 2064
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
           },
           {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-compiler-build-originals.py",
-            "sha256": "918fe9f35dfeec2aa9efa026a8178cb7200c9ccfe83e1645180df99c41b97ff5"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authenticator.mjs",
-            "sha256": "caa78441fc52900725053326ccaf511e43cb4d28d5fa341904c0bb98bffa7c45"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-subjects.json.gz",
-            "sha256": "f2dcfb208be353ab1638714ecd146ded7a113f5c36177a9515be790a14445e3b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition.json.gz",
-            "sha256": "09dfbb589ea91f2de8945314d6ee0edd4f7ffa78468b0f6030b42cb143042187"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authentication.json.gz",
-            "sha256": "41cef36697ddbb9464fcc05c4e5d968bf143ddd732be1def492185b5b7c0a5c7"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.json",
-            "sha256": "379b0b758b65eb0e4adc8bec1077cd38d4cbad556b24355469d517ee0b48c78c"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.py",
-            "sha256": "b028aa4a01af1a40dc3cafed233e013a5eade0e6d792865e8c34b5d412a0ddc6"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-inspector.mjs",
-            "sha256": "f3218773d12fb78056f8f080990427c288941e6ef7a898867bef44fcfd2fc370"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-checkpoint.json",
-            "sha256": "9e3c0ef95f91229ff70286e68cbb441818a0559fd418a17ee8b0a2d2cb1942e0"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-intake.json",
-            "sha256": "2c29f0d4d635813e7e106c4f922e5ca89176ea295a19f570c5db85e4dd5c71c4"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-observation-pins.json.gz",
-            "sha256": "382ac7ebfce7cf152024e1faeacd19c4b3b14202012cc68918af63220fbdb67d"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-prior.json.gz",
-            "sha256": "b5bf0f7bcf1a936d3082417866a11f3342b0d354b2191f10ee43cfbbb2cced28"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-review.json.gz",
-            "sha256": "9fe6c652e3b51d9736b35e0013b3954f8c976e12b4faf832ea1d09e71b8ac58f"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-controls.json",
-            "sha256": "f2912062a37ea73cb5595e5d3af2350650011856dc97352fc0ad28ba43c8aa6b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-python.log.gz",
-            "sha256": "6d7e0cbda382b9c948fc568387b0744863315069878824c070704fdad1f97e57"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-cyph-sanity.json",
-            "sha256": "6e182b9de470a170941aa778aaa4cfe62642b0391d7b5dc407c8a82c9d1f8930"
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "4f18d679b8d53977b181e97571e38af72406de96c2a3934d4f7a5c6300d2c16b",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-43d34030e3421049be6a561f54eed3864d36e361.json",
-            "sha256": "50cd3069257d33a698fb45a307c86d7acde277d611f66743264058b8f012b067",
-            "bytes": 136636
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-43d34030e3421049be6a561f54eed3864d36e361.json",
-            "sha256": "50cd3069257d33a698fb45a307c86d7acde277d611f66743264058b8f012b067",
-            "bytes": 136636
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "de5314668e4fee1ad610ee929d71b85e62e9eae486eadcd0df406c4765f75c82",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "0d5466af2dd3640caaed48c237b2e1972460771a7ef5454bff2032ecb515331e",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-43d34030e3421049be6a561f54eed3864d36e361.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7",
       "bucket": "test-only-batch-candidate",
       "subject": "build: enforce that all components are standalone during CI",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not inherit the upstream blanket standalone CI rule or rewrite historical module fixtures. Two WrapperCdkTableApp ContentChildren queries add descendants:false; all 74 case callbacks are equal but query depth is a substantive fixture contract. Lint decorator requirements and spec exemptions also change. The owned legacy table suite retains its module/declarations preparation, compileComponents and finite legacy selectors. These complete source changes do not authorize forcing every fixture/component standalone, changing local query behavior or inferring compiler/peer-floor results. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream lint rule requires standalone metadata and the CDK table fixture narrows two queries with descendants:false. The maintained legacy table spec compiles its module-era declarations and separately exercises nested table fixtures. Preserve its historical query surface and callbacks.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "src/cdk/table/table.spec.ts",
         "tslint.json"
       ],
       "patch_sha256": "6472d25ff7324844d7b5ce59d8a937d94f1c6bb6a96732212b79714ed5c37b1f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T03:26:02.249280+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-fixture-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "9932ca1885608e8d05e7c0822cf43289c058e324b02a0366043334018b9f51ef",
-        "evidence_report_sha256": "1ea47d9a8daf978a22672884f0f0a61b14bc09567255b709881d289322c355f0"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-fixture-build-source-applicability",
@@ -94844,150 +94208,59 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not inherit the upstream blanket standalone CI rule or rewrite historical module fixtures. Two WrapperCdkTableApp ContentChildren queries add descendants:false; all 74 case callbacks are equal but query depth is a substantive fixture contract. Lint decorator requirements and spec exemptions also change. The owned legacy table suite retains its module/declarations preparation, compileComponents and finite legacy selectors. These complete source changes do not authorize forcing every fixture/component standalone, changing local query behavior or inferring compiler/peer-floor results. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream lint rule requires standalone metadata and the CDK table fixture narrows two queries with descendants:false. The maintained legacy table spec compiles its module-era declarations and separately exercises nested table fixtures. Preserve its historical query surface and callbacks.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-fixture-build-source-review.mjs",
-            "sha256": "c97f3adb73def6bb5eeb43d3260cfb3d48350c8ca6cf0ddb6d8628a7fb4274e0"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7.json",
+            "sha256": "1ea47d9a8daf978a22672884f0f0a61b14bc09567255b709881d289322c355f0",
+            "bytes": 26914
           },
           {
-            "path": "tests/mixed_fixture_build_source_probe.mjs",
-            "sha256": "91d93c2589efa668b80ce3922d80e97dc464ec77b0c5c42438b3d2ba0cc025cb"
+            "path": "compatibility/rc/mixed-fixture-build-source-dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7.original.patch",
+            "sha256": "9932ca1885608e8d05e7c0822cf43289c058e324b02a0366043334018b9f51ef",
+            "bytes": 2484
           },
           {
-            "path": "tests/test_mixed_fixture_build_source.py",
-            "sha256": "59983638b6906bb469261e377e52ec29d84f393b2b2fcd61fc1547d4fa816440"
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
           },
           {
-            "path": "compatibility/rc/mixed-fixture-build-source-qualification-record.py",
-            "sha256": "0abf790ec252f15d414df7c282cf40d06f02d5c63c1bfd8bb5cb5026c36c87b3"
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-fixture-build-originals.py",
-            "sha256": "d2daa61695a33a5dffce4475ebf5c7fc8e85d9f34546b750703a0aa5867d483e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authenticator.mjs",
-            "sha256": "a51b250960598cec181e87e916ccd313313ba038414ab9b191fccff271a7fcda"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-subjects.json.gz",
-            "sha256": "4f6e6615472479909868ad093197763e2aae7997141f463e9f4ae17faf6995c3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition.json.gz",
-            "sha256": "3aad484601039473e1088e02b061624d1f1b3b2ff3af5e13793249c35bd629d0"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authentication.json.gz",
-            "sha256": "7239000a610801b64eefc22a8513c106de3f0a35d0ac562dc3be11cedc85363e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.json",
-            "sha256": "23511ac65c58300d9be1865bebff5ed2bcc7a55947bd80fed0be848ca6920856"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.py",
-            "sha256": "08fbd7a8581e6fb0b87370c3175131785896f679e012f999c56ea57c0b5ecd7b"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-inspector.mjs",
-            "sha256": "3e647aeae29b650c9b9b3a81320e42ef3a398651d25eedee9aad196f1c6e5277"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-checkpoint.json",
-            "sha256": "9a969d2edb6bba4da74c1f63942dce459096d27e9a8db4f35ba8413b531730d3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-intake.json",
-            "sha256": "aa2d73755020288dc73d62b31c7f73ccc1ba4d1081c12dd7a2230edbd1c10530"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-observation-pins.json.gz",
-            "sha256": "345feb090aac7a4a63a8a8ba7f80c6b138348004a22d028412c130cd14b6b03c"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-prior.json.gz",
-            "sha256": "19f4e2e57f4d1de9414b717e48d70ecb81f254926a006eefb6422c39713e1cd3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-review.json.gz",
-            "sha256": "46d7106e8e27b66fd04c033536cad1882b5c88b519903a5a348c3c324194c475"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-controls.json",
-            "sha256": "ae815d304888dffaef04fdd1e56762f4400f6b90b47afe878e36e75297d14b3e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-python.log.gz",
-            "sha256": "5d674723370e986d2275d779ca4a5c7597e8a9678c3ffc4e0e130b934c0ec35a"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-cyph-sanity.json",
-            "sha256": "e8a2d0ea54f025e7e1e3496a731cdc5e0cf415ed0c9821b80d897b26037d1c1b"
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "24282a527ff0aa7d605cc9f1549805cd068f912ac69dd7b938cd8bc70bdd9cf8",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7.json",
-            "sha256": "731724ec2b02e840b0c96d65b99ee5baa92af762efeedeaeececa69af346aaf9",
-            "bytes": 23326
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7.json",
-            "sha256": "731724ec2b02e840b0c96d65b99ee5baa92af762efeedeaeececa69af346aaf9",
-            "bytes": 23326
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "9932ca1885608e8d05e7c0822cf43289c058e324b02a0366043334018b9f51ef",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "fe530759ae47c3832aa3eaf856d963973351f3fe78cfe7b80b7ef77e6b0d4df5",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-dc3bfc34ebc4ef733a7fedfe341efc0b5e25c4d7.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "03adcb539967937f1113d3afddf90aa9574f9e0f",
@@ -95190,7 +94463,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "build: enable strict property initialization for entire repo (#32567)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not wholesale adopt upstream strict-property-initialization configurations or rewrite historical fixtures. Source edits include definite-assignment markers, but also null/empty-string initializers, optional FakePositionStrategy classList application, nullable parentElement capture and optional timepicker subscription cleanup. All155 complete test callbacks remain unchanged; those fixture/helper and destruction paths are still substantive. ARIA TreeItem and modern MatTimepicker are outside the owned product, which imports neither; there is no runtime fork to patch here. The owned library explicitly retains strictPropertyInitialization:false under its current compiler configuration, separately from strict null/implicit-any checks; this upstream title does not authorize broad source or compiler-policy changes. Exact configurations and all class/hook frames are pinned, with actual initialization/error/lifecycle and floor execution still required. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream strict-initialization work includes real default values and cleanup and parent-element guards in modern fixtures. The maintained library retains strict templates and its explicit strictPropertyInitialization setting. The owned table and chip fixtures keep their tested initialization and destruction structure, with no adoption of the modern timepicker surface.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "docs/src/assets/stackblitz/tsconfig.json",
@@ -95217,11 +94490,11 @@
         "tsconfig.json"
       ],
       "patch_sha256": "02d4b6980ff4f6b53ce99185f90ca68d7cbe2820c49d993b991f61e8a6138934",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-c16f55921aebbf4c3f07be0c68e85eab1e408867.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:11:21.232721+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "individual_proof": {
         "proof_kind": "individual-complete-compiler-build-source-applicability",
         "diff_sha256": "2a3db105b177613d420bbe1168f0f893c75eba27c5ece62e732397187f730dbd",
@@ -95229,162 +94502,76 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not wholesale adopt upstream strict-property-initialization configurations or rewrite historical fixtures. Source edits include definite-assignment markers, but also null/empty-string initializers, optional FakePositionStrategy classList application, nullable parentElement capture and optional timepicker subscription cleanup. All155 complete test callbacks remain unchanged; those fixture/helper and destruction paths are still substantive. ARIA TreeItem and modern MatTimepicker are outside the owned product, which imports neither; there is no runtime fork to patch here. The owned library explicitly retains strictPropertyInitialization:false under its current compiler configuration, separately from strict null/implicit-any checks; this upstream title does not authorize broad source or compiler-policy changes. Exact configurations and all class/hook frames are pinned, with actual initialization/error/lifecycle and floor execution still required. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream strict-initialization work includes real default values and cleanup and parent-element guards in modern fixtures. The maintained library retains strict templates and its explicit strictPropertyInitialization setting. The owned table and chip fixtures keep their tested initialization and destruction structure, with no adoption of the modern timepicker surface.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-c16f55921aebbf4c3f07be0c68e85eab1e408867.json",
+            "sha256": "b4fdf51b56b6bb92c8c24b228a5cd4ea600158e38e5dbfc9db274562f37a578b",
+            "bytes": 57143
           },
           {
-            "path": "tests/mixed_compiler_build_source_probe.mjs",
-            "sha256": "32be702d805010c9a0588f97ad7eb253c89a6464ba8481a6391a8d221f39d85a"
+            "path": "compatibility/rc/mixed-compiler-build-source-c16f55921aebbf4c3f07be0c68e85eab1e408867.original.patch",
+            "sha256": "2a3db105b177613d420bbe1168f0f893c75eba27c5ece62e732397187f730dbd",
+            "bytes": 12724
           },
           {
-            "path": "tests/test_mixed_compiler_build_source.py",
-            "sha256": "3cf662c6c1aa7bac2ce315d7b4ceb66b2f14ca3135016e20bb88c2b97d9f8133"
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
           },
           {
-            "path": "compatibility/rc/mixed-compiler-build-source-qualification-record.py",
-            "sha256": "6fb73f4338fef8564981347e001e233226208a7f0d5eda36a29aa25bfa84fea5"
+            "path": "tsconfig.json",
+            "sha256": "bce3ae1393dfd7d51a9b2b9e411e9cad0d48238ca1e54161216fbfb0f5030aa4",
+            "bytes": 1174
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
+            "sha256": "0493c16b0d5cf24ec65916b109df2ea7823b3ab3472c2f1de4d4498fbc42108b",
+            "bytes": 72118
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-compiler-build-originals.py",
-            "sha256": "918fe9f35dfeec2aa9efa026a8178cb7200c9ccfe83e1645180df99c41b97ff5"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authenticator.mjs",
-            "sha256": "caa78441fc52900725053326ccaf511e43cb4d28d5fa341904c0bb98bffa7c45"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-subjects.json.gz",
-            "sha256": "f2dcfb208be353ab1638714ecd146ded7a113f5c36177a9515be790a14445e3b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition.json.gz",
-            "sha256": "09dfbb589ea91f2de8945314d6ee0edd4f7ffa78468b0f6030b42cb143042187"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authentication.json.gz",
-            "sha256": "41cef36697ddbb9464fcc05c4e5d968bf143ddd732be1def492185b5b7c0a5c7"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.json",
-            "sha256": "379b0b758b65eb0e4adc8bec1077cd38d4cbad556b24355469d517ee0b48c78c"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.py",
-            "sha256": "b028aa4a01af1a40dc3cafed233e013a5eade0e6d792865e8c34b5d412a0ddc6"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-inspector.mjs",
-            "sha256": "f3218773d12fb78056f8f080990427c288941e6ef7a898867bef44fcfd2fc370"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-checkpoint.json",
-            "sha256": "9e3c0ef95f91229ff70286e68cbb441818a0559fd418a17ee8b0a2d2cb1942e0"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-intake.json",
-            "sha256": "2c29f0d4d635813e7e106c4f922e5ca89176ea295a19f570c5db85e4dd5c71c4"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-observation-pins.json.gz",
-            "sha256": "382ac7ebfce7cf152024e1faeacd19c4b3b14202012cc68918af63220fbdb67d"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-prior.json.gz",
-            "sha256": "b5bf0f7bcf1a936d3082417866a11f3342b0d354b2191f10ee43cfbbb2cced28"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-review.json.gz",
-            "sha256": "9fe6c652e3b51d9736b35e0013b3954f8c976e12b4faf832ea1d09e71b8ac58f"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-controls.json",
-            "sha256": "f2912062a37ea73cb5595e5d3af2350650011856dc97352fc0ad28ba43c8aa6b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-python.log.gz",
-            "sha256": "6d7e0cbda382b9c948fc568387b0744863315069878824c070704fdad1f97e57"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-cyph-sanity.json",
-            "sha256": "6e182b9de470a170941aa778aaa4cfe62642b0391d7b5dc407c8a82c9d1f8930"
+            "path": "scripts/api-completeness.mjs",
+            "sha256": "05e4267641e0cc816ff8ea1ff33cd062cd7f71d4bcf8a0ab130e7ba37e8f9b02",
+            "bytes": 50682
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "bea438dbf1c094f0788f141d2b1175da29c58c279137cd3fb0550b0ee208af4e",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-c16f55921aebbf4c3f07be0c68e85eab1e408867.json",
-            "sha256": "ddff3794c07a15581253590df7ec83ffb2db25f0573f62af1bd0743051c1e337",
-            "bytes": 53551
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-c16f55921aebbf4c3f07be0c68e85eab1e408867.json",
-            "sha256": "ddff3794c07a15581253590df7ec83ffb2db25f0573f62af1bd0743051c1e337",
-            "bytes": 53551
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
       "source_check": {
-        "kind": "individual-complete-original-compiler-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "2a3db105b177613d420bbe1168f0f893c75eba27c5ece62e732397187f730dbd",
-        "evidence_report_sha256": "b4fdf51b56b6bb92c8c24b228a5cd4ea600158e38e5dbfc9db274562f37a578b"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "2a3db105b177613d420bbe1168f0f893c75eba27c5ece62e732397187f730dbd",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "9c0b4232faa8e454befca82f053c5611c52e0d08204e7fcef8546db0f26f2cab",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-c16f55921aebbf4c3f07be0c68e85eab1e408867.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "3da71ce7f921f16392bf454eddbd1c421bfbdd32",
       "bucket": "test-only-batch-candidate",
       "subject": "build: update repository locations for bazel rules (#32866)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not inherit Bazel repository overrides or apply this newer test-name sweep to the historical roster. MODULE.bazel moves three rule repositories/pins and the lock records changed digests and a TypeScript5.8.2 repository. All51 complete spec files match after only replacing registration-title arguments and removing exactly two byte-identical duplicate registrations; both duplicates retain one identical original registration in the same file/suite. The2765-to2763 source count and684 identity relabels are explicit; all2763 paired callback bodies remain unchanged. Preserve entire callback/helper/hook operations, dynamic title expressions and original source modes. Source-name uniqueness cleanup is not proof of expanded runtime discovery, case invocation counts or fixture/lifetime equivalence. Keep owned Material16 callbacks/goldens/styles and actual artifact/peer/browser execution requirements unchanged. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream Bazel paths and locks change three rule repositories, and the tests rename titles while dropping two byte-identical duplicate registrations. Preserve the historical case identities and maintained executable roster. Its pnpm and Chainman build, historical source inventory and native Karma lifecycle establish the active local boundaries.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "MODULE.bazel",
@@ -95442,11 +94629,11 @@
         "src/material/tree/tree.spec.ts"
       ],
       "patch_sha256": "1d12042d623b3a89f425c57622261e04b83e7e1e57e27077b61f654b705e58c5",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-3da71ce7f921f16392bf454eddbd1c421bfbdd32.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:47:44.968695+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "individual_proof": {
         "proof_kind": "individual-complete-build-harness-source-applicability",
         "diff_sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
@@ -95454,167 +94641,79 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not inherit Bazel repository overrides or apply this newer test-name sweep to the historical roster. MODULE.bazel moves three rule repositories/pins and the lock records changed digests and a TypeScript5.8.2 repository. All51 complete spec files match after only replacing registration-title arguments and removing exactly two byte-identical duplicate registrations; both duplicates retain one identical original registration in the same file/suite. The2765-to2763 source count and684 identity relabels are explicit; all2763 paired callback bodies remain unchanged. Preserve entire callback/helper/hook operations, dynamic title expressions and original source modes. Source-name uniqueness cleanup is not proof of expanded runtime discovery, case invocation counts or fixture/lifetime equivalence. Keep owned Material16 callbacks/goldens/styles and actual artifact/peer/browser execution requirements unchanged. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream Bazel paths and locks change three rule repositories, and the tests rename titles while dropping two byte-identical duplicate registrations. Preserve the historical case identities and maintained executable roster. Its pnpm and Chainman build, historical source inventory and native Karma lifecycle establish the active local boundaries.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-build-harness-source-review.mjs",
-            "sha256": "962018fd64d277a4d83ff2c8c84f38d366849e5a0c3d8b8cfefc36b9c993890a"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-3da71ce7f921f16392bf454eddbd1c421bfbdd32.json",
+            "sha256": "6797fb28114953ab885ca5df7d9f300df60de1f6b51ac6e444ab9d3521cdcde0",
+            "bytes": 465699
           },
           {
-            "path": "tests/mixed_build_harness_source_probe.mjs",
-            "sha256": "baa7f180a1249ab45626789d722bc9c614df7a058c61318558710bd6b7fcebf7"
+            "path": "compatibility/rc/mixed-build-harness-source-3da71ce7f921f16392bf454eddbd1c421bfbdd32.original.patch",
+            "sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
+            "bytes": 269403
           },
           {
-            "path": "tests/test_mixed_build_harness_source.py",
-            "sha256": "31576acc96dc47f4eec890af02605989e615eee4e88bcefd911001324a9d982a"
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
           },
           {
-            "path": "compatibility/rc/mixed-build-harness-source-qualification-record.py",
-            "sha256": "c64aaabca5f2fd4a731bd024d774472379e878e0ff94856893fb3540780b2be2"
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "chainman.toml",
+            "sha256": "e485a9a0dcea9d76824cbb293f250d9d07bb9ceeb23fe6f3e5fdd310cc6f61cf",
+            "bytes": 1661
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "justfile",
+            "sha256": "7b524ddaaa6af8d2f311799c3692773ae7319b3204613f126bbaf39af30e9f06",
+            "bytes": 2242
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
           },
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
           },
           {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-build-harness-originals.py",
-            "sha256": "cff4b5317d1a3f0cde577fe5a7786f265738ddacec2faaf35adb8fd83288420f"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authenticator.mjs",
-            "sha256": "f391b38ab1767e1b40033d64fb5e5cc58757be0b47aad7e2d3408b047ce3be74"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-subjects.json.gz",
-            "sha256": "35cb769fa6769f1b982d2155969b009d6e67cae6fdd5b6f7e18cbd460b9a452c"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition.json.gz",
-            "sha256": "0fd5cbe8d53999c79f3ca0a7fa948f94e0ce5d40f435e1ea6667a3b5023bb46d"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-authentication.json.gz",
-            "sha256": "b9ae67015a545f5870c811c18fefee2f894eea109f76c504184498ad7cdece18"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.json",
-            "sha256": "697f70877693c445aa6d1d158f6b84edf3e4415b42bcd5ba8c75ed735ee0d5bd"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-controls.py",
-            "sha256": "9bda39b9237fc5e7124c4d9007d022179f8c992cc70015874dd44a93155396f2"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-inspector.mjs",
-            "sha256": "fd06e6635066ce89d73e5f8ce3ee151a4400d8be3775c0c940b03b741772bc24"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-control-results.json",
-            "sha256": "32340c7560b1225b19c9b300656691c229a155fd0fbdbf502327fc2ce64052c0"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-lifecycle-mode-controls.mjs",
-            "sha256": "53c645f8745793e1106426d6d20d8b818bb198c3edd294f14bef15dc57f3e1b7"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-acquisition-checkpoint.json",
-            "sha256": "90bcd420ff21732938503ae186ec0641e1652766274cc5c2c4296611d89d5fe9"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-intake.json",
-            "sha256": "bdb15d853efd90f996c987f29c65cfda633387331714ee816314f5c952bb3507"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-observation-pins.json.gz",
-            "sha256": "5875983308eeba6f75c33fa5dae4a03d186bc7ee73beb64f8f1528bef933b314"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-prior.json.gz",
-            "sha256": "5ed83316694ef61fa7f42262b6a625205994e07acf3d17e45df63f477b33ee16"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-review.json.gz",
-            "sha256": "ff329ea251fd6be9e1f2cacb8a3b89d10f3aa911b07ef2656358cc293b24e2cf"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-controls.json",
-            "sha256": "420d3a2ee48fb42c3e3c35c6ef0104745623a9e647a409691beb4b0540af449e"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-python.log.gz",
-            "sha256": "0051f37d59ce5116cb104ca2c8c9da942603a015ea32d1cbac2f43925e0e5415"
-          },
-          {
-            "path": "compatibility/rc/mixed-build-harness-source-cyph-sanity.json",
-            "sha256": "80f0c8426d6c7450e9ff062232e6f6e55021f4d447c25c21dc6046d5f572c686"
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "ada464d17dbab214811b146fd6b1dfba7cde7d2dc718f677c9126604e249340d",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-3da71ce7f921f16392bf454eddbd1c421bfbdd32.json",
-            "sha256": "d914fcb5ed0a460bf7cab8b2db8eec9a459ab035f8b670b44841cc06a6ed1414",
-            "bytes": 462107
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-build-harness-3da71ce7f921f16392bf454eddbd1c421bfbdd32.json",
-            "sha256": "d914fcb5ed0a460bf7cab8b2db8eec9a459ab035f8b670b44841cc06a6ed1414",
-            "bytes": 462107
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
       "source_check": {
-        "kind": "individual-complete-original-build-harness-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
-        "evidence_report_sha256": "6797fb28114953ab885ca5df7d9f300df60de1f6b51ac6e444ab9d3521cdcde0"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "fcaaae57e0dd1fb6a94104de68f554102ad2ba6ef064ba884cd326fcf88f0bdf",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "6bb2db09470410fb588540b56c96981f174668f27e9acfb03b2a9ce26f20d59e",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-3da71ce7f921f16392bf454eddbd1c421bfbdd32.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "780639853242381b4fa307f913a49241e9514ba6",
@@ -96017,22 +95116,22 @@
       "bucket": "test-only-batch-candidate",
       "subject": "build: fix build failure (#33408)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not adopt this modern chip build workaround or update historical goldens. The source comments out one active last-focused-chip destruction regression with a TODO, reducing 67 cases to66; the remaining66 callbacks are identical. Its API golden adds protected modern MatChipGrid/MatChipSet focus-redirection declarations without a runtime implementation change in this SHA. The owned legacy chip list retains its active empty-list/repopulation regression and all historical callbacks; no modern chip class or protected API mirror is introduced. Preserve actual focus/reset/lifetime execution obligations and untouched Material16 reference goldens. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream patch temporarily comments out a modern focus-destruction regression and adds protected modern chip declarations to its generated API report. Preserve the maintained active case for clearing a destroyed active chip when the list empties, its historical registry and its separately verified legacy focus handling.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "goldens/material/chips/index.api.md",
         "src/material/chips/chip-grid.spec.ts"
       ],
       "patch_sha256": "6fa34d6d07e9261f7c3be7090af9c8405a3356229b43ccee03d116d11305ed95",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-2b82d638c90df83d44613b81c2eeeab24821e8b2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T03:26:02.252911+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-fixture-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "29474919b4df34410bcda73f7125b40eb6956971a946659dc900eed1dd4ef0de",
-        "evidence_report_sha256": "df88bec82657161a3a444845a947ab89dc56f3e4c642637e37fb6e6ec2df44ea"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-fixture-build-source-applicability",
@@ -96041,157 +95140,71 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not adopt this modern chip build workaround or update historical goldens. The source comments out one active last-focused-chip destruction regression with a TODO, reducing 67 cases to66; the remaining66 callbacks are identical. Its API golden adds protected modern MatChipGrid/MatChipSet focus-redirection declarations without a runtime implementation change in this SHA. The owned legacy chip list retains its active empty-list/repopulation regression and all historical callbacks; no modern chip class or protected API mirror is introduced. Preserve actual focus/reset/lifetime execution obligations and untouched Material16 reference goldens. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream patch temporarily comments out a modern focus-destruction regression and adds protected modern chip declarations to its generated API report. Preserve the maintained active case for clearing a destroyed active chip when the list empties, its historical registry and its separately verified legacy focus handling.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-fixture-build-source-review.mjs",
-            "sha256": "c97f3adb73def6bb5eeb43d3260cfb3d48350c8ca6cf0ddb6d8628a7fb4274e0"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-2b82d638c90df83d44613b81c2eeeab24821e8b2.json",
+            "sha256": "df88bec82657161a3a444845a947ab89dc56f3e4c642637e37fb6e6ec2df44ea",
+            "bytes": 30158
           },
           {
-            "path": "tests/mixed_fixture_build_source_probe.mjs",
-            "sha256": "91d93c2589efa668b80ce3922d80e97dc464ec77b0c5c42438b3d2ba0cc025cb"
+            "path": "compatibility/rc/mixed-fixture-build-source-2b82d638c90df83d44613b81c2eeeab24821e8b2.original.patch",
+            "sha256": "29474919b4df34410bcda73f7125b40eb6956971a946659dc900eed1dd4ef0de",
+            "bytes": 3340
           },
           {
-            "path": "tests/test_mixed_fixture_build_source.py",
-            "sha256": "59983638b6906bb469261e377e52ec29d84f393b2b2fcd61fc1547d4fa816440"
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
+            "sha256": "0493c16b0d5cf24ec65916b109df2ea7823b3ab3472c2f1de4d4498fbc42108b",
+            "bytes": 72118
           },
           {
-            "path": "compatibility/rc/mixed-fixture-build-source-qualification-record.py",
-            "sha256": "0abf790ec252f15d414df7c282cf40d06f02d5c63c1bfd8bb5cb5026c36c87b3"
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-fixture-build-originals.py",
-            "sha256": "d2daa61695a33a5dffce4475ebf5c7fc8e85d9f34546b750703a0aa5867d483e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authenticator.mjs",
-            "sha256": "a51b250960598cec181e87e916ccd313313ba038414ab9b191fccff271a7fcda"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-subjects.json.gz",
-            "sha256": "4f6e6615472479909868ad093197763e2aae7997141f463e9f4ae17faf6995c3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition.json.gz",
-            "sha256": "3aad484601039473e1088e02b061624d1f1b3b2ff3af5e13793249c35bd629d0"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-authentication.json.gz",
-            "sha256": "7239000a610801b64eefc22a8513c106de3f0a35d0ac562dc3be11cedc85363e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.json",
-            "sha256": "23511ac65c58300d9be1865bebff5ed2bcc7a55947bd80fed0be848ca6920856"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-controls.py",
-            "sha256": "08fbd7a8581e6fb0b87370c3175131785896f679e012f999c56ea57c0b5ecd7b"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-inspector.mjs",
-            "sha256": "3e647aeae29b650c9b9b3a81320e42ef3a398651d25eedee9aad196f1c6e5277"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-acquisition-checkpoint.json",
-            "sha256": "9a969d2edb6bba4da74c1f63942dce459096d27e9a8db4f35ba8413b531730d3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-intake.json",
-            "sha256": "aa2d73755020288dc73d62b31c7f73ccc1ba4d1081c12dd7a2230edbd1c10530"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-observation-pins.json.gz",
-            "sha256": "345feb090aac7a4a63a8a8ba7f80c6b138348004a22d028412c130cd14b6b03c"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-prior.json.gz",
-            "sha256": "19f4e2e57f4d1de9414b717e48d70ecb81f254926a006eefb6422c39713e1cd3"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-review.json.gz",
-            "sha256": "46d7106e8e27b66fd04c033536cad1882b5c88b519903a5a348c3c324194c475"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-controls.json",
-            "sha256": "ae815d304888dffaef04fdd1e56762f4400f6b90b47afe878e36e75297d14b3e"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-python.log.gz",
-            "sha256": "5d674723370e986d2275d779ca4a5c7597e8a9678c3ffc4e0e130b934c0ec35a"
-          },
-          {
-            "path": "compatibility/rc/mixed-fixture-build-source-cyph-sanity.json",
-            "sha256": "e8a2d0ea54f025e7e1e3496a731cdc5e0cf415ed0c9821b80d897b26037d1c1b"
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "ab86be227a6e2cbb5617cc774dce8825b91ffbf73fa00ae96526091cf3c37ca5",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-2b82d638c90df83d44613b81c2eeeab24821e8b2.json",
-            "sha256": "fa9060e86864a45f5f5b324043183c76b978eb4b947165f898d2afc38f31ae9a",
-            "bytes": 26570
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-fixture-build-2b82d638c90df83d44613b81c2eeeab24821e8b2.json",
-            "sha256": "fa9060e86864a45f5f5b324043183c76b978eb4b947165f898d2afc38f31ae9a",
-            "bytes": 26570
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "29474919b4df34410bcda73f7125b40eb6956971a946659dc900eed1dd4ef0de",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "1fe3cdafb3d333427f7341f14a146925849faf41648f3cd129bcffacbda762c8",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-2b82d638c90df83d44613b81c2eeeab24821e8b2.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e",
       "bucket": "test-only-batch-candidate",
       "subject": "build: enable stableTypeOrdering (#33699)",
       "final_disposition": "do-not-adopt",
-      "reason": "Do not adopt newer stableTypeOrdering tooling or refresh historical Material16 goldens. All132 complete datepicker callbacks remain equal; three fixture lookups gain explicit model generics. ARIA toolbar/menu example, CDK listbox and modern timepicker source changes move/add generic type arguments; their type-erased operation projections match, which is not a compiler, decorator-metadata or runtime pass. The17 complete API reports preserve surrounding Markdown and match after only union/type-literal member order projection, with the one explicitly retained timepicker _options declaration changing MatOption<any> to MatOption<D>. This is a real declared type refinement, not silently treated as order-only. Preserve the finite owned legacy APIs/M2 facade and original tagged-reference goldens; no younger peer/compiler requirement or modern API mirror is introduced. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+      "reason": "The upstream type-ordering change affects generated declarations and also refines a modern timepicker option type. It leaves the authored callback bodies for the three affected Datepicker fixtures unchanged. Preserve the maintained compiler settings and the legacy declaration obligations from the original tagged reference, including its controlled API and Sass boundaries.",
       "batch_id": "needs-triage-experimental-m3-mixin-build-test-2026-10-01",
       "files": [
         "goldens/aria/combobox/index.api.md",
@@ -96220,15 +95233,15 @@
         "tsconfig.json"
       ],
       "patch_sha256": "c543ba6d585add36652e17d200704b7f20c91b8a439713a0bd7d0adcf7440636",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-fixture-source-v1.json",
       "read_note_disposition": "individual-source-judgment-only",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "recorded_at_utc": "2026-10-17T04:11:21.237360+00:00",
+      "recorded_at_utc": "2026-11-23T15:03:47Z",
       "source_check": {
-        "kind": "individual-complete-original-compiler-build-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "b09114d89966cb4eafbe11148228148af4183c8bd7da5d1fb6b75c3de939de84",
-        "evidence_report_sha256": "41d161bda9bfce10e540a488a3dc2b7623521ddcfd3158af3b8ff350758641ac"
+        "evidence_report_sha256": "3783ed73c2af7608bc8660aa6480843314305fc159d0d3c65b3a3772ec04f5b4"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-compiler-build-source-applicability",
@@ -96237,150 +95250,64 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Do not adopt newer stableTypeOrdering tooling or refresh historical Material16 goldens. All132 complete datepicker callbacks remain equal; three fixture lookups gain explicit model generics. ARIA toolbar/menu example, CDK listbox and modern timepicker source changes move/add generic type arguments; their type-erased operation projections match, which is not a compiler, decorator-metadata or runtime pass. The17 complete API reports preserve surrounding Markdown and match after only union/type-literal member order projection, with the one explicitly retained timepicker _options declaration changing MatOption<any> to MatOption<D>. This is a real declared type refinement, not silently treated as order-only. Preserve the finite owned legacy APIs/M2 facade and original tagged-reference goldens; no younger peer/compiler requirement or modern API mirror is introduced. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates, private command-source reconciliation and independent audit remain separate. No publication.",
+        "decision": "The upstream type-ordering change affects generated declarations and also refines a modern timepicker option type. It leaves the authored callback bodies for the three affected Datepicker fixtures unchanged. Preserve the maintained compiler settings and the legacy declaration obligations from the original tagged reference, including its controlled API and Sass boundaries.",
         "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
         "source_evidence": [
           {
-            "path": "scripts/mixed-compiler-build-source-review.mjs",
-            "sha256": "29a28e82ebc5d13d091f8415d91c4c178336d2e5ff156fe6acab26a088a040b4"
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e.json",
+            "sha256": "41d161bda9bfce10e540a488a3dc2b7623521ddcfd3158af3b8ff350758641ac",
+            "bytes": 76739
           },
           {
-            "path": "tests/mixed_compiler_build_source_probe.mjs",
-            "sha256": "32be702d805010c9a0588f97ad7eb253c89a6464ba8481a6391a8d221f39d85a"
+            "path": "compatibility/rc/mixed-compiler-build-source-ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e.original.patch",
+            "sha256": "b09114d89966cb4eafbe11148228148af4183c8bd7da5d1fb6b75c3de939de84",
+            "bytes": 36537
           },
           {
-            "path": "tests/test_mixed_compiler_build_source.py",
-            "sha256": "3cf662c6c1aa7bac2ce315d7b4ceb66b2f14ca3135016e20bb88c2b97d9f8133"
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
           },
           {
-            "path": "compatibility/rc/mixed-compiler-build-source-qualification-record.py",
-            "sha256": "6fb73f4338fef8564981347e001e233226208a7f0d5eda36a29aa25bfa84fea5"
+            "path": "tsconfig.json",
+            "sha256": "bce3ae1393dfd7d51a9b2b9e411e9cad0d48238ca1e54161216fbfb0f5030aa4",
+            "bytes": 1174
           },
           {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
           },
           {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+            "path": "scripts/api-completeness.mjs",
+            "sha256": "05e4267641e0cc816ff8ea1ff33cd062cd7f71d4bcf8a0ab130e7ba37e8f9b02",
+            "bytes": 50682
           },
           {
-            "path": "scripts/mixed-zone-moves-source-review.mjs",
-            "sha256": "893b3dca39e0d4283553651c4977cba0aaba787ecc831ddf4b83269d1741b30c"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "scripts/upstream-candidate-source-evidence.mjs",
-            "sha256": "f4d6d33f1e45416ccaacb96a51035e8a701eae74a3b79c56d4379f04b45d320f"
-          },
-          {
-            "path": "scripts/historical-case-roster.mjs",
-            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
-          },
-          {
-            "path": "scripts/acquire-mixed-compiler-build-originals.py",
-            "sha256": "918fe9f35dfeec2aa9efa026a8178cb7200c9ccfe83e1645180df99c41b97ff5"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authenticator.mjs",
-            "sha256": "caa78441fc52900725053326ccaf511e43cb4d28d5fa341904c0bb98bffa7c45"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-subjects.json.gz",
-            "sha256": "f2dcfb208be353ab1638714ecd146ded7a113f5c36177a9515be790a14445e3b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition.json.gz",
-            "sha256": "09dfbb589ea91f2de8945314d6ee0edd4f7ffa78468b0f6030b42cb143042187"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-authentication.json.gz",
-            "sha256": "41cef36697ddbb9464fcc05c4e5d968bf143ddd732be1def492185b5b7c0a5c7"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.json",
-            "sha256": "379b0b758b65eb0e4adc8bec1077cd38d4cbad556b24355469d517ee0b48c78c"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-controls.py",
-            "sha256": "b028aa4a01af1a40dc3cafed233e013a5eade0e6d792865e8c34b5d412a0ddc6"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-inspector.mjs",
-            "sha256": "f3218773d12fb78056f8f080990427c288941e6ef7a898867bef44fcfd2fc370"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-acquisition-checkpoint.json",
-            "sha256": "9e3c0ef95f91229ff70286e68cbb441818a0559fd418a17ee8b0a2d2cb1942e0"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-intake.json",
-            "sha256": "2c29f0d4d635813e7e106c4f922e5ca89176ea295a19f570c5db85e4dd5c71c4"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-observation-pins.json.gz",
-            "sha256": "382ac7ebfce7cf152024e1faeacd19c4b3b14202012cc68918af63220fbdb67d"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-prior.json.gz",
-            "sha256": "b5bf0f7bcf1a936d3082417866a11f3342b0d354b2191f10ee43cfbbb2cced28"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-review.json.gz",
-            "sha256": "9fe6c652e3b51d9736b35e0013b3954f8c976e12b4faf832ea1d09e71b8ac58f"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-controls.json",
-            "sha256": "f2912062a37ea73cb5595e5d3af2350650011856dc97352fc0ad28ba43c8aa6b"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-python.log.gz",
-            "sha256": "6d7e0cbda382b9c948fc568387b0744863315069878824c070704fdad1f97e57"
-          },
-          {
-            "path": "compatibility/rc/mixed-compiler-build-source-cyph-sanity.json",
-            "sha256": "6e182b9de470a170941aa778aaa4cfe62642b0391d7b5dc407c8a82c9d1f8930"
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
           }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "9f68b5b40af586193b6d9202e1102a4a9a24ae3bb27d457107e23929d3b74515",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e.json",
-            "sha256": "698eac47f962438a9b9cba72b88a4955b08d29e1ad308d4d81981b9c506464ca",
-            "bytes": 73147
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/mixed-compiler-build-ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e.json",
-            "sha256": "698eac47f962438a9b9cba72b88a4955b08d29e1ad308d4d81981b9c506464ca",
-            "bytes": 73147
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        ]
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "b09114d89966cb4eafbe11148228148af4183c8bd7da5d1fb6b75c3de939de84",
+      "prior_dispositions": [
+        {
+          "source_parent": "76b29daa4a910bd3d12a33aed57549499082f796",
+          "source_entry_sha256": "3d5afaf088a71db27a6ec5ec94da8aeff0777fb9ee10581e783244b7b78daa4d",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-ec2dbff5ec67bd2ceb36283bfc5c5f0526c9e51e.json",
+          "review_depth": null
+        }
+      ]
     },
     {
       "sha": "02db80dcc089fb7767c925b9d93abf98f258488b",
