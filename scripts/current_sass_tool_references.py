@@ -373,6 +373,7 @@ class CurrentSassToolReferences:
             retired_animations_ref = dict(path='compatibility/rc/main-current-retired-animations-and-overlay-docs-readers-v1.json',sha256='8be4fc79c21fe363bc15260a010e2c0aa58b6593dda860ea39324905a0b170de',bytes=5759)
             build_initializer_ref = dict(path='compatibility/rc/main-current-build-and-initializer-scope-readers-v1.json',sha256='d9c39ec10ac0c3b212053416d1b9a9e5609c52f5156d536847207ff32595d509',bytes=3621)
             legacy_widget_ref = dict(path='compatibility/rc/main-current-legacy-widget-scope-readers-v1.json',sha256='741ee163539ab48f77d008a78f744003220bc7dbb020f62ee67157a02b0e74b7',bytes=3039)
+            legacy_button_style_ref = dict(path='compatibility/rc/main-current-legacy-button-style-scope-readers-v1.json',sha256='f187772f923417186f0db81669abb2e00af11b461d3c981a88537a5c519f5186',bytes=4068)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -717,8 +718,23 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/a2906ddf36de4897b839df46941e59f3c0e0d727.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (legacy_button_style_ref,'main current legacy button style source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/59c8bb9a14c61c3932d6701994366f05ef719a91.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/6b2f03be33ed0b2fc3329a14217f18e7a8590b31.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/8fb5b6b413f7a80d41d3052b7c4703451767d1f1.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/a6582b51082955cec4c61f04d1407ff02c749c88.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/d27f79357786e6d0b67d3895cb6e79135954ac11.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/f67ffa5c0f3c45ca4ce1661b8be6356dd615feed.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/59c8bb9a14c61c3932d6701994366f05ef719a91.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/6b2f03be33ed0b2fc3329a14217f18e7a8590b31.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/8fb5b6b413f7a80d41d3052b7c4703451767d1f1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/a6582b51082955cec4c61f04d1407ff02c749c88.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/d27f79357786e6d0b67d3895cb6e79135954ac11.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-button-style-scope-v1/f67ffa5c0f3c45ca4ce1661b8be6356dd615feed.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/867cee73273760c10945af16257e457945068668.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/8eae1621b8eb389bac4d702c85a8620d4e3d12ff.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/9d48ab30d8f3a8a39aedce56cac100724258089b.json',
