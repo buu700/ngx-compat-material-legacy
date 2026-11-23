@@ -16,7 +16,7 @@
     "051917432ad18aadd1747c5b6e8d5af0e861cc52"
   ],
   "prior_context_sha256": "5014544a4132c33d8858e5730ad5d1f07987ca17a62b641ac4b6192e312c4be3",
-  "current_context_sha256": "e7ac6cb7a3caa087db53280849bc5515171a729b9ecb746665b73af6c6205fb3",
+  "current_context_sha256": "00445c803b2a362fb27b1670634404d810f3747024beffd3ebd9e5169286e9cc",
   "population": {
     "previous": 590,
     "current": 569,
@@ -65,7 +65,7 @@
   "historical_dispositions_changed": false,
   "g11_claim": "not-passed",
   "prior_product_commit": "ed48418972dced0093db69615bce795257d6b5c7",
-  "reviewed_product_commit": "2efa3af275d5ef7602eb4b68c6543aa894e5c798",
+  "reviewed_product_commit": "1e91dc91eaa1a30343db78c0d9984580c2f2d57e",
   "changes": [
     {
       "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
@@ -86,11 +86,21 @@
       "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
       "before_sha256": "b5d7beb6119249251920eb98e9503b9b86cc35ef9349ac82bb290c38e804ac0a",
       "current_sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "before_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "current_sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
     }
   ],
   "observations": [
     "The AutoComplete test provider change uses the existing legacy motion token. The Select browser positioning fixture renders through the public trigger. Both changes remain under test files.",
     "The Form Field production change reads functional signal-backed properties, adds an effect for error and described-by updates, and handles an optional state-change subscription. Its template changes the conditions that read those properties without adding a current Chip element, directive or styling route.",
-    "The whole-package Chip route checks reran on current source. Current owned Chip component, mixin and selector decisions remain the same as in the reviewed proof."
-  ]
+    "The whole-package Chip route checks reran on current source. Current owned Chip component, mixin and selector decisions remain the same as in the reviewed proof.",
+    "The owned Autocomplete trigger now updates writable Form Field signals in place. Its production change adds no native Chip imports, selectors, constructors or mixins."
+  ],
+  "previous_current_review": {
+    "commit": "03d1a319bf190a054196f0470a4b56d1a1ec682d",
+    "sha256": "8a9b5434469788b88fd010fc2c2363d5464005005bab1221d5b2b4cdc21cac35"
+  }
 }

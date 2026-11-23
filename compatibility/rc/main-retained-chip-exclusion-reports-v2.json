@@ -11,7 +11,7 @@
       "path": "compatibility/rc/packed-upstream-source-chip-edit.json",
       "sha256": "24dc2be5699696bc7afe1dbe34b4145ba2a105a8a578309a6de89d0c4065ca27",
       "prior_context_sha256": "681809dd0b4891b6f28f07a1c34daef2ac8f9e4c14610c9e0f261099705ab9e5",
-      "current_context_sha256": "dad4964b1ed16fd8becece3f516a4e4ab50606e68f577889456b875e62c70471",
+      "current_context_sha256": "7f9df5cbe554c777476387bb4c0060a5403dfc533c2564e4ac8f729b790d8f1f",
       "shas": [
         "68d7ea0351b489bfb9419e1fe28e560ed7280d3f",
         "243845460d3842beee3f58b1bdb0679bd16e81f3",
@@ -23,7 +23,7 @@
       "path": "compatibility/rc/packed-upstream-source-chip-input-api.json",
       "sha256": "65710a2c82ffcf88005bc6db6ff6aacfc3baea6bb1f73ab28605f5f8841770d9",
       "prior_context_sha256": "6274a37fcb623144c995a67d9f5ddc1552d6915d294822b4108dfbe0fdf30591",
-      "current_context_sha256": "4b2fc3881186e8ba024b8a769f289131eb886da3076bf05576ea77aa7edde4b6",
+      "current_context_sha256": "1778f511c1aa5400ad290be2c6394771aaa91f0c2002401553327563a4cdbc5e",
       "shas": [
         "67191681921550b7e4e0c587880e4db25686c589",
         "29f0bb238a2a327ac6ed69071f6aa555693ab2d4",
@@ -35,7 +35,7 @@
       "path": "compatibility/rc/packed-upstream-source-chip-modernization.json",
       "sha256": "7adc2fcc2bc4a7063863dbfacde378ecb5932b7d5b60cd4c6c6106ad53858cf5",
       "prior_context_sha256": "0fcc1c55c5368eec2370f8169555ce66b006e659bc1eebc8f850de81f0b211da",
-      "current_context_sha256": "f0c21bd6ab2d0158fd2d5d8231e980ea449f3418270bd1bdc16e9622acc213a5",
+      "current_context_sha256": "9848cb46518a01bef0ec9231a3c16ae5ab0fa34c26a8c362bc57ce57479ee92b",
       "shas": [
         "dea7b236d1db3eec639298295a60535d704e003f",
         "af4a9a761341baff6cd090d3d7b9c3ae45f9f247",
@@ -49,7 +49,7 @@
   "actual_native_packed_or_floor_qualified": false,
   "g11_claim": "not-passed",
   "prior_product_commit": "ed48418972dced0093db69615bce795257d6b5c7",
-  "reviewed_product_commit": "2efa3af275d5ef7602eb4b68c6543aa894e5c798",
+  "reviewed_product_commit": "1e91dc91eaa1a30343db78c0d9984580c2f2d57e",
   "changes": [
     {
       "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
@@ -70,11 +70,21 @@
       "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
       "before_sha256": "b5d7beb6119249251920eb98e9503b9b86cc35ef9349ac82bb290c38e804ac0a",
       "current_sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+      "before_sha256": "803e95c96c22e5a6863a5f353f0485ec5a0431d04c9fe0b987031083ed7afaa9",
+      "current_sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
     }
   ],
   "observations": [
     "The AutoComplete test provider change uses the existing legacy motion token. The Select browser positioning fixture renders through the public trigger. Both changes remain under test files.",
     "The Form Field production change reads functional signal-backed properties, adds an effect for error and described-by updates, and handles an optional state-change subscription. Its template changes the conditions that read those properties without adding a current Chip element, directive or styling route.",
-    "The whole-package Chip route checks reran on current source. Current owned Chip component, mixin and selector decisions remain the same as in the reviewed proof."
-  ]
+    "The whole-package Chip route checks reran on current source. Current owned Chip component, mixin and selector decisions remain the same as in the reviewed proof.",
+    "The owned Autocomplete trigger now updates writable Form Field signals in place. Its production change adds no native Chip imports, selectors, constructors or mixins."
+  ],
+  "previous_current_review": {
+    "commit": "03d1a319bf190a054196f0470a4b56d1a1ec682d",
+    "sha256": "8d805e8f7312b8557b9509edecb4664df4fa57fcbe5cfe8f4852705b29e0f4c7"
+  }
 }

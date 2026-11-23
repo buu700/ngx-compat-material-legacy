@@ -166,7 +166,7 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
  if (hash(JSON.stringify(current)) !== retained.current_context_sha256) {
   const nextPath = 'compatibility/rc/main-retained-modern-chip-source-v2.json';
   const next = readMember(nextPath);
-  assert.equal(hash(next), '8a9b5434469788b88fd010fc2c2363d5464005005bab1221d5b2b4cdc21cac35');
+  assert.equal(hash(next), 'a8831af3e2c95e6d8437cb590d9eb4e9cf9293c6621a47210bc5d7453ed32ffe');
   proof = JSON.parse(next);
   assert.equal(proof.schema_version, 2);
   assert.deepEqual(proof.previous,{path:'compatibility/rc/main-retained-modern-chip-source-v1.json',sha256:hash(bytes)});

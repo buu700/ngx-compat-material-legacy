@@ -112,7 +112,7 @@ export function verifyRetainedChipSourceBody(body, current, entry, read) {
  let report = historical;
  if (hash(JSON.stringify(current.candidate_context)) !== historical.current_context_sha256) {
   const bytes = read('compatibility/rc/main-retained-chip-exclusion-reports-v2.json');
-  assert.equal(hash(bytes),'8d805e8f7312b8557b9509edecb4664df4fa57fcbe5cfe8f4852705b29e0f4c7');
+  assert.equal(hash(bytes),'01677acc8d27fd20402ed2eb7087fb9150b532461e8cb321a7691def45a1f0e6');
   const next = JSON.parse(bytes);
   assert.equal(next.schema_version,2);
   for (const key of ['role','line','source_scope_only','report_or_decision_bytes_changed',
