@@ -145,7 +145,12 @@ class CurrentSassSource:
             assert _physical(root, path) == actual, 'source changed during read ' + path
             return actual
         focus_style=None;git_style_before=None;tooltip_resource=None;git_tooltip_before=None;form_field=[];protected_transitions=[]
+        toolchain_inputs = {}
         def member(row):
+            toolchain = toolchain_inputs.get(row['path'])
+            if toolchain is not None and row['sha256'] == toolchain['before']['sha256']:
+                assert row['bytes'] == toolchain['before']['bytes']
+                row = toolchain['after']
             protected_row=next((item for item in protected_transitions if item['path']==row['path'] and item['before']['sha256']==row['sha256']),None)
             if protected_row is not None: assert row['bytes']==protected_row['before']['bytes']
             ff=next((item for item in form_field if item['path']==row['path'] and item['before']['sha256']==row['sha256']),None)
@@ -159,6 +164,26 @@ class CurrentSassSource:
             return raw
         initial_version = json.loads(_physical(root, 'projects/ngx-material-legacy/package.json'))['version']
         initial_line = '21.x' if initial_version.startswith('21.') else 'main' if initial_version.startswith('22.') else None
+        if initial_line == 'main':
+            packet = current('compatibility/rc/main-sass-toolchain-inputs-v1.json')
+            assert (_hash(packet), len(packet)) == ('272d66b13009aa10e50d1702931149bc729b6bc43dfeef4ae4bed71dfd4d40d9', 1667)
+            transition = json.loads(packet)
+            assert transition['role'] == 'main-sass-toolchain-inputs' and transition['line'] == 'main'
+            assert transition['source_only'] is True and transition['css_or_artifact_admission_granted'] is False
+            assert [row['before']['path'] for row in transition['inputs']] == ['.node-version', '.npm-version', 'package.json', 'toolchain-lock.json']
+            git_env = dict(PATH=os.environ.get('PATH', ''), LC_ALL='C', GIT_CONFIG_GLOBAL='/dev/null',
+                           GIT_CONFIG_SYSTEM='/dev/null', GIT_NO_LAZY_FETCH='1')
+            def toolchain_git(*args):
+                return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, env=git_env)
+            assert toolchain_git('rev-list', '--parents', '-n', '1', transition['commit']).decode().split() == [transition['commit'], transition['parent']]
+            toolchain_git('merge-base', '--is-ancestor', transition['commit'], 'HEAD')
+            for row in transition['inputs']:
+                before, after = row['before'], row['after']
+                assert after['path'] == before['path']
+                for revision, expected in ((transition['parent'], before), (transition['commit'], after)):
+                    assert _ref(expected['path'], toolchain_git('show', revision + ':' + expected['path'])) == expected
+                assert _ref(after['path'], current(after['path'])) == after
+                toolchain_inputs[before['path']] = row
         Product = (_verified_helper(root,'scripts/select_dialog_finite_source_successor_v8.py',
                     '66bd9ceb547e9c437524c57f505e50751340773aab07cee392e7357c0a303a3f','SelectDialogFiniteSourceV8')
                    if initial_line=='main' else SelectDialogFiniteSourceV4)
@@ -256,7 +281,12 @@ class CurrentSassSource:
             for review in resource['reviews']: assert _ref(review['path'], current(review['path'])) == review
             tooltip_resource = resource
         assert current(SELF) == _IMAGE
-        member(SOURCE_JS)
+        js_ref = SOURCE_JS
+        if initial_line == 'main':
+            js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
+            js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
+            assert _ref(SOURCE_JS['path'], js_source) == js_ref
+        member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA
         packet = json.loads(raw)
@@ -383,7 +413,7 @@ class CurrentSassSource:
             for row in list(bound.values()):
                 member(row)
             assert_physical()
-        descriptor = dict(source_subject=dict(SOURCE_JS), source_packet=_ref(INPUTS, raw), source_modules=[row['current'] for row in transitions])
+        descriptor = dict(source_subject=dict(js_ref), source_packet=_ref(INPUTS, raw), source_modules=[row['current'] for row in transitions])
         _STATES[self] = dict(root=root, graph_successor=graph_successor, graph_resource_transitions=graph_resource_transitions, line=line, bound=bound, transitions=transitions, resource_transitions=resource_transitions, source_sets=source_sets, source_set_successors=source_set_successors,
                              descriptor=descriptor, historical=historical, sixth=sixth, assert_current=assert_current, assert_physical=assert_physical)
         assert_current()

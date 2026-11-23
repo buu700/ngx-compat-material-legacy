@@ -41,16 +41,23 @@ const currentDensityPrograms = new Map([
  ['scripts/current_sass_spinner_snack_admission.py', ['1df3ff1b24e578efea8fc7f60884ab106d2a7fbf',
   '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'd7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7', 32679]],
 ]);
+const toolchainUpdatedDensitySources = {
+ 'scripts/current-sass-source.mjs': [['77e1c3a83db33bb766554a9d3e3a722fde3bc306', 'cc545f21d32707e73452ee66c0625b53b9b73515'], 'ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', 36060],
+ 'scripts/current_sass_source.py': [['cc545f21d32707e73452ee66c0625b53b9b73515', '7a6d90da7fcedad111b1b582d06e8e95fe5c5805', '727e92e2bc1d6075269277dfc424515ddf26f64f'], 'd1f842e7b348f06ae948a07a5e445a0342b4cf37ae84221c1f615a3ede0eea2a', 35100],
+ 'scripts/current-sass-spinner-snack-contract.mjs': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780'], 'b453277672e673e89e7c46bc7779c2f658ab0c3ef018db29dcc9783956e3ec99', 34443],
+ 'scripts/current_sass_spinner_snack_admission.py': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780'], 'e417fc6e44cfef4b6a491f10c57a3ca8d6b6131f16e88f0bb9633aaf01de2710', 34340],
+};
 function continueSelectDensitySource({step, preceding, precedingRef, git, gitCommand}) {
  const {path, source_commit: commit, source_parent: parent, before, after} = step;
  const [nextParent, nextCommit, sha256, bytes] = currentDensityPrograms.get(path);
+ const [laterCommits, finalSha, finalBytes] = toolchainUpdatedDensitySources[path];
  const context = 'density Select source ' + path;
  if (!isDeepStrictEqual(precedingRef, before) || !git(parent, path).equals(preceding)) {
   throw Error(context + ' predecessor');
  }
  if (gitCommand('rev-list', '--parents', '-n', '1', commit).toString().trim() !== commit + ' ' + parent ||
      gitCommand('rev-list', '--parents', '-n', '1', nextCommit).toString().trim() !== nextCommit + ' ' + nextParent ||
-     gitCommand('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== commit + '\n' + nextCommit) {
+     gitCommand('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== [commit, nextCommit, ...laterCommits].join('\n')) {
   throw Error(context + ' history');
  }
  const current = git(commit, path);
@@ -61,7 +68,9 @@ function continueSelectDensitySource({step, preceding, precedingRef, git, gitCom
  if (!git(nextParent, path).equals(current) || sha(next) !== sha256 || next.length !== bytes) {
   throw Error(context + ' current identity');
  }
- return {current: next, expected: {path, sha256, bytes}};
+ const revised = git(laterCommits.at(-1),path);
+ if (sha(revised) !== finalSha || revised.length !== finalBytes) throw Error(context + ' toolchain identity');
+ return {current: revised, expected: {path, sha256: finalSha, bytes: finalBytes}};
 }
 function checkedDensityContinuations(read){
  const bytes=read(densityV3.path);if(sha(bytes)!==densityV3.sha256||bytes.length!==densityV3.bytes)throw Error('density v3 packet');const v=JSON.parse(bytes);
@@ -97,6 +106,14 @@ function densitySuccessors(root,line,read,files){
  finalRef = accepted.expected;
  }if(!read(r.path).equals(final))throw Error('density current physical ' + r.path);refs.set(r.path,finalRef);}
  const helperRaw=read('compatibility/rc/current-main-density-form-helper-a5-v1.json');if(sha(helperRaw)!=='26f90e73ca4ff6ed8409a60edd081f4b1f352081027cd6028c1a3920ee069f56'||helperRaw.length!==6573)throw Error('density form helper packet');const helper=JSON.parse(helperRaw),helperPaths=['scripts/sass-form-field-state-contract.mjs','scripts/sass_form_field_state_admission.py'];if(helper.schema_version!==1||helper.role!=='main-density-form-field-helper-source-successor'||helper.source_scope_only!==true||helper.historical_programs_executed!==false||helper.css_or_artifact_admission_granted!==false||helper.parent!=='1be59db586c17b30d1953dbd081f39a0559b7911'||helper.commit!=='a5ddb3296c103aa2d0745348e6c7446490576b5a'||!isDeepStrictEqual(helper.updates.map(r=>r.path),helperPaths))throw Error('density form helper scope');const command=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env});if(command('rev-list','--parents','-n','1',helper.commit).toString().trim()!==helper.commit+' '+helper.parent)throw Error('density form helper parent');command('merge-base','--is-ancestor',helper.commit,'HEAD');for(const r of helper.updates){const before=git(helper.parent,r.path),after=git(helper.commit,r.path),manifest=files.find(x=>x.path===r.path);if(!isDeepStrictEqual(manifest,r.before)||sha(before)!==r.before.sha256||before.length!==r.before.bytes)throw Error('density form helper before');let at=0,parts=[];for(const e of r.edits){if(!isDeepStrictEqual(Object.keys(e).sort(),['after','before','offset'])||!Number.isSafeInteger(e.offset)||e.offset<at||e.offset>before.length)throw Error('density form helper edit');const old=Buffer.from(e.before);if(!before.subarray(e.offset,e.offset+old.length).equals(old))throw Error('density form helper literal');parts.push(before.subarray(at,e.offset),Buffer.from(e.after));at=e.offset+old.length;}const current=Buffer.concat([...parts,before.subarray(at)]);if(r.after.path!==r.path||sha(current)!==r.after.sha256||current.length!==r.after.bytes||!after.equals(current)||!read(r.path).equals(current))throw Error('density form helper after');refs.set(r.path,r.after);}
+ const bridge = 'scripts/sass_spinner_snack_bridge_admission.py';
+ const bridgeBefore = {path:bridge,sha256:'66a9ad634bede4e0eeef23ece0fe50d49d6fbf28d5bc619da0873d6ec8fae0f3',bytes:19824};
+ const bridgeAfter = {path:bridge,sha256:'3fb3312534be779fc423f5ad4990bf4e03daadc2a2475e6f8275a66ad80b301e',bytes:19824};
+ const revisedBridge = git('77e1c3a83db33bb766554a9d3e3a722fde3bc306',bridge);
+ if (!isDeepStrictEqual(files.find(row=>row.path===bridge),bridgeBefore) ||
+     !revisedBridge.equals(read(bridge)) || sha(revisedBridge)!==bridgeAfter.sha256 ||
+     revisedBridge.length!==bridgeAfter.bytes) throw Error('density bridge runtime source');
+ refs.set(bridge,bridgeAfter);
  return refs;
 }
 export function createOrdinaryDensityGateContext(args={}){if(!args||typeof args!=='object'||types.isProxy(args)||Object.getPrototypeOf(args)!==Object.prototype)throw Error('invalid context arguments');const ds=Object.getOwnPropertyDescriptors(args),names=Reflect.ownKeys(ds);if(names.some(k=>k!=='root')||Object.values(ds).some(d=>!Object.hasOwn(d,'value')||!d.enumerable))throw Error('invalid context arguments');let root=resolve(ds.root?.value??process.cwd());const source=createCurrentSpinnerSnackContract({root}),line=source.line,sets=Object.values(source.source_sets);if(sets.length!==1)throw Error('source set');const expectedSources=plain(sets[0]);const historical=JSON.parse(readFileSync(join(root,'compatibility/rc/original16-sass-source-diagnostic-identity.json'))),historicalSets=Object.values(historical.loaded_source_sets);if(historicalSets.length!==1||historicalSets[0].length!==286)throw Error('historical source set');const expectedOriginalSources=plain(historicalSets[0]);const oracle=JSON.parse(readFileSync(join(root,'compatibility/rc/oracles/material-16.2.14-sass-api.json'))),catalog=JSON.parse(readFileSync(join(root,'fixtures/sass/mixin-argument-contracts.json'))),defaultCase=DEFAULT_AGGREGATE_CASES['mixin-css/all-component-densities'];

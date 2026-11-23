@@ -62,18 +62,29 @@ _CURRENT_DENSITY_PROGRAMS = {
 }
 
 
+_TOOLCHAIN_UPDATED_DENSITY_SOURCES = {
+    'scripts/current-sass-source.mjs': [['77e1c3a83db33bb766554a9d3e3a722fde3bc306', 'cc545f21d32707e73452ee66c0625b53b9b73515'], 'ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', 36060],
+    'scripts/current_sass_source.py': [['cc545f21d32707e73452ee66c0625b53b9b73515', '7a6d90da7fcedad111b1b582d06e8e95fe5c5805', '727e92e2bc1d6075269277dfc424515ddf26f64f'], 'd1f842e7b348f06ae948a07a5e445a0342b4cf37ae84221c1f615a3ede0eea2a', 35100],
+    'scripts/current-sass-spinner-snack-contract.mjs': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780'], 'b453277672e673e89e7c46bc7779c2f658ab0c3ef018db29dcc9783956e3ec99', 34443],
+    'scripts/current_sass_spinner_snack_admission.py': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780'], 'e417fc6e44cfef4b6a491f10c57a3ca8d6b6131f16e88f0bb9633aaf01de2710', 34340],
+}
+
+
 def _continue_select_density_source(step, preceding, preceding_ref, git, git_command):
     path, commit, parent = step['path'], step['source_commit'], step['source_parent']
     next_parent, next_commit, digest, size = _CURRENT_DENSITY_PROGRAMS[path]
+    later_commits, final_sha, final_bytes = _TOOLCHAIN_UPDATED_DENSITY_SOURCES[path]
     assert preceding_ref == step['before'] and git(parent, path) == preceding, path
     assert git_command('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent], path
     assert git_command('rev-list', '--parents', '-n', '1', next_commit).decode().split() == [next_commit, next_parent], path
-    assert git_command('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).decode().split() == [commit, next_commit], path
+    assert git_command('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).decode().split() == [commit, next_commit, *later_commits], path
     current, ref = git(commit, path), step['after']
     assert ref['path'] == path and (_hash(current), len(current)) == (ref['sha256'], ref['bytes']), path
     next_source = git(next_commit, path)
     assert git(next_parent, path) == current and (_hash(next_source), len(next_source)) == (digest, size), path
-    return next_source, dict(path=path, sha256=digest, bytes=size)
+    revised = git(later_commits[-1], path)
+    assert (_hash(revised), len(revised)) == (final_sha, final_bytes), path
+    return revised, dict(path=path, sha256=final_sha, bytes=final_bytes)
 
 
 def _checked_density_continuations(root):
@@ -156,6 +167,13 @@ def _density_successors(root,line,files):
         for e in r['edits']:
             assert set(e)=={'offset','before','after'} and type(e['offset']) is int and at<=e['offset']<=len(before);old=e['before'].encode();assert before[e['offset']:e['offset']+len(old)]==old;parts.extend((before[at:e['offset']],e['after'].encode()));at=e['offset']+len(old)
         current=b''.join(parts+[before[at:]]);assert r['after']['path']==r['path'] and (_hash(current),len(current))==(r['after']['sha256'],r['after']['bytes']) and after==current==_read(root,r['path']);refs[r['path']]=r['after']
+    bridge = 'scripts/sass_spinner_snack_bridge_admission.py'
+    bridge_before = dict(path=bridge, sha256='66a9ad634bede4e0eeef23ece0fe50d49d6fbf28d5bc619da0873d6ec8fae0f3', bytes=19824)
+    bridge_after = dict(path=bridge, sha256='3fb3312534be779fc423f5ad4990bf4e03daadc2a2475e6f8275a66ad80b301e', bytes=19824)
+    revised_bridge = git('77e1c3a83db33bb766554a9d3e3a722fde3bc306', bridge)
+    assert next(row for row in files if row['path']==bridge) == bridge_before
+    assert revised_bridge == _read(root, bridge) and (_hash(revised_bridge),len(revised_bridge)) == (bridge_after['sha256'],bridge_after['bytes'])
+    refs[bridge] = bridge_after
     return refs
 
 class OrdinaryDensityGateContext:

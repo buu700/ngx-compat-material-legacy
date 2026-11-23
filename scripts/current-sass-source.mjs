@@ -235,6 +235,32 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     const env={PATH:process.env.PATH,LANG:'C',LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'};const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env});
     for(const t of packet.transitions){assert.ok([['c72d0ed6b9bbb918eb08b4c4efb37bcf89894707','ceb5ab6ff0b910436768384a622299f4b01d2da3'],['ed2cb5f984f67d60febcefa3a032899038e000a1','d7d9eb02c1eabae1b14ad1e7ce331c58ee333286']].some(pair=>pair[0]===t.parent&&pair[1]===t.commit));assert.equal(git('rev-list','--parents','-n','1',t.commit).toString().trim(),t.commit+' '+t.parent);git('merge-base','--is-ancestor',t.commit,'HEAD');const before=git('show',t.parent+':'+t.path),after=git('show',t.commit+':'+t.path);for(const [raw,ref] of [[before,t.before],[after,t.after]]){assert.deepEqual(reference(t.path,raw),metadata(ref));assert.equal(blobHash(raw),ref.git_blob);}let at=0,parts=[];for(const e of t.edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&at<=e.offset&&e.offset<=before.length);const old=Buffer.from(e.before);assert.ok(equalBytes(before.subarray(e.offset,e.offset+old.length),old));parts.push(before.subarray(at,e.offset),Buffer.from(e.after));at=e.offset+old.length;}assert.ok(equalBytes(Buffer.concat([...parts,before.subarray(at)]),after));assert.ok(equalBytes(read(t.path),after));protectedTransitions.push({path:t.path,before:metadata(t.before),current:metadata(t.after)});}
   }
+  const toolchainInputs = new Map();
+  if (initialLine === 'main') {
+    const packet = read('compatibility/rc/main-sass-toolchain-inputs-v1.json');
+    assert.equal(hash(packet), '272d66b13009aa10e50d1702931149bc729b6bc43dfeef4ae4bed71dfd4d40d9');
+    assert.equal(packet.length, 1667);
+    const transition = JSON.parse(packet);
+    assert.equal(transition.role, 'main-sass-toolchain-inputs');
+    assert.equal(transition.line, 'main');
+    assert.equal(transition.source_only, true);
+    assert.equal(transition.css_or_artifact_admission_granted, false);
+    assert.deepEqual(transition.inputs.map(row => row.before.path),
+      ['.node-version', '.npm-version', 'package.json', 'toolchain-lock.json']);
+    const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {cwd:root,
+      env:{PATH:process.env.PATH,LC_ALL:'C',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_SYSTEM:'/dev/null',GIT_NO_LAZY_FETCH:'1'}});
+    assert.equal(git('rev-list','--parents','-n','1',transition.commit).toString().trim(),
+      transition.commit+' '+transition.parent);
+    git('merge-base','--is-ancestor',transition.commit,'HEAD');
+    for (const {before,after} of transition.inputs) {
+      assert.equal(after.path,before.path);
+      for (const [revision,expected] of [[transition.parent,before],[transition.commit,after]]) {
+        assert.deepEqual(reference(expected.path,git('show',revision+':'+expected.path)),expected);
+      }
+      assert.deepEqual(reference(after.path,read(after.path)),after);
+      toolchainInputs.set(before.path,{before,after});
+    }
+  }
   const member = row => {
     const protectedRow=protectedTransitions.find(item=>item.path===row.path && item.before.sha256===row.sha256);if(protectedRow)assert.equal(row.bytes,protectedRow.before.bytes);
     const ff = formField.find(item => item.path===row.path && item.before.sha256===row.sha256);
@@ -242,6 +268,11 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     const projected = [focusStyle, tooltipResource].find(style => style &&
       row.path === style.before.path && row.sha256 === style.before.sha256);
     if(projected)assert.equal(row.bytes,projected.before.bytes);
+    const toolchain = toolchainInputs.get(row.path);
+    if (toolchain && row.sha256 === toolchain.before.sha256) {
+      assert.equal(row.bytes,toolchain.before.bytes);
+      row = toolchain.after;
+    }
     const expected = protectedRow ? protectedRow.current : ff ? ff.current : projected ? projected.after : sixth.qualify(row) ?? focus.qualify(row) ?? product.qualify(row) ?? graphSuccessor?.qualify(row) ?? row;
     const bytes = read(row.path);
     assert.equal(hash(bytes), expected.sha256, 'changed current Sass source ' + row.path);

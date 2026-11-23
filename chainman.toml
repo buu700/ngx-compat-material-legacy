@@ -14,6 +14,10 @@ default_profile = "default"
 allowed_modes = ["host-nix"]
 flake = "flake.nix#default"
 
+[environment.values]
+# Keep the file-backed release store separate from older shared SQLite caches.
+PNPM_CONFIG_STORE_DIR = "{root}/.cache/pnpm/store-files"
+
 [setup.javascript]
 pnpm = true
 profile = "default"

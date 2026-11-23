@@ -59,10 +59,10 @@ import binascii as _owner_binascii
 _owner_b2a=_owner_binascii.b2a_base64
 if type(_owner_b2a) is not _owner_types.BuiltinFunctionType:raise RuntimeError('native base64 required')
 def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWNER_NATIVE,b2a=_owner_b2a,rows=(
- ('scripts/current-sass-source.mjs','357a76daa5221d9dc9da095e23f11be4d7a627ed102a2078eb079f25ec7fccf8',23987,'f173497d4a16acb5c7e248363f214343f7c76f456212839b0da815064d09b4d9','50783ff971ed25511c832c45ffbf5944f0ce3989672aefd9bad1d9ae0af6a283'),
- ('scripts/current-sass-spinner-snack-contract.mjs','21b211398260e1801cf02a72b139f5c9371482872763ca6168915377a5ea39c4',20042,'98d54a01132d1c8e4c14331b1902efa1f019988e9264c256e0622c97b5e33020','ed78143616dc6467e70aebebfabd53fe1835f7f4bdec5a356fad7aad058dd2ef'),
- ('scripts/current_sass_source.py','dc9e9a681d4bc67df377111ce8d119d82d8101c3c3657b037282fc68098adc8a',21241,'fca2a1ebdc8828e38b98ef73f16e36be3c60e8af95ee44644ef96333326e3a9e','b50a6bc23eaf4cabb82e8cf652ae55e15aa39dd6a071493a18fdb16da38a02d5'),
- ('scripts/current_sass_spinner_snack_admission.py','ea27e7956065d5be34a5306f55a8a4a891af70ecb21a145f4b20cc818493f15b',18382,'77754a29a76781c956dab7e7af88382ab83290c66c0c9f00d7b1b73a89f9d938','d7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7'))):
+ ('scripts/current-sass-source.mjs','357a76daa5221d9dc9da095e23f11be4d7a627ed102a2078eb079f25ec7fccf8',23987,'f173497d4a16acb5c7e248363f214343f7c76f456212839b0da815064d09b4d9','ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f'),
+ ('scripts/current-sass-spinner-snack-contract.mjs','21b211398260e1801cf02a72b139f5c9371482872763ca6168915377a5ea39c4',20042,'98d54a01132d1c8e4c14331b1902efa1f019988e9264c256e0622c97b5e33020','b453277672e673e89e7c46bc7779c2f658ab0c3ef018db29dcc9783956e3ec99'),
+ ('scripts/current_sass_source.py','dc9e9a681d4bc67df377111ce8d119d82d8101c3c3657b037282fc68098adc8a',21241,'fca2a1ebdc8828e38b98ef73f16e36be3c60e8af95ee44644ef96333326e3a9e','d1f842e7b348f06ae948a07a5e445a0342b4cf37ae84221c1f615a3ede0eea2a'),
+ ('scripts/current_sass_spinner_snack_admission.py','ea27e7956065d5be34a5306f55a8a4a891af70ecb21a145f4b20cc818493f15b',18382,'77754a29a76781c956dab7e7af88382ab83290c66c0c9f00d7b1b73a89f9d938','e417fc6e44cfef4b6a491f10c57a3ca8d6b6131f16e88f0bb9633aaf01de2710'))):
     matches=[row for row in rows if row[0]==path]
     if len(matches)!=1:raise ValueError('density path')
     row=matches[0]
@@ -71,7 +71,7 @@ def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWN
     current=read(path)
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,node_path,dup2,close_action,nohang,launcher=native;current_defaults=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current_defaults is not mapping or tuple(current_defaults.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
-    launch(root,'scripts/main-density-native-owner-v2.mjs','6eb38e410278365cae3808a128d5aaa510a5d831678031c9e227423b9693e4bd',(path,b2a(initial,newline=False).decode('ascii')),spawn=spawn,pipe=pipe,close=close,read=native_read,waitpid=waitpid,kill=kill,poll=poll,clock=clock,node=node,path=node_path,dup2=dup2,close_action=close_action,nohang=nohang,launcher=launcher)
+    launch(root,'scripts/main-density-native-owner-v2.mjs','2c4d9f2ce96ad23383956dbc9ecebc1823b1a75dcf1c9bfafbc3bb92b692bfab',(path,b2a(initial,newline=False).decode('ascii')),spawn=spawn,pipe=pipe,close=close,read=native_read,waitpid=waitpid,kill=kill,poll=poll,clock=clock,node=node,path=node_path,dup2=dup2,close_action=close_action,nohang=nohang,launcher=launcher)
     if digest(current)!=row[4]:raise ValueError('density current image')
     return current,{'path':path,'sha256':row[4],'bytes':len(current)}
 
@@ -134,7 +134,7 @@ def _make_select_program_transitions(density_checked):
                     # The archived card image contains exact loader pins. Bind the same
                     # card program to the authenticated successor loaders.
                     js_loader='scripts/select-program-transition-source-v2.mjs'
-                    js_pin='7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df'
+                    js_pin='40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'
                     assert digest(take(js_loader))==js_pin
                     reviewed='7d052b865fa4249f189f142136bb085a5efec6d1'
                     command=['git','--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0']
@@ -144,6 +144,10 @@ def _make_select_program_transitions(density_checked):
                     literals=(
                         ('97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda',js_pin,1),
                         ('0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc',digest(_IMAGE),1),
+                        ('v24.21.0','v24.22.3',1),
+                        ('bde7f5ea938282acfcf98e5c8f03f9c9660650ddd815287b76a832dbeeb16d54','23813dfc4b338405bd7dfc3877051d21bd336381a77490a7154268d021d8d465',1),
+                        ('7adf1a44d80a49b2a61d197fd449e0218db1c391d7f6d8c9f44ce8e34b6eb810','d1cc77e8efccaee614d1cf62fcc1b1c1354f0490710989261601637aaf2440d3',1),
+                        ('356337aa30fed58fcc25afeaabca5ebb3695623c0f17a0aff497a3bd92b4a383','f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d',1),
                     )
                     for before,new,count in literals:
                         assert after.count(before.encode())==count
