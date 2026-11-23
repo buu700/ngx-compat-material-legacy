@@ -17,7 +17,9 @@
     "compatibility/toolchain-advisory-subjects.json": "d6fa7da2c42f40c822c76211458e3710f6700137ebf550b65ef7e95cf5879d5a",
     "toolchain-lock.json": "5804ec771626fb339366bcbcbd9e85c5c26bf0f7cd23c625776319cfd1a6ce3e",
     "nix/tool-sources.json": "39b0720b3bd4df65a8ff666dd3313eae076df05c1c3386a237b17b8b5c893e9a",
-    "SECURITY.md": "af7990d3225836d34c9f20085229b13d27ae36be76df6dd8d166df8994a35017"
+    "SECURITY.md": "af7990d3225836d34c9f20085229b13d27ae36be76df6dd8d166df8994a35017",
+    "pnpm-workspace.yaml": "980480e5759c2c4d59d51b1bde211e02350d04de4dfd68014059ebd68f22e90a",
+    "flake.nix": "390c635faf1866e277b4541cded4205fa16c39be2fcd17c802be0d948285c5ca"
   },
   "targets": {
     "x86_64-unknown-linux-gnu": {
@@ -5057,6 +5059,84 @@
         "categories": [],
         "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0542.json"
       }
+    },
+    {
+      "subject_id": "crates.io/libsqlite3-sys@0.37.0",
+      "advisory_id": "RUSTSEC-2026-0459",
+      "modified": "2026-11-17T13:41:05.770775012Z",
+      "rule_id": "native-pnpm-file-store",
+      "reason": "The configured native pnpm workspace creates a per-package file index in a separate store. The Linux x64 frozen install used the file index and opened none of the SQLite index files.",
+      "rustsec": {
+        "informational": null,
+        "categories": [
+          "memory-exposure"
+        ],
+        "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0459.json"
+      }
     }
-  ]
+  ],
+  "file_store": {
+    "effective_relative_path": ".cache/pnpm/store-files/v11",
+    "index_directory": "index",
+    "sqlite_members": [
+      "index.db",
+      "index.db-wal",
+      "index.db-shm"
+    ],
+    "executables": {
+      "x64": {
+        "sha256": "bd994d790972d26804c9db0a28089b6ec72367270349d3e8c2ce6ef28037d679",
+        "bytes": 64608904
+      },
+      "arm64": {
+        "sha256": "ea5e91cffafb8dd76e46b049f5306ad02b682538332b1cf9de3acdef1e421bd4",
+        "bytes": 50191400
+      }
+    },
+    "upstream_sources": [
+      {
+        "path": "pnpm/crates/config/src/workspace_yaml/settings.rs",
+        "sha256": "c9df17a6d5c48050fd06212c77aaf185154dbb96a951b83e19f3e9c43aa37ab8",
+        "bytes": 40516
+      },
+      {
+        "path": "pnpm/crates/deps-restorer/src/install_frozen_lockfile.rs",
+        "sha256": "060ca211da749c42265adbbd3f3ccfb3105f2cccdc2e8fadbf99ef1933c0c3ba",
+        "bytes": 24678
+      },
+      {
+        "path": "pnpm/crates/store-dir/src/store_index.rs",
+        "sha256": "db7081a31f24bb10665ab4964eabd2c827b6ac060141dcc374d450a6f52f1b15",
+        "bytes": 22671
+      },
+      {
+        "path": "pnpm/crates/store-dir/src/store_index/files.rs",
+        "sha256": "90c35b125a2de71e4b0c9a77d633826662cddb70353b5af2120ff44f2e60661a",
+        "bytes": 14259
+      },
+      {
+        "path": "pnpm/crates/store-dir/src/store_index/format.rs",
+        "sha256": "df937d23afdb505e29594b3932c9f1a902055179519ecf87c1a5155602b9c218",
+        "bytes": 1509
+      },
+      {
+        "path": "pnpm/crates/store-dir/src/store_index/anchored.rs",
+        "sha256": "5c5e6d5c90ec0397e5a873a9f1a40745a7120aaab6988ae0346e4ee54c5a8b3b",
+        "bytes": 5489
+      }
+    ],
+    "observed_install": {
+      "target": "x86_64-unknown-linux-gnu",
+      "exit_code": 0,
+      "command": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "raw_open_trace_sha256": "55f160d6048a3f0b332ea66db4730843eb76d4dcea1f987f2b56cd6e66a1e9c0",
+      "file_index_open_calls": 604,
+      "sqlite_index_open_calls": 0,
+      "package_index_members": 390
+    }
+  }
 }

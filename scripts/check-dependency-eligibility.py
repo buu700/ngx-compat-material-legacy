@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import tarfile
 import tomllib
@@ -1211,9 +1212,44 @@ def tool_disposition_evidence(root: Path, review: dict) -> dict:
 MAIN_NATIVE_PNPM_12_21_COMMIT = "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600"
 MAIN_NATIVE_PNPM_12_21_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v1.json",
-    "sha256": "4a16070ee17cc7c26fa6ff4c02580b3036cad0d57e09f1c937f93d0f641fefde",
-    "bytes": 84099,
+    "sha256": "d3bde1005f49caaac717d0224f886831e8ae24190dafcea1e1e71c2d2ee084f3",
+    "bytes": 87003,
 }
+
+
+def observe_native_pnpm_file_store(root: Path, profile: dict) -> dict | None:
+    """Observe the selected native binary and its existing file-backed workspace store."""
+    selected = shutil.which("pnpm")
+    if selected is None:
+        return None
+    try:
+        executable = Path(selected).resolve(strict=True)
+        if not executable.is_file() or all(executable.stat().st_size != binary["bytes"]
+                                          for binary in profile["executables"].values()):
+            return None
+        digest = sha256_file(executable)
+        arch = next((arch for arch, binary in profile["executables"].items() if binary["sha256"] == digest), None)
+        if arch is None:
+            return None
+        selected_format = subprocess.check_output([executable, "config", "get", "store-index-format"],
+                                                  cwd=root, text=True, timeout=20).strip()
+        selected_path = subprocess.check_output([executable, "store", "path"], cwd=root, text=True, timeout=20).strip()
+        relative = PurePosixPath(profile["effective_relative_path"])
+        store = root.resolve(strict=True).joinpath(*relative.parts)
+        if selected_format != "files" or selected_path != str(store) or sha256_file(executable) != digest:
+            return None
+        for directory in (*store.parents[:len(relative.parts) - 1], store):
+            if directory.is_symlink() or not directory.is_dir():
+                return None
+        index = store / profile["index_directory"]
+        if index.is_symlink() or not index.is_dir() or not any(p.is_file() and not p.is_symlink() for p in index.glob("*/*")):
+            return None
+        if any((store / name).exists() or (store / name).is_symlink() for name in profile["sqlite_members"]):
+            return None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return {"architecture": arch, "executable_sha256": digest, "relative_store_path": relative.as_posix(),
+            "format": selected_format, "file_index_present": True, "sqlite_index_present": False}
 
 
 def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> dict:
@@ -1229,7 +1265,8 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             or proof["cargo_lock_sha256"] != source["cargo_lock"]["sha256"]
             or proof["inputs"].get("compatibility/toolchain-advisory-subjects.json") != inventory["catalog_sha256"]):
         raise ValueError("main native pnpm release graph scope differs from tool inventory")
-    expected_inputs = {"compatibility/toolchain-advisory-subjects.json", "toolchain-lock.json", "nix/tool-sources.json", "SECURITY.md"}
+    expected_inputs = {"compatibility/toolchain-advisory-subjects.json", "toolchain-lock.json", "nix/tool-sources.json",
+                       "SECURITY.md", "flake.nix", "pnpm-workspace.yaml"}
     if set(proof["inputs"]) != expected_inputs:
         raise ValueError("main native pnpm release graph has an incomplete input roster")
     for path, digest in proof["inputs"].items():
@@ -1251,7 +1288,17 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
         ("crates.io/chrono@0.4.45", "RUSTSEC-2026-0543"): "informational-unmaintained",
         ("crates.io/h2@0.3.27", "RUSTSEC-2026-0258"): "native-release-graph-absent",
         ("crates.io/humantime@2.4.0", "RUSTSEC-2026-0542"): "native-release-graph-absent",
+        ("crates.io/libsqlite3-sys@0.37.0", "RUSTSEC-2026-0459"): "native-pnpm-file-store",
     }
+    file_store = proof["file_store"]
+    install = file_store["observed_install"]
+    if (file_store["effective_relative_path"] != ".cache/pnpm/store-files/v11" or file_store["index_directory"] != "index"
+            or file_store["sqlite_members"] != ["index.db", "index.db-wal", "index.db-shm"]
+            or set(file_store["executables"]) != {"x64", "arm64"}
+            or install["target"] != "x86_64-unknown-linux-gnu" or install["exit_code"] != 0
+            or install["command"] != ["pnpm", "install", "--frozen-lockfile"] or install["sqlite_index_open_calls"] != 0
+            or install["file_index_open_calls"] <= 0 or install["package_index_members"] <= 0):
+        raise ValueError("native pnpm file store proof changed")
     records = {}
     for record in proof["records"]:
         key = record["subject_id"], record["advisory_id"]
@@ -1273,6 +1320,9 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             subject = {"subject_id": row["id"], "advisory_id": vuln["id"]}
             record = records.get((row["id"], vuln["id"]))
             valid = record is not None and parse_time(record["modified"]) == parse_time(vuln.get("modified"))
+            if valid and record["rule_id"] == "native-pnpm-file-store":
+                result["pnpm_file_store"] = observe_native_pnpm_file_store(root, file_store)
+                valid = result["pnpm_file_store"] is not None
             result["classified"].append({**subject, "classification": "not-applicable" if valid else "unresolved",
                 "rule_id": record["rule_id"] if valid else None,
                 "source_proof_sha256": proof_ref["sha256"] if valid else None, "private_profile_evidence": None})
@@ -1939,7 +1989,7 @@ def physical_subject_binding(root: Path) -> dict:
     paths = {
         "package.json", "projects/ngx-material-legacy/package.json", "pnpm-lock.yaml",
         "pnpm-workspace.yaml", "toolchain-lock.json", "chainman.toml", "chainman.lock",
-        "nix/tool-sources.json",
+        "flake.nix", "nix/tool-sources.json",
         "compatibility/vendored-sass-manifest.json", f"compatibility/peers-{package['version'].split('.')[0]}.proposed.json",
         "compatibility/toolchain-advisory-subjects.json", "compatibility/tooling-release-evidence.json",
         "chainman/minimum-age-exceptions.toml",

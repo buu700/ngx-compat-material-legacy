@@ -9,6 +9,10 @@ pmOnFail: error
 # Recheck lockfile supply-chain metadata, including contributor-edited locks.
 trustLockfile: false
 
+# Use a new per-package index so existing SQLite caches can stay intact.
+storeDir: .cache/pnpm/store-files
+storeIndexFormat: files
+
 # Supply-chain delay for normal development/release resolution.
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true

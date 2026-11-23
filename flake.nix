@@ -101,7 +101,7 @@
             ];
             shellHook = ''
               export PNPM_HOME="$PWD/.cache/pnpm/bin"
-              export PNPM_STORE_DIR="''${PNPM_STORE_DIR:-$PWD/.cache/pnpm/store}"
+              export PNPM_STORE_DIR="''${PNPM_STORE_DIR:-$PWD/.cache/pnpm/store-files}"
               mkdir -p "$PNPM_HOME" "$PNPM_STORE_DIR"
               export npm_config_store_dir="$PNPM_STORE_DIR"
               export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
