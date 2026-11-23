@@ -162,6 +162,19 @@ def _successors(line,rows):
     _continue_select_density_sources(result, names[2:], env)
     if [row['path'] for row in runtime['dependency_programs']]!=['scripts/sass-expected-snapshot-engine.mjs',*names[2:]]:
         raise ValueError('ordered runtime dependency membership')
+    density_path=_ROOT/'fixtures/sass/main-ordered-aggregate-density-reader-continuation-v1.json'
+    if density_path.is_symlink():raise ValueError('linked ordered density reader continuation')
+    density_raw=density_path.read_bytes()
+    if len(density_raw)!=1423 or hashlib.sha256(density_raw).hexdigest()!='70b4e7e012972ca739ade61fa8ae2cc1ba32e430e3e55078765e941c355315c3':
+        raise ValueError('ordered density reader continuation identity')
+    density=json.loads(density_raw)
+    prior=dict(path=runtime_path.relative_to(_ROOT).as_posix(),sha256=hashlib.sha256(runtime_raw).hexdigest(),bytes=len(runtime_raw))
+    if (density['schema_version']!=1 or density['line']!='main' or density['role']!='main-ordered-aggregate-density-reader-continuation'
+        or density['source_only'] is not True or density['artifact_or_audit_admission_granted'] is not False
+        or density['prior']!=prior or [row['path'] for row in density['updates']]!=names[2:]):
+        raise ValueError('ordered density reader continuation scope')
+    for program,row in zip(runtime['dependency_programs'][1:],density['updates'],strict=True):
+        program['steps'].append(dict(parent=density['parent'],commit=density['commit'],before=row['before'],after=row['after']))
     for program in runtime['dependency_programs']:
         path,steps=program['path'],program['steps']
         history=git('log','--format=%H','--reverse',program['base']+'..HEAD','--',path).decode().split()

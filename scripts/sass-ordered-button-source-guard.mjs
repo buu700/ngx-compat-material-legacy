@@ -87,6 +87,20 @@ function successors(line,manifest){
  const dependencyPaths=['scripts/sass-expected-snapshot-engine.mjs',...names.slice(2)];
  if(!isDeepStrictEqual(runtime.dependency_programs.map(row=>row.path),dependencyPaths))
   throw Error('ordered runtime dependency membership');
+ const densityPath=join(root,'fixtures/sass/main-ordered-aggregate-density-reader-continuation-v1.json');
+ if(lstatSync(densityPath).isSymbolicLink())throw Error('linked ordered density reader continuation');
+ const densityRaw=readFileSync(densityPath);
+ if(densityRaw.length!==1423||sha(densityRaw)!=='70b4e7e012972ca739ade61fa8ae2cc1ba32e430e3e55078765e941c355315c3')
+  throw Error('ordered density reader continuation identity');
+ const density=JSON.parse(densityRaw);
+ const prior={path:'fixtures/sass/main-ordered-aggregate-runtime-source-continuation-v1.json',sha256:sha(runtimeRaw),bytes:runtimeRaw.length};
+ if(density.schema_version!==1||density.line!=='main'||density.role!=='main-ordered-aggregate-density-reader-continuation'||
+    density.source_only!==true||density.artifact_or_audit_admission_granted!==false||!isDeepStrictEqual(density.prior,prior)||
+    !isDeepStrictEqual(density.updates.map(row=>row.path),names.slice(2)))
+  throw Error('ordered density reader continuation scope');
+ for(const [index,{before,after}] of density.updates.entries()){
+  runtime.dependency_programs[index+1].steps.push({parent:density.parent,commit:density.commit,before,after});
+ }
  for(const {path,base,steps} of runtime.dependency_programs){
   const actual=git('log','--format=%H','--reverse',base+'..HEAD','--',path).toString().trim().split('\n');
   if(!isDeepStrictEqual(actual,steps.map(step=>step.commit)))throw Error('ordered runtime dependency history');
