@@ -13,7 +13,6 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE = '/nix/store/w8jijs92barihdb0z54dsgq5szj2wd47-nodejs-24.21.0/bin/node'
 PROBE = 'tests/npm_replay_checker_self_pin_transport_probe.mjs'
 DOC = 'compatibility/rc/historical-source-replay.md'
 CHECKER = 'scripts/check-dependency-eligibility.py'
@@ -26,7 +25,7 @@ def canonical(value):
 
 class NpmReplayCheckerSelfPinTransportTests(unittest.TestCase):
     def run_probe(self, root):
-        result = subprocess.run([NODE, str(root / PROBE)], cwd=root,
+        result = subprocess.run(['node', str(root / PROBE)], cwd=root,
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr)[-8000:])
         report = json.loads(result.stdout)

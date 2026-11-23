@@ -149,7 +149,11 @@ def run(a):
  common_inputs={row['path'] for row in common_review['source_afterimages'] if row['sha256'] is not None}
  common_inputs.update({'projects/ngx-material-legacy/legacy-core/internal/common-module.ts',
                        'projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox-module.ts'})
- inputs=({r['path'] for r in profile['lines']['main']['input_files']}|{r['path'] for r in brace}|set(evidence['roots']['main']['source_hashes'])|{'toolchain-lock.json','.node-version','.npm-version','SECURITY.md',CURRENT_NPM_ROSTER,MAIN_PROFILE_NPM_ROSTER}|common_inputs)-primary-support
+ inputs=({r['path'] for r in profile['lines']['main']['input_files']}
+         | {r['path'] for r in brace} | set(evidence['roots']['main']['source_hashes'])
+         | {'toolchain-lock.json','pnpm-workspace.yaml','nix/tool-sources.json','flake.nix',
+            '.node-version','.npm-version','SECURITY.md',CURRENT_NPM_ROSTER,MAIN_PROFILE_NPM_ROSTER}
+         | common_inputs) - primary - support
  if primary&support or CHECKER in primary|support|inputs: fail('overlapping rows or checker self-reference')
  # Reject untracked files inside both executable discovery roots, including ignored
  # files if their suffix would enter discovery; relevant names must be Git blobs.

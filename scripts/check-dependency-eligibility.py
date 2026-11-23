@@ -753,7 +753,7 @@ def private_npm_source_paths(root: Path) -> set[str]:
 NPM_CURRENT_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json"
 # Sealed only after complete current source and command preconditions are reviewed.
 # An absent or unsealed profile fails closed during development.
-NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "0cc2ce8ec97dbd06bf570643af39995718e9a3b896ba689d920d9bd39892c8b0"
+NPM_CURRENT_PRIVATE_PROFILE_SHA256 = "c27edc1d12d51c67f53032065d8a3f3f1109a15a5b3f5002fc6bd695f6eb7c3d"
 
 
 NPM_HISTORICAL_PRIVATE_PROFILE_PATH = "compatibility/rc/parent-private-npm-current-profile-inputs-v1.json"
@@ -1215,6 +1215,72 @@ MAIN_NATIVE_PNPM_12_21_PROOF = {
     "sha256": "4bdd6f2b452452dd8f841240ea2d220685c3a80f4fe08b50bd5bc77873a0e101",
     "bytes": 99342,
 }
+MAIN_PRIVATE_NPM_GLOB_PROOF = {
+    "path": "compatibility/rc/tool-advisory-triage/main-npm-11.21.2-private-glob-review-v1.json",
+    "sha256": "6cd7c0b37d7bde41e5474beaf17c71a6ab19f10df6f3ed035377ddfefe518eb3",
+    "bytes": 19084,
+}
+
+
+def main_private_npm_glob_dispositions(root: Path, inventory: dict) -> tuple[dict, dict]:
+    """Verify the private generated-fixture and local-pack source boundary."""
+    proof_ref = MAIN_PRIVATE_NPM_GLOB_PROOF
+    proof = json.loads(_tool_proof_bytes(root, proof_ref["path"], proof_ref))
+    archive, = (row for row in inventory["archives"] if row["name"] == "npm")
+    if (proof["schema_version"] != 1 or proof["line"] != "main"
+            or proof["role"] != "npm-11.21.2-private-glob-source-review"
+            or proof["source_only"] is not True or proof["release_admission_granted"] is not False
+            or proof["npm_version"] != archive["version"] or archive["version"] != "11.21.2"
+            or proof["npm_archive_sha256"] != archive["archive_sha256"]):
+        raise ValueError("current private npm glob review scope changed")
+    source = "compatibility/rc/tool-advisory-triage/"
+    retained = {name: json.loads(_tool_proof_bytes(root, source + name, {"sha256": digest}))
+                for name, digest in NPM_PRIVATE_PROFILE_ARTIFACTS.items()}
+    binding, assert_current = _private_npm_current_profile(root, "main", retained["private-profile-source-manifests.json"],
+                                                           retained["private-profile-remaining-evidence.json"])
+    roster = proof["command_roster"]
+    physical_roster = json.loads(_tool_proof_bytes(root, roster["path"], roster))["callers"]
+    commands = proof["commands"]
+    if (len(commands) != 23 or [{k: row[k] for k in ("path", "callee", "argv")} for row in commands] != physical_roster
+            or len({row["path"] for row in commands}) != 23):
+        raise ValueError("current private npm glob command roster changed")
+    for row in commands:
+        ref = row["source"]
+        if ref["path"] != row["path"] or re.search(rb"\bworkspaces\b", _tool_proof_bytes(root, ref["path"], ref)):
+            raise ValueError("unreviewed private npm workspace pattern source")
+    options = proof["owned_npm_profile"]
+    options_raw = _tool_proof_bytes(root, options["path"], options)
+    if b"npm_config_workspaces: 'false'" not in options_raw:
+        raise ValueError("private npm workspace option changed")
+    for ref in proof["local_root_manifest_inputs"]:
+        manifest = json.loads(_tool_proof_bytes(root, ref["path"], ref))
+        if "workspaces" in manifest or "workspaces" in manifest.get("packages", {}).get("", {}):
+            raise ValueError("unreviewed private npm workspace declaration")
+
+    npm = shutil.which("npm")
+    if npm is None:
+        raise ValueError("current private npm executable unavailable")
+    executable = Path(npm).resolve(strict=True)
+    if executable.name != "npm-cli.js" or executable.parent.name != "bin":
+        raise ValueError("current private npm executable is outside the reviewed archive layout")
+    npm_root = executable.parent.parent
+    members = proof["npm_archive_members"]
+    if len(members) != 31 or len({row["path"] for row in members}) != 31:
+        raise ValueError("current private npm glob archive member scope changed")
+    for ref in members:
+        _tool_proof_bytes(npm_root, ref["path"], ref)
+    expected = {
+        ("npm/glob@13.0.6", "GHSA-3g3m-2fjr-6pw4"): "private-npm-glob-without-abort-signal",
+        ("npm/minimatch@10.2.5", "GHSA-g3hv-75wg-m249"): "private-npm-bounded-glob-patterns",
+    }
+    records = {(row["subject_id"], row["advisory_id"]): {**row, "modified": row["advisory_modified"]}
+               for row in proof["records"]}
+    if (len(proof["records"]) != len(expected) or {key: row["rule_id"] for key, row in records.items()} != expected
+            or any(parse_time(row["modified"]) is None for row in records.values())):
+        raise ValueError("current private npm glob finding scope changed")
+    assert_current()
+    return records, {**binding, "npm_version": archive["version"], "npm_archive_sha256": archive["archive_sha256"],
+                     "reviewed_command_count": len(commands), "verified_installed_archive_members": len(members)}
 
 
 def verified_native_pnpm(executables: dict) -> tuple[Path, str, str] | None:
@@ -1381,11 +1447,19 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
         raise ValueError("main native pnpm release graph disposition roster changed")
 
     result = {"unresolved": [], "not_applicable": [], "classified": [], "errors": []}
+    npm_records, npm_binding = {}, None
+    if any(row["id"] in {"npm/glob@13.0.6", "npm/minimatch@10.2.5"} and row["vulns"] for row in observation["rows"]):
+        try:
+            npm_records, npm_binding = main_private_npm_glob_dispositions(root, inventory)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            result["private_npm_glob_error"] = str(error)
     for row in observation["rows"]:
         unresolved = False
         for vuln in row["vulns"]:
             subject = {"subject_id": row["id"], "advisory_id": vuln["id"]}
-            record = records.get((row["id"], vuln["id"]))
+            key = row["id"], vuln["id"]
+            npm_record = npm_records.get(key)
+            record = records.get(key) or npm_record
             valid = record is not None and parse_time(record["modified"]) == parse_time(vuln.get("modified"))
             if valid and record["rule_id"] == "native-pnpm-file-store":
                 result["pnpm_file_store"] = observe_native_pnpm_file_store(root, file_store)
@@ -1395,7 +1469,8 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
                 valid = result["pnpm_registry"] is not None
             result["classified"].append({**subject, "classification": "not-applicable" if valid else "unresolved",
                 "rule_id": record["rule_id"] if valid else None,
-                "source_proof_sha256": proof_ref["sha256"] if valid else None, "private_profile_evidence": None})
+                "source_proof_sha256": (MAIN_PRIVATE_NPM_GLOB_PROOF if npm_record else proof_ref)["sha256"] if valid else None,
+                "private_profile_evidence": npm_binding if valid and npm_record else None})
             if valid:
                 result["not_applicable"].append(subject)
             else:

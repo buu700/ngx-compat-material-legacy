@@ -1212,21 +1212,16 @@ The main dependency checker has a committed reviewed body for the current npm so
   "line": "main",
   "profile": {
     "path": "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json",
-    "sha256": "0cc2ce8ec97dbd06bf570643af39995718e9a3b896ba689d920d9bd39892c8b0",
-    "bytes": 1854037,
-    "commit": "2990f726f7f6002174a3e194a6791aab27c10a67"
+    "sha256": "c27edc1d12d51c67f53032065d8a3f3f1109a15a5b3f5002fc6bd695f6eb7c3d",
+    "bytes": 1854749,
+    "commit": "382e0da7a264355b9ae398cd481cd76441594624"
   },
   "checker_body": {
-    "commit": "a3fff3f7bd748e38dbb7ad6e2e2cbf9aef531a9f",
-    "bytes": 148515,
-    "sha256": "c42d89281b75ca26a57c98c5131d6114329e39a394ce4cd507a1a76c8b971c3a"
+    "commit": "341cd3508890a078f931250f3532e5bc7b2594d9",
+    "bytes": 165826,
+    "sha256": "f2a2714f87c4038380be4141d9ab04ce173e9449d2b5b346739278f89dad49c4"
   },
-  "brace_manifest": {
-    "path": "compatibility/rc/main-brace-current-static-receipts-v1.json",
-    "sha256": "0233aa4c532c5b1e7b479257bbd596bd8061002d59b32bd474094350cb55afd1",
-    "bytes": 6782,
-    "commit": "b8dba2620a3e82990cc6fa0bb289a63cf7e0aa23"
-  }
+  "brace_manifest": null
 }
 ```
 <!-- /npm-current-profile-checker-self-pin-v2 -->

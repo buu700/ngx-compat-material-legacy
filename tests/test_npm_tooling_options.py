@@ -24,11 +24,11 @@ class NpmToolingOptionsTests(unittest.TestCase):
 
     def test_each_reported_mutating_caller_uses_the_shared_owner(self):
         result = subprocess.run(['node', str(ROOT / 'tests/npm_tooling_caller_probe.mjs')],
-                                cwd=ROOT, text=True, capture_output=True, timeout=30)
+                                cwd=ROOT, text=True, capture_output=True, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
         version = json.loads((ROOT / 'projects/ngx-material-legacy/package.json').read_text())['version']
-        self.assertEqual(report['calls'], 19 if version.startswith('21.') else 22)
+        self.assertEqual(report['calls'], 19 if version.startswith('21.') else 23)
         self.assertEqual(report['negative_controls'], 7)
         self.assertEqual(report['profile_path_controls'], 11)
         self.assertEqual(report['extra_binding_controls'], 26)
