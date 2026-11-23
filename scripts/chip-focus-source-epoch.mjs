@@ -107,8 +107,22 @@ export function verifyRetainedChipSourceBody(body, current, entry, read) {
  assert.equal(rules.report_or_decision_bytes_changed, false);
  assert.equal(rules.actual_native_packed_or_floor_qualified, false);
  assert.equal(rules.g11_claim, 'not-passed');
- const report = rules.reports.find(row => row.path === entry.evidence_report);
- assert.ok(report);
+ const historical = rules.reports.find(row => row.path === entry.evidence_report);
+ assert.ok(historical);
+ let report = historical;
+ if (hash(JSON.stringify(current.candidate_context)) !== historical.current_context_sha256) {
+  const bytes = read('compatibility/rc/main-retained-chip-exclusion-reports-v2.json');
+  assert.equal(hash(bytes),'8d805e8f7312b8557b9509edecb4664df4fa57fcbe5cfe8f4852705b29e0f4c7');
+  const next = JSON.parse(bytes);
+  assert.equal(next.schema_version,2);
+  for (const key of ['role','line','source_scope_only','report_or_decision_bytes_changed',
+   'actual_native_packed_or_floor_qualified','g11_claim']) assert.deepEqual(next[key],rules[key]);
+  assert.deepEqual(next.previous,{path:'compatibility/rc/main-retained-chip-exclusion-reports-v1.json',sha256:hash(raw)});
+  report = next.reports.find(row => row.path === historical.path);
+  assert.ok(report);
+  assert.equal(report.previous_reviewed_context_sha256,historical.current_context_sha256);
+  for (const key of ['path','sha256','prior_context_sha256','shas']) assert.deepEqual(report[key],historical[key]);
+ }
  assert.deepEqual(report.shas, current.scope_sha_ids);
  assert.equal(hash(read(report.path)), report.sha256);
  assert.equal(hash(JSON.stringify(body.candidate_context)), report.prior_context_sha256);

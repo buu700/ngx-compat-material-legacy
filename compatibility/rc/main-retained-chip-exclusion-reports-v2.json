@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "role": "main-retained-chip-edit-input-modernization-source-contexts",
+  "line": "main",
+  "previous": {
+    "path": "compatibility/rc/main-retained-chip-exclusion-reports-v1.json",
+    "sha256": "91f469698225cae24d120af6be71aa47cd5e12c13511de0ccadb4b6ef1d68775"
+  },
+  "reports": [
+    {
+      "path": "compatibility/rc/packed-upstream-source-chip-edit.json",
+      "sha256": "24dc2be5699696bc7afe1dbe34b4145ba2a105a8a578309a6de89d0c4065ca27",
+      "prior_context_sha256": "681809dd0b4891b6f28f07a1c34daef2ac8f9e4c14610c9e0f261099705ab9e5",
+      "current_context_sha256": "dad4964b1ed16fd8becece3f516a4e4ab50606e68f577889456b875e62c70471",
+      "shas": [
+        "68d7ea0351b489bfb9419e1fe28e560ed7280d3f",
+        "243845460d3842beee3f58b1bdb0679bd16e81f3",
+        "e31d3fd2477348bf9c47b39f05650735e6c4e536"
+      ],
+      "previous_reviewed_context_sha256": "7045020a4d881ea9dc4ea5915b3ab7d1626a311ee8a5dcef660b8f2035aa8b98"
+    },
+    {
+      "path": "compatibility/rc/packed-upstream-source-chip-input-api.json",
+      "sha256": "65710a2c82ffcf88005bc6db6ff6aacfc3baea6bb1f73ab28605f5f8841770d9",
+      "prior_context_sha256": "6274a37fcb623144c995a67d9f5ddc1552d6915d294822b4108dfbe0fdf30591",
+      "current_context_sha256": "4b2fc3881186e8ba024b8a769f289131eb886da3076bf05576ea77aa7edde4b6",
+      "shas": [
+        "67191681921550b7e4e0c587880e4db25686c589",
+        "29f0bb238a2a327ac6ed69071f6aa555693ab2d4",
+        "ef70029820423ff7ba6a5a1a372c24a0583a03f2"
+      ],
+      "previous_reviewed_context_sha256": "c900785510e19db33fe77256ae1ce0eb49d212a864e4cebbda197fd76d6b4ac1"
+    },
+    {
+      "path": "compatibility/rc/packed-upstream-source-chip-modernization.json",
+      "sha256": "7adc2fcc2bc4a7063863dbfacde378ecb5932b7d5b60cd4c6c6106ad53858cf5",
+      "prior_context_sha256": "0fcc1c55c5368eec2370f8169555ce66b006e659bc1eebc8f850de81f0b211da",
+      "current_context_sha256": "f0c21bd6ab2d0158fd2d5d8231e980ea449f3418270bd1bdc16e9622acc213a5",
+      "shas": [
+        "dea7b236d1db3eec639298295a60535d704e003f",
+        "af4a9a761341baff6cd090d3d7b9c3ae45f9f247",
+        "81de147393d0404a9f72f4da55632fe435c2071b"
+      ],
+      "previous_reviewed_context_sha256": "c8432b40e11b43c0526e2f5bbce45c1be691d9e651c42a8eeed82b92eea99b95"
+    }
+  ],
+  "source_scope_only": true,
+  "report_or_decision_bytes_changed": false,
+  "actual_native_packed_or_floor_qualified": false,
+  "g11_claim": "not-passed",
+  "prior_product_commit": "ed48418972dced0093db69615bce795257d6b5c7",
+  "reviewed_product_commit": "2efa3af275d5ef7602eb4b68c6543aa894e5c798",
+  "changes": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+      "before_sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+      "current_sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+      "before_sha256": "2dd63d98dcc0a2305b34df9c07d67e0329ae911a97a417a6738952ca3d76c93c",
+      "current_sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+      "before_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+      "current_sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+      "before_sha256": "b5d7beb6119249251920eb98e9503b9b86cc35ef9349ac82bb290c38e804ac0a",
+      "current_sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478"
+    }
+  ],
+  "observations": [
+    "The AutoComplete test provider change uses the existing legacy motion token. The Select browser positioning fixture renders through the public trigger. Both changes remain under test files.",
+    "The Form Field production change reads functional signal-backed properties, adds an effect for error and described-by updates, and handles an optional state-change subscription. Its template changes the conditions that read those properties without adding a current Chip element, directive or styling route.",
+    "The whole-package Chip route checks reran on current source. Current owned Chip component, mixin and selector decisions remain the same as in the reviewed proof."
+  ]
+}

@@ -160,8 +160,19 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
  assert.equal(line, 'main');
  const bytes = readMember('compatibility/rc/main-retained-modern-chip-source-v1.json');
  assert.equal(hash(bytes), '5c8517481cd5956dd9f1158b2f646ba6501dc7b48ac9b593bdccd3ae58f89758');
- const proof = JSON.parse(bytes);
- assert.equal(proof.schema_version, 1);
+ const retained = JSON.parse(bytes);
+ assert.equal(retained.schema_version, 1);
+ let proof = retained;
+ if (hash(JSON.stringify(current)) !== retained.current_context_sha256) {
+  const nextPath = 'compatibility/rc/main-retained-modern-chip-source-v2.json';
+  const next = readMember(nextPath);
+  assert.equal(hash(next), '8a9b5434469788b88fd010fc2c2363d5464005005bab1221d5b2b4cdc21cac35');
+  proof = JSON.parse(next);
+  assert.equal(proof.schema_version, 2);
+  assert.deepEqual(proof.previous,{path:'compatibility/rc/main-retained-modern-chip-source-v1.json',sha256:hash(bytes)});
+  assert.deepEqual(proof.original_report,retained.original_report);
+  assert.equal(proof.prior_context_sha256,retained.prior_context_sha256);
+ }
  assert.equal(proof.role, 'main-retained-modern-chip-source-exclusion');
  assert.equal(proof.line, line);
  assert.deepEqual(proof.scope_sha_ids, MODERN_CHIP_SHAS);

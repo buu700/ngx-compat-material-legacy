@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "role": "main-retained-modern-chip-source-exclusion",
+  "line": "main",
+  "previous": {
+    "path": "compatibility/rc/main-retained-modern-chip-source-v1.json",
+    "sha256": "5c8517481cd5956dd9f1158b2f646ba6501dc7b48ac9b593bdccd3ae58f89758"
+  },
+  "original_report": {
+    "path": "compatibility/rc/packed-upstream-source-modern-chip.json",
+    "sha256": "3cc74ca8825c2c78127663aa7f80beb70b46997b8433ead1933220ca9f30b21d"
+  },
+  "scope_sha_ids": [
+    "49f6859246bde08ff50c9a19de936227dccd0626",
+    "6ef5959afc2a452885e25afba4d311c896693f85",
+    "051917432ad18aadd1747c5b6e8d5af0e861cc52"
+  ],
+  "prior_context_sha256": "5014544a4132c33d8858e5730ad5d1f07987ca17a62b641ac4b6192e312c4be3",
+  "current_context_sha256": "e7ac6cb7a3caa087db53280849bc5515171a729b9ecb746665b73af6c6205fb3",
+  "population": {
+    "previous": 590,
+    "current": 569,
+    "added": [
+      "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+      "projects/ngx-material-legacy/legacy-tabs/tab-body-reversal.spec.ts"
+    ],
+    "removed": [
+      "projects/ngx-material-legacy/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-autocomplete/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-button/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-card/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-checkbox/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-chips/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-dialog/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-form-field/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-input/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-list/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-menu/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-paginator/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-progress-bar/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-radio/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-select/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-slide-toggle/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-slider/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-snack-bar/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-table/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-tabs/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-tooltip/internal/common-module.ts",
+      "projects/ngx-material-legacy/src/internal/common-module.ts"
+    ],
+    "shared_changed": 108
+  },
+  "changed_context_members": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+      "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-chips/chips-module.ts",
+      "sha256": "e99e362f4da973a42b30cef7a0e4f35eee00b12e85ccbcf7bb55ce741af5481b"
+    }
+  ],
+  "source_only": true,
+  "historical_dispositions_changed": false,
+  "g11_claim": "not-passed",
+  "prior_product_commit": "ed48418972dced0093db69615bce795257d6b5c7",
+  "reviewed_product_commit": "2efa3af275d5ef7602eb4b68c6543aa894e5c798",
+  "changes": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+      "before_sha256": "dc78585784c90399790f6a771b4a006435ce2677f3e7651857dcca440ea2d881",
+      "current_sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+      "before_sha256": "2dd63d98dcc0a2305b34df9c07d67e0329ae911a97a417a6738952ca3d76c93c",
+      "current_sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+      "before_sha256": "e0fe0631a6adde57f515b82b43156d5da0ab0c2730872df5b792fc27dab14931",
+      "current_sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+      "before_sha256": "b5d7beb6119249251920eb98e9503b9b86cc35ef9349ac82bb290c38e804ac0a",
+      "current_sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478"
+    }
+  ],
+  "observations": [
+    "The AutoComplete test provider change uses the existing legacy motion token. The Select browser positioning fixture renders through the public trigger. Both changes remain under test files.",
+    "The Form Field production change reads functional signal-backed properties, adds an effect for error and described-by updates, and handles an optional state-change subscription. Its template changes the conditions that read those properties without adding a current Chip element, directive or styling route.",
+    "The whole-package Chip route checks reran on current source. Current owned Chip component, mixin and selector decisions remain the same as in the reviewed proof."
+  ]
+}
