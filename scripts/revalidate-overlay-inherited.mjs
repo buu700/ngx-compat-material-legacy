@@ -6,7 +6,7 @@
  */
 import {createHash} from 'node:crypto';
 import {readFileSync,realpathSync} from 'node:fs';
-import {dirname,join,relative,resolve,sep} from 'node:path';
+import {join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual as equal} from 'node:util';
 import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
@@ -14,6 +14,7 @@ import {verifyArchive} from './overlay-inherited-archive.mjs';
 import {captureToolchain} from './overlay-inherited-toolchain.mjs';
 import {overlayPinnedMembers,overlayToolchainRecord,verifyOverlayObservation} from './upstream-overlay-inherited-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {recordedRunMember} from './browser-evidence-paths.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const demand=(value,message)=>{if(!value)throw Error(message);};
@@ -57,19 +58,26 @@ export function revalidateOverlay({root,runDir,record,binding,runId,invocation,l
  demand(Array.isArray(body.bundle_inputs)&&body.bundle_inputs.length>0,'missing overlay bundle inputs');
  const out=resolve(runDir,prefix);
  const modules=realpathSync(join(root,'node_modules'));
- const stageEntries=body.bundle_inputs.filter(row=>typeof row?.path==='string'&&row.path.startsWith(out+sep)&&
-  /^overlay-native-[A-Za-z0-9]+\/out\/main\.js$/.test(relative(out,row.path)));
+ const stageEntries=body.bundle_inputs.map(row=>recordedRunMember(row?.path,prefix)).filter(member=>member&&
+  /^overlay-native-[A-Za-z0-9]+\/out\/main\.js$/.test(member.relativePath.slice(prefix.length)));
  demand(stageEntries.length===1,'missing or ambiguous overlay fixture stage');
- const stage=dirname(dirname(stageEntries[0].path));
+ const [stageEntry]=stageEntries;
+ const stageName=stageEntry.relativePath.slice(prefix.length).split('/')[0];
+ const stage=join(out,stageName);
+ const stagePrefix=prefix+stageName+'/';
  const deps=new Map(),stageInputs=new Map();
  for(const row of body.bundle_inputs){
-  demand(typeof row?.path==='string'&&isDigest(row.sha256)&&realpathSync(row.path)===row.path,'invalid overlay bundle input');
+  demand(typeof row?.path==='string'&&isDigest(row.sha256),'invalid overlay bundle input');
   if(row.path.startsWith(modules+sep)){
+   demand(realpathSync(row.path)===row.path,'invalid overlay dependency path');
    const path=relative(modules,row.path);
    demand(!deps.has(path)&&hash(readEvidenceMember(modules,path))===row.sha256,'duplicate or changed overlay dependency '+path);
    deps.set(path,row.sha256);
   }else{
-   const path=relative(stage,row.path);
+   const member=recordedRunMember(row.path,prefix);
+   demand(member?.directory===stageEntry.directory&&member.relativePath.startsWith(stagePrefix),
+    'overlay input outside recorded stage');
+   const path=member.relativePath.slice(stagePrefix.length);
    demand(!stageInputs.has(path)&&(path==='out/main.js'||path.startsWith('package/')),'unexpected overlay staged input '+path);
    stageInputs.set(path,row.sha256);
   }

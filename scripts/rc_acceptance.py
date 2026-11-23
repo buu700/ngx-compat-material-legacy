@@ -186,6 +186,7 @@ def assertion_directory(check_id: str, invocation_id: str) -> str:
 
 
 DATEPICKER_LOADED_FILES = frozenset({
+    "scripts/browser-evidence-paths.mjs",
     "scripts/revalidate-datepicker-inherited.mjs", "scripts/datepicker-inherited-live-evidence.mjs",
     "scripts/datepicker-inherited-identities.mjs", "scripts/datepicker-inherited-fixture-pins.mjs",
     "scripts/datepicker-inherited-native-run.mjs", "scripts/upstream-datepicker-inherited-evidence.mjs",
@@ -269,6 +270,15 @@ def validate_datepicker_live_outputs(snapshot, root, run_path, run, report, bind
         require(completed.returncode == 0, "datepicker: revalidation failed: " + completed.stderr.strip())
         replay = parse_json_value(completed.stdout.encode(), "datepicker revalidation")
         require(replay.get("ok") is True and replay.get("record") == record, "datepicker: wrong revalidation identity")
+        stage_inputs = replay.get("validated_run_files")
+        require(isinstance(stage_inputs, list) and len(stage_inputs) >= 6, "datepicker: missing staged inputs")
+        seen = set()
+        for item in stage_inputs:
+            require(isinstance(item, dict) and isinstance(item.get("path"), str)
+                    and item["path"].startswith(prefix) and item["path"] not in seen,
+                    "datepicker: wrong or duplicate staged input")
+            seen.add(item["path"])
+            snapshot.checked("run", item, "datepicker-live-input")
         replays[record["path"]] = replay
     for row in rows:
         replay = replays[prefix + row["output"]]
@@ -289,6 +299,7 @@ OWNED_TOOLTIP_NATIVE_SHAS = frozenset({
     "cdcae54a471906dbccdfbe905520eea855bebc23",
 })
 OVERLAY_LOADED_FILES = frozenset({
+    "scripts/browser-evidence-paths.mjs",
     "scripts/revalidate-overlay-inherited.mjs", "scripts/upstream-overlay-inherited-evidence.mjs",
     "scripts/upstream-packed-run-evidence.mjs", "scripts/upstream-artifact-behavior-evidence.mjs",
     "scripts/upstream-inherited-execution-evidence.mjs", "scripts/check-upstream-audit-disposition.mjs",
@@ -385,6 +396,7 @@ def validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding
 
 
 TABLE_LOADED_FILES = frozenset({
+    'scripts/browser-evidence-paths.mjs',
     'scripts/packed-consumer-evidence.mjs',
     'compatibility/rc/inherited-native-profiles.json',
     'compatibility/rc/overlay-inherited-toolchain-main-x64-provisional.json',
