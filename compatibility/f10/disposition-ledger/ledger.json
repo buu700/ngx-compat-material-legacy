@@ -166855,14 +166855,62 @@
         "src/material/form-field/form-field.html",
         "src/material/form-field/form-field.ts"
       ],
-      "diff_sha256": "ce002a0aa72e2c896acc464596520eb8a861d121e6bf76a453d695172c6bf71b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/42c72bf2ebb0a8ba0b38c5614814385b25df43e9.json",
+      "diff_sha256": "6e05fe92971e96b6d287d65d86603e0481d4485deb051e8afbcd4b59671e03a6",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-form-field-signal-contract-42c72bf2.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `isWritableSignal,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is not in v22.1.7, so it is not claimed as an inherited peer fix."
+      "final_disposition": "adapt",
+      "read_note_disposition": "adapt",
+      "reason": "Adapt the owned legacy Form Field to read optional reactive control state and keep its historical rendering and label decisions. Update the legacy Autocomplete trigger through writable control signals and retain ordinary input assignments. Current Material owns the public controller token, native controls, and modern signal form API.",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
+            "bytes": 29688
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          }
+        ],
+        "diff_sha256": "6e05fe92971e96b6d287d65d86603e0481d4485deb051e8afbcd4b59671e03a6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Adapt the owned legacy Form Field to read optional reactive control state and keep its historical rendering and label decisions. Update the legacy Autocomplete trigger through writable control signals and retain ordinary input assignments. Current Material owns the public controller token, native controls, and modern signal form API."
+      },
+      "status": "reviewed",
+      "source_check": {
+        "proof_kind": "individual-contextual-source-review",
+        "review_membership": "42c72bf2ebb0a8ba0b38c5614814385b25df43e9",
+        "evidence_report_sha256": "462c32393666e7917910831eaa1dff4b535814a403439c9f556140c12eaaaae9"
+      }
     },
     {
       "sha": "0f6e8d6560506639ecf443cc056e455151d72142",
