@@ -407,12 +407,30 @@ class CurrentToolMatrixSource:
         _require(chip_path == chip_before['path'] == chip_after['path'] == 'scripts/upstream-historical-behavior-evidence.mjs')
         chip_commit, chip_parent = chip_step['commit'], chip_step['parent']
         _require(hint_git('rev-list','--parents','-n','1',chip_commit).decode().split() == [chip_commit,chip_parent])
-        _require(hint_git('log','--format=%H',chip_parent+'..HEAD','--',chip_path).decode().splitlines() == [chip_commit])
+        history_ref = dict(path='compatibility/rc/main-current-historical-runtime-readers-v1.json',
+            sha256='8973aaf89c46c46f789dd1d90f9cabf89de63a7c2331e7943a95189145eaeae4',bytes=3431)
+        history_raw = _physical(self.root,history_ref['path'])
+        _match(history_raw,history_ref)
+        history_packet = json.loads(history_raw)
+        _require(history_packet['role']=='main current named historical review source inventory transition')
+        _require(history_packet['line']=='main' and history_packet['source_scope_only'] is True)
+        history_step = history_packet['steps'][0]
+        history_update, = history_step['updates']
+        history_before, history_after = (history_update[key] for key in ('before','after'))
+        _require(history_update['path']==chip_path and history_before==chip_after and history_after['path']==chip_path)
+        history_commit, history_parent = (history_step[key] for key in ('commit','parent'))
+        _require(hint_git('rev-list','--parents','-n','1',history_commit).decode().split()==[history_commit,history_parent])
+        hint_git('merge-base','--is-ancestor',chip_commit,history_parent)
+        _require(hint_git('log','--format=%H','--reverse',chip_parent+'..HEAD','--',chip_path).decode().splitlines()
+                 == [chip_commit,history_commit])
         before_chip, after_chip = (hint_git('show',revision+':'+chip_path) for revision in (chip_parent,chip_commit))
         _match(before_chip,chip_before)
         _match(after_chip,chip_after)
+        _require(hint_git('show',history_parent+':'+chip_path)==after_chip)
+        current_history = hint_git('show',history_commit+':'+chip_path)
+        _match(current_history,history_after)
         _require(chip_path not in frames)
-        frames[chip_path] = dict(before=before_chip,after=after_chip,first=chip_before,last=chip_after)
+        frames[chip_path] = dict(before=before_chip,after=current_history,first=chip_before,prior_last=chip_after,last=history_after)
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
@@ -437,7 +455,7 @@ class CurrentToolMatrixSource:
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, chip_execution_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, chip_execution_ref, history_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         for ref in current_specs:
             prior = self._bound.setdefault(ref['path'], ref)
@@ -633,7 +651,7 @@ class CurrentToolMatrixSource:
             elif path == input['inventory_before']['path']:
                 _require(sha256 == input['inventory_before']['sha256']); old_member(input['inventory_after'])
             elif path == chip_path:
-                _require(sha256 == chip_before['sha256']); self._member(chip_after)
+                _require(sha256 == chip_before['sha256']); self._member(history_after)
             else:
                 _require(_hash(self._read(path)) == sha256)
         historical_after = mt['after']
