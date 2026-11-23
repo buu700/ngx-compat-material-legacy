@@ -41,16 +41,23 @@ const currentDensityPrograms = new Map([
  ['scripts/current_sass_spinner_snack_admission.py', ['1df3ff1b24e578efea8fc7f60884ab106d2a7fbf',
   '29cb5aa0bd805162d02aa6096e79ddbee6c96cd9', 'd7e9adfb4989986463b5bf7bbd0126b85a9218b5bc4f5bb65678126eff6ed5d7', 32679]],
 ]);
+const toolchainUpdatedDensitySources = {
+ 'scripts/current-sass-source.mjs': [['77e1c3a83db33bb766554a9d3e3a722fde3bc306', 'cc545f21d32707e73452ee66c0625b53b9b73515'], 'ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', 36060],
+ 'scripts/current_sass_source.py': [['cc545f21d32707e73452ee66c0625b53b9b73515', '7a6d90da7fcedad111b1b582d06e8e95fe5c5805', '727e92e2bc1d6075269277dfc424515ddf26f64f'], 'd1f842e7b348f06ae948a07a5e445a0342b4cf37ae84221c1f615a3ede0eea2a', 35100],
+ 'scripts/current-sass-spinner-snack-contract.mjs': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780'], 'b453277672e673e89e7c46bc7779c2f658ab0c3ef018db29dcc9783956e3ec99', 34443],
+ 'scripts/current_sass_spinner_snack_admission.py': [['9eff7e13cd53fac9dbdd71ed70c09834ac73fb52', 'fe05eea585dbcd3ab8265570326dcf8cb0d90780'], 'e417fc6e44cfef4b6a491f10c57a3ca8d6b6131f16e88f0bb9633aaf01de2710', 34340],
+};
 function continueSelectDensitySource({step, preceding, precedingRef, git, gitCommand}) {
  const {path, source_commit: commit, source_parent: parent, before, after} = step;
  const [nextParent, nextCommit, sha256, bytes] = currentDensityPrograms.get(path);
+ const [laterCommits, finalSha, finalBytes] = toolchainUpdatedDensitySources[path];
  const context = 'density Select source ' + path;
  if (!isDeepStrictEqual(precedingRef, before) || !git(parent, path).equals(preceding)) {
   throw Error(context + ' predecessor');
  }
  if (gitCommand('rev-list', '--parents', '-n', '1', commit).toString().trim() !== commit + ' ' + parent ||
      gitCommand('rev-list', '--parents', '-n', '1', nextCommit).toString().trim() !== nextCommit + ' ' + nextParent ||
-     gitCommand('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== commit + '\n' + nextCommit) {
+     gitCommand('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).toString().trim() !== [commit, nextCommit, ...laterCommits].join('\n')) {
   throw Error(context + ' history');
  }
  const current = git(commit, path);
@@ -61,7 +68,9 @@ function continueSelectDensitySource({step, preceding, precedingRef, git, gitCom
  if (!git(nextParent, path).equals(current) || sha(next) !== sha256 || next.length !== bytes) {
   throw Error(context + ' current identity');
  }
- return {current: next, expected: {path, sha256, bytes}};
+ const revised = git(laterCommits.at(-1),path);
+ if (sha(revised) !== finalSha || revised.length !== finalBytes) throw Error(context + ' toolchain identity');
+ return {current: revised, expected: {path, sha256: finalSha, bytes: finalBytes}};
 }
 function checkedDensityContinuations(read){
  const bytes=read(densityV3.path);if(sha(bytes)!==densityV3.sha256||bytes.length!==densityV3.bytes)throw Error('density v3 packet');const v=JSON.parse(bytes);

@@ -71,7 +71,7 @@ def _run_density_resource_owner(root,path,initial,initial_ref,read,*,native=_OWN
     current=read(path)
     launch,code,defaults,mapping,items,closure,spawn,pipe,close,native_read,waitpid,kill,poll,clock,node,node_path,dup2,close_action,nohang,launcher=native;current_defaults=launch.__kwdefaults__
     if globals().get('_native_owner') is not launch or launch.__code__ is not code or launch.__defaults__ is not defaults or current_defaults is not mapping or tuple(current_defaults.items())!=items or launch.__closure__ is not closure:raise ValueError('changed native owner')
-    launch(root,'scripts/main-density-native-owner-v2.mjs','6eb38e410278365cae3808a128d5aaa510a5d831678031c9e227423b9693e4bd',(path,b2a(initial,newline=False).decode('ascii')),spawn=spawn,pipe=pipe,close=close,read=native_read,waitpid=waitpid,kill=kill,poll=poll,clock=clock,node=node,path=node_path,dup2=dup2,close_action=close_action,nohang=nohang,launcher=launcher)
+    launch(root,'scripts/main-density-native-owner-v2.mjs','2c4d9f2ce96ad23383956dbc9ecebc1823b1a75dcf1c9bfafbc3bb92b692bfab',(path,b2a(initial,newline=False).decode('ascii')),spawn=spawn,pipe=pipe,close=close,read=native_read,waitpid=waitpid,kill=kill,poll=poll,clock=clock,node=node,path=node_path,dup2=dup2,close_action=close_action,nohang=nohang,launcher=launcher)
     if _hash(current)!=row[4]:raise ValueError('density current image')
     return current,{'path':path,'sha256':row[4],'bytes':len(current)}
 
