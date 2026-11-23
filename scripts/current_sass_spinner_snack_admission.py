@@ -205,6 +205,17 @@ class CurrentSpinnerSnackContract:
             assert runtime['source_only'] is True and runtime['artifact_or_audit_admission_granted'] is False
             assert [row['path'] for row in runtime['readers']] == peer_programs[:2] + ['scripts/sass_spinner_snack_bridge_admission.py']
             runtime_readers = {row['path']: row for row in runtime['readers']}
+            label_readers=json.loads(member(dict(path='compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json',
+                sha256='496478a2bf031a36dc2cddcced44a32400305a57ac3f3b2fa4a1c958462f7242',bytes=2453)))
+            assert label_readers['schema_version'] == 1 and label_readers['line'] == 'main'
+            assert label_readers['role'] == 'main Sass readers after the Form Field label repair'
+            assert label_readers['source_only'] is True and label_readers['release_admission_granted'] is False
+            assert [row['path'] for row in label_readers['readers']] == peer_programs
+            for row in label_readers['readers']:
+                path = row['path']
+                prior = runtime_readers.get(path, dict(start=peer_steps[path]['after'],steps=[]))
+                assert row['before'] == (prior['steps'][-1]['after'] if prior['steps'] else prior['start'])
+                runtime_readers[path] = dict(start=prior['start'],steps=[*prior['steps'],row])
             def current_runtime_reader(path, expected):
                 if path not in runtime_readers:
                     return expected
@@ -239,7 +250,8 @@ class CurrentSpinnerSnackContract:
             for path, step in peer_steps.items():
                 previous = layout_programs.get(path)
                 if previous is None:
-                    assert git_form('log', '--format=%H', peer_parent + '..HEAD', '--', path).decode().splitlines() == [peer_commit]
+                    commits = [peer_commit, *[row['commit'] for row in runtime_readers.get(path, {}).get('steps', [])]]
+                    assert git_form('log', '--format=%H', '--reverse', peer_parent + '..HEAD', '--', path).decode().splitlines() == commits
                 before, after = (git_form('show', revision + ':' + path) for revision in (peer_parent, peer_commit))
                 assert _ref(path, before) == step['before'] and _ref(path, after) == step['after']
                 after_ref = current_runtime_reader(path, step['after'])

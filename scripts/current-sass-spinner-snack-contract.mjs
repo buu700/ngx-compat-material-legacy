@@ -184,6 +184,19 @@ export function createCurrentSpinnerSnackContract(args = {}) {
    assert.equal(runtime.artifact_or_audit_admission_granted, false);
    assert.deepEqual(runtime.readers.map(row=>row.path),[peerPrograms[0],peerPrograms[1],'scripts/sass_spinner_snack_bridge_admission.py']);
    const runtimeReaders = new Map(runtime.readers.map(row => [row.path,row]));
+   const labelReaders=JSON.parse(member({path:'compatibility/rc/main-sass-form-field-label-current-runtime-source-v1.json',
+    sha256:'496478a2bf031a36dc2cddcced44a32400305a57ac3f3b2fa4a1c958462f7242',bytes:2453}));
+   assert.equal(labelReaders.schema_version,1);
+   assert.equal(labelReaders.line,'main');
+   assert.equal(labelReaders.role,'main Sass readers after the Form Field label repair');
+   assert.equal(labelReaders.source_only,true);
+   assert.equal(labelReaders.release_admission_granted,false);
+   assert.deepEqual(labelReaders.readers.map(row=>row.path),peerPrograms);
+   for (const {path,...step} of labelReaders.readers) {
+    const prior=runtimeReaders.get(path)??{start:peerSteps.get(path).after,steps:[]};
+    assert.deepEqual(step.before,prior.steps.at(-1)?.after??prior.start);
+    runtimeReaders.set(path,{start:prior.start,steps:[...prior.steps,step]});
+   }
    const currentRuntimeReader = (path, initial) => {
     const history = runtimeReaders.get(path);
     if (!history) return initial;
@@ -215,7 +228,11 @@ export function createCurrentSpinnerSnackContract(args = {}) {
    assert.deepEqual([...layoutPrograms.keys()],expectedLayout);
    for (const [path, step] of peerSteps) {
     const previous = layoutPrograms.get(path);
-    if (!previous) assert.equal(git('log','--format=%H',peer.parent+'..HEAD','--',path).toString().trim(),peer.commit);
+    if (!previous) {
+     const commits=[peer.commit,...(runtimeReaders.get(path)?.steps.map(step=>step.commit)??[])];
+     assert.deepEqual(git('log','--format=%H','--reverse',peer.parent+'..HEAD','--',path)
+      .toString().trim().split('\n'),commits);
+    }
     assert.deepEqual(ref(path,git('show',peer.parent+':'+path)),step.before);
     const current = git('show',peer.commit+':'+path);
     assert.deepEqual(ref(path,current),step.after);
