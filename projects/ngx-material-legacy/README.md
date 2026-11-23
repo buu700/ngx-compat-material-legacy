@@ -34,14 +34,14 @@ preview the schematic's edits and review the diagnostics before applying them.
 ng generate @ngx-compat/material-legacy:migrate-legacy --dry-run
 ```
 
-The separate [migration CLI](https://github.com/buu700/ngx-compat-material-legacy/tree/main/migration)
-can prepare an older workspace before the Angular upgrade. See the
-[compatibility notes](https://github.com/buu700/ngx-compat-material-legacy#compatibility-and-contribution)
-for supported usage and constructor changes, and the
-[migration guide](https://github.com/buu700/ngx-compat-material-legacy/blob/main/docs/05-migration.md)
-for theming and animation configuration.
+Use the separate CLI to prepare an older workspace before the Angular upgrade.
+[Migration CLI](https://github.com/buu700/ngx-compat-material-legacy/tree/main/migration)
+
+Review constructor changes, theming and animation configuration as you upgrade.
+[Compatibility notes](https://github.com/buu700/ngx-compat-material-legacy#compatibility-and-contribution)
+· [Migration guide](https://github.com/buu700/ngx-compat-material-legacy/blob/main/docs/05-migration.md)
 
 ## License
 
-The library is MIT licensed. See [LICENSE](LICENSE) and the
-[vendored Sass notices](styles/vendor/mdc/README.md).
+The library is MIT licensed. The package also includes the required notices
+for the vendored Sass in `styles/vendor/mdc/`. [Library license](LICENSE)
