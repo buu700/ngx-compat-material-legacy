@@ -136078,19 +136078,57 @@
         "src/material/datepicker/calendar.spec.ts",
         "src/material/datepicker/calendar.ts"
       ],
-      "diff_sha256": "fae2d36d5c46af29600f052bafafea65ec04b074d2d6ebf6afe7db0145e192cd",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e8b28fa6ba15f536e72d13c0b22765924efaf1f6.json",
+      "diff_sha256": "529f210953323050d3cc4858477525b69c528dd25fcf773bfee02321fa59a712",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-four-native-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar-header.spec.ts changes `expect(prevButton.disabled).toBe(true);`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer header keeps unavailable navigation controls keyboard-focusable with aria-disabled and prevents their activation at a limit. The packed application exercises minimum and maximum boundaries without focus loss across all three calendar views.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "529f210953323050d3cc4858477525b69c528dd25fcf773bfee02321fa59a712",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer header keeps unavailable navigation controls keyboard-focusable with aria-disabled and prevents their activation at a limit. The packed application exercises minimum and maximum boundaries without focus loss across all three calendar views.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/e8b28fa6ba15f536e72d13c0b22765924efaf1f6"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "e8b28fa6ba15f536e72d13c0b22765924efaf1f6",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): focus lost when hitting the end of calendar (#31572)",
+        "files": [
+          "src/material/datepicker/calendar-header.html",
+          "src/material/datepicker/calendar-header.spec.ts",
+          "src/material/datepicker/calendar.spec.ts",
+          "src/material/datepicker/calendar.ts"
+        ],
+        "diff_sha256": "fae2d36d5c46af29600f052bafafea65ec04b074d2d6ebf6afe7db0145e192cd",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e8b28fa6ba15f536e72d13c0b22765924efaf1f6.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar-header.spec.ts changes `expect(prevButton.disabled).toBe(true);`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -144543,19 +144581,62 @@
         "src/material/datepicker/multi-year-view.ts",
         "src/material/datepicker/year-view.ts"
       ],
-      "diff_sha256": "f7c91358c2536e23a46960889eb5a90e55f3cbf5118916a97f189a65b5bd3666",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b.json",
+      "diff_sha256": "19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-four-native-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar.ts changes `@Input() dateFilter: (date: D) => boolean;`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer accepts null and undefined in the public calendar, picker and input filters. A range filter change can leave the end control stale because the setter compares its old filter against the start value. The ordinary automatic revalidation assertion remains required.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer accepts null and undefined in the public calendar, picker and input filters. A range filter change can leave the end control stale because the setter compares its old filter against the start value. The ordinary automatic revalidation assertion remains required.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): make date filter nullable (#31980)",
+        "files": [
+          "goldens/material/datepicker/index.api.md",
+          "src/material/datepicker/calendar.ts",
+          "src/material/datepicker/date-range-input.ts",
+          "src/material/datepicker/datepicker-base.ts",
+          "src/material/datepicker/datepicker-input-base.ts",
+          "src/material/datepicker/datepicker-input.ts",
+          "src/material/datepicker/month-view.ts",
+          "src/material/datepicker/multi-year-view.ts",
+          "src/material/datepicker/year-view.ts"
+        ],
+        "diff_sha256": "f7c91358c2536e23a46960889eb5a90e55f3cbf5118916a97f189a65b5bd3666",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar.ts changes `@Input() dateFilter: (date: D) => boolean;`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -158543,19 +158624,55 @@
         "src/material/datepicker/calendar.spec.ts",
         "src/material/datepicker/calendar.ts"
       ],
-      "diff_sha256": "94866b613b2add8f639602f4b7efed16a045b1f85cc32e2d0d63f518fb640cd3",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5db8dca18b5967c203a5898dfa713ff03d9e7134.json",
+      "diff_sha256": "37d1bd8291c130520aef769f8251dc96c11f58f6b079db555a5ed7b31d05c2f4",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-four-native-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar.spec.ts changes `it(\"should not throw when updating today's date too early\", () => {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The upstream calendar tolerates a focus or today refresh before its embedded view is initialized. The packed application invokes both early operations and confirms the owned native adapter and peer controls still render and operate.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "37d1bd8291c130520aef769f8251dc96c11f58f6b079db555a5ed7b31d05c2f4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream calendar tolerates a focus or today refresh before its embedded view is initialized. The packed application invokes both early operations and confirms the owned native adapter and peer controls still render and operate.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/5db8dca18b5967c203a5898dfa713ff03d9e7134"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "5db8dca18b5967c203a5898dfa713ff03d9e7134",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): error if some methods are called too early. (#32630)",
+        "files": [
+          "src/material/datepicker/calendar.spec.ts",
+          "src/material/datepicker/calendar.ts"
+        ],
+        "diff_sha256": "94866b613b2add8f639602f4b7efed16a045b1f85cc32e2d0d63f518fb640cd3",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5db8dca18b5967c203a5898dfa713ff03d9e7134.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar.spec.ts changes `it(\"should not throw when updating today's date too early\", () => {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -159184,19 +159301,56 @@
         "src/material/datepicker/calendar-body.html",
         "src/material/datepicker/calendar-body.ts"
       ],
-      "diff_sha256": "5b6c622c3b58ba360cbea91100f90825a7c17c19a92a8cd90af4bfc7cf39cef1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0d36e863ba6752596b6cee5810b5d953d536a9a9.json",
+      "diff_sha256": "e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-four-native-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar-body.ts changes `export type MatCalendarCellCssClasses = string | string[] | Set<string> | {[key: string]: any};`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer calendar body replaces NgClass with normal class binding. Its Set conversion and template class binding preserve the string, array, Set and object callbacks. The packed fixture verifies the original classes and refreshes the callbacks through the public calendar.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer calendar body replaces NgClass with normal class binding. Its Set conversion and template class binding preserve the string, array, Set and object callbacks. The packed fixture verifies the original classes and refreshes the callbacks through the public calendar.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/0d36e863ba6752596b6cee5810b5d953d536a9a9"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "0d36e863ba6752596b6cee5810b5d953d536a9a9",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): drop dependency on NgClass (#32810)",
+        "files": [
+          "goldens/material/datepicker/index.api.md",
+          "src/material/datepicker/calendar-body.html",
+          "src/material/datepicker/calendar-body.ts"
+        ],
+        "diff_sha256": "5b6c622c3b58ba360cbea91100f90825a7c17c19a92a8cd90af4bfc7cf39cef1",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0d36e863ba6752596b6cee5810b5d953d536a9a9.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar-body.ts changes `export type MatCalendarCellCssClasses = string | string[] | Set<string> | {[key: string]: any};`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
