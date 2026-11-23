@@ -1,0 +1,188 @@
+{
+  "sha": "b9d4048c5ff14bbad260fff5e635785233d9c294",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream fix replaces three inherited MDC icon dimensions with its native trailing-action token size. The owned legacy Chip already assigns explicit width, height and font size through its historical remove-icon value. The packed legacy fixture measures those three values at 18px. Keep its existing style identity without importing the MDC token.",
+  "diff_sha256": "b7638a3c5ed80c0354db04cbcaa4754710248a23ce379aab55019a8b73e80000",
+  "diff": "diff --git a/src/material/chips/chip.scss b/src/material/chips/chip.scss\nindex 9525013d27100cae080bd297a7cf0e01ed2a8fd2..c86c300a7b2b33b220486f6c163d1e13d02ede7c 100644\n--- a/src/material/chips/chip.scss\n+++ b/src/material/chips/chip.scss\n@@ -366,9 +366,9 @@\n   }\n \n   .mat-icon {\n-    width: inherit;\n-    height: inherit;\n-    font-size: inherit;\n+    width: mdc-chip-theme.$trailing-action-size;\n+    height: mdc-chip-theme.$trailing-action-size;\n+    font-size: mdc-chip-theme.$trailing-action-size;\n     box-sizing: content-box;\n   }\n }\n",
+  "upstream_parent": "9c4e451daa15aff937d021df1ce6e2bc0dee29dd",
+  "upstream_path_images": [
+    {
+      "path": "src/material/chips/chip.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "9525013d27100cae080bd297a7cf0e01ed2a8fd2",
+        "path": "src/material/chips/chip.scss",
+        "sha256": "a7026daf74a9f1e06dd24d25c8291932212b355a6fddf5cef837f0bf6520e07a",
+        "bytes": 14219
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c86c300a7b2b33b220486f6c163d1e13d02ede7c",
+        "path": "src/material/chips/chip.scss",
+        "sha256": "2affaa45e0a7737d3993182f2585ee5b620ff4ede87ba40d288d96fdd1552d56",
+        "bytes": 14306
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "b9d4048c5ff14bbad260fff5e635785233d9c294",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/chips): use concrete value for remove icon size (#28751)",
+    "final_disposition": "already-adapted",
+    "reason": "Owned chip remove icon already uses a concrete 18px size; the MDC trailing-action size substitution is already satisfied historically.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/chips/chip.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "Owned chip remove icon already uses concrete 18px size per read note.",
+    "batch_id": "owned-retain-not-applied-2026-10-01-g",
+    "recorded_at_utc": "2026-10-01T17:00:24Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+  },
+  "source_checkpoint": "1dc682ff8aabd8cdcbfc213ad9477110aa969dfc",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+        "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+        "bytes": 6223
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+        "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+        "bytes": 3914
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+        "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+        "bytes": 17196
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+        "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+        "bytes": 26446
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+        "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+        "bytes": 769
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "b7638a3c5ed80c0354db04cbcaa4754710248a23ce379aab55019a8b73e80000",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream fix replaces three inherited MDC icon dimensions with its native trailing-action token size. The owned legacy Chip already assigns explicit width, height and font size through its historical remove-icon value. The packed legacy fixture measures those three values at 18px. Keep its existing style identity without importing the MDC token."
+  },
+  "bounded_independent_browser_context": [
+    {
+      "version": "22.1.7",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "6ea2c49c1f6a28ef6b12a69ff0707839b265c71e479486c9c9f2d92cd7dfbf74",
+      "independent_report_bytes": 1072,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        },
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        }
+      ],
+      "candidate_entry_sha256": "ca7dac40b117486985d9e764b833412f9425aae42fb37bab6503f6bed991ced7",
+      "coordinated_admission": false
+    },
+    {
+      "version": "22.3.0",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "17c017d6aee6419efd8aca8180b03507d47c47c907e99100ad502d4a11192ecc",
+      "independent_report_bytes": 1072,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        },
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px"
+        }
+      ],
+      "candidate_entry_sha256": "ca7dac40b117486985d9e764b833412f9425aae42fb37bab6503f6bed991ced7",
+      "coordinated_admission": false
+    }
+  ],
+  "g11_claim": "not-passed"
+}

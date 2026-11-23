@@ -1,0 +1,197 @@
+{
+  "sha": "d6aed804460d4b75082d7d04e051f2cae9b4f8f6",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The upstream MDC chip adds trailing action padding and a negative margin around its state layer, changing its touch and ripple geometry. The owned legacy Chip uses different remove markup, an 18px icon and a zero-padding remove-button rule from the Material 16 sizing contract. The packed legacy button and icon retain that structure. Keep the existing legacy rules.",
+  "diff_sha256": "8a4ee4e565cd5445a909ee11f4e4c62b6bb1c121a8c2b9e772e22f8c62c7c300",
+  "diff": "diff --git a/src/material/chips/chip.scss b/src/material/chips/chip.scss\nindex cb7ab142ef1279e17d5c605522072d90b375cd71..dfc3d2f08f8096490a89b5fc3581bdb599610ded 100644\n--- a/src/material/chips/chip.scss\n+++ b/src/material/chips/chip.scss\n@@ -538,7 +538,7 @@ $_avatar-trailing-padding: 8px;\n     }\n \n     &::after {\n-      @include token-utils.create-token-slot(background, trailing-action-state-layer-color);\n+      @include token-utils.create-token-slot(background-color, trailing-action-state-layer-color);\n     }\n \n     &:hover::after {\n@@ -552,7 +552,8 @@ $_avatar-trailing-padding: 8px;\n \n   .mat-mdc-chip-selected .mat-mdc-chip-remove::after,\n   .mat-mdc-chip-highlighted .mat-mdc-chip-remove::after {\n-    @include token-utils.create-token-slot(background, selected-trailing-action-state-layer-color);\n+    @include token-utils.create-token-slot(background-color,\n+      selected-trailing-action-state-layer-color);\n   }\n }\n \n@@ -695,7 +696,9 @@ $_avatar-trailing-padding: 8px;\n \n   // Used as a state overlay.\n   &::after {\n-    $offset: 2px;\n+    $_touch-target-size: 48px;\n+    $_ripple-size: 24px;\n+    $offset: 3px;\n     content: '';\n     display: block;\n     opacity: 0;\n@@ -705,6 +708,11 @@ $_avatar-trailing-padding: 8px;\n     left: 8px - $offset;\n     right: 8px - $offset;\n     border-radius: 50%;\n+    box-sizing: border-box;\n+    padding: calc(($_touch-target-size - $_ripple-size)/2);\n+    margin: calc((($_touch-target-size - $_ripple-size)/2) * -1);\n+    // stylelint-disable material/no-prefixes\n+    background-clip: content-box;\n   }\n \n   .mat-icon {\n",
+  "upstream_parent": "3d224e46a75f8df7dc433de639c601e22dc3709e",
+  "upstream_path_images": [
+    {
+      "path": "src/material/chips/chip.scss",
+      "status": "M",
+      "before": {
+        "mode": "100644",
+        "oid": "cb7ab142ef1279e17d5c605522072d90b375cd71",
+        "path": "src/material/chips/chip.scss",
+        "sha256": "be9594b3a487b6e8209cb9dc9b7fa4329ee4dc1ed3dbf88639f3fa9f93fdad6b",
+        "bytes": 24199
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "dfc3d2f08f8096490a89b5fc3581bdb599610ded",
+        "path": "src/material/chips/chip.scss",
+        "sha256": "ea36cf0e12fb350a48b19636b816f66dffdbb2ca67ac87d15d069a7835601cac",
+        "bytes": 24507
+      }
+    }
+  ],
+  "previous_ledger_row": {
+    "sha": "d6aed804460d4b75082d7d04e051f2cae9b4f8f6",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/chips): remove button is too small (#29351)",
+    "final_disposition": "already-adapted",
+    "reason": "Chip remove control expands padding/negative margin to a 48px touch target.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/chips/chip.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-chips/chips.scss mat-chip-remove 48px touch target",
+    "batch_id": "product-adapt-residual-2026-10-01-k",
+    "recorded_at_utc": "2026-10-01T17:45:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "source_checkpoint": "1dc682ff8aabd8cdcbfc213ad9477110aa969dfc",
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+        "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+        "bytes": 6223
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+        "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+        "bytes": 3914
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+        "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+        "bytes": 17196
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+        "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+        "bytes": 26446
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+        "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+        "bytes": 769
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "8a4ee4e565cd5445a909ee11f4e4c62b6bb1c121a8c2b9e772e22f8c62c7c300",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The upstream MDC chip adds trailing action padding and a negative margin around its state layer, changing its touch and ripple geometry. The owned legacy Chip uses different remove markup, an 18px icon and a zero-padding remove-button rule from the Material 16 sizing contract. The packed legacy button and icon retain that structure. Keep the existing legacy rules."
+  },
+  "bounded_independent_browser_context": [
+    {
+      "version": "22.1.7",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "6ea2c49c1f6a28ef6b12a69ff0707839b265c71e479486c9c9f2d92cd7dfbf74",
+      "independent_report_bytes": 1072,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        },
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        }
+      ],
+      "candidate_entry_sha256": "ca7dac40b117486985d9e764b833412f9425aae42fb37bab6503f6bed991ced7",
+      "coordinated_admission": false
+    },
+    {
+      "version": "22.3.0",
+      "browser": "151.0.7922.108",
+      "candidate_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "independent_report_sha256": "17c017d6aee6419efd8aca8180b03507d47c47c907e99100ad502d4a11192ecc",
+      "independent_report_bytes": 1072,
+      "observations": [
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        },
+        {
+          "mode": "zoneful",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        },
+        {
+          "mode": "zoneless",
+          "iconSize": [
+            "18px",
+            "18px",
+            "18px"
+          ],
+          "removePadding": "0px",
+          "mdcMatches": 0
+        }
+      ],
+      "candidate_entry_sha256": "ca7dac40b117486985d9e764b833412f9425aae42fb37bab6503f6bed991ced7",
+      "coordinated_admission": false
+    }
+  ],
+  "g11_claim": "not-passed"
+}

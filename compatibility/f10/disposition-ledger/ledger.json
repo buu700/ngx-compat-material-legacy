@@ -15099,10 +15099,10 @@
       "sha": "d2836227bac16debda752c60e770478b20741eb0",
       "bucket": "behavior-semantic",
       "subject": "Revert \"fix(material/chips): remove button is too small (#29351)\" (#29451)",
-      "final_disposition": "already-adapted",
-      "reason": "The revert drops the 48px chip remove overlay and restores the earlier state-layer background slot. The owned remove icon stays 18px and never had that overlay. Nothing changed.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream revert undoes the native trailing action target enlargement and restores its native slot and offset declarations. The owned Chip has no MDC trailing action structure or token. Its own explicit remove geometry stays at the Material 16 values, including the 18px icon verified in the packed fixture.",
+      "read_note_disposition": "individual source and package review",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d2836227bac16debda752c60e770478b20741eb0.json",
       "source_check": "The owned remove icon stays 18px and never had that overlay",
       "files": [
         "src/material/chips/chip.scss"
@@ -15110,7 +15110,47 @@
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "79e06a341ab8666532c9a8075d18910e079832577bf1c852dcf5c8d49c1988c7",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+            "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+            "bytes": 3914
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "79e06a341ab8666532c9a8075d18910e079832577bf1c852dcf5c8d49c1988c7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream revert undoes the native trailing action target enlargement and restores its native slot and offset declarations. The owned Chip has no MDC trailing action structure or token. Its own explicit remove geometry stays at the Material 16 values, including the 18px icon verified in the packed fixture."
+      }
     },
     {
       "sha": "86ebb9bfd55e637be1e6d0117a10e290c5247ebd",
@@ -63705,18 +63745,58 @@
       "sha": "b9d4048c5ff14bbad260fff5e635785233d9c294",
       "bucket": "behavior-semantic",
       "subject": "fix(material/chips): use concrete value for remove icon size (#28751)",
-      "final_disposition": "already-adapted",
-      "reason": "Owned chip remove icon already uses a concrete 18px size; the MDC trailing-action size substitution is already satisfied historically.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream fix replaces three inherited MDC icon dimensions with its native trailing-action token size. The owned legacy Chip already assigns explicit width, height and font size through its historical remove-icon value. The packed legacy fixture measures those three values at 18px. Keep its existing style identity without importing the MDC token.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/chips/chip.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/b9d4048c5ff14bbad260fff5e635785233d9c294.json",
       "source_check": "Owned chip remove icon already uses concrete 18px size per read note.",
       "batch_id": "owned-retain-not-applied-2026-10-01-g",
       "recorded_at_utc": "2026-10-01T17:00:24Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "b7638a3c5ed80c0354db04cbcaa4754710248a23ce379aab55019a8b73e80000",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+            "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+            "bytes": 3914
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "b7638a3c5ed80c0354db04cbcaa4754710248a23ce379aab55019a8b73e80000",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream fix replaces three inherited MDC icon dimensions with its native trailing-action token size. The owned legacy Chip already assigns explicit width, height and font size through its historical remove-icon value. The packed legacy fixture measures those three values at 18px. Keep its existing style identity without importing the MDC token."
+      }
     },
     {
       "sha": "58f047b37a1b5a547749f7b071fef6bd251e5f8d",
@@ -69348,55 +69428,175 @@
       "sha": "c5213fd3ef4202e9a6896be0f9202bbba78bde6b",
       "bucket": "behavior-semantic",
       "subject": "fix(material/chips): forced colors disabled chip fix (#30429)",
-      "final_disposition": "already-adapted",
-      "reason": "Disabled chips set forced-color-adjust:none under high contrast.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The native MDC patch disables browser forced-color adjustment for the disabled native evolution chip and action. The owned legacy Chip relies on a separate contrast rule with explicit outlines, including a wider outline for selection and a visible outline for the disabled chip. Packed legacy forced-color fixtures render the 1px default and disabled outlines and the 3px selected outline. Keep the owned contrast rule.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/chips/chip.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/c5213fd3ef4202e9a6896be0f9202bbba78bde6b.json",
       "source_check": "legacy-chips/chips.scss mat-chip-disabled forced-color-adjust",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "aeb689c3235ec3c7d42f7756d07c8fb32952f445c683d436b90cd0d242e30fa2",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+            "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+            "bytes": 3914
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "aeb689c3235ec3c7d42f7756d07c8fb32952f445c683d436b90cd0d242e30fa2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native MDC patch disables browser forced-color adjustment for the disabled native evolution chip and action. The owned legacy Chip relies on a separate contrast rule with explicit outlines, including a wider outline for selection and a visible outline for the disabled chip. Packed legacy forced-color fixtures render the 1px default and disabled outlines and the 3px selected outline. Keep the owned contrast rule."
+      }
     },
     {
       "sha": "d6aed804460d4b75082d7d04e051f2cae9b4f8f6",
       "bucket": "behavior-semantic",
       "subject": "fix(material/chips): remove button is too small (#29351)",
-      "final_disposition": "already-adapted",
-      "reason": "Chip remove control expands padding/negative margin to a 48px touch target.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream MDC chip adds trailing action padding and a negative margin around its state layer, changing its touch and ripple geometry. The owned legacy Chip uses different remove markup, an 18px icon and a zero-padding remove-button rule from the Material 16 sizing contract. The packed legacy button and icon retain that structure. Keep the existing legacy rules.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/chips/chip.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/d6aed804460d4b75082d7d04e051f2cae9b4f8f6.json",
       "source_check": "legacy-chips/chips.scss mat-chip-remove 48px touch target",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "8a4ee4e565cd5445a909ee11f4e4c62b6bb1c121a8c2b9e772e22f8c62c7c300",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+            "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+            "bytes": 3914
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "8a4ee4e565cd5445a909ee11f4e4c62b6bb1c121a8c2b9e772e22f8c62c7c300",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream MDC chip adds trailing action padding and a negative margin around its state layer, changing its touch and ripple geometry. The owned legacy Chip uses different remove markup, an 18px icon and a zero-padding remove-button rule from the Material 16 sizing contract. The packed legacy button and icon retain that structure. Keep the existing legacy rules."
+      }
     },
     {
       "sha": "777d1d295aaa8bc6e47a7c76e8fe9246ed30db2e",
       "bucket": "behavior-semantic",
       "subject": "fix(material/chips): increase chip remove touch target size (#29452)",
-      "final_disposition": "already-adapted",
-      "reason": "Same 48px chip-remove touch-target expansion covers the follow-up increase.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream follow-up reapplies the native trailing action target and state-layer change after the earlier revert. This changes the MDC action tree, whose touch target does not appear in the owned package. Keep the independently verified historical remove icon and direct button structure and leave the unrelated native MDC target with the peer.",
+      "read_note_disposition": "individual source and package review",
       "files": [
         "src/material/chips/chip.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-chip-style-scope-v1/777d1d295aaa8bc6e47a7c76e8fe9246ed30db2e.json",
       "source_check": "legacy-chips/chips.scss mat-chip-remove 48px touch target",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "745fec39eb1885aa9ee91db368f890c4eba491eab98189c068583edbd51fb3ea",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/_chips-theme.scss",
+            "sha256": "bed74cde4f425854013382743c9356b2abd87fe2aea5f2102c378695c620e770",
+            "bytes": 3914
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "745fec39eb1885aa9ee91db368f890c4eba491eab98189c068583edbd51fb3ea",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream follow-up reapplies the native trailing action target and state-layer change after the earlier revert. This changes the MDC action tree, whose touch target does not appear in the owned package. Keep the independently verified historical remove icon and direct button structure and leave the unrelated native MDC target with the peer."
+      }
     },
     {
       "sha": "1dcc195853a74d1e0b724b742673eb5fd744cb67",
