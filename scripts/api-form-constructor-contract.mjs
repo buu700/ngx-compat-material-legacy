@@ -69,7 +69,7 @@ void SignalControlReader;`:fixtureText;
 }
 export function settleFormConstructor(symbol,file,signature,context){
  try{
-  const ts=require('typescript');if(symbol?.symbol_id!==SYMBOL||symbol.family!=='legacy-form-field'||symbol.kind!=='primary'||symbol.name!=='MatLegacyFormField'||hash(JSON.stringify(symbol.shape))!=='e205167b693101e4f7f2ed409f996aa72735202f4e5bc58e31a73151b8f64aca'||process.versions.node!=='24.21.0'||ts.version!=='6.0.3'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot)return signature;
+  const ts=require('typescript');if(symbol?.symbol_id!==SYMBOL||symbol.family!=='legacy-form-field'||symbol.kind!=='primary'||symbol.name!=='MatLegacyFormField'||hash(JSON.stringify(symbol.shape))!=='e205167b693101e4f7f2ed409f996aa72735202f4e5bc58e31a73151b8f64aca'||process.versions.node!=='24.22.3'||ts.version!=='6.0.3'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot)return signature;
   const tar=readFileSync(context.tarball),combined=qualifyCombinedArtifactSubject(tar,context.packageRoot);if((hash(tar)!=='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca'&&!qualifyApiV8Archive(tar)&&!combined)||lstatSync(context.packageRoot).isSymbolicLink()||realpathSync(context.packageRoot)!==resolve(context.packageRoot)||!exactMenuArtifact(context,context.packageRoot))return signature;
   const isHint=qualifyApiHintIdArchive(tar);
   const peerState=combined?.artifact_sha256===API_COMBINED_FORM_FIELD_PEER_STATE_SHA;

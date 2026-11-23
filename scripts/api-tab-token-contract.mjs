@@ -71,7 +71,7 @@ function peerImage(req,name){
 export function tabTokenProof(symbol,file,context){
  try{
   const ts=require('typescript');
-  if(symbol?.symbol_id!==ID||symbol.family!=='legacy-tabs'||symbol.kind!=='primary'||symbol.name!=='MAT_LEGACY_TAB'||hash(JSON.stringify(symbol.shape))!=='975cc7c901bfe9454bdc37720b6f2364f4239b17f0a30a70974d410a75591f53'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot||process.versions.node!=='24.21.0'||ts.version!=='6.0.3'||hash(file.text)!==D)return null;
+  if(symbol?.symbol_id!==ID||symbol.family!=='legacy-tabs'||symbol.kind!=='primary'||symbol.name!=='MAT_LEGACY_TAB'||hash(JSON.stringify(symbol.shape))!=='975cc7c901bfe9454bdc37720b6f2364f4239b17f0a30a70974d410a75591f53'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot||process.versions.node!=='24.22.3'||ts.version!=='6.0.3'||hash(file.text)!==D)return null;
   if(hash(readFileSync(join(ROOT,'scripts/api-tab-token-evidence.json')))!=='f695f63ad931a06a98608abdfa389754a01a4a8afa321a76af3a490252ae8eab'||hash(readFileSync(join(ROOT,'tests/api_tab_token_probe.mjs')))!=='ce0649440de5a58f39ba3599be4526d628e3f2087c9d709371cbfba5e16e6a78')return null;
   const archive=readFileSync(context.tarball);
   const artifact=hash(archive), oldArtifact='a488b8b42440baa553650766a5c4a969458e7add843ff5d500aeb20913c74fc2', v7Artifact='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca';

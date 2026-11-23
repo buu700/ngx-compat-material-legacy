@@ -71,7 +71,7 @@ function peerImage(req,name){
 export function selectScrollTokenProof(symbol,file,context){
  try{
   const ts=require('typescript');
-  if(symbol?.symbol_id!==ID||symbol.family!=='legacy-select'||symbol.kind!=='primary'||symbol.name!=='MAT_LEGACY_SELECT_SCROLL_STRATEGY'||hash(JSON.stringify(symbol.shape))!=='e3b6b99fa399ec13430c53cd0376baca01ea5ac94aa39d94f3dfe3e7a6a9888d'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot||process.versions.node!=='24.21.0'||ts.version!=='6.0.3'||hash(file.text)!==D)return null;
+  if(symbol?.symbol_id!==ID||symbol.family!=='legacy-select'||symbol.kind!=='primary'||symbol.name!=='MAT_LEGACY_SELECT_SCROLL_STRATEGY'||hash(JSON.stringify(symbol.shape))!=='e3b6b99fa399ec13430c53cd0376baca01ea5ac94aa39d94f3dfe3e7a6a9888d'||!file?.fileName||!context?.tarball||!context?.packageRoot||!context?.referenceRoot||process.versions.node!=='24.22.3'||ts.version!=='6.0.3'||hash(file.text)!==D)return null;
   if(hash(readFileSync(join(ROOT,'scripts/api-select-scroll-token-evidence.json')))!=='5220d60832bf5a336bfa14dfb6b74d090d1cef319662bf7897bc129d4533084c'||hash(readFileSync(join(ROOT,'tests/api_select_scroll_token_probe.mjs')))!=='fb25c5d64671c4cdc0b0d3e71d1dd867d98bca48f8290cf2f426b2c8610043eb')return null;
   const archive=readFileSync(context.tarball);
   const image=hash(archive),old='a488b8b42440baa553650766a5c4a969458e7add843ff5d500aeb20913c74fc2',v7='66449e62f2fe13232107cba6a7cdf744a67d941fe52987253546fbceb3bc35ca';

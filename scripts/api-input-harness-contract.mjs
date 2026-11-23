@@ -61,7 +61,7 @@ export function inputHarnessProof(symbol,sourceFile,{transformSource}={}){
   const workspace=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
   const toolchain=JSON.parse(readFileSync(join(root,'toolchain-lock.json'),'utf8'));
   if(ts.version!=='6.0.3'||workspace.devDependencies?.typescript!=='6.0.3'||workspace.devDependencies?.['@angular/material']!=='22.1.7'||workspace.devDependencies?.['@angular/cdk']!=='22.1.7'
-   ||process.versions.node!=='24.21.0'||toolchain.repository?.node!=='24.21.0'||peerPolicy?.['@angular/material']!=='^22.1.7'||peerPolicy?.['@angular/cdk']!=='^22.1.7'
+   ||process.versions.node!=='24.22.3'||toolchain.repository?.node!=='24.22.3'||peerPolicy?.['@angular/material']!=='^22.1.7'||peerPolicy?.['@angular/cdk']!=='^22.1.7'
    ||candidateHash!=='8855915bb25f75bbb525ca463fb267a7e5ed85749415d8dfb5f8a88d03430a96'
    ||closure.length!==70||closureHash!=='63959e2f4f016c60a1e13cf52a52fe53bee436f1b84ec786774faeb2ba05fbe7')return null;
   const checker=program.getTypeChecker(),file=program.getSourceFile(name);

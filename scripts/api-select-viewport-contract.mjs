@@ -40,7 +40,7 @@ function closure(program,fixture){
 /** Diagnostic construction, not admission. Expectations originate in the tagged
  * historical viewport model. Every observed program source remains reviewable. */
 export function inspectSelectViewportProgram(context){
- const ts=require('typescript');assert.equal(ts.version,'6.0.3');assert.equal(process.versions.node,'24.21.0');
+ const ts=require('typescript');assert.equal(ts.version,'6.0.3');assert.equal(process.versions.node,'24.22.3');
  assert.ok(qualifyApiV8Archive(readFileSync(context.tarball)));assert.ok(exactMenuArtifact(context,context.packageRoot));
  const declaration=join(context.packageRoot,'types/ngx-compat-material-legacy-legacy-select.d.ts'),bundle=readFileSync(join(context.packageRoot,'fesm2022/ngx-compat-material-legacy-legacy-select.mjs'));
  assert.equal(hash(readFileSync(declaration)),D);assert.equal(hash(bundle),B);
