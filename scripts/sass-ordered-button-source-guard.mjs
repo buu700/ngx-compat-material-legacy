@@ -54,7 +54,48 @@ function successors(line,manifest){
  const wpath=join(root,'fixtures/sass/ordered-aggregate-density-resource-successor-v2.json');if(lstatSync(wpath).isSymbolicLink())throw Error('linked resource successor');const wraw=readFileSync(wpath);if(sha(wraw)!=='9e50df5f927dcdd529f3868a4a98a331d66afb380f4ab4e9d59d777954ff0bd0'||wraw.length!==10530)throw Error('resource successor packet');const w=JSON.parse(wraw);if(w.schema_version!==1||w.role!=='main-ordered-density-resource-source-continuation'||w.line!=='main'||w.source_parent!=='c2c58388e0777e580fd76234b57c271de0cb4115'||w.source_scope_only!==true||w.artifact_or_audit_admission_granted!==false||!isDeepStrictEqual(w.previous_packet,{path:'fixtures/sass/ordered-aggregate-density-source-successor.json',sha256:sha(vraw),bytes:vraw.length})||!isDeepStrictEqual(w.updates.map(r=>r.path),names.slice(2)))throw Error('resource successor scope');execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',w.source_parent,'HEAD'],{cwd:root,env});for(const row of w.updates){if(!isDeepStrictEqual(result.get(row.path),row.before))throw Error('resource predecessor');const before=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',w.source_parent+':'+row.path],{cwd:root,env});if(sha(before)!==row.before.sha256||before.length!==row.before.bytes)throw Error('resource predecessor image');let at=0,parts=[];for(const e of row.edits){if(!isDeepStrictEqual(Object.keys(e).sort(),['after','before','offset'])||!Number.isSafeInteger(e.offset)||e.offset<at||e.offset>before.length)throw Error('resource successor edit');const old=Buffer.from(e.before);if(!before.subarray(e.offset,e.offset+old.length).equals(old))throw Error('resource successor literal');parts.push(before.subarray(at,e.offset),Buffer.from(e.after));at=e.offset+old.length;}const after=Buffer.concat([...parts,before.subarray(at)]);if(row.after.path!==row.path||sha(after)!==row.after.sha256||after.length!==row.after.bytes)throw Error('resource successor afterimage');result.set(row.path,row.after);}
  const xpath=join(root,'fixtures/sass/ordered-aggregate-density-696-source-successor.json');if(lstatSync(xpath).isSymbolicLink())throw Error('linked 696 successor');const xraw=readFileSync(xpath);if(sha(xraw)!=='152c62810453a0224d7655e82be5c9c52346b52b47b651e769a413ec2a6e738f'||xraw.length!==1442)throw Error('696 successor packet');const x=JSON.parse(xraw);if(x.schema_version!==1||x.role!=='main-ordered-density-696-source-continuation'||x.line!=='main'||x.source_parent!=='ae9e395e2fa36afcabfd9461ddf42bcff4d79071'||x.source_commit!=='696e434b94a9711b5262b28e6ec6ccea7d4a036b'||x.source_scope_only!==true||x.artifact_or_audit_admission_granted!==false||!isDeepStrictEqual(x.previous_packet,{path:'fixtures/sass/ordered-aggregate-density-resource-successor-v2.json',sha256:sha(wraw),bytes:wraw.length})||!isDeepStrictEqual(x.updates.map(r=>r.path),names.slice(2)))throw Error('696 successor scope');execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',x.source_commit,'HEAD'],{cwd:root,env});for(const row of x.updates){if(!isDeepStrictEqual(result.get(row.path),row.before)||row.after.path!==row.path)throw Error('696 predecessor');for(const [rev,image] of [[x.source_parent,row.before],[x.source_commit,row.after]]){const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',rev+':'+row.path],{cwd:root,env});if(sha(bytes)!==image.sha256||bytes.length!==image.bytes)throw Error('696 image');}result.set(row.path,row.after);}
  const ypath=join(root,'fixtures/sass/ordered-aggregate-consumer-1bf-source-successor.json');if(lstatSync(ypath).isSymbolicLink())throw Error('linked consumer successor');const yraw=readFileSync(ypath);if(sha(yraw)!=='3873207eed3ac551f54904d1eaf6284d8ac57f462a6afb37564a244135be20fd'||yraw.length!==1478)throw Error('consumer successor packet');const y=JSON.parse(yraw);if(y.schema_version!==1||y.role!=='main-ordered-aggregate-consumer-source-continuation'||y.line!=='main'||y.source_parent!=='3ac10c5438c5636504f7dd909bf7c50387c649d7'||y.source_commit!=='1bf13daaa006c43d73897011b1966fab1432f010'||y.source_scope_only!==true||y.artifact_or_audit_admission_granted!==false||!isDeepStrictEqual(y.previous_packet,{path:'fixtures/sass/ordered-aggregate-density-696-source-successor.json',sha256:sha(xraw),bytes:xraw.length})||!isDeepStrictEqual(y.updates.map(r=>r.path),names.slice(0,2)))throw Error('consumer successor scope');const parent=execFileSync('git',['--no-replace-objects','rev-list','--parents','-n','1',y.source_commit],{cwd:root,env,encoding:'utf8'}).trim();if(parent!==y.source_commit+' '+y.source_parent)throw Error('consumer commit parent');execFileSync('git',['--no-replace-objects','merge-base','--is-ancestor',y.source_commit,'HEAD'],{cwd:root,env});for(const row of y.updates){if(!isDeepStrictEqual(result.get(row.path),row.before)||row.after.path!==row.path)throw Error('consumer predecessor');for(const [rev,image] of [[y.source_parent,row.before],[y.source_commit,row.after]]){const bytes=execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',rev+':'+row.path],{cwd:root,env});if(sha(bytes)!==image.sha256||bytes.length!==image.bytes)throw Error('consumer image');}result.set(row.path,row.after);}
+ const runtimePath=join(root,'fixtures/sass/main-ordered-aggregate-runtime-source-continuation-v1.json');
+ if(lstatSync(runtimePath).isSymbolicLink())throw Error('linked ordered runtime continuation');
+ const runtimeRaw=readFileSync(runtimePath);
+ if(runtimeRaw.length!==6167||sha(runtimeRaw)!=='0c7cb5449b5454cf827d42d4105adf885ae24d2a26683ea257f9fa92309608a9')
+  throw Error('ordered runtime continuation identity');
+ const runtime=JSON.parse(runtimeRaw);
+ if(runtime.schema_version!==1||runtime.line!=='main'||!runtime.source_only||runtime.artifact_or_audit_admission_granted!==false||
+    runtime.role!=='current-main-ordered-aggregate-runtime-source-continuation'||runtime.prior.sha256!==sha(yraw))
+  throw Error('ordered runtime continuation scope');
+ const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env});
+ const applyRuntimeStep=(path,step,{before,after})=>{
+  const previous=result.get(path)??manifest.files.find(row=>row.path===path);
+  if(path!==before.path||path!==after.path||!isDeepStrictEqual(previous,before))
+   throw Error('ordered runtime continuation predecessor');
+  for(const [revision,ref] of [[step.parent,before],[step.commit,after]]){
+   const bytes=git('show',revision+':'+path);
+   if(sha(bytes)!==ref.sha256||bytes.length!==ref.bytes)throw Error('ordered runtime continuation bytes');
+  }
+  result.set(path,after);
+ };
+ for(const step of runtime.steps){
+  if(git('rev-list','--parents','-n','1',step.commit).toString().trim()!==step.commit+' '+step.parent||
+     !isDeepStrictEqual(step.updates.map(row=>row.path),names.slice(0,2)))throw Error('ordered runtime continuation membership');
+  for(const row of step.updates)applyRuntimeStep(row.path,step,row);
+ }
+ for(const path of names.slice(0,2)){
+  const actual=git('log','--format=%H','--reverse',y.source_commit+'..HEAD','--',path).toString().trim().split('\n');
+  if(!isDeepStrictEqual(actual,runtime.steps.map(step=>step.commit)))throw Error('ordered runtime continuation history');
+ }
  continueSelectDensitySources(result, names.slice(2), env);
+ const dependencyPaths=['scripts/sass-expected-snapshot-engine.mjs',...names.slice(2)];
+ if(!isDeepStrictEqual(runtime.dependency_programs.map(row=>row.path),dependencyPaths))
+  throw Error('ordered runtime dependency membership');
+ for(const {path,base,steps} of runtime.dependency_programs){
+  const actual=git('log','--format=%H','--reverse',base+'..HEAD','--',path).toString().trim().split('\n');
+  if(!isDeepStrictEqual(actual,steps.map(step=>step.commit)))throw Error('ordered runtime dependency history');
+  for(const step of steps){
+   if(git('rev-list','--parents','-n','1',step.commit).toString().trim()!==step.commit+' '+step.parent)
+    throw Error('ordered runtime dependency parent');
+   applyRuntimeStep(path,step,step);
+  }
+ }
  for(const p of [join(root,'scripts'),join(root,'scripts/sass-aggregate-source-successor-v2.mjs')])if(lstatSync(p).isSymbolicLink())throw Error('linked successor helper');if(sha(readFileSync(join(root,'scripts/sass-aggregate-source-successor-v2.mjs')))!=='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981')throw Error('successor helper changed');return result;
 }
 function check(line){if(!readFileSync(new URL(import.meta.url)).equals(self))throw Error('guard changed');const raw=readFileSync(join(root,'fixtures/sass/ordered-button-proof-inputs.json'));if(sha(raw)!==hashes[line])throw Error('manifest changed');const m=JSON.parse(raw);if(m.schema_version!==1||!Array.isArray(m.files)||new Set(m.files.map(x=>x.path)).size!==m.files.length)throw Error('manifest invalid');const updates=successors(line,m);for(const original of m.files){const e=updates.get(original.path)||original;let p=root;for(const part of e.path.split('/')){if(!part||part==='.'||part==='..')throw Error('invalid path');p=join(p,part);if(lstatSync(p).isSymbolicLink())throw Error('linked input')}const b=readFileSync(p);if(b.length!==e.bytes||sha(b)!==e.sha256)throw Error('input changed');}}

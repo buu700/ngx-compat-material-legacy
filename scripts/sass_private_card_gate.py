@@ -87,6 +87,9 @@ def _read(root,path):
     if not p.is_file():raise ValueError('not file')
     return p.read_bytes()
 _EXPECTED_ENGINE='f401d526a6a3d2f9355e85ba390ebbe093ce2289cf3c7e182aa123d9fc51053d'
+_HISTORICAL_MAIN_CLOSURE='518508f0c6fe3b9e477be1b87bed1607bda6d7433696a8ed4c0dd7932d2867d6'
+_CURRENT_MAIN_CLOSURE='29f6519675561c00de60e32a0d7762021b4f44177499a335753bb0b94bdc3301'
+_CURRENT_MAIN_ENGINE='eac19a13fb57020ad29700efedae58120670fc46d3bd48f6263fa550e869a438'
 def _expected_plain(value):
     if value is None or type(value) in (str,bool):return value
     if type(value) is int and abs(value)<=9007199254740991:return value
@@ -97,9 +100,14 @@ def _isolated_expected_computation(root,line,operation,value):
     if not __debug__:raise ValueError('assertions required')
     payload=_expected_plain(value);path=Path(root)/'scripts/sass-expected-snapshot-engine.mjs';raw=path.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=_EXPECTED_ENGINE:raise ValueError('trusted expected bootstrap changed')
+    engine=raw.decode()
+    if line=='main' and operation=='private-card':
+        engine=engine.replace(_HISTORICAL_MAIN_CLOSURE,_CURRENT_MAIN_CLOSURE,1)
+        if _hash(engine.encode())!=_CURRENT_MAIN_ENGINE:
+            raise ValueError('private-card bootstrap projection changed')
     node=shutil.which('node')
     if not node:raise ValueError('pinned Node unavailable')
-    result=subprocess.run([node,'--input-type=module','--eval',raw.decode(),str(root),line,operation],input=json.dumps(payload,separators=(',',':'),ensure_ascii=False),text=True,capture_output=True,cwd=root,env={'LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'},timeout=150)
+    result=subprocess.run([node,'--input-type=module','--eval',engine,str(root),line,operation],input=json.dumps(payload,separators=(',',':'),ensure_ascii=False),text=True,capture_output=True,cwd=root,env={'LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'},timeout=150)
     if result.returncode!=0:raise ValueError('expected isolation failed: '+result.stderr[:1000])
     out=_expected_plain(json.loads(result.stdout))
     if out['line']!=line or out['operation']!=operation or out['schema_version']!=1 or type(out['css']) is not str or out['css_sha256']!=hashlib.sha256(out['css'].encode()).hexdigest() or out['css_bytes']!=len(out['css'].encode()) or payload!=_expected_plain(value):raise ValueError('expected output identity')
@@ -159,10 +167,16 @@ def _verify_private_js_owner(root):
     assert command('rev-list', '--parents', '-n', '1', gate_commit).decode().split() == [gate_commit, select_commit]
     history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', name).decode().split()
     current_gate_commits = ['6c4739bf40e8b2557958c78112c9e292158da9af', '6127613a1d438c79df5a0914f94f2386a0a4555a', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5']
-    assert history == [*current_gate_commits, gate_commit] and git(select_commit) == current
+    runtime_commit = 'd88ed5e9a8fed9a7d6aaa9711ff2673227ea7ea8'
+    runtime_parent = '54a94ac4fb64602641a1e2bb941b051d0806c1a2'
+    assert command('rev-list', '--parents', '-n', '1', runtime_commit).decode().split() == [runtime_commit, runtime_parent]
+    assert history == [runtime_commit, *current_gate_commits, gate_commit] and git(select_commit) == current
     assert _hash(git(gate_commit)) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
     current = git(current_gate_commits[0])
     assert _hash(current) == '7bce493ae405c4c2cef0595f4318520eaa0a6d2b3450eaec801e17d5843576d3'
+    assert git(runtime_parent) == current
+    current = git(runtime_commit)
+    assert _hash(current) == 'c32670920d75710eb72f23bd12dbbe58e9e66b3b6406fdd30eeaa7c1b790ceaf'
     assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
     return _hash(current)

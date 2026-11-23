@@ -126,7 +126,51 @@ def _successors(line,rows):
             data=subprocess.check_output([_GIT,'--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',rev+':'+row['path']],cwd=_ROOT,env=env)
             if (hashlib.sha256(data).hexdigest(),len(data))!=(image['sha256'],image['bytes']):raise ValueError('consumer image')
         result[row['path']]=row['after']
+    runtime_path=_ROOT/'fixtures/sass/main-ordered-aggregate-runtime-source-continuation-v1.json'
+    if runtime_path.is_symlink():raise ValueError('linked ordered runtime continuation')
+    runtime_raw=runtime_path.read_bytes()
+    if len(runtime_raw)!=6167 or hashlib.sha256(runtime_raw).hexdigest()!='0c7cb5449b5454cf827d42d4105adf885ae24d2a26683ea257f9fa92309608a9':
+        raise ValueError('ordered runtime continuation identity')
+    runtime=json.loads(runtime_raw)
+    if (runtime['schema_version']!=1 or runtime['line']!='main' or runtime['source_only'] is not True
+        or runtime['artifact_or_audit_admission_granted'] is not False
+        or runtime['role']!='current-main-ordered-aggregate-runtime-source-continuation'
+        or runtime['prior']['sha256']!=hashlib.sha256(yraw).hexdigest()):
+        raise ValueError('ordered runtime continuation scope')
+    def git(*args):
+        return subprocess.check_output([_GIT,'--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',
+            *args],cwd=_ROOT,env=env)
+    def apply_runtime_step(path,step,before,after):
+        previous=result.get(path) or next(row for row in rows if row['path']==path)
+        if before['path']!=path or after['path']!=path or previous!=before:
+            raise ValueError('ordered runtime continuation predecessor')
+        for revision,ref in ((step['parent'],before),(step['commit'],after)):
+            raw=git('show',revision+':'+path)
+            if (hashlib.sha256(raw).hexdigest(),len(raw))!=(ref['sha256'],ref['bytes']):
+                raise ValueError('ordered runtime continuation bytes')
+        result[path]=after
+    for step in runtime['steps']:
+        if (git('rev-list','--parents','-n','1',step['commit']).decode().split()!=[step['commit'],step['parent']]
+            or [row['path'] for row in step['updates']]!=names[:2]):
+            raise ValueError('ordered runtime continuation membership')
+        for row in step['updates']:
+            apply_runtime_step(row['path'],step,row['before'],row['after'])
+    for path in names[:2]:
+        history=git('log','--format=%H','--reverse',y['source_commit']+'..HEAD','--',path).decode().split()
+        if history!=[step['commit'] for step in runtime['steps']]:
+            raise ValueError('ordered runtime continuation history')
     _continue_select_density_sources(result, names[2:], env)
+    if [row['path'] for row in runtime['dependency_programs']]!=['scripts/sass-expected-snapshot-engine.mjs',*names[2:]]:
+        raise ValueError('ordered runtime dependency membership')
+    for program in runtime['dependency_programs']:
+        path,steps=program['path'],program['steps']
+        history=git('log','--format=%H','--reverse',program['base']+'..HEAD','--',path).decode().split()
+        if history!=[step['commit'] for step in steps]:
+            raise ValueError('ordered runtime dependency history')
+        for step in steps:
+            if git('rev-list','--parents','-n','1',step['commit']).decode().split()!=[step['commit'],step['parent']]:
+                raise ValueError('ordered runtime dependency parent')
+            apply_runtime_step(path,step,step['before'],step['after'])
     if (_ROOT/'scripts').is_symlink() or (_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').is_symlink():raise ValueError('linked successor helper')
     if hashlib.sha256((_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').read_bytes()).hexdigest()!='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981':raise ValueError('successor helper changed')
     return result
