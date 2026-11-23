@@ -109,8 +109,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(currentBatchPrograms.role,'current retained review and Sass verifier source continuations');
  assert.equal(currentBatchPrograms.source_only,true);
  assert.equal(currentBatchPrograms.release_admission_granted,false);
+ const packedLaunchersRef={path:'compatibility/rc/main-packed-sass-launcher-source-v1.json',
+  sha256:'ab7d2b0eef8357c197df42c8b6f8cd515a3d10b57a2bc2d95bbbd253d84ff0b8',bytes:4481};
+ const packedLaunchersRaw=physical(packedLaunchersRef.path);
+ check(packedLaunchersRaw,packedLaunchersRef);
+ const selectPath='scripts/select_program_transition_source_v2.py';
+ const selectUpdates=JSON.parse(packedLaunchersRaw).steps.flatMap(({parent,commit,updates})=>
+  updates.filter(({path})=>path===selectPath).map(update=>({...update,source_parent:parent,source_commit:commit})));
+ assert.equal(selectUpdates.length,1);
  const activeProgramSteps=new Map();
- for(const step of currentBatchPrograms.updates){
+ for(const step of [...currentBatchPrograms.updates,...selectUpdates]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
   assert.equal(after.path,path);
@@ -1103,7 +1111,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
-  testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef];
+  testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
