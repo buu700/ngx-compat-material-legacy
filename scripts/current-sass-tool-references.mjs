@@ -942,6 +942,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   appendComponentReview(['build-and-fixture',
    'c485068d897db64e1ba3780090acfbdf6caba9df64b12946ec6d2b1c70a1296a',1582,
    'Current main build, compiler and historical fixture source reviews',12]);
+  appendComponentReview(['scrolling-boundary',
+   'f80f9bec926c05537c031c9ac57a8ae69917e0bdeed3629f038b6921fab8b923',1786,
+   'Current scrolling peer and owned source boundary reviews',16]);
   const tooltipRuntimeStep=tooltipOwned.steps.at(-1),tooltipFixtureComparisons=new Map();
   const tooltipFixtures=tooltipRuntimeStep.evidence.filter(ref=>ref.path.startsWith('testing/overlay-inherited/'));
   assert.deepEqual(tooltipFixtures.map(ref=>ref.path),['testing/overlay-inherited/consumer.ts',
