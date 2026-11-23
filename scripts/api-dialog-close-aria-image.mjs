@@ -11,6 +11,12 @@ import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 
 export const API_DIALOG_CLOSE_ARIA_SHA =
   'fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad';
+export const DIALOG_CLOSE_ARIA_IMAGE = Object.freeze({
+  bundle: 'c1ec7a4cb30ce0b9e5174f0aec072bd6a2a10dd2becdba90c794b880a71b44d8',
+  sourceMap: '96b9a1fb751abcd6ccfddc7308106381ca633b7c7d6312f3581f24c93f9c4539',
+  sourceBefore: '07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a',
+  sourceAfter: 'c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d',
+});
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const directory = 'compatibility/rc/qualification/api-dialog-close-aria-v1';

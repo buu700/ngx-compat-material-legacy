@@ -5,6 +5,7 @@
  * MIT license; see LICENSE.
  */
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
+import {API_DIALOG_CLOSE_ARIA_SHA,DIALOG_CLOSE_ARIA_IMAGE} from './api-dialog-close-aria-image.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -13,7 +14,9 @@ import {isDeepStrictEqual} from 'node:util';
 import {originalCompilerFactoryContext,originalContextDi} from './api-original-factory-contexts.mjs';
 export const DIALOG_SERVICE_MODE_SYMBOL='legacy-dialog/primary/MatLegacyDialog';
 const sha=x=>createHash('sha256').update(x).digest('hex');
-const fileHash='02cbd08f4d1e656cbbfb08e80fa6dd9606222ace6e600b0f7b777642f17b03ac',mapHash='c24f325f2a9f9b1c50dd62fff06f9b192a74a0fd470e60a368aab25552a633be';
+const priorImage={bundle:'02cbd08f4d1e656cbbfb08e80fa6dd9606222ace6e600b0f7b777642f17b03ac',
+ sourceMap:'c24f325f2a9f9b1c50dd62fff06f9b192a74a0fd470e60a368aab25552a633be'};
+const dialogImage=subject=>subject?.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA?DIALOG_CLOSE_ARIA_IMAGE:priorImage;
 const flags=['optional','self','skipSelf','host'];
 const labels=['Overlay','Injector','Location','mat-dialog-default-options','mat-dialog-scroll-strategy','MatLegacyDialog','OverlayContainer','LEGACY_ANIMATION_MODE'];
 export function dialogServiceModeProfile(symbol){
@@ -33,6 +36,7 @@ export function observeDialogServiceMode(symbol,Type,owned,core,material,capture
  const profile=dialogServiceModeProfile(symbol);assert.ok(profile);assert.equal(Type,owned.dialog.MatLegacyDialog);
  assert.ok(artifactContext?.tarball,'dialog service mode requires the packed library');
  const subject=qualifyCombinedArtifactSubject(readFileSync(artifactContext.tarball),packageRoot);assert.ok(subject,'dialog service mode packed artifact differs');
+ const {bundle:fileHash,sourceMap:mapHash}=dialogImage(subject);
  const file=resolve(packageRoot,'fesm2022/ngx-compat-material-legacy-legacy-dialog.mjs'),bytes=readFileSync(file),mapBytes=readFileSync(file+'.map');
  assert.equal(sha(bytes),fileHash);assert.equal(sha(mapBytes),mapHash);
  const source=bytes.toString(),text=Function.prototype.toString.call(Type),base=Function.prototype.toString.call(Object.getPrototypeOf(Type));
@@ -70,6 +74,7 @@ export function dialogServiceModeProblems(row,artifactContext){
  const requests=row.runtime_requests;
  if(!Array.isArray(requests)||requests.length!==8||requests.some((q,i)=>!q||q.expected_ident!==original[i].ident||q.expected_spec!==original[i].spec||q.observed_label!==labels[i]||q.unresolved!==false||q.identity_matched!==(i!==7)||flags.some(f=>q[f]!==Boolean(original[i][f])||q['expected_'+f]!==Boolean(original[i][f]))))return ['dialog service original constructor inputs differ'];
  let packed=null;try{packed=artifactContext?.tarball&&qualifyCombinedArtifactSubject(readFileSync(artifactContext.tarball),artifactContext.packageRoot);}catch{}
+ const {bundle:fileHash,sourceMap:mapHash}=dialogImage(packed);
  if(!packed||row.factory_outcome!=='returned'||row.factory_returned_owned_instance!==true||row.factory_node_kind!=='element'||!x||!isDeepStrictEqual(x.profile,profile)||x.source?.artifact_sha256!==packed?.artifact_sha256||x.source?.file_sha256!==fileHash||x.source?.map_sha256!==mapHash||x.source?.owner_sha256!=='0f94d4afb4a3a8e55354e124c011b6a55d6f4b2f84917f5abc47289cd1f97915'||x.source?.base_sha256!=='febafe054918036fcd470faa74b34ca72dec307913a758433e3e82a49c81eb6e'||x.constructor_calls!==1||x.raw_mode!==null||x.stored_raw_mode!==true||x.node_owned_token!==true||x.owned_token_distinct!==true||x.old_token_requested!==false||x.old_only_provider_selects_owned!==false||!isDeepStrictEqual(x.request,{optional:true,self:false,skipSelf:false,host:false,unresolved:false})||!isDeepStrictEqual(x.behavior,{cases:['config-noop','config-browser','view-container-noop','config-precedes-view','manual-NoopAnimations','manual-BrowserAnimations'],public_open_cdk_boundary:true,borrowed_context_alive:true,borrowed_alive_after_service_teardown:true})||!isDeepStrictEqual(r.intentional_token_difference,{historical:'@angular/core#ANIMATION_MODULE_TYPE',actual:'@ngx-compat/material-legacy/legacy-core#LEGACY_ANIMATION_MODE',historical_provider_selects_actual:false,classification:'distinct owned legacy motion configuration'}))return ['dialog service owned-mode identity, behavior or lifetime evidence incomplete'];
  return [];
 }
