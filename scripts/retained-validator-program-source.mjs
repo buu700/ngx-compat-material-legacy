@@ -128,6 +128,33 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  verifyGit(buildContext.source_commit,[buildContext.after,...currentReview.support]);
  const archivedBefore=new Map([...metadata.transitions,consolidation.transitions[1]].map(row=>[row.path,row.after]));
  const latestRefs=new Map([[buildContext.path,buildContext.after]]);
+ const [identityPath, consolidationPath]=testLedgerPaths;
+ const laterProgramImages=new Map([
+  [identityPath,[
+   ['05018c417c5aa897886b4c935db5c34771bab62b','67ea248438ab9c47adaa65acacfb1ef2549d215e',
+    '38d8fc7726e8a81a498534163d5394c054de8f5e99b6c55551627a8e789bf543',54409,'959537d4bcfc5cfb8e2b36652c7b6dad27b62bed'],
+   ['66bb51eb2e93462e6b1981d4949081b2bdbcfa05','2332ad515c30d0975dfa63b0316ecf6b0b77484f',
+    'e533105ce25703e575ad6159295b36cb2f303b9a90ea33dac56dacda8cd73d6f',54439,'a5fbac98d2cf1491f9403559154a4e9747e801d1'],
+   ['e7b6696e8dc79df68561699e942cd045ff2d701f','5da83fb15087bd75d97ce36f8cd79c31b2b89085',
+    'c9ddf22757ec7bd685f86f1ef4891ed05ac8c83852aea296f9fad742e63db18c',54549,'9de636be01d28097aa14736e57fcc2319f10c3e8'],
+   ['5d65d87382e933b3a89f2e3d6bb7bb619a087d6e','83efc1f217a00783d09b5318ecde72184b2db6ee',
+    'cd4a17a7bc62931a5494f1d26fe94973ae953b44a2a7e73e4820466496dde57b',56180,'b7dc43edaca9388f902b6a44f3ea5ac3b8834436'],
+  ]],
+  [consolidationPath,[
+   ['67ea248438ab9c47adaa65acacfb1ef2549d215e','66bb51eb2e93462e6b1981d4949081b2bdbcfa05',
+    '3a61d34ff0ceb9f46e90cedf96963624ade3e57be02db428205eecbbacf6b558',21839,'f67ce0e37714fe0f249dafc9492cf82e24445967'],
+   ['2332ad515c30d0975dfa63b0316ecf6b0b77484f','0834de0ce554cdfa21be5716a07c97505f9f4cf5',
+    'e4e4afc3d6d46740b87d155d79d7fa35182c3214d691264d0fbb1821eaf99507',22236,'22bebc55b7312b981d75b8c953d1a711e5a924ed'],
+   ['5beddf1a0a0dc1a066e2f528972d4d5b023980f3','c97b0954ca32b41738835eafb058e888405293df',
+    'e201742da7f7b5fae478378a6cf97890261de1a26ff1d581b294fdd721709fd6',23160,'3b957d18483ea1b374b5f1dadb51e90df83bb0e0'],
+  ]],
+  [testImportPath,[
+   ['05018c417c5aa897886b4c935db5c34771bab62b','67ea248438ab9c47adaa65acacfb1ef2549d215e',
+    'd3fae7499c00e616b4a3724d55a0febc8de452fc25891bf95282ae75a6b41a53',21813,'2c4916508aaac930b429c2a6998c057cc8155e4f'],
+   ['e7b6696e8dc79df68561699e942cd045ff2d701f','5da83fb15087bd75d97ce36f8cd79c31b2b89085',
+    '86f418b0bf1168fbbbbde3413f2a3b8c5635b340b51327f57bbbfd6ff291c4ce',21875,'c8f59fae5fedc0ad8f7bd0a3ba2ffed886b54d0b'],
+  ]],
+ ]);
  for(const {path,steps:previousSteps} of latest.programs){
   const isIdentity = path === testLedgerPaths[0];
   const next = testLedger.programs.find(row=>row.path===path);
@@ -135,6 +162,10 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
   const currentUpdate = currentSteps.find(row=>row.path===path);
   const steps = [...previousSteps, ...(isIdentity ? [testLedger.tooltip_identity] : []), ...(next ? [next] : []),
    ...(layoutUpdate ? [layoutUpdate] : []), ...(currentUpdate ? [currentUpdate] : [])];
+  for(const [parent,commit,sha256,bytes,blob_oid] of laterProgramImages.get(path) ?? []){
+   steps.push({source_parent:parent,source_commit:commit,before:steps.at(-1).after,
+    after:{path,sha256,bytes,blob_oid}});
+  }
   const start=steps[0].source_parent;
   assert.deepEqual(git(['log','--format=%H','--reverse',start+'..HEAD','--',path]).toString().trim().split('\n'),
    steps.map(step=>step.source_commit));

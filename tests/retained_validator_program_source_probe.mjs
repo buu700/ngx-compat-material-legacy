@@ -6,7 +6,7 @@ import {dirname,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {retainedValidatorProgramSource as make} from '../scripts/retained-validator-program-source.mjs';
 const root=process.cwd(),physical=path=>readFileSync(join(root,path)),live=make({root,read:physical});
-assert.equal(live.transitions.length,3);assert.equal(live.bound.length,37);
+assert.equal(live.transitions.length,3);assert.equal(live.bound.length,41);
 const receipt=JSON.parse(physical('compatibility/rc/retained-validator-context-successor-149de.json'));
 const metadataReceipt=JSON.parse(physical('compatibility/rc/retained-validator-context-successor-a0b77.json'));
 const buildReceipt=JSON.parse(physical('compatibility/rc/retained-validator-build-context-successor-3ac.json'));
@@ -16,6 +16,11 @@ const currentReceipt=JSON.parse(physical(currentReceiptPath));
 const originalPacket=JSON.parse(physical('compatibility/rc/main-retained-validator-programs-v1.json'));
 const expectedPaths=new Set(['scripts/retained-validator-program-source.mjs','compatibility/rc/main-retained-validator-programs-v1.json',originalPacket.source_input.path,...originalPacket.programs.map(row=>row.path),...originalPacket.support.map(row=>row.path),'compatibility/rc/retained-validator-context-successor-4015.json','compatibility/rc/retained-validator-context-successor-149de.json','compatibility/rc/retained-validator-context-successor-a0b77.json','compatibility/rc/retained-validator-build-context-successor-3ac.json','compatibility/rc/retained-validator-consolidation-source-fd55-v1.json',...consolidationReceipt.support.map(row=>row.reference.path),...receipt.transitions.map(row=>row.path)]);
 for(const path of [currentReceiptPath,currentReceipt.product_context.path,...currentReceipt.programs.map(row=>row.path)]) expectedPaths.add(path);
+const buildProgramsPath='compatibility/rc/main-current-build-and-test-review-programs-v1.json';
+const buildPrograms=JSON.parse(physical(buildProgramsPath));
+for(const path of ['compatibility/rc/main-test-ledger-program-continuation-v1.json',
+ 'compatibility/rc/current-main-select-layout-program-source-v1.json',buildProgramsPath,
+ ...buildPrograms.support.map(ref=>ref.path)]) expectedPaths.add(path);
 assert.deepEqual(new Set(live.bound.map(row=>row.path)),expectedPaths);
 for(const row of live.transitions)for(const ref of [row.before,row.intermediate,row.current]){
  assert.deepEqual(live.qualifyMetadata(ref),row.current);
