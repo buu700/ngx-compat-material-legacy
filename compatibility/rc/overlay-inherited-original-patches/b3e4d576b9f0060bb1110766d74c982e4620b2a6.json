@@ -1,0 +1,161 @@
+{
+  "role": "main-only individual overlay source review",
+  "status": "reviewed",
+  "sha": "b3e4d576b9f0060bb1110766d74c982e4620b2a6",
+  "upstream_parent": "5d65f1dc4a719fd673b4d77f2f5bdba61d7ac523",
+  "final_disposition": "inherited",
+  "diff_sha256": "580dd5f09fe4b95b683372317390e7d584e99202a1540abbffcf7a452af282d9",
+  "patch_file": "compatibility/rc/overlay-inherited-original-patches/b3e4d576b9f0060bb1110766d74c982e4620b2a6.patch",
+  "files_and_hunks": [
+    {
+      "path": "src/cdk/overlay/overlay-directives.ts",
+      "hunks": [
+        "@@ -24,6 +24,7 @@ import {",
+        "@@ -112,6 +113,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+        "@@ -230,6 +232,15 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+        "@@ -335,6 +346,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {"
+      ]
+    },
+    {
+      "path": "tools/public_api_guard/cdk/overlay.md",
+      "hunks": [
+        "@@ -53,6 +53,8 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+        "@@ -65,6 +67,8 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+        "@@ -88,7 +92,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {"
+      ]
+    }
+  ],
+  "hunk_accounting": [
+    {
+      "path": "src/cdk/overlay/overlay-directives.ts",
+      "header": "@@ -24,6 +24,7 @@ import {",
+      "added_lines": [
+        "  booleanAttribute,"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay-directives.ts",
+      "header": "@@ -112,6 +113,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+      "added_lines": [
+        "  private _disposeOnNavigation = false;"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay-directives.ts",
+      "header": "@@ -230,6 +232,15 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+      "added_lines": [
+        "  /** Whether the overlay should be disposed of when the user goes backwards/forwards in history. */",
+        "  @Input({alias: 'cdkConnectedOverlayDisposeOnNavigation', transform: booleanAttribute})",
+        "  get disposeOnNavigation(): boolean {",
+        "    return this._disposeOnNavigation;",
+        "  }",
+        "  set disposeOnNavigation(value: boolean) {",
+        "    this._disposeOnNavigation = value;",
+        "  }",
+        ""
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay-directives.ts",
+      "header": "@@ -335,6 +346,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+      "added_lines": [
+        "      disposeOnNavigation: this.disposeOnNavigation,"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "tools/public_api_guard/cdk/overlay.md",
+      "header": "@@ -53,6 +53,8 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+      "added_lines": [
+        "    get disposeOnNavigation(): boolean;",
+        "    set disposeOnNavigation(value: boolean);"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "tools/public_api_guard/cdk/overlay.md",
+      "header": "@@ -65,6 +67,8 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+      "added_lines": [
+        "    static ngAcceptInputType_disposeOnNavigation: unknown;",
+        "    // (undocumented)"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "tools/public_api_guard/cdk/overlay.md",
+      "header": "@@ -88,7 +92,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {",
+      "added_lines": [
+        "    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkConnectedOverlay, \"[cdk-connected-overlay], [connected-overlay], [cdkConnectedOverlay]\", [\"cdkConnectedOverlay\"], { \"origin\": { \"alias\": \"cdkConnectedOverlayOrigin\"; \"required\": false; }; \"positions\": { \"alias\": \"cdkConnectedOverlayPositions\"; \"required\": false; }; \"positionStrategy\": { \"alias\": \"cdkConnectedOverlayPositionStrategy\"; \"required\": false; }; \"offsetX\": { \"alias\": \"cdkConnectedOverlayOffsetX\"; \"required\": false; }; \"offsetY\": { \"alias\": \"cdkConnectedOverlayOffsetY\"; \"required\": false; }; \"width\": { \"alias\": \"cdkConnectedOverlayWidth\"; \"required\": false; }; \"height\": { \"alias\": \"cdkConnectedOverlayHeight\"; \"required\": false; }; \"minWidth\": { \"alias\": \"cdkConnectedOverlayMinWidth\"; \"required\": false; }; \"minHeight\": { \"alias\": \"cdkConnectedOverlayMinHeight\"; \"required\": false; }; \"backdropClass\": { \"alias\": \"cdkConnectedOverlayBackdropClass\"; \"required\": false; }; \"panelClass\": { \"alias\": \"cdkConnectedOverlayPanelClass\"; \"required\": false; }; \"viewportMargin\": { \"alias\": \"cdkConnectedOverlayViewportMargin\"; \"required\": false; }; \"scrollStrategy\": { \"alias\": \"cdkConnectedOverlayScrollStrategy\"; \"required\": false; }; \"open\": { \"alias\": \"cdkConnectedOverlayOpen\"; \"required\": false; }; \"disableClose\": { \"alias\": \"cdkConnectedOverlayDisableClose\"; \"required\": false; }; \"transformOriginSelector\": { \"alias\": \"cdkConnectedOverlayTransformOriginOn\"; \"required\": false; }; \"hasBackdrop\": { \"alias\": \"cdkConnectedOverlayHasBackdrop\"; \"required\": false; }; \"lockPosition\": { \"alias\": \"cdkConnectedOverlayLockPosition\"; \"required\": false; }; \"flexibleDimensions\": { \"alias\": \"cdkConnectedOverlayFlexibleDimensions\"; \"required\": false; }; \"growAfterOpen\": { \"alias\": \"cdkConnectedOverlayGrowAfterOpen\"; \"required\": false; }; \"push\": { \"alias\": \"cdkConnectedOverlayPush\"; \"required\": false; }; \"disposeOnNavigation\": { \"alias\": \"cdkConnectedOverlayDisposeOnNavigation\"; \"required\": false; }; }, { \"backdropClick\": \"backdropClick\"; \"positionChange\": \"positionChange\"; \"attach\": \"attach\"; \"detach\": \"detach\"; \"overlayKeydown\": \"overlayKeydown\"; \"overlayOutsideClick\": \"overlayOutsideClick\"; }, never, never, true, never>;"
+      ],
+      "removed_lines": [
+        "    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkConnectedOverlay, \"[cdk-connected-overlay], [connected-overlay], [cdkConnectedOverlay]\", [\"cdkConnectedOverlay\"], { \"origin\": { \"alias\": \"cdkConnectedOverlayOrigin\"; \"required\": false; }; \"positions\": { \"alias\": \"cdkConnectedOverlayPositions\"; \"required\": false; }; \"positionStrategy\": { \"alias\": \"cdkConnectedOverlayPositionStrategy\"; \"required\": false; }; \"offsetX\": { \"alias\": \"cdkConnectedOverlayOffsetX\"; \"required\": false; }; \"offsetY\": { \"alias\": \"cdkConnectedOverlayOffsetY\"; \"required\": false; }; \"width\": { \"alias\": \"cdkConnectedOverlayWidth\"; \"required\": false; }; \"height\": { \"alias\": \"cdkConnectedOverlayHeight\"; \"required\": false; }; \"minWidth\": { \"alias\": \"cdkConnectedOverlayMinWidth\"; \"required\": false; }; \"minHeight\": { \"alias\": \"cdkConnectedOverlayMinHeight\"; \"required\": false; }; \"backdropClass\": { \"alias\": \"cdkConnectedOverlayBackdropClass\"; \"required\": false; }; \"panelClass\": { \"alias\": \"cdkConnectedOverlayPanelClass\"; \"required\": false; }; \"viewportMargin\": { \"alias\": \"cdkConnectedOverlayViewportMargin\"; \"required\": false; }; \"scrollStrategy\": { \"alias\": \"cdkConnectedOverlayScrollStrategy\"; \"required\": false; }; \"open\": { \"alias\": \"cdkConnectedOverlayOpen\"; \"required\": false; }; \"disableClose\": { \"alias\": \"cdkConnectedOverlayDisableClose\"; \"required\": false; }; \"transformOriginSelector\": { \"alias\": \"cdkConnectedOverlayTransformOriginOn\"; \"required\": false; }; \"hasBackdrop\": { \"alias\": \"cdkConnectedOverlayHasBackdrop\"; \"required\": false; }; \"lockPosition\": { \"alias\": \"cdkConnectedOverlayLockPosition\"; \"required\": false; }; \"flexibleDimensions\": { \"alias\": \"cdkConnectedOverlayFlexibleDimensions\"; \"required\": false; }; \"growAfterOpen\": { \"alias\": \"cdkConnectedOverlayGrowAfterOpen\"; \"required\": false; }; \"push\": { \"alias\": \"cdkConnectedOverlayPush\"; \"required\": false; }; }, { \"backdropClick\": \"backdropClick\"; \"positionChange\": \"positionChange\"; \"attach\": \"attach\"; \"detach\": \"detach\"; \"overlayKeydown\": \"overlayKeydown\"; \"overlayOutsideClick\": \"overlayOutsideClick\"; }, never, never, true, never>;"
+      ]
+    }
+  ],
+  "whole_patch_accounting": [
+    "The directive adds a default-false flag and a boolean-transformed input, passes it into OverlayConfig and exposes the directive input in the API guard.",
+    "Both inspected peers retain the declarative path. The 22.3 peer broadens the option to include a navigation mode while preserving true and false.",
+    "The legacy Select explicitly binds false to keep its historical panel lifecycle even if a surrounding dependency injector opts native overlays into disposal."
+  ],
+  "owned_and_peer_reachability": "Native declarative opt-in disposes an open overlay on browser history navigation. A native explicit opt-out and the packed legacy Select remain open. The packed Select closes and reopens under an ambient opt-in with its provider value preserved.",
+  "installed_peer_source_members": [
+    {
+      "tag": "v22.1.7",
+      "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "sha256": "866c1dc662423c1c2888ac6241351a9bf9ed773c865bc07dedc2759fec31ac76",
+      "bytes": 18818,
+      "path": "src/cdk/overlay/overlay-directives.ts"
+    },
+    {
+      "tag": "v22.3.0",
+      "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+      "sha256": "146c18a5462d18c15831e12549e7da88732409f3dafc3e7b4ee10e9952ea8c33",
+      "bytes": 19016,
+      "path": "src/cdk/overlay/overlay-directives.ts"
+    }
+  ],
+  "runtime_scope": "One packed main Chromium fixture with the current pinned CDK and strict AOT.",
+  "runtime_control": "Pass false through the native opt-in input and exercise the same browser back event. The primary native panel stays open and fails the navigation predicate.",
+  "source_only_boundaries": "Each full run must reexecute and retain both the browser baseline and the targeted control.",
+  "prior_disposition_source": {
+    "base_commit": "9be00b7baf32477b8e521305efa36273589566b9",
+    "ledger_path": "compatibility/f10/disposition-ledger/ledger.json",
+    "prior_entry_canonical_sha256": "0d74913f3ecfe67fb259ee225c8925ea810e9e65be01f824160e881b471fe6a7",
+    "prior_source_review": {
+      "path": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "sha256": "e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19",
+      "archive_path": "compatibility/rc/overlay-inherited-prior/e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19.json.gz",
+      "archive_sha256": "3ba3a7488795236f95fe099ec9b6c8dbe9445546e36e06073e1c8396b6391286",
+      "compression": "gzip"
+    }
+  },
+  "digest_provenance": {
+    "current_complete_patch": {
+      "path": "compatibility/rc/overlay-inherited-original-patches/b3e4d576b9f0060bb1110766d74c982e4620b2a6.patch",
+      "sha256": "580dd5f09fe4b95b683372317390e7d584e99202a1540abbffcf7a452af282d9",
+      "bytes": 7383,
+      "format": "git diff --full-index"
+    },
+    "prior_top_level_ledger_diff": {
+      "sha256": null,
+      "format_or_scope": "unknown historical top-level ledger digest"
+    },
+    "prior_mechanical_join_diff": null
+  },
+  "individual_proof": {
+    "proof_kind": "main-overlay-inherited-native",
+    "diff_sha256": "580dd5f09fe4b95b683372317390e7d584e99202a1540abbffcf7a452af282d9",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Reviewed the complete upstream patch, current installed peer implementation and packed consumer paths. Requires fresh Chromium observations with its corresponding fixture control.",
+    "reachable_behavior": {
+      "kind": "executed-delegation",
+      "id": "overlay-inherited-native/b3e4d576b9f0060bb1110766d74c982e4620b2a6"
+    }
+  }
+}

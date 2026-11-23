@@ -1,0 +1,146 @@
+{
+  "role": "main-only individual overlay source review",
+  "status": "reviewed",
+  "sha": "52720a368855b1fd2baaab8263341060a77a7173",
+  "upstream_parent": "76f2603b0dfb213b75fa3bb3d53225db63458a69",
+  "final_disposition": "inherited",
+  "diff_sha256": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3",
+  "patch_file": "compatibility/rc/overlay-inherited-original-patches/52720a368855b1fd2baaab8263341060a77a7173.patch",
+  "files_and_hunks": [
+    {
+      "path": "src/cdk/overlay/overlay-ref.ts",
+      "hunks": [
+        "@@ -51,6 +51,7 @@ export class OverlayRef implements PortalOutlet {",
+        "@@ -120,6 +121,10 @@ export class OverlayRef implements PortalOutlet {",
+        "@@ -240,6 +245,10 @@ export class OverlayRef implements PortalOutlet {",
+        "@@ -266,6 +275,7 @@ export class OverlayRef implements PortalOutlet {"
+      ]
+    },
+    {
+      "path": "src/cdk/overlay/overlay.spec.ts",
+      "hunks": [
+        "@@ -495,6 +495,13 @@ describe('Overlay', () => {"
+      ]
+    }
+  ],
+  "hunk_accounting": [
+    {
+      "path": "src/cdk/overlay/overlay-ref.ts",
+      "header": "@@ -51,6 +51,7 @@ export class OverlayRef implements PortalOutlet {",
+      "added_lines": [
+        "  private _disposed: boolean;"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay-ref.ts",
+      "header": "@@ -120,6 +121,10 @@ export class OverlayRef implements PortalOutlet {",
+      "added_lines": [
+        "    if (this._disposed) {",
+        "      return null;",
+        "    }",
+        ""
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay-ref.ts",
+      "header": "@@ -240,6 +245,10 @@ export class OverlayRef implements PortalOutlet {",
+      "added_lines": [
+        "    if (this._disposed) {",
+        "      return;",
+        "    }",
+        ""
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay-ref.ts",
+      "header": "@@ -266,6 +275,7 @@ export class OverlayRef implements PortalOutlet {",
+      "added_lines": [
+        "    this._disposed = true;"
+      ],
+      "removed_lines": []
+    },
+    {
+      "path": "src/cdk/overlay/overlay.spec.ts",
+      "header": "@@ -495,6 +495,13 @@ describe('Overlay', () => {",
+      "added_lines": [
+        "  it('should do nothing when trying to attach a disposed overlay', () => {",
+        "    const overlayRef = createOverlayRef(injector);",
+        "    overlayRef.dispose();",
+        "    overlayRef.attach(componentPortal);",
+        "    expect(document.querySelector('.cdk-overlay-pane')).toBeFalsy();",
+        "  });",
+        ""
+      ],
+      "removed_lines": []
+    }
+  ],
+  "whole_patch_accounting": [
+    "The OverlayRef checks the disposed bit before attaching and returns null. The disposal routine checks and sets the bit and repeats safely.",
+    "The added upstream test exercises a disposed reference and verifies no pane content. The browser consumer also attaches on a fresh reference and verifies cleanup."
+  ],
+  "owned_and_peer_reachability": "The public attach call on a disposed CDK OverlayRef returns null and adds no pane content. The fresh-ref control attaches the templated content, allowing detection of a failure to attach, and removes it on disposal.",
+  "installed_peer_source_members": [
+    {
+      "tag": "v22.1.7",
+      "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "sha256": "5e3ddf75c846d2a83ddd3fed0a4badab6273fa45d167b3d81e843ca4ee987d9b",
+      "bytes": 20041,
+      "path": "src/cdk/overlay/overlay-ref.ts"
+    },
+    {
+      "tag": "v22.3.0",
+      "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+      "sha256": "19255250d6652cd9cc81932377f5a561461511c1a14f4fa700785575347922be",
+      "bytes": 20608,
+      "path": "src/cdk/overlay/overlay-ref.ts"
+    }
+  ],
+  "runtime_scope": "One packed main Chromium fixture with the current pinned CDK and strict AOT.",
+  "runtime_control": "Skip disposal before the controlled attach. The portal renders and the disposed-ref predicate rejects the run.",
+  "source_only_boundaries": "Each full run must reexecute and retain both the browser baseline and the targeted control.",
+  "prior_disposition_source": {
+    "base_commit": "9be00b7baf32477b8e521305efa36273589566b9",
+    "ledger_path": "compatibility/f10/disposition-ledger/ledger.json",
+    "prior_entry_canonical_sha256": "3c6775e2bd4097c4d3bc98a1f606b918cc51708f74a96eb329acfe31ec79f850",
+    "prior_source_review": {
+      "path": "compatibility/f10/disposition-ledger/evidence/mechanical/52720a368855b1fd2baaab8263341060a77a7173.json",
+      "sha256": "e93c8cd6c04c39ef0eae6ff5b02b8452b3517ea9faadfda1dfa115eefe1a6370",
+      "archive_path": "compatibility/rc/overlay-inherited-prior/e93c8cd6c04c39ef0eae6ff5b02b8452b3517ea9faadfda1dfa115eefe1a6370.json.gz",
+      "archive_sha256": "6db75f825ab2b4864e6b3276b4fc9bc2224b0f6c0db2c3e193a29e8c1546fdb5",
+      "compression": "gzip"
+    }
+  },
+  "digest_provenance": {
+    "current_complete_patch": {
+      "path": "compatibility/rc/overlay-inherited-original-patches/52720a368855b1fd2baaab8263341060a77a7173.patch",
+      "sha256": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3",
+      "bytes": 2239,
+      "format": "git diff --full-index"
+    },
+    "prior_top_level_ledger_diff": {
+      "sha256": "1837b3b74ad7be3b3925abf1e9262cee04e92a72873745765a3b2fb81c0dfe16",
+      "format_or_scope": "unknown historical top-level ledger digest"
+    },
+    "prior_mechanical_join_diff": {
+      "path": "compatibility/rc/overlay-inherited-prior/52720a368855b1fd2baaab8263341060a77a7173.full-index.diff",
+      "sha256": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3",
+      "format": "git diff --full-index"
+    }
+  },
+  "individual_proof": {
+    "proof_kind": "main-overlay-inherited-native",
+    "diff_sha256": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Reviewed the complete upstream patch, current installed peer implementation and packed consumer paths. Requires fresh Chromium observations with its corresponding fixture control.",
+    "reachable_behavior": {
+      "kind": "executed-delegation",
+      "id": "overlay-inherited-native/52720a368855b1fd2baaab8263341060a77a7173"
+    }
+  }
+}

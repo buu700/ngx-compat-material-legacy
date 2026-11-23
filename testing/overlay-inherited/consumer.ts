@@ -10,7 +10,7 @@ import {Component, ElementRef, Injector, NgModule, NgZone, TemplateRef, ViewChil
 import {BrowserModule} from '@angular/platform-browser';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
-import {Overlay, OverlayModule, CdkConnectedOverlay, OVERLAY_DEFAULT_CONFIG, createOverlayRef} from '@angular/cdk/overlay';
+import {Overlay, OverlayModule, CdkConnectedOverlay, CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG, OVERLAY_DEFAULT_CONFIG, createOverlayRef} from '@angular/cdk/overlay';
 import {TemplatePortal} from '@angular/cdk/portal';
 import {ScrollDispatcher} from '@angular/cdk/scrolling';
 import {Subject} from 'rxjs';
@@ -38,15 +38,114 @@ class DirectiveGlobal { show=signal(false); @ViewChild(CdkConnectedOverlay) over
 class DirectiveNull { show=signal(false); @ViewChild(CdkConnectedOverlay) overlay!:CdkConnectedOverlay; @ViewChild('anchor',{read:ElementRef}) anchor!:ElementRef<HTMLElement>; }
 @Component({standalone:false,selector:'directive-default',template:`<button cdkOverlayOrigin #origin="cdkOverlayOrigin" #anchor>Default</button><ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="show()" ><div>Default content</div></ng-template>`})
 class DirectiveDefault { show=signal(false); @ViewChild(CdkConnectedOverlay) overlay!:CdkConnectedOverlay; @ViewChild('anchor',{read:ElementRef}) anchor!:ElementRef<HTMLElement>; }
+const navigationDefaults = Object.freeze({disposeOnNavigation: true});
+@Component({
+ standalone: false,
+ selector: 'overlay-lifecycle',
+ providers: [{provide: CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG, useValue: navigationDefaults}],
+ template: `
+   <button cdkOverlayOrigin #origin="cdkOverlayOrigin">Navigation origin</button>
+   <ng-template cdkConnectedOverlay
+     [cdkConnectedOverlayOrigin]="origin"
+     [cdkConnectedOverlayOpen]="opened()"
+     [cdkConnectedOverlayUsePopover]="null"
+     [cdkConnectedOverlayDisposeOnNavigation]="navigationOption">
+     <span id="dispose-on-history">Dispose on navigation</span>
+   </ng-template>
+   <ng-template cdkConnectedOverlay
+     [cdkConnectedOverlayOrigin]="origin"
+     [cdkConnectedOverlayOpen]="opened()"
+     [cdkConnectedOverlayUsePopover]="null"
+     [cdkConnectedOverlayDisposeOnNavigation]="false">
+     <span id="keep-on-history">Keep on navigation</span>
+   </ng-template>
+   <mat-select aria-label="Select for navigation">
+     <mat-option value="one">One</mat-option>
+   </mat-select>
+   <ng-template #portal><span id="lifecycle-portal-value">Portal content</span></ng-template>
+ `,
+})
+class OverlayLifecycle {
+ readonly opened = signal(false);
+ readonly navigationOption = fault === 'navigation-dispose' ? false : '';
+ private readonly overlay = inject(Overlay);
+ private readonly view = inject(ViewContainerRef);
+ private readonly navigationConfig = inject(CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG);
+ @ViewChild(MatLegacySelect) select!: MatLegacySelect;
+ @ViewChild('portal') portal!: TemplateRef<unknown>;
+
+ async observeNavigation() {
+  const attached = () => ({
+   nativeOptIn: document.getElementById('dispose-on-history') !== null,
+   nativeOptOut: document.getElementById('keep-on-history') !== null,
+   legacyOpen: this.select.panelOpen,
+   legacyPanel: document.getElementById(this.select.id + '-panel') !== null,
+  });
+  this.opened.set(true);
+  this.select.open();
+  await wait(100);
+  const before = attached();
+
+  history.pushState({}, '', '/overlay-navigation');
+  const navigation = new Promise<void>((resolve, reject) => {
+   const listener = () => {
+    clearTimeout(timeout);
+    resolve();
+   };
+   const timeout = setTimeout(() => {
+    window.removeEventListener('popstate', listener);
+    reject(new Error('overlay history event timed out'));
+   }, 2000);
+   window.addEventListener('popstate', listener, {once: true});
+  });
+  history.back();
+  await navigation;
+  await wait(100);
+  const after = attached();
+
+  this.opened.set(false);
+  this.select.close();
+  await wait(100);
+  const closed = attached();
+  this.select.open();
+  await wait(100);
+  const reopened = attached();
+  this.select.close();
+  await wait(100);
+  const providerUnchanged = this.navigationConfig === navigationDefaults && this.navigationConfig.disposeOnNavigation === true;
+  return {before, after, closed, reopened, providerUnchanged};
+ }
+
+ observeDisposal() {
+  const containsPortal = () => document.getElementById('lifecycle-portal-value') !== null;
+  const disposed = this.overlay.create({usePopover: false});
+  if (fault !== 'disposed-attach') {
+   disposed.dispose();
+  }
+  const rejected = disposed.attach(new TemplatePortal(this.portal, this.view)) === null;
+  const deadAttached = disposed.hasAttached();
+  const deadContent = containsPortal();
+  disposed.dispose();
+  disposed.dispose();
+
+  const fresh = this.overlay.create({usePopover: false});
+  fresh.attach(new TemplatePortal(this.portal, this.view));
+  const freshContent = containsPortal();
+  fresh.dispose();
+  return {rejected, deadAttached, deadContent, freshContent, removedAfterDispose: !containsPortal()};
+ }
+}
+
 @Component({standalone:false,selector:'probe-root',template:`
 <div #scrollbox id="scrollbox" style="width:180px;height:120px;overflow:auto;position:relative;margin:100px;border:1px solid black"><div style="height:600px"><button #anchor id="anchor" style="margin-top:55px" matTooltip="clip-test" matTooltipPosition="below">origin</button></div></div>
-<tooltip-preference-off></tooltip-preference-off><select-off></select-off><directive-inline></directive-inline><directive-global></directive-global><directive-null></directive-null><directive-default></directive-default><button #outside id="outside">outside</button><ng-template #content><div id="pane-content" style="width:60px;height:30px">contents</div></ng-template>`})
+<tooltip-preference-off></tooltip-preference-off><select-off></select-off><directive-inline></directive-inline><directive-global></directive-global><directive-null></directive-null><directive-default></directive-default><overlay-lifecycle></overlay-lifecycle><button #outside id="outside">outside</button><ng-template #content><div id="pane-content" style="width:60px;height:30px">contents</div></ng-template>`})
 class ProbeRoot {
  @ViewChild('scrollbox',{read:ElementRef}) box!:ElementRef<HTMLElement>;
  @ViewChild('anchor',{read:ElementRef}) origin!:ElementRef<HTMLElement>;
  @ViewChild(MatLegacyTooltip) tooltip!:MatLegacyTooltip;
  @ViewChild(TooltipPreferenceOff) tooltipOff!:TooltipPreferenceOff;
  @ViewChild(SelectOff) selectOff!:SelectOff;
+ @ViewChild(OverlayLifecycle) lifecycle!:OverlayLifecycle;
  @ViewChild(DirectiveInline) directive!:DirectiveInline;
  @ViewChild(DirectiveGlobal) global!:DirectiveGlobal; @ViewChild(DirectiveNull) nullDir!:DirectiveNull; @ViewChild(DirectiveDefault) defaultDir!:DirectiveDefault;
  @ViewChild('content',{read:TemplateRef}) content!:TemplateRef<unknown>;
@@ -132,8 +231,11 @@ class ProbeRoot {
   this.selectOff.select.open();await wait(100);const selectPanel=document.querySelector('.mat-select-panel');const selectHost=selectPanel?.closest('.cdk-overlay-connected-position-bounding-box');out.selectOff={open:this.selectOff.select.panelOpen,panel:!!selectPanel,popover:!!selectPanel?.closest('[popover]'),container:!!selectPanel?.closest('.cdk-overlay-container'),host:!!selectHost};this.selectOff.select.close();await wait(100);
   const child=Injector.create({parent:this.injector,providers:[{provide:OVERLAY_DEFAULT_CONFIG,useValue:{usePopover:fault==='optout'}}]});const off=createOverlayRef(child,{});off.attach(new TemplatePortal(this.content,this.vcr));out.popoverOff={config:off.getConfig().usePopover,attribute:off.hostElement.getAttribute('popover'),inContainer:!!off.hostElement.closest('.cdk-overlay-container')};off.dispose();
   const make=(loc:'global'|'inline')=>{const pos=this.overlay.position().flexibleConnectedTo(this.origin).withPopoverLocation(fault==='location'&&loc==='inline'?'global':loc).withPositions([{originX:'start',originY:'bottom',overlayX:'start',overlayY:'top'}]);const o=createOverlayRef(this.injector,{positionStrategy:pos,usePopover:true});o.attach(new TemplatePortal(this.content,this.vcr));const v={location:loc,config:o.getConfig().usePopover,attribute:o.hostElement.getAttribute('popover'),inContainer:!!o.hostElement.closest('.cdk-overlay-container'),adjacent:this.origin.nativeElement.nextElementSibling===o.hostElement};o.dispose();return v};
-  out.popover={supported:'showPopover' in document.body,global:make('global'),inline:make('inline')};this.directive.show.set(true);await wait(100);const directiveHost=this.directive.overlay.overlayRef?.hostElement;out.directiveInline={attribute:directiveHost?.getAttribute('popover')??null,inContainer:!!directiveHost?.closest('.cdk-overlay-container'),adjacent:this.directive.anchor.nativeElement.nextElementSibling===directiveHost};this.directive.show.set(false);await wait(40);for(const d of [this.global,this.nullDir,this.defaultDir])d.show.set(true);await wait(100);const view=(d:DirectiveGlobal|DirectiveNull|DirectiveDefault)=>{const h=d.overlay.overlayRef?.hostElement;return {popover:h?.getAttribute('popover')??null,inContainer:!!h?.closest('.cdk-overlay-container'),adjacent:d.anchor.nativeElement.nextElementSibling===h}};out.directiveVariants={global:view(this.global),null:view(this.nullDir),default:view(this.defaultDir)};for(const d of [this.global,this.nullDir,this.defaultDir])d.show.set(false);await wait(40);sub.unsubscribe();this.dispatcher.deregister(target);out.customTarget.removed=!this.dispatcher.getAncestorScrollContainers(this.origin).includes(target);events.complete();return out;
+  out.popover={supported:'showPopover' in document.body,global:make('global'),inline:make('inline')};this.directive.show.set(true);await wait(100);const directiveHost=this.directive.overlay.overlayRef?.hostElement;out.directiveInline={attribute:directiveHost?.getAttribute('popover')??null,inContainer:!!directiveHost?.closest('.cdk-overlay-container'),adjacent:this.directive.anchor.nativeElement.nextElementSibling===directiveHost};this.directive.show.set(false);await wait(40);for(const d of [this.global,this.nullDir,this.defaultDir])d.show.set(true);await wait(100);const view=(d:DirectiveGlobal|DirectiveNull|DirectiveDefault)=>{const h=d.overlay.overlayRef?.hostElement;return {popover:h?.getAttribute('popover')??null,inContainer:!!h?.closest('.cdk-overlay-container'),adjacent:d.anchor.nativeElement.nextElementSibling===h}};out.directiveVariants={global:view(this.global),null:view(this.nullDir),default:view(this.defaultDir)};for(const d of [this.global,this.nullDir,this.defaultDir])d.show.set(false);await wait(40);sub.unsubscribe();this.dispatcher.deregister(target);out.customTarget.removed=!this.dispatcher.getAncestorScrollContainers(this.origin).includes(target);events.complete();
+  out.navigationLifecycle = await this.lifecycle.observeNavigation();
+  out.disposedOverlay = this.lifecycle.observeDisposal();
+  return out;
  }
 }
-@NgModule({imports:[BrowserModule,OverlayModule,MatLegacyTooltipModule,MatLegacySelectModule],declarations:[ProbeRoot,TooltipPreferenceOff,SelectOff,DirectiveInline,DirectiveGlobal,DirectiveNull,DirectiveDefault],providers:[{provide:MATERIAL_ANIMATIONS,useValue:{animationsDisabled:true}}],bootstrap:[ProbeRoot]})class AppModule{}
+@NgModule({imports:[BrowserModule,OverlayModule,MatLegacyTooltipModule,MatLegacySelectModule],declarations:[ProbeRoot,TooltipPreferenceOff,SelectOff,DirectiveInline,DirectiveGlobal,DirectiveNull,DirectiveDefault,OverlayLifecycle],providers:[{provide:MATERIAL_ANIMATIONS,useValue:{animationsDisabled:true}}],bootstrap:[ProbeRoot]})class AppModule{}
 platformBrowserDynamic().bootstrapModule(AppModule,{applicationProviders:[provideZoneChangeDetection()]}).catch(e=>document.body.textContent=String(e));

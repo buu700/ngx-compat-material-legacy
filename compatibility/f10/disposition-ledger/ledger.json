@@ -14178,13 +14178,13 @@
       "bucket": "behavior-semantic",
       "subject": "feat(cdk/overlay): add disposeOnNavigation (#27672)",
       "final_disposition": "inherited",
-      "reason": "The patch adds cdkConnectedOverlayDisposeOnNavigation on CdkConnectedOverlay and passes it into the overlay config. This package does not define that directive. The owned select template binds other cdkConnectedOverlay inputs and does not set disposeOnNavigation. That binding was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Native declarative opt-in disposes an open overlay on browser history navigation. A native explicit opt-out and the packed legacy Select remain open. The packed Select closes and reopens under an ambient opt-in with its provider value preserved.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/overlay/overlay-directives.ts",
         "tools/public_api_guard/cdk/overlay.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/rc/overlay-inherited-original-patches/b3e4d576b9f0060bb1110766d74c982e4620b2a6.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -14201,7 +14201,51 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "580dd5f09fe4b95b683372317390e7d584e99202a1540abbffcf7a452af282d9",
+      "individual_proof": {
+        "proof_kind": "main-overlay-inherited-native",
+        "diff_sha256": "580dd5f09fe4b95b683372317390e7d584e99202a1540abbffcf7a452af282d9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Reviewed the complete upstream patch, current installed peer implementation and packed consumer paths. Requires fresh Chromium observations with its corresponding fixture control.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-inherited-native/b3e4d576b9f0060bb1110766d74c982e4620b2a6"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "b3e4d576b9f0060bb1110766d74c982e4620b2a6",
+        "bucket": "behavior-semantic",
+        "subject": "feat(cdk/overlay): add disposeOnNavigation (#27672)",
+        "final_disposition": "inherited",
+        "reason": "The patch adds cdkConnectedOverlayDisposeOnNavigation on CdkConnectedOverlay and passes it into the overlay config. This package does not define that directive. The owned select template binds other cdkConnectedOverlay inputs and does not set disposeOnNavigation. That binding was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/overlay-directives.ts",
+          "tools/public_api_guard/cdk/overlay.md"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
     },
     {
       "sha": "09433fb436bc1b6b426f388b9cac740df01e8391",
@@ -146122,19 +146166,55 @@
         "src/cdk/overlay/overlay-ref.ts",
         "src/cdk/overlay/overlay.spec.ts"
       ],
-      "diff_sha256": "1837b3b74ad7be3b3925abf1e9262cee04e92a72873745765a3b2fb81c0dfe16",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/52720a368855b1fd2baaab8263341060a77a7173.json",
+      "diff_sha256": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3",
+      "evidence_report": "compatibility/rc/overlay-inherited-original-patches/52720a368855b1fd2baaab8263341060a77a7173.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-ref.ts changes `private _disposed: boolean;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The public attach call on a disposed CDK OverlayRef returns null and adds no pane content. The fresh-ref control attaches the templated content, allowing detection of a failure to attach, and removes it on disposal.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-inherited-native",
+        "diff_sha256": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Reviewed the complete upstream patch, current installed peer implementation and packed consumer paths. Requires fresh Chromium observations with its corresponding fixture control.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-inherited-native/52720a368855b1fd2baaab8263341060a77a7173"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "52720a368855b1fd2baaab8263341060a77a7173",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): error when attempting to attach disposed overlay (#32489)",
+        "files": [
+          "src/cdk/overlay/overlay-ref.ts",
+          "src/cdk/overlay/overlay.spec.ts"
+        ],
+        "diff_sha256": "1837b3b74ad7be3b3925abf1e9262cee04e92a72873745765a3b2fb81c0dfe16",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/52720a368855b1fd2baaab8263341060a77a7173.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/overlay-ref.ts changes `private _disposed: boolean;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
       }
     },
     {

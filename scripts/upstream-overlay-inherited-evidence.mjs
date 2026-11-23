@@ -20,9 +20,29 @@ const subjects=new Map([
  ['0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af','541e6727c4a5a503e9428fcfbef77b4328548432af9e8e8c64991b6c75f7ed62'],
  ['1a92e22eff7728d92b6af8834701f78acbb4d2cc','34aee1bf21f21f4db87cbb3990b91ea085aefe5f1994feeee78de05ebd6cb125'],
  ['332f78607b409c7158e7153ef0ed044a09922a99','1a463d477de46328dd43376f37836e6fe86063ecf98509f8b4cb8757b16d9b30'],
+ ['b3e4d576b9f0060bb1110766d74c982e4620b2a6','580dd5f09fe4b95b683372317390e7d584e99202a1540abbffcf7a452af282d9'],
+ ['52720a368855b1fd2baaab8263341060a77a7173','d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3'],
 ]);
-const priorRecords={"01cc6f3265903cc6c3a58ea4ae5e03c917597e8f":{"row":"11708f4e0ba678f56a04bb5364a2548089a579cbdf069b2305257834152fbbc1","report":"compatibility/rc/reports/behavior-semantic-one-diff.json","reportHash":"e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19","archiveHash":"3ba3a7488795236f95fe099ec9b6c8dbe9445546e36e06073e1c8396b6391286","fullIndex":null},"09df51d8ebb86a3ee76614b6775dd62136660567":{"row":"be751701969bcf447ecc9cbeca97b35d1e36dd7f3ed045092c4494cba9cad450","report":"compatibility/rc/reports/behavior-semantic-one-diff.json","reportHash":"e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19","archiveHash":"3ba3a7488795236f95fe099ec9b6c8dbe9445546e36e06073e1c8396b6391286","fullIndex":null},"1a92e22eff7728d92b6af8834701f78acbb4d2cc":{"row":"1b11eeae192974d074caa048ff39712f3e9251b9d0f42259610900e0fa6f3a83","report":"compatibility/f10/disposition-ledger/evidence/mechanical/1a92e22eff7728d92b6af8834701f78acbb4d2cc.json","reportHash":"a9007f8ef7362456ae03f36040a306c4ebf8602780a5a3cf15c9b1275939fed7","archiveHash":"5530ec4c4f0b21e1511ddffe79d0239b89f2af666f4ffc3ce9e305a533683b07","fullIndex":"7f40795487c54605b6d5d8ce79c18b91f85a35e9685f1550b5920f586dc81ae5"},"0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af":{"row":"1f5b32698194e39c9515bb202abde49459c9bc32ada5ffd88ba0da8da395f3ce","report":"compatibility/f10/disposition-ledger/evidence/mechanical/0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af.json","reportHash":"39eb2ef1d85fe7d60a05839efccfc812fa3aec79c78d587d74f582da29a8acb6","archiveHash":"13df1f786fb1276427d44eca1a061bd09d55235b68f03161526e9b6e4a6984bc","fullIndex":"5b8935eaf66f279b4b8900a56261fa633f169567834ed73de6f4ddb695aa64b8"},"332f78607b409c7158e7153ef0ed044a09922a99":{"row":"2251eb4f0bea36ed8fa722052761434f3da8efb44bbf34c21a670708cb842bac","report":"compatibility/f10/disposition-ledger/evidence/mechanical/332f78607b409c7158e7153ef0ed044a09922a99.json","reportHash":"d613860761b355b4b1e72581471c6feb02ced6b9da1d83094029d98dab9d77c2","archiveHash":"fccd0a767f936703fc10714fe9f6caf0aab352771a4b0cf17c28ce501fdac071","fullIndex":"d9d7ddeaadbedb1893fe74224c0d3f93737773409d18f7b4a003e74a83a6caef"}};
-const reviewHashes={"01cc6f3265903cc6c3a58ea4ae5e03c917597e8f":"e66aef6f146da66a77f43458ad079027328809503d6bf8d4350b8c7f779d6672","09df51d8ebb86a3ee76614b6775dd62136660567":"f64783c8002853a126a622a48c0df2780d4f6087ae3671c1f9b6a7dcc19fabbc","0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af":"3346b3df732ff536464903bb0f4e13b92582f9c5ff87ac67614d554878d2b4af","1a92e22eff7728d92b6af8834701f78acbb4d2cc":"89857559bbae2fb80eab3b3aa6dd0887dba59cb4477548463d245d4a96259664","332f78607b409c7158e7153ef0ed044a09922a99":"376bc6ddb9fc55199de827f4f680e02c31240b64e44497e24e7985b1cfca6c97"};
+const priorRecords={"01cc6f3265903cc6c3a58ea4ae5e03c917597e8f":{"row":"11708f4e0ba678f56a04bb5364a2548089a579cbdf069b2305257834152fbbc1","report":"compatibility/rc/reports/behavior-semantic-one-diff.json","reportHash":"e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19","archiveHash":"3ba3a7488795236f95fe099ec9b6c8dbe9445546e36e06073e1c8396b6391286","fullIndex":null},"09df51d8ebb86a3ee76614b6775dd62136660567":{"row":"be751701969bcf447ecc9cbeca97b35d1e36dd7f3ed045092c4494cba9cad450","report":"compatibility/rc/reports/behavior-semantic-one-diff.json","reportHash":"e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19","archiveHash":"3ba3a7488795236f95fe099ec9b6c8dbe9445546e36e06073e1c8396b6391286","fullIndex":null},"1a92e22eff7728d92b6af8834701f78acbb4d2cc":{"row":"1b11eeae192974d074caa048ff39712f3e9251b9d0f42259610900e0fa6f3a83","report":"compatibility/f10/disposition-ledger/evidence/mechanical/1a92e22eff7728d92b6af8834701f78acbb4d2cc.json","reportHash":"a9007f8ef7362456ae03f36040a306c4ebf8602780a5a3cf15c9b1275939fed7","archiveHash":"5530ec4c4f0b21e1511ddffe79d0239b89f2af666f4ffc3ce9e305a533683b07","fullIndex":"7f40795487c54605b6d5d8ce79c18b91f85a35e9685f1550b5920f586dc81ae5"},"0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af":{"row":"1f5b32698194e39c9515bb202abde49459c9bc32ada5ffd88ba0da8da395f3ce","report":"compatibility/f10/disposition-ledger/evidence/mechanical/0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af.json","reportHash":"39eb2ef1d85fe7d60a05839efccfc812fa3aec79c78d587d74f582da29a8acb6","archiveHash":"13df1f786fb1276427d44eca1a061bd09d55235b68f03161526e9b6e4a6984bc","fullIndex":"5b8935eaf66f279b4b8900a56261fa633f169567834ed73de6f4ddb695aa64b8"},"332f78607b409c7158e7153ef0ed044a09922a99":{"row":"2251eb4f0bea36ed8fa722052761434f3da8efb44bbf34c21a670708cb842bac","report":"compatibility/f10/disposition-ledger/evidence/mechanical/332f78607b409c7158e7153ef0ed044a09922a99.json","reportHash":"d613860761b355b4b1e72581471c6feb02ced6b9da1d83094029d98dab9d77c2","archiveHash":"fccd0a767f936703fc10714fe9f6caf0aab352771a4b0cf17c28ce501fdac071","fullIndex":"d9d7ddeaadbedb1893fe74224c0d3f93737773409d18f7b4a003e74a83a6caef"},
+ "b3e4d576b9f0060bb1110766d74c982e4620b2a6":{
+   "row": "0d74913f3ecfe67fb259ee225c8925ea810e9e65be01f824160e881b471fe6a7",
+   "report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+   "reportHash": "e407a0c71f67a8a85a8dc7b887a5e37349915549e34ac720783072fa7729be19",
+   "archiveHash": "3ba3a7488795236f95fe099ec9b6c8dbe9445546e36e06073e1c8396b6391286",
+   "fullIndex": null
+ },
+ "52720a368855b1fd2baaab8263341060a77a7173":{
+   "row": "3c6775e2bd4097c4d3bc98a1f606b918cc51708f74a96eb329acfe31ec79f850",
+   "report": "compatibility/f10/disposition-ledger/evidence/mechanical/52720a368855b1fd2baaab8263341060a77a7173.json",
+   "reportHash": "e93c8cd6c04c39ef0eae6ff5b02b8452b3517ea9faadfda1dfa115eefe1a6370",
+   "archiveHash": "6db75f825ab2b4864e6b3276b4fc9bc2224b0f6c0db2c3e193a29e8c1546fdb5",
+   "fullIndex": "d48606a66012b27c5ce537e62f6168f39a41afa5d37f5d847fcd3f2f402481f3"
+ }
+};
+const reviewHashes={"01cc6f3265903cc6c3a58ea4ae5e03c917597e8f":"e66aef6f146da66a77f43458ad079027328809503d6bf8d4350b8c7f779d6672","09df51d8ebb86a3ee76614b6775dd62136660567":"f64783c8002853a126a622a48c0df2780d4f6087ae3671c1f9b6a7dcc19fabbc","0ca0c3112c762f449673f5cc1f3f4d7e8e3c20af":"3346b3df732ff536464903bb0f4e13b92582f9c5ff87ac67614d554878d2b4af","1a92e22eff7728d92b6af8834701f78acbb4d2cc":"89857559bbae2fb80eab3b3aa6dd0887dba59cb4477548463d245d4a96259664","332f78607b409c7158e7153ef0ed044a09922a99":"376bc6ddb9fc55199de827f4f680e02c31240b64e44497e24e7985b1cfca6c97",
+ "b3e4d576b9f0060bb1110766d74c982e4620b2a6":"5bdd45afd07c08bf161a01abb820e6eb44ff5ffc3ebc805a69272c5906649209",
+ "52720a368855b1fd2baaab8263341060a77a7173":"024602c35f8be7915b7173f0310871c94b3e703605c8be84328b4c331391b430"
+};
 const members=new Map([
  ['scripts/overlay-inherited-archive.mjs','5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4'],
  ['scripts/inherited-native-profiles.mjs','428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4'],
@@ -36,8 +56,8 @@ const members=new Map([
  ['compatibility/rc/main-overlay-current-owned-caller-source-v1.json','444d8f2240f9520215ad6385f53b143d90ec7ec3595a02729c81d701b52c4f33'],
  ['scripts/overlay-inherited-native-run.mjs','a47057faee42f40be9e679ba949ab5f85d6e9b1c9ca5ac5c2b1e9cf06b20da99'],
  ['scripts/overlay-inherited-browser.mjs','8719f90c0c9df68f75f1ce1b2e53d87199897f0ea4142a82195c0de403277df4'],
- ['testing/overlay-inherited/consumer.ts','4e7c4681c6e5c274ac8343b9e106e5ad75420f31fe70eb2edde5a7b448d77ae2'],
- ['testing/overlay-inherited/contracts-fixture.mjs','60cfc45258305a3782fe905841d23dcbd8a11b3b3da156f8cc86cbb655963f0c'],
+ ['testing/overlay-inherited/consumer.ts','c47adebd574a387e1177109f2bb1bb569e0b11b25c65fc9f25b4f9d6c58948be'],
+ ['testing/overlay-inherited/contracts-fixture.mjs','a3174b2536a224bf3754af6a96a5f6c648e221ac14ceba847fc4f35d8715870c'],
  ['projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts','129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9'],
  ['projects/ngx-material-legacy/legacy-select/internal/select-base.ts','66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00'],
  ['projects/ngx-material-legacy/legacy-select/select.html','9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2'],
@@ -104,12 +124,17 @@ function verifyPrior(root,entry,scope){
  const zipped=readEvidenceMember(root,archive);demand(hash(zipped)===known.archiveHash&&hash(gunzipSync(zipped))===known.reportHash,'prior review archive changed');
  demand(d?.current_complete_patch?.sha256===scope.patch&&d.prior_top_level_ledger_diff?.sha256===(old.diff_sha256??null)&&d.prior_top_level_ledger_diff?.format_or_scope?.includes('unknown'),'digest provenance changed');
  if(known.fullIndex){const diff='compatibility/rc/overlay-inherited-prior/'+entry.sha+'.full-index.diff';demand(d.prior_mechanical_join_diff?.path===diff&&d.prior_mechanical_join_diff.sha256===known.fullIndex&&hash(readEvidenceMember(root,diff))===known.fullIndex,'prior mechanical diff changed');}
+ return review;
 }
 export function overlayInheritedRequirements(sha,line){return line==='main'&&subjects.has(sha)?{sha,kind,patch:subjects.get(sha)}:null;}
 export function validateOverlayInherited({root,entry,proof,request,line}){
  try {
   const scope=overlayInheritedRequirements(entry?.sha,line);demand(scope&&proof?.proof_kind===kind&&proof.diff_sha256===scope.patch&&isDeepStrictEqual(proof.affected_branches,['main']),'wrong overlay subject scope');
-  verifyPrior(root,entry,scope);
+  const review=verifyPrior(root,entry,scope);
+  if(review.individual_proof){
+   demand(isDeepStrictEqual(proof,review.individual_proof)&&entry.reason===review.owned_and_peer_reachability&&
+    isDeepStrictEqual(entry.files,review.files_and_hunks.map(x=>x.path)),'wrong reviewed overlay lifecycle scope');
+  }
   demand(proof.reachable_behavior?.kind==='executed-delegation'&&proof.reachable_behavior.id==='overlay-inherited-native/'+entry.sha,'wrong overlay delegation');
   const live=observePackedOverlay({root,request,sha:entry.sha});
   return {ok:true,detail:'Fixed producer reexecuted on the current packed artifact; bounded Chromium overlay behavior observed. Fixture negatives are not upstream mutations; full browser, security and G11 gates remain separate.',execution:'live-packed-native-overlay',...live};
