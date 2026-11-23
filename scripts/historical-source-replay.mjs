@@ -35,7 +35,7 @@ const policyFrames={
  '21.x':{commit:'ec3899a44639ff5f5453c1e7efb5acfd3d24be79',tree:'ad6d74ddf912e4af46bcb6db4797dd5ffdd0cb3a',tree_listing_sha256:'e665da55d9487188c57c2bb6c61f788099ed88c4217143dfd600f0c7708a593d',members:9212},
 };
 const rootDefault=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const pins={main:'710f29c628e3eabb775167a2265f58abd3f5faf8c56132da5839fb52106d5d09','21.x':'a30f461ff268842d13512bf35228a074c7c4adc658b7ab66ad00f102613d7e8e'};
+const pins={main:'f4eaa8651e920cd7b3d1fd25564934b8c0ee91d291573ac1d87416345acbbf59','21.x':'a30f461ff268842d13512bf35228a074c7c4adc658b7ab66ad00f102613d7e8e'};
 const ids=['historical-menu-import','historical-menu-import-admission','menu-exit-context','selection-comparator-source','native-admission-source','tab-lifecycle-source',
  'native-individual-source','native-individual-admission','spec-fixture-context',
  'small-spec-source','followup-spec-source','peer-spec-source','control-case-context',
@@ -212,10 +212,13 @@ function checkerSelfPinTransport({root,data,member,supplied,read,toolingCommit})
   assert.equal(version, 'v3');
   assert.equal(data.line, 'main');
   assert.deepEqual(descriptor.checker_body, mainCheckerBody);
-  git(root, ['merge-base','--is-ancestor',data.current_frame.commit,mainCheckerBody.commit]);
   const source = git(root, ['show',mainCheckerBody.commit+':'+checkerSealPath]);
   assert.equal(source.length, mainCheckerBody.bytes);
   assert.equal(hash(source), mainCheckerBody.sha256);
+  const checkerInFrame = checkerSealEqual(before, source);
+  const frameCommit = data.current_frame.commit;
+  git(root, ['merge-base','--is-ancestor', ...(checkerInFrame
+   ? [mainCheckerBody.commit,frameCommit] : [frameCommit,mainCheckerBody.commit])]);
   sourceText = source.toString('utf8');
   assert.ok(checkerSealEqual(source, Buffer.from(sourceText)));
   assert.equal(sourceText.match(/^NPM_CURRENT_PRIVATE_PROFILE_PATH = "([^"]+)"$/m)?.[1], checkerSealProfile);
