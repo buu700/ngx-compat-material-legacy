@@ -8,6 +8,7 @@ SUFFIXES=['.cjs','.js','.mjs','.py','.sh','.ts']
 ROOTS=['tests','compatibility/handoff/codex-closeout/tools','compatibility/rc/typeahead-fixture','compatibility/rc/typeahead-runner']
 CHECKER='scripts/check-dependency-eligibility.py'
 CURRENT_NPM_ROSTER='compatibility/rc/npm-tooling-current-callers-v2.json'
+MAIN_PROFILE_NPM_ROSTER='compatibility/rc/npm-tooling-current-callers-v3.json'
 CAP=3000000
 SOURCE_CAP=4000000
 
@@ -140,7 +141,7 @@ def run(a):
     if candidate in tree and candidate!=CHECKER and candidate not in primary and candidate not in support:
      support.add(candidate); pending.append(candidate)
  # Include previously bound finite inputs and independently enumerated sources.
- inputs=({r['path'] for r in profile['lines']['main']['input_files']}|{r['path'] for r in brace}|set(evidence['roots']['main']['source_hashes'])|{'toolchain-lock.json','.node-version','.npm-version','SECURITY.md',CURRENT_NPM_ROSTER})-primary-support
+ inputs=({r['path'] for r in profile['lines']['main']['input_files']}|{r['path'] for r in brace}|set(evidence['roots']['main']['source_hashes'])|{'toolchain-lock.json','.node-version','.npm-version','SECURITY.md',CURRENT_NPM_ROSTER,MAIN_PROFILE_NPM_ROSTER})-primary-support
  if primary&support or CHECKER in primary|support|inputs: fail('overlapping rows or checker self-reference')
  # Reject untracked files inside both executable discovery roots, including ignored
  # files if their suffix would enter discovery; relevant names must be Git blobs.

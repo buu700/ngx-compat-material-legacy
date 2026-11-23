@@ -23,6 +23,7 @@ const parse = (path, text) => ts.createSourceFile(path, text, ts.ScriptTarget.La
 const line = JSON.parse(readFileSync(join(root, 'projects/ngx-material-legacy/package.json'))).version.startsWith('21.') ? '21.x' : 'main';
 const rosterPath = 'compatibility/rc/npm-tooling-isolation-callers.json';
 const currentRosterPath = 'compatibility/rc/npm-tooling-current-callers-v2.json';
+const mainProfileRosterPath = 'compatibility/rc/npm-tooling-current-callers-v3.json';
 const codeSuffixes = ['.cjs', '.js', '.mjs', '.py', '.sh', '.ts'];
 const jsSuffixes = new Set(['.cjs', '.js', '.mjs', '.ts']);
 const proofMaxBytes = 3000000;
@@ -201,6 +202,22 @@ if (line === 'main') {
     argv: "['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock']"};
   assert.deepEqual(currentRoster.callers, [...roster.callers, added].sort((a, b) => a.path.localeCompare(b.path)),
     'current caller successor must preserve the historical roster and add only the reviewed caller');
+  if (profilePath.endsWith('-v3.json')) {
+    const ref = inputRows.get(mainProfileRosterPath);
+    assert.ok(ref, 'current main caller roster is not bound');
+    const expanded = JSON.parse(physical(mainProfileRosterPath, ref));
+    assert.equal(expanded.schema_version, 1);
+    assert.equal(expanded.previous_roster, currentRosterPath);
+    assert.equal(expanded.historical_roster, rosterPath);
+    const addedAutocomplete = {
+      path: 'scripts/autocomplete-main-packed-admission-fixture.mjs',
+      callee: 'spawnSync',
+      argv: "['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock']",
+    };
+    assert.deepEqual(expanded.callers,
+      [...currentRoster.callers, addedAutocomplete].sort((a, b) => a.path.localeCompare(b.path)));
+    currentRoster = expanded;
+  }
 }
 const discoveryRoots = ['compatibility/handoff/codex-closeout/tools', 'tests'];
 if (profile.schema_version === 2 && line === 'main') {
