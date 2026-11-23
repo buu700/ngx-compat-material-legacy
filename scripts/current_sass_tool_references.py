@@ -380,7 +380,7 @@ class CurrentSassToolReferences:
             assert owner_source['source_only'] is True and owner_source['artifact_or_audit_admission_granted'] is False
             admission = json.loads(self._member(dict(
                 path='compatibility/rc/current-main-form-field-admission-source-v1.json',
-                sha256='fc7cb6cb8964a7f871022677d0c363e0b8d827069bcb913f589a1b343298977a', bytes=15089)))
+                sha256='0885c9c362be9b0a1a23092ab54ba76748a66a27d6ceebc01c89d31fb3aa91be', bytes=14135)))
             assert admission['schema_version'] == 1
             assert admission['role'] == 'main-current-form-field-admission-source'
             assert admission['line'] == 'main' and admission['source_only'] is True
@@ -388,7 +388,7 @@ class CurrentSassToolReferences:
             assert admission['artifact_or_audit_admission_granted'] is False and admission['g11_claim'] == 'not-passed'
             admission_base, admission_tip = admission['source_base'], admission['source_tip']
             assert admission_base == 'e6d95eb58f5e39c73ae5f98ffcc363082fb8c991'
-            assert admission_tip == '09b9cb9a446bd608a69e87e7d7c64f16bf3f7d33'
+            assert admission_tip == '9bc03e83b50d598d3acd6256b1092731e656c913'
 
             def admission_git(*args):
                 return subprocess.check_output(['git', '--no-replace-objects', *args],
@@ -397,7 +397,7 @@ class CurrentSassToolReferences:
             admission_git('merge-base', '--is-ancestor', admission_base, admission_tip)
             admission_git('merge-base', '--is-ancestor', admission_tip, 'HEAD')
             changes = admission['changes']
-            assert len({row['path'] for row in changes}) == 28
+            assert len({row['path'] for row in changes}) == 26
             expected = [('M' if row['before'] else 'A') + '\t' + row['path'] for row in changes]
             assert admission_git('diff', '--name-status', '--no-renames',
                                  admission_base+'..'+admission_tip).splitlines() == expected
