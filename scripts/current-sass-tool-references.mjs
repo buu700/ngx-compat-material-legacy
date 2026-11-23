@@ -162,7 +162,8 @@ export function currentSassToolReferenceSubject(options={}){
 function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,captureBound,captureReader){
  let providedRead=initialRead,sealed=prebound!==undefined,consuming=false,batching=false,strictCallbacks=false;
  root=resolve(root);assert.ok(lstatSync(root).isDirectory()&&!lstatSync(root).isSymbolicLink());assert.ok(providedRead===undefined||typeof providedRead==='function');const bound=new Map(prebound?.bound??[]),images=new Map(prebound?.images??[]);let scratch=Buffer.allocUnsafe(1);
- const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map(), nodeApiReaders=new Map();
+ const browserReaders=new Map(), formFieldComparisons=new Map(), formFieldAdmission=new Map(), nodeApiReaders=new Map(), nodeSassReaders=new Map();
+ const nodeReader = path => nodeApiReaders.get(path) ?? nodeSassReaders.get(path);
  const read=path=>{
   const actual=readEvidenceMember(root,path),ref=reference(path,actual);
   if(bound.has(path)){assert.deepEqual(ref,bound.get(path));assert.ok(equalBytes(actual,images.get(path)),'changed current tool image '+path);}else{assert.equal(sealed,false,'unbound current tool input '+path);bound.set(path,ref);images.set(path,Buffer.from(actual));}
@@ -173,7 +174,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
  };
  const member=ref=>{
   const raw=read(ref.path),reader=browserReaders.get(ref.path) ?? formFieldComparisons.get(ref.path) ?? formFieldAdmission.get(ref.path);
-  const nodeApi = nodeApiReaders.get(ref.path);
+  const nodeApi = nodeReader(ref.path);
   if (nodeApi) {
    matches(raw,nodeApi.after);
    if (ref.sha256===nodeApi.before.sha256) {
@@ -313,6 +314,48 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.ok(equalBytes(member(after),current));
    nodeApiReaders.set(path,{before,after,old,current,commit:apiCommit});
   }
+  const sassRuntime=JSON.parse(member({path:'compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
+   sha256:'8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c',bytes:10323}));
+  assert.equal(sassRuntime.role,'main-current-sass-node-runtime-followup');
+  assert.equal(sassRuntime.schema_version,1);
+  assert.equal(sassRuntime.line,'main');
+  assert.equal(sassRuntime.source_only,true);
+  assert.equal(sassRuntime.historical_programs_executed,false);
+  assert.equal(sassRuntime.artifact_or_audit_admission_granted,false);
+  assert.deepEqual([sassRuntime.old_node,sassRuntime.current_node],[apiRuntime.old_node,apiRuntime.current_node]);
+  const {source_parent:sassParent,source_commit:sassCommit,changes:sassChanges}=sassRuntime;
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',sassCommit]).toString().trim(),sassCommit+' '+sassParent);
+  inventoryGit(['merge-base','--is-ancestor',sassCommit,'HEAD']);
+  const sassPaths=sassChanges.map(row=>row.path);
+  assert.equal(new Set(sassPaths).size,21);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',sassParent,sassCommit]).toString().trim().split('\n'),sassPaths);
+  const sassImages=gitImages(root,sassPaths.flatMap(path=>[{commit:sassParent,path},{commit:sassCommit,path}]));
+  const enginePath='scripts/sass-expected-snapshot-engine.mjs';
+  const oldEngine=sassImages.get(sassParent+':'+enginePath).toString();
+  const newEngine=sassImages.get(sassCommit+':'+enginePath).toString();
+  assert.equal(hash(Buffer.from(oldEngine)),sassRuntime.old_engine);
+  assert.equal(hash(Buffer.from(newEngine)),sassRuntime.current_engine);
+  assert.equal(oldEngine.replace(sassRuntime.old_node,sassRuntime.current_node),newEngine);
+  for(const {path,before,after} of sassChanges) {
+   assert.match(path,/^scripts\/[a-z0-9_-]+\.(mjs|py)$/);
+   assert.equal(path,before.path);
+   assert.equal(path,after.path);
+   assert.equal(inventoryGit(['log','--format=%H',sassParent+'..HEAD','--',path]).toString().trim(),sassCommit);
+   const old=sassImages.get(sassParent+':'+path),current=sassImages.get(sassCommit+':'+path);
+   matches(old,before);
+   matches(current,after);
+   let edited=old.toString().replaceAll(sassRuntime.old_node,sassRuntime.current_node).replaceAll(sassRuntime.old_engine,sassRuntime.current_engine);
+   const manifests=/const oldManifest='([a-f0-9]{64})',newManifest='([a-f0-9]{64})';/.exec(edited);
+   if(manifests) {
+    const [,oldManifest,currentManifest]=manifests;
+    const previousProjection=hash(Buffer.from(oldEngine.replace(oldManifest,currentManifest)));
+    const currentProjection=hash(Buffer.from(newEngine.replace(oldManifest,currentManifest)));
+    edited=edited.replace(previousProjection,currentProjection);
+   }
+   assert.ok(equalBytes(Buffer.from(edited),current),'unexpected Sass runtime edit '+path);
+   assert.ok(equalBytes(member(after),current));
+   nodeSassReaders.set(path,{before,after,old,current,commit:sassCommit});
+  }
   const followup = JSON.parse(member({path:'compatibility/rc/current-main-sass-source-reader-followups-v1.json',
    sha256:'1389654a1a2732d2450a634fbf49007ac9190e7d6780ef43ff802eb87416a880',bytes:9667}));
   assert.equal(followup.schema_version,1);
@@ -337,8 +380,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(path,before.path);
    assert.equal(path,after.path);
    assert.ok(!sassReaderFollowups.has(path));
+   const runtime=nodeSassReaders.get(path);
+   if(runtime)assert.deepEqual(after,runtime.before);
+   const expectedCommits=runtime?[...commits,runtime.commit]:commits;
    assert.deepEqual(inventoryGit(['log','--format=%H','--reverse',followupBase+'..HEAD','--',path])
-    .toString().trim().split('\n'),commits);
+    .toString().trim().split('\n'),expectedCommits);
    const previous = followupImages.get(followupBase+':'+path);
    const bytes = followupImages.get(followupTip+':'+path);
    matches(previous,before);
@@ -389,8 +435,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const history = currentInventory.owner_history;
   assert.equal(history.length, 35);
   assert.deepEqual(history.map(row => row.path), Array(history.length).fill(ownerPath));
+  const ownerRuntime=JSON.parse(member({path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
+   sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772}));
+  assert.equal(ownerRuntime.schema_version,1);
+  assert.equal(ownerRuntime.role,'main-current-inventory-node-runtime-owner');
+  assert.equal(ownerRuntime.line,'main');
+  assert.equal(ownerRuntime.source_only,true);
+  assert.equal(ownerRuntime.historical_programs_executed,false);
+  assert.equal(ownerRuntime.artifact_or_audit_admission_granted,false);
+  assert.equal(ownerRuntime.parent,sassCommit);
+  assert.equal(ownerRuntime.before.path,ownerPath);
+  assert.equal(ownerRuntime.after.path,ownerPath);
+  assert.equal(inventoryGit(['rev-list','--parents','-n','1',ownerRuntime.commit]).toString().trim(),ownerRuntime.commit+' '+ownerRuntime.parent);
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
-  assert.deepEqual(actualHistory.toString().trim().split('\n'), history.map(row => row.commit));
+  assert.deepEqual(actualHistory.toString().trim().split('\n'), [...history.map(row => row.commit),ownerRuntime.commit]);
   const sourceSupport = [...currentInventory.live, ...currentInventory.authored_tool_support,
    currentInventory.ordinary_density_source, ...currentInventory.isolated_density_sources];
   const committed = gitImages(root, [...history, ...sourceSupport]);
@@ -399,18 +457,27 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   for (const row of [...history, ...currentInventory.live]) matches(committedAt(row), row);
   assert.deepEqual(referenceAt(history[0]), owner38.after);
   assert.ok(equalBytes(committedAt(history[0]), owner38Bytes));
-  const ownerCurrent = referenceAt(history.at(-1));
-  assert.ok(equalBytes(member(ownerCurrent), committedAt(history.at(-1))));
+  assert.deepEqual(ownerRuntime.before,referenceAt(history.at(-1)));
+  const ownerRuntimeImages=gitImages(root,[{commit:ownerRuntime.parent,path:ownerPath},{commit:ownerRuntime.commit,path:ownerPath}]);
+  const priorOwner=ownerRuntimeImages.get(ownerRuntime.parent+':'+ownerPath);
+  const currentOwner=ownerRuntimeImages.get(ownerRuntime.commit+':'+ownerPath);
+  assert.ok(equalBytes(priorOwner,committedAt(history.at(-1))));
+  assert.ok(equalBytes(member(ownerRuntime.after),currentOwner));
+  const ownerCurrent=ownerRuntime.after;
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
-  assert.ok(equalBytes(ownerLocal, committedAt(history.at(-1))));
+  assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)), currentInventory.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),ownerRuntime.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
-  for (const ref of currentInventory.live_owner_support) assert.deepEqual(inventoryBound.get(ref.path), ref);
+  for (const ref of currentInventory.live_owner_support) {
+   const runtime=nodeSassReaders.get(ref.path);
+   if(runtime)assert.deepEqual(ref,runtime.before);
+   assert.deepEqual(inventoryBound.get(ref.path),runtime?.after ?? ref);
+  }
   const retainedBidi = currentInventory.retained_bidi_successor;
   assert.deepEqual(inventoryBound.get(retainedBidi.path), retainedBidi);
   const peerRole = currentInventory.peer_role_successor;
@@ -482,9 +549,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    assert.equal(inventoryGit(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
    const peer = formFieldPrograms.get(path) ?? sassReaderFollowups.get(path);
    const history = peer ? [...(peer.commits ?? [formFieldPeer.commit]).toReversed(),commit] : [commit];
+   const runtime = nodeSassReaders.get(path);
+   if(runtime)history.unshift(runtime.commit);
    assert.deepEqual(inventoryGit(['log','--format=%H',parent+'..HEAD','--',path])
     .toString().trim().split('\n'), history);
    const clean = ({path,sha256,bytes}) => ({path,sha256,bytes});
+   if(runtime)assert.deepEqual(clean(peer?.after ?? step.after),runtime.before);
    const before = clean(step.before), after = clean(step.after);
    matches(inventoryGit(['show',parent+':'+path]),before);
    const image=inventoryGit(['show',commit+':'+path]);
@@ -567,7 +637,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   domainOverlays.set(bidiHelper.path, {update: {...bidiHelper, after: currentHelper}, identities: helperIdentities});
   domainOverlays.set(ownerPath, {update: {path: ownerPath, before: bidiOwner.before, after: ownerCurrent},
     identities: [{ref: bidiOwner.before, bytes: ownerOld}, {ref: bidiOwner.after, bytes: ownerNew},
-      ...history.map(row => ({ref: referenceAt(row), bytes: committedAt(row)}))]});
+      ...history.map(row => ({ref: referenceAt(row), bytes: committedAt(row)})),{ref:ownerCurrent,bytes:currentOwner}]});
   bidiOwner = {...bidiOwner, after: ownerCurrent};
   const authenticateHistory = transition => {
     const {path, base, commits, before, after} = transition;
@@ -578,7 +648,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     if (continued) assert.deepEqual(after, continued.before);
     let qualifiedHistory = continued ? [...commits, ...continued.commits] : commits;
     let qualifiedAfter = continued?.after ?? after;
-    const nodeApi = nodeApiReaders.get(path);
+    const nodeApi = nodeReader(path);
     const intermediate = [...(transition.intermediate ?? [])];
     if (nodeApi) {
      assert.deepEqual(qualifiedAfter,nodeApi.before);
@@ -894,6 +964,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      assert.ok(equalBytes(identities.at(-1).bytes, peer.previous));
      identities.push({ref: peer.after, bytes: peer.bytes});
      live = peer.after;
+    }
+    const runtime=nodeSassReaders.get(update.path);
+    if(runtime){
+     assert.deepEqual(live,runtime.before);
+     assert.ok(equalBytes(identities.at(-1).bytes,runtime.old));
+     live=runtime.after;
+     identities.push({ref:live,bytes:runtime.current});
     }
     assert.ok(equalBytes(layout?member(live):inspectionComparison(live),identities.at(-1).bytes));
     lateResourcePrograms.set(update.path, {update: {...update, after: live}, identities});
@@ -1767,11 +1844,11 @@ assert.deepEqual(v4.product_paths,[]);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }
- for(const [path,{before,after,old,current}] of nodeApiReaders){
+ for(const [path,{before,after,old,current}] of [...nodeApiReaders,...nodeSassReaders]){
   const row=rows.get(path);
   if(!row)continue;
   const prior={path,...row.after};
-  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'API runtime input continuity '+path);
+  assert.ok(isDeepStrictEqual(prior,before)||isDeepStrictEqual(prior,after),'Node runtime input continuity '+path);
   addIdentity(row,before,old);addIdentity(row,after,current);
   row.after={sha256:after.sha256,bytes:after.bytes};
  }

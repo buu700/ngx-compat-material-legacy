@@ -246,6 +246,7 @@ class CurrentSassToolReferences:
         self._browser_readers = {}
         self._form_field_readers = {}
         self._node_api_readers = {}
+        self._node_sass_readers = {}
         form_field_admission = {}
         frame_images = {} if prebound is None else prebound[1]
         scratch = bytearray(1)
@@ -422,6 +423,44 @@ class CurrentSassToolReferences:
                 assert self._member(after) == current
                 self._node_api_readers[path] = (before, after, old, current, api_commit)
 
+            sass_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
+                sha256='8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c', bytes=10323)))
+            assert sass_runtime['role'] == 'main-current-sass-node-runtime-followup'
+            assert sass_runtime['schema_version'] == 1 and sass_runtime['line'] == 'main' and sass_runtime['source_only'] is True
+            assert sass_runtime['historical_programs_executed'] is False and sass_runtime['artifact_or_audit_admission_granted'] is False
+            assert (sass_runtime['old_node'], sass_runtime['current_node']) == (api_runtime['old_node'], api_runtime['current_node'])
+            sass_parent, sass_commit = sass_runtime['source_parent'], sass_runtime['source_commit']
+            assert admission_git('rev-list', '--parents', '-n', '1', sass_commit).split() == [sass_commit, sass_parent]
+            admission_git('merge-base', '--is-ancestor', sass_commit, 'HEAD')
+            sass_paths = [row['path'] for row in sass_runtime['changes']]
+            assert len(set(sass_paths)) == 21
+            assert admission_git('diff', '--name-only', '--no-renames', sass_parent, sass_commit).splitlines() == sass_paths
+            sass_images = _git_images(self.root, [dict(commit=revision, path=path)
+                for path in sass_paths for revision in (sass_parent, sass_commit)])
+            engine_path = 'scripts/sass-expected-snapshot-engine.mjs'
+            old_engine, current_engine = (sass_images[revision, engine_path] for revision in (sass_parent, sass_commit))
+            old_version, current_version = sass_runtime['old_node'].encode(), sass_runtime['current_node'].encode()
+            old_engine_sha, current_engine_sha = sass_runtime['old_engine'], sass_runtime['current_engine']
+            assert _hash(old_engine) == old_engine_sha and _hash(current_engine) == current_engine_sha
+            assert old_engine.replace(old_version, current_version) == current_engine
+            for row in sass_runtime['changes']:
+                path, before, after = row['path'], row['before'], row['after']
+                assert re.fullmatch(r'scripts/[a-z0-9_-]+\.(mjs|py)', path)
+                assert path == before['path'] == after['path']
+                assert admission_git('log', '--format=%H', sass_parent + '..HEAD', '--', path).strip() == sass_commit
+                old, current = (sass_images[revision, path] for revision in (sass_parent, sass_commit))
+                _matches(old, before)
+                _matches(current, after)
+                edited = old.replace(old_version, current_version).replace(old_engine_sha.encode(), current_engine_sha.encode())
+                manifests = re.search(rb"const oldManifest='([a-f0-9]{64})',newManifest='([a-f0-9]{64})';", edited)
+                if manifests:
+                    previous_projection = _hash(old_engine.replace(*manifests.groups())).encode()
+                    current_projection = _hash(current_engine.replace(*manifests.groups())).encode()
+                    edited = edited.replace(previous_projection, current_projection)
+                assert edited == current, 'unexpected Sass runtime edit ' + path
+                assert self._member(after) == current
+                self._node_sass_readers[path] = (before, after, old, current, sass_commit)
+
             admission_git('merge-base', '--is-ancestor', admission_base, admission_tip)
             admission_git('merge-base', '--is-ancestor', admission_tip, 'HEAD')
             changes = admission['changes']
@@ -454,10 +493,19 @@ class CurrentSassToolReferences:
             owner_path = bidi_owner['before']['path']
             history = owner_source['owner_history']
             assert [row['path'] for row in history] == [owner_path] * 35
+            owner_runtime = json.loads(self._member(dict(path='compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
+                sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)))
+            assert owner_runtime['schema_version'] == 1 and owner_runtime['role'] == 'main-current-inventory-node-runtime-owner'
+            assert owner_runtime['line'] == 'main' and owner_runtime['source_only'] is True
+            assert owner_runtime['historical_programs_executed'] is False and owner_runtime['artifact_or_audit_admission_granted'] is False
+            owner_parent, owner_commit = owner_runtime['parent'], owner_runtime['commit']
+            assert owner_parent == sass_commit
+            assert owner_runtime['before']['path'] == owner_runtime['after']['path'] == owner_path
+            assert admission_git('rev-list', '--parents', '-n', '1', owner_commit).split() == [owner_commit, owner_parent]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()
-            assert actual_history == [row['commit'] for row in history]
+            assert actual_history == [*[row['commit'] for row in history], owner_commit]
             assert [row['path'] for row in owner_source['live']] == ['scripts/check-upstream-audit-disposition.mjs',
                 'scripts/authored-use-inventory.mjs', 'compatibility/f10/authored-dependency-dispositions.json']
             current_inputs = [*owner_source['live'], *owner_source['authored_tool_support'],
@@ -471,8 +519,13 @@ class CurrentSassToolReferences:
                 _matches(committed_at(row), reference_at(row))
             assert reference_at(history[0]) == owner38['after']
             assert committed_at(history[0]) == owner38_bytes
-            owner_current = reference_at(history[-1])
-            assert self._member(owner_current) == committed_at(history[-1])
+            assert owner_runtime['before'] == reference_at(history[-1])
+            owner_runtime_images = _git_images(self.root, [dict(commit=revision, path=owner_path)
+                for revision in (owner_parent, owner_commit)])
+            assert owner_runtime_images[owner_parent, owner_path] == committed_at(history[-1])
+            current_owner_bytes = owner_runtime_images[owner_commit, owner_path]
+            owner_current = owner_runtime['after']
+            assert self._member(owner_current) == current_owner_bytes
             # These current members also participate in the JS inventory owner's physical guard.
             inventory_support = owner_source['live_owner_support']
             assert len({ref['path'] for ref in inventory_support}) == len(inventory_support)
@@ -515,8 +568,12 @@ class CurrentSassToolReferences:
             for row in followup_rows:
                 path = row['path']
                 assert path == row['before']['path'] == row['after']['path'] and path not in sass_reader_followups
+                runtime_reader = self._node_sass_readers.get(path)
+                if runtime_reader:
+                    assert row['after'] == runtime_reader[0]
+                expected_history = [*row['commits'], runtime_reader[4]] if runtime_reader else row['commits']
                 followup_history = peer_git('log', '--format=%H', '--reverse', followup_base + '..HEAD', '--', path)
-                assert followup_history.decode().splitlines() == row['commits']
+                assert followup_history.decode().splitlines() == expected_history
                 old, current = (followup_images[commit, path] for commit in (followup_base, followup_tip))
                 _matches(old, row['before'])
                 _matches(current, row['after'])
@@ -724,6 +781,10 @@ class CurrentSassToolReferences:
                     parent + '..HEAD', '--', path], cwd=self.root, env=bidi_env, text=True).splitlines()
                 peer = form_field_programs.get(path) or sass_reader_followups.get(path)
                 expected_history = [*reversed(peer[0].get('commits', [peer_commit])), commit] if peer else [commit]
+                runtime = self._node_sass_readers.get(path)
+                if runtime:
+                    expected_history.insert(0, runtime[4])
+                    assert reference_at(peer[0]['after'] if peer else step['after']) == runtime[0]
                 assert path_history == expected_history
                 images = _git_images(self.root, [dict(commit=revision, path=path) for revision in (parent, commit)])
                 _matches(images[parent, path], step['before'])
@@ -1034,7 +1095,7 @@ class CurrentSassToolReferences:
                  (helper_current, self._member(helper_current))])
             domain_overlays[owner_path] = (dict(path=owner_path, before=bidi_owner['before'], after=owner_current),
                 [(bidi_owner['before'], bidi_owner_before), (bidi_owner['after'], bidi_owner_after)]
-                + [(reference_at(row), committed_at(row)) for row in history])
+                + [(reference_at(row), committed_at(row)) for row in history] + [(owner_current, current_owner_bytes)])
             bidi_owner = {**bidi_owner, 'after': owner_current}
         tooltip_programs = {}
         late_resource_programs = {}
@@ -1130,7 +1191,7 @@ class CurrentSassToolReferences:
                 if continued:
                     assert transition['after'] == continued['before']
                     transition = dict(transition, after=continued['after'], commits=commits+continued['commits'])
-                node_api = self._node_api_readers.get(path)
+                node_api = self._node_api_readers.get(path) or self._node_sass_readers.get(path)
                 if node_api:
                     assert transition['after'] == node_api[0]
                     intermediate = [*transition.get('intermediate', []), dict(commit=transition['commits'][-1], ref=transition['after'])]
@@ -1607,6 +1668,11 @@ class CurrentSassToolReferences:
                         assert live == peer_update['before'] and identities[-1][1] == peer_before
                         live = peer_update['after']
                         identities.append((live, peer_after))
+                    runtime = self._node_sass_readers.get(path)
+                    if runtime:
+                        assert live == runtime[0] and identities[-1][1] == runtime[2]
+                        live = runtime[1]
+                        identities.append((live, runtime[3]))
                     assert (self._member(live) if layout else inspection_comparison(live)) == identities[-1][1]
                     assert path not in late_resource_programs
                     late_resource_programs[path] = ({**update, 'after': live}, identities)
@@ -2884,11 +2950,11 @@ class CurrentSassToolReferences:
             self._add(row, before, old)
             self._add(row, after, current)
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
-        for path, (before, after, old, current, _) in self._node_api_readers.items():
+        for path, (before, after, old, current, _) in {**self._node_api_readers, **self._node_sass_readers}.items():
             row = self._rows.get(path)
             if row is None:
                 continue
-            assert dict(path=path, **row['after']) in (before, after), 'API runtime input continuity ' + path
+            assert dict(path=path, **row['after']) in (before, after), 'Node runtime input continuity ' + path
             self._add(row, before, old)
             self._add(row, after, current)
             row['after'] = dict(sha256=after['sha256'], bytes=after['bytes'])
@@ -2924,7 +2990,7 @@ class CurrentSassToolReferences:
     def _member(self, ref):
         raw = self._read(ref['path'])
         reader = self._browser_readers.get(ref['path']) or self._form_field_readers.get(ref['path'])
-        node_api = self._node_api_readers.get(ref['path'])
+        node_api = self._node_api_readers.get(ref['path']) or self._node_sass_readers.get(ref['path'])
         if node_api:
             before, after, old, _, _ = node_api
             _matches(raw, after)
