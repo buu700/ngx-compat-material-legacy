@@ -485,6 +485,17 @@ class CurrentSassToolReferences:
             assert demo_ledger['before'] == disposition_ledger['steps'][-1]['after']
             assert len(demo_ledger['step']['changed_sha_ids']) == 16
             disposition_ledger['steps'].append(demo_ledger['step'])
+            slider_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-slider-ledger-continuation-v1.json',
+                sha256='3970968fb1ed82a32e8e25bd6d23bc50dc6358a65f87dd29ea1cda813fe9f10e', bytes=2306)))
+            assert slider_ledger['schema_version'] == 1 and slider_ledger['line'] == 'main'
+            assert slider_ledger['role'] == 'main-current-slider-ledger-continuation'
+            assert slider_ledger['source_only'] is True and slider_ledger['artifact_or_audit_admission_granted'] is False
+            assert slider_ledger['before'] == demo_ledger['step']['after']
+            assert len(slider_ledger['step']['changed_sha_ids']) == 4
+            slider_owner = slider_ledger['source_owner']
+            assert slider_owner['path'] == 'scripts/upstream-slider-range-followups.mjs'
+            assert [step['commit'] for step in slider_owner['steps']] == [slider_ledger['step']['commit']]
+            disposition_ledger['steps'].append(slider_ledger['step'])
             matrix_control = json.loads(self._member(dict(path='compatibility/rc/main-current-matrix-control-owner-v1.json',
                 sha256='b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26', bytes=1759)))
             assert matrix_control['schema_version'] == 1 and matrix_control['line'] == 'main'
@@ -511,7 +522,7 @@ class CurrentSassToolReferences:
                 base=frozen_roster_steps[0]['source_parent'],before=frozen_roster_steps[0]['before'],
                 steps=[dict(parent=row['source_parent'],commit=row['source_commit'],after=row['after'],
                             evidence=[*row['evidence'], *row['support']]) for row in frozen_roster_steps]))
-            for update in [*ledger_continuations['updates'], *matrix_control['updates'], *frozen_updates]:
+            for update in [*ledger_continuations['updates'], slider_owner, *matrix_control['updates'], *frozen_updates]:
                 path, base, before, steps = (update[key] for key in ('path', 'base', 'before', 'steps'))
                 assert before['path'] == path and steps and path not in self._terminal_sass_readers
                 commits = [step['commit'] for step in steps]

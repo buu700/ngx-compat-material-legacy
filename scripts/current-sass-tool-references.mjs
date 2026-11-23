@@ -391,6 +391,18 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(demoLedger.before,dispositionLedger.steps.at(-1).after);
   assert.equal(demoLedger.step.changed_sha_ids.length,16);
   dispositionLedger.steps.push(demoLedger.step);
+  const sliderLedger=JSON.parse(member({path:'compatibility/rc/main-current-slider-ledger-continuation-v1.json',
+   sha256:'3970968fb1ed82a32e8e25bd6d23bc50dc6358a65f87dd29ea1cda813fe9f10e',bytes:2306}));
+  assert.equal(sliderLedger.schema_version,1);
+  assert.equal(sliderLedger.role,'main-current-slider-ledger-continuation');
+  assert.equal(sliderLedger.line,'main');
+  assert.equal(sliderLedger.source_only,true);
+  assert.equal(sliderLedger.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(sliderLedger.before,demoLedger.step.after);
+  assert.equal(sliderLedger.step.changed_sha_ids.length,4);
+  assert.equal(sliderLedger.source_owner.path,'scripts/upstream-slider-range-followups.mjs');
+  assert.deepEqual(sliderLedger.source_owner.steps.map(({commit})=>commit),[sliderLedger.step.commit]);
+  dispositionLedger.steps.push(sliderLedger.step);
   matrixControl=JSON.parse(member({path:'compatibility/rc/main-current-matrix-control-owner-v1.json',
    sha256:'b501681b1916365869022de4a80f1387bfac592c7408617b7c4795767ddaeb26',bytes:1759}));
   assert.equal(matrixControl.schema_version,1);
@@ -417,7 +429,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    base:frozenRosterSteps[0].source_parent,before:frozenRosterSteps[0].before,
    steps:frozenRosterSteps.map(({source_parent,source_commit,after,evidence,support})=>
     ({parent:source_parent,commit:source_commit,after,evidence:[...evidence,...support]}))};
-  for(const {path,base,before,steps} of [...ledgerContinuations.updates,...matrixControl.updates,...frozenProgramUpdates,frozenRosterUpdate]){
+  for(const {path,base,before,steps} of [...ledgerContinuations.updates,sliderLedger.source_owner,
+   ...matrixControl.updates,...frozenProgramUpdates,frozenRosterUpdate]){
    assert.equal(before.path,path);
    assert.ok(steps.length);
    assert.ok(!terminalSassReaders.has(path));
