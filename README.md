@@ -47,6 +47,17 @@ MatLegacyRipple and MatLegacyRippleModule retain the shared public Material iden
 
 Dialog containers support content attachment during their lifetime. Calling `dispose()` or `ngOnDestroy()` ends that lifetime; attaching content afterward is unsupported. This includes direct typed portal methods that could bypass the generic disposal guard in the historical implementation.
 
+### Datepicker range filter
+
+Angular Material's `MatDateRangeInput` can leave the end control's validity stale when `dateFilter` changes or is cleared. This affects the tested Material 22.1.7 and 22.3.0 peers. Revalidate the end-date form control after applying the filter. For a template binding, run the revalidation after Angular has applied the new `[dateFilter]` value. When setting the public input directly, call it immediately afterward.
+
+```ts
+rangeInput.dateFilter = nextFilter;
+// TODO: Remove this call when the minimum supported Material peer revalidates
+// the end control on filter replacement and clearing in both Angular modes.
+endDateControl.updateValueAndValidity();
+```
+
 Support only version combinations published in the tested matrix once that matrix exists. Build success alone is not visual parity. Contributions require preserved tests, provenance and explicit API/CSS exception review. No guaranteed response time or enterprise support is implied. See `CONTRIBUTING.md`, `SECURITY.md`, and `AGENTS.md`.
 
 ## Origin and license

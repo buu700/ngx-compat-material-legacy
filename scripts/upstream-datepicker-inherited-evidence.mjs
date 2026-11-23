@@ -16,6 +16,7 @@ import {datepickerInheritedRequirements,checkOriginalPatch,checkSourceProposals}
 import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
 import {evaluateDatepickerRows} from '../testing/datepicker-inherited/contracts-fixture.mjs';
 import {datepickerCaseResults} from './datepicker-inherited-live-evidence.mjs';
+import {datepickerRangeEndReleaseException} from './datepicker-range-end-release-exception.mjs';
 const image=readFileSync(fileURLToPath(import.meta.url));
 const prior=Object.freeze({
  '0d36e863ba6752596b6cee5810b5d953d536a9a9':'8e6aa4f0a4db8289c5eaac8fec682cc28a168f45c33e777f49875000781e8f0d',
@@ -52,7 +53,13 @@ export function validateDatepickerInherited({root,entry,proof,request,line}){
   // Only this subject is decided: a failed range cell must not fan out.
   const cases=Object.fromEntries(['zoneless','zoneful'].map(mode=>[mode,evaluateDatepickerRows(entry.sha,live.results[mode].rows,live.nonce)]));
   const passed=Object.values(cases).every(x=>x.baseline===true&&x.negative===true);
+  const exception=passed?null:datepickerRangeEndReleaseException({root,binding:request.binding,sha:entry.sha,results:live.results,nonce:live.nonce});
   need(readEvidenceMember(root,'scripts/upstream-datepicker-inherited-evidence.mjs').equals(image),'loaded validator changed');
-  return {ok:passed,execution:'live-packed-native-datepicker',detail:passed?'Named datepicker observations passed in this current packed run; fixture faults are controls, not upstream mutations. Full browser, audit, security and G11 remain separate.':'Subject-specific browser/type contract failed; raw evidence retained.',output:live.output,sha256:live.sha256,bytes:live.bytes,nonce:live.nonce,run_id:live.run_id,invocation_id:live.invocation_id,library:live.library,cases};
+  const detail=passed?'Named Datepicker observations passed in this packed run.':exception?
+   'The original end-date filter assertion failed in both modes. The exact main RC0 exception applies and explicit end-control revalidation passed.':
+   'Subject-specific browser or type contract failed. Raw evidence retained.';
+  return {ok:passed||exception!==null,execution:'live-packed-native-datepicker',detail,output:live.output,sha256:live.sha256,
+   bytes:live.bytes,nonce:live.nonce,run_id:live.run_id,invocation_id:live.invocation_id,library:live.library,cases,
+   ...(exception ? {release_exception:exception} : {})};
  }catch(error){return {ok:false,detail:error.message};}
 }

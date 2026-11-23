@@ -185,11 +185,16 @@ def assertion_directory(check_id: str, invocation_id: str) -> str:
     return f"evidence/{check_id}/{invocation_id}"
 
 
+DATEPICKER_RANGE_FILTER_SUBJECT = '2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b'
+DATEPICKER_RANGE_END_POLICY = 'compatibility/rc/datepicker-range-end-main-rc0-exception.json'
+
 DATEPICKER_LOADED_FILES = frozenset({
     "scripts/browser-evidence-paths.mjs",
     "scripts/revalidate-datepicker-inherited.mjs", "scripts/datepicker-inherited-live-evidence.mjs",
     "scripts/datepicker-inherited-identities.mjs", "scripts/datepicker-inherited-fixture-pins.mjs",
     "scripts/datepicker-inherited-native-run.mjs", "scripts/upstream-datepicker-inherited-evidence.mjs",
+    "scripts/datepicker-range-end-release-exception.mjs", DATEPICKER_RANGE_END_POLICY,
+    "projects/ngx-material-legacy/package.json",
     "scripts/datepicker-inherited-peers.mjs", "scripts/datepicker-inherited-sass-toolchain.mjs",
     "scripts/inherited-native-profiles.mjs", "scripts/overlay-inherited-toolchain.mjs",
     "scripts/overlay-inherited-archive.mjs", "scripts/upstream-packed-run-evidence.mjs",
@@ -283,8 +288,18 @@ def validate_datepicker_live_outputs(snapshot, root, run_path, run, report, bind
     for row in rows:
         replay = replays[prefix + row["output"]]
         observed = replay.get("cases", {}).get(row["sha"])
-        require(observed == row.get("cases") and row.get("ok") is all(x.get("baseline") is True and x.get("negative") is True for x in observed.values()),
-                "datepicker: reported subject differs from re-evaluated observations")
+        require(isinstance(observed, dict) and set(observed) == {"zoneful", "zoneless"}
+                and observed == row.get("cases"), "datepicker: reported subject differs from re-evaluated observations")
+        passed = all(mode.get("baseline") is True and mode.get("negative") is True for mode in observed.values())
+        exception = replay.get("range_end_release_exception") if row["sha"] == DATEPICKER_RANGE_FILTER_SUBJECT else None
+        if exception is not None:
+            require(isinstance(exception, dict) and exception.get("id") == 'main-rc0-datepicker-range-end-filter'
+                    and exception.get("path") == DATEPICKER_RANGE_END_POLICY and binding.get("source_line") == 'main'
+                    and all(mode.get("baseline") is False and mode.get("negative") is True for mode in observed.values()),
+                    "datepicker: release exception outside its recorded scope")
+            snapshot.checked("repository", exception, snapshot.roles[('repository', DATEPICKER_RANGE_END_POLICY)])
+        require(row.get("release_exception") == exception and row.get("ok") is (passed or exception is not None),
+                "datepicker: reported subject differs from re-evaluated observations or release exception")
     return [assertion_path, *expected]
 
 

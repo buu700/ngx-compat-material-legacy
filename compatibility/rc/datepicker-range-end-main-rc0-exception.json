@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "main-rc0-datepicker-range-end-filter",
+  "status": "maintainer-authorized",
+  "authorized_on_utc": "2026-11-23",
+  "line": "main",
+  "package": "@ngx-compat/material-legacy",
+  "release": "22.0.0-rc.0",
+  "material_peer": "22.1.7",
+  "subject": "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
+  "runtimes": ["zoneful", "zoneless"],
+  "range_end_validity": {
+    "automatic_observed": [true, true, true, true, false],
+    "expected_and_explicitly_revalidated": [true, true, true, false, true]
+  },
+  "scope": "The inherited MatDateRangeInput end control can retain stale date-filter validity when replacing and then clearing the filter. Keep the original failing assertion and require the other date-filter checks and negative controls to pass in both runtimes.",
+  "workaround": "After the public dateFilter setter receives the new filter, call updateValueAndValidity() on the end-date form control.",
+  "removal_condition": "Remove the workaround and release exception once the minimum supported Angular Material peer automatically revalidates the end control when a filter begins rejecting its selected date and when the filter is cleared, in both zoneful and zoneless packed-browser tests.",
+  "consumer_documentation": "README.md#datepicker-range-filter"
+}

@@ -17,6 +17,7 @@ import {captureSass} from './datepicker-inherited-sass-toolchain.mjs';
 import {fixturePins} from './datepicker-inherited-fixture-pins.mjs';
 import {verifyDatepickerPeers} from './datepicker-inherited-peers.mjs';
 import {verifyDatepickerLiveBody} from './datepicker-inherited-live-evidence.mjs';
+import {DATEPICKER_RANGE_FILTER_SUBJECT,datepickerRangeEndReleaseException} from './datepicker-range-end-release-exception.mjs';
 import {recordedRunMember} from './browser-evidence-paths.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex'),need=(v,m)=>{if(!v)throw Error(m)};
 export function revalidateDatepicker({root,runDir,record,binding,runId,invocation,library}){
@@ -82,7 +83,9 @@ export function revalidateDatepicker({root,runDir,record,binding,runId,invocatio
  }
  need(eq(verifyDatepickerPeers(root),peers),'peer changed during validation');
  checkTools();
- return {ok:true,record,cases,nonce:body.nonce,validated_run_files};
+ const exception=datepickerRangeEndReleaseException({root,binding,sha:DATEPICKER_RANGE_FILTER_SUBJECT,
+  results:body.results,nonce:body.nonce});
+ return {ok:true,record,cases,nonce:body.nonce,validated_run_files,range_end_release_exception:exception};
 }
 if(process.argv[1]&&realpathSync(process.argv[1])===realpathSync(new URL(import.meta.url).pathname)){
  try{const args=JSON.parse(readFileSync(0,'utf8'));console.log(JSON.stringify(revalidateDatepicker(args)));}catch(error){console.error(String(error.message));process.exitCode=1;}

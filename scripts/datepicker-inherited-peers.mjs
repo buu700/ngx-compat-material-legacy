@@ -21,6 +21,7 @@ const peers=Object.freeze({
  'zone.js':['0.16.3',138,'913205cea4c867f662fa0238765d77ab5c235c644d18c0d6c5bda6d27b486dd8'],
  'tslib':['2.8.1',14,'ed1a7d43fb51c8a47f4b6b52d1d1c13a4c1122a0f79fc804a37efcf595d53b5a'],
 });
+export const datepickerMaterialPeerVersion = peers['@angular/material'][0];
 const hash=b=>createHash('sha256').update(b).digest('hex');
 function contentInventory(root){const rows=[];function walk(dir,rel=''){for(const name of readdirSync(dir)){if(name==='node_modules')continue;const path=join(dir,name),r=rel?rel+'/'+name:name,st=lstatSync(path);if(st.isSymbolicLink())throw Error('package internal symlink: '+r);if(st.isDirectory())walk(path,r);else if(st.isFile())rows.push([r,st.size,hash(readFileSync(path))]);else throw Error('not regular package member');}}walk(root);rows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);return {files:rows.length,sha256:hash(JSON.stringify(rows))};}
 // Expected package digests are computed from independent registry tarballs,
