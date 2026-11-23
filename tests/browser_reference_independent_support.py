@@ -14,6 +14,8 @@ CHROMIUM_TRANSPORT='compatibility/rc/main-browser-chromium-transport-source-v1.j
 CHROMIUM_TRANSPORT_HASH='7c2ded68f238f07432fccc8c5f674bc3630228d6fc29c997c57e723d974a1868'
 RELEASE_SESSIONS='compatibility/rc/main-browser-release-session-source-v1.json'
 RELEASE_SESSIONS_HASH='598ce0ffaf4d4f6354eadcbe67689b7a3df2bb7892c76582f64f0e5762b6834d'
+NATIVE_EVIDENCE='compatibility/rc/main-current-registered-native-evidence-source-v1.json'
+NATIVE_EVIDENCE_HASH='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10'
 LEDGER='compatibility/f10/disposition-ledger/ledger.json'
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def match(raw,ref):
@@ -125,8 +127,25 @@ def _verify_main_terminal(root,row):
     assert git('diff','--name-only','--no-renames',session_parent,session_commit).decode().splitlines()==[ZONE_PATH]
     assert show(prior,session_parent)==transport_bytes
     assert (root/ZONE_PATH).read_bytes()==show(revised,session_commit)
+    native_raw=(root/NATIVE_EVIDENCE).read_bytes()
+    assert digest(native_raw)==NATIVE_EVIDENCE_HASH
+    native=json.loads(native_raw)
+    assert native['schema_version']==1 and native['line']=='main'
+    assert native['source_scope_only'] is True and native['artifact_or_audit_admission_granted'] is False
+    hover_commit='a4148915ba6f0065f68ef7d566e0233b96be21b0'
+    hover,=[step for step in native['steps'] if step['commit']==hover_commit]
+    update,=hover['updates']
+    assert update['path']==SURFACE_PATH and update['before']==current[SURFACE_PATH]
+    assert update['after']['path']==SURFACE_PATH
+    hover_parent=hover['parent']
+    assert git('rev-list','--parents','-n','1',hover_commit).decode().split()==[hover_commit,hover_parent]
+    git('merge-base','--is-ancestor',session_commit,hover_parent)
+    git('merge-base','--is-ancestor',hover_commit,'HEAD')
+    assert git('diff','--name-only','--no-renames',hover_parent,hover_commit).decode().splitlines()==[SURFACE_PATH]
+    assert show(update['before'],hover_parent)==show(update['before'],commit)
+    assert (root/SURFACE_PATH).read_bytes()==show(update['after'],hover_commit)
     for ref in current.values():
-        if ref['path']!=ZONE_PATH:
+        if ref['path'] not in (ZONE_PATH,SURFACE_PATH):
             assert (root/ref['path']).read_bytes()==show(ref,commit)
     for collaborator in packet['collaborators']:
         ref=collaborator['reference']

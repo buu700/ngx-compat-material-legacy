@@ -40,7 +40,7 @@ class MetadataEvidenceTests(unittest.TestCase):
    (fixture/'.git').write_text('gitdir: '+gitdir+'\n')
    required=json.loads((root/h.MAIN_REQUIRED).read_bytes())
    transport=json.loads((root/h.CHROMIUM_TRANSPORT).read_bytes())
-   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,h.RELEASE_SESSIONS,transport['transport_test']['path']]
+   paths=[h.MAIN_REQUIRED,h.CHROMIUM_TRANSPORT,h.RELEASE_SESSIONS,h.NATIVE_EVIDENCE,transport['transport_test']['path']]
    paths.extend(ref['path'] for ref in required['terminal'])
    paths.extend(row['reference']['path'] for row in required['collaborators'])
    for path in paths:
@@ -59,10 +59,11 @@ class MetadataEvidenceTests(unittest.TestCase):
      helper.write_bytes(bad)
      with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
     helper.write_bytes(original)
-   transport_packet=fixture/h.CHROMIUM_TRANSPORT;transport_raw=transport_packet.read_bytes()
-   transport_packet.write_bytes(transport_raw+b' ')
-   with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
-   transport_packet.write_bytes(transport_raw)
+   for path in (h.CHROMIUM_TRANSPORT,h.NATIVE_EVIDENCE):
+    packet=fixture/path;original=packet.read_bytes()
+    packet.write_bytes(original+b' ')
+    with self.assertRaises(AssertionError):h._verify_main_terminal(fixture,row)
+    packet.write_bytes(original)
    original=h.subprocess.check_output
    def wrong_parent(args,**kwargs):
     if 'rev-list' in args:return (commit+' '+'0'*40+'\n').encode()

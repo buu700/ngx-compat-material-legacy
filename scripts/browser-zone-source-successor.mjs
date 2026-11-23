@@ -20,6 +20,10 @@ const CHROMIUM_TRANSPORT='compatibility/rc/main-browser-chromium-transport-sourc
 const CHROMIUM_TRANSPORT_HASH='7c2ded68f238f07432fccc8c5f674bc3630228d6fc29c997c57e723d974a1868';
 const RELEASE_SESSIONS='compatibility/rc/main-browser-release-session-source-v1.json';
 const RELEASE_SESSIONS_HASH='598ce0ffaf4d4f6354eadcbe67689b7a3df2bb7892c76582f64f0e5762b6834d';
+const NATIVE_EVIDENCE='compatibility/rc/main-current-registered-native-evidence-source-v1.json';
+const NATIVE_EVIDENCE_HASH='17cf9a72858e4939809ac312d9e83052dfd09ce6f68629ff1d77e92993253f10';
+const HOVER_INPUT_COMMIT='a4148915ba6f0065f68ef7d566e0233b96be21b0';
+const SURFACE_PATH='scripts/browser-surface-families.mjs';
 const SANDBOX_MAIN_COMMIT='8e9e7316806fe9266373865b0784e9917659e5e8';
 const SANDBOX_MAIN_CELLS={path:'scripts/browser-required-cells.mjs',
  sha256:'1ff46b8442f8b66fa92d3b8340c0169950007e8e9a19bfc5630bc36bf806e0b2',bytes:64913};
@@ -126,6 +130,29 @@ export function mainRequiredSources(root) {
  terminal.set(after.path,sessionsAfter);
  identities.get(after.path).push(sessionsAfter);
  collaborators.push({path:RELEASE_SESSIONS,sha256:RELEASE_SESSIONS_HASH,bytes:sessionsRaw.length});
+ const nativeRaw=physical(NATIVE_EVIDENCE);
+ assert.equal(hash(nativeRaw),NATIVE_EVIDENCE_HASH);
+ const nativeEvidence=JSON.parse(nativeRaw);
+ assert.equal(nativeEvidence.schema_version,1);
+ assert.equal(nativeEvidence.line,'main');
+ assert.equal(nativeEvidence.source_scope_only,true);
+ assert.equal(nativeEvidence.artifact_or_audit_admission_granted,false);
+ const hoverSteps=nativeEvidence.steps.filter(step=>step.commit===HOVER_INPUT_COMMIT);
+ assert.equal(hoverSteps.length,1);
+ const [{parent:hoverParent,updates:hoverUpdates}]=hoverSteps;
+ assert.deepEqual(hoverUpdates.map(update=>update.path),[SURFACE_PATH]);
+ const [{before:hoverBefore,after:hoverAfter}]=hoverUpdates;
+ assert.deepEqual(terminal.get(SURFACE_PATH),hoverBefore);
+ assert.equal(hoverAfter.path,SURFACE_PATH);
+ assert.equal(gitText('rev-list','--parents','-n','1',HOVER_INPUT_COMMIT),HOVER_INPUT_COMMIT+' '+hoverParent);
+ gitText('merge-base','--is-ancestor',sessionsCommit,hoverParent);
+ gitText('merge-base','--is-ancestor',HOVER_INPUT_COMMIT,'HEAD');
+ assert.equal(gitText('diff','--name-only','--no-renames',hoverParent,HOVER_INPUT_COMMIT),SURFACE_PATH);
+ assert.ok(equal(image(hoverParent,hoverBefore),image(previous,hoverBefore)));
+ image(HOVER_INPUT_COMMIT,hoverAfter);
+ terminal.set(SURFACE_PATH,hoverAfter);
+ identities.get(SURFACE_PATH).push(hoverAfter);
+ collaborators.push({path:NATIVE_EVIDENCE,sha256:NATIVE_EVIDENCE_HASH,bytes:nativeRaw.length});
  const qualify=ref=>{
   const candidates=identities.get(ref?.path);
   if(!candidates)return null;
