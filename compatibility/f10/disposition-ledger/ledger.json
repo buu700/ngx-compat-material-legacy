@@ -141456,14 +141456,48 @@
         "src/material/menu/module.ts",
         "src/material/menu/public-api.ts"
       ],
-      "diff_sha256": "84faa8c90e608d8d7b61cc930806e94f44cf29c0f1359613c64b344a6fe52319",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/867cee73273760c10945af16257e457945068668.json",
+      "diff_sha256": "a7248140c5385def956d46079cf05a81393eb37630ad5b33fd1689749e5a6414",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/867cee73273760c10945af16257e457945068668.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/menu/menu-trigger-base.ts changes `createFlexibleConnectedPositionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream modern Menu extracts trigger implementation into a native base, splits its scroll-strategy exports, and changes the type surface around the native trigger and context-menu support. The owned legacy trigger already extends its own base for keyboard origin, overlay and lifecycle behavior, and its module and public aliases resolve to that base. Keep the legacy trigger and provider architecture and the historical export identity.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "a7248140c5385def956d46079cf05a81393eb37630ad5b33fd1689749e5a6414",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Menu extracts trigger implementation into a native base, splits its scroll-strategy exports, and changes the type surface around the native trigger and context-menu support. The owned legacy trigger already extends its own base for keyboard origin, overlay and lifecycle behavior, and its module and public aliases resolve to that base. Keep the legacy trigger and provider architecture and the historical export identity."
+      }
     },
     {
       "sha": "9e942b4ba2d31e7af70b3468b2c9b42364f47998",
@@ -147096,14 +147130,43 @@
       "files": [
         "src/material/form-field/form-field.ts"
       ],
-      "diff_sha256": "bf33e8cedd14ac061169855445a92c4d3225461a8aca561e75514abbe5292e8f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8eae1621b8eb389bac4d702c85a8620d4e3d12ff.json",
+      "diff_sha256": "331d98bde161bbb8dc8fc5438daea8707c1574be9e8206878679910f3527c232",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/8eae1621b8eb389bac4d702c85a8620d4e3d12ff.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/form-field/form-field.ts changes `'[class.mat-focused]': '_control.focused',`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream native Form Field now updates its host and inner MDC text-field focus classes from one read, and moves the native outline observer declaration. The legacy Form Field binds the historical outer class through _readControlValue and has no corresponding inner MDC focus marker. The owned control subscription and template have their own change-detection contract. Keep that focus interface.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+            "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+            "bytes": 8224
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "331d98bde161bbb8dc8fc5438daea8707c1574be9e8206878679910f3527c232",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream native Form Field now updates its host and inner MDC text-field focus classes from one read, and moves the native outline observer declaration. The legacy Form Field binds the historical outer class through _readControlValue and has no corresponding inner MDC focus marker. The owned control subscription and template have their own change-detection contract. Keep that focus interface."
+      }
     },
     {
       "sha": "092c0f73d8838ac23daeb1772b4a40fa68bebb98",
@@ -148150,14 +148213,43 @@
         "src/material/paginator/_m3-paginator.scss",
         "src/material/paginator/paginator.scss"
       ],
-      "diff_sha256": "fb1f348187a399a4ab2e19fab7a5ba8c4a358114a50a4374690b34af3d6ddf9b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9d48ab30d8f3a8a39aedce56cac100724258089b.json",
+      "diff_sha256": "fcec7418f08a2767b78b84a55863c94ccd163d8d74a40528e47109e683aebe2e",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/9d48ab30d8f3a8a39aedce56cac100724258089b.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/paginator/_m2-paginator.scss changes `base: (),`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream MDC Paginator moves its existing 84px selector width and 48px touch height into native M2 and M3 base tokens. The owned legacy Paginator keeps the Material 16 page-size select widths of 56px for the default appearance and 64px for fill and outline. Its historical styles target a different structure from the native MDC touch surface. Keep the owned style contract.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.scss",
+            "sha256": "6fe0290b49b259e2b13a7ed133abd77560efd56ffb7a9bdfa8e5a062ef3b131f",
+            "bytes": 1810
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.html",
+            "sha256": "3fc7b35a5dd392ac0f80fdc39583f9ae7426535c89ec3cce95008ed6052ff12d",
+            "bytes": 4015
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/_paginator-theme.scss",
+            "sha256": "4b6699ff59c993af4f8617b1445c2dd453615d1d07ec4a69a8c17a5f70c53652",
+            "bytes": 3180
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "fcec7418f08a2767b78b84a55863c94ccd163d8d74a40528e47109e683aebe2e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream MDC Paginator moves its existing 84px selector width and 48px touch height into native M2 and M3 base tokens. The owned legacy Paginator keeps the Material 16 page-size select widths of 56px for the default appearance and 64px for fill and outline. Its historical styles target a different structure from the native MDC touch surface. Keep the owned style contract."
+      }
     },
     {
       "sha": "605e2c9f6557b41f03ad3f9268d6c536433e1555",
@@ -150363,14 +150455,48 @@
       "files": [
         "src/material/tabs/tab-body.ts"
       ],
-      "diff_sha256": "c99564e51979e01148a3f907c356fe92ecdb606c754c194a3d2a0ce85864e4bb",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a2906ddf36de4897b839df46941e59f3c0e0d727.json",
+      "diff_sha256": "4c984e93485b8d0ec7b85b6d10dad942cd8cf87093cbe2553ecbe6647498877a",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-widget-scope-v1/a2906ddf36de4897b839df46941e59f3c0e0d727.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/tabs/tab-body.ts changes `private _ngZone = inject(NgZone);`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "individual source and package review",
+      "reason": "The upstream native Tab Body wraps its portal operations in NgZone.run and schedules a microtask before attachment, for events occurring outside Angular. The owned body already manages motion completion, including an optional zone reentry around timer fallback, and its portal attaches through the owned centering protocol. Preserve the existing constructor and lifecycle semantics. The focused packed tab click exercises real attach and destroy under the selected Angular mode; that behavior has its own independent observation.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+            "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+            "bytes": 3207
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+            "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926",
+            "bytes": 20364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+            "bytes": 2212
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4c984e93485b8d0ec7b85b6d10dad942cd8cf87093cbe2553ecbe6647498877a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream native Tab Body wraps its portal operations in NgZone.run and schedules a microtask before attachment, for events occurring outside Angular. The owned body already manages motion completion, including an optional zone reentry around timer fallback, and its portal attaches through the owned centering protocol. Preserve the existing constructor and lifecycle semantics. The focused packed tab click exercises real attach and destroy under the selected Angular mode; that behavior has its own independent observation."
+      }
     },
     {
       "sha": "ff10f044826323811eee0f918e9c1515a5514c5e",
