@@ -640,6 +640,28 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  }
  peerEvidence.push(CURRENT_FROZEN_PEER);
  peerEvidence.push(dialogCloseRef);
+ const authoredRosterRef={path:'compatibility/rc/main-current-authored-use-roster-source-v1.json',
+  sha256:'282d1a9764bde112d1b8121b2dd9e1d678c2baf4e5bca778d530b541b9fc7685',bytes:76531};
+ const authoredRosterRaw=physical(authoredRosterRef.path);
+ check(authoredRosterRaw,authoredRosterRef);
+ const authoredRoster=JSON.parse(authoredRosterRaw);
+ assert.equal(authoredRoster.schema_version,1);
+ assert.equal(authoredRoster.line,'main');
+ assert.equal(authoredRoster.role,'main current authored-use roster source transition');
+ assert.equal(authoredRoster.source_scope_only,true);
+ assert.equal(authoredRoster.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(authoredRoster.previous,CURRENT_FROZEN_PEER);
+ const authoredTransition=authoredRoster.transition;
+ assert.deepEqual(authoredTransition.before,peerRoleTransitions.at(-1).after);
+ assert.equal(authoredTransition.rows.length,60);
+ assert.deepEqual(authoredTransition.evidence,authoredTransition.support);
+ assert.equal(authoredTransition.support.length,1);
+ const authoredReview=authoredTransition.support[0];
+ assert.equal(authoredReview.path,'compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json');
+ assert.deepEqual(git(['diff','--name-only','--no-renames',authoredTransition.source_parent,
+  authoredTransition.source_commit]).toString().trim().split('\n'),[authoredTransition.before.path,authoredReview.path]);
+ peerEvidence.push(authoredRosterRef,authoredReview);
+ peerRoleTransitions.push(authoredTransition);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
