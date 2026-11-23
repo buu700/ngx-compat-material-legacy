@@ -161403,13 +161403,36 @@
         "src/material/autocomplete/autocomplete.ts"
       ],
       "diff_sha256": "02a7d3e245b82e83289dcb7bfc46ab63f285d01558b996db98fd226148d00db6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2c2a2267d44eefad21a6f1d76ffca274f6cf1381.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/autocomplete/autocomplete.spec.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Modern autocomplete and a suite fixture omit explicit OnPush. The owned autocomplete component retains its metadata. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "02a7d3e245b82e83289dcb7bfc46ab63f285d01558b996db98fd226148d00db6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern autocomplete and a suite fixture omit explicit OnPush. The owned autocomplete component retains its metadata. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
+            "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
+            "bytes": 1596
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          }
+        ]
+      }
     },
     {
       "sha": "c6c2b0c26af73eb13a3404fbe06ca9208fde74be",
@@ -161421,13 +161444,31 @@
         "src/material/button/icon-button.ts"
       ],
       "diff_sha256": "9b9eb8582c21c48102b107f9c52c7513571ab0af2802326c305b5be70bba3a8d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c6c2b0c26af73eb13a3404fbe06ca9208fde74be.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/button/button.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern ordinary, floating action and icon buttons omit explicit OnPush. The owned legacy button and anchor retain it and continue to host their shared legacy variant selectors. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "9b9eb8582c21c48102b107f9c52c7513571ab0af2802326c305b5be70bba3a8d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern ordinary, floating action and icon buttons omit explicit OnPush. The owned legacy button and anchor retain it and continue to host their shared legacy variant selectors. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          }
+        ]
+      }
     },
     {
       "sha": "cbcc996864ce1f27f324809f061117a63d7a1051",
@@ -161437,13 +161478,31 @@
         "src/material/card/card.ts"
       ],
       "diff_sha256": "45de8ee7aed5d25f704e617c91df9129a12833c33824cb1f618bc7c86ca45711",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/cbcc996864ce1f27f324809f061117a63d7a1051.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/card/card.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern Card, CardTitleGroup and CardHeader omit explicit OnPush. All three owned card components keep it. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "45de8ee7aed5d25f704e617c91df9129a12833c33824cb1f618bc7c86ca45711",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Card, CardTitleGroup and CardHeader omit explicit OnPush. All three owned card components keep it. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+            "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214",
+            "bytes": 5440
+          }
+        ]
+      }
     },
     {
       "sha": "46885d3968483d7fc5a48b7c089ae604dddb5e45",
@@ -161454,13 +161513,36 @@
         "src/material/checkbox/checkbox.ts"
       ],
       "diff_sha256": "89e1b0b526b7053bec96895af7f074ce31f0b57d97a6581f70c56c1904a6276e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/46885d3968483d7fc5a48b7c089ae604dddb5e45.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/checkbox/checkbox.spec.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Modern Checkbox and a fixture omit explicit OnPush. The owned checkbox and separate legacy fixture remain in their existing scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "89e1b0b526b7053bec96895af7f074ce31f0b57d97a6581f70c56c1904a6276e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Checkbox and a fixture omit explicit OnPush. The owned checkbox and separate legacy fixture remain in their existing scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+            "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+            "bytes": 54168
+          }
+        ]
+      }
     },
     {
       "sha": "1e3b18dafee77b2f03995c47bdb1989fe62b475b",
@@ -161496,13 +161578,46 @@
         "src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts"
       ],
       "diff_sha256": "5a9375e00b13315cf1fea2dfa5ce9e9f9c7b5ac37e23c0f41ea207474b8bc6c4",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b3f24e3985d7968c45c2437cc63824737cf60b1c.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/core/focus-indicators/structural-styles.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern style loaders, internal form field, option, optgroup and pseudo-checkbox omit explicit OnPush. Owned options and pseudo-checkbox retain it, and the owned ripple renderer remains a separate implementation. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "5a9375e00b13315cf1fea2dfa5ce9e9f9c7b5ac37e23c0f41ea207474b8bc6c4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern style loaders, internal form field, option, optgroup and pseudo-checkbox omit explicit OnPush. Owned options and pseudo-checkbox retain it, and the owned ripple renderer remains a separate implementation. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.ts",
+            "sha256": "fc4bb9db4bbfb5ede0680b572cab060ad23b6f91d84791f69c09706dfd57db31",
+            "bytes": 1783
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/optgroup.ts",
+            "sha256": "f9a203ff1766b9ef0e4f67a68e3cd7c92d55b980066e0aab761d1de590f72727",
+            "bytes": 1125
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+            "sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
+            "bytes": 2744
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          }
+        ]
+      }
     },
     {
       "sha": "bdf1589f2bab3547cc4ee8c6e157ed900c251086",
@@ -161513,13 +161628,36 @@
         "src/material/dialog/testing/dialog-opener.ts"
       ],
       "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bdf1589f2bab3547cc4ee8c6e157ed900c251086.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/dialog/dialog.spec.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern changes affect a test fixture and the testing opener. The owned legacy testing opener retains explicit OnPush and this patch changes no Dialog scheduling or close handling. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern changes affect a test fixture and the testing opener. The owned legacy testing opener retains explicit OnPush and this patch changes no Dialog scheduling or close handling. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+            "bytes": 100431
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener.ts",
+            "sha256": "6b3c30a5697e39e837a2398175cd1c136ef27aa2f5d66e8899b297798dd47f9f",
+            "bytes": 1999
+          }
+        ]
+      }
     },
     {
       "sha": "1f4963c5ece62b5c4b9b3c38c3724d4d8e1f19f2",
@@ -161530,13 +161668,31 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "7f54993959136c5076866fd67f618ebe1b461d89263e719cd3340bd8b205e9ae",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1f4963c5ece62b5c4b9b3c38c3724d4d8e1f19f2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/form-field/directives/notched-outline.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern outline component and Form Field omit explicit OnPush. The owned legacy form field retains it with its separate template and queries. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "7f54993959136c5076866fd67f618ebe1b461d89263e719cd3340bd8b205e9ae",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern outline component and Form Field omit explicit OnPush. The owned legacy form field retains it with its separate template and queries. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
+            "bytes": 29688
+          }
+        ]
+      }
     },
     {
       "sha": "515b351d8ba113085dde2caadb7fe2ff4e773df2",
@@ -161551,13 +161707,41 @@
         "src/material/list/selection-list.ts"
       ],
       "diff_sha256": "85944baf8003cc6087bd8ad86f6cb275878a7dfbdc07dc29c5e42b90125f666e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/515b351d8ba113085dde2caadb7fe2ff4e773df2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/list/action-list.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Modern list hosts and options and a selection-list fixture omit explicit OnPush. The owned legacy List, NavList, ListItem, SelectionList and ListOption retain their metadata. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "85944baf8003cc6087bd8ad86f6cb275878a7dfbdc07dc29c5e42b90125f666e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern list hosts and options and a selection-list fixture omit explicit OnPush. The owned legacy List, NavList, ListItem, SelectionList and ListOption retain their metadata. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+            "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+            "bytes": 6980
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ]
+      }
     },
     {
       "sha": "4d52c9ff0ef5e7a2fdf9a7fa778733b3a02971de",
@@ -161759,13 +161943,31 @@
         "src/material/paginator/paginator.ts"
       ],
       "diff_sha256": "f0326662daee085957206d2ae1910bd4adde11308f14cca02858a4185e8ad425",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b13a3977aa356d4b9e164f656487c04d7becf3e9.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/paginator/paginator.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern Paginator omits explicit OnPush and keeps its ChangeDetectorRef. The owned legacy Paginator retains its metadata and provider behavior. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "f0326662daee085957206d2ae1910bd4adde11308f14cca02858a4185e8ad425",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Paginator omits explicit OnPush and keeps its ChangeDetectorRef. The owned legacy Paginator retains its metadata and provider behavior. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.ts",
+            "sha256": "4f050bc5f5818f13d33c7428bdd9d7a8a36b4bf70dbb77ac12e088002bbd9540",
+            "bytes": 4639
+          }
+        ]
+      }
     },
     {
       "sha": "93f24788e158bc1bf5580842aaebecfff734a97d",
@@ -161775,13 +161977,31 @@
         "src/material/progress-bar/progress-bar.ts"
       ],
       "diff_sha256": "582d49d2f63f47b65912807525e0e812be4272d3462ee90848cb8c7064d51039",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/93f24788e158bc1bf5580842aaebecfff734a97d.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/progress-bar/progress-bar.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern progress bar omits explicit OnPush. The owned legacy progress bar retains it with its transition and animation responsibilities. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "582d49d2f63f47b65912807525e0e812be4272d3462ee90848cb8c7064d51039",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern progress bar omits explicit OnPush. The owned legacy progress bar retains it with its transition and animation responsibilities. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          }
+        ]
+      }
     },
     {
       "sha": "0198ebdd147b39889ed907c0359f0e5cf6d60642",
@@ -161791,13 +162011,31 @@
         "src/material/progress-spinner/progress-spinner.ts"
       ],
       "diff_sha256": "d97941102dee7f4485d1b336e2c21e2bc51696b5baef44f47407257d3bfcb1f0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0198ebdd147b39889ed907c0359f0e5cf6d60642.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/progress-spinner/progress-spinner.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern spinner omits explicit OnPush. The owned spinner retains it and its separate legacy geometry and animation implementation. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "d97941102dee7f4485d1b336e2c21e2bc51696b5baef44f47407257d3bfcb1f0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern spinner omits explicit OnPush. The owned spinner retains it and its separate legacy geometry and animation implementation. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          }
+        ]
+      }
     },
     {
       "sha": "2b306e8226a0c24a5e296d34092b57d2bbae655d",
@@ -161807,13 +162045,31 @@
         "src/material/radio/radio.ts"
       ],
       "diff_sha256": "5f8c1b16366fcf2d55745b73d6814d06937b93452b7275b26f3da5e0ee76ce31",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2b306e8226a0c24a5e296d34092b57d2bbae655d.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/radio/radio.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern radio button omits explicit OnPush. The owned legacy radio button retains it and the group remains a separate directive. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "5f8c1b16366fcf2d55745b73d6814d06937b93452b7275b26f3da5e0ee76ce31",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern radio button omits explicit OnPush. The owned legacy radio button retains it and the group remains a separate directive. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          }
+        ]
+      }
     },
     {
       "sha": "3b62b067cb4264d4e8e736f5d1f5b5f5e263ec5c",
@@ -161824,13 +162080,36 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3b62b067cb4264d4e8e736f5d1f5b5f5e263ec5c.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/select/select.spec.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Modern Select and fixtures omit explicit OnPush. The owned Select retains it alongside the historical fixture scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Select and fixtures omit explicit OnPush. The owned Select retains it alongside the historical fixture scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
+            "bytes": 238667
+          }
+        ]
+      }
     },
     {
       "sha": "05b738f2af33cc1ee5bc23958d01feadd46d1660",
@@ -161840,13 +162119,31 @@
         "src/material/slide-toggle/slide-toggle.ts"
       ],
       "diff_sha256": "1515b55a267ce36d22b43bfa8172ff20ad1384d2bb6b00318b0b6dc843d56e3b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/05b738f2af33cc1ee5bc23958d01feadd46d1660.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/slide-toggle/slide-toggle.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Modern Slide Toggle omits explicit OnPush. The owned legacy slide-toggle retains it alongside its control and interaction behavior. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "1515b55a267ce36d22b43bfa8172ff20ad1384d2bb6b00318b0b6dc843d56e3b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Slide Toggle omits explicit OnPush. The owned legacy slide-toggle retains it alongside its control and interaction behavior. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          }
+        ]
+      }
     },
     {
       "sha": "d4ac7c3a8b14d2a69e95b59277263a8c0d6d3787",
@@ -161857,13 +162154,31 @@
         "src/material/slider/slider.ts"
       ],
       "diff_sha256": "20304909d45a4629fc49a1265a5828a87bbba14db5122d03c50757147499b7a7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d4ac7c3a8b14d2a69e95b59277263a8c0d6d3787.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/slider/slider-thumb.ts changes `ChangeDetectionStrategy,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Modern Slider and its visual thumb omit explicit OnPush. The separately owned single-thumb slider retains it and exposes no separate modern visual-thumb component. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "20304909d45a4629fc49a1265a5828a87bbba14db5122d03c50757147499b7a7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Slider and its visual thumb omit explicit OnPush. The separately owned single-thumb slider retains it and exposes no separate modern visual-thumb component. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad",
+            "bytes": 36289
+          }
+        ]
+      }
     },
     {
       "sha": "ae9ee4c24fc5b6a80b9310f91990c0322b0d390c",
@@ -161875,13 +162190,36 @@
         "src/material/snack-bar/snack-bar.zone.spec.ts"
       ],
       "diff_sha256": "e17a410370575a177220ec4703e7d697b7ce82bedf82e2577041c1da2c13d03a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ae9ee4c24fc5b6a80b9310f91990c0322b0d390c.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/snack-bar/simple-snack-bar.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "The modern simple snack bar and two fixtures omit explicit OnPush. The owned simple snack bar retains its explicit metadata and separate legacy fixtures. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "e17a410370575a177220ec4703e7d697b7ce82bedf82e2577041c1da2c13d03a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern simple snack bar and two fixtures omit explicit OnPush. The owned simple snack bar retains its explicit metadata and separate legacy fixtures. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts",
+            "sha256": "b8e8e30936376cfedc907cf97ec8ba25cf8afce4ac571d2eddd3ca0a46f396bd",
+            "bytes": 1722
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+            "bytes": 49266
+          }
+        ]
+      }
     },
     {
       "sha": "a2f7be55bcf9517c4e043a47c702d3177ad7713f",
@@ -161891,13 +162229,36 @@
         "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
       ],
       "diff_sha256": "299f26bf0c90c7181a95d2571b8195d29042ffe4b4d17653c065b67083ff9190",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a2f7be55bcf9517c4e043a47c702d3177ad7713f.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/tabs/tab-nav-bar/tab-nav-bar.ts changes `changeDetection: ChangeDetectionStrategy.OnPush,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "Only modern TabLink loses explicit OnPush. Legacy TabLink is a directive. The legacy nav and panel retain their respective explicit Eager and OnPush strategies. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "299f26bf0c90c7181a95d2571b8195d29042ffe4b4d17653c065b67083ff9190",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Only modern TabLink loses explicit OnPush. Legacy TabLink is a directive. The legacy nav and panel retain their respective explicit Eager and OnPush strategies. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          }
+        ]
+      }
     },
     {
       "sha": "fd00e5f5f9763a69870fbab75860f60e0d52179b",

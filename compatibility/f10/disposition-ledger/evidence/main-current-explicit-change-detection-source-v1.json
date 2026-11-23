@@ -1,0 +1,975 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current explicit change detection source reviews",
+  "source_commit": "26103dd26cde16c9f18bc4d53d400891e98cf9d0",
+  "angular_floor": "22.1.7",
+  "typescript": "6.0.3",
+  "source_conclusion_only": true,
+  "status": "reviewed",
+  "compatibility_scope": "Individual original patch, owned source and minimum-peer declaration mode. Native runtime contracts and release admission remain separate.",
+  "reviews": [
+    {
+      "diff_sha256": "02a7d3e245b82e83289dcb7bfc46ab63f285d01558b996db98fd226148d00db6",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Modern autocomplete and a suite fixture omit explicit OnPush. The owned autocomplete component retains its metadata. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
+          "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
+          "bytes": 1596
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+          "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+          "bytes": 168129
+        }
+      ],
+      "sha": "2c2a2267d44eefad21a6f1d76ffca274f6cf1381",
+      "subject": "refactor(material/autocomplete): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete.spec.ts b/src/material/autocomplete/autocomplete.spec.ts\nindex d4047b006..916ea277b 100644\n--- a/src/material/autocomplete/autocomplete.spec.ts\n+++ b/src/material/autocomplete/autocomplete.spec.ts\n@@ -4089 +4088,0 @@ class AutocompleteWithNumbers {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/autocomplete/autocomplete.ts b/src/material/autocomplete/autocomplete.ts\nindex 403592e90..b87e31282 100644\n--- a/src/material/autocomplete/autocomplete.ts\n+++ b/src/material/autocomplete/autocomplete.ts\n@@ -11 +10,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -107 +105,0 @@ export const MAT_AUTOCOMPLETE_DEFAULT_OPTIONS = new InjectionToken<MatAutocomple\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/autocomplete/autocomplete.spec.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "c6b7c27105cbe275b0251107f805acb5719be62e27642f3ecc403c11350c76a8",
+          "normalized_after_sha256": "c6b7c27105cbe275b0251107f805acb5719be62e27642f3ecc403c11350c76a8",
+          "same": true
+        },
+        {
+          "path": "src/material/autocomplete/autocomplete.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "821a4518bd494f3ecc8d1ccd76cbd1fbab9973fa24e40cad29b3b97bf91cbe03",
+          "normalized_after_sha256": "821a4518bd494f3ecc8d1ccd76cbd1fbab9973fa24e40cad29b3b97bf91cbe03",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyAutocomplete",
+          "family": "legacy-autocomplete",
+          "sha256": "0d6b72d67d85a6d609ace4ad270de34cbd22a7dd28cde6b8f4edc7c40840c926",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "9b9eb8582c21c48102b107f9c52c7513571ab0af2802326c305b5be70bba3a8d",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern ordinary, floating action and icon buttons omit explicit OnPush. The owned legacy button and anchor retain it and continue to host their shared legacy variant selectors. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+          "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+          "bytes": 6858
+        }
+      ],
+      "sha": "c6c2b0c26af73eb13a3404fbe06ca9208fde74be",
+      "subject": "refactor(material/button): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/button/button.ts b/src/material/button/button.ts\nindex 1f4e6a7bf..4363735c4 100644\n--- a/src/material/button/button.ts\n+++ b/src/material/button/button.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, Input, ViewEncapsulation} from '@angular/core';\n+import {Component, Input, ViewEncapsulation} from '@angular/core';\n@@ -41 +40,0 @@ const APPEARANCE_CLASSES: Map<MatButtonAppearance, readonly string[]> = new Map(\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/button/fab.ts b/src/material/button/fab.ts\nindex 5011b55d5..f155280d4 100644\n--- a/src/material/button/fab.ts\n+++ b/src/material/button/fab.ts\n@@ -10 +9,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -67 +65,0 @@ const defaults: MatFabDefaultOptions = {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -97 +94,0 @@ export class MatFabButton extends MatButtonBase {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/button/icon-button.ts b/src/material/button/icon-button.ts\nindex 4af842578..1582882d5 100644\n--- a/src/material/button/icon-button.ts\n+++ b/src/material/button/icon-button.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/core';\n+import {Component, ViewEncapsulation} from '@angular/core';\n@@ -26 +25,0 @@ import {MatButtonBase} from './button-base';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/button/button.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "f03c78b25ba4526215305d9cf4f7e6165aad6384a24b2293d3e477e339343d22",
+          "normalized_after_sha256": "f03c78b25ba4526215305d9cf4f7e6165aad6384a24b2293d3e477e339343d22",
+          "same": true
+        },
+        {
+          "path": "src/material/button/fab.ts",
+          "explicit_OnPush_removed": 2,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "da99c327f36b40333a5afa4804e9b6b7a9eb0ebae5a21445a66540c94adf5e5a",
+          "normalized_after_sha256": "da99c327f36b40333a5afa4804e9b6b7a9eb0ebae5a21445a66540c94adf5e5a",
+          "same": true
+        },
+        {
+          "path": "src/material/button/icon-button.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "e77bbde20b74b3aa2843341e5d4d7faed441d66343808635009aa825abfef0e8",
+          "normalized_after_sha256": "e77bbde20b74b3aa2843341e5d4d7faed441d66343808635009aa825abfef0e8",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyButton",
+          "family": "legacy-button",
+          "sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyAnchor",
+          "family": "legacy-button",
+          "sha256": "e43aa41dbf463cdff115d1b3fbec47a676a0e5e5f33eed787d3a69a42f81b330",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "45de8ee7aed5d25f704e617c91df9129a12833c33824cb1f618bc7c86ca45711",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern Card, CardTitleGroup and CardHeader omit explicit OnPush. All three owned card components keep it. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+          "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214",
+          "bytes": 5440
+        }
+      ],
+      "sha": "cbcc996864ce1f27f324809f061117a63d7a1051",
+      "subject": "refactor(material/card): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/card/card.ts b/src/material/card/card.ts\nindex 6b39287eb..e2e0d778d 100644\n--- a/src/material/card/card.ts\n+++ b/src/material/card/card.ts\n@@ -10 +9,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -49 +47,0 @@ export const MAT_CARD_CONFIG = new InjectionToken<MatCardConfig>('MAT_CARD_CONFI\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -84 +81,0 @@ export class MatCardTitle {}\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -158 +154,0 @@ export class MatCardActions {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/card/card.ts",
+          "explicit_OnPush_removed": 3,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "897eb035a25a54071e585ffb3e1e3df44b1b1366d654dc0b3c86fead7e0f7dad",
+          "normalized_after_sha256": "897eb035a25a54071e585ffb3e1e3df44b1b1366d654dc0b3c86fead7e0f7dad",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyCard",
+          "family": "legacy-card",
+          "sha256": "1809c1b3a7bb90546a220185c2d2ce11b365a0899551f2252e469d0b4e59aed8",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyCardTitleGroup",
+          "family": "legacy-card",
+          "sha256": "1809c1b3a7bb90546a220185c2d2ce11b365a0899551f2252e469d0b4e59aed8",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyCardHeader",
+          "family": "legacy-card",
+          "sha256": "1809c1b3a7bb90546a220185c2d2ce11b365a0899551f2252e469d0b4e59aed8",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "89e1b0b526b7053bec96895af7f074ce31f0b57d97a6581f70c56c1904a6276e",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Modern Checkbox and a fixture omit explicit OnPush. The owned checkbox and separate legacy fixture remain in their existing scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "bytes": 5636
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+          "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+          "bytes": 54168
+        }
+      ],
+      "sha": "46885d3968483d7fc5a48b7c089ae604dddb5e45",
+      "subject": "refactor(material/checkbox): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/checkbox/checkbox.spec.ts b/src/material/checkbox/checkbox.spec.ts\nindex 65219cef9..4dc36d493 100644\n--- a/src/material/checkbox/checkbox.spec.ts\n+++ b/src/material/checkbox/checkbox.spec.ts\n@@ -1224 +1223,0 @@ class CheckboxWithNgModel {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/checkbox/checkbox.ts b/src/material/checkbox/checkbox.ts\nindex 67f5a30f7..f009b4bc8 100644\n--- a/src/material/checkbox/checkbox.ts\n+++ b/src/material/checkbox/checkbox.ts\n@@ -12 +11,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -107 +105,0 @@ export class MatCheckboxChange {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/checkbox/checkbox.spec.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "10595ba7d550a1a00f6431f14b554b672ed0340c26ceda009ef7a8c408d4b132",
+          "normalized_after_sha256": "10595ba7d550a1a00f6431f14b554b672ed0340c26ceda009ef7a8c408d4b132",
+          "same": true
+        },
+        {
+          "path": "src/material/checkbox/checkbox.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "10aa598614a8a52cd8ea2b37f3f4c14ea5ba02063e16a5879b63527d23367997",
+          "normalized_after_sha256": "10aa598614a8a52cd8ea2b37f3f4c14ea5ba02063e16a5879b63527d23367997",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyCheckbox",
+          "family": "legacy-checkbox",
+          "sha256": "352d23bedf35011b87f2db2e23f2da59149f017b1920167e0e400ef636971e06",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "5a9375e00b13315cf1fea2dfa5ce9e9f9c7b5ac37e23c0f41ea207474b8bc6c4",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern style loaders, internal form field, option, optgroup and pseudo-checkbox omit explicit OnPush. Owned options and pseudo-checkbox retain it, and the owned ripple renderer remains a separate implementation. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/option.ts",
+          "sha256": "fc4bb9db4bbfb5ede0680b572cab060ad23b6f91d84791f69c09706dfd57db31",
+          "bytes": 1783
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/optgroup.ts",
+          "sha256": "f9a203ff1766b9ef0e4f67a68e3cd7c92d55b980066e0aab761d1de590f72727",
+          "bytes": 1125
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+          "sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
+          "bytes": 2744
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+          "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+          "bytes": 12100
+        }
+      ],
+      "sha": "b3f24e3985d7968c45c2437cc63824737cf60b1c",
+      "subject": "refactor(material/core): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/core/focus-indicators/structural-styles.ts b/src/material/core/focus-indicators/structural-styles.ts\nindex f099c01c6..5ed61e119 100644\n--- a/src/material/core/focus-indicators/structural-styles.ts\n+++ b/src/material/core/focus-indicators/structural-styles.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/core';\n+import {Component, ViewEncapsulation} from '@angular/core';\n@@ -20 +19,0 @@ import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/co\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/core/internal-form-field/internal-form-field.ts b/src/material/core/internal-form-field/internal-form-field.ts\nindex c6e80478b..5442c4f80 100644\n--- a/src/material/core/internal-form-field/internal-form-field.ts\n+++ b/src/material/core/internal-form-field/internal-form-field.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, Input, ViewEncapsulation} from '@angular/core';\n+import {Component, Input, ViewEncapsulation} from '@angular/core';\n@@ -22 +21,0 @@ import {ChangeDetectionStrategy, Component, Input, ViewEncapsulation} from '@ang\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/core/option/optgroup.ts b/src/material/core/option/optgroup.ts\nindex b10abc878..ab231c5a2 100644\n--- a/src/material/core/option/optgroup.ts\n+++ b/src/material/core/option/optgroup.ts\n@@ -12 +11,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -56 +54,0 @@ export const MAT_OPTGROUP = new InjectionToken<MatOptgroup>('MatOptgroup');\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/core/option/option.ts b/src/material/core/option/option.ts\nindex e22498045..a4a893b25 100644\n--- a/src/material/core/option/option.ts\n+++ b/src/material/core/option/option.ts\n@@ -14 +13,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -79 +77,0 @@ export class MatOptionSelectionChange<T = any> {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/core/ripple/ripple-renderer.ts b/src/material/core/ripple/ripple-renderer.ts\nindex 4c14b904d..d111939d7 100644\n--- a/src/material/core/ripple/ripple-renderer.ts\n+++ b/src/material/core/ripple/ripple-renderer.ts\n@@ -8,8 +8 @@\n-import {\n-  ElementRef,\n-  NgZone,\n-  Component,\n-  ChangeDetectionStrategy,\n-  ViewEncapsulation,\n-  Injector,\n-} from '@angular/core';\n+import {ElementRef, NgZone, Component, ViewEncapsulation, Injector} from '@angular/core';\n@@ -71 +63,0 @@ const pointerUpEvents = ['mouseup', 'mouseleave', 'touchend', 'touchcancel'];\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts b/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts\nindex 59b76d617..5f08516f0 100644\n--- a/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts\n+++ b/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts\n@@ -9 +9 @@\n-import {Component, ViewEncapsulation, Input, ChangeDetectionStrategy} from '@angular/core';\n+import {Component, ViewEncapsulation, Input} from '@angular/core';\n@@ -33 +32,0 @@ export type MatPseudoCheckboxState = 'unchecked' | 'checked' | 'indeterminate';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/core/focus-indicators/structural-styles.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "15beef8e68dba8b0d9d417d1c481397b0469adabb01a7d17a6c13121bd28391d",
+          "normalized_after_sha256": "15beef8e68dba8b0d9d417d1c481397b0469adabb01a7d17a6c13121bd28391d",
+          "same": true
+        },
+        {
+          "path": "src/material/core/internal-form-field/internal-form-field.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "8e5c004cfd8713f7cd449c508b2095a44bff7c0e203ebfae609060ca38695266",
+          "normalized_after_sha256": "8e5c004cfd8713f7cd449c508b2095a44bff7c0e203ebfae609060ca38695266",
+          "same": true
+        },
+        {
+          "path": "src/material/core/option/optgroup.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "c7175ac619cafb9e806ad00d0f9ff18557b9df95d1b4d889432af6eed6584ccf",
+          "normalized_after_sha256": "c7175ac619cafb9e806ad00d0f9ff18557b9df95d1b4d889432af6eed6584ccf",
+          "same": true
+        },
+        {
+          "path": "src/material/core/option/option.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "2cc0c36e740a552043de954a2924e972049b4fb38290100f44e8b7b62ac1b082",
+          "normalized_after_sha256": "2cc0c36e740a552043de954a2924e972049b4fb38290100f44e8b7b62ac1b082",
+          "same": true
+        },
+        {
+          "path": "src/material/core/ripple/ripple-renderer.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "69792e908b09d9fabb6ca9beba1b3eb9725151d259273a234badf2ed346528b2",
+          "normalized_after_sha256": "69792e908b09d9fabb6ca9beba1b3eb9725151d259273a234badf2ed346528b2",
+          "same": true
+        },
+        {
+          "path": "src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "245f911fa16b4ef05ff04f9e7ad663b137506612bea6395c9c62ffd0c6513f09",
+          "normalized_after_sha256": "245f911fa16b4ef05ff04f9e7ad663b137506612bea6395c9c62ffd0c6513f09",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyOption",
+          "family": "legacy-core",
+          "sha256": "ec891ee8e1fa0aeceeb1142eade590fca110ce70f505e3131ecbc0fff8c14d94",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyOptgroup",
+          "family": "legacy-core",
+          "sha256": "ec891ee8e1fa0aeceeb1142eade590fca110ce70f505e3131ecbc0fff8c14d94",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyPseudoCheckbox",
+          "family": "legacy-core",
+          "sha256": "ec891ee8e1fa0aeceeb1142eade590fca110ce70f505e3131ecbc0fff8c14d94",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern changes affect a test fixture and the testing opener. The owned legacy testing opener retains explicit OnPush and this patch changes no Dialog scheduling or close handling. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+          "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+          "bytes": 100431
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener.ts",
+          "sha256": "6b3c30a5697e39e837a2398175cd1c136ef27aa2f5d66e8899b297798dd47f9f",
+          "bytes": 1999
+        }
+      ],
+      "sha": "bdf1589f2bab3547cc4ee8c6e157ed900c251086",
+      "subject": "refactor(material/dialog): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex aaeeecf4f..504a0a7ae 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -1796 +1795,0 @@ describe('MatDialog', () => {\n-        changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -2307 +2305,0 @@ class DirectiveWithViewContainer {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -2511 +2508,0 @@ class ModuleBoundDialogModule {}\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/dialog/testing/dialog-opener.ts b/src/material/dialog/testing/dialog-opener.ts\nindex 11ba7b4ee..43e55b5c7 100644\n--- a/src/material/dialog/testing/dialog-opener.ts\n+++ b/src/material/dialog/testing/dialog-opener.ts\n@@ -10,9 +10 @@ import {ComponentType} from '@angular/cdk/overlay';\n-import {\n-  ChangeDetectionStrategy,\n-  Component,\n-  NgModule,\n-  NgZone,\n-  OnDestroy,\n-  ViewEncapsulation,\n-  inject,\n-} from '@angular/core';\n+import {Component, NgModule, NgZone, OnDestroy, ViewEncapsulation, inject} from '@angular/core';\n@@ -27 +18,0 @@ import {AnimationsConfig, MATERIAL_ANIMATIONS} from '@angular/material/core';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "explicit_OnPush_removed": 3,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "e00ec147db4bd225640320e28fba6d4fb636568e3c8b1d3d96deb98ffb0a6e45",
+          "normalized_after_sha256": "e00ec147db4bd225640320e28fba6d4fb636568e3c8b1d3d96deb98ffb0a6e45",
+          "same": true
+        },
+        {
+          "path": "src/material/dialog/testing/dialog-opener.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "ffc5bbc15abb055673f59c50e8306ea28a8b11eb52c0d97f996f955ebfcbe1a9",
+          "normalized_after_sha256": "ffc5bbc15abb055673f59c50e8306ea28a8b11eb52c0d97f996f955ebfcbe1a9",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatTestLegacyDialogOpener",
+          "family": "legacy-dialog-testing",
+          "sha256": "89fa094e5aabad49f6186592fa3cb20cdfa2c888cc41084c79a36ed42820e030",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "7f54993959136c5076866fd67f618ebe1b461d89263e719cd3340bd8b205e9ae",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern outline component and Form Field omit explicit OnPush. The owned legacy form field retains it with its separate template and queries. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
+          "bytes": 29688
+        }
+      ],
+      "sha": "1f4963c5ece62b5c4b9b3c38c3724d4d8e1f19f2",
+      "subject": "refactor(material/form-field): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/form-field/directives/notched-outline.ts b/src/material/form-field/directives/notched-outline.ts\nindex e485293a0..216e2b5eb 100644\n--- a/src/material/form-field/directives/notched-outline.ts\n+++ b/src/material/form-field/directives/notched-outline.ts\n@@ -11 +10,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -36 +34,0 @@ import {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/form-field/form-field.ts b/src/material/form-field/form-field.ts\nindex 2615dedae..5ce0506e7 100644\n--- a/src/material/form-field/form-field.ts\n+++ b/src/material/form-field/form-field.ts\n@@ -17 +16,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -176 +174,0 @@ interface MatFormFieldControl<T> extends _MatFormFieldControl<T> {}\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/form-field/directives/notched-outline.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "d455ad0bd41bd4079ca30071f44641aecd98fa067898c9aeb4577e469e254f82",
+          "normalized_after_sha256": "d455ad0bd41bd4079ca30071f44641aecd98fa067898c9aeb4577e469e254f82",
+          "same": true
+        },
+        {
+          "path": "src/material/form-field/form-field.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "d1bb737f78b6b3cbf7afc228a79d7ef2a14c4106a1f95a30d82675bc1361c1e6",
+          "normalized_after_sha256": "d1bb737f78b6b3cbf7afc228a79d7ef2a14c4106a1f95a30d82675bc1361c1e6",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyFormField",
+          "family": "legacy-form-field",
+          "sha256": "56d33378d13033d0a2b7588dc40141ef9b5d04685cd08b8f3814805f70d7de29",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "85944baf8003cc6087bd8ad86f6cb275878a7dfbdc07dc29c5e42b90125f666e",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Modern list hosts and options and a selection-list fixture omit explicit OnPush. The owned legacy List, NavList, ListItem, SelectionList and ListOption retain their metadata. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+          "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+          "bytes": 6980
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+          "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+          "bytes": 24059
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+          "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+          "bytes": 68784
+        }
+      ],
+      "sha": "515b351d8ba113085dde2caadb7fe2ff4e773df2",
+      "subject": "refactor(material/list): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/list/action-list.ts b/src/material/list/action-list.ts\nindex 5e074c0e9..d8617f381 100644\n--- a/src/material/list/action-list.ts\n+++ b/src/material/list/action-list.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/core';\n+import {Component, ViewEncapsulation} from '@angular/core';\n@@ -22 +21,0 @@ import {MatListBase} from './list-base';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/list/list-option.ts b/src/material/list/list-option.ts\nindex 91af343da..4ee9bd60a 100644\n--- a/src/material/list/list-option.ts\n+++ b/src/material/list/list-option.ts\n@@ -12 +11,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -95 +93,0 @@ export interface SelectionList extends MatListBase {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/list/list.ts b/src/material/list/list.ts\nindex 8eec1784c..91f2544d0 100644\n--- a/src/material/list/list.ts\n+++ b/src/material/list/list.ts\n@@ -10 +9,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -41 +39,0 @@ export const MAT_LIST = new InjectionToken<MatList>('MatList');\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -63 +60,0 @@ export class MatList extends MatListBase {}\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/list/nav-list.ts b/src/material/list/nav-list.ts\nindex f86700e99..e3fd276fd 100644\n--- a/src/material/list/nav-list.ts\n+++ b/src/material/list/nav-list.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, InjectionToken, ViewEncapsulation} from '@angular/core';\n+import {Component, InjectionToken, ViewEncapsulation} from '@angular/core';\n@@ -29 +28,0 @@ export const MAT_NAV_LIST = new InjectionToken<MatNavList>('MatNavList');\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/list/selection-list.spec.ts b/src/material/list/selection-list.spec.ts\nindex 0f6768818..63a3bf13f 100644\n--- a/src/material/list/selection-list.spec.ts\n+++ b/src/material/list/selection-list.spec.ts\n@@ -1876 +1875,0 @@ class SelectionListWithPreselectedOptionAndModel {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/list/selection-list.ts b/src/material/list/selection-list.ts\nindex 1d6d073f1..3731fcbfa 100644\n--- a/src/material/list/selection-list.ts\n+++ b/src/material/list/selection-list.ts\n@@ -16 +15,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -75 +73,0 @@ export class MatSelectionListChange {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/list/action-list.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "4aaaba04acb5f63db4f52baf08c255c4f1ea013492e89e55feeb430bd62aac96",
+          "normalized_after_sha256": "4aaaba04acb5f63db4f52baf08c255c4f1ea013492e89e55feeb430bd62aac96",
+          "same": true
+        },
+        {
+          "path": "src/material/list/list-option.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "dc44f66bc5391a7c20a932e21612998d10e30ddf0c66b7e97bc18b7d8b196a73",
+          "normalized_after_sha256": "dc44f66bc5391a7c20a932e21612998d10e30ddf0c66b7e97bc18b7d8b196a73",
+          "same": true
+        },
+        {
+          "path": "src/material/list/list.ts",
+          "explicit_OnPush_removed": 2,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "ebbadbc179a77075c71ac80e3a372261b2c8d369d4de9fbf2a1dddde3f9f5c1d",
+          "normalized_after_sha256": "ebbadbc179a77075c71ac80e3a372261b2c8d369d4de9fbf2a1dddde3f9f5c1d",
+          "same": true
+        },
+        {
+          "path": "src/material/list/nav-list.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "22d8bd60d75372f7bd80c17a04af303844e4ee574730910bc8988ff204251078",
+          "normalized_after_sha256": "22d8bd60d75372f7bd80c17a04af303844e4ee574730910bc8988ff204251078",
+          "same": true
+        },
+        {
+          "path": "src/material/list/selection-list.spec.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "f1ff2d749774538c5df2d74214e35f3d64df35c80dc16577965ecbf669318b67",
+          "normalized_after_sha256": "f1ff2d749774538c5df2d74214e35f3d64df35c80dc16577965ecbf669318b67",
+          "same": true
+        },
+        {
+          "path": "src/material/list/selection-list.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "7a649e9887e36019f76afe1a2b60fc7b3f711f5b79b3cc37afb91621f3c7912b",
+          "normalized_after_sha256": "7a649e9887e36019f76afe1a2b60fc7b3f711f5b79b3cc37afb91621f3c7912b",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyNavList",
+          "family": "legacy-list",
+          "sha256": "d58fa5f8571c43a12e6028508678bd99846de3d01839bd084f3b0b81334fe63e",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyList",
+          "family": "legacy-list",
+          "sha256": "d58fa5f8571c43a12e6028508678bd99846de3d01839bd084f3b0b81334fe63e",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyListItem",
+          "family": "legacy-list",
+          "sha256": "d58fa5f8571c43a12e6028508678bd99846de3d01839bd084f3b0b81334fe63e",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyListOption",
+          "family": "legacy-list",
+          "sha256": "d58fa5f8571c43a12e6028508678bd99846de3d01839bd084f3b0b81334fe63e",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacySelectionList",
+          "family": "legacy-list",
+          "sha256": "d58fa5f8571c43a12e6028508678bd99846de3d01839bd084f3b0b81334fe63e",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "f0326662daee085957206d2ae1910bd4adde11308f14cca02858a4185e8ad425",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern Paginator omits explicit OnPush and keeps its ChangeDetectorRef. The owned legacy Paginator retains its metadata and provider behavior. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-paginator/paginator.ts",
+          "sha256": "4f050bc5f5818f13d33c7428bdd9d7a8a36b4bf70dbb77ac12e088002bbd9540",
+          "bytes": 4639
+        }
+      ],
+      "sha": "b13a3977aa356d4b9e164f656487c04d7becf3e9",
+      "subject": "refactor(material/paginator): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/paginator/paginator.ts b/src/material/paginator/paginator.ts\nindex ff5c63bd8..4bb81e71b 100644\n--- a/src/material/paginator/paginator.ts\n+++ b/src/material/paginator/paginator.ts\n@@ -10 +9,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -107 +105,0 @@ export const MAT_PAGINATOR_DEFAULT_OPTIONS = new InjectionToken<MatPaginatorDefa\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/paginator/paginator.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "f6d9ba1556eb283b86ed8261196704ee0edd26a95252ab588a9b65f0d766a2a9",
+          "normalized_after_sha256": "f6d9ba1556eb283b86ed8261196704ee0edd26a95252ab588a9b65f0d766a2a9",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyPaginator",
+          "family": "legacy-paginator",
+          "sha256": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "582d49d2f63f47b65912807525e0e812be4272d3462ee90848cb8c7064d51039",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern progress bar omits explicit OnPush. The owned legacy progress bar retains it with its transition and animation responsibilities. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+          "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+          "bytes": 7735
+        }
+      ],
+      "sha": "93f24788e158bc1bf5580842aaebecfff734a97d",
+      "subject": "refactor(material/progress-bar): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/progress-bar/progress-bar.ts b/src/material/progress-bar/progress-bar.ts\nindex 65a0402257..afc75ebadc 100644\n--- a/src/material/progress-bar/progress-bar.ts\n+++ b/src/material/progress-bar/progress-bar.ts\n@@ -10 +9,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -107 +105,0 @@ export type ProgressBarMode = 'determinate' | 'indeterminate' | 'buffer' | 'quer\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/progress-bar/progress-bar.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "6678f4205fadf085d58135f3f973d2996b7edd5e6e45d498471972cd7839c62a",
+          "normalized_after_sha256": "6678f4205fadf085d58135f3f973d2996b7edd5e6e45d498471972cd7839c62a",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyProgressBar",
+          "family": "legacy-progress-bar",
+          "sha256": "b4a371702f8745fea9d3c7f1a1794e6eb240d6e8ab61426673771d0cbdae68ad",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "d97941102dee7f4485d1b336e2c21e2bc51696b5baef44f47407257d3bfcb1f0",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern spinner omits explicit OnPush. The owned spinner retains it and its separate legacy geometry and animation implementation. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+          "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+          "bytes": 12896
+        }
+      ],
+      "sha": "0198ebdd147b39889ed907c0359f0e5cf6d60642",
+      "subject": "refactor(material/progress-spinner): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/progress-spinner/progress-spinner.ts b/src/material/progress-spinner/progress-spinner.ts\nindex a82c39b27..d8a8c02eb 100644\n--- a/src/material/progress-spinner/progress-spinner.ts\n+++ b/src/material/progress-spinner/progress-spinner.ts\n@@ -10 +9,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -87 +85,0 @@ const BASE_STROKE_WIDTH = 10;\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/progress-spinner/progress-spinner.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "d2109b4511c07fe95b64d3aebafb42e8fe80ae03832bdcc33e67e6180ac98f51",
+          "normalized_after_sha256": "d2109b4511c07fe95b64d3aebafb42e8fe80ae03832bdcc33e67e6180ac98f51",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyProgressSpinner",
+          "family": "legacy-progress-spinner",
+          "sha256": "9bcab6d26f12afd8f31c7c5e9f319d149e8e5aa1445ee8d22c903057732713db",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "5f8c1b16366fcf2d55745b73d6814d06937b93452b7275b26f3da5e0ee76ce31",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern radio button omits explicit OnPush. The owned legacy radio button retains it and the group remains a separate directive. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "bytes": 3873
+        }
+      ],
+      "sha": "2b306e8226a0c24a5e296d34092b57d2bbae655d",
+      "subject": "refactor(material/radio): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 576150f7e..911800951 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -14 +13,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -402 +400,0 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/radio/radio.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "6678f7e86274da8c1cbdb770c091a3f0d93d793e84ab7694dd71f22afeb3f234",
+          "normalized_after_sha256": "6678f7e86274da8c1cbdb770c091a3f0d93d793e84ab7694dd71f22afeb3f234",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyRadioButton",
+          "family": "legacy-radio",
+          "sha256": "2b00873d856dfc49351d2e44e7f17cd5dbd223f7cd73d0b1eb5292f208fba27f",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Modern Select and fixtures omit explicit OnPush. The owned Select retains it alongside the historical fixture scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+          "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+          "bytes": 20032
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
+          "bytes": 238667
+        }
+      ],
+      "sha": "3b62b067cb4264d4e8e736f5d1f5b5f5e263ec5c",
+      "subject": "refactor(material/select): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/select/select.spec.ts b/src/material/select/select.spec.ts\nindex 20706994f..9728ec2d7 100644\n--- a/src/material/select/select.spec.ts\n+++ b/src/material/select/select.spec.ts\n@@ -4715 +4714,0 @@ class SelectWithErrorSibling {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -4737 +4735,0 @@ class BasicSelectOnPush {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex 94efdfec1..1da854feb 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -36 +35,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -157 +155,0 @@ export class MatSelectChange<T = any> {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/select/select.spec.ts",
+          "explicit_OnPush_removed": 2,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "6c0e1eccfe62fe4b9ff79acc216d64a2258aec87d06643ddd29fe43b0a50d6e6",
+          "normalized_after_sha256": "6c0e1eccfe62fe4b9ff79acc216d64a2258aec87d06643ddd29fe43b0a50d6e6",
+          "same": true
+        },
+        {
+          "path": "src/material/select/select.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "afffe4b4e48d74efb19d09734925605da47472bf590784a43793809c295e45f8",
+          "normalized_after_sha256": "afffe4b4e48d74efb19d09734925605da47472bf590784a43793809c295e45f8",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacySelect",
+          "family": "legacy-select",
+          "sha256": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "1515b55a267ce36d22b43bfa8172ff20ad1384d2bb6b00318b0b6dc843d56e3b",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Modern Slide Toggle omits explicit OnPush. The owned legacy slide-toggle retains it alongside its control and interaction behavior. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+          "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+          "bytes": 5827
+        }
+      ],
+      "sha": "05b738f2af33cc1ee5bc23958d01feadd46d1660",
+      "subject": "refactor(material/slide-toggle): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/slide-toggle/slide-toggle.ts b/src/material/slide-toggle/slide-toggle.ts\nindex 66bb0586d..281bd5bed 100644\n--- a/src/material/slide-toggle/slide-toggle.ts\n+++ b/src/material/slide-toggle/slide-toggle.ts\n@@ -12 +11,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -79 +77,0 @@ export class MatSlideToggleChange {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/slide-toggle/slide-toggle.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "fdc4d7239e52e9d1ff6a08c7fb6ee949ac8d9cfe54ab5dfab2217fdcc39533ad",
+          "normalized_after_sha256": "fdc4d7239e52e9d1ff6a08c7fb6ee949ac8d9cfe54ab5dfab2217fdcc39533ad",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacySlideToggle",
+          "family": "legacy-slide-toggle",
+          "sha256": "461246711812ac9939bada6c62466f4636fbe9ad025b56ebe94e0ce2e49071a7",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "20304909d45a4629fc49a1265a5828a87bbba14db5122d03c50757147499b7a7",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Modern Slider and its visual thumb omit explicit OnPush. The separately owned single-thumb slider retains it and exposes no separate modern visual-thumb component. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+          "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad",
+          "bytes": 36289
+        }
+      ],
+      "sha": "d4ac7c3a8b14d2a69e95b59277263a8c0d6d3787",
+      "subject": "refactor(material/slider): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/slider/slider-thumb.ts b/src/material/slider/slider-thumb.ts\nindex 4ed7c0ef3..74d32c2dc 100644\n--- a/src/material/slider/slider-thumb.ts\n+++ b/src/material/slider/slider-thumb.ts\n@@ -11 +10,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -48 +46,0 @@ import {Platform} from '@angular/cdk/platform';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/slider/slider.ts b/src/material/slider/slider.ts\nindex 104ede8c6..12f8e52e0 100644\n--- a/src/material/slider/slider.ts\n+++ b/src/material/slider/slider.ts\n@@ -15 +14,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -77 +75,0 @@ import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/slider/slider-thumb.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "43ef172fc64b4975b66ad810720467c04d834ccb43e2eeccdbf4856badd5f331",
+          "normalized_after_sha256": "43ef172fc64b4975b66ad810720467c04d834ccb43e2eeccdbf4856badd5f331",
+          "same": true
+        },
+        {
+          "path": "src/material/slider/slider.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "9a6082f5366eb9f648044001e5db41d916a8febc8a640e01cc5e609d79fb1a51",
+          "normalized_after_sha256": "9a6082f5366eb9f648044001e5db41d916a8febc8a640e01cc5e609d79fb1a51",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacySlider",
+          "family": "legacy-slider",
+          "sha256": "0dfee667986006b316c3250592d608f54d0f7a15f41b26c1903da1b7c572e657",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "e17a410370575a177220ec4703e7d697b7ce82bedf82e2577041c1da2c13d03a",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The modern simple snack bar and two fixtures omit explicit OnPush. The owned simple snack bar retains its explicit metadata and separate legacy fixtures. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts",
+          "sha256": "b8e8e30936376cfedc907cf97ec8ba25cf8afce4ac571d2eddd3ca0a46f396bd",
+          "bytes": 1722
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+          "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230",
+          "bytes": 49266
+        }
+      ],
+      "sha": "ae9ee4c24fc5b6a80b9310f91990c0322b0d390c",
+      "subject": "refactor(material/snack-bar): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/snack-bar/simple-snack-bar.ts b/src/material/snack-bar/simple-snack-bar.ts\nindex b005fba0d..0bc617374 100644\n--- a/src/material/snack-bar/simple-snack-bar.ts\n+++ b/src/material/snack-bar/simple-snack-bar.ts\n@@ -9 +9 @@\n-import {ChangeDetectionStrategy, Component, ViewEncapsulation, inject} from '@angular/core';\n+import {Component, ViewEncapsulation, inject} from '@angular/core';\n@@ -31 +30,0 @@ export interface TextOnlySnackBar {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/snack-bar/snack-bar.spec.ts b/src/material/snack-bar/snack-bar.spec.ts\nindex c80c19fdf..fdc3b6598 100644\n--- a/src/material/snack-bar/snack-bar.spec.ts\n+++ b/src/material/snack-bar/snack-bar.spec.ts\n@@ -979 +978,0 @@ class DirectiveWithViewContainer {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/snack-bar/snack-bar.zone.spec.ts b/src/material/snack-bar/snack-bar.zone.spec.ts\nindex 8f652ada8..9e1a21e04 100644\n--- a/src/material/snack-bar/snack-bar.zone.spec.ts\n+++ b/src/material/snack-bar/snack-bar.zone.spec.ts\n@@ -2 +1,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -72 +70,0 @@ class DirectiveWithViewContainer {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/snack-bar/simple-snack-bar.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "7083bb6afa33c670a048f0933d9a98e1bdea1e0474038128cc9d0e2e060ced61",
+          "normalized_after_sha256": "7083bb6afa33c670a048f0933d9a98e1bdea1e0474038128cc9d0e2e060ced61",
+          "same": true
+        },
+        {
+          "path": "src/material/snack-bar/snack-bar.spec.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "ff5fa69ad50e382ea3211dc3c87ae46271f09ed72f92a73cfeb9085a2d7e2e03",
+          "normalized_after_sha256": "ff5fa69ad50e382ea3211dc3c87ae46271f09ed72f92a73cfeb9085a2d7e2e03",
+          "same": true
+        },
+        {
+          "path": "src/material/snack-bar/snack-bar.zone.spec.ts",
+          "explicit_OnPush_removed": 1,
+          "unused_core_imports_removed": 1,
+          "normalized_before_sha256": "118b4738608c6494b6601e3b4c733c1ed4314e34bce462133c8811b74a30dcb1",
+          "normalized_after_sha256": "118b4738608c6494b6601e3b4c733c1ed4314e34bce462133c8811b74a30dcb1",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "LegacySimpleSnackBar",
+          "family": "legacy-snack-bar",
+          "sha256": "2728fe3a80bb99b24165cf1071141a132355c6d1883396d5bf44dfe02bd667c4",
+          "onPush": true
+        }
+      ]
+    },
+    {
+      "diff_sha256": "299f26bf0c90c7181a95d2571b8195d29042ffe4b4d17653c065b67083ff9190",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Only modern TabLink loses explicit OnPush. Legacy TabLink is a directive. The legacy nav and panel retain their respective explicit Eager and OnPush strategies. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+          "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+          "bytes": 5364
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+          "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+          "bytes": 10136
+        }
+      ],
+      "sha": "a2f7be55bcf9517c4e043a47c702d3177ad7713f",
+      "subject": "refactor(material/tabs): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "diff": "diff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\nindex a61c8acd9..33ead35c9 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -249 +248,0 @@ export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -439 +437,0 @@ export class MatTabLink\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "exact_upstream_ast_review": [
+        {
+          "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+          "explicit_OnPush_removed": 2,
+          "unused_core_imports_removed": 0,
+          "normalized_before_sha256": "49564830b1b1dc65dc3e358ed34e08d63fa91883b0ec509fe274c3d39fd6532b",
+          "normalized_after_sha256": "49564830b1b1dc65dc3e358ed34e08d63fa91883b0ec509fe274c3d39fd6532b",
+          "same": true
+        }
+      ],
+      "packed_declaration_observations": [
+        {
+          "name": "MatLegacyTabNavPanel",
+          "family": "legacy-tabs",
+          "sha256": "d272c01799c1cb542e95f819b90b71fb68e89ee4b713b136c59629e8de8f8ed4",
+          "onPush": true
+        },
+        {
+          "name": "MatLegacyTabNav",
+          "family": "legacy-tabs",
+          "sha256": "d272c01799c1cb542e95f819b90b71fb68e89ee4b713b136c59629e8de8f8ed4",
+          "onPush": false
+        },
+        {
+          "name": "MatLegacyTabLink",
+          "family": "legacy-tabs",
+          "sha256": "d272c01799c1cb542e95f819b90b71fb68e89ee4b713b136c59629e8de8f8ed4",
+          "directive": true
+        }
+      ]
+    }
+  ],
+  "g11_claim": "not-passed"
+}
