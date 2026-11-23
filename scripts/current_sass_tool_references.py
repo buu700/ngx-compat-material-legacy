@@ -362,6 +362,7 @@ class CurrentSassToolReferences:
             chip_scope_ref = dict(path='compatibility/rc/main-current-chip-scope-readers-v1.json',
                 sha256='fdd055b25a25ca1adf924f457743966ca225658f40b78dde2cab5855d833c506', bytes=3375)
             browser_hover_ref = dict(path='compatibility/rc/main-current-browser-hover-readers-v1.json',sha256='ef65a0477a07744455f124dd23f35bb6d3f44d4f27c3d06bc9397ab9e4977184',bytes=2153)
+            native_source_ref = dict(path='compatibility/rc/main-current-registered-runtime-readers-v1.json',sha256='5978268c8d83c3a33e8286d119c496957bf58546facc82b3f45ebfc63ff665c1',bytes=1537)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -650,8 +651,12 @@ class CurrentSassToolReferences:
                 (browser_hover_ref,'main current browser hover source verifier transition',[
                     ['scripts/browser-zone-source-successor.mjs','tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'],
                 ]),
+                (native_source_ref,'main current mandatory native source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json','compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json',
                 'compatibility/rc/main-retained-chip-exclusion-reports-v3.json',
                 'compatibility/rc/main-retained-modern-chip-source-v3.json',
                 'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v3.json',
