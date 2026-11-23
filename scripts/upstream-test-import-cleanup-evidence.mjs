@@ -15,7 +15,7 @@ import {UNUSED_FIXTURE_PROFILES, unusedModernFixtureScope} from './upstream-unus
 import {TEST_SETUP_PROFILES, individualTestSetupScope} from './upstream-individual-test-setup-scope.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
-import {historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
+import {historicalSpecInventoryCommit, labelInputInventoryCommit} from './current-historical-spec-inventory.mjs';
 export const TEST_IMPORT_ROLE = 'C04 complete31 test import cleanup predicate and residual reviews';
 export const TEST_IMPORT_CAPSULE = 'compatibility/rc/upstream-test-import-cleanup-subjects.json.gz';
 export const TEST_IMPORT_SHAS = Object.freeze([
@@ -234,7 +234,7 @@ function assertCurrentMainRosterContext(context, readMember, line) {
   git('merge-base', '--is-ancestor', ROSTER_CUT, 'HEAD');
   assert.deepEqual(git('log', '--format=%H', '--reverse', ROSTER_BASE + '..HEAD', '--', ROSTER_INVENTORY)
     .toString().trim().split('\n'), transition ?
-    [...ROSTER_HISTORY, transition.source_commit, historicalSpecInventoryCommit] : ROSTER_HISTORY);
+    [...ROSTER_HISTORY, transition.source_commit, historicalSpecInventoryCommit, labelInputInventoryCommit] : ROSTER_HISTORY);
 
   const original = git('show', ROSTER_BASE + ':' + ROSTER_INVENTORY);
   const reviewed = git('show', ROSTER_CUT + ':' + ROSTER_INVENTORY);
@@ -278,9 +278,18 @@ function assertCurrentMainRosterContext(context, readMember, line) {
     captured.set(path, bytes);
     return bytes;
   };
-  assert.deepEqual(context, testImportOwnershipContext(path => path === ROSTER_INVENTORY ? original : read(path), line));
+  const manifest = 'projects/ngx-material-legacy/ng-package.json';
+  const manifestCommit = 'df9f652e01c836aa463bf93d977167e11dc069e3';
+  const manifestOriginal = git('show',manifestCommit+'^:'+manifest);
+  const manifestCurrent = git('show',manifestCommit+':'+manifest);
+  assert.equal(git('log','--format=%H',ROSTER_CUT+'..HEAD','--',manifest).toString().trim(),manifestCommit);
+  assert.equal(hash(manifestCurrent),'f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89');
+  assert.ok(equalBytes(read(manifest),manifestCurrent));
+  const priorInputs = new Map([[ROSTER_INVENTORY,original],[manifest,manifestOriginal]]);
+  assert.deepEqual(context, testImportOwnershipContext(path => priorInputs.get(path) ?? read(path), line));
+  const currentDigests = new Map([[ROSTER_INVENTORY,liveSha],[manifest,hash(manifestCurrent)]]);
   assert.deepEqual(testImportOwnershipContext(read, line), {
-    ...context, inputs: context.inputs.map(ref => ref.path === ROSTER_INVENTORY ? {...ref, sha256: liveSha} : ref),
+    ...context, inputs:context.inputs.map(ref=>({...ref,sha256:currentDigests.get(ref.path)??ref.sha256})),
   });
   for (const [path, bytes] of captured) assert.ok(equalBytes(bytes, physical(path)), 'late test-import input change ' + path);
   tooltip?.assertCurrent();

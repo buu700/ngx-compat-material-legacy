@@ -12,7 +12,10 @@ import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
-import {historicalSpecInventoryCommit} from './current-historical-spec-inventory.mjs';
+import {
+ currentLabelInputSource, historicalSpecInventoryCommit, labelInputInventoryCommit,
+} from './current-historical-spec-inventory.mjs';
+import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 
@@ -22,6 +25,12 @@ const PRODUCT_CONTINUATION = {path: 'compatibility/rc/retained-current-context-p
  sha256: '28b681a7aec237d7a8fa89b3398cc60a50456bac20892bbb8d233ec905f9b977', bytes: 7302};
 const CURRENT_BUILD_FRAME = {path: 'compatibility/rc/main-retained-build-current-source-frame-v1.json',
  sha256: '9d256b483695cbaac27f6f9fe4397419b5ebe85d262b087b51060f001d246169', bytes: 9428};
+const DOCUMENTATION_SOURCE = {
+ path: 'compatibility/rc/qualification/api-package-documentation-v1.json',
+ sha256: '87195d15772c41d9d4a4556758b80a50fb31f2df3cb7d6d395de3dd530fa0ef8', bytes: 7424,
+};
+const FIELD_SOURCE = 'projects/ngx-material-legacy/legacy-form-field/form-field.ts';
+const LABEL_SOURCE_PARENT = '783944041ed607e2c50d3aa9d9da08acb1fe64ea';
 const BASE='4e6f608402e99da9fb550bb46040aa68a648440a';
 const SUCCESSOR='5064419bd6dd267bb26fe4562c36c40c3aa3bd5d';
 const SUCCESSOR_TREE='11504a891db8b74b8f52bae92c085fbcde210888';
@@ -841,6 +850,46 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  assert.ok(verifierBytes.equals(Buffer.from(verifierText.replace(anchor, anchor + statement))));
  const verifierRef = {path: verifierPath, sha256: sha(verifierBytes), bytes: verifierBytes.length};
  const repositionedTests = selectPositioning ? [selectPositioning.transition.path] : [];
+ const inputLabel = currentLabelInputSource({physical, git});
+ assert.deepEqual(readLatest(inputLabel.before.path), inputLabel.before);
+ const fieldProof = currentMainFormFieldPeerStateSource(root);
+ const fieldBefore = fieldProof.getTransition(FIELD_SOURCE).after;
+ const fieldCurrent = fieldProof.getCurrent(FIELD_SOURCE);
+ const productRoot = 'projects/ngx-material-legacy/';
+ const docChanges = [
+  ['M', 'README.md'],
+  ['M', 'ng-package.json'],
+  ['A', 'styles/vendor/mdc/LICENSE-APACHE-2.0'],
+  ['A', 'styles/vendor/mdc/README.md'],
+ ].map(([kind,path]) => [kind,productRoot+path]);
+ const docs = JSON.parse(member(DOCUMENTATION_SOURCE));
+ add(DOCUMENTATION_SOURCE);
+ assert.equal(docs.before_source, '3904bfb1e49406d478e1d7e7cb9d8cfe25d490b8');
+ assert.equal(docs.after_source, 'fd4ec2c2714e6707e37ca7d77059730068db869a');
+ assert.deepEqual(git(['diff','--name-status','--no-renames',docs.before_source,docs.after_source,'--',
+  productRoot]).toString().trim().split('\n'), docChanges.map(row=>row.join('\t')));
+ assert.deepEqual(git(['diff','--name-status','--no-renames',docs.after_source,'HEAD','--',
+  ...docChanges.map(([,path])=>path)]).toString(), '');
+ const currentDocs = new Map();
+ for (const [kind,path] of docChanges) {
+  const relative = path.slice(productRoot.length);
+  const raw = git(['show',docs.after_source+':'+path]);
+  const saved = relative === 'README.md' ? docs.readme.after : docs.added.find(ref=>ref.path===relative);
+  if (saved) exact(raw, saved);
+  else {
+   assert.equal(relative, 'ng-package.json');
+   assert.equal(sha(raw), 'f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89');
+  }
+  if (kind === 'M') {
+   const prior = readLatest(path);
+   exact(git(['show',docs.before_source+':'+path]), prior);
+   identity(prior);
+  }
+  const ref = {path,sha256:sha(raw),bytes:raw.length};
+  member(ref);
+  currentDocs.set(path,ref);
+ }
+
  const currentFrame = JSON.parse(member(CURRENT_BUILD_FRAME));
  add(CURRENT_BUILD_FRAME);
  assert.equal(currentFrame.schema_version, 1);
@@ -857,18 +906,26 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  const frameUpdates = [...currentFrame.updated_tool_inputs, ...currentFrame.updated_product_members].sort();
  assert.equal(new Set(frameUpdates).size, 12);
  assert.deepEqual(currentFrame.transitions.map(row=>row.path), frameUpdates);
- assert.deepEqual(frameChanges, [...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath,
-  ...repositionedTests, ...frameUpdates].map(path => 'M\t' + path).sort());
+ assert.deepEqual(frameChanges.sort(), [
+  ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
+   ...repositionedTests, ...frameUpdates].map(path => 'M\t' + path),
+  ...docChanges.map(row => row.join('\t')),
+ ].sort());
  verifyGit(latestCut, currentFrame.transitions.map(row=>row.before), latestCut);
  verifyGit(currentFrameTip, [...currentFrame.transitions.map(row=>row.after), ...currentFrame.support], currentFrameTip);
  for (const {path, before, after, commits} of currentFrame.transitions) {
   assert.equal(before.path, path);
   assert.equal(after.path, path);
   assert.deepEqual(readLatest(path), clean(before));
-  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..HEAD', '--', path])
+  const terminal = path === FIELD_SOURCE ? LABEL_SOURCE_PARENT : 'HEAD';
+  assert.deepEqual(git(['log', '--format=%H', '--reverse', latestCut+'..'+terminal, '--', path])
    .toString().trim().split('\n'), commits);
   identity(before);
-  latestRefs.set(path, after);
+  if (path === FIELD_SOURCE) {
+   assert.deepEqual(clean(after),fieldBefore);
+   identity(after);
+  }
+  latestRefs.set(path, path === FIELD_SOURCE ? fieldCurrent : after);
  }
  for (const ref of currentFrame.support) { member(ref); add(ref); }
  for (const step of tooltip.transitions) {
@@ -877,10 +934,13 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   const currentSpecInventory = path === inventory.after.path;
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
   assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim().split('\n'),
-   currentSpecInventory ? [historicalSpecInventoryCommit, commit] : [commit]);
+   currentSpecInventory ? [labelInputInventoryCommit, historicalSpecInventoryCommit, commit] : [commit]);
   identity(before);
   identity(after);
-  if (currentSpecInventory) assert.deepEqual(after, inventory.before);
+  if (currentSpecInventory) {
+   assert.deepEqual(after, inventory.before);
+   identity(inventory.intermediate.ref);
+  }
   latestRefs.set(path, currentSpecInventory ? inventory.after : after);
  }
  for (const ref of tooltip.refs) add(ref);
@@ -896,10 +956,19 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
  latestRefs.set(autocompletePath, autocomplete.after);
  latestRefs.set(verifierPath, verifierRef);
  add(autocomplete.receipt);
- const products=currentProducts.map(ref=>latestRefs.get(ref.path)??ref);
+ add(inputLabel.receipt);
+ for (const ref of fieldProof.bound) add(ref);
+ identity(inputLabel.before);
+ latestRefs.set(inputLabel.after.path,inputLabel.after);
+ const addedDocs = docChanges.filter(([kind])=>kind==='A').map(([,path])=>currentDocs.get(path));
+ const products = currentProducts.map(ref=>currentDocs.get(ref.path)??latestRefs.get(ref.path)??ref)
+  .concat(addedDocs).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  const inputs=metadataInputs.map(ref=>latestRefs.get(ref.path)??ref);
  for(const ref of intermediate)identity(ref);
- const productPaths=products.map(ref=>ref.path);assert.deepEqual(productPaths,[...new Set(productPaths)].sort());assert.deepEqual(git(['ls-tree','-r','--name-only',latestCut,'--','projects/ngx-material-legacy']).toString().trim().split('\n'),productPaths);
+ const productPaths=products.map(ref=>ref.path);
+ assert.deepEqual(productPaths,[...new Set(productPaths)].sort());
+ assert.deepEqual(git(['ls-tree','-r','--name-only','HEAD','--','projects/ngx-material-legacy'])
+  .toString().trim().split('\n'),productPaths);
  // The original 1120/68 frame remains authenticated history, never a current physical read.
  for(const ref of [...oldProducts,...oldInputs])identity(ref);
  for(const ref of [...products,...inputs]){assert.ok(!current.has(ref.path));current.set(ref.path,clean(ref));identity(ref);add(ref);}
