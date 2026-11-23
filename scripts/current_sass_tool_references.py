@@ -370,6 +370,7 @@ class CurrentSassToolReferences:
             tab_motion_ref = dict(path='compatibility/rc/main-current-tab-completion-readers-v1.json',sha256='d6d844983b7c850281763786d36233cbe37bf304d5287e995232fa6960a3b917',bytes=1527)
             historical_inventory_ref = dict(path='compatibility/rc/main-current-historical-inventory-reader-v1.json',sha256='ec14b11564681e675349003ff4bb3db57f300b1fb69ced70ca2116ca780bae85',bytes=1223)
             portal_alias_ref = dict(path='compatibility/rc/main-current-portal-retired-alias-readers-v1.json',sha256='44c4cb0d42f94db59c07de80d8fb1b7d31f9ead14f3fb284aa42ee2a39583ff3',bytes=2092)
+            retired_animations_ref = dict(path='compatibility/rc/main-current-retired-animations-and-overlay-docs-readers-v1.json',sha256='8be4fc79c21fe363bc15260a010e2c0aa58b6593dda860ea39324905a0b170de',bytes=5759)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -687,8 +688,29 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/11599f808f823b38e7c3eca99fb5bbf1b48ad922.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (retired_animations_ref,'main current retired animations and Overlay documentation source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/2259c7b4c7810eacbaaeafff116faa6f0fa47ea3.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/232b9fc59535c5f04aaf16e07589e593395df4c1.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/3d89dfc3e9db1bc3acf168e517611ec2ac4ef121.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/65c9b5ec76982cdb16cd92c17a9d7c747549760c.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/6bdd8ae09748821e2050daeab1318b08d7f3c92a.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/7d25138f580193f3cf0e09ef2d35659466750a75.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/814ff1a25a5cb0bfeead32903ea8a23c70bf50da.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/a7fce5e2c39110dca64ed5f9d68f145308d4d990.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/2259c7b4c7810eacbaaeafff116faa6f0fa47ea3.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/232b9fc59535c5f04aaf16e07589e593395df4c1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/3d89dfc3e9db1bc3acf168e517611ec2ac4ef121.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/65c9b5ec76982cdb16cd92c17a9d7c747549760c.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/6bdd8ae09748821e2050daeab1318b08d7f3c92a.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/7d25138f580193f3cf0e09ef2d35659466750a75.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/814ff1a25a5cb0bfeead32903ea8a23c70bf50da.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/a7fce5e2c39110dca64ed5f9d68f145308d4d990.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json',
                 'compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/03c5d34dbd684a37a608cf9d33e20c293163919c.json',
                 'compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/11599f808f823b38e7c3eca99fb5bbf1b48ad922.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-tab-completion-behavior-v2.json',
