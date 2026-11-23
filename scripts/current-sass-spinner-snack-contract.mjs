@@ -197,6 +197,20 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(step.before,prior.steps.at(-1)?.after??prior.start);
     runtimeReaders.set(path,{start:prior.start,steps:[...prior.steps,step]});
    }
+   const dialogReaders = JSON.parse(member({path:'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+    sha256:'86d5a0744850dea83c26fac3b0781dc3dce5953e86b6a4c6b4e3c7a1042abf28',bytes:3554}));
+   assert.equal(dialogReaders.role,'main current Dialog historical Sass source owners');
+   assert.equal(dialogReaders.line,'main');
+   assert.equal(dialogReaders.source_only,true);
+   assert.equal(dialogReaders.release_admission_granted,false);
+   for (const path of expectedLayout) {
+    const transition = dialogReaders.transitions.find(row=>row.path===path);
+    const {before,after} = transition;
+    const prior = runtimeReaders.get(path) ?? {start:before,steps:[]};
+    assert.deepEqual(before,prior.steps.at(-1)?.after ?? prior.start);
+    runtimeReaders.set(path,{start:prior.start,steps:[...prior.steps,
+     {parent:dialogReaders.parent,commit:dialogReaders.commit,before,after}]});
+   }
    const currentRuntimeReader = (path, initial) => {
     const history = runtimeReaders.get(path);
     if (!history) return initial;
@@ -221,9 +235,13 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(ref(path,git('show',parent+':'+path)),simple(step.before));
     const current = git('show',commit+':'+path);
     assert.deepEqual(ref(path,current),simple(step.after));
-    if (continuation) assert.deepEqual(simple(continuation.before),simple(step.after));
-    else assert.ok(equalBytes(member(simple(step.after)),current));
-    layoutPrograms.set(path,{before:simple(step.before),after:simple(step.after)});
+    let after = simple(step.after);
+    if (continuation) assert.deepEqual(simple(continuation.before),after);
+    else {
+     after = currentRuntimeReader(path,after);
+     member(after);
+    }
+    layoutPrograms.set(path,{before:simple(step.before),after});
    }
    assert.deepEqual([...layoutPrograms.keys()],expectedLayout);
    for (const [path, step] of peerSteps) {

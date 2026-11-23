@@ -216,6 +216,21 @@ class CurrentSpinnerSnackContract:
                 prior = runtime_readers.get(path, dict(start=peer_steps[path]['after'],steps=[]))
                 assert row['before'] == (prior['steps'][-1]['after'] if prior['steps'] else prior['start'])
                 runtime_readers[path] = dict(start=prior['start'],steps=[*prior['steps'],row])
+            dialog_readers = json.loads(member(dict(
+                path='compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                sha256='86d5a0744850dea83c26fac3b0781dc3dce5953e86b6a4c6b4e3c7a1042abf28', bytes=3554)))
+            assert dialog_readers['role'] == 'main current Dialog historical Sass source owners'
+            assert dialog_readers['line'] == 'main' and dialog_readers['source_only'] is True
+            assert dialog_readers['release_admission_granted'] is False
+            for path in expected_layout:
+                transition = next(row for row in dialog_readers['transitions'] if row['path'] == path)
+                before, after = transition['before'], transition['after']
+                prior = runtime_readers.get(path, dict(start=before, steps=[]))
+                steps = prior['steps']
+                assert before == (steps[-1]['after'] if steps else prior['start'])
+                runtime_readers[path] = dict(start=prior['start'], steps=[*steps, dict(
+                    parent=dialog_readers['parent'], commit=dialog_readers['commit'], before=before, after=after)])
+
             def current_runtime_reader(path, expected):
                 if path not in runtime_readers:
                     return expected
@@ -244,7 +259,8 @@ class CurrentSpinnerSnackContract:
                 if continuation:
                     assert continuation['before'] == transition[1]
                 else:
-                    assert member(transition[1]) == after
+                    transition[1] = current_runtime_reader(path, transition[1])
+                    member(transition[1])
                 layout_programs[path] = transition
             assert list(layout_programs) == expected_layout
             for path, step in peer_steps.items():
