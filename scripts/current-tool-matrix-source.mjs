@@ -67,6 +67,7 @@ export function currentToolMatrixSource(options={}){
  const motionBefore=hintGit(['show',change.parent+':'+change.path]),motionAfter=hintGit(['show',change.commit+':'+change.path]);match(motionBefore,change.before);match(motionAfter,change.after);let motionCursor=0;const motionParts=[];for(const e of change.edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=motionCursor);assert.equal(typeof e.before,'string');assert.equal(typeof e.after,'string');assert.notEqual(e.before,e.after);const prior=Buffer.from(e.before);assert.ok(motionBefore.subarray(e.offset,e.offset+prior.length).equals(prior));motionParts.push(motionBefore.subarray(motionCursor,e.offset),Buffer.from(e.after));motionCursor=e.offset+prior.length;}motionParts.push(motionBefore.subarray(motionCursor));assert.ok(Buffer.concat(motionParts).equals(motionAfter));
  const formFieldPeerState = currentMainFormFieldPeerStateSource(root);
  const formField = formFieldPeerState.getTransition(change.path);
+ const currentField = formFieldPeerState.getCurrent(change.path);
  assert.deepEqual(formField.before, change.after);
  for(const t of hint.transitions){assert.equal(t.before.path,t.path);assert.equal(t.after.path,t.path);const before=t.prior_exists?hintGit(['show',hint.source_parent+':'+t.path]):Buffer.alloc(0);if(!t.prior_exists)assert.equal(hintGit(['ls-tree',hint.source_parent,'--',t.path]).length,0);const after=hintGit(['show',hint.source_commit+':'+t.path]);match(before,t.before);match(after,t.after);let offset=0,parts=[];for(const e of t.edits){assert.deepEqual(Object.keys(e).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(e.offset)&&e.offset>=offset);assert.equal(typeof e.before,'string');assert.equal(typeof e.after,'string');assert.notEqual(e.before,e.after);const prior=Buffer.from(e.before);assert.ok(before.subarray(e.offset,e.offset+prior.length).equals(prior));parts.push(before.subarray(offset,e.offset),Buffer.from(e.after));offset=e.offset+prior.length;}parts.push(before.subarray(offset));assert.ok(Buffer.concat(parts).equals(after));assert.ok((t.path===change.path?motionBefore:readEvidenceMember(root,t.path)).equals(after));}
  assert.equal(hint.packed_evidence.artifact_sha256,'877c8b62e1ea9b134d838043dda436abb4ccf9515041640fdb05dc6113727b0b');assert.equal(hint.packed_evidence.regular_members,512);assert.equal(hint.packed_evidence.changed_members,3);
@@ -226,14 +227,34 @@ export function currentToolMatrixSource(options={}){
  match(controlCurrent,controlAfter);
  assert.ok(!sourceFrames.has(controlBefore.path));
  sourceFrames.set(controlBefore.path,{before:controlPrior,after:controlCurrent,first:controlBefore,last:controlAfter});
+ const inputLabelRef={path:'compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json',sha256:'c109930be64d3122fe5b653828871f11263355d0ec55ce7b607d21d6a23edf96',bytes:748};
+ const inputLabelBytes=readEvidenceMember(root,inputLabelRef.path);
+ match(inputLabelBytes,inputLabelRef);
+ const inputLabel=JSON.parse(inputLabelBytes);
+ assert.equal(inputLabel.schema_version,1);
+ assert.equal(inputLabel.line,'main');
+ assert.equal(inputLabel.role,'current Form Field label lifetime Input source');
+ assert.equal(inputLabel.source_only,true);
+ const inputPath='projects/ngx-material-legacy/legacy-input/input.spec.ts';
+ const inputFrame=sourceFrames.get(inputPath);
+ assert.deepEqual(inputFrame.last,inputLabel.before);
+ assert.equal(inputLabel.after.path,inputPath);
+ assert.deepEqual(hintGit(['log','--format=%H','--reverse',inputLabel.before_commit+'..HEAD','--',inputPath])
+  .toString().trim().split('\n'),inputLabel.commits);
+ assert.equal(inputLabel.commits.at(-1),inputLabel.after_commit);
+ const previousInput=hintGit(['show',inputLabel.before_commit+':'+inputPath]);
+ const currentInput=hintGit(['show',inputLabel.after_commit+':'+inputPath]);
+ assert.ok(previousInput.equals(inputFrame.after));
+ match(currentInput,inputLabel.after);
+ Object.assign(inputFrame,{priorLast:inputFrame.last,last:inputLabel.after,after:currentInput});
  for(const frame of sourceFrames.values())match(readEvidenceMember(root,frame.last.path),frame.last);
- const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){if(ref.sha256===frame.first.sha256)assert.deepEqual(ref,frame.first);else assert.deepEqual(ref,frame.last);return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?formField.after:t.after;};
+ const currentRef=ref=>{if(ref.path===inventory.path){assert.deepEqual(ref,inventory.before);return sourceFrames.get(inventory.path).last;}if(ref.path===auto.path){assert.deepEqual(ref,auto.before);return noop.after;}if(ref.path===win.path){assert.deepEqual(ref,win.before);return sourceFrames.get(win.path).last;}const frame=sourceFrames.get(ref.path);if(frame){if(ref.sha256===frame.first.sha256)assert.deepEqual(ref,frame.first);else if(ref.sha256===frame.priorLast?.sha256)assert.deepEqual(ref,frame.priorLast);else assert.deepEqual(ref,frame.last);return frame.last;}const t=hint.transitions.find(x=>x.path===ref.path);if(!t)return ref;if(ref.sha256===t.before.sha256)assert.deepEqual(ref,t.before);else assert.deepEqual(ref,t.after);return t.path===change.path?currentField:t.after;};
  // Authenticate the complete named frame before any caller-provided callback.
  // The roster omits only this loaded image, itself and the live packet; each is
  // physically bound separately below to avoid a circular hash.
  const rosterRef={path:'compatibility/rc/current-tool-matrix-live-frame-roster-v1.json',sha256:'a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4',bytes:7180};
  const rosterRaw=readEvidenceMember(root,rosterRef.path);match(rosterRaw,rosterRef);const roster=JSON.parse(rosterRaw);assert.equal(roster.schema_version,1);assert.equal(roster.role,'current-tool-matrix-live-frame-roster');assert.equal(roster.source_only,true);assert.equal(roster.refs.length,35);assert.equal(new Set(roster.refs.map(x=>x.path)).size,35);
- const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,autocompleteControlRef,...formFieldPeerState.bound.filter(ref => ref.path !== change.path),WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
+ const selfRef={path:SELF,sha256:hash(image),bytes:image.length},rosterLive=roster.refs.map(currentRef);for(const ref of [selfRef,LIVE_PACKET,TOOLTIP_PACKET,currentInventory.helper,rosterRef,HINT_PACKET,MOTION_PACKET,autocompleteControlRef,inputLabelRef,...formFieldPeerState.bound.filter(ref => ref.path !== change.path),WINDOW_PACKET,AUTO_PACKET,noop.receipt,INVENTORY_CE9_PACKET,FOLLOW_PACKET,...reviewTests,...[...sourceFrames.values()].filter(x=>!rosterLive.some(r=>r.path===x.last.path)).map(x=>x.last),hint.source_review,...rosterLive,...hint.transitions.filter(t=>!roster.refs.some(r=>r.path===t.path)).map(t=>currentRef(t.after))]){assert.ok(!bound.has(ref.path),'duplicate matrix frame path');match(readEvidenceMember(root,ref.path),ref);bound.set(ref.path,{...ref});}
  for (const ref of currentInventory.sources) {
   const prior = bound.get(ref.path);
   if (prior) assert.deepEqual(prior, ref);

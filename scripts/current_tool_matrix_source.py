@@ -140,6 +140,7 @@ class CurrentToolMatrixSource:
         hint_git('merge-base','--is-ancestor',hint['source_commit'],change['parent']);motion_before,motion_after=exact(change)
         form_field_bound, form_field_transitions = current_main_form_field_peer_state_source(self.root)
         form_field = form_field_transitions[change['path']]
+        active_field, = (ref for ref in form_field_bound if ref['path'] == change['path'])
         _require(form_field['before'] == change['after'])
         _require(window['predecessor_commit']=='1cb122d2d4ee39949d0be4203aedea0131c20f75');win=window['transition'];_require(win['path']=='compatibility/rc/matrices/full-verify.json' and win['parent']=='5699d6e556b2f248f80eae9460d41fd24d0fc371' and win['commit']=='4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26');hint_git('merge-base','--is-ancestor',window['predecessor_commit'],win['parent']);win_before,win_after=exact(win);_require(hint_git('show',window['predecessor_commit']+':'+win['path'])==win_before)
         a,b=json.loads(win_before),json.loads(win_after);window_case='csp-ssr/main/server/dom-free-server-and-leaks/render/table-window-scroll';removed=[]
@@ -296,6 +297,22 @@ class CurrentToolMatrixSource:
         _match(control_prior, control_before)
         _match(control_current, control_after)
         frames[control_path] = dict(before=control_prior, after=control_current, first=control_before, last=control_after)
+        input_label_ref = dict(path='compatibility/rc/current-main-form-field-label-lifetime-input-spec-v1.json', sha256='c109930be64d3122fe5b653828871f11263355d0ec55ce7b607d21d6a23edf96', bytes=748)
+        input_label_bytes = _physical(self.root, input_label_ref['path'])
+        _match(input_label_bytes, input_label_ref)
+        input_label = json.loads(input_label_bytes)
+        _require(input_label['schema_version'] == 1 and input_label['line'] == 'main')
+        _require(input_label['role'] == 'current Form Field label lifetime Input source' and input_label['source_only'] is True)
+        input_path = 'projects/ngx-material-legacy/legacy-input/input.spec.ts'
+        input_frame = frames[input_path]
+        _require(input_frame['last'] == input_label['before'] and input_label['after']['path'] == input_path)
+        history = hint_git('log', '--format=%H', '--reverse', input_label['before_commit']+'..HEAD', '--', input_path)
+        _require(history.decode().splitlines() == input_label['commits'] and input_label['commits'][-1] == input_label['after_commit'])
+        previous_input = hint_git('show', input_label['before_commit']+':'+input_path)
+        current_input = hint_git('show', input_label['after_commit']+':'+input_path)
+        _require(previous_input == input_frame['after'])
+        _match(current_input, input_label['after'])
+        input_frame.update(prior_last=input_frame['last'], last=input_label['after'], after=current_input)
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
@@ -311,16 +328,16 @@ class CurrentToolMatrixSource:
                 _require(ref==auto['before']);return noop['after']
             frame=frames.get(ref['path'])
             if frame:
-                _require(ref in (frame['first'],frame['last']));return frame['last']
+                _require(ref in (frame['first'],frame.get('prior_last'),frame['last']));return frame['last']
             transition=next((x for x in hint['transitions'] if x['path']==ref['path']),None)
             if transition is None:return ref
-            _require(ref in (transition['before'],transition['after']));return form_field['after'] if ref['path']==change['path'] else transition['after']
+            _require(ref in (transition['before'],transition['after']));return active_field if ref['path']==change['path'] else transition['after']
         # Prebind the whole named frame before the first supplied callback.
         roster_ref = dict(path='compatibility/rc/current-tool-matrix-live-frame-roster-v1.json', sha256='a96a3921bbf2e553cdf94f0cc4c9a66390ccd537fcb80b8255e3afc0ceea5ba4', bytes=7180)
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         for ref in current_specs:
             prior = self._bound.setdefault(ref['path'], ref)
