@@ -1310,24 +1310,27 @@ class CurrentSassToolReferences:
             aria_paths = sorted([tooltip_aria['before']['path'], *aria_programs, *(ref['path'] for ref in aria_inputs)])
             assert admission_git('diff','--name-only','--no-renames',aria_parent,aria_commit).splitlines() == aria_paths
             verifier_programs = {row['path']: row for row in verifier['programs']}
-            aggregate_guard = json.loads(self._member(dict(path='compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v1.json',
-                sha256='7889fae1ca789c3959a4c79e9c742f04f8d75502379ea3aca5d813b40aa2962b', bytes=1479)))
-            assert aggregate_guard['schema_version'] == 1 and aggregate_guard['line'] == 'main'
-            assert aggregate_guard['role'] == 'main-current-ordered-aggregate-source-guard-programs'
-            assert aggregate_guard['source_only'] is True and aggregate_guard['artifact_or_audit_admission_granted'] is False
-            aggregate_parent, aggregate_commit, aggregate_resource = (aggregate_guard[key] for key in ('source_parent','source_commit','resource'))
-            aggregate_programs = [row['path'] for row in aggregate_guard['programs']]
-            assert aggregate_programs == ['scripts/sass-ordered-button-source-guard.mjs','scripts/sass_ordered_button_source_guard.py']
-            assert aggregate_resource['path'] == 'fixtures/sass/main-ordered-aggregate-density-reader-continuation-v1.json'
-            assert admission_git('rev-list','--parents','-n','1',aggregate_commit).split() == [aggregate_commit,aggregate_parent]
-            assert admission_git('diff','--name-only','--no-renames',aggregate_parent,aggregate_commit).splitlines() == [
-                aggregate_resource['path'], *aggregate_programs]
-            aggregate_image = _git_images(self.root,[dict(commit=aggregate_commit,path=aggregate_resource['path'])])
-            assert self._member(aggregate_resource) == aggregate_image[aggregate_commit,aggregate_resource['path']]
-            for row in aggregate_guard['programs']:
-                program = verifier_programs[row['path']]
-                assert program['steps'][-1]['after'] == row['before']
-                program['steps'].append(dict(commit=aggregate_commit,parent=aggregate_parent,before=row['before'],after=row['after']))
+            aggregate_guard_steps = (
+                dict(path='compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v1.json', sha256='7889fae1ca789c3959a4c79e9c742f04f8d75502379ea3aca5d813b40aa2962b', bytes=1479),
+                dict(path='compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v2.json', sha256='96983a851314cd05ad6e2dac97164d76ea029be2f62e2b0b0fd4986715c77972', bytes=1479),
+            )
+            for version, ref in enumerate(aggregate_guard_steps, 1):
+                aggregate_guard = json.loads(self._member(ref))
+                assert aggregate_guard['schema_version'] == 1 and aggregate_guard['line'] == 'main'
+                assert aggregate_guard['role'] == 'main-current-ordered-aggregate-source-guard-programs'
+                assert aggregate_guard['source_only'] is True and aggregate_guard['artifact_or_audit_admission_granted'] is False
+                parent, commit, resource = (aggregate_guard[key] for key in ('source_parent','source_commit','resource'))
+                paths = [row['path'] for row in aggregate_guard['programs']]
+                assert paths == ['scripts/sass-ordered-button-source-guard.mjs','scripts/sass_ordered_button_source_guard.py']
+                assert resource['path'] == f'fixtures/sass/main-ordered-aggregate-density-reader-continuation-v{version}.json'
+                assert admission_git('rev-list','--parents','-n','1',commit).split() == [commit,parent]
+                assert admission_git('diff','--name-only','--no-renames',parent,commit).splitlines() == [resource['path'], *paths]
+                image = _git_images(self.root,[dict(commit=commit,path=resource['path'])])
+                assert self._member(resource) == image[commit,resource['path']]
+                for row in aggregate_guard['programs']:
+                    program = verifier_programs[row['path']]
+                    assert program['steps'][-1]['after'] == row['before']
+                    program['steps'].append(dict(commit=commit,parent=parent,before=row['before'],after=row['after']))
             owned_programs = [row['path'] for row in tooltip_owned['programs']]
             assert owned_programs == ['scripts/upstream-artifact-behavior-evidence.mjs',
                 'scripts/upstream-overlay-inherited-evidence.mjs']
