@@ -281,6 +281,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'83993a3ced08cfcc33221569a8df7e4700dd75345df6051b550f3a6e11e50e79',bytes:6073};
   const dialogControlsRef={path:'compatibility/rc/main-current-dialog-sass-control-readers-v1.json',
    sha256:'f50acff242fbb75bc43c1a2e47d75d70c98fc9c810b7f0238c056823b1f0e5c2',bytes:3208};
+  const inventoryRetainedRef={path:'compatibility/rc/main-current-inventory-retained-sass-readers-v1.json',
+   sha256:'e2ee401992a60e7305b0936cd2f60db1b77c4deeed8b74ed853c6c91eee598ae',bytes:3034};
+  const retainedProductRef={path:'compatibility/rc/main-current-retained-product-sass-readers-v1.json',
+   sha256:'f909123a88d1178b93ba5ea46901b9f4947992a26e5724d3e07bdfb1f608111a',bytes:1928};
+  const authoredRoleReaderRef={path:'compatibility/rc/main-current-authored-role-reader-source-v1.json',sha256:'146376ec5b9afc8e813f3482cb42391b71febb7d8c6b1a4c2c62d907fdfe8fdc',bytes:1487};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -536,8 +541,22 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
     ['scripts/sass_private_card_gate.py'],
    ]],
+   [inventoryRetainedRef,'main current inventory and retained Sass reader transitions',[
+    ['compatibility/rc/historical-repair-a11y-caller-current-source-v3.json','scripts/historical-repair-live-source-successor.mjs','tests/a11y_caller_probe.mjs'],
+    ['compatibility/rc/current-inventory-historical-repair-source-v9.json','scripts/current-inventory-source-subject.mjs'],
+   ]],
+   [retainedProductRef,'main current retained Dialog product Sass reader transitions',[
+    ['scripts/retained-current-context-identity.mjs'],
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
+   [authoredRoleReaderRef,'main current authored role review verifier source transition',[
+    ['compatibility/rc/main-current-authored-role-review-source-v1.json','scripts/current-authored-tab-source-successor.mjs'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/rc/main-current-authored-role-review-source-v1.json',
+   'compatibility/rc/current-inventory-historical-repair-source-v9.json',
+   'compatibility/rc/historical-repair-a11y-caller-current-source-v3.json',
    'compatibility/rc/main-current-dialog-density-source-v1.json',
    'tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -591,7 +610,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
-    dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef].includes(ref)){
+    dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
@@ -835,6 +854,17 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.equal(ledgerContinuations.g11_claim,'not-passed');
   assert.deepEqual(ledgerContinuations.updates.map(({path})=>path),['compatibility/f10/disposition-ledger/ledger.json',
    'compatibility/f10/authored-dependency-current-dispositions.json','scripts/inventory-reference-live-source-epoch.mjs']);
+  const currentAuthored=JSON.parse(member({path:'compatibility/rc/main-current-authored-role-review-source-v1.json',
+   sha256:'889c06eb4fc50f1add8f59db9e9e4a1de04914ebbde54b984a30e94302a95eb8',bytes:2422}));
+  assert.equal(currentAuthored.schema_version,1);
+  assert.equal(currentAuthored.line,'main');
+  assert.equal(currentAuthored.role,'main current authored role review source continuation');
+  assert.equal(currentAuthored.source_only,true);
+  assert.equal(currentAuthored.artifact_or_audit_admission_granted,false);
+  const currentRoster=ledgerContinuations.updates[1];
+  assert.deepEqual(currentRoster.steps.at(-1).after,currentAuthored.before);
+  assert.equal(currentAuthored.changed_roles.length,12);
+  currentRoster.steps.push(currentAuthored.step);
   const demoLedger=JSON.parse(member({path:'compatibility/rc/main-current-demo-ledger-continuation-v1.json',
    sha256:'f265aad38814327da00bf7672b38ebaa4a814f6d034fccb1039a43856d289399',bytes:1773}));
   assert.equal(demoLedger.schema_version,1);
@@ -1631,6 +1661,32 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const changeStatus = admissionChanges.map(({path,before}) => (before ? 'M' : 'A') + '\t' + path);
   assert.deepEqual(inventoryGit(['diff','--name-status','--no-renames',admissionBase+'..'+admissionTip])
    .toString().trim().split('\n'), changeStatus);
+  const authoredTests=JSON.parse(member({path:'compatibility/rc/main-current-authored-use-verifier-tests-v1.json',sha256:'069388d35a6aca5d303a5cb40832e4eb324158741661acca1eca46dd04cdc2a4',bytes:1279}));
+  assert.equal(authoredTests.schema_version,1);
+  assert.equal(authoredTests.line,'main');
+  assert.equal(authoredTests.role,'main current authored use verifier test source transitions');
+  assert.equal(authoredTests.source_only,true);
+  assert.equal(authoredTests.artifact_or_audit_admission_granted,false);
+  assert.equal(authoredTests.commit,currentAuthored.step.commit);
+  assert.equal(authoredTests.parent,currentAuthored.step.parent);
+  const testPaths=authoredTests.programs.map(row=>row.path);
+  assert.deepEqual(testPaths,['tests/current_authored_full_admission_probe.mjs','tests/current_authored_physical_frame_probe.mjs']);
+  assert.deepEqual(inventoryGit(['diff','--name-only','--no-renames',authoredTests.parent,authoredTests.commit,'--','tests/'])
+   .toString().trim().split('\n'),testPaths);
+  const testImages=gitImages(root,authoredTests.programs.flatMap(({path})=>[
+   {commit:authoredTests.parent,path},{commit:authoredTests.commit,path},
+  ]));
+  for(const {path,before,after} of authoredTests.programs){
+   const old=testImages.get(authoredTests.parent+':'+path),current=testImages.get(authoredTests.commit+':'+path);
+   assert.deepEqual(admissionChanges.find(row=>row.path===path).after,before);
+   matches(old,before);
+   matches(current,after);
+   assert.ok(equalBytes(member(after),current));
+   assert.equal(inventoryGit(['log','--format=%H','--reverse',authoredTests.parent+'..HEAD','--',path]).toString().trim(),authoredTests.commit);
+   assert.ok(!verifierSassReaders.has(path));
+   verifierSassReaders.set(path,{before,after,old,current,base:authoredTests.parent,commits:[authoredTests.commit],
+    comparisons:new Map([[before.sha256,{ref:before,bytes:old,commit:authoredTests.parent}]])});
+  }
   const admissionImages = gitImages(root, admissionChanges.flatMap(({path,before}) =>
    [...(before ? [{commit: admissionBase,path}] : []), {commit: admissionTip,path}]));
   for (const {path, commits, before, after} of admissionChanges) {

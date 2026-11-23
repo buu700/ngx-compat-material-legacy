@@ -351,6 +351,11 @@ class CurrentSassToolReferences:
                 sha256='83993a3ced08cfcc33221569a8df7e4700dd75345df6051b550f3a6e11e50e79', bytes=6073)
             dialog_controls_ref = dict(path='compatibility/rc/main-current-dialog-sass-control-readers-v1.json',
                 sha256='f50acff242fbb75bc43c1a2e47d75d70c98fc9c810b7f0238c056823b1f0e5c2', bytes=3208)
+            inventory_retained_ref = dict(path='compatibility/rc/main-current-inventory-retained-sass-readers-v1.json',
+                sha256='e2ee401992a60e7305b0936cd2f60db1b77c4deeed8b74ed853c6c91eee598ae', bytes=3034)
+            retained_product_ref = dict(path='compatibility/rc/main-current-retained-product-sass-readers-v1.json',
+                sha256='f909123a88d1178b93ba5ea46901b9f4947992a26e5724d3e07bdfb1f608111a', bytes=1928)
+            authored_role_reader_ref = dict(path='compatibility/rc/main-current-authored-role-reader-source-v1.json',sha256='146376ec5b9afc8e813f3482cb42391b71febb7d8c6b1a4c2c62d907fdfe8fdc', bytes=1487)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -609,8 +614,22 @@ class CurrentSassToolReferences:
                     ],
                     ['scripts/sass_private_card_gate.py'],
                 ]),
+                (inventory_retained_ref,'main current inventory and retained Sass reader transitions',[
+                    ['compatibility/rc/historical-repair-a11y-caller-current-source-v3.json','scripts/historical-repair-live-source-successor.mjs','tests/a11y_caller_probe.mjs'],
+                    ['compatibility/rc/current-inventory-historical-repair-source-v9.json','scripts/current-inventory-source-subject.mjs'],
+                ]),
+                (retained_product_ref,'main current retained Dialog product Sass reader transitions',[
+                    ['scripts/retained-current-context-identity.mjs'],
+                    ['scripts/current-inventory-source-subject.mjs'],
+                ]),
+                (authored_role_reader_ref,'main current authored role review verifier source transition',[
+                    ['compatibility/rc/main-current-authored-role-review-source-v1.json','scripts/current-authored-tab-source-successor.mjs'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/rc/main-current-authored-role-review-source-v1.json',
+                'compatibility/rc/current-inventory-historical-repair-source-v9.json',
+                'compatibility/rc/historical-repair-a11y-caller-current-source-v3.json',
                 'compatibility/rc/main-current-dialog-density-source-v1.json',
                 'tests/browser-required-chromium-transport.mjs',
                 'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -892,6 +911,15 @@ class CurrentSassToolReferences:
             assert [update['path'] for update in ledger_continuations['updates']] == [
                 'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/f10/authored-dependency-current-dispositions.json',
                 'scripts/inventory-reference-live-source-epoch.mjs']
+            current_authored = json.loads(self._member(dict(path='compatibility/rc/main-current-authored-role-review-source-v1.json',
+                sha256='889c06eb4fc50f1add8f59db9e9e4a1de04914ebbde54b984a30e94302a95eb8', bytes=2422)))
+            assert current_authored['schema_version'] == 1 and current_authored['line'] == 'main'
+            assert current_authored['role'] == 'main current authored role review source continuation'
+            assert current_authored['source_only'] is True and current_authored['artifact_or_audit_admission_granted'] is False
+            current_roster = ledger_continuations['updates'][1]
+            assert current_roster['steps'][-1]['after'] == current_authored['before']
+            assert len(current_authored['changed_roles']) == 12
+            current_roster['steps'].append(current_authored['step'])
             demo_ledger = json.loads(self._member(dict(path='compatibility/rc/main-current-demo-ledger-continuation-v1.json',
                 sha256='f265aad38814327da00bf7672b38ebaa4a814f6d034fccb1039a43856d289399', bytes=1773)))
             assert demo_ledger['schema_version'] == 1 and demo_ledger['line'] == 'main'
@@ -1593,6 +1621,28 @@ class CurrentSassToolReferences:
             expected = [('M' if row['before'] else 'A') + '\t' + row['path'] for row in changes]
             assert admission_git('diff', '--name-status', '--no-renames',
                                  admission_base+'..'+admission_tip).splitlines() == expected
+            authored_tests = json.loads(self._member(dict(path='compatibility/rc/main-current-authored-use-verifier-tests-v1.json',
+                sha256='069388d35a6aca5d303a5cb40832e4eb324158741661acca1eca46dd04cdc2a4', bytes=1279)))
+            assert authored_tests['schema_version'] == 1 and authored_tests['line'] == 'main'
+            assert authored_tests['role'] == 'main current authored use verifier test source transitions'
+            assert authored_tests['source_only'] is True and authored_tests['artifact_or_audit_admission_granted'] is False
+            test_parent, test_commit = (authored_tests[key] for key in ('parent','commit'))
+            assert (test_parent, test_commit) == (current_authored['step']['parent'], current_authored['step']['commit'])
+            test_paths = [row['path'] for row in authored_tests['programs']]
+            assert test_paths == ['tests/current_authored_full_admission_probe.mjs','tests/current_authored_physical_frame_probe.mjs']
+            assert admission_git('diff','--name-only','--no-renames',test_parent,test_commit,'--','tests/').splitlines() == test_paths
+            images = _git_images(self.root,[dict(commit=revision,path=path) for revision in (test_parent,test_commit) for path in test_paths])
+            for program in authored_tests['programs']:
+                path,before,after = (program[key] for key in ('path','before','after'))
+                old,current = (images[revision,path] for revision in (test_parent,test_commit))
+                assert next(row for row in changes if row['path']==path)['after'] == before
+                _matches(old,before)
+                _matches(current,after)
+                assert self._member(after) == current
+                assert admission_git('log','--format=%H','--reverse',test_parent+'..HEAD','--',path).splitlines() == [test_commit]
+                assert path not in self._verifier_sass_readers
+                self._verifier_sass_readers[path] = (before,after,old,current,test_parent,[test_commit],
+                    {before['sha256']:(before,old,test_parent)})
             admission_images = _git_images(self.root, [
                 dict(commit=revision, path=row['path']) for row in changes
                 for revision in ((admission_base, admission_tip) if row['before'] else (admission_tip,))])
