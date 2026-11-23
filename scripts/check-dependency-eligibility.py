@@ -1212,8 +1212,8 @@ def tool_disposition_evidence(root: Path, review: dict) -> dict:
 MAIN_NATIVE_PNPM_12_21_COMMIT = "b8d388835f9a40ee1ac53fbc2d4b58c3ebfa5600"
 MAIN_NATIVE_PNPM_12_21_PROOF = {
     "path": "compatibility/rc/tool-advisory-triage/main-pnpm-12.21.0-release-graph-v1.json",
-    "sha256": "d3bde1005f49caaac717d0224f886831e8ae24190dafcea1e1e71c2d2ee084f3",
-    "bytes": 87003,
+    "sha256": "671db8766e6d2d78014fa020bc0b006de85656a30d22d0d1b243ad6a1511d7c0",
+    "bytes": 95870,
 }
 
 
@@ -1275,20 +1275,22 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
     if (set(proof["targets"]) != set(expected_population) or proof["edges"] != ["normal", "build"]
             or proof["package_root"] != ["pnpm-cli", "0.0.1"]):
         raise ValueError("main native pnpm release graph has a different target, root, or edge roster")
-    graphs = []
+    graphs = {}
     for target, size in expected_population.items():
         entries = proof["targets"][target]["packages"]
         graph = {tuple(entry) for entry in entries}
         if len(entries) != size or len(graph) != size or tuple(proof["package_root"]) not in graph:
             raise ValueError("main native pnpm release graph population changed")
-        graphs.append(graph)
+        graphs[target] = graph
 
     expected = {
         ("crates.io/bincode@1.3.3", "RUSTSEC-2025-0141"): "native-release-graph-absent",
         ("crates.io/chrono@0.4.45", "RUSTSEC-2026-0543"): "informational-unmaintained",
+        ("crates.io/crypto-bigint@0.5.5", "RUSTSEC-2026-0387"): "native-pnpm-public-signature-verification",
         ("crates.io/h2@0.3.27", "RUSTSEC-2026-0258"): "native-release-graph-absent",
         ("crates.io/humantime@2.4.0", "RUSTSEC-2026-0542"): "native-release-graph-absent",
         ("crates.io/libsqlite3-sys@0.37.0", "RUSTSEC-2026-0459"): "native-pnpm-file-store",
+        ("crates.io/rsa@0.9.10", "RUSTSEC-2023-0071"): "native-pnpm-public-signature-verification",
     }
     file_store = proof["file_store"]
     install = file_store["observed_install"]
@@ -1299,13 +1301,28 @@ def classify_main_native_pnpm_12_21_findings(root: Path, observation: dict) -> d
             or install["command"] != ["pnpm", "install", "--frozen-lockfile"] or install["sqlite_index_open_calls"] != 0
             or install["file_index_open_calls"] <= 0 or install["package_index_members"] <= 0):
         raise ValueError("native pnpm file store proof changed")
+    verification = proof["public_signature_verification"]
+    imports = [row["path"] for row in verification["local_pgp_imports"]]
+    if (verification["key_type"] != "SignedPublicKey" or verification["operations"] != [
+            "parse-detached-signature", "load-embedded-public-key", "verify-with-public-key"]
+            or imports != ["pnpm/crates/crypto-shasums-file/src/errors.rs", "pnpm/crates/crypto-shasums-file/src/signatures.rs"]
+            or set(verification["inverse_normal_build_graphs"]) != set(graphs)):
+        raise ValueError("native pnpm public signature verification scope changed")
+    for target, routes in verification["inverse_normal_build_graphs"].items():
+        if set(routes) != {"rsa@0.9.10", "crypto-bigint@0.5.5"}:
+            raise ValueError("native pnpm crypto crate roster changed")
+        for coordinate, route in routes.items():
+            packages = {tuple(entry) for entry in route["packages"]}
+            required = {tuple(coordinate.rsplit("@", 1)), ("pgp", "0.21.1"), ("pnpm-crypto-shasums-file", "0.0.1")}
+            if not required <= packages <= graphs[target]:
+                raise ValueError("native pnpm crypto route is outside the reviewed release graph")
     records = {}
     for record in proof["records"]:
         key = record["subject_id"], record["advisory_id"]
         rule = record["rule_id"]
         coordinate = tuple(key[0].removeprefix("crates.io/").rsplit("@", 1))
         if (key in records or rule != expected.get(key) or parse_time(record["modified"]) is None
-                or (rule == "native-release-graph-absent" and any(coordinate in graph for graph in graphs))
+                or (rule == "native-release-graph-absent" and any(coordinate in graph for graph in graphs.values()))
                 or (rule == "informational-unmaintained" and (record["rustsec"]["informational"] != "unmaintained"
                     or record["rustsec"]["categories"]))):
             raise ValueError("invalid main native pnpm release graph disposition")
