@@ -176,22 +176,34 @@ export function createCurrentSpinnerSnackContract(args = {}) {
    const peerSteps = new Map(peer.transitions.filter(row => peerPrograms.includes(row.path)).map(row => [row.path, row]));
    assert.deepEqual([...peerSteps.keys()], peerPrograms);
    const simple = ({path,sha256,bytes}) => ({path,sha256,bytes});
-   const runtimePath = 'scripts/current-sass-source.mjs';
-   const runtime = JSON.parse(member({path:'compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
-    sha256:'8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c',bytes:10323}));
-   const runtimeStep = runtime.changes.find(row => row.path === runtimePath);
-   assert.equal(runtime.role, 'main-current-sass-node-runtime-followup');
+   const runtime = JSON.parse(member({path:'compatibility/rc/main-sass-current-runtime-source-readers-v1.json',
+    sha256:'f267463889fd131d36b09c3e248d46b97a4fbee8ce43e8bdb9f5562dd0210319',bytes:4476}));
+   assert.equal(runtime.role, 'main-sass-current-runtime-source-readers');
    assert.equal(runtime.line, 'main');
    assert.equal(runtime.source_only, true);
    assert.equal(runtime.artifact_or_audit_admission_granted, false);
-   assert.equal(git('rev-list','--parents','-n','1',runtime.source_commit).toString().trim(),
-    runtime.source_commit+' '+runtime.source_parent);
+   assert.deepEqual(runtime.readers.map(row=>row.path),[peerPrograms[0],peerPrograms[1],'scripts/sass_spinner_snack_bridge_admission.py']);
+   const runtimeReaders = new Map(runtime.readers.map(row => [row.path,row]));
+   const currentRuntimeReader = (path, initial) => {
+    const history = runtimeReaders.get(path);
+    if (!history) return initial;
+    assert.deepEqual(history.start,initial);
+    let expected = initial;
+    for (const step of history.steps) {
+     assert.deepEqual(step.before,expected);
+     assert.equal(git('rev-list','--parents','-n','1',step.commit).toString().trim(),step.commit+' '+step.parent);
+     assert.deepEqual(ref(path,git('show',step.parent+':'+path)),step.before);
+     assert.deepEqual(ref(path,git('show',step.commit+':'+path)),step.after);
+     expected = step.after;
+    }
+    return expected;
+   };
    for (const step of layout.transitions.filter(row=>expectedLayout.includes(row.path))) {
     const {path,source_parent:parent,source_commit:commit} = step;
     const continuation = peerSteps.get(path);
     assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
     const history = continuation ? [commit, peer.commit] : [commit];
-    if (path === runtimePath) history.push(runtime.source_commit);
+    history.push(...(runtimeReaders.get(path)?.steps.map(step=>step.commit) ?? []));
     assert.deepEqual(git('log','--reverse','--format=%H',parent+'..HEAD','--',path).toString().trim().split('\n'),history);
     assert.deepEqual(ref(path,git('show',parent+':'+path)),simple(step.before));
     const current = git('show',commit+':'+path);
@@ -207,20 +219,8 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(ref(path,git('show',peer.parent+':'+path)),step.before);
     const current = git('show',peer.commit+':'+path);
     assert.deepEqual(ref(path,current),step.after);
-    let after = step.after, live = current;
-    if (path === runtimePath) {
-     assert.deepEqual(runtimeStep.before, step.after);
-     assert.ok(equalBytes(git('show',runtime.source_parent+':'+path),current));
-     const nodeGuard = version => "assert.equal(process.versions.node, '"+version+"');";
-     const source = current.toString('utf8');
-     assert.equal(source.split(nodeGuard(runtime.old_node)).length, 2);
-     const revised = Buffer.from(source.replace(nodeGuard(runtime.old_node),nodeGuard(runtime.current_node)));
-     assert.ok(equalBytes(git('show',runtime.source_commit+':'+path),revised));
-     assert.deepEqual(ref(path,revised),runtimeStep.after);
-     after = runtimeStep.after;
-     live = revised;
-    }
-    assert.ok(equalBytes(member(after),live));
+    const after = currentRuntimeReader(path,step.after);
+    member(after);
     layoutPrograms.set(path,{before:previous?.before ?? step.before,after});
    }
    for(const support of formSourceSuccessor.support){

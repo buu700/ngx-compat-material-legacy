@@ -199,13 +199,24 @@ class CurrentSpinnerSnackContract:
                 'scripts/main-sass-graph-successor-v2.mjs', 'scripts/main_sass_graph_successor_v2.py']
             peer_steps = {row['path']: row for row in peer['transitions'] if row['path'] in peer_programs}
             assert list(peer_steps) == peer_programs
-            runtime_path = 'scripts/current-sass-source.mjs'
-            runtime = json.loads(member(dict(path='compatibility/rc/main-current-sass-node-runtime-followup-v1.json',
-                sha256='8904d0bd0494d0690e972a0ce7b4a50e9a98293dbef000d1cdeaefa923a15e0c', bytes=10323)))
-            runtime_step, = (row for row in runtime['changes'] if row['path'] == runtime_path)
-            assert runtime['role'] == 'main-current-sass-node-runtime-followup' and runtime['line'] == 'main'
+            runtime = json.loads(member(dict(path='compatibility/rc/main-sass-current-runtime-source-readers-v1.json',
+                sha256='f267463889fd131d36b09c3e248d46b97a4fbee8ce43e8bdb9f5562dd0210319', bytes=4476)))
+            assert runtime['role'] == 'main-sass-current-runtime-source-readers' and runtime['line'] == 'main'
             assert runtime['source_only'] is True and runtime['artifact_or_audit_admission_granted'] is False
-            assert git_form('rev-list', '--parents', '-n', '1', runtime['source_commit']).decode().split() == [runtime['source_commit'], runtime['source_parent']]
+            assert [row['path'] for row in runtime['readers']] == peer_programs[:2] + ['scripts/sass_spinner_snack_bridge_admission.py']
+            runtime_readers = {row['path']: row for row in runtime['readers']}
+            def current_runtime_reader(path, expected):
+                if path not in runtime_readers:
+                    return expected
+                record = runtime_readers[path]
+                assert record['start'] == expected
+                for step in record['steps']:
+                    assert step['before'] == expected
+                    assert git_form('rev-list', '--parents', '-n', '1', step['commit']).decode().split() == [step['commit'], step['parent']]
+                    assert _ref(path, git_form('show', step['parent'] + ':' + path)) == step['before']
+                    assert _ref(path, git_form('show', step['commit'] + ':' + path)) == step['after']
+                    expected = step['after']
+                return expected
             for step in layout['transitions']:
                 path, parent, commit = step['path'], step['source_parent'], step['source_commit']
                 if path not in expected_layout:
@@ -213,8 +224,7 @@ class CurrentSpinnerSnackContract:
                 assert git_form('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent]
                 continuation = peer_steps.get(path)
                 history = [commit, peer_commit] if continuation else [commit]
-                if path == runtime_path:
-                    history.append(runtime['source_commit'])
+                history.extend(row['commit'] for row in runtime_readers.get(path, {}).get('steps', []))
                 assert git_form('log', '--reverse', '--format=%H', parent + '..HEAD', '--', path).decode().splitlines() == history
                 before, after = (git_form('show', revision + ':' + path) for revision in (parent, commit))
                 transition = [_ref(path, before), _ref(path, after)]
@@ -232,17 +242,8 @@ class CurrentSpinnerSnackContract:
                     assert git_form('log', '--format=%H', peer_parent + '..HEAD', '--', path).decode().splitlines() == [peer_commit]
                 before, after = (git_form('show', revision + ':' + path) for revision in (peer_parent, peer_commit))
                 assert _ref(path, before) == step['before'] and _ref(path, after) == step['after']
-                after_ref = step['after']
-                if path == runtime_path:
-                    assert runtime_step['before'] == after_ref and git_form('show', runtime['source_parent'] + ':' + path) == after
-                    def guard(version):
-                        return f"assert.equal(process.versions.node, '{version}');".encode()
-                    assert after.count(guard(runtime['old_node'])) == 1
-                    after = after.replace(guard(runtime['old_node']), guard(runtime['current_node']))
-                    assert git_form('show', runtime['source_commit'] + ':' + path) == after
-                    assert _ref(path, after) == runtime_step['after']
-                    after_ref = runtime_step['after']
-                assert member(after_ref) == after
+                after_ref = current_runtime_reader(path, step['after'])
+                member(after_ref)
                 layout_programs[path] = [previous[0] if previous else step['before'], after_ref]
             for support in form_source_successor['support']:
                 path = support['path']
@@ -303,7 +304,8 @@ class CurrentSpinnerSnackContract:
             if path in layout_programs:
                 member(layout_programs[path][1])
             else:
-                member(update['after'] if update else dict(path=path, sha256=sha256, bytes=size))
+                expected = update['after'] if update else dict(path=path, sha256=sha256, bytes=size)
+                member(current_runtime_reader(path, expected) if main else expected)
         packet, current_packet = json.loads(current(INPUTS)), json.loads(current(SOURCE_INPUTS))
         source_context = CurrentSassSource(root, read=current)
         line, branch = source_context.line, packet['branches'][source_context.line]
