@@ -271,6 +271,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'83b52b04d02d6b46e7aca5fd52ecacadc48722c29b8b061abd9363530db34af3',bytes:1226};
   const dialogInjectionRef={path:'compatibility/rc/main-current-dialog-injection-source-v1.json',
    sha256:'268f28747f73e2729510cf3462b323741e56c5aadd8a1c254f00b70d15e0601f',bytes:2635};
+  const authoredInventoryRef={path:'compatibility/rc/main-current-authored-use-inventory-source-v1.json',
+   sha256:'6afce05fc661cfe21f9be53c5d2912b9003428cbcfb3e189dd7d06aab4be4db3',bytes:2729};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -469,6 +471,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     'scripts/api-dialog-close-aria-image.mjs','scripts/api-dialog-service-mode-context.mjs',
     'scripts/api-focus-portal-combined-image.mjs','scripts/api-owned-dialog-focus-context.mjs',
    ]]],
+   [authoredInventoryRef,'main current authored-use inventory source transitions',[
+    ['compatibility/f10/authored-dependency-dispositions.json',
+     'compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json'],
+    ['compatibility/rc/main-current-authored-use-roster-source-v1.json','scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set(['tests/browser-required-chromium-transport.mjs',
    'compatibility/rc/main-browser-chromium-transport-source-v1.json',
@@ -495,7 +502,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-2.gz',
    'compatibility/rc/qualification/api-dialog-close-aria-v1/prior-3.gz',
    'compatibility/rc/qualification/api-dialog-close-aria-v1/transition.json',
-   'scripts/api-dialog-close-aria-image.mjs']);
+   'scripts/api-dialog-close-aria-image.mjs',
+   'compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json',
+   'compatibility/rc/main-current-authored-use-roster-source-v1.json']);
   const env={PATH:process.env.PATH,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:root,env,encoding:'utf8'}).trim();
   const frames=new Map();
@@ -519,7 +528,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
-   if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,dialogBidiInventoryRef].includes(ref)){
+   if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
+    dialogBidiInventoryRef,authoredInventoryRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
