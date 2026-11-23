@@ -296,6 +296,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const packedBehaviorRef={path:'compatibility/rc/main-current-packed-behavior-readers-v1.json',sha256:'454e2c1eedfa5ea844008cdc96b3adb0beb17d388a9d4e54341b928cd37f0e77',bytes:1530};
   const ownedStyleRef={path:'compatibility/rc/main-current-owned-style-readers-v1.json',sha256:'951158a2005de4e634a8572ec336fd6f2a5bb5f0e0d8e00903ef2eb5c8d946c3',bytes:2176};
   const historicalRuntimeRef={path:'compatibility/rc/main-current-historical-runtime-readers-v1.json',sha256:'8973aaf89c46c46f789dd1d90f9cabf89de63a7c2331e7943a95189145eaeae4',bytes:3431};
+  const historicalMatrixRef={path:'compatibility/rc/main-current-historical-matrix-readers-v1.json',sha256:'134d98612629f22a387f918638e203c2fdc6d57b09e624017bec366e506b4043',bytes:1672};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -596,6 +597,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['tests/test_historical_main_epoch.py','tests/upstream/historical-main-epoch-admission.mjs'],
     ['compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v3.json','compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [historicalMatrixRef,'main current historical matrix source transition',[
+    ['scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v3.json',
@@ -659,7 +663,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
-   if(ref===chipMatrixReadersRef || ref===dialogHistoricalRef){
+   if(ref===chipMatrixReadersRef || ref===dialogHistoricalRef || ref===historicalMatrixRef){
     assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
