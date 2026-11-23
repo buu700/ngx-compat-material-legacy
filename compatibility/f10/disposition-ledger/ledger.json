@@ -110974,8 +110974,8 @@
       "sha": "1c580d220881437367825033279a2f4e3e16b92e",
       "bucket": "needs-triage",
       "subject": "test(cdk/table): add tests for virtual scrolling",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=2989025f8e79a449898f1f8a6b43a06e74f3054295815aa1bd8c358c5d735498, bytes=7689). Changed paths: src/cdk/table/BUILD.bazel, src/cdk/table/table.spec.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream private fixture adds five virtual-table tests for limited row population, scroll updates, sticky cell offsets and fixed layout. The legacy table preserves its constructor injector boundary to keep the full legacy rows when rendered inside a peer viewport. Preserve that source boundary, existing legacy tests, and the peer virtualized-table behavior in its own package.",
       "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
@@ -110984,7 +110984,61 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1c580d220881437367825033279a2f4e3e16b92e.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-factories-and-virtual-table-source-v1.json",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "33e273f058add3cc4704664932507162fc6ed69b83ce83cdf99d8e9e941f6069",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "33e273f058add3cc4704664932507162fc6ed69b83ce83cdf99d8e9e941f6069",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream private fixture adds five virtual-table tests for limited row population, scroll updates, sticky cell offsets and fixed layout. The legacy table preserves its constructor injector boundary to keep the full legacy rows when rendered inside a peer viewport. Preserve that source boundary, existing legacy tests, and the peer virtualized-table behavior in its own package.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/1c580d220881437367825033279a2f4e3e16b92e.json",
+            "sha256": "9da92f2bbab77d3f0fec9aa5d79582d2dd85d246736fea4ffe34ce78a5602097",
+            "bytes": 2476
+          }
+        ]
+      },
+      "recorded_at_utc": "2026-11-23T15:32:11Z",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "33e273f058add3cc4704664932507162fc6ed69b83ce83cdf99d8e9e941f6069",
+        "evidence_report_sha256": "c8ba6b1638aeb0cd975502a4fbe7555261bf941c0ac938c068523ff00e7b9d22"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "b7180ee046d02924c3931da33fdbdad9579baadf",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1c580d220881437367825033279a2f4e3e16b92e.json",
+          "source_entry_sha256": "28dfc4b805d1d2bd122e011af0ab71593c37e9f73c2ddf2d485960b8e00bfeb6"
+        }
+      ]
     },
     {
       "sha": "eccaecd7a79bcbd4353b1edadaad4c21d740c4b6",
@@ -142786,20 +142840,72 @@
         "goldens/material/progress-bar/index.api.md",
         "src/material/progress-bar/progress-bar.ts"
       ],
-      "diff_sha256": "807f125f5ba1c91c3fa723f7740905a17bf20d4f44f9d20919487e20d93f7c67",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8fc72e93194edc3c6f49c5ef9ac9caf227d7ef3e.json",
+      "diff_sha256": "64883d25306344bae1c5cef01a0a984930c8efb063a66e91f0e9864bef226553",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-factories-and-virtual-table-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-23T15:32:11Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/progress-bar/progress-bar.ts changes `{providedIn: 'root', factory: MAT_PROGRESS_BAR_LOCATION_FACTORY},`. That line is not in the legacy sources. @angular/material/progress-bar is exercised by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer inlines its previously exported progress-bar location factory. Preserve the owned legacy location token and callable factory export. Its reader retrieves the current pathname and query on each call when a document with location is available and returns an empty path without a document.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/progress-bar imported by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "64883d25306344bae1c5cef01a0a984930c8efb063a66e91f0e9864bef226553",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer inlines its previously exported progress-bar location factory. Preserve the owned legacy location token and callable factory export. Its reader retrieves the current pathname and query on each call when a document with location is available and returns an empty path without a document.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/progress-bar-location.ts",
+            "sha256": "5a4c922b79216263125ce5dca54cee8fbcc07a8950f42aad51883c35383288cf",
+            "bytes": 1304
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/public-api.ts",
+            "sha256": "1410e0ce79d9a9ea765dc2f5da373c32ff422eec680be3494cb5a52050fd8841",
+            "bytes": 964
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/8fc72e93194edc3c6f49c5ef9ac9caf227d7ef3e.json",
+            "sha256": "a88700fa603c014f97f515f90d2ea19f779a2eb1107681735649201f110ca5db",
+            "bytes": 2549
+          }
+        ]
+      },
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "64883d25306344bae1c5cef01a0a984930c8efb063a66e91f0e9864bef226553",
+        "evidence_report_sha256": "c8ba6b1638aeb0cd975502a4fbe7555261bf941c0ac938c068523ff00e7b9d22"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "b7180ee046d02924c3931da33fdbdad9579baadf",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8fc72e93194edc3c6f49c5ef9ac9caf227d7ef3e.json",
+          "source_entry_sha256": "7cfba234df2edcac98177f193c4481320d80d7a674ecb3033b1c191aae3b234c"
+        }
+      ]
     },
     {
       "sha": "e1b68922bd6b5559ac9bfb6267c1b80df2f5e483",
@@ -142809,20 +142915,72 @@
         "goldens/material/progress-spinner/index.api.md",
         "src/material/progress-spinner/progress-spinner.ts"
       ],
-      "diff_sha256": "0c32563307151a67654e097cf4c8876ffe32213ac93b47016776ae6ad709bb60",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e1b68922bd6b5559ac9bfb6267c1b80df2f5e483.json",
+      "diff_sha256": "7eaacb53bbe96cfbe9d4b2fe524781521fa3a798ccd5602a8ac45f38420f530e",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-factories-and-virtual-table-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-23T15:32:11Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/progress-spinner/progress-spinner.ts changes `factory: MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS_FACTORY,`. That line is not in the legacy sources. @angular/material/progress-spinner is exercised by projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer inlines its spinner default-options factory and removes the old symbol. Keep the legacy callable wrapper which constructs a fresh diameter-100 options object. Preserve the reexport of the public peer options token so shared consumer providers keep their identity.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/progress-spinner imported by projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "7eaacb53bbe96cfbe9d4b2fe524781521fa3a798ccd5602a8ac45f38420f530e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer inlines its spinner default-options factory and removes the old symbol. Keep the legacy callable wrapper which constructs a fresh diameter-100 options object. Preserve the reexport of the public peer options token so shared consumer providers keep their identity.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/progress-spinner-defaults.ts",
+            "sha256": "790fe17044a5ea62cbc0a931bd932efcb2e8f71c51a02111840789f544ef5a5c",
+            "bytes": 691
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts",
+            "sha256": "65b6f439754da93a72a67de0bd544a33c23075c1429b26baa54fb78dc33a03a3",
+            "bytes": 1076
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/e1b68922bd6b5559ac9bfb6267c1b80df2f5e483.json",
+            "sha256": "5dcb80cc569e87f5f7a365456800ccad7822bf6f0f92a4be82b80023c4a09c83",
+            "bytes": 2582
+          }
+        ]
+      },
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "7eaacb53bbe96cfbe9d4b2fe524781521fa3a798ccd5602a8ac45f38420f530e",
+        "evidence_report_sha256": "c8ba6b1638aeb0cd975502a4fbe7555261bf941c0ac938c068523ff00e7b9d22"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "b7180ee046d02924c3931da33fdbdad9579baadf",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e1b68922bd6b5559ac9bfb6267c1b80df2f5e483.json",
+          "source_entry_sha256": "565981eb9a60ef026479a8da9f215420918f90cf60f53739d1fd4dcc8b80f145"
+        }
+      ]
     },
     {
       "sha": "29c296f2fb6d83b99cb4886856154c3c2b5c8c28",
@@ -142832,20 +142990,72 @@
         "goldens/material/radio/index.api.md",
         "src/material/radio/radio.ts"
       ],
-      "diff_sha256": "13ec6ecb16946d05aa80b4b0c2db57de6e4c2bc763c9c0ec1eeaf352398127f5",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/29c296f2fb6d83b99cb4886856154c3c2b5c8c28.json",
+      "diff_sha256": "8ebaa79b8f8a971d90cd59aaa99dc32f024727142e71425aba17781e0c1925b3",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-factories-and-virtual-table-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-23T15:32:11Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/radio/radio.ts changes `factory: MAT_RADIO_DEFAULT_OPTIONS_FACTORY,`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer removes its previous named default-options factory while keeping the token. Preserve the legacy factory returning a fresh accent-color options object and the separate alias of the current public peer options token.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "8ebaa79b8f8a971d90cd59aaa99dc32f024727142e71425aba17781e0c1925b3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer removes its previous named default-options factory while keeping the token. Preserve the legacy factory returning a fresh accent-color options object and the separate alias of the current public peer options token.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/public-api.ts",
+            "sha256": "c261135ebae4b5cf7e38a7a26ad31aa7b8fa43fb3134dcb0b2e2b121b9deeece",
+            "bytes": 858
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/29c296f2fb6d83b99cb4886856154c3c2b5c8c28.json",
+            "sha256": "998f58228bfc2cfcf6cdd8242401b649e3b65b0f35f4bd02f46505a69a5c1354",
+            "bytes": 2506
+          }
+        ]
+      },
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "8ebaa79b8f8a971d90cd59aaa99dc32f024727142e71425aba17781e0c1925b3",
+        "evidence_report_sha256": "c8ba6b1638aeb0cd975502a4fbe7555261bf941c0ac938c068523ff00e7b9d22"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "b7180ee046d02924c3931da33fdbdad9579baadf",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/29c296f2fb6d83b99cb4886856154c3c2b5c8c28.json",
+          "source_entry_sha256": "159a2d36792b582f16fae705ad1d56e285b9ae10b615e7266d77d5899fdb3c47"
+        }
+      ]
     },
     {
       "sha": "479b4e343c55dc9227566d85ee7525b2e6c67e02",
@@ -142937,20 +143147,77 @@
         "goldens/material/snack-bar/index.api.md",
         "src/material/snack-bar/snack-bar.ts"
       ],
-      "diff_sha256": "a0930c604da1ecf2091f0ab63de811abc3732a1efd28bdc83a403f52739e0079",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/54aad6efc4af6312971be4ee22d6cc85d587acb2.json",
+      "diff_sha256": "506efc70d0090e7b1028298a3d7860754450c83a540166ed9bfc4c0874342bda",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-factories-and-virtual-table-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-23T15:32:11Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/snack-bar/snack-bar.ts changes `export function MAT_SNACK_BAR_DEFAULT_OPTIONS_FACTORY(): MatSnackBarConfig {`. That line is not in the legacy sources. @angular/material/snack-bar is exercised by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer inlines the default constructor and removes the old factory symbol. Retain the legacy callable factory and its module provider through the public peer token. The legacy config explicitly supplies assertive announcement politeness on top of the current config class.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/snack-bar imported by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "506efc70d0090e7b1028298a3d7860754450c83a540166ed9bfc4c0874342bda",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer inlines the default constructor and removes the old factory symbol. Retain the legacy callable factory and its module provider through the public peer token. The legacy config explicitly supplies assertive announcement politeness on top of the current config class.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts",
+            "sha256": "64feb37c27ccc1194b05164d7c96d38c9aaa46b3b2908cc756808e1aa79fb14d",
+            "bytes": 1369
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/public-api.ts",
+            "sha256": "f1990565632076a0475072ef36edf9eccbafa8fb9465b81057ffab8ce392df25",
+            "bytes": 1444
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/54aad6efc4af6312971be4ee22d6cc85d587acb2.json",
+            "sha256": "9093b3996cc4f6efdccb5e2ad07f3957409c51dca1e4dc652d9578149b342868",
+            "bytes": 2540
+          }
+        ]
+      },
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "506efc70d0090e7b1028298a3d7860754450c83a540166ed9bfc4c0874342bda",
+        "evidence_report_sha256": "c8ba6b1638aeb0cd975502a4fbe7555261bf941c0ac938c068523ff00e7b9d22"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "b7180ee046d02924c3931da33fdbdad9579baadf",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/54aad6efc4af6312971be4ee22d6cc85d587acb2.json",
+          "source_entry_sha256": "63232502ecb739562eb3c12f9f60050631960dbbf5cc5cf324854f9eb9873c1a"
+        }
+      ]
     },
     {
       "sha": "f32bf20891903b7182e87276c4968d880762ed52",
@@ -143003,20 +143270,72 @@
         "src/material/tabs/ink-bar.ts",
         "src/material/tabs/public-api.ts"
       ],
-      "diff_sha256": "ca3460075eeab562ababb44bd1ea218dcdf35b1402cd7a19010e31e2d94d4865",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a5a7c12f0315e95984234d3d31f2e8d513bbddbf.json",
+      "diff_sha256": "c64c707daacbce8b562a47264e5f6308906361f586cf08cce337711bf094508c",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-factories-and-virtual-table-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-23T15:32:11Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/ink-bar.ts changes `export function _MAT_INK_BAR_POSITIONER_FACTORY(): _MatInkBarPositioner {`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The peer moves positioning defaults into its token initializer and removes the old export. Keep the independently owned legacy positioner token and callable factory. Legacy callers receive the offset-based pixel strings and the historical zero-string fallback for an unavailable element.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
-      }
+      },
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "c64c707daacbce8b562a47264e5f6308906361f586cf08cce337711bf094508c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer moves positioning defaults into its token initializer and removes the old export. Keep the independently owned legacy positioner token and callable factory. Legacy callers receive the offset-based pixel strings and the historical zero-string fallback for an unavailable element.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/ink-bar-shared.ts",
+            "sha256": "ba5f8e98a683790f3f3f53b435ec87efd22cdbfad7b715f860feb9ddd670a5e1",
+            "bytes": 7400
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+            "bytes": 2768
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/a5a7c12f0315e95984234d3d31f2e8d513bbddbf.json",
+            "sha256": "e7042fa004c456ff886cef95de8c10f64270964211de4be32d6408343ae5ab31",
+            "bytes": 2678
+          }
+        ]
+      },
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "c64c707daacbce8b562a47264e5f6308906361f586cf08cce337711bf094508c",
+        "evidence_report_sha256": "c8ba6b1638aeb0cd975502a4fbe7555261bf941c0ac938c068523ff00e7b9d22"
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "b7180ee046d02924c3931da33fdbdad9579baadf",
+          "source_line": "main",
+          "final_disposition": "inherited",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a5a7c12f0315e95984234d3d31f2e8d513bbddbf.json",
+          "source_entry_sha256": "1c92cd137a0ac16b2d69723855ceeb5bfa5514cb83debeb955596e8e9cd9da48"
+        }
+      ]
     },
     {
       "sha": "bc10a87c4af99d416b8e27553e1fe553bc24cf91",

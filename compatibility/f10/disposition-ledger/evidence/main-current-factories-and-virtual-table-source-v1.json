@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Current source decisions for retained factories and virtual table fixtures",
+  "source_commit": "b7180ee046d02924c3931da33fdbdad9579baadf",
+  "status": "reviewed",
+  "source_conclusion_only": true,
+  "actual_native_packed_or_floor_qualified": false,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "8fc72e93194edc3c6f49c5ef9ac9caf227d7ef3e",
+      "subject": "fix(material/progress-bar): remove deprecated factory functions",
+      "family": "progress-bar",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The peer inlines its previously exported progress-bar location factory. Preserve the owned legacy location token and callable factory export. Its reader retrieves the current pathname and query on each call when a document with location is available and returns an empty path without a document.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "64883d25306344bae1c5cef01a0a984930c8efb063a66e91f0e9864bef226553",
+      "original_commit_object_sha256": "4170b4769b953c5c4f2917886a46fa3d76cea688bd1055b1f3ec32f74cc5ccf6",
+      "complete_original_paths": [
+        "goldens/material/progress-bar/index.api.md",
+        "src/material/progress-bar/progress-bar.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "goldens/material/progress-bar/index.api.md",
+          "header": "@@ -18,9 +18,6 @@ export const MAT_PROGRESS_BAR_DEFAULT_OPTIONS: InjectionToken<MatProgressBarDefa",
+          "sha256": "f2ae6648d10bd07044d84a089ed37f69f467cbdb39ca0d68268a7eb00854da79"
+        },
+        {
+          "path": "src/material/progress-bar/progress-bar.ts",
+          "header": "@@ -59,7 +59,19 @@ export const MAT_PROGRESS_BAR_DEFAULT_OPTIONS = new InjectionToken<MatProgressBa",
+          "sha256": "072e35735268c4bc28a939a6efd25c4b2be774dc922d9214c5db4df666b8d67c"
+        },
+        {
+          "path": "src/material/progress-bar/progress-bar.ts",
+          "header": "@@ -70,22 +82,6 @@ export interface MatProgressBarLocation {",
+          "sha256": "d4a414c11a89030599096cae2b7e2ef4999c0af426e01518ccdc10b5a1767cff"
+        }
+      ],
+      "diff": "diff --git a/goldens/material/progress-bar/index.api.md b/goldens/material/progress-bar/index.api.md\nindex 7fe9eb4907cd9ee1ce2eed081ccca085ab024f7d..efd7b0e099c4fe223aa3c0b1abaf25cae8eab533 100644\n--- a/goldens/material/progress-bar/index.api.md\n+++ b/goldens/material/progress-bar/index.api.md\n@@ -18,9 +18,6 @@ export const MAT_PROGRESS_BAR_DEFAULT_OPTIONS: InjectionToken<MatProgressBarDefa\n // @public\n export const MAT_PROGRESS_BAR_LOCATION: InjectionToken<MatProgressBarLocation>;\n \n-// @public @deprecated\n-export function MAT_PROGRESS_BAR_LOCATION_FACTORY(): MatProgressBarLocation;\n-\n // @public (undocumented)\n export class MatProgressBar implements AfterViewInit, OnDestroy {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/progress-bar/progress-bar.ts b/src/material/progress-bar/progress-bar.ts\nindex 190eeac642ff745420dc0ae86981b976f312b2f1..cb086420c5880268aab27818e2e21981bd2368c5 100644\n--- a/src/material/progress-bar/progress-bar.ts\n+++ b/src/material/progress-bar/progress-bar.ts\n@@ -59,7 +59,19 @@ export const MAT_PROGRESS_BAR_DEFAULT_OPTIONS = new InjectionToken<MatProgressBa\n  */\n export const MAT_PROGRESS_BAR_LOCATION = new InjectionToken<MatProgressBarLocation>(\n   'mat-progress-bar-location',\n-  {providedIn: 'root', factory: MAT_PROGRESS_BAR_LOCATION_FACTORY},\n+  {\n+    providedIn: 'root',\n+    factory: () => {\n+      const _document = inject(DOCUMENT);\n+      const _location = _document ? _document.location : null;\n+\n+      return {\n+        // Note that this needs to be a function, rather than a property, because Angular\n+        // will only resolve it once, but we want the current path on each call.\n+        getPathname: () => (_location ? _location.pathname + _location.search : ''),\n+      };\n+    },\n+  },\n );\n \n /**\n@@ -70,22 +82,6 @@ export interface MatProgressBarLocation {\n   getPathname: () => string;\n }\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_PROGRESS_BAR_LOCATION_FACTORY(): MatProgressBarLocation {\n-  const _document = inject(DOCUMENT);\n-  const _location = _document ? _document.location : null;\n-\n-  return {\n-    // Note that this needs to be a function, rather than a property, because Angular\n-    // will only resolve it once, but we want the current path on each call.\n-    getPathname: () => (_location ? _location.pathname + _location.search : ''),\n-  };\n-}\n-\n export type ProgressBarMode = 'determinate' | 'indeterminate' | 'buffer' | 'query';\n \n @Component({\n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "64883d25306344bae1c5cef01a0a984930c8efb063a66e91f0e9864bef226553",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer inlines its previously exported progress-bar location factory. Preserve the owned legacy location token and callable factory export. Its reader retrieves the current pathname and query on each call when a document with location is available and returns an empty path without a document.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/progress-bar-location.ts",
+            "sha256": "5a4c922b79216263125ce5dca54cee8fbcc07a8950f42aad51883c35383288cf",
+            "bytes": 1304
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/public-api.ts",
+            "sha256": "1410e0ce79d9a9ea765dc2f5da373c32ff422eec680be3494cb5a52050fd8841",
+            "bytes": 964
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/8fc72e93194edc3c6f49c5ef9ac9caf227d7ef3e.json",
+            "sha256": "a88700fa603c014f97f515f90d2ea19f779a2eb1107681735649201f110ca5db",
+            "bytes": 2549
+          }
+        ]
+      }
+    },
+    {
+      "sha": "e1b68922bd6b5559ac9bfb6267c1b80df2f5e483",
+      "subject": "fix(material/progress-spinner): remove deprecated factory functions",
+      "family": "progress-spinner",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The peer inlines its spinner default-options factory and removes the old symbol. Keep the legacy callable wrapper which constructs a fresh diameter-100 options object. Preserve the reexport of the public peer options token so shared consumer providers keep their identity.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "7eaacb53bbe96cfbe9d4b2fe524781521fa3a798ccd5602a8ac45f38420f530e",
+      "original_commit_object_sha256": "b048fddcf670ff6a23eaf6e2e86206384b31068f92cf3649ea53d1a3af47ba79",
+      "complete_original_paths": [
+        "goldens/material/progress-spinner/index.api.md",
+        "src/material/progress-spinner/progress-spinner.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "goldens/material/progress-spinner/index.api.md",
+          "header": "@@ -12,9 +12,6 @@ import { InjectionToken } from '@angular/core';",
+          "sha256": "0c476a1b671e7d0ead6fbbee6c14d6f5913c346dbfca942d87354e7313a7bf75"
+        },
+        {
+          "path": "src/material/progress-spinner/progress-spinner.ts",
+          "header": "@@ -48,18 +48,9 @@ export interface MatProgressSpinnerDefaultOptions {",
+          "sha256": "983d60a8228c4dc7715efd12e5db7339f8c7870de9c451bbe94456f2f651230d"
+        }
+      ],
+      "diff": "diff --git a/goldens/material/progress-spinner/index.api.md b/goldens/material/progress-spinner/index.api.md\nindex 39d3cba1cc3ed2ccd15ac1fc67cac1bf2ff70dfc..743eef7bbb648b7d91e2b42036e6dbe17181a0bc 100644\n--- a/goldens/material/progress-spinner/index.api.md\n+++ b/goldens/material/progress-spinner/index.api.md\n@@ -12,9 +12,6 @@ import { InjectionToken } from '@angular/core';\n // @public\n export const MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS: InjectionToken<MatProgressSpinnerDefaultOptions>;\n \n-// @public @deprecated\n-export function MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS_FACTORY(): MatProgressSpinnerDefaultOptions;\n-\n // @public (undocumented)\n export class MatProgressSpinner {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/progress-spinner/progress-spinner.ts b/src/material/progress-spinner/progress-spinner.ts\nindex ecec729e465a664a797bd7d410415d0709688266..9f7772a906f7d5be454bd7d45c5275dbc930ce81 100644\n--- a/src/material/progress-spinner/progress-spinner.ts\n+++ b/src/material/progress-spinner/progress-spinner.ts\n@@ -48,18 +48,9 @@ export interface MatProgressSpinnerDefaultOptions {\n export const MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS =\n   new InjectionToken<MatProgressSpinnerDefaultOptions>('mat-progress-spinner-default-options', {\n     providedIn: 'root',\n-    factory: MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS_FACTORY,\n+    factory: () => ({diameter: BASE_SIZE}),\n   });\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS_FACTORY(): MatProgressSpinnerDefaultOptions {\n-  return {diameter: BASE_SIZE};\n-}\n-\n /**\n  * Base reference size of the spinner.\n  */\n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "7eaacb53bbe96cfbe9d4b2fe524781521fa3a798ccd5602a8ac45f38420f530e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer inlines its spinner default-options factory and removes the old symbol. Keep the legacy callable wrapper which constructs a fresh diameter-100 options object. Preserve the reexport of the public peer options token so shared consumer providers keep their identity.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/progress-spinner-defaults.ts",
+            "sha256": "790fe17044a5ea62cbc0a931bd932efcb2e8f71c51a02111840789f544ef5a5c",
+            "bytes": 691
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts",
+            "sha256": "65b6f439754da93a72a67de0bd544a33c23075c1429b26baa54fb78dc33a03a3",
+            "bytes": 1076
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/e1b68922bd6b5559ac9bfb6267c1b80df2f5e483.json",
+            "sha256": "5dcb80cc569e87f5f7a365456800ccad7822bf6f0f92a4be82b80023c4a09c83",
+            "bytes": 2582
+          }
+        ]
+      }
+    },
+    {
+      "sha": "29c296f2fb6d83b99cb4886856154c3c2b5c8c28",
+      "subject": "fix(material/radio): remove deprecated factory functions",
+      "family": "radio",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The peer removes its previous named default-options factory while keeping the token. Preserve the legacy factory returning a fresh accent-color options object and the separate alias of the current public peer options token.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "8ebaa79b8f8a971d90cd59aaa99dc32f024727142e71425aba17781e0c1925b3",
+      "original_commit_object_sha256": "23d3a030437f8ab934bce7c6874c9c9b994381edaf3ac2bc02d2068aed87a3ad",
+      "complete_original_paths": [
+        "goldens/material/radio/index.api.md",
+        "src/material/radio/radio.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "goldens/material/radio/index.api.md",
+          "header": "@@ -21,9 +21,6 @@ import { QueryList } from '@angular/core';",
+          "sha256": "9ff362a68fcd39d7e447f64370f7f7ec8db43f36c8677c445b010d5a655589c3"
+        },
+        {
+          "path": "src/material/radio/radio.ts",
+          "header": "@@ -94,22 +94,13 @@ export const MAT_RADIO_DEFAULT_OPTIONS = new InjectionToken<MatRadioDefaultOptio",
+          "sha256": "0cef098b454098e5db3af10972b2b8d37ef60ff049505a22e22aa9281ac5027d"
+        }
+      ],
+      "diff": "diff --git a/goldens/material/radio/index.api.md b/goldens/material/radio/index.api.md\nindex 5af882a78f5f58245e621801d287e6cbc8f29774..aeac2d200d1863b7cab4a084266df437633abb7d 100644\n--- a/goldens/material/radio/index.api.md\n+++ b/goldens/material/radio/index.api.md\n@@ -21,9 +21,6 @@ import { QueryList } from '@angular/core';\n // @public (undocumented)\n export const MAT_RADIO_DEFAULT_OPTIONS: InjectionToken<MatRadioDefaultOptions>;\n \n-// @public @deprecated\n-export function MAT_RADIO_DEFAULT_OPTIONS_FACTORY(): MatRadioDefaultOptions;\n-\n // @public\n export const MAT_RADIO_GROUP: InjectionToken<MatRadioGroup>;\n \ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 7a545cdd0f33ac35756d40ab8b3860dfdf299294..5b81743aaaf1b06536216c85e06558a21ab6614d 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -94,22 +94,13 @@ export const MAT_RADIO_DEFAULT_OPTIONS = new InjectionToken<MatRadioDefaultOptio\n   'mat-radio-default-options',\n   {\n     providedIn: 'root',\n-    factory: MAT_RADIO_DEFAULT_OPTIONS_FACTORY,\n+    factory: () => ({\n+      color: 'accent',\n+      disabledInteractive: false,\n+    }),\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_RADIO_DEFAULT_OPTIONS_FACTORY(): MatRadioDefaultOptions {\n-  return {\n-    color: 'accent',\n-    disabledInteractive: false,\n-  };\n-}\n-\n /**\n  * A group of radio buttons. May contain one or more `<mat-radio-button>` elements.\n  */\n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "8ebaa79b8f8a971d90cd59aaa99dc32f024727142e71425aba17781e0c1925b3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer removes its previous named default-options factory while keeping the token. Preserve the legacy factory returning a fresh accent-color options object and the separate alias of the current public peer options token.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/public-api.ts",
+            "sha256": "c261135ebae4b5cf7e38a7a26ad31aa7b8fa43fb3134dcb0b2e2b121b9deeece",
+            "bytes": 858
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/29c296f2fb6d83b99cb4886856154c3c2b5c8c28.json",
+            "sha256": "998f58228bfc2cfcf6cdd8242401b649e3b65b0f35f4bd02f46505a69a5c1354",
+            "bytes": 2506
+          }
+        ]
+      }
+    },
+    {
+      "sha": "54aad6efc4af6312971be4ee22d6cc85d587acb2",
+      "subject": "fix(material/snack-bar): remove deprecated factory functions",
+      "family": "snack-bar",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The peer inlines the default constructor and removes the old factory symbol. Retain the legacy callable factory and its module provider through the public peer token. The legacy config explicitly supplies assertive announcement politeness on top of the current config class.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "506efc70d0090e7b1028298a3d7860754450c83a540166ed9bfc4c0874342bda",
+      "original_commit_object_sha256": "50b6356fbf63854c5d489e0e4685d485188e31a769aff94ba85ce6f0fc119344",
+      "complete_original_paths": [
+        "goldens/material/snack-bar/index.api.md",
+        "src/material/snack-bar/snack-bar.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "goldens/material/snack-bar/index.api.md",
+          "header": "@@ -37,9 +37,6 @@ export const MAT_SNACK_BAR_DATA: InjectionToken<any>;",
+          "sha256": "2fa6c646cb36d6aa3d55544181d8d26d188ed47d460eab359773669799ccd0d3"
+        },
+        {
+          "path": "src/material/snack-bar/snack-bar.ts",
+          "header": "@@ -33,21 +33,12 @@ import {ComponentPortal, TemplatePortal} from '@angular/cdk/portal';",
+          "sha256": "483cae56e8ebc6a4b281fc048398f453ea20ceb70f6935c1e6b9fbf04a8808fe"
+        }
+      ],
+      "diff": "diff --git a/goldens/material/snack-bar/index.api.md b/goldens/material/snack-bar/index.api.md\nindex c1c501fa3c36f086551ff4a76aee41ff030b5d3c..1bdf3f96c5a99433067644fe61c1ab60c226d20f 100644\n--- a/goldens/material/snack-bar/index.api.md\n+++ b/goldens/material/snack-bar/index.api.md\n@@ -37,9 +37,6 @@ export const MAT_SNACK_BAR_DATA: InjectionToken<any>;\n // @public\n export const MAT_SNACK_BAR_DEFAULT_OPTIONS: InjectionToken<MatSnackBarConfig<any>>;\n \n-// @public @deprecated\n-export function MAT_SNACK_BAR_DEFAULT_OPTIONS_FACTORY(): MatSnackBarConfig;\n-\n // @public\n export class MatSnackBar implements OnDestroy {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/snack-bar/snack-bar.ts b/src/material/snack-bar/snack-bar.ts\nindex 0b42da9d7a095cf7b34652a6a615f179ace699d3..5ebca0059f8ff1cc19b72fa6e87bf9bcaf3cfc42 100644\n--- a/src/material/snack-bar/snack-bar.ts\n+++ b/src/material/snack-bar/snack-bar.ts\n@@ -33,21 +33,12 @@ import {ComponentPortal, TemplatePortal} from '@angular/cdk/portal';\n import {takeUntil} from 'rxjs/operators';\n import {_animationsDisabled} from '../core';\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_SNACK_BAR_DEFAULT_OPTIONS_FACTORY(): MatSnackBarConfig {\n-  return new MatSnackBarConfig();\n-}\n-\n /** Injection token that can be used to specify default snack bar. */\n export const MAT_SNACK_BAR_DEFAULT_OPTIONS = new InjectionToken<MatSnackBarConfig>(\n   'mat-snack-bar-default-options',\n   {\n     providedIn: 'root',\n-    factory: MAT_SNACK_BAR_DEFAULT_OPTIONS_FACTORY,\n+    factory: () => new MatSnackBarConfig(),\n   },\n );\n \n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "506efc70d0090e7b1028298a3d7860754450c83a540166ed9bfc4c0874342bda",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer inlines the default constructor and removes the old factory symbol. Retain the legacy callable factory and its module provider through the public peer token. The legacy config explicitly supplies assertive announcement politeness on top of the current config class.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts",
+            "sha256": "64feb37c27ccc1194b05164d7c96d38c9aaa46b3b2908cc756808e1aa79fb14d",
+            "bytes": 1369
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/public-api.ts",
+            "sha256": "f1990565632076a0475072ef36edf9eccbafa8fb9465b81057ffab8ce392df25",
+            "bytes": 1444
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/54aad6efc4af6312971be4ee22d6cc85d587acb2.json",
+            "sha256": "9093b3996cc4f6efdccb5e2ad07f3957409c51dca1e4dc652d9578149b342868",
+            "bytes": 2540
+          }
+        ]
+      }
+    },
+    {
+      "sha": "a5a7c12f0315e95984234d3d31f2e8d513bbddbf",
+      "subject": "fix(material/tabs): remove deprecated factory functions",
+      "family": "tabs",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The peer moves positioning defaults into its token initializer and removes the old export. Keep the independently owned legacy positioner token and callable factory. Legacy callers receive the offset-based pixel strings and the historical zero-string fallback for an unavailable element.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "c64c707daacbce8b562a47264e5f6308906361f586cf08cce337711bf094508c",
+      "original_commit_object_sha256": "95daacb001ad95187fcaf16659a82b8cbb7b42d89a3756ebbbb90c927e84766d",
+      "complete_original_paths": [
+        "goldens/material/tabs/index.api.md",
+        "src/material/tabs/ink-bar.ts",
+        "src/material/tabs/public-api.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "goldens/material/tabs/index.api.md",
+          "header": "@@ -32,9 +32,6 @@ import { TemplateRef } from '@angular/core';",
+          "sha256": "79f448f6f733722eafd9b955fedaea00f23af1d797fb3a74b807559faee45c61"
+        },
+        {
+          "path": "src/material/tabs/ink-bar.ts",
+          "header": "@@ -189,26 +189,18 @@ export interface _MatInkBarPositioner {",
+          "sha256": "2dfcd950e95b987890a050784b5b38c61b8e3f92170426391cfded5801096a78"
+        },
+        {
+          "path": "src/material/tabs/public-api.ts",
+          "header": "@@ -18,12 +18,7 @@ export {MatTabsConfig, MAT_TABS_CONFIG} from './tab-config';",
+          "sha256": "98cfadcab4d09f44e7dbfef4383325c1e9de19d72b1b8bf871ef835fd12c9796"
+        }
+      ],
+      "diff": "diff --git a/goldens/material/tabs/index.api.md b/goldens/material/tabs/index.api.md\nindex 1517c7c19e754ed86bd7c9bf7ee5f6ef21d25afa..a7cecce5b14cfe415b10165e977ed78088071315 100644\n--- a/goldens/material/tabs/index.api.md\n+++ b/goldens/material/tabs/index.api.md\n@@ -32,9 +32,6 @@ import { TemplateRef } from '@angular/core';\n // @public\n export const _MAT_INK_BAR_POSITIONER: InjectionToken<_MatInkBarPositioner>;\n \n-// @public @deprecated\n-export function _MAT_INK_BAR_POSITIONER_FACTORY(): _MatInkBarPositioner;\n-\n // @public\n export const MAT_TAB: InjectionToken<any>;\n \ndiff --git a/src/material/tabs/ink-bar.ts b/src/material/tabs/ink-bar.ts\nindex cadbee81ec08877a49fa92a0f0ad5895640da605..b07d8fafcc167fb08ee453cced9aaff83392b160 100644\n--- a/src/material/tabs/ink-bar.ts\n+++ b/src/material/tabs/ink-bar.ts\n@@ -189,26 +189,18 @@ export interface _MatInkBarPositioner {\n   (element: HTMLElement): {left: string; width: string};\n }\n \n-/**\n- * The default positioner function for the MatInkBar.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function _MAT_INK_BAR_POSITIONER_FACTORY(): _MatInkBarPositioner {\n-  const method = (element: HTMLElement) => ({\n-    left: element ? (element.offsetLeft || 0) + 'px' : '0',\n-    width: element ? (element.offsetWidth || 0) + 'px' : '0',\n-  });\n-\n-  return method;\n-}\n-\n /** Injection token for the MatInkBar's Positioner. */\n export const _MAT_INK_BAR_POSITIONER = new InjectionToken<_MatInkBarPositioner>(\n   'MatInkBarPositioner',\n   {\n     providedIn: 'root',\n-    factory: _MAT_INK_BAR_POSITIONER_FACTORY,\n+    factory: () => {\n+      const method = (element: HTMLElement) => ({\n+        left: element ? (element.offsetLeft || 0) + 'px' : '0',\n+        width: element ? (element.offsetWidth || 0) + 'px' : '0',\n+      });\n+\n+      return method;\n+    },\n   },\n );\ndiff --git a/src/material/tabs/public-api.ts b/src/material/tabs/public-api.ts\nindex 6ee1c59cafee191fba471d047f6ec4a74172dc9e..ed8772bac441ad44b92fcc9784abe54851f3c45d 100644\n--- a/src/material/tabs/public-api.ts\n+++ b/src/material/tabs/public-api.ts\n@@ -18,12 +18,7 @@ export {MatTabsConfig, MAT_TABS_CONFIG} from './tab-config';\n export {MatTabContent, MAT_TAB_CONTENT} from './tab-content';\n export {MatTabLabel, MAT_TAB, MAT_TAB_LABEL} from './tab-label';\n export {MatTab, MAT_TAB_GROUP} from './tab';\n-export {\n-  MatInkBar,\n-  _MatInkBarPositioner,\n-  _MAT_INK_BAR_POSITIONER_FACTORY,\n-  _MAT_INK_BAR_POSITIONER,\n-} from './ink-bar';\n+export {MatInkBar, _MatInkBarPositioner, _MAT_INK_BAR_POSITIONER} from './ink-bar';\n export {MatTabHeader} from './tab-header';\n export {\n   MatTabGroup,\n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "c64c707daacbce8b562a47264e5f6308906361f586cf08cce337711bf094508c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer moves positioning defaults into its token initializer and removes the old export. Keep the independently owned legacy positioner token and callable factory. Legacy callers receive the offset-based pixel strings and the historical zero-string fallback for an unavailable element.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/ink-bar-shared.ts",
+            "sha256": "ba5f8e98a683790f3f3f53b435ec87efd22cdbfad7b715f860feb9ddd670a5e1",
+            "bytes": 7400
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+            "bytes": 2768
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/a5a7c12f0315e95984234d3d31f2e8d513bbddbf.json",
+            "sha256": "e7042fa004c456ff886cef95de8c10f64270964211de4be32d6408343ae5ab31",
+            "bytes": 2678
+          }
+        ]
+      }
+    },
+    {
+      "sha": "1c580d220881437367825033279a2f4e3e16b92e",
+      "subject": "test(cdk/table): add tests for virtual scrolling",
+      "family": "table",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "previous_final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream private fixture adds five virtual-table tests for limited row population, scroll updates, sticky cell offsets and fixed layout. The legacy table preserves its constructor injector boundary to keep the full legacy rows when rendered inside a peer viewport. Preserve that source boundary, existing legacy tests, and the peer virtualized-table behavior in its own package.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "33e273f058add3cc4704664932507162fc6ed69b83ce83cdf99d8e9e941f6069",
+      "original_commit_object_sha256": "76522c005edde3c604ca5e8f84536f1956ecdcf90a12bd76f2548da4b74ac966",
+      "complete_original_paths": [
+        "src/cdk/table/BUILD.bazel",
+        "src/cdk/table/table.spec.ts"
+      ],
+      "original_hunks": [
+        {
+          "path": "src/cdk/table/BUILD.bazel",
+          "header": "@@ -48,6 +48,8 @@ ng_project(",
+          "sha256": "631b83c09303694bcee216fea73ebe10bf9a0b9132e67546f39266b8041bc48d"
+        },
+        {
+          "path": "src/cdk/table/table.spec.ts",
+          "header": "@@ -13,9 +13,17 @@ import {",
+          "sha256": "8517c25cd2eaf41493544ea40d25a150e72954f898ae94b8fe0a2f76dccb2efb"
+        },
+        {
+          "path": "src/cdk/table/table.spec.ts",
+          "header": "@@ -36,6 +44,8 @@ import {",
+          "sha256": "9250c902f91338053d1d4fdccac2296095973a93d4f001ab0b392ca5a02ee9b8"
+        },
+        {
+          "path": "src/cdk/table/table.spec.ts",
+          "header": "@@ -1995,6 +2005,107 @@ describe('CdkTable', () => {",
+          "sha256": "4ff5b52f549ec769b471b34ff03d5e7025b4961f6ea13d379a5ac068b784348f"
+        },
+        {
+          "path": "src/cdk/table/table.spec.ts",
+          "header": "@@ -2032,15 +2143,18 @@ class FakeDataSource extends DataSource<TestData> {",
+          "sha256": "6fc317da2d11bdcae6e80eeddce123031e1fcc018646e6880bc8280e07556e20"
+        },
+        {
+          "path": "src/cdk/table/table.spec.ts",
+          "header": "@@ -3176,6 +3290,54 @@ class WrapNativeHtmlTableAppOnPush {",
+          "sha256": "44197d963ef30c836c71f5f958fc038e9bf29c543c4f806464f3ef54073e1120"
+        }
+      ],
+      "diff": "diff --git a/src/cdk/table/BUILD.bazel b/src/cdk/table/BUILD.bazel\nindex 1aa89d9107690006284c8f8e22e2873aa73b48c0..99d3ea1a0f058bfbb6535737e4f4eb3e3e4b1f2c 100644\n--- a/src/cdk/table/BUILD.bazel\n+++ b/src/cdk/table/BUILD.bazel\n@@ -48,6 +48,8 @@ ng_project(\n         \"//:node_modules/rxjs\",\n         \"//src/cdk/bidi\",\n         \"//src/cdk/collections\",\n+        \"//src/cdk/scrolling\",\n+        \"//src/cdk/testing/private\",\n     ],\n )\n \ndiff --git a/src/cdk/table/table.spec.ts b/src/cdk/table/table.spec.ts\nindex 291cc60375208a682898bc5f063c41b9d6183535..99dea6982ef5d736b39a74ee03844441b83a3f87 100644\n--- a/src/cdk/table/table.spec.ts\n+++ b/src/cdk/table/table.spec.ts\n@@ -13,9 +13,17 @@ import {\n   Type,\n   ViewChild,\n   inject,\n+  signal,\n } from '@angular/core';\n import {By} from '@angular/platform-browser';\n-import {ComponentFixture, TestBed, fakeAsync, flush, waitForAsync} from '@angular/core/testing';\n+import {\n+  ComponentFixture,\n+  TestBed,\n+  fakeAsync,\n+  flush,\n+  tick,\n+  waitForAsync,\n+} from '@angular/core/testing';\n import {BehaviorSubject, Observable, combineLatest, of as observableOf} from 'rxjs';\n import {map} from 'rxjs/operators';\n import {CdkColumnDef} from './cell';\n@@ -36,6 +44,8 @@ import {\n   getTableUnknownDataSourceError,\n } from './table-errors';\n import {NgClass} from '@angular/common';\n+import {CdkVirtualScrollViewport, ScrollingModule} from '../scrolling';\n+import {dispatchFakeEvent} from '../testing/private';\n \n describe('CdkTable', () => {\n   let fixture: ComponentFixture<any>;\n@@ -1995,6 +2005,107 @@ describe('CdkTable', () => {\n     expect(noDataRow).toBeTruthy();\n     expect(noDataRow.getAttribute('colspan')).toEqual('3');\n   });\n+\n+  describe('virtual scrolling', () => {\n+    let fixture: ComponentFixture<TableWithVirtualScroll>;\n+    let table: HTMLTableElement;\n+\n+    beforeEach(fakeAsync(() => {\n+      fixture = TestBed.createComponent(TableWithVirtualScroll);\n+\n+      // Init logic copied from the virtual scroll tests.\n+      fixture.detectChanges();\n+      flush();\n+      fixture.detectChanges();\n+      flush();\n+      tick(16);\n+      flush();\n+      fixture.detectChanges();\n+      table = fixture.nativeElement.querySelector('table');\n+    }));\n+\n+    function triggerScroll(offset: number) {\n+      const viewport = fixture.componentInstance.viewport;\n+      viewport.scrollToOffset(offset);\n+      dispatchFakeEvent(viewport.scrollable!.getElementRef().nativeElement, 'scroll');\n+      tick(16);\n+    }\n+\n+    it('should not render the full data set when using virtual scrolling', fakeAsync(() => {\n+      expect(fixture.componentInstance.dataSource.data.length).toBeGreaterThan(2000);\n+      expect(getRows(table).length).toBe(10);\n+    }));\n+\n+    it('should maintain a limited amount of data as the user is scrolling', fakeAsync(() => {\n+      expect(getRows(table).length).toBe(10);\n+\n+      triggerScroll(500);\n+      expect(getRows(table).length).toBe(13);\n+\n+      triggerScroll(500);\n+      expect(getRows(table).length).toBe(13);\n+\n+      triggerScroll(1000);\n+      expect(getRows(table).length).toBe(12);\n+    }));\n+\n+    it('should update the table data as the user is scrolling', fakeAsync(() => {\n+      expectTableToMatchContent(table, [\n+        ['Column A', 'Column B', 'Column C'],\n+        ['a_1', 'b_1', 'c_1'],\n+        ['a_2', 'b_2', 'c_2'],\n+        ['a_3', 'b_3', 'c_3'],\n+        ['a_4', 'b_4', 'c_4'],\n+        ['a_5', 'b_5', 'c_5'],\n+        ['a_6', 'b_6', 'c_6'],\n+        ['a_7', 'b_7', 'c_7'],\n+        ['a_8', 'b_8', 'c_8'],\n+        ['a_9', 'b_9', 'c_9'],\n+        ['a_10', 'b_10', 'c_10'],\n+        ['Footer A', 'Footer B', 'Footer C'],\n+      ]);\n+\n+      triggerScroll(1000);\n+\n+      expectTableToMatchContent(table, [\n+        ['Column A', 'Column B', 'Column C'],\n+        ['a_18', 'b_18', 'c_18'],\n+        ['a_19', 'b_19', 'c_19'],\n+        ['a_20', 'b_20', 'c_20'],\n+        ['a_21', 'b_21', 'c_21'],\n+        ['a_22', 'b_22', 'c_22'],\n+        ['a_23', 'b_23', 'c_23'],\n+        ['a_24', 'b_24', 'c_24'],\n+        ['a_25', 'b_25', 'c_25'],\n+        ['a_26', 'b_26', 'c_26'],\n+        ['a_27', 'b_27', 'c_27'],\n+        ['a_28', 'b_28', 'c_28'],\n+        ['a_29', 'b_29', 'c_29'],\n+        ['Footer A', 'Footer B', 'Footer C'],\n+      ]);\n+    }));\n+\n+    it('should update the position of sticky cells as the user is scrolling', fakeAsync(() => {\n+      const assertStickyOffsets = (position: number) => {\n+        getHeaderCells(table).forEach(cell => expect(cell.style.top).toBe(`${position * -1}px`));\n+        getFooterCells(table).forEach(cell => expect(cell.style.bottom).toBe(`${position}px`));\n+      };\n+\n+      assertStickyOffsets(0);\n+      triggerScroll(1000);\n+      assertStickyOffsets(884);\n+    }));\n+\n+    it('should force tables with virtual scrolling to have a fixed layout', fakeAsync(() => {\n+      expect(fixture.componentInstance.isFixedLayout()).toBe(true);\n+      expect(table.classList).toContain('cdk-table-fixed-layout');\n+\n+      fixture.componentInstance.isFixedLayout.set(false);\n+      fixture.detectChanges();\n+\n+      expect(table.classList).toContain('cdk-table-fixed-layout');\n+    }));\n+  });\n });\n \n interface TestData {\n@@ -2032,15 +2143,18 @@ class FakeDataSource extends DataSource<TestData> {\n     this.isConnected = false;\n   }\n \n-  addData() {\n-    const nextIndex = this.data.length + 1;\n-\n+  addData(amount = 1) {\n     let copiedData = this.data.slice();\n-    copiedData.push({\n-      a: `a_${nextIndex}`,\n-      b: `b_${nextIndex}`,\n-      c: `c_${nextIndex}`,\n-    });\n+\n+    for (let i = 0; i < amount; i++) {\n+      const nextIndex = copiedData.length + 1;\n+\n+      copiedData.push({\n+        a: `a_${nextIndex}`,\n+        b: `b_${nextIndex}`,\n+        c: `c_${nextIndex}`,\n+      });\n+    }\n \n     this.data = copiedData;\n   }\n@@ -3176,6 +3290,54 @@ class WrapNativeHtmlTableAppOnPush {\n   dataSource = new FakeDataSource();\n }\n \n+@Component({\n+  template: `\n+    <cdk-virtual-scroll-viewport class=\"scroll-container\" [itemSize]=\"52\">\n+      <table cdk-table [dataSource]=\"dataSource\" [fixedLayout]=\"isFixedLayout()\">\n+        <ng-container cdkColumnDef=\"column_a\">\n+          <th cdk-header-cell *cdkHeaderCellDef>Column A</th>\n+          <td cdk-cell *cdkCellDef=\"let row\"> {{row.a}}</td>\n+          <td cdk-footer-cell *cdkFooterCellDef>Footer A</td>\n+        </ng-container>\n+\n+        <ng-container cdkColumnDef=\"column_b\">\n+          <th cdk-header-cell *cdkHeaderCellDef>Column B</th>\n+          <td cdk-cell *cdkCellDef=\"let row\"> {{row.b}}</td>\n+          <td cdk-footer-cell *cdkFooterCellDef>Footer B</td>\n+        </ng-container>\n+\n+        <ng-container cdkColumnDef=\"column_c\">\n+          <th cdk-header-cell *cdkHeaderCellDef>Column C</th>\n+          <td cdk-cell *cdkCellDef=\"let row\"> {{row.c}}</td>\n+          <td cdk-footer-cell *cdkFooterCellDef>Footer C</td>\n+        </ng-container>\n+\n+        <tr cdk-header-row *cdkHeaderRowDef=\"columnsToRender; sticky: true\"></tr>\n+        <tr cdk-row *cdkRowDef=\"let row; columns: columnsToRender\"></tr>\n+        <tr cdk-footer-row *cdkFooterRowDef=\"columnsToRender; sticky: true\"></tr>\n+      </table>\n+    </cdk-virtual-scroll-viewport>\n+  `,\n+  imports: [CdkTableModule, ScrollingModule],\n+  styles: `\n+    .scroll-container {\n+      height: 300px;\n+      overflow: auto;\n+    }\n+  `,\n+})\n+class TableWithVirtualScroll {\n+  @ViewChild(CdkTable) table: CdkTable<TestData>;\n+  @ViewChild(CdkVirtualScrollViewport) viewport: CdkVirtualScrollViewport;\n+  dataSource = new FakeDataSource();\n+  columnsToRender = ['column_a', 'column_b', 'column_c'];\n+  isFixedLayout = signal(true);\n+\n+  constructor() {\n+    this.dataSource.addData(2000);\n+  }\n+}\n+\n function getElements(element: Element, query: string): HTMLElement[] {\n   return [].slice.call(element.querySelectorAll(query));\n }\n",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "33e273f058add3cc4704664932507162fc6ed69b83ce83cdf99d8e9e941f6069",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream private fixture adds five virtual-table tests for limited row population, scroll updates, sticky cell offsets and fixed layout. The legacy table preserves its constructor injector boundary to keep the full legacy rows when rendered inside a peer viewport. Preserve that source boundary, existing legacy tests, and the peer virtualized-table behavior in its own package.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/1c580d220881437367825033279a2f4e3e16b92e.json",
+            "sha256": "9da92f2bbab77d3f0fec9aa5d79582d2dd85d246736fea4ffe34ce78a5602097",
+            "bytes": 2476
+          }
+        ]
+      }
+    }
+  ]
+}
