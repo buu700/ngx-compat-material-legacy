@@ -130,8 +130,8 @@ def _verify_private_js_owner(root):
     select_commit = 'f7c875d3095a4fc61df0d73be6705bd3d0c68825'
     select_parent = 'bc2595bf6329e3f95ecbc8bc801854a2237e4d39'
     select_pins = dict(zip(supports[:2], (
-        '7849443edc5da93576b2109f26a49e7602ebcb7921080e8736b94c52f14412df',
-        '290c1f525e82164f673f2e02e18d552694d11735a2f0ad5e6c6ae311f712f097')))
+        '97d7697b01e9666a07da00eb93c51389344aecb809d54089908268e93adbefda',
+        '0010b4833b130d0697e5abb654de6e48730cead8e0f594dc77d6a46a1e0d27fc')))
     assert command('rev-list', '--parents', '-n', '1', select_commit).decode().split() == [select_commit, select_parent]
     current_select = {
         'scripts/select-program-transition-source-v2.mjs': (['08a22e759abb7f863209f850cdf008f21a8b91d2', '77e1c3a83db33bb766554a9d3e3a722fde3bc306', '0c6048f2773bd78f09494aaa6ce14db9cd5dd3f5'], '40d25ececf201199fff918f00c1f6dc03b780b6c4ed7f76b9d069ebe002ab635'),
