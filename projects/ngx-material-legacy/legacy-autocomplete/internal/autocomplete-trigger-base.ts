@@ -19,6 +19,7 @@ import {
   Inject,
   InjectionToken,
   Input,
+  isWritableSignal,
   NgZone,
   OnChanges,
   OnDestroy,
@@ -686,7 +687,12 @@ export abstract class _MatAutocompleteTriggerBase
     // If it's used within a `MatFormField`, we should set it through the property so it can go
     // through change detection.
     if (this._formField) {
-      this._formField._control.value = value;
+      const control = this._formField._control;
+      if (isWritableSignal(control.value)) {
+        control.value.set(value);
+      } else {
+        control.value = value;
+      }
     } else {
       this._element.nativeElement.value = value;
     }
