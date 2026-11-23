@@ -167,6 +167,13 @@ def _density_successors(root,line,files):
         for e in r['edits']:
             assert set(e)=={'offset','before','after'} and type(e['offset']) is int and at<=e['offset']<=len(before);old=e['before'].encode();assert before[e['offset']:e['offset']+len(old)]==old;parts.extend((before[at:e['offset']],e['after'].encode()));at=e['offset']+len(old)
         current=b''.join(parts+[before[at:]]);assert r['after']['path']==r['path'] and (_hash(current),len(current))==(r['after']['sha256'],r['after']['bytes']) and after==current==_read(root,r['path']);refs[r['path']]=r['after']
+    bridge = 'scripts/sass_spinner_snack_bridge_admission.py'
+    bridge_before = dict(path=bridge, sha256='66a9ad634bede4e0eeef23ece0fe50d49d6fbf28d5bc619da0873d6ec8fae0f3', bytes=19824)
+    bridge_after = dict(path=bridge, sha256='3fb3312534be779fc423f5ad4990bf4e03daadc2a2475e6f8275a66ad80b301e', bytes=19824)
+    revised_bridge = git('77e1c3a83db33bb766554a9d3e3a722fde3bc306', bridge)
+    assert next(row for row in files if row['path']==bridge) == bridge_before
+    assert revised_bridge == _read(root, bridge) and (_hash(revised_bridge),len(revised_bridge)) == (bridge_after['sha256'],bridge_after['bytes'])
+    refs[bridge] = bridge_after
     return refs
 
 class OrdinaryDensityGateContext:
