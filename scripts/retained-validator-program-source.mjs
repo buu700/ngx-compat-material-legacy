@@ -21,6 +21,8 @@ const TEST_LEDGER = {path: 'compatibility/rc/main-test-ledger-program-continuati
  sha256: '495231d7037258e50bb7f62aa5343e2a514cd324a303133ef1dd070b6ef893f1', bytes: 3270};
 const SELECT_LAYOUT = {path: 'compatibility/rc/current-main-select-layout-program-source-v1.json',
  sha256: '177066a7ef155438b817401983c7793fb3986c79c5e6c1e5a8bdea02230abedb', bytes: 6617};
+const CURRENT_BUILD_TEST_PROGRAMS = {path:'compatibility/rc/main-current-build-and-test-review-programs-v1.json',
+ sha256:'b0fe032e386f8fb3d52070c222d84bc9392c5678f42b6d0a0e7e44a8d6a0ae71',bytes:3455};
 const AUTHORITY='1c4ace0fa7a0e7cc4d3e919f415e05ca5e46f3c0',INTERMEDIATE='4e6f608402e99da9fb550bb46040aa68a648440a',CURRENT='1b81670bc1390da94e7928c0fb24f361e1af08e8';
 const PATHS=['scripts/upstream-build-scope-evidence.mjs','scripts/upstream-test-consolidation-evidence.mjs','scripts/upstream-bazel-build-scope.mjs'];
 const sha=raw=>createHash('sha256').update(raw).digest('hex'),clean=ref=>({path:ref.path,sha256:ref.sha256,bytes:ref.bytes});
@@ -107,14 +109,32 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  const layout = JSON.parse(layoutRaw);
  assert.equal(layout.role,'current-main-select-layout-program-source');
  assert.equal(layout.line,'main');
+ const currentReviewBytes=physical(CURRENT_BUILD_TEST_PROGRAMS.path);
+ exact(currentReviewBytes,CURRENT_BUILD_TEST_PROGRAMS);
+ const currentReview=JSON.parse(currentReviewBytes);
+ assert.equal(currentReview.schema_version,1);
+ assert.equal(currentReview.role,'main-current-build-and-test-review-program-continuation');
+ assert.equal(currentReview.line,'main');
+ assert.equal(currentReview.source_only,true);
+ assert.equal(currentReview.artifact_or_audit_admission_granted,false);
+ const [buildContext,...currentSteps]=currentReview.programs;
+ assert.equal(buildContext.path,build.transition.path);
+ assert.deepEqual(currentSteps.map(row=>row.path),[testLedgerPaths[1],testLedgerPaths[0],testImportPath]);
+ assert.deepEqual(buildContext.before,build.transition.after);
+ assert.equal(git(['rev-list','--parents','-n','1',buildContext.source_commit]).toString().trim(),
+  buildContext.source_commit+' '+buildContext.source_parent);
+ assert.equal(git(['log','--format=%H',buildCommit+'..HEAD','--',buildContext.path]).toString().trim(),buildContext.source_commit);
+ verifyGit(buildContext.source_parent,[buildContext.before]);
+ verifyGit(buildContext.source_commit,[buildContext.after,...currentReview.support]);
  const archivedBefore=new Map([...metadata.transitions,consolidation.transitions[1]].map(row=>[row.path,row.after]));
- const latestRefs=new Map();
+ const latestRefs=new Map([[buildContext.path,buildContext.after]]);
  for(const {path,steps:previousSteps} of latest.programs){
   const isIdentity = path === testLedgerPaths[0];
   const next = testLedger.programs.find(row=>row.path===path);
   const layoutUpdate = layout.transitions.find(row=>row.path===path);
+  const currentUpdate = currentSteps.find(row=>row.path===path);
   const steps = [...previousSteps, ...(isIdentity ? [testLedger.tooltip_identity] : []), ...(next ? [next] : []),
-   ...(layoutUpdate ? [layoutUpdate] : [])];
+   ...(layoutUpdate ? [layoutUpdate] : []), ...(currentUpdate ? [currentUpdate] : [])];
   const start=steps[0].source_parent;
   assert.deepEqual(git(['log','--format=%H','--reverse',start+'..HEAD','--',path]).toString().trim().split('\n'),
    steps.map(step=>step.source_commit));
@@ -143,6 +163,7 @@ export function retainedValidatorProgramSource({root=process.cwd(),read}={}){
  add(CONTEXT_SUCCESSOR);add(CONTEXT_CONTINUATION);add(METADATA_CONTINUATION);add(BUILD_CONTINUATION);add(CONSOLIDATION_CONTINUATION);for(const row of consolidation.support)add(row.reference);
  for(const row of metadata.transitions.slice(1))add(latestRefs.get(row.path));
  add(LATEST_CONTEXT);add(latest.product_context);add(latestRefs.get(testImportPath));add(TEST_LEDGER);add(SELECT_LAYOUT);
+ add(CURRENT_BUILD_TEST_PROGRAMS);for(const ref of currentReview.support)add(ref);
  let checking=false,reentered=false;
  const assertCurrent=()=>{
   if(checking){reentered=true;throw new Error('retained validator program reentry');}
