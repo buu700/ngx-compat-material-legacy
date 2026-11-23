@@ -838,8 +838,31 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sassOffset = edit.offset + old.length;
  }
  assert.ok(equal(Buffer.concat([...sassEdits, sassCheckerBefore.subarray(sassOffset)]), sassCheckerAfter));
- assert.ok(equal(physical(checkerPath), sassCheckerAfter));
- for(const update of caller.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.deepEqual(git(['log','--format=%H','--reverse',update.source_parent+'..HEAD','--',update.path]).toString().trim().split('\n'),update.path==='scripts/inventory-reference-proposal.mjs'?[update.source_commit,'ecbb2126f24aab9eed97ba9082085c9c494787e9',selectLayoutPrograms.get(update.path).source_commit]:update.path==='scripts/inventory-finite-tool-successor.mjs'?[update.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2']:update.path==='scripts/check-upstream-audit-disposition.mjs'?[update.source_commit,'d482c58c3fc2e342d736dfeaf091bbac844ec252',sassChecker.source_commit]:update.path===repairPath?[update.source_commit,...repairEpochs.map(epoch=>epoch.commit)]:[update.source_commit]);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const oldRow=rows.get(update.path),windowRow=windowImages.get(update.path);if(oldRow)assert.deepEqual(oldRow.after,update.before);else if(windowRow)assert.deepEqual(windowRow.update.after,update.before);else assert.deepEqual(update.before,{path:'scripts/inventory-reference-proposal.mjs',sha256:'9d460ad966ad9d9aa46ee8057c2ca85ab14d9ecdef6b2437b0f38a924a3876d6',bytes:23989});const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(oldRow)assert.ok(before.equals(oldRow.images.get(update.before.sha256).bytes));if(windowRow)assert.ok(before.equals(windowRow.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!['scripts/inventory-reference-proposal.mjs','scripts/inventory-finite-tool-successor.mjs','scripts/check-upstream-audit-disposition.mjs',repairPath].includes(update.path))assert.ok(physical(update.path).equals(after));callerImages.set(update.path,{update,before,after});if(oldRow){oldRow.after={...update.after};oldRow.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}}
+ const overlaySealRef = {path:'compatibility/rc/main-current-overlay-seal-source-v1.json',
+  sha256:'0e5f86334c80b79f9c6e0a419a0dabc0c7ed0e11d6496325c890cb2fd18bf005',bytes:2330};
+ const overlaySealRaw=physical(overlaySealRef.path);
+ check(overlaySealRaw,overlaySealRef);
+ const overlaySeal=JSON.parse(overlaySealRaw);
+ assert.equal(overlaySeal.schema_version,1);
+ assert.equal(overlaySeal.role,'main-current-overlay-seal-source-programs');
+ assert.equal(overlaySeal.line,'main');
+ assert.equal(overlaySeal.source_only,true);
+ assert.equal(overlaySeal.artifact_or_audit_admission_granted,false);
+ const {source_parent:overlaySealParent,source_commit:overlaySealCommit}=overlaySeal;
+ assert.equal(git(['rev-list','--parents','-n','1',overlaySealCommit]).toString().trim(),
+  overlaySealCommit+' '+overlaySealParent);
+ git(['merge-base','--is-ancestor',overlaySealCommit,'HEAD']);
+ const overlayChecker=overlaySeal.programs[0];
+ assert.equal(overlayChecker.path,checkerPath);
+ assert.deepEqual(overlayChecker.before,sassChecker.after);
+ assert.equal(overlayChecker.after.path,checkerPath);
+ assert.ok(equal(git(['show',overlaySealParent+':'+checkerPath]),sassCheckerAfter));
+ const overlayCheckerBytes=git(['show',overlaySealCommit+':'+checkerPath]);
+ check(overlayCheckerBytes,overlayChecker.after);
+ assert.equal(hash(git(['diff','--full-index','--no-ext-diff','--no-textconv',overlaySealParent,overlaySealCommit,
+  '--',checkerPath])),overlayChecker.patch_sha256);
+ assert.ok(equal(physical(checkerPath),overlayCheckerBytes));
+ for(const update of caller.transitions){assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);assert.deepEqual(git(['log','--format=%H','--reverse',update.source_parent+'..HEAD','--',update.path]).toString().trim().split('\n'),update.path==='scripts/inventory-reference-proposal.mjs'?[update.source_commit,'ecbb2126f24aab9eed97ba9082085c9c494787e9',selectLayoutPrograms.get(update.path).source_commit]:update.path==='scripts/inventory-finite-tool-successor.mjs'?[update.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2']:update.path==='scripts/check-upstream-audit-disposition.mjs'?[update.source_commit,'d482c58c3fc2e342d736dfeaf091bbac844ec252',sassChecker.source_commit,overlaySealCommit]:update.path===repairPath?[update.source_commit,...repairEpochs.map(epoch=>epoch.commit)]:[update.source_commit]);assert.equal(update.before.path,update.path);assert.equal(update.after.path,update.path);const oldRow=rows.get(update.path),windowRow=windowImages.get(update.path);if(oldRow)assert.deepEqual(oldRow.after,update.before);else if(windowRow)assert.deepEqual(windowRow.update.after,update.before);else assert.deepEqual(update.before,{path:'scripts/inventory-reference-proposal.mjs',sha256:'9d460ad966ad9d9aa46ee8057c2ca85ab14d9ecdef6b2437b0f38a924a3876d6',bytes:23989});const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);if(oldRow)assert.ok(before.equals(oldRow.images.get(update.before.sha256).bytes));if(windowRow)assert.ok(before.equals(windowRow.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(before.subarray(edit.offset,edit.offset+old.length).equals(old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(Buffer.concat(parts).equals(after));if(!['scripts/inventory-reference-proposal.mjs','scripts/inventory-finite-tool-successor.mjs','scripts/check-upstream-audit-disposition.mjs',repairPath].includes(update.path))assert.ok(physical(update.path).equals(after));callerImages.set(update.path,{update,before,after});if(oldRow){oldRow.after={...update.after};oldRow.images.set(update.after.sha256,{ref:{...update.after},bytes:Buffer.from(after)});}}
  const previousRepair = callerImages.get(repairPath);
  assert.deepEqual(previousRepair.update.after, repair.before);
  const repairRow = rows.get(repairPath);
@@ -868,7 +891,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
- assert.deepEqual(git(['log','--format=%H','--reverse',windowPacket.source_parent+'..HEAD','--','scripts/check-upstream-audit-disposition.mjs']).toString().trim().split('\n'),[windowPacket.source_commit,'4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252',sassChecker.source_commit]);
+ assert.deepEqual(git(['log','--format=%H','--reverse',windowPacket.source_parent+'..HEAD','--',checkerPath]).toString().trim().split('\n'),
+  [windowPacket.source_commit,'4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252',
+   sassChecker.source_commit,overlaySealCommit]);
  assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--',AUTHORED_REVIEW_HELPER]).toString().trim().split('\n'),
   ['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit,
    tooltip.bidi_programs[0].source_commit, ...authoredReviewCommits, frozenProgramCommit]);
@@ -880,8 +905,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    assert.deepEqual(update.after, sassChecker.before);
    assert.ok(equal(after, sassCheckerBefore));
    prior.intermediates.push({ref: {...update.after}, bytes: Buffer.from(after)});
-   prior.update = {...prior.update, after: {...sassChecker.after}};
-   prior.after = sassCheckerAfter;
+   prior.intermediates.push({ref:{...sassChecker.after},bytes:Buffer.from(sassCheckerAfter)});
+   prior.update = {...prior.update, after: {...overlayChecker.after}};
+   prior.after = overlayCheckerBytes;
   } else if (successor) {
    assert.deepEqual(successor.before, update.after);
    prior.intermediates.push({ref: {...update.after}, bytes: Buffer.from(after)});
@@ -1324,6 +1350,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  unique.set(FROZEN_REVIEW_SUPPORT.path,FROZEN_REVIEW_SUPPORT);
  unique.set(SELECT_LAYOUT_PROGRAMS.path,SELECT_LAYOUT_PROGRAMS);
  unique.set(historicalToolchainRef.path,historicalToolchainRef);
+ unique.set(overlaySealRef.path,overlaySealRef);
  for(const ref of selectFixture.refs)unique.set(ref.path,ref);
  for (const {current} of selectLayoutPrograms.values()) unique.set(current.path, cleanRetainedRef(current));
  unique.set(formFieldPeerRef.path, formFieldPeerRef);
