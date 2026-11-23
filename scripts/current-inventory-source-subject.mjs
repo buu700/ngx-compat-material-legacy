@@ -61,6 +61,8 @@ const SELECT_LAYOUT_PROGRAMS = {path:'compatibility/rc/current-main-select-layou
 const AUTHORED_REVIEW_HELPER = 'scripts/authored-use-inventory.mjs';
 const FROZEN_REVIEW_SUPPORT = {path:'compatibility/rc/main-frozen-form-field-a11y-evidence-v1.json',
  sha256:'9bd3716d355ce22c05e143a0b05e188ed0d008f6b248b96407d8ff6b1eea76b2',bytes:16803};
+const CURRENT_FROZEN_PEER = {path:'compatibility/rc/main-frozen-current-peer-source-continuation-v1.json',
+ sha256:'e64b5e3f6c242691cb8d6e0de36c53290da31c55ce31db2d6bd87ad2acc06c25',bytes:89556};
 const AUTHORED_REVIEW_STEPS = [
  {parent:'af2b219281eb3b4abfce150fc93025ad9bc88b64',commit:'3993d8aa218ac118b8c236ae8e3636c52c6f3ce1',
   ref:{path:AUTHORED_REVIEW_HELPER,sha256:'725e448bc78ef67e09e29fb65dc1bec7a8c37523f9d76241843bf62b7c9b3ce7',bytes:31514},
@@ -246,6 +248,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(tooltip.bidi_fixtures.map(row => row.path),
   ['tests/test_authored_f9_physical_successor.py', 'tests/test_prepare_bidi_physical_epoch.py']);
  const authoredReviewCommits = AUTHORED_REVIEW_STEPS.map(step=>step.commit);
+ const currentFrozenPeerRaw=physical(CURRENT_FROZEN_PEER.path);
+ check(currentFrozenPeerRaw,CURRENT_FROZEN_PEER);
+ const currentFrozenPeer=JSON.parse(currentFrozenPeerRaw);
+ assert.equal(currentFrozenPeer.schema_version,1);
+ assert.equal(currentFrozenPeer.role,'main-current-frozen-peer-source-continuation');
+ assert.equal(currentFrozenPeer.line,'main');
+ assert.equal(currentFrozenPeer.source_only,true);
+ assert.equal(currentFrozenPeer.historical_programs_executed,false);
+ assert.equal(currentFrozenPeer.artifact_or_audit_admission_granted,false);
+ assert.equal(currentFrozenPeer.g11_claim,'not-passed');
+ assert.deepEqual(currentFrozenPeer.programs.map(row=>row.path),[AUTHORED_REVIEW_HELPER,'scripts/prepare-bidi-physical-epoch.mjs']);
+ const frozenPrograms=new Map(currentFrozenPeer.programs.map(row=>[row.path,row]));
+ const frozenProgramCommit=frozenPrograms.get(AUTHORED_REVIEW_HELPER).source_commit;
+ assert.deepEqual(currentFrozenPeer.transitions.map(step=>step.rows.length),[62,33,24]);
  const frozenSupport = git(['show',authoredReviewCommits.at(-1)+':'+FROZEN_REVIEW_SUPPORT.path]);
  check(frozenSupport,FROZEN_REVIEW_SUPPORT);
  assert.ok(equal(physical(FROZEN_REVIEW_SUPPORT.path),frozenSupport));
@@ -260,7 +276,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    assert.equal(commit, 'febb9651012e2abe2d97005587e375e59569a935');
   }
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
-  const history = authoredReview ? [commit,...authoredReviewCommits] : [commit];
+  const liveProgram=frozenPrograms.get(path);
+  const history = [commit,...(authoredReview?authoredReviewCommits:[]),...(liveProgram?[liveProgram.source_commit]:[])];
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -279,6 +296,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    check(next,update.ref);
    archived.push(current);
    current = {ref:update.ref,bytes:next};
+  }
+  if(liveProgram){
+   assert.equal(liveProgram.source_commit,frozenProgramCommit);
+   assert.deepEqual(liveProgram.before,current.ref);
+   assert.equal(git(['rev-list','--parents','-n','1',liveProgram.source_commit]).toString().trim(),
+    liveProgram.source_commit+' '+liveProgram.source_parent);
+   assert.ok(equal(git(['show',liveProgram.source_parent+':'+path]),current.bytes));
+   const next=git(['show',liveProgram.source_commit+':'+path]);
+   check(next,liveProgram.after);
+   archived.push(current);
+   current={ref:liveProgram.after,bytes:next};
   }
   assert.ok(equal(physical(path), current.bytes));
   tooltipProgramImages.set(path, {...step, oldBytes, bytes, current, archived});
@@ -331,7 +359,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
      }
      assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
       [successor && previousCommit, continued?.source_commit,
-       ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : [])].filter(Boolean).join('\n'));
+       ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
+       frozenPrograms.get(path)?.source_commit].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
       assert.ok(equal(continued.oldBytes, previousBytes));
@@ -481,6 +510,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.ok(equal(physical(ref.path), committed));
   peerEvidence.push(ref);
  }
+ for(const step of currentFrozenPeer.transitions){
+  assert.deepEqual(step.before,peerRoleTransitions.at(-1).after);
+  for(const ref of step.evidence){
+   const committed=git(['show',step.source_commit+':'+ref.path]);
+   check(committed,ref);
+   assert.ok(equal(physical(ref.path),committed));
+   peerEvidence.push(ref);
+  }
+  peerRoleTransitions.push(step);
+ }
+ peerEvidence.push(CURRENT_FROZEN_PEER);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
@@ -773,7 +813,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(git(['log','--format=%H','--reverse',windowPacket.source_parent+'..HEAD','--','scripts/check-upstream-audit-disposition.mjs']).toString().trim().split('\n'),[windowPacket.source_commit,'4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252',sassChecker.source_commit]);
  assert.deepEqual(git(['log','--format=%H','--reverse',bidi.source_commit+'..HEAD','--',AUTHORED_REVIEW_HELPER]).toString().trim().split('\n'),
   ['0bb3b83cadead8e414ff1ca5538a237e8dce48e6', bidiWrapper.transitions[1].source_commit,
-   tooltip.bidi_programs[0].source_commit, ...authoredReviewCommits]);
+   tooltip.bidi_programs[0].source_commit, ...authoredReviewCommits, frozenProgramCommit]);
  assert.deepEqual(f9.source_updates[0],caller.transitions.find(u=>u.path==='scripts/check-upstream-audit-disposition.mjs'));
  for(const update of f9.source_updates.slice(1)){const prior=callerImages.get(update.path)??bidiImages.get(update.path);assert.ok(prior);assert.deepEqual(prior.update.after,update.before);assert.equal(update.after.path,update.path);assert.equal(git(['rev-list','--parents','-n','1',update.source_commit]).toString().trim(),update.source_commit+' '+update.source_parent);git(['merge-base','--is-ancestor',update.source_commit,'HEAD']);const before=git(['show',update.source_parent+':'+update.path]),after=git(['show',update.source_commit+':'+update.path]);check(before,update.before);check(after,update.after);assert.ok(equal(before,prior.after));let cursor=0;const parts=[];for(const edit of update.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=before.length);const old=Buffer.from(edit.before);assert.ok(equal(before.subarray(edit.offset,edit.offset+old.length),old));parts.push(before.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}parts.push(before.subarray(cursor));assert.ok(equal(Buffer.concat(parts),after));
   const successor = bidiWrapperMembers.get(update.path);
