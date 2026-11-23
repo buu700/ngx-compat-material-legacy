@@ -1843,7 +1843,7 @@
       "final_disposition": "do-not-adopt",
       "reason": "The six-path upstream change relocates the peer private Trusted Types helper and its icon registry import, keeping the policy creation body. The main Material and CDK 22.1.7 registry and helper bytes match the reviewed peer members. The candidate source and the packed JavaScript and declarations contain neither that private import nor an owned MatIcon registry. Keep the helper and registry within the peer. The Chromium peer icon Trusted Types predicates remain required in the release browser run.",
       "read_note_disposition": "private-relocation-reviewed-no-owned-transplant",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-naming-and-peer-trusted-types-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
       "files": [],
       "batch_id": "closeout-six-security-source-reads",
       "recorded_at_utc": "2026-11-23T11:27:08+00:00",
@@ -3233,8 +3233,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
-            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
-            "bytes": 29688
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/hint.ts",
@@ -3393,8 +3393,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
-            "sha256": "ac11641c4ad5e51374df2e4e0d41d96b616378cef33054be5b0f2ec7c065311a",
-            "bytes": 94828
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
           },
           {
             "path": "projects/ngx-material-legacy/legacy-input/input.ts",
@@ -14606,7 +14606,7 @@
       "final_disposition": "already-adapted",
       "reason": "The original Material and demo TypeScript hunks move ANIMATION_MODULE_TYPE imports from the platform-browser animations entry to the public Angular core token. Three CDK Bazel dependency edits and the Bazel default change are upstream build wiring. Current main has removed both animation-engine module dependencies from the owned library and uses the distinct LEGACY_ANIMATION_MODE token for the historical constructor hint and public MATERIAL_ANIMATIONS for ambient policy. The complete tracked TypeScript population and packed runtime and declaration members have no binding to the old token or either engine entry. Angular 22.1.7 still declares the public Angular hint and re-exports the same named binding. The existing legacy policy covers the dependency-reduction purpose without taking a new Angular animations dependency.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-animation-import-dependency-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
       "source_check": "The original Material and demo TypeScript hunks move ANIMATION_MODULE_TYPE imports from the platform-browser animations entry to the public Angular core token. Three CDK Bazel dependency edits and the Bazel default change are upstream build wiring. Current main has removed both animation-engine module dependencies from the owned library and uses the distinct LEGACY_ANIMATION_MODE token for the historical constructor hint and public MATERIAL_ANIMATIONS for ambient policy. The complete tracked TypeScript population and packed runtime and declaration members have no binding to the old token or either engine entry. Angular 22.1.7 still declares the public Angular hint and re-exports the same named binding. The existing legacy policy covers the dependency-reduction purpose without taking a new Angular animations dependency.",
       "files": [
         "src/material/button/button.ts",
@@ -14690,8 +14690,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
-            "bytes": 29688,
-            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa"
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
           },
           {
             "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
@@ -61433,18 +61433,46 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): hiding a label after it has been (#29461)",
       "final_disposition": "already-adapted",
-      "reason": "_shouldLabelFloat returns false when there is no floating label, avoiding a floated blank gap.",
+      "reason": "The upstream MDC change adds a floating-label presence guard so an absent projected label clears its float result. The legacy host class has a distinct Material 16 contract, and its template can promote a placeholder into a real label. A native Material 16 comparison demonstrated that removal of a projected label reveals a nonempty placeholder. Main now checks projected-label presence in the existing content lifecycle, updating the OnPush template and outline when that presence changes. The rebuilt package restores the fallback or reattached label in both Angular runtimes and preserves the legacy float class with no rendered label.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/form-field/form-field.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts _shouldLabelFloat",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
+      "source_check": "The upstream MDC change adds a floating-label presence guard so an absent projected label clears its float result. The legacy host class has a distinct Material 16 contract, and its template can promote a placeholder into a real label. A native Material 16 comparison demonstrated that removal of a projected label reveals a nonempty placeholder. Main now checks projected-label presence in the existing content lifecycle, updating the OnPush template and outline when that presence changes. The rebuilt package restores the fallback or reattached label in both Angular runtimes and preserves the legacy float class with no rendered label.",
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "ba0cfb60f66d89c9d509284e4cf9569edb29aec4bab8bb0dc397ba37a6bf9b0b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "decision": "The upstream MDC change adds a floating-label presence guard so an absent projected label clears its float result. The legacy host class has a distinct Material 16 contract, and its template can promote a placeholder into a real label. A native Material 16 comparison demonstrated that removal of a projected label reveals a nonempty placeholder. Main now checks projected-label presence in the existing content lifecycle, updating the OnPush template and outline when that presence changes. The rebuilt package restores the fallback or reattached label in both Angular runtimes and preserves the legacy float class with no rendered label.",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "bytes": 30094,
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "bytes": 4072,
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          }
+        ]
+      }
     },
     {
       "sha": "e3abc65d7d191f2adf1c294bdb84f532d4eac05c",
@@ -157951,7 +157979,7 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "63037ea6fb8d37fa5d8b17cf9d15833e39e21c60cb8f031d3dba04bb1677f907",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-tab-focus-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -157976,8 +158004,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
-            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
-            "bytes": 29688
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
           },
           {
             "path": "projects/ngx-material-legacy/legacy-input/input.ts",
@@ -167013,7 +167041,7 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "7f54993959136c5076866fd67f618ebe1b461d89263e719cd3340bd8b205e9ae",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -167033,8 +167061,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
-            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
-            "bytes": 29688
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
           }
         ]
       }
@@ -174506,7 +174534,7 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "6e05fe92971e96b6d287d65d86603e0481d4485deb051e8afbcd4b59671e03a6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-form-field-signal-contract-42c72bf2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -174524,8 +174552,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
-            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa",
-            "bytes": 29688
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
