@@ -223,7 +223,7 @@ export function validateArtifactBehavior({root, entry, proof, request}) {
     const harness = runtime.observation.extra?.harness;
     if(registered.keyboard){
       demand(harness?.ok===true&&chipKeyboardCases.every(([id,field])=>harness[field]===true
-        &&runtime.observation.cases.find(row=>row.case_id===id)?.legacy_harness_passed===true),
+        &&runtime.observation.cases.find(row=>row.case_id===id)?.result==='pass'),
       'insufficient original chip keyboard observations');
     } else if (entry.sha === SELECT_FOCUS_SHA) {
       demand(selected?.legacy_harness_passed === true && harness?.selectOpened === true && harness.selectClosed === true
