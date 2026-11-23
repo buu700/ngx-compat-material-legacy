@@ -31,12 +31,19 @@ LABEL_INPUT_INVENTORY_PARENT = '4e51c0a74bb90da4e71e7964476ac9c88599c77b'
 LABEL_INPUT_INVENTORY_COMMIT = '5c463f947662d438a70eddb67537b808bfdf6c29'
 LABEL_INPUT_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
     sha256='f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e', bytes=121630)
+DIALOG_INVENTORY_PARENT = '1e353802915ceb03d7c075c788fef0015bc5e6fc'
+DIALOG_INVENTORY_COMMIT = 'e7b6696e8dc79df68561699e942cd045ff2d701f'
+DIALOG_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
+    sha256='9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802', bytes=122189)
+DIALOG_SPEC_COMMIT = '028e2e0476d38b714d5b12fd691bc195aa41476d'
+DIALOG_SPEC = dict(path='projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
+    sha256='d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7', bytes=100736)
 LABEL_INPUT_MATRIX_COMMIT = '4efbac88bb9f64fed6e77878d8258e18c34e1f50'
 LABEL_INPUT_MATRIX = dict(path='compatibility/rc/matrices/full-verify.json',
     sha256='b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes=636014)
 LABEL_INPUT_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-input/input.spec.ts#119'
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='f648671c9e38742926c24ee3f87ff5418f45ef7a8d5a6a9d5b84d8418f0e41de', bytes=8614)
+    sha256='cd2f71d1a509f6557be24ad695a6d57efba733891a7482aad1f6ad302026735d', bytes=11051)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -81,6 +88,36 @@ def _replay(before, edits):
 
 def _json_hash(value):
     return _hash((json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n').encode())
+
+def _dialog_inventory(root, git, before):
+    path = DIALOG_INVENTORY['path']
+    commit = DIALOG_INVENTORY_COMMIT
+    _require(git('rev-list', '--parents', '-n', '1', commit).decode().split()
+             == [commit, DIALOG_INVENTORY_PARENT])
+    _require(git('show', DIALOG_INVENTORY_PARENT + ':' + path) == before)
+    current = git('show', commit + ':' + path)
+    _match(current, DIALOG_INVENTORY)
+    _require(_physical(root, path) == current)
+    spec = DIALOG_SPEC['path']
+    _require(git('log', '--format=%H', DIALOG_SPEC_COMMIT + '^..HEAD', '--', spec)
+             .decode().splitlines() == [DIALOG_SPEC_COMMIT])
+    spec_bytes = git('show', DIALOG_SPEC_COMMIT + ':' + spec)
+    prior_spec = git('show', DIALOG_SPEC_COMMIT + '^:' + spec)
+    _match(spec_bytes, DIALOG_SPEC)
+    _require(_physical(root, spec) == spec_bytes)
+    previous, normalized = map(json.loads, (before, current))
+    prior = next(row for row in previous['rows'] if row['candidate'] == spec)
+    row = next(row for row in normalized['rows'] if row['candidate'] == spec)
+    _require(prior['candidate_sha256'] == _hash(prior_spec))
+    _require(row['candidate_sha256'] == DIALOG_SPEC['sha256'])
+    _require(row['execution']['bound_to_current_head'] is False and row['execution']['receipt'] is None)
+    snapshot = row['prior_candidate_snapshots'].pop()
+    _require(snapshot['candidate_sha256'] == prior['candidate_sha256'])
+    _require(snapshot['adaptation'] == prior['adaptation'] and snapshot['execution'] == prior['execution'])
+    _require(snapshot['current_source_binding'] is False and bool(snapshot['reason']))
+    row['candidate_sha256'] = prior['candidate_sha256']
+    _require(normalized == previous)
+    return current
 
 _ACTIVE = {}
 
@@ -230,7 +267,8 @@ class CurrentToolMatrixSource:
         def tooltip_edge(row):
             path, parent, commit = row['path'], row['source_parent'], row['source_commit']
             _require(hint_git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
-            history = [LABEL_INPUT_INVENTORY_COMMIT, CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit]
+            history = ([DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
+                        CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit])
             _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == history)
             before, after = (hint_git('show', revision + ':' + path) for revision in (parent, commit))
             _match(before, row['before'])
@@ -338,7 +376,9 @@ class CurrentToolMatrixSource:
         _require(saved_input['current_source_binding'] is False and bool(saved_input['reason']))
         next_row['candidate_sha256'] = old_row['candidate_sha256']
         _require(next_inventory == old_inventory)
-        inventory_frame.update(after=label_inventory, last=LABEL_INPUT_INVENTORY)
+        dialog_inventory = _dialog_inventory(self.root, hint_git, label_inventory)
+        inventory_frame.update(after=dialog_inventory, last=DIALOG_INVENTORY)
+        current_specs.append(DIALOG_SPEC)
         matrix_path = LABEL_INPUT_MATRIX['path']
         matrix_frame = frames[matrix_path]
         _require(hint_git('rev-list', '--parents', '-n', '1', LABEL_INPUT_MATRIX_COMMIT).decode().split()

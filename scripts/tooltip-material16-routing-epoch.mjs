@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {currentHistoricalSpecInventory, historicalSpecInventoryCommit, labelInputInventoryCommit} from './current-historical-spec-inventory.mjs';
+import {currentHistoricalSpecInventory, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit} from './current-historical-spec-inventory.mjs';
 
 const sourcePath = 'scripts/tooltip-material16-routing-epoch.mjs';
 const image = readFileSync(fileURLToPath(import.meta.url));
@@ -61,7 +61,9 @@ export function mainTooltipRoutingSource(root) {
     assert.equal(row.after.path, row.path);
     assert.equal(git('rev-list', '--parents', '-n', '1', row.source_commit).toString().trim(),
       row.source_commit + ' ' + row.source_parent);
-    const history = row === data.inventory_change ? [labelInputInventoryCommit, historicalSpecInventoryCommit, row.source_commit] : [row.source_commit];
+    const history = row === data.inventory_change
+      ? [dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, row.source_commit]
+      : [row.source_commit];
     assert.deepEqual(git('log', '--format=%H', row.source_parent + '..HEAD', '--', row.path).toString().trim().split('\n'),
       history);
     exact(git('show', row.source_parent + ':' + row.path), row.before);

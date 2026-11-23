@@ -30,6 +30,14 @@ const inputReceipt = {
 const inputInventoryParent = '4e51c0a74bb90da4e71e7964476ac9c88599c77b';
 export const labelInputInventoryCommit = '5c463f947662d438a70eddb67537b808bfdf6c29';
 const inputInventory = {path, sha256: 'f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e', bytes: 121630};
+const dialogInventoryParent = '1e353802915ceb03d7c075c788fef0015bc5e6fc';
+export const dialogCloseInventoryCommit = 'e7b6696e8dc79df68561699e942cd045ff2d701f';
+const dialogInventory = {path, sha256: '9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802', bytes: 122189};
+const dialogSpec = {
+  path: 'projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
+  sha256: 'd061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7', bytes: 100736,
+};
+const dialogSpecCommit = '028e2e0476d38b714d5b12fd691bc195aa41476d';
 const fullMatrixPath = 'compatibility/rc/matrices/full-verify.json';
 const matrixBefore = {path: fullMatrixPath, sha256: '373500cac166c054945916e6639f861c61d94f74670b73a0e23cdba082d50131', bytes: 635900};
 const matrixAfter = {path: fullMatrixPath, sha256: 'b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes: 636014};
@@ -91,7 +99,7 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   const commit = historicalSpecInventoryCommit;
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   assert.deepEqual(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'),
-    [labelInputInventoryCommit, commit]);
+    [dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
   const previousBytes = git(['show', parent + ':' + path]), currentBytes = git(['show', commit + ':' + path]);
   for (const [bytes, ref] of [[previousBytes, before], [currentBytes, after]]) {
     assert.equal(hash(bytes), ref.sha256, path);
@@ -127,7 +135,6 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   assert.ok(git(['show', inputInventoryParent + ':' + path]).equals(currentBytes));
   const liveBytes = git(['show', labelInputInventoryCommit + ':' + path]);
   match(liveBytes, inputInventory);
-  assert.ok(physical(path).equals(liveBytes));
   const oldInventory = JSON.parse(currentBytes), liveInventory = JSON.parse(liveBytes);
   const oldRow = oldInventory.rows.find(row => row.candidate === inputPath);
   const liveRow = liveInventory.rows.find(row => row.candidate === inputPath);
@@ -143,7 +150,44 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   assert.ok(saved.reason);
   liveRow.candidate_sha256 = oldRow.candidate_sha256;
   assert.deepEqual(liveInventory, oldInventory);
-  return {before: {...before}, after: {...inputInventory}, previousBytes, currentBytes: liveBytes,
-    intermediate: {ref: {...after}, bytes: currentBytes}, sources: [...sources, input.after],
+
+  const dialogBytes = currentDialogInventory({physical, git, inputBytes: liveBytes});
+  return {before: {...before}, after: {...dialogInventory}, previousBytes, currentBytes: dialogBytes,
+    intermediate: {ref: {...after}, bytes: currentBytes},
+    inputIntermediate: {ref: {...inputInventory}, bytes: liveBytes},
+    sources: [...sources, input.after, {...dialogSpec}],
     helper: {path: helperPath, sha256: hash(image), bytes: image.length}};
+}
+
+function currentDialogInventory({physical, git, inputBytes}) {
+  const commit = dialogCloseInventoryCommit;
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
+    commit + ' ' + dialogInventoryParent);
+  assert.ok(git(['show', dialogInventoryParent + ':' + path]).equals(inputBytes));
+  const currentBytes = git(['show', commit + ':' + path]);
+  match(currentBytes, dialogInventory);
+  assert.ok(physical(path).equals(currentBytes));
+  assert.equal(git(['log', '--format=%H', dialogSpecCommit + '^..HEAD', '--', dialogSpec.path])
+    .toString().trim(), dialogSpecCommit);
+  const specBytes = git(['show', dialogSpecCommit + ':' + dialogSpec.path]);
+  const priorSpec = git(['show', dialogSpecCommit + '^:' + dialogSpec.path]);
+  match(specBytes, dialogSpec);
+  assert.ok(physical(dialogSpec.path).equals(specBytes));
+
+  const previous = JSON.parse(inputBytes), current = JSON.parse(currentBytes);
+  const prior = previous.rows.find(row => row.candidate === dialogSpec.path);
+  const row = current.rows.find(row => row.candidate === dialogSpec.path);
+  assert.equal(prior.candidate_sha256, hash(priorSpec));
+  assert.equal(row.candidate_sha256, dialogSpec.sha256);
+  assert.equal(row.execution.bound_to_current_head, false);
+  assert.equal(row.execution.receipt, null);
+  const snapshot = row.prior_candidate_snapshots.pop();
+  assert.equal(snapshot.candidate_sha256, prior.candidate_sha256);
+  assert.equal(snapshot.adaptation, prior.adaptation);
+  assert.deepEqual(snapshot.execution, prior.execution);
+  assert.equal(snapshot.current_source_binding, false);
+  assert.ok(snapshot.reason);
+  row.candidate_sha256 = prior.candidate_sha256;
+  assert.deepEqual(current, previous);
+  return currentBytes;
 }

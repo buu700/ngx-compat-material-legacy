@@ -13,7 +13,7 @@ import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {
- currentLabelInputSource, historicalSpecInventoryCommit, labelInputInventoryCommit,
+ currentLabelInputSource, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit,
 } from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
@@ -934,12 +934,15 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   const currentSpecInventory = path === inventory.after.path;
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
   assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim().split('\n'),
-   currentSpecInventory ? [labelInputInventoryCommit, historicalSpecInventoryCommit, commit] : [commit]);
+   currentSpecInventory
+    ? [dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
+    : [commit]);
   identity(before);
   identity(after);
   if (currentSpecInventory) {
    assert.deepEqual(after, inventory.before);
    identity(inventory.intermediate.ref);
+   identity(inventory.inputIntermediate.ref);
   }
   latestRefs.set(path, currentSpecInventory ? inventory.after : after);
  }

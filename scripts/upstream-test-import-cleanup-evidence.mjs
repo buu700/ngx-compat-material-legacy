@@ -15,7 +15,7 @@ import {UNUSED_FIXTURE_PROFILES, unusedModernFixtureScope} from './upstream-unus
 import {TEST_SETUP_PROFILES, individualTestSetupScope} from './upstream-individual-test-setup-scope.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
-import {historicalSpecInventoryCommit, labelInputInventoryCommit} from './current-historical-spec-inventory.mjs';
+import {dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit} from './current-historical-spec-inventory.mjs';
 export const TEST_IMPORT_ROLE = 'C04 complete31 test import cleanup predicate and residual reviews';
 export const TEST_IMPORT_CAPSULE = 'compatibility/rc/upstream-test-import-cleanup-subjects.json.gz';
 export const TEST_IMPORT_SHAS = Object.freeze([
@@ -234,7 +234,8 @@ function assertCurrentMainRosterContext(context, readMember, line) {
   git('merge-base', '--is-ancestor', ROSTER_CUT, 'HEAD');
   assert.deepEqual(git('log', '--format=%H', '--reverse', ROSTER_BASE + '..HEAD', '--', ROSTER_INVENTORY)
     .toString().trim().split('\n'), transition ?
-    [...ROSTER_HISTORY, transition.source_commit, historicalSpecInventoryCommit, labelInputInventoryCommit] : ROSTER_HISTORY);
+    [...ROSTER_HISTORY, transition.source_commit, historicalSpecInventoryCommit, labelInputInventoryCommit,
+      dialogCloseInventoryCommit] : ROSTER_HISTORY);
 
   const original = git('show', ROSTER_BASE + ':' + ROSTER_INVENTORY);
   const reviewed = git('show', ROSTER_CUT + ':' + ROSTER_INVENTORY);
