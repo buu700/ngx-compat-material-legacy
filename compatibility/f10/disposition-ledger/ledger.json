@@ -14604,10 +14604,10 @@
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): import ANIMATION_MODULE_TYPE from core (#28459)",
       "final_disposition": "already-adapted",
-      "reason": "The patch moves ANIMATION_MODULE_TYPE imports from @angular/platform-browser/animations to @angular/core. The owned button, form-field, and animation helper already import that token from @angular/core. The import source was not changed.",
+      "reason": "The original Material and demo TypeScript hunks move ANIMATION_MODULE_TYPE imports from the platform-browser animations entry to the public Angular core token. Three CDK Bazel dependency edits and the Bazel default change are upstream build wiring. Current main has removed both animation-engine module dependencies from the owned library and uses the distinct LEGACY_ANIMATION_MODE token for the historical constructor hint and public MATERIAL_ANIMATIONS for ambient policy. The complete tracked TypeScript population and packed runtime and declaration members have no binding to the old token or either engine entry. Angular 22.1.7 still declares the public Angular hint and re-exports the same named binding. The existing legacy policy covers the dependency-reduction purpose without taking a new Angular animations dependency.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "The owned button, form-field, and animation helper already import that token from @angular/core",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-animation-import-dependency-source-v1.json",
+      "source_check": "The original Material and demo TypeScript hunks move ANIMATION_MODULE_TYPE imports from the platform-browser animations entry to the public Angular core token. Three CDK Bazel dependency edits and the Bazel default change are upstream build wiring. Current main has removed both animation-engine module dependencies from the owned library and uses the distinct LEGACY_ANIMATION_MODE token for the historical constructor hint and public MATERIAL_ANIMATIONS for ambient policy. The complete tracked TypeScript population and packed runtime and declaration members have no binding to the old token or either engine entry. Angular 22.1.7 still declares the public Angular hint and re-exports the same named binding. The existing legacy policy covers the dependency-reduction purpose without taking a new Angular animations dependency.",
       "files": [
         "src/material/button/button.ts",
         "src/material/form-field/form-field.ts",
@@ -14616,7 +14616,185 @@
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "2ae7eee10374ce08fa68fd1790aeac6823a8ace0d0b5cfb12302f32f5668ab23",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "decision": "The original Material and demo TypeScript hunks move ANIMATION_MODULE_TYPE imports from the platform-browser animations entry to the public Angular core token. Three CDK Bazel dependency edits and the Bazel default change are upstream build wiring. Current main has removed both animation-engine module dependencies from the owned library and uses the distinct LEGACY_ANIMATION_MODE token for the historical constructor hint and public MATERIAL_ANIMATIONS for ambient policy. The complete tracked TypeScript population and packed runtime and declaration members have no binding to the old token or either engine entry. Angular 22.1.7 still declares the public Angular hint and re-exports the same named binding. The existing legacy policy covers the dependency-reduction purpose without taking a new Angular animations dependency.",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts",
+            "bytes": 901,
+            "sha256": "f79c4f255706e1d031d58826853031df863f2975a2e8f5f73cd12afe5bc3614c"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "bytes": 6858,
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+            "bytes": 5440,
+            "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "bytes": 5636,
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "bytes": 17196,
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "bytes": 3909,
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.spec.ts",
+            "bytes": 14270,
+            "sha256": "8d35ae2bc60f6d9df745143eb05b0504296da025dc8f8ff1ba4952e791e63c20"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+            "bytes": 2744,
+            "sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "bytes": 3497,
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "bytes": 10390,
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "bytes": 3028,
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "bytes": 8226,
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "bytes": 29688,
+            "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "bytes": 21858,
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "bytes": 144775,
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "bytes": 7735,
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "bytes": 12896,
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "bytes": 3873,
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "bytes": 20032,
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "bytes": 5827,
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "bytes": 36289,
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+            "bytes": 4960,
+            "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+            "bytes": 2457,
+            "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "bytes": 27321,
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+            "bytes": 20364,
+            "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+            "bytes": 18419,
+            "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-header-base.ts",
+            "bytes": 1856,
+            "sha256": "c6c5e4da287d930bd14a86643152894c7a1d960fe617def6ad01e2a440d98e50"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "bytes": 10136,
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "bytes": 2212,
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "bytes": 2768,
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "bytes": 5364,
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "bytes": 35876,
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "bytes": 4056,
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+          }
+        ]
+      }
     },
     {
       "sha": "0106420dc1952dffc30dbcc6d89ca41ba92c0ce7",

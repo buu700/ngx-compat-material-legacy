@@ -1,0 +1,648 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current animation import dependency source decision",
+  "source_commit": "28985fa4c49b45a6e3018cd53cf2dbcf9519ed9f",
+  "source_conclusion_only": true,
+  "status": "reviewed",
+  "reviews": [
+    {
+      "sha": "40571e8017b11c496e56ba5f084ab9940c9b872b",
+      "subject": "fix(multiple): import ANIMATION_MODULE_TYPE from core (#28459)",
+      "final_disposition": "already-adapted",
+      "status": "reviewed",
+      "diff": "diff --git a/src/cdk/clipboard/BUILD.bazel b/src/cdk/clipboard/BUILD.bazel\nindex dc8f762ac..a4cacf82e 100644\n--- a/src/cdk/clipboard/BUILD.bazel\n+++ b/src/cdk/clipboard/BUILD.bazel\n@@ -8,10 +8,11 @@ ng_module(\n         [\"**/*.ts\"],\n         exclude = [\"**/*.spec.ts\"],\n     ),\n     assets = glob([\"**/*.html\"]),\n     deps = [\n+        \"@npm//@angular/common\",\n         \"@npm//@angular/core\",\n         \"@npm//rxjs\",\n     ],\n )\n \ndiff --git a/src/cdk/observers/private/BUILD.bazel b/src/cdk/observers/private/BUILD.bazel\nindex 0bc731af0..8074d72ae 100644\n--- a/src/cdk/observers/private/BUILD.bazel\n+++ b/src/cdk/observers/private/BUILD.bazel\n@@ -13,10 +13,11 @@ ng_module(\n         [\"**/*.ts\"],\n         exclude = [\"**/*.spec.ts\"],\n     ),\n     deps = [\n         \"//src:dev_mode_types\",\n+        \"@npm//@angular/core\",\n         \"@npm//rxjs\",\n     ],\n )\n \n ng_test_library(\ndiff --git a/src/cdk/portal/BUILD.bazel b/src/cdk/portal/BUILD.bazel\nindex 8d8e1a70a..f3747461c 100644\n--- a/src/cdk/portal/BUILD.bazel\n+++ b/src/cdk/portal/BUILD.bazel\n@@ -14,10 +14,11 @@ ng_module(\n         [\"**/*.ts\"],\n         exclude = [\"**/*.spec.ts\"],\n     ),\n     deps = [\n         \"//src:dev_mode_types\",\n+        \"@npm//@angular/common\",\n         \"@npm//@angular/core\",\n     ],\n )\n \n ng_test_library(\ndiff --git a/src/dev-app/checkbox/checkbox-demo.ts b/src/dev-app/checkbox/checkbox-demo.ts\nindex 13b5159ce..c08d13de0 100644\n--- a/src/dev-app/checkbox/checkbox-demo.ts\n+++ b/src/dev-app/checkbox/checkbox-demo.ts\n@@ -4,13 +4,12 @@\n  *\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {Component, Directive} from '@angular/core';\n+import {Component, Directive, ANIMATION_MODULE_TYPE} from '@angular/core';\n import {MatCheckboxModule, MAT_CHECKBOX_DEFAULT_OPTIONS} from '@angular/material/checkbox';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {FormsModule, ReactiveFormsModule} from '@angular/forms';\n import {MatPseudoCheckboxModule, ThemePalette} from '@angular/material/core';\n import {MatInputModule} from '@angular/material/input';\n import {MatSelectModule} from '@angular/material/select';\n import {CommonModule} from '@angular/common';\ndiff --git a/src/material/badge/badge.ts b/src/material/badge/badge.ts\nindex d3cccac5f..54945c21b 100644\n--- a/src/material/badge/badge.ts\n+++ b/src/material/badge/badge.ts\n@@ -24,13 +24,13 @@ import {\n   OnDestroy,\n   OnInit,\n   Optional,\n   Renderer2,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {ThemePalette} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n let nextId = 0;\n \n /** Allowed position options for matBadgePosition */\n export type MatBadgePosition =\ndiff --git a/src/material/button/button.ts b/src/material/button/button.ts\nindex b8d5b49d7..cea77a03e 100644\n--- a/src/material/button/button.ts\n+++ b/src/material/button/button.ts\n@@ -13,12 +13,12 @@ import {\n   ElementRef,\n   Inject,\n   NgZone,\n   Optional,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n import {MAT_ANCHOR_HOST, MAT_BUTTON_HOST, MatAnchorBase, MatButtonBase} from './button-base';\n \n /**\n  * Material Design button component. Users interact with a button to perform an action.\ndiff --git a/src/material/button/fab.ts b/src/material/button/fab.ts\nindex ce7d3c4d8..538d6c8d1 100644\n--- a/src/material/button/fab.ts\n+++ b/src/material/button/fab.ts\n@@ -16,12 +16,12 @@ import {\n   Input,\n   NgZone,\n   Optional,\n   ViewEncapsulation,\n   booleanAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n import {MatAnchor} from './button';\n import {MAT_ANCHOR_HOST, MAT_BUTTON_HOST, MatButtonBase} from './button-base';\n import {ThemePalette} from '@angular/material/core';\n \ndiff --git a/src/material/button/icon-button.ts b/src/material/button/icon-button.ts\nindex 3e489d2e1..6368b5c39 100644\n--- a/src/material/button/icon-button.ts\n+++ b/src/material/button/icon-button.ts\n@@ -13,12 +13,12 @@ import {\n   ElementRef,\n   Inject,\n   NgZone,\n   Optional,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {MAT_ANCHOR_HOST, MAT_BUTTON_HOST, MatAnchorBase, MatButtonBase} from './button-base';\n \n /**\n  * Material Design icon button component. This type of button displays a single interactive icon for\n  * users to perform an action.\ndiff --git a/src/material/checkbox/checkbox.ts b/src/material/checkbox/checkbox.ts\nindex 510cec0ad..520b322a7 100644\n--- a/src/material/checkbox/checkbox.ts\n+++ b/src/material/checkbox/checkbox.ts\n@@ -24,21 +24,21 @@ import {\n   Optional,\n   Output,\n   SimpleChanges,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {\n   AbstractControl,\n   ControlValueAccessor,\n   NG_VALIDATORS,\n   NG_VALUE_ACCESSOR,\n   ValidationErrors,\n   Validator,\n } from '@angular/forms';\n import {_MatInternalFormField, MatRipple} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {FocusableOption} from '@angular/cdk/a11y';\n import {\n   MAT_CHECKBOX_DEFAULT_OPTIONS,\n   MAT_CHECKBOX_DEFAULT_OPTIONS_FACTORY,\n   MatCheckboxDefaultOptions,\ndiff --git a/src/material/chips/chip-row.ts b/src/material/chips/chip-row.ts\nindex d9b32cccd..5d1affc6b 100644\n--- a/src/material/chips/chip-row.ts\n+++ b/src/material/chips/chip-row.ts\n@@ -5,11 +5,10 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n import {ENTER} from '@angular/cdk/keycodes';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {\n   AfterViewInit,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -22,10 +21,11 @@ import {\n   NgZone,\n   Optional,\n   Output,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {DOCUMENT} from '@angular/common';\n import {MAT_RIPPLE_GLOBAL_OPTIONS, RippleGlobalOptions} from '@angular/material/core';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {MatChip, MatChipEvent} from './chip';\ndiff --git a/src/material/chips/chip.ts b/src/material/chips/chip.ts\nindex 10f4e9b39..5f6c232de 100644\n--- a/src/material/chips/chip.ts\n+++ b/src/material/chips/chip.ts\n@@ -4,11 +4,10 @@\n  *\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {\n   AfterViewInit,\n   AfterContentInit,\n   Component,\n   ChangeDetectionStrategy,\n@@ -30,10 +29,11 @@ import {\n   OnInit,\n   DoCheck,\n   inject,\n   booleanAttribute,\n   numberAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {DOCUMENT} from '@angular/common';\n import {\n   MatRipple,\n   MAT_RIPPLE_GLOBAL_OPTIONS,\ndiff --git a/src/material/core/ripple/ripple.ts b/src/material/core/ripple/ripple.ts\nindex 21c77da43..f28560044 100644\n--- a/src/material/core/ripple/ripple.ts\n+++ b/src/material/core/ripple/ripple.ts\n@@ -15,14 +15,14 @@ import {\n   Input,\n   NgZone,\n   OnDestroy,\n   OnInit,\n   Optional,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {RippleAnimationConfig, RippleConfig, RippleRef} from './ripple-ref';\n import {RippleRenderer, RippleTarget} from './ripple-renderer';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n /** Configurable options for `matRipple`. */\n export interface RippleGlobalOptions {\n   /**\n    * Whether ripples should be disabled. Ripples can be still launched manually by using\ndiff --git a/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts b/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts\nindex a282b1d7d..87279a1f2 100644\n--- a/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts\n+++ b/src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts\n@@ -11,12 +11,12 @@ import {\n   ViewEncapsulation,\n   Input,\n   ChangeDetectionStrategy,\n   Inject,\n   Optional,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n /**\n  * Possible states for a pseudo checkbox.\n  * @docs-private\n  */\ndiff --git a/src/material/dialog/dialog-container.ts b/src/material/dialog/dialog-container.ts\nindex 6b607c2eb..5c3b373da 100644\n--- a/src/material/dialog/dialog-container.ts\n+++ b/src/material/dialog/dialog-container.ts\n@@ -18,13 +18,13 @@ import {\n   Inject,\n   NgZone,\n   OnDestroy,\n   Optional,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {MatDialogConfig} from './dialog-config';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {CdkDialogContainer} from '@angular/cdk/dialog';\n import {coerceNumberProperty} from '@angular/cdk/coercion';\n import {CdkPortalOutlet, ComponentPortal} from '@angular/cdk/portal';\n \n /** Event that captures the state of dialog container animations. */\ndiff --git a/src/material/expansion/expansion-panel-header.ts b/src/material/expansion/expansion-panel-header.ts\nindex 70895377f..7cddc1492 100644\n--- a/src/material/expansion/expansion-panel-header.ts\n+++ b/src/material/expansion/expansion-panel-header.ts\n@@ -21,12 +21,12 @@ import {\n   Input,\n   numberAttribute,\n   OnDestroy,\n   Optional,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {EMPTY, merge, Subscription} from 'rxjs';\n import {filter} from 'rxjs/operators';\n import {MatAccordionTogglePosition} from './accordion-base';\n import {matExpansionAnimations} from './expansion-animations';\n import {\ndiff --git a/src/material/expansion/expansion-panel.ts b/src/material/expansion/expansion-panel.ts\nindex fea721daa..69c27d957 100644\n--- a/src/material/expansion/expansion-panel.ts\n+++ b/src/material/expansion/expansion-panel.ts\n@@ -31,12 +31,12 @@ import {\n   SkipSelf,\n   ViewChild,\n   ViewContainerRef,\n   ViewEncapsulation,\n   booleanAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {Subject} from 'rxjs';\n import {distinctUntilChanged, filter, startWith, take} from 'rxjs/operators';\n import {MatAccordionBase, MatAccordionTogglePosition, MAT_ACCORDION} from './accordion-base';\n import {matExpansionAnimations} from './expansion-animations';\n import {MAT_EXPANSION_PANEL} from './expansion-panel-base';\ndiff --git a/src/material/form-field/form-field.ts b/src/material/form-field/form-field.ts\nindex 4f739e311..d444f577c 100644\n--- a/src/material/form-field/form-field.ts\n+++ b/src/material/form-field/form-field.ts\n@@ -24,14 +24,14 @@ import {\n   OnDestroy,\n   Optional,\n   QueryList,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {AbstractControlDirective} from '@angular/forms';\n import {ThemePalette} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {merge, Subject} from 'rxjs';\n import {takeUntil} from 'rxjs/operators';\n import {MAT_ERROR, MatError} from './directives/error';\n import {\n   FLOATING_LABEL_PARENT,\ndiff --git a/src/material/list/list-base.ts b/src/material/list/list-base.ts\nindex 5feaccab8..85d316290 100644\n--- a/src/material/list/list-base.ts\n+++ b/src/material/list/list-base.ts\n@@ -18,19 +18,19 @@ import {\n   Input,\n   NgZone,\n   OnDestroy,\n   Optional,\n   QueryList,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {\n   MAT_RIPPLE_GLOBAL_OPTIONS,\n   RippleConfig,\n   RippleGlobalOptions,\n   RippleRenderer,\n   RippleTarget,\n } from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {Subscription, merge} from 'rxjs';\n import {\n   MatListItemLine,\n   MatListItemTitle,\n   MatListItemIcon,\ndiff --git a/src/material/list/list.ts b/src/material/list/list.ts\nindex 809600bca..299e6a0b6 100644\n--- a/src/material/list/list.ts\n+++ b/src/material/list/list.ts\n@@ -18,13 +18,13 @@ import {\n   Optional,\n   QueryList,\n   ViewChild,\n   ViewEncapsulation,\n   InjectionToken,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {MAT_RIPPLE_GLOBAL_OPTIONS, RippleGlobalOptions} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {MatListBase, MatListItemBase} from './list-base';\n import {MatListItemLine, MatListItemMeta, MatListItemTitle} from './list-item-sections';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n import {CdkObserveContent} from '@angular/cdk/observers';\n \ndiff --git a/src/material/progress-bar/progress-bar.ts b/src/material/progress-bar/progress-bar.ts\nindex a5635371a..8ac236c42 100644\n--- a/src/material/progress-bar/progress-bar.ts\n+++ b/src/material/progress-bar/progress-bar.ts\n@@ -21,14 +21,14 @@ import {\n   OnDestroy,\n   ChangeDetectorRef,\n   InjectionToken,\n   inject,\n   numberAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {DOCUMENT} from '@angular/common';\n import {ThemePalette} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n /** Last animation end data. */\n export interface ProgressAnimationEnd {\n   value: number;\n }\ndiff --git a/src/material/progress-spinner/progress-spinner.ts b/src/material/progress-spinner/progress-spinner.ts\nindex acefa3c50..a352fc398 100644\n--- a/src/material/progress-spinner/progress-spinner.ts\n+++ b/src/material/progress-spinner/progress-spinner.ts\n@@ -15,13 +15,13 @@ import {\n   Input,\n   Optional,\n   ViewChild,\n   ViewEncapsulation,\n   numberAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {ThemePalette} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {NgTemplateOutlet} from '@angular/common';\n \n /** Possible mode for a progress spinner. */\n export type ProgressSpinnerMode = 'determinate' | 'indeterminate';\n \ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 3b588bbea..a577d82b3 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -29,15 +29,15 @@ import {\n   Optional,\n   Output,\n   QueryList,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {_MatInternalFormField, MatRipple, ThemePalette} from '@angular/material/core';\n import {FocusMonitor, FocusOrigin} from '@angular/cdk/a11y';\n import {UniqueSelectionDispatcher} from '@angular/cdk/collections';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';\n import {Subscription} from 'rxjs';\n \n // Increasing integer for generating unique ids for radio components.\n let nextUniqueId = 0;\ndiff --git a/src/material/sidenav/drawer.ts b/src/material/sidenav/drawer.ts\nindex ae85862d7..004a51790 100644\n--- a/src/material/sidenav/drawer.ts\n+++ b/src/material/sidenav/drawer.ts\n@@ -40,10 +40,11 @@ import {\n   Optional,\n   Output,\n   QueryList,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {fromEvent, merge, Observable, Subject} from 'rxjs';\n import {\n   debounceTime,\n   filter,\n@@ -53,11 +54,10 @@ import {\n   takeUntil,\n   distinctUntilChanged,\n   mapTo,\n } from 'rxjs/operators';\n import {matDrawerAnimations} from './drawer-animations';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n /**\n  * Throws an exception when two MatDrawer are matching the same position.\n  * @docs-private\n  */\ndiff --git a/src/material/slide-toggle/slide-toggle.ts b/src/material/slide-toggle/slide-toggle.ts\nindex 09916b479..420506578 100644\n--- a/src/material/slide-toggle/slide-toggle.ts\n+++ b/src/material/slide-toggle/slide-toggle.ts\n@@ -24,20 +24,20 @@ import {\n   Optional,\n   Output,\n   SimpleChanges,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {\n   AbstractControl,\n   ControlValueAccessor,\n   NG_VALIDATORS,\n   NG_VALUE_ACCESSOR,\n   ValidationErrors,\n   Validator,\n } from '@angular/forms';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {FocusMonitor} from '@angular/cdk/a11y';\n import {\n   MAT_SLIDE_TOGGLE_DEFAULT_OPTIONS,\n   MatSlideToggleDefaultOptions,\n } from './slide-toggle-config';\ndiff --git a/src/material/slider/slider.ts b/src/material/slider/slider.ts\nindex d187c0889..e3b83dc80 100644\n--- a/src/material/slider/slider.ts\n+++ b/src/material/slider/slider.ts\n@@ -26,13 +26,13 @@ import {\n   Optional,\n   QueryList,\n   ViewChild,\n   ViewChildren,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {MAT_RIPPLE_GLOBAL_OPTIONS, RippleGlobalOptions, ThemePalette} from '@angular/material/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {Subscription} from 'rxjs';\n import {\n   _MatThumb,\n   _MatTickMark,\n   _MatSlider,\ndiff --git a/src/material/tabs/paginated-tab-header.ts b/src/material/tabs/paginated-tab-header.ts\nindex d2149866d..7781faf3b 100644\n--- a/src/material/tabs/paginated-tab-header.ts\n+++ b/src/material/tabs/paginated-tab-header.ts\n@@ -21,10 +21,11 @@ import {\n   Inject,\n   Input,\n   booleanAttribute,\n   numberAttribute,\n   Output,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {Direction, Directionality} from '@angular/cdk/bidi';\n import {ViewportRuler} from '@angular/cdk/scrolling';\n import {FocusKeyManager, FocusableOption} from '@angular/cdk/a11y';\n import {ENTER, SPACE, hasModifierKey} from '@angular/cdk/keycodes';\n@@ -38,11 +39,10 @@ import {\n   timer,\n   fromEvent,\n } from 'rxjs';\n import {take, switchMap, startWith, skip, takeUntil, filter} from 'rxjs/operators';\n import {Platform, normalizePassiveListenerOptions} from '@angular/cdk/platform';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n \n /** Config used to bind passive event listeners */\n const passiveEventListenerOptions = normalizePassiveListenerOptions({\n   passive: true,\n }) as EventListenerOptions;\ndiff --git a/src/material/tabs/tab-group.ts b/src/material/tabs/tab-group.ts\nindex 18e90e125..5f7862112 100644\n--- a/src/material/tabs/tab-group.ts\n+++ b/src/material/tabs/tab-group.ts\n@@ -24,12 +24,12 @@ import {\n   ViewChild,\n   ViewEncapsulation,\n   booleanAttribute,\n   inject,\n   numberAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {MAT_TAB_GROUP, MatTab} from './tab';\n import {MatTabHeader} from './tab-header';\n import {ThemePalette, MatRipple} from '@angular/material/core';\n import {merge, Subscription} from 'rxjs';\n import {MAT_TABS_CONFIG, MatTabsConfig} from './tab-config';\ndiff --git a/src/material/tabs/tab-header.ts b/src/material/tabs/tab-header.ts\nindex 4eb05ce31..e26f3e29b 100644\n--- a/src/material/tabs/tab-header.ts\n+++ b/src/material/tabs/tab-header.ts\n@@ -22,15 +22,15 @@ import {\n   Optional,\n   QueryList,\n   ViewChild,\n   ViewEncapsulation,\n   booleanAttribute,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {ViewportRuler} from '@angular/cdk/scrolling';\n import {Platform} from '@angular/cdk/platform';\n import {Directionality} from '@angular/cdk/bidi';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {MatTabLabelWrapper} from './tab-label-wrapper';\n import {MatInkBar} from './ink-bar';\n import {MatPaginatedTabHeader} from './paginated-tab-header';\n import {CdkObserveContent} from '@angular/cdk/observers';\n import {MatRipple} from '@angular/material/core';\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\nindex a69e5dd6e..9ffc5769e 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -24,12 +24,12 @@ import {\n   OnDestroy,\n   Optional,\n   QueryList,\n   ViewChild,\n   ViewEncapsulation,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {\n   MAT_RIPPLE_GLOBAL_OPTIONS,\n   MatRipple,\n   RippleConfig,\n   RippleGlobalOptions,\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 080f29b1b..3ece16bc0 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -28,14 +28,14 @@ import {\n   Optional,\n   ViewChild,\n   ViewContainerRef,\n   ViewEncapsulation,\n   inject,\n+  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n import {DOCUMENT, NgClass} from '@angular/common';\n import {normalizePassiveListenerOptions, Platform} from '@angular/cdk/platform';\n-import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n import {AriaDescriber, FocusMonitor} from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n import {\n   ConnectedPosition,\n   ConnectionPositionPair,\ndiff --git a/tools/defaults.bzl b/tools/defaults.bzl\nindex 7af1d2dd5..03cd381ae 100644\n--- a/tools/defaults.bzl\n+++ b/tools/defaults.bzl\n@@ -141,11 +141,10 @@ def ng_module(\n     module_name = _compute_module_name(testonly)\n \n     local_deps = [\n         # Add tslib because we use import helpers for all public packages.\n         \"@npm//tslib\",\n-        \"@npm//@angular/platform-browser\",\n     ]\n \n     # Append given deps only if they're not in the default set of deps\n     for d in deps:\n         if d not in local_deps:\n",
+      "diff_sha256": "2ae7eee10374ce08fa68fd1790aeac6823a8ace0d0b5cfb12302f32f5668ab23",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The original Material and demo TypeScript hunks move ANIMATION_MODULE_TYPE imports from the platform-browser animations entry to the public Angular core token. Three CDK Bazel dependency edits and the Bazel default change are upstream build wiring. Current main has removed both animation-engine module dependencies from the owned library and uses the distinct LEGACY_ANIMATION_MODE token for the historical constructor hint and public MATERIAL_ANIMATIONS for ambient policy. The complete tracked TypeScript population and packed runtime and declaration members have no binding to the old token or either engine entry. Angular 22.1.7 still declares the public Angular hint and re-exports the same named binding. The existing legacy policy covers the dependency-reduction purpose without taking a new Angular animations dependency.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts",
+          "bytes": 901,
+          "sha256": "f79c4f255706e1d031d58826853031df863f2975a2e8f5f73cd12afe5bc3614c"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+          "bytes": 6858,
+          "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+          "bytes": 5440,
+          "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "bytes": 5636,
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+          "bytes": 17196,
+          "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "bytes": 3909,
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/option.spec.ts",
+          "bytes": 14270,
+          "sha256": "8d35ae2bc60f6d9df745143eb05b0504296da025dc8f8ff1ba4952e791e63c20"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
+          "bytes": 2744,
+          "sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "bytes": 3497,
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+          "bytes": 10390,
+          "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+          "bytes": 3028,
+          "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+          "bytes": 8226,
+          "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "bytes": 29688,
+          "sha256": "7fe6a5df75c3b8e48a1d3fc81fb0dccd22af8cf215c14e66fe7fbb3b096d99aa"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "bytes": 21858,
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "bytes": 144775,
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+          "bytes": 7735,
+          "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+          "bytes": 12896,
+          "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "bytes": 3873,
+          "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+          "bytes": 20032,
+          "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+          "bytes": 5827,
+          "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+          "bytes": 36289,
+          "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+          "bytes": 4960,
+          "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+          "bytes": 2457,
+          "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+          "bytes": 27321,
+          "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+          "bytes": 20364,
+          "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+          "bytes": 18419,
+          "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-header-base.ts",
+          "bytes": 1856,
+          "sha256": "c6c5e4da287d930bd14a86643152894c7a1d960fe617def6ad01e2a440d98e50"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+          "bytes": 10136,
+          "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+          "bytes": 2212,
+          "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+          "bytes": 2768,
+          "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+          "bytes": 5364,
+          "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "bytes": 35876,
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+          "bytes": 4056,
+          "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+        }
+      ],
+      "source_observation": {
+        "review_script_sha256": "5db26ede9101e81cf3530461ab0384356fbda11005d261b6056f7c0ccaef752e",
+        "authored_ts_count": 569,
+        "packed_code_and_declaration_count": 90,
+        "packed_artifact": {
+          "sha256": "026690d40b02f732224d7526601bff1280096607a48b9b73cacd73ec5b9fdcfc",
+          "bytes": 1167037
+        },
+        "original_upstream_members": [
+          {
+            "before": {
+              "path": "src/cdk/clipboard/BUILD.bazel",
+              "bytes": 899,
+              "sha256": "7c43f714b52e3be4ccfb49bb15be47c825e57888562ca69ddadd33a1f9a93fe3"
+            },
+            "after": {
+              "path": "src/cdk/clipboard/BUILD.bazel",
+              "bytes": 932,
+              "sha256": "b537996c3dfd0ce2c4520937bb4da296fd837fa4b2d52a7a3dd8f794e19316bb"
+            },
+            "boundary": "upstream Bazel tooling"
+          },
+          {
+            "before": {
+              "path": "src/cdk/observers/private/BUILD.bazel",
+              "bytes": 697,
+              "sha256": "207f662e26e0e259efa0cfcf4809554b5ba47159b401e887047baf3c5297d6bd"
+            },
+            "after": {
+              "path": "src/cdk/observers/private/BUILD.bazel",
+              "bytes": 728,
+              "sha256": "2c6b4fb59defa3518304e132f0a2bcce647fd034ac7b3db5310c4d1840134bca"
+            },
+            "boundary": "upstream Bazel tooling"
+          },
+          {
+            "before": {
+              "path": "src/cdk/portal/BUILD.bazel",
+              "bytes": 817,
+              "sha256": "b141cc140390f606e48c32d58606f83652c72e0452d49a11ab76bd9518056adc"
+            },
+            "after": {
+              "path": "src/cdk/portal/BUILD.bazel",
+              "bytes": 850,
+              "sha256": "f4abe063b98168e1e2c7505d9a31043bf5792485fd1958929b69fd8e92e59ae7"
+            },
+            "boundary": "upstream Bazel tooling"
+          },
+          {
+            "before": {
+              "path": "src/dev-app/checkbox/checkbox-demo.ts",
+              "bytes": 3965,
+              "sha256": "1a1b7fccd66ea45afef0b8b997d09380fd5fc06e4aa8d5a7bd99251d703c0405"
+            },
+            "after": {
+              "path": "src/dev-app/checkbox/checkbox-demo.ts",
+              "bytes": 3912,
+              "sha256": "c293a38829dd350df6af8dc6d1ee3322909877bb56df4cff17f59fc8e6428952"
+            },
+            "boundary": "upstream demo import"
+          },
+          {
+            "before": {
+              "path": "src/material/badge/badge.ts",
+              "bytes": 12359,
+              "sha256": "4e7a3fea383aa6566a153b86165eeae3454c6c82c528fcacec556e34a80164a4"
+            },
+            "after": {
+              "path": "src/material/badge/badge.ts",
+              "bytes": 12308,
+              "sha256": "91c22f423383b26926bcc8e3a658d4904ac8b3e471c22f45a6512332479026b2"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/button/button.ts",
+              "bytes": 2860,
+              "sha256": "3de4caab4daf6751d14ef6912eba5253c98cc35f0b37a16e45d14f92f1ef5244"
+            },
+            "after": {
+              "path": "src/material/button/button.ts",
+              "bytes": 2809,
+              "sha256": "a6382d1c9f400875085fd6f0054d434e3c7f8b4c721da8caddb028d8c814f6d9"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/button/fab.ts",
+              "bytes": 5884,
+              "sha256": "eba68d99f36bead15824c58904b765ab29244e9081e7827ae8f05f267426baa5"
+            },
+            "after": {
+              "path": "src/material/button/fab.ts",
+              "bytes": 5833,
+              "sha256": "6e7410c2ab0053970e83019b2568c2ac47640f44a57b687980e0a5f43a2c18d7"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/button/icon-button.ts",
+              "bytes": 2305,
+              "sha256": "8da3c2a352b31ae7cdbd46897236fdbbaecdfa814d38caded8c3b1b6c88b0085"
+            },
+            "after": {
+              "path": "src/material/button/icon-button.ts",
+              "bytes": 2254,
+              "sha256": "5fb7376fb2c57213e30a27e597f92bd1e7a5c2171dba185f3d423c771446aca8"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/checkbox/checkbox.ts",
+              "bytes": 17989,
+              "sha256": "df92f63b4fa730fd52fde11628602d065918e9499d4c9016c1c93733542842a7"
+            },
+            "after": {
+              "path": "src/material/checkbox/checkbox.ts",
+              "bytes": 17938,
+              "sha256": "d48dcbbe4631cab937dfb0512a086ac6e70f5652b42500a677e6a17a174a3324"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/chips/chip-row.ts",
+              "bytes": 7235,
+              "sha256": "f60681e46e594709f771dd0f53c4413f9bb81a91c92bb534d1504891ae98c71e"
+            },
+            "after": {
+              "path": "src/material/chips/chip-row.ts",
+              "bytes": 7184,
+              "sha256": "bdf009ef38f725beec7df49b8a23e74df09d6faa72ef49e065c72347fce14b93"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/chips/chip.ts",
+              "bytes": 13350,
+              "sha256": "250778b143c031792c2da9d2c30039a6696d8f1871922c2c63376d764ed107e1"
+            },
+            "after": {
+              "path": "src/material/chips/chip.ts",
+              "bytes": 13299,
+              "sha256": "b92215c03c1854c94df2a1f3d2f5abb10bbf0f558eded0265bba45839b2fbcb1"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/core/ripple/ripple.ts",
+              "bytes": 7062,
+              "sha256": "9ffa7d9212188a019b011db88173fadbf7663f5fb2efa275e9771dc6ef97ac05"
+            },
+            "after": {
+              "path": "src/material/core/ripple/ripple.ts",
+              "bytes": 7011,
+              "sha256": "cc2b0206746b9cc3188679bf2a4f30b6bb30d7bfcf424b324399aa3c3acaf1ae"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts",
+              "bytes": 2587,
+              "sha256": "31452c7298b85db5c2ca44aad1777ea4be7b1fccd9928876b9897b5fcd9c494d"
+            },
+            "after": {
+              "path": "src/material/core/selection/pseudo-checkbox/pseudo-checkbox.ts",
+              "bytes": 2536,
+              "sha256": "b846f598e2ac38658066b8cd91a2ad4ac315a50274e389e34e59822d221969db"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/dialog/dialog-container.ts",
+              "bytes": 12139,
+              "sha256": "02d677c59401d2964e9fff511d4868189d97ebd882b1fd197526165f06fa5864"
+            },
+            "after": {
+              "path": "src/material/dialog/dialog-container.ts",
+              "bytes": 12088,
+              "sha256": "cb2dfcaf5a8cdf33a9097fdf731d56233eb223b36a515513954d32349b158d13"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/expansion/expansion-panel-header.ts",
+              "bytes": 7271,
+              "sha256": "21d67213d2fc52d4816ac323368b8f5559ec8b2547c07b1248c5bf3fa5a555b8"
+            },
+            "after": {
+              "path": "src/material/expansion/expansion-panel-header.ts",
+              "bytes": 7220,
+              "sha256": "c0b63376fc83cbdb56df817fb4bc140721f632adafffb08a37098ba02a1cd389"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/expansion/expansion-panel.ts",
+              "bytes": 8419,
+              "sha256": "423271b73f4fac6bf34e163e7ba2e507f8e5a9ee47c96037001c25563a00c9b4"
+            },
+            "after": {
+              "path": "src/material/expansion/expansion-panel.ts",
+              "bytes": 8368,
+              "sha256": "6e2da4579751bf95032ad22b8555043ce989003526d4d1c4b27b95baa554f7b9"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/form-field/form-field.ts",
+              "bytes": 28027,
+              "sha256": "0c1d650d5305f7361de7b6753a12204c967bea9a029af444c204a75b2ebadf9e"
+            },
+            "after": {
+              "path": "src/material/form-field/form-field.ts",
+              "bytes": 27976,
+              "sha256": "0d03d90f1c279f10b235fec00e9a3cf61dbfe2dc48ab0c6b65eb3d3324e146fd"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/list/list-base.ts",
+              "bytes": 11848,
+              "sha256": "92527d740a4fcaad64695be9c27a4e989353de818efddf610de5becc7a6d2931"
+            },
+            "after": {
+              "path": "src/material/list/list-base.ts",
+              "bytes": 11797,
+              "sha256": "be5438d8593ceb83d2ca1190322999ef59201930b4e67ce1cf7c9c0981ba94ce"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/list/list.ts",
+              "bytes": 3776,
+              "sha256": "4a4c0266f09224b802e18f4a240fd2668d2820c93f4984c57b49a796436fb1ab"
+            },
+            "after": {
+              "path": "src/material/list/list.ts",
+              "bytes": 3725,
+              "sha256": "d9a63857f2d470d54a00d3a0c4c8e74cc85292e7357873aad55babdd1d5f58b0"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/progress-bar/progress-bar.ts",
+              "bytes": 7527,
+              "sha256": "aaa6f8a3bc5af82588c0ef5214b5e3b017b01d8bb6d9a1589a3580131c2f9101"
+            },
+            "after": {
+              "path": "src/material/progress-bar/progress-bar.ts",
+              "bytes": 7476,
+              "sha256": "77662138ef003e1edcf7b190ff8f8c22b83e123b7bb5c23653a2aa9a1823d458"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/progress-spinner/progress-spinner.ts",
+              "bytes": 6600,
+              "sha256": "343eadd7f65ab78e21a7d2ccefbe24f5033cfdc3327a2f4b9d5384871c2b4414"
+            },
+            "after": {
+              "path": "src/material/progress-spinner/progress-spinner.ts",
+              "bytes": 6549,
+              "sha256": "083d745a0b3c53e6fc5751383ad6e6a0203d00e9465cd408af381214af0880f4"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/radio/radio.ts",
+              "bytes": 22316,
+              "sha256": "eda2d9be67cefdf47b456aed17b4fbb81c85d5b5c755b553b69ee4797b79d338"
+            },
+            "after": {
+              "path": "src/material/radio/radio.ts",
+              "bytes": 22265,
+              "sha256": "fd3e67255e4b7aabfa08cbf9f138f1f3aaa7a9d522b04b16b67a7fba3b267131"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/sidenav/drawer.ts",
+              "bytes": 34600,
+              "sha256": "ab0b109eeddca53800cf993406db5106bcc4502887d061ca019ccec866bac6ee"
+            },
+            "after": {
+              "path": "src/material/sidenav/drawer.ts",
+              "bytes": 34549,
+              "sha256": "fe94d27990e59a8a319a4255cfeff4e6383476f24b7f097d6bb9aa8cd3d32cf0"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/slide-toggle/slide-toggle.ts",
+              "bytes": 9823,
+              "sha256": "236cbdc14a226b76597abb7165791c61f165de1e60255d605238391eb10d5066"
+            },
+            "after": {
+              "path": "src/material/slide-toggle/slide-toggle.ts",
+              "bytes": 9772,
+              "sha256": "c0d7bf5efbbb53236d4971648ea17c50bec1da8339938785a1dc30a2b6c8afe5"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/slider/slider.ts",
+              "bytes": 28943,
+              "sha256": "9e7026eb3884b9d32d90cac211679c2cac54b759bdc8e36a74bdf80f16511b98"
+            },
+            "after": {
+              "path": "src/material/slider/slider.ts",
+              "bytes": 28892,
+              "sha256": "30d66170c8234e9e39ca0c5c99ab2afca15c2ea6bee4c4a1be12879822e89727"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/tabs/paginated-tab-header.ts",
+              "bytes": 23780,
+              "sha256": "81944f0019103982c640441bf2346083a4e355b9ac466f1774f3f0c2351da525"
+            },
+            "after": {
+              "path": "src/material/tabs/paginated-tab-header.ts",
+              "bytes": 23729,
+              "sha256": "91b69532a5c165a8eef9cc71983aece1180138ac4fa6b46ad81cfa97b4a9ddbc"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/tabs/tab-group.ts",
+              "bytes": 19363,
+              "sha256": "a9d622fe891a81676b9796ad1aba432c4f177e741e2f2463c8f9e5ed33805e71"
+            },
+            "after": {
+              "path": "src/material/tabs/tab-group.ts",
+              "bytes": 19312,
+              "sha256": "c017819768c81889ff0aa3e23d0b9a3036cbf48051bb3fa7f5e757009cade489"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/tabs/tab-header.ts",
+              "bytes": 3210,
+              "sha256": "8887e41f46b6e24f8b6483e38bf9f9538641c9dcb61828924573c29f5a8127fe"
+            },
+            "after": {
+              "path": "src/material/tabs/tab-header.ts",
+              "bytes": 3159,
+              "sha256": "eec1c3bfeb40d65196abbc1e54e4b9014f0fe1d99a1cc66bafcafeda0ce72884"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+              "bytes": 13114,
+              "sha256": "eba3cb5a076c26a82558392a86ecde904aef8342d6256cdfec7ea097b84015f3"
+            },
+            "after": {
+              "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+              "bytes": 13063,
+              "sha256": "0e140bc09f1492c78577ce1841357a78b4fa1e44ad39d52bb6de58d80cceff76"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "src/material/tooltip/tooltip.ts",
+              "bytes": 37880,
+              "sha256": "dcd35777d06e8758d28c00bce9d1ba72c2a8aed854b34c200d160359ca098e77"
+            },
+            "after": {
+              "path": "src/material/tooltip/tooltip.ts",
+              "bytes": 37829,
+              "sha256": "9c1af4cb9173c1d8078d71d6093d212e8749962880caeb9ba1937ed88ddf3681"
+            },
+            "boundary": "modern component import"
+          },
+          {
+            "before": {
+              "path": "tools/defaults.bzl",
+              "bytes": 20301,
+              "sha256": "1579162beccb3c025237d9912d866e5a32f5fd35fc092032dc381f2e2c1b42b2"
+            },
+            "after": {
+              "path": "tools/defaults.bzl",
+              "bytes": 20258,
+              "sha256": "962f901a9b8de2da0110640b898d1cec32356479b51e8482fd2b098d4546ce97"
+            },
+            "boundary": "upstream Bazel tooling"
+          }
+        ],
+        "peer": [
+          {
+            "path": "@angular/core/package.json",
+            "bytes": 2610,
+            "sha256": "fd7e79e557a78aa4ac6617a6056dbb461b07286ee5915bceec9af9e07742acbf",
+            "version": "22.1.7"
+          },
+          {
+            "path": "@angular/platform-browser/package.json",
+            "bytes": 1866,
+            "sha256": "87ecc7faef6583eb05d97d43203974400d4808f0942074a200fb0c4b1677b948",
+            "version": "22.1.7"
+          },
+          {
+            "path": "@angular/material/package.json",
+            "bytes": 11420,
+            "sha256": "5d33c35b56f9834d36a3be0ce4dc37892e689bceb1727de0cf223f10ab8f28af",
+            "version": "22.1.7"
+          },
+          {
+            "path": "@angular/cdk/package.json",
+            "bytes": 5084,
+            "sha256": "ec60a5803a214c9b9d8bcdc2de0b0c294ecdd420d680d0e95e686f7aa4d46933",
+            "version": "22.1.7"
+          },
+          {
+            "path": "node_modules/@angular/core/types/core.d.ts",
+            "bytes": 379836,
+            "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84"
+          },
+          {
+            "path": "node_modules/@angular/platform-browser/types/animations.d.ts",
+            "bytes": 4669,
+            "sha256": "bd61d6d88e5468dad38ea3598bac5bbf91610d7fd40a56ead8bcc469a5c311d7"
+          },
+          {
+            "path": "node_modules/@angular/material/types/core.d.ts",
+            "bytes": 8741,
+            "sha256": "06e2cf0c67ba3d8555edb38626bd7264e7c0871e3f1fa4d517725935589aa880"
+          }
+        ],
+        "observed_commit": "ace1d0ac267e3cb861944f82e3b72a1d2ca8271d"
+      }
+    }
+  ]
+}
