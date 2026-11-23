@@ -78,6 +78,12 @@ An AOT consumer with strict templates rendered the unchecked required variants f
 
 The native harness fixes follow the peer's moved label content. The owned legacy Checkbox harness reads `.mat-checkbox-label`. The Radio harness reads `.mat-radio-label-content` and uses the distinct `.mat-radio-label` element for interaction. Those selectors match the owned templates. Consumers using the native harnesses receive the current peer's label lookup. [Checkbox harness patch](https://github.com/angular/components/commit/ea588da1ece60b96f3bf2a942d1443d22422fd1a), [Radio harness patch](https://github.com/angular/components/commit/a8808e252a5f737c11b31010d5498daf89332fb0).
 
+## Native Datepicker input validation and period button
+
+Material 22.3.0 revalidates the Datepicker input when the parse state changes and the control value stays the same. The application uses the installed Material Datepicker directives. The legacy form-field harness locates the installed Datepicker and Date Range harnesses, and the legacy Input entry point shares Material’s public input-value accessor token. [Native Datepicker input change](https://github.com/angular/components/commit/3f9f22ba985eb7f85e812aa66a75ec7b143fd756)
+
+The period button rule gains an element qualifier so its minimum width and margins win over the native Material Button rules. The legacy Datepicker Sass assigns theme tokens and scopes its fixed-density geometry to the calendar navigation icon buttons. The peer’s calendar component stylesheet owns the period button selector. [Native calendar style change](https://github.com/angular/components/commit/d1a4c23fdd1efb9cf4f7aa79b296a0bda85e5bf3)
+
 ## Angular Aria directives and behaviors
 
 Thirteen upstream changes are confined to Angular Aria implementation, tests, and API goldens. The [per-commit review](upstream-current-peer-aria-v22.3.0.json) records each affected behavior and authenticates the parent-relative changes against the published 22.3.0 source tree.
