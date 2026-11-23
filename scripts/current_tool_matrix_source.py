@@ -357,6 +357,22 @@ class CurrentToolMatrixSource:
         case_ids.pop(case_index)
         _require(next_matrix == json.loads(old_matrix))
         matrix_frame.update(prior_last=matrix_frame['last'], last=LABEL_INPUT_MATRIX, after=label_matrix)
+        chip_execution_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-execution-source-v1.json',
+            sha256='95d4044075c57dca0809086a48c950c27ae33c29730926f6277a4e60cded522a',bytes=1100)
+        chip_execution_raw = _physical(self.root,chip_execution_ref['path'])
+        _match(chip_execution_raw,chip_execution_ref)
+        chip_step, = json.loads(chip_execution_raw)['steps']
+        chip_update, = chip_step['updates']
+        chip_path, chip_before, chip_after = (chip_update[key] for key in ('path','before','after'))
+        _require(chip_path == chip_before['path'] == chip_after['path'] == 'scripts/upstream-historical-behavior-evidence.mjs')
+        chip_commit, chip_parent = chip_step['commit'], chip_step['parent']
+        _require(hint_git('rev-list','--parents','-n','1',chip_commit).decode().split() == [chip_commit,chip_parent])
+        _require(hint_git('log','--format=%H',chip_parent+'..HEAD','--',chip_path).decode().splitlines() == [chip_commit])
+        before_chip, after_chip = (hint_git('show',revision+':'+chip_path) for revision in (chip_parent,chip_commit))
+        _match(before_chip,chip_before)
+        _match(after_chip,chip_after)
+        _require(chip_path not in frames)
+        frames[chip_path] = dict(before=before_chip,after=after_chip,first=chip_before,last=chip_after)
         for frame in frames.values():_match(_physical(self.root,frame['last']['path']),frame['last'])
         for t in hint['transitions']:
             _require(t['before']['path']==t['after']['path']==t['path']);before=hint_git('show',hint['source_parent']+':'+t['path']) if t['prior_exists'] else b''
@@ -381,7 +397,7 @@ class CurrentToolMatrixSource:
         roster_raw = _physical(self.root, roster_ref['path']); _match(roster_raw, roster_ref); roster = json.loads(roster_raw)
         _require(roster['schema_version'] == 1 and roster['role'] == 'current-tool-matrix-live-frame-roster' and roster['source_only'] is True and len(roster['refs']) == 35 and len({x['path'] for x in roster['refs']}) == 35)
         self_ref = dict(path=SELF, sha256=_hash(_IMAGE), bytes=len(_IMAGE))
-        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
+        for ref in [self_ref, LIVE_PACKET, TOOLTIP_PACKET, SPEC_INVENTORY_HELPER, roster_ref, hint_ref, motion_ref, autocomplete_control_ref, input_label_ref, chip_execution_ref, *[r for r in form_field_bound if r['path'] != change['path']],window_ref,auto_ref,noop_ref,inv_ref,follow_ref,*review_tests, hint['source_review'], *[current_ref(x) for x in roster['refs']], *[frame['last'] for frame in frames.values() if not any(r['path']==frame['last']['path'] for r in roster['refs'])], *[current_ref(t['after']) for t in hint['transitions'] if not any(r['path']==t['path'] for r in roster['refs'])]]:
             _require(ref['path'] not in self._bound); _match(_physical(self.root,ref['path']),ref); self._bound[ref['path']] = dict(ref)
         for ref in current_specs:
             prior = self._bound.setdefault(ref['path'], ref)
