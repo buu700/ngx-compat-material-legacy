@@ -587,6 +587,25 @@ class CurrentSassToolReferences:
             assert build_inventory_owner['previous'] == dict(path='compatibility/rc/main-current-frozen-inventory-programs-v1.json',
                 sha256='b7ea8de9181558302fe7aae674b431bf097dd3a77b691b66d3c35f9054a9abbf', bytes=1195)
             assert build_inventory_owner['step']['before'] == frozen_inventory_owner['step']['after']
+            historical_reader = json.loads(self._member(dict(path='compatibility/rc/main-current-historical-sass-reader-and-owner-v1.json',
+                sha256='582668337edfa35c87647892c6504d972e7a5ccec8c0d2cee39abe747aa47193', bytes=2081)))
+            assert historical_reader['schema_version'] == 1 and historical_reader['line'] == 'main'
+            assert historical_reader['role'] == 'main-current-historical-sass-reader-and-owner'
+            assert historical_reader['source_only'] is True and historical_reader['artifact_or_audit_admission_granted'] is False
+            assert historical_reader['previous'] == dict(path='compatibility/rc/main-current-build-test-inventory-owner-v1.json',
+                sha256='06be72468c07d90a50c1eae87fa47820db3e92386755008626adabd0df68cf51', bytes=1009)
+            assert historical_reader['step']['before'] == build_inventory_owner['step']['after']
+            assert historical_reader['reader']['path'] == 'scripts/historical-repair-live-source-successor.mjs'
+            assert historical_reader['bound_inputs'] == build_inventory_owner['bound_inputs'] + 2
+            historical_support = historical_reader['support']
+            assert [ref['path'] for ref in historical_support] == [
+                'compatibility/rc/current-inventory-historical-repair-source-v7.json',
+                'compatibility/rc/historical-repair-current-form-field-retirement-v1.json']
+            history_support_requests = [dict(commit=historical_reader[key]['commit'],path=ref['path'])
+                for key,ref in zip(('step','reader'),historical_support)]
+            history_support_images = _git_images(self.root,history_support_requests)
+            for request,ref in zip(history_support_requests,historical_support):
+                assert self._member(ref) == history_support_images[request['commit'],ref['path']]
             self._member(frozen_inventory_owner['previous'])
             frozen_current_peer = json.loads(self._member(frozen_inventory_owner['frozen']))
             assert frozen_current_peer['role'] == 'main-current-frozen-peer-source-continuation'
@@ -694,6 +713,11 @@ class CurrentSassToolReferences:
                     step = dict(commit=source_step['commit'],parent=source_step['parent'],before=before,after=after)
                     verifier_programs[path] = dict(path=path,before=prior_program['before'] if prior_program else before,
                         steps=[*(prior_program['steps'] if prior_program else []),step])
+            historical_program = historical_reader['reader']
+            historical_path, historical_before = (historical_program[key] for key in ('path','before'))
+            assert historical_path not in verifier_programs
+            verifier_programs[historical_path] = dict(path=historical_path,before=historical_before,
+                steps=[{key:value for key,value in historical_program.items() if key != 'path'}])
             for program in verifier_programs.values():
                 path,before,steps = (program[key] for key in ('path','before','steps'))
                 assert before['path'] == path and steps
@@ -832,7 +856,8 @@ class CurrentSassToolReferences:
             assert owner_terminal['previous'] == dict(path='compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
                 sha256='5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1', bytes=772)
             assert len(owner_terminal['steps']) == 2
-            owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step'], build_inventory_owner['step']]
+            owner_transitions = [*owner_terminal['steps'], frozen_inventory_owner['step'],
+                build_inventory_owner['step'], historical_reader['step']]
             actual_history = subprocess.check_output(['git', '--no-replace-objects', 'log', '--format=%H',
                 '--reverse', owner38['source_base'] + '..HEAD', '--', owner_path],
                 cwd=self.root, env=bidi_env, text=True).splitlines()

@@ -512,6 +512,27 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(buildInventoryOwner.previous,{path:'compatibility/rc/main-current-frozen-inventory-programs-v1.json',
    sha256:'b7ea8de9181558302fe7aae674b431bf097dd3a77b691b66d3c35f9054a9abbf',bytes:1195});
   assert.deepEqual(buildInventoryOwner.step.before,frozenInventoryOwner.step.after);
+  const historicalReader=JSON.parse(member({path:'compatibility/rc/main-current-historical-sass-reader-and-owner-v1.json',
+   sha256:'582668337edfa35c87647892c6504d972e7a5ccec8c0d2cee39abe747aa47193',bytes:2081}));
+  assert.equal(historicalReader.schema_version,1);
+  assert.equal(historicalReader.role,'main-current-historical-sass-reader-and-owner');
+  assert.equal(historicalReader.line,'main');
+  assert.equal(historicalReader.source_only,true);
+  assert.equal(historicalReader.artifact_or_audit_admission_granted,false);
+  assert.deepEqual(historicalReader.previous,{path:'compatibility/rc/main-current-build-test-inventory-owner-v1.json',
+   sha256:'06be72468c07d90a50c1eae87fa47820db3e92386755008626adabd0df68cf51',bytes:1009});
+  assert.deepEqual(historicalReader.step.before,buildInventoryOwner.step.after);
+  assert.equal(historicalReader.reader.path,'scripts/historical-repair-live-source-successor.mjs');
+  assert.equal(historicalReader.bound_inputs,buildInventoryOwner.bound_inputs+2);
+  const historicalSupport=historicalReader.support;
+  assert.deepEqual(historicalSupport.map(ref=>ref.path),['compatibility/rc/current-inventory-historical-repair-source-v7.json',
+   'compatibility/rc/historical-repair-current-form-field-retirement-v1.json']);
+  const historySupportImages=gitImages(root,historicalSupport.map((ref,index)=>(
+   {commit:(index===0?historicalReader.step:historicalReader.reader).commit,path:ref.path})));
+  for(const [index,ref] of historicalSupport.entries()){
+   const revision=(index===0?historicalReader.step:historicalReader.reader).commit;
+   assert.ok(equalBytes(member(ref),historySupportImages.get(revision+':'+ref.path)));
+  }
   member(frozenInventoryOwner.previous);
   const frozenCurrentPeer=JSON.parse(member(frozenInventoryOwner.frozen));
   assert.equal(frozenCurrentPeer.role,'main-current-frozen-peer-source-continuation');
@@ -618,6 +639,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     verifierPrograms.set(row.path,{path:row.path,before:previous?.before??row.before,steps:[...(previous?.steps??[]),step]});
    }
   }
+  const {path:historicalPath,before:historicalBefore,...historicalStep}=historicalReader.reader;
+  assert.ok(!verifierPrograms.has(historicalPath));
+  verifierPrograms.set(historicalPath,{path:historicalPath,before:historicalBefore,
+   steps:[{before:historicalBefore,...historicalStep}]});
   for(const {path,before,steps} of verifierPrograms.values()){
    assert.equal(before.path,path);
    assert.ok(steps.length);
@@ -813,7 +838,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   assert.deepEqual(ownerTerminal.previous,{path:'compatibility/rc/main-current-inventory-node-runtime-owner-v1.json',
    sha256:'5bf2fe0abbbf20271d34a54ecec5b09926a8f168fda131f5f02c1deac50a04f1',bytes:772});
   assert.equal(ownerTerminal.steps.length,2);
-  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step];
+  const ownerTransitions=[...ownerTerminal.steps,frozenInventoryOwner.step,buildInventoryOwner.step,historicalReader.step];
   const actualHistory = inventoryGit(['log', '--format=%H', '--reverse', `${owner38.source_base}..HEAD`, '--', ownerPath]);
   assert.deepEqual(actualHistory.toString().trim().split('\n'),
    [...history.map(row => row.commit),ownerRuntime.commit,...ownerTransitions.map(row=>row.commit)]);
@@ -848,11 +873,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const ownerLocal = readFileSync(fileURLToPath(new URL('./current-inventory-source-subject.mjs', import.meta.url)));
   assert.ok(equalBytes(ownerLocal,currentOwner));
   const ownerModule = requireLocal('./current-inventory-source-subject.mjs');
-  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),buildInventoryOwner.factory_sha256);
+  assert.equal(hash(functionToString.call(ownerModule.currentInventorySourceSubject)),historicalReader.factory_sha256);
   bidiInventory = ownerModule.currentInventorySourceSubject({root});
   const inventoryBound = new Map(bidiInventory.bound.map(ref => [ref.path, ref]));
   assert.equal(inventoryBound.size, bidiInventory.bound.length);
-  assert.equal(inventoryBound.size, buildInventoryOwner.bound_inputs);
+  assert.equal(inventoryBound.size,historicalReader.bound_inputs);
+  for(const ref of historicalSupport)assert.deepEqual(inventoryBound.get(ref.path),ref);
   assert.equal(new Set(currentInventory.live_owner_support.map(ref => ref.path)).size,
     currentInventory.live_owner_support.length);
   for (const ref of currentInventory.live_owner_support) {
