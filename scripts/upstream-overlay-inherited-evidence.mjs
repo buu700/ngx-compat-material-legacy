@@ -36,18 +36,37 @@ const members=new Map([
  ['compatibility/rc/main-overlay-current-owned-caller-source-v1.json','444d8f2240f9520215ad6385f53b143d90ec7ec3595a02729c81d701b52c4f33'],
  ['scripts/overlay-inherited-native-run.mjs','a47057faee42f40be9e679ba949ab5f85d6e9b1c9ca5ac5c2b1e9cf06b20da99'],
  ['scripts/overlay-inherited-browser.mjs','8719f90c0c9df68f75f1ce1b2e53d87199897f0ea4142a82195c0de403277df4'],
- ['testing/overlay-inherited/consumer.ts','2266c62fe923f542429eb181c47384e28aaf27481ce5a272f5842edd6bf53729'],
- ['testing/overlay-inherited/contracts-fixture.mjs','3001e5e775f7fbc4ce6c0c14135c5db6b6454458d23332854d6b6c7d878bae89'],
+ ['testing/overlay-inherited/consumer.ts','4e7c4681c6e5c274ac8343b9e106e5ad75420f31fe70eb2edde5a7b448d77ae2'],
+ ['testing/overlay-inherited/contracts-fixture.mjs','60cfc45258305a3782fe905841d23dcbd8a11b3b3da156f8cc86cbb655963f0c'],
  ['projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts','129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9'],
  ['projects/ngx-material-legacy/legacy-select/internal/select-base.ts','66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00'],
  ['projects/ngx-material-legacy/legacy-select/select.html','9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2'],
  ['scripts/upstream-packed-run-evidence.mjs','4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac'],
 ]);
 const kind='main-overlay-inherited-native';const cache=new Map(), hash=x=>createHash('sha256').update(x).digest('hex');const demand=(x,m)=>{if(!x)throw Error(m)};
-const tooltipAriaSha='fd416a30e8de0e741ac45f3fb45e695abecf5ded';
-const tooltipAriaKind='artifact-required-individual-behavior';
-const tooltipAriaPatch='ff1c3cd690931ea8a1ae13696153d3f7256d35339ff3a484c305abb922f9ae33';
-const tooltipAriaReviewBase='compatibility/rc/tooltip-disabled-aria-original-patch/'+tooltipAriaSha;
+const ownedTooltipSubjects=new Map([
+ ['fd416a30e8de0e741ac45f3fb45e695abecf5ded',{
+  behavior:'tooltip-disabled-aria-native',disposition:'already-adapted',
+  patch:'ff1c3cd690931ea8a1ae13696153d3f7256d35339ff3a484c305abb922f9ae33',
+  review:'05ca870f2be9d69f01f57f3114e94e9f0a39f1dd185336968b757e07529bc50f',
+  folder:'compatibility/rc/tooltip-disabled-aria-original-patch/',
+  detail:'The packed legacy Tooltip removed its description when disabled, suppressed message updates while disabled and restored the current description when re-enabled. Withholding re-enable failed the assertion.',
+ }],
+ ['01540bb924472fd22276b62a9d72b401a13bfe77',{
+  behavior:'tooltip-visibility-change-detection',disposition:'already-adapted',
+  patch:'87a0cad6189d2ebae89f81e583baf49cce96148dda61fc97b2e2688b0de5d614',
+  review:'3cc15b5a23e45ae8d85c18c97d71f07ac236f5a352de5c7b877df84fd19d9135',
+  folder:'compatibility/rc/tooltip-owned-original-patches/',
+  detail:'The packed OnPush Tooltip marked for check on show and hide and did not mark again on repeated show. Cancelling the first pending show failed the assertion.',
+ }],
+ ['cdcae54a471906dbccdfbe905520eea855bebc23',{
+  behavior:'tooltip-overlay-popover-preference',disposition:'already-present',
+  patch:'a873dfa9cd43285ebfb67386dd59bd0f259afa23ec6dcba2ddf26e5fedf714a3',
+  review:'ba552b2ff6f2928e0b091462e115dcdad2ddb8dcb633f0ff3bb2fa4a12560f83',
+  folder:'compatibility/rc/tooltip-owned-original-patches/',
+  detail:'The packed legacy Tooltip honored the injected CDK popover opt-out, rendered in the overlay container and detached when hidden. Changing the injected preference to true failed the assertion.',
+ }],
+]);
 const stable=x=>Array.isArray(x)?'['+x.map(stable).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}':JSON.stringify(x);
 function verifyCurrentCallers(root){
  const path='compatibility/rc/main-overlay-current-owned-caller-source-v1.json';
@@ -97,30 +116,31 @@ export function validateOverlayInherited({root,entry,proof,request,line}){
  }catch(error){return {ok:false,detail:error.message}}
 }
 
-export function requiresTooltipDisabledAria(entry){
- return entry?.sha===tooltipAriaSha;
+export function requiresOwnedTooltipNative(entry){
+ return ownedTooltipSubjects.has(entry?.sha);
 }
 
-export function validateTooltipDisabledAria({root,entry,proof,request,line}){
+export function validateOwnedTooltipNative({root,entry,proof,request}){
  try {
-  demand((request?.line??line??proof?.affected_branches?.[0])==='main'&&entry.sha===tooltipAriaSha&&
-   proof.proof_kind===tooltipAriaKind&&entry.final_disposition==='already-adapted'&&
-   entry.diff_sha256===tooltipAriaPatch&&proof.diff_sha256===tooltipAriaPatch&&
-   isDeepStrictEqual(proof.affected_branches,['main']),'wrong Tooltip ARIA subject scope');
-  demand(isDeepStrictEqual(proof.reachable_behavior,{kind:'executed-owned-behavior',id:'tooltip-disabled-aria-native/'+entry.sha}),
-   'wrong Tooltip ARIA behavior');
-  demand(entry.evidence_report===tooltipAriaReviewBase+'.json'&&
-   hash(readEvidenceMember(root,tooltipAriaReviewBase+'.patch'))===tooltipAriaPatch,'wrong complete Tooltip ARIA patch');
+  const subject=ownedTooltipSubjects.get(entry?.sha);
+  demand(subject&&(request?.line??proof?.affected_branches?.[0])==='main'&&
+   proof?.proof_kind==='artifact-required-individual-behavior'&&entry.final_disposition===subject.disposition&&
+   entry.diff_sha256===subject.patch&&proof.diff_sha256===subject.patch&&
+   isDeepStrictEqual(proof.affected_branches,['main']),'wrong owned Tooltip subject scope');
+  const id=subject.behavior+'/'+entry.sha;
+  demand(isDeepStrictEqual(proof.reachable_behavior,{kind:'executed-owned-behavior',id}),'wrong owned Tooltip behavior');
+  const reviewBase=subject.folder+entry.sha;
+  demand(entry.evidence_report===reviewBase+'.json'&&
+   hash(readEvidenceMember(root,reviewBase+'.patch'))===subject.patch,'wrong complete owned Tooltip patch');
   const bytes=readEvidenceMember(root,entry.evidence_report);
-  demand(hash(bytes)==='05ca870f2be9d69f01f57f3114e94e9f0a39f1dd185336968b757e07529bc50f','wrong Tooltip ARIA review');
+  demand(hash(bytes)===subject.review,'wrong owned Tooltip review');
   const review=JSON.parse(bytes);
   demand(entry.prior_disposition_record&&hash(Buffer.from(stable(entry.prior_disposition_record)))===
    review.prior_entry_canonical_sha256&&isDeepStrictEqual(proof,review.individual_proof)&&
-   isDeepStrictEqual(entry.files,review.upstream_paths)&&entry.reason===review.decision,'wrong Tooltip ARIA ledger binding');
-  demand(members.get(review.source_member.path)===review.source_member.sha256,'wrong Tooltip ARIA source identity');
+   isDeepStrictEqual(entry.files,review.upstream_paths)&&entry.reason===review.decision,'wrong owned Tooltip ledger binding');
+  demand(members.get(review.source_member.path)===review.source_member.sha256,'wrong owned Tooltip source identity');
   const live=observePackedOverlay({root,request,sha:entry.sha});
-  return {ok:true,detail:'The packed legacy Tooltip removed its description when disabled, suppressed message updates while disabled and restored the current description when re-enabled. The fixture with re-enable withheld failed that assertion.',
-   execution:'live-packed-native-tooltip-disabled-aria',...live};
+  return {ok:true,detail:subject.detail,execution:'live-packed-native-owned-tooltip',...live};
  }catch(error){return {ok:false,detail:error.message}}
 }
 
@@ -137,6 +157,7 @@ function observePackedOverlay({root,request,sha}){
    const child=spawnSync(process.execPath,[join(root,'scripts/overlay-inherited-native-run.mjs'),archive,runtime.library.sha256,request.outputDir,nonce],{cwd:root,env,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
    demand(child.status===0&&!child.error&&!child.signal,'overlay producer failed: '+String(child.error?.message||child.stderr||child.status).slice(-800));const observation=JSON.parse(child.stdout);const verified=verify({results:observation.results});
    demand(observation.kind==='overlay-inherited-live-native'&&observation.nonce===nonce&&observation.artifact_sha256===runtime.library.sha256&&observation.fixture_faults_are_upstream_mutations===false&&observation.toolchain_verified_before_and_after===true&&observation.toolchain_profile===profile.id&&observation.toolchain_record_sha256===members.get(recordPath)&&verified.pass&&isDeepStrictEqual(verified.results,observation.contracts),'wrong live overlay observation');
+   demand(observation.fixture_sha256===members.get('testing/overlay-inherited/consumer.ts'),'wrong live overlay consumer identity');
    demand(Object.values(observation.results).every(x=>x.result.nonce===nonce&&/^Chrome\/\d+\./.test(x.browser.product)),'wrong live browser identity');
    const output=`overlay-live-${nonce}.json`,bytes=Buffer.from(JSON.stringify({run_id:request.runId,invocation_id:request.invocation,...observation})+'\n');writeFileSync(join(request.outputDir,output),bytes,{flag:'wx'});live={output,sha256:hash(bytes),nonce,run_id:request.runId,invocation_id:request.invocation,library:runtime.library,contracts:verified.results};cache.set(key,live);
   }

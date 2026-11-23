@@ -18,6 +18,15 @@ import {MatLegacyTooltip, MatLegacyTooltipModule} from '@ngx-compat/material-leg
 import {MatLegacySelect, MatLegacySelectModule} from '@ngx-compat/material-legacy/legacy-select';
 const fault=new URLSearchParams(location.search).get('fault');
 const wait=(n:number)=>new Promise(resolve=>setTimeout(resolve,n));
+@Component({
+ standalone:false,
+ selector:'tooltip-preference-off',
+ providers:[Overlay,{provide:OVERLAY_DEFAULT_CONFIG,useValue:{usePopover:fault==='tooltip-optout'}}],
+ template:'<button matTooltip="Tooltip with provider preference">Tooltip preference</button>',
+})
+class TooltipPreferenceOff {
+ @ViewChild(MatLegacyTooltip) tooltip!:MatLegacyTooltip;
+}
 @Component({standalone:false,selector:'select-off',providers:[{provide:OVERLAY_DEFAULT_CONFIG,useValue:{usePopover:fault==='optout'}}],template:`<mat-select placeholder="choose"><mat-option value="a">Alpha</mat-option></mat-select>`})
 class SelectOff { @ViewChild(MatLegacySelect) select!:MatLegacySelect; }
 @Component({standalone:false,selector:'directive-inline',template:`<button cdkOverlayOrigin #origin="cdkOverlayOrigin" #anchor>directive origin</button><ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="show()" [cdkConnectedOverlayUsePopover]="location"><div>inline content</div></ng-template>`})
@@ -31,11 +40,12 @@ class DirectiveNull { show=signal(false); @ViewChild(CdkConnectedOverlay) overla
 class DirectiveDefault { show=signal(false); @ViewChild(CdkConnectedOverlay) overlay!:CdkConnectedOverlay; @ViewChild('anchor',{read:ElementRef}) anchor!:ElementRef<HTMLElement>; }
 @Component({standalone:false,selector:'probe-root',template:`
 <div #scrollbox id="scrollbox" style="width:180px;height:120px;overflow:auto;position:relative;margin:100px;border:1px solid black"><div style="height:600px"><button #anchor id="anchor" style="margin-top:55px" matTooltip="clip-test" matTooltipPosition="below">origin</button></div></div>
-<select-off></select-off><directive-inline></directive-inline><directive-global></directive-global><directive-null></directive-null><directive-default></directive-default><button #outside id="outside">outside</button><ng-template #content><div id="pane-content" style="width:60px;height:30px">contents</div></ng-template>`})
+<tooltip-preference-off></tooltip-preference-off><select-off></select-off><directive-inline></directive-inline><directive-global></directive-global><directive-null></directive-null><directive-default></directive-default><button #outside id="outside">outside</button><ng-template #content><div id="pane-content" style="width:60px;height:30px">contents</div></ng-template>`})
 class ProbeRoot {
  @ViewChild('scrollbox',{read:ElementRef}) box!:ElementRef<HTMLElement>;
  @ViewChild('anchor',{read:ElementRef}) origin!:ElementRef<HTMLElement>;
  @ViewChild(MatLegacyTooltip) tooltip!:MatLegacyTooltip;
+ @ViewChild(TooltipPreferenceOff) tooltipOff!:TooltipPreferenceOff;
  @ViewChild(SelectOff) selectOff!:SelectOff;
  @ViewChild(DirectiveInline) directive!:DirectiveInline;
  @ViewChild(DirectiveGlobal) global!:DirectiveGlobal; @ViewChild(DirectiveNull) nullDir!:DirectiveNull; @ViewChild(DirectiveDefault) defaultDir!:DirectiveDefault;
@@ -65,9 +75,51 @@ class ProbeRoot {
   await wait(0);
   return {initialDescription, whileDisabled, afterDisabledMessage, afterEnable};
  }
+ private async observeTooltipPopoverPreference() {
+  const tooltip = this.tooltipOff.tooltip;
+  tooltip.show(0);
+  await wait(50);
+  const panel = Array.from(document.querySelectorAll('.mat-tooltip')).find(
+    element => element.textContent?.trim() === 'Tooltip with provider preference',
+  );
+  const visible = tooltip._isTooltipVisible();
+  const popover = panel?.closest('[popover]')?.getAttribute('popover') ?? null;
+  const inContainer = Boolean(panel?.closest('.cdk-overlay-container'));
+  tooltip.hide(0);
+  await wait(50);
+  return {visible, popover, inContainer, closed: Boolean(panel && !panel.isConnected)};
+ }
+ private async observeTooltipVisibility() {
+  this.tooltip.show(50);
+  const instance = this.tooltip._tooltipInstance;
+  if (!instance) throw Error('Missing packed legacy Tooltip component');
+  const detector = instance['_changeDetectorRef'];
+  const markForCheck = detector.markForCheck;
+  let marks = 0;
+  detector.markForCheck = function () {
+    marks++;
+    return markForCheck.call(this);
+  };
+  try {
+    if (fault === 'visibility') instance._cancelPendingAnimations();
+    await wait(100);
+    const afterShow = {visible: instance.isVisible(), marks};
+    instance.show(0);
+    await wait(30);
+    const afterRepeat = {visible: instance.isVisible(), marks};
+    this.tooltip.hide(0);
+    await wait(50);
+    return {afterShow, afterRepeat, afterHide: {visible: instance.isVisible(), marks}};
+  } finally {
+    detector.markForCheck = markForCheck;
+    this.tooltip.hide(0);
+  }
+ }
  async run(){
   const out:any={nonce:new URLSearchParams(location.search).get('nonce')};const events=new Subject<Event>();const target={getElementRef:()=>this.box,elementScrolled:()=>events.asObservable()};if(fault!=='target')this.dispatcher.register(target);
   out.tooltipDisabledAria = await this.observeDisabledTooltipDescription();
+  out.tooltipPopoverPreference = await this.observeTooltipPopoverPreference();
+  out.tooltipVisibility = await this.observeTooltipVisibility();
   let scrolled=0;let sub=this.dispatcher.scrolled(0).subscribe(e=>{if(e===target)scrolled++});
   const ancestors=this.dispatcher.getAncestorScrollContainers(this.origin);out.customTarget={registered:ancestors.includes(target),before:scrolled};events.next(new Event('scroll'));await wait(20);out.customTarget.after=scrolled;
   const strategy=this.overlay.position().flexibleConnectedTo(this.origin).withFlexibleDimensions(false).withPush(false).withScrollableContainers([target]).withPositions([{originX:'start',originY:'bottom',overlayX:'start',overlayY:'top'}]);
@@ -83,5 +135,5 @@ class ProbeRoot {
   out.popover={supported:'showPopover' in document.body,global:make('global'),inline:make('inline')};this.directive.show.set(true);await wait(100);const directiveHost=this.directive.overlay.overlayRef?.hostElement;out.directiveInline={attribute:directiveHost?.getAttribute('popover')??null,inContainer:!!directiveHost?.closest('.cdk-overlay-container'),adjacent:this.directive.anchor.nativeElement.nextElementSibling===directiveHost};this.directive.show.set(false);await wait(40);for(const d of [this.global,this.nullDir,this.defaultDir])d.show.set(true);await wait(100);const view=(d:DirectiveGlobal|DirectiveNull|DirectiveDefault)=>{const h=d.overlay.overlayRef?.hostElement;return {popover:h?.getAttribute('popover')??null,inContainer:!!h?.closest('.cdk-overlay-container'),adjacent:d.anchor.nativeElement.nextElementSibling===h}};out.directiveVariants={global:view(this.global),null:view(this.nullDir),default:view(this.defaultDir)};for(const d of [this.global,this.nullDir,this.defaultDir])d.show.set(false);await wait(40);sub.unsubscribe();this.dispatcher.deregister(target);out.customTarget.removed=!this.dispatcher.getAncestorScrollContainers(this.origin).includes(target);events.complete();return out;
  }
 }
-@NgModule({imports:[BrowserModule,OverlayModule,MatLegacyTooltipModule,MatLegacySelectModule],declarations:[ProbeRoot,SelectOff,DirectiveInline,DirectiveGlobal,DirectiveNull,DirectiveDefault],providers:[{provide:MATERIAL_ANIMATIONS,useValue:{animationsDisabled:true}}],bootstrap:[ProbeRoot]})class AppModule{}
+@NgModule({imports:[BrowserModule,OverlayModule,MatLegacyTooltipModule,MatLegacySelectModule],declarations:[ProbeRoot,TooltipPreferenceOff,SelectOff,DirectiveInline,DirectiveGlobal,DirectiveNull,DirectiveDefault],providers:[{provide:MATERIAL_ANIMATIONS,useValue:{animationsDisabled:true}}],bootstrap:[ProbeRoot]})class AppModule{}
 platformBrowserDynamic().bootstrapModule(AppModule,{applicationProviders:[provideZoneChangeDetection()]}).catch(e=>document.body.textContent=String(e));

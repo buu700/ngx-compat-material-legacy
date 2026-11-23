@@ -54611,18 +54611,50 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/tooltip): Tooltip should mark for check when visibility changes (#29000)",
       "final_disposition": "already-adapted",
-      "reason": "_toggleVisibility now markForCheck when _isVisible changes.",
+      "reason": "The owned Tooltip keeps explicit OnPush change detection. Its visibility transition updates the render classes and marks for check when the visibility value changes. Repeating show while visible leaves the change-detector call count unchanged.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/tooltip/tooltip.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/rc/tooltip-owned-original-patches/01540bb924472fd22276b62a9d72b401a13bfe77.json",
       "source_check": "legacy-tooltip/internal/tooltip-base.ts _toggleVisibility markForCheck",
       "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "87a0cad6189d2ebae89f81e583baf49cce96148dda61fc97b2e2688b0de5d614",
+      "individual_proof": {
+        "proof_kind": "artifact-required-individual-behavior",
+        "diff_sha256": "87a0cad6189d2ebae89f81e583baf49cce96148dda61fc97b2e2688b0de5d614",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The owned Tooltip keeps explicit OnPush change detection. Its visibility transition updates the render classes and marks for check when the visibility value changes. Repeating show while visible leaves the change-detector call count unchanged.",
+        "reachable_behavior": {
+          "kind": "executed-owned-behavior",
+          "id": "tooltip-visibility-change-detection/01540bb924472fd22276b62a9d72b401a13bfe77"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "01540bb924472fd22276b62a9d72b401a13bfe77",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): Tooltip should mark for check when visibility changes (#29000)",
+        "final_disposition": "already-adapted",
+        "reason": "_toggleVisibility now markForCheck when _isVisible changes.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tooltip/internal/tooltip-base.ts _toggleVisibility markForCheck",
+        "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+        "recorded_at_utc": "2026-10-01T17:10:57Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      }
     },
     {
       "sha": "71297ad7ef74baa058607356692b8e955791c484",
@@ -146100,19 +146132,48 @@
       "files": [
         "src/material/tooltip/tooltip.ts"
       ],
-      "diff_sha256": "5b1b7efa0c696281aecf982d392f7b54addc3f3580bd78c311bede9227b662c4",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/cdcae54a471906dbccdfbe905520eea855bebc23.json",
+      "diff_sha256": "a873dfa9cd43285ebfb67386dd59bd0f259afa23ec6dcba2ddf26e5fedf714a3",
+      "evidence_report": "compatibility/rc/tooltip-owned-original-patches/cdcae54a471906dbccdfbe905520eea855bebc23.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-present",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tooltip/tooltip.ts changes `usePopover: true,`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+      "reason": "The legacy Tooltip creates its overlay without setting an explicit usePopover value. The current CDK uses the injected overlay preference in a browser with native support, including a false preference from the application. The legacy Tooltip retains its own attached panel and teardown lifecycle.",
+      "individual_proof": {
+        "proof_kind": "artifact-required-individual-behavior",
+        "diff_sha256": "a873dfa9cd43285ebfb67386dd59bd0f259afa23ec6dcba2ddf26e5fedf714a3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy Tooltip creates its overlay without setting an explicit usePopover value. The current CDK uses the injected overlay preference in a browser with native support, including a false preference from the application. The legacy Tooltip retains its own attached panel and teardown lifecycle.",
+        "reachable_behavior": {
+          "kind": "executed-owned-behavior",
+          "id": "tooltip-overlay-popover-preference/cdcae54a471906dbccdfbe905520eea855bebc23"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "cdcae54a471906dbccdfbe905520eea855bebc23",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tooltip): remove explicit usePopover (#32528)",
+        "files": [
+          "src/material/tooltip/tooltip.ts"
+        ],
+        "diff_sha256": "5b1b7efa0c696281aecf982d392f7b54addc3f3580bd78c311bede9227b662c4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/cdcae54a471906dbccdfbe905520eea855bebc23.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tooltip/tooltip.ts changes `usePopover: true,`. That line is not in the legacy sources. @angular/material/tooltip is exercised by projects/ngx-material-legacy/legacy-tooltip/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tooltip imported by projects/ngx-material-legacy/legacy-tooltip/public-api.ts"
+        }
       }
     },
     {

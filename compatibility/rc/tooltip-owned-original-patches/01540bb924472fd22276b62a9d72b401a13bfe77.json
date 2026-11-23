@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "sha": "01540bb924472fd22276b62a9d72b401a13bfe77",
+  "patch_file": "compatibility/rc/tooltip-owned-original-patches/01540bb924472fd22276b62a9d72b401a13bfe77.patch",
+  "diff_sha256": "87a0cad6189d2ebae89f81e583baf49cce96148dda61fc97b2e2688b0de5d614",
+  "upstream_paths": [
+    "src/material/tooltip/tooltip.ts"
+  ],
+  "source_member": {
+    "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+    "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+  },
+  "final_disposition": "already-adapted",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The owned Tooltip keeps explicit OnPush change detection. Its visibility transition updates the render classes and marks for check when the visibility value changes. Repeating show while visible leaves the change-detector call count unchanged.",
+  "individual_proof": {
+    "proof_kind": "artifact-required-individual-behavior",
+    "diff_sha256": "87a0cad6189d2ebae89f81e583baf49cce96148dda61fc97b2e2688b0de5d614",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The owned Tooltip keeps explicit OnPush change detection. Its visibility transition updates the render classes and marks for check when the visibility value changes. Repeating show while visible leaves the change-detector call count unchanged.",
+    "reachable_behavior": {
+      "kind": "executed-owned-behavior",
+      "id": "tooltip-visibility-change-detection/01540bb924472fd22276b62a9d72b401a13bfe77"
+    }
+  },
+  "prior_entry_canonical_sha256": "a4cfab5f22a4ce2b14f8b7f3215633643440ea971b75d20540ab62445b7651e6",
+  "hunks": [
+    {
+      "path": "src/material/tooltip/tooltip.ts",
+      "review": "The full upstream hunk adds one change-detector notification inside a visibility change guard. The same guard and call remain in the legacy component. The packed browser observes the actual OnPush component across show, repeat show and hide. The existing historical OnPush spec also covers opening and closing."
+    }
+  ]
+}

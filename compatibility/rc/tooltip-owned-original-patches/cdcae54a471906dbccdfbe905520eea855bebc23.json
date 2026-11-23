@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "sha": "cdcae54a471906dbccdfbe905520eea855bebc23",
+  "patch_file": "compatibility/rc/tooltip-owned-original-patches/cdcae54a471906dbccdfbe905520eea855bebc23.patch",
+  "diff_sha256": "a873dfa9cd43285ebfb67386dd59bd0f259afa23ec6dcba2ddf26e5fedf714a3",
+  "upstream_paths": [
+    "src/material/tooltip/tooltip.ts"
+  ],
+  "source_member": {
+    "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+    "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+  },
+  "final_disposition": "already-present",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The legacy Tooltip creates its overlay without setting an explicit usePopover value. The current CDK uses the injected overlay preference in a browser with native support, including a false preference from the application. The legacy Tooltip retains its own attached panel and teardown lifecycle.",
+  "individual_proof": {
+    "proof_kind": "artifact-required-individual-behavior",
+    "diff_sha256": "a873dfa9cd43285ebfb67386dd59bd0f259afa23ec6dcba2ddf26e5fedf714a3",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The legacy Tooltip creates its overlay without setting an explicit usePopover value. The current CDK uses the injected overlay preference in a browser with native support, including a false preference from the application. The legacy Tooltip retains its own attached panel and teardown lifecycle.",
+    "reachable_behavior": {
+      "kind": "executed-owned-behavior",
+      "id": "tooltip-overlay-popover-preference/cdcae54a471906dbccdfbe905520eea855bebc23"
+    }
+  },
+  "prior_entry_canonical_sha256": "2b7fb3ce4407fb39413315b1ee7f14c6a4cb7ed9610e1c19fae46a2613581f48",
+  "hunks": [
+    {
+      "path": "src/material/tooltip/tooltip.ts",
+      "review": "The complete upstream hunk removes the forced true value from modern Tooltip. The owned caller already leaves that value unset. The browser renders the packed legacy Tooltip through a public CDK Overlay service with an injected false preference, then verifies placement, lack of a popover attribute and close cleanup."
+    }
+  ]
+}
