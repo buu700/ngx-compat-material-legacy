@@ -38,7 +38,7 @@ function isolatedExpectedComputation(root,line,operation,input){
 }
 
 function mainSuccessor(root,peers){
- const path=join(root,'scripts/sass-aggregate-source-successor-v2.mjs'),raw=readFileSync(path),digest='76af116336b7c0669f32a9ca3caeaad17c32391da54e79fae1074cddf9e5026b';
+ const path=join(root,'scripts/sass-aggregate-source-successor-v2.mjs'),raw=readFileSync(path),digest='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981';
  if(expectedSha(raw)!==digest)throw Error('aggregate successor changed');
  const suffix="\nconst __root=process.argv[1],__input=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify({result:aggregateExpectedSuccessor(__root,'main',__input),sources:aggregateProjectedSources(__root)}));";
  const result=spawnSync(process.execPath,['--input-type=module','--eval',raw.toString('utf8')+suffix,root],{cwd:root,env:{PATH:toolPath,LANG:'C.UTF-8',LC_ALL:'C.UTF-8',TZ:'UTC'},input:JSON.stringify(expectedPlain(peers)),encoding:'utf8',timeout:150000,maxBuffer:20*1024*1024});

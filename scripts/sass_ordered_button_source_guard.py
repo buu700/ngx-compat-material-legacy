@@ -128,7 +128,7 @@ def _successors(line,rows):
         result[row['path']]=row['after']
     _continue_select_density_sources(result, names[2:], env)
     if (_ROOT/'scripts').is_symlink() or (_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').is_symlink():raise ValueError('linked successor helper')
-    if hashlib.sha256((_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').read_bytes()).hexdigest()!='76af116336b7c0669f32a9ca3caeaad17c32391da54e79fae1074cddf9e5026b':raise ValueError('successor helper changed')
+    if hashlib.sha256((_ROOT/'scripts/sass-aggregate-source-successor-v2.mjs').read_bytes()).hexdigest()!='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981':raise ValueError('successor helper changed')
     return result
 def _check(line):
     if Path(__file__).read_bytes()!=_SELF: raise ValueError('guard changed')
@@ -157,7 +157,7 @@ def _isolated_expected_computation(root,line,operation,value):
     if not __debug__:raise ValueError('assertions required')
     payload=_expected_plain(value)
     if line=='main' and operation=='ordered-aggregate-06':
-        path=Path(root)/'scripts/sass-aggregate-source-successor-v2.mjs';raw=path.read_bytes();digest='76af116336b7c0669f32a9ca3caeaad17c32391da54e79fae1074cddf9e5026b'
+        path=Path(root)/'scripts/sass-aggregate-source-successor-v2.mjs';raw=path.read_bytes();digest='75da8c16fd360283f556d267ee419be8d46d8ef516c6a58ad5e04278850f0981'
         if hashlib.sha256(raw).hexdigest()!=digest:raise ValueError('successor helper changed')
         node=_NODE
         if not node:raise ValueError('pinned Node unavailable')
