@@ -1,0 +1,1393 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Current source reviews for legacy modules and peer selectors",
+  "source_commit": "5a3e94a4097adfe8393380c617a34c3189b2bc13",
+  "status": "reviewed",
+  "source_conclusion_only": true,
+  "actual_native_packed_or_floor_qualified": false,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "af42dd6be9b094865ffcb3e7ad4aa03135ed6322",
+      "subject": "refactor(material/card): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "Modern MDC card declarations acquire standalone metadata and move from declarations to imports/exports; fixtures and public guard follow. Retain the owned historical card declarations, selectors and module, rather than importing the modern card component. The modern card harness in a test does not make the owned renderer inherited.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/card-module.ts",
+          "sha256": "61b34db8fc65cb49592fb5a5960a92cf78b9227ff493e6d99fed1d60e32a2c77",
+          "bytes": 1581
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+          "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214",
+          "bytes": 5440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/color.ts",
+          "sha256": "1236aca56df8cf1d6c78e6378650ffffeeffc954033f26811fbc715daea94bfc",
+          "bytes": 1888
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/disable-ripple.ts",
+          "sha256": "c2aae62682a0aac5ebe46fd0abb02011171049fc9560dd2f3510b1d23537dd53",
+          "bytes": 1211
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/error-state.ts",
+          "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+          "bytes": 2623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/index.ts",
+          "sha256": "888d6d1fe93953653e3137540115c6c3ed244cbdb8624c3016ced3c057bcd16d",
+          "bytes": 625
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/initialized.ts",
+          "sha256": "3206a21d7ae191d6ac761c4b52ba7f1485dd18c6c6cc684f294e3f95a5950625",
+          "bytes": 3061
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/internal/common-behaviors/tabindex.ts",
+          "sha256": "694a0680a4065648c832f39e6ad8e517be9b7bf8301abbdfc70fd45f9177d230",
+          "bytes": 1503
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-card/public-api.ts",
+          "sha256": "fbac5b639299be4e5f50fad108597972860c0193a6c79edd2091c15241319d46",
+          "bytes": 606
+        }
+      ],
+      "diff": "diff --git a/src/material/card/card.spec.ts b/src/material/card/card.spec.ts\nindex 9005a03831b62f2f869d2d0615fd8c1cb4641e8f..33c1e548c060795a93c9706089d780fd2380c4ba 100644\n--- a/src/material/card/card.spec.ts\n+++ b/src/material/card/card.spec.ts\n@@ -6,8 +6,7 @@ import {MatCard, MAT_CARD_CONFIG} from './card';\n describe('MDC-based MatCard', () => {\n   function createComponent<T>(component: Type<T>, providers: Provider[] = []): ComponentFixture<T> {\n     TestBed.configureTestingModule({\n-      imports: [MatCardModule],\n-      declarations: [component],\n+      imports: [MatCardModule, component],\n       providers,\n     }).compileComponents();\n \n@@ -49,6 +48,8 @@ describe('MDC-based MatCard', () => {\n \n @Component({\n   template: '<mat-card></mat-card>',\n+  standalone: true,\n+  imports: [MatCard],\n })\n class BasicCard {\n   @ViewChild(MatCard) card: MatCard;\ndiff --git a/src/material/card/card.ts b/src/material/card/card.ts\nindex 15afe8e991679dff8de2bd0e1e99f1de08023e1c..f615d77fd94ef079268dc65c408b6e08a27e1be6 100644\n--- a/src/material/card/card.ts\n+++ b/src/material/card/card.ts\n@@ -46,6 +46,7 @@ export const MAT_CARD_CONFIG = new InjectionToken<MatCardConfig>('MAT_CARD_CONFI\n   exportAs: 'matCard',\n   encapsulation: ViewEncapsulation.None,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n+  standalone: true,\n })\n export class MatCard {\n   @Input() appearance: MatCardAppearance;\n@@ -67,6 +68,7 @@ export class MatCard {\n @Directive({\n   selector: `mat-card-title, [mat-card-title], [matCardTitle]`,\n   host: {'class': 'mat-mdc-card-title'},\n+  standalone: true,\n })\n export class MatCardTitle {}\n \n@@ -81,6 +83,7 @@ export class MatCardTitle {}\n   encapsulation: ViewEncapsulation.None,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n   host: {'class': 'mat-mdc-card-title-group'},\n+  standalone: true,\n })\n export class MatCardTitleGroup {}\n \n@@ -94,6 +97,7 @@ export class MatCardTitleGroup {}\n @Directive({\n   selector: 'mat-card-content',\n   host: {'class': 'mat-mdc-card-content'},\n+  standalone: true,\n })\n export class MatCardContent {}\n \n@@ -107,6 +111,7 @@ export class MatCardContent {}\n @Directive({\n   selector: `mat-card-subtitle, [mat-card-subtitle], [matCardSubtitle]`,\n   host: {'class': 'mat-mdc-card-subtitle'},\n+  standalone: true,\n })\n export class MatCardSubtitle {}\n \n@@ -124,6 +129,7 @@ export class MatCardSubtitle {}\n     'class': 'mat-mdc-card-actions mdc-card__actions',\n     '[class.mat-mdc-card-actions-align-end]': 'align === \"end\"',\n   },\n+  standalone: true,\n })\n export class MatCardActions {\n   // TODO(jelbourn): deprecate `align` in favor of `actionPosition` or `actionAlignment`\n@@ -155,6 +161,7 @@ export class MatCardActions {\n   encapsulation: ViewEncapsulation.None,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n   host: {'class': 'mat-mdc-card-header'},\n+  standalone: true,\n })\n export class MatCardHeader {}\n \n@@ -168,6 +175,7 @@ export class MatCardHeader {}\n @Directive({\n   selector: 'mat-card-footer',\n   host: {'class': 'mat-mdc-card-footer'},\n+  standalone: true,\n })\n export class MatCardFooter {}\n \n@@ -187,6 +195,7 @@ export class MatCardFooter {}\n @Directive({\n   selector: '[mat-card-image], [matCardImage]',\n   host: {'class': 'mat-mdc-card-image mdc-card__media'},\n+  standalone: true,\n })\n export class MatCardImage {\n   // TODO(jelbourn): support `.mdc-card__media--square` and `.mdc-card__media--16-9`.\n@@ -196,6 +205,7 @@ export class MatCardImage {\n @Directive({\n   selector: '[mat-card-sm-image], [matCardImageSmall]',\n   host: {'class': 'mat-mdc-card-sm-image mdc-card__media'},\n+  standalone: true,\n })\n export class MatCardSmImage {}\n \n@@ -203,6 +213,7 @@ export class MatCardSmImage {}\n @Directive({\n   selector: '[mat-card-md-image], [matCardImageMedium]',\n   host: {'class': 'mat-mdc-card-md-image mdc-card__media'},\n+  standalone: true,\n })\n export class MatCardMdImage {}\n \n@@ -210,6 +221,7 @@ export class MatCardMdImage {}\n @Directive({\n   selector: '[mat-card-lg-image], [matCardImageLarge]',\n   host: {'class': 'mat-mdc-card-lg-image mdc-card__media'},\n+  standalone: true,\n })\n export class MatCardLgImage {}\n \n@@ -217,6 +229,7 @@ export class MatCardLgImage {}\n @Directive({\n   selector: '[mat-card-xl-image], [matCardImageXLarge]',\n   host: {'class': 'mat-mdc-card-xl-image mdc-card__media'},\n+  standalone: true,\n })\n export class MatCardXlImage {}\n \n@@ -232,5 +245,6 @@ export class MatCardXlImage {}\n @Directive({\n   selector: '[mat-card-avatar], [matCardAvatar]',\n   host: {'class': 'mat-mdc-card-avatar'},\n+  standalone: true,\n })\n export class MatCardAvatar {}\ndiff --git a/src/material/card/module.ts b/src/material/card/module.ts\nindex d968275de0ebebcfa0f65fcba059baa46a53fe8d..23a3c2fddae08d164c24266d6d8dbbc3dc6a8733 100644\n--- a/src/material/card/module.ts\n+++ b/src/material/card/module.ts\n@@ -44,8 +44,7 @@ const CARD_DIRECTIVES = [\n ];\n \n @NgModule({\n-  imports: [MatCommonModule, CommonModule],\n+  imports: [MatCommonModule, CommonModule, ...CARD_DIRECTIVES],\n   exports: [CARD_DIRECTIVES, MatCommonModule],\n-  declarations: CARD_DIRECTIVES,\n })\n export class MatCardModule {}\ndiff --git a/src/material/card/testing/card-harness.spec.ts b/src/material/card/testing/card-harness.spec.ts\nindex fb935a8518f535028cb4fd2f8b53c7362ad3d3b9..3ce6d2b7cf1cf537e789ff41a60caa4434b25e09 100644\n--- a/src/material/card/testing/card-harness.spec.ts\n+++ b/src/material/card/testing/card-harness.spec.ts\n@@ -11,8 +11,7 @@ describe('MatCardHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatCardModule],\n-      declarations: [CardHarnessTest],\n+      imports: [MatCardModule, CardHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(CardHarnessTest);\n@@ -124,6 +123,8 @@ describe('MatCardHarness', () => {\n         </mat-card-footer>\n       </mat-card>\n   `,\n+  standalone: true,\n+  imports: [MatCardModule],\n })\n class CardHarnessTest {}\n \ndiff --git a/tools/public_api_guard/material/card.md b/tools/public_api_guard/material/card.md\nindex 816a72fc971f07fd8a74b8dac32f0d94d611c53b..7015d29fa8edba032ff78bf6a2e5ff2529a34637 100644\n--- a/tools/public_api_guard/material/card.md\n+++ b/tools/public_api_guard/material/card.md\n@@ -5,8 +5,8 @@\n ```ts\n \n import * as i0 from '@angular/core';\n-import * as i2 from '@angular/material/core';\n-import * as i3 from '@angular/common';\n+import * as i1 from '@angular/material/core';\n+import * as i2 from '@angular/common';\n import { InjectionToken } from '@angular/core';\n \n // @public\n@@ -18,7 +18,7 @@ export class MatCard {\n     // (undocumented)\n     appearance: MatCardAppearance;\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatCard, \"mat-card\", [\"matCard\"], { \"appearance\": { \"alias\": \"appearance\"; \"required\": false; }; }, {}, never, [\"*\"], false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatCard, \"mat-card\", [\"matCard\"], { \"appearance\": { \"alias\": \"appearance\"; \"required\": false; }; }, {}, never, [\"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCard, [{ optional: true; }]>;\n }\n@@ -27,7 +27,7 @@ export class MatCard {\n export class MatCardActions {\n     align: 'start' | 'end';\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardActions, \"mat-card-actions\", [\"matCardActions\"], { \"align\": { \"alias\": \"align\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardActions, \"mat-card-actions\", [\"matCardActions\"], { \"align\": { \"alias\": \"align\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardActions, never>;\n }\n@@ -38,7 +38,7 @@ export type MatCardAppearance = 'outlined' | 'raised';\n // @public\n export class MatCardAvatar {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardAvatar, \"[mat-card-avatar], [matCardAvatar]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardAvatar, \"[mat-card-avatar], [matCardAvatar]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardAvatar, never>;\n }\n@@ -51,7 +51,7 @@ export interface MatCardConfig {\n // @public\n export class MatCardContent {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardContent, \"mat-card-content\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardContent, \"mat-card-content\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardContent, never>;\n }\n@@ -59,7 +59,7 @@ export class MatCardContent {\n // @public\n export class MatCardFooter {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardFooter, \"mat-card-footer\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardFooter, \"mat-card-footer\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardFooter, never>;\n }\n@@ -67,7 +67,7 @@ export class MatCardFooter {\n // @public\n export class MatCardHeader {\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatCardHeader, \"mat-card-header\", never, {}, {}, never, [\"[mat-card-avatar], [matCardAvatar]\", \"mat-card-title, mat-card-subtitle,\\n      [mat-card-title], [mat-card-subtitle],\\n      [matCardTitle], [matCardSubtitle]\", \"*\"], false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatCardHeader, \"mat-card-header\", never, {}, {}, never, [\"[mat-card-avatar], [matCardAvatar]\", \"mat-card-title, mat-card-subtitle,\\n      [mat-card-title], [mat-card-subtitle],\\n      [matCardTitle], [matCardSubtitle]\", \"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardHeader, never>;\n }\n@@ -75,7 +75,7 @@ export class MatCardHeader {\n // @public\n export class MatCardImage {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardImage, \"[mat-card-image], [matCardImage]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardImage, \"[mat-card-image], [matCardImage]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardImage, never>;\n }\n@@ -83,7 +83,7 @@ export class MatCardImage {\n // @public\n export class MatCardLgImage {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardLgImage, \"[mat-card-lg-image], [matCardImageLarge]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardLgImage, \"[mat-card-lg-image], [matCardImageLarge]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardLgImage, never>;\n }\n@@ -91,7 +91,7 @@ export class MatCardLgImage {\n // @public\n export class MatCardMdImage {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardMdImage, \"[mat-card-md-image], [matCardImageMedium]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardMdImage, \"[mat-card-md-image], [matCardImageMedium]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardMdImage, never>;\n }\n@@ -103,13 +103,13 @@ export class MatCardModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<MatCardModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<MatCardModule, [typeof i1.MatCard, typeof i1.MatCardActions, typeof i1.MatCardAvatar, typeof i1.MatCardContent, typeof i1.MatCardFooter, typeof i1.MatCardHeader, typeof i1.MatCardImage, typeof i1.MatCardLgImage, typeof i1.MatCardMdImage, typeof i1.MatCardSmImage, typeof i1.MatCardSubtitle, typeof i1.MatCardTitle, typeof i1.MatCardTitleGroup, typeof i1.MatCardXlImage], [typeof i2.MatCommonModule, typeof i3.CommonModule], [typeof i1.MatCard, typeof i1.MatCardActions, typeof i1.MatCardAvatar, typeof i1.MatCardContent, typeof i1.MatCardFooter, typeof i1.MatCardHeader, typeof i1.MatCardImage, typeof i1.MatCardLgImage, typeof i1.MatCardMdImage, typeof i1.MatCardSmImage, typeof i1.MatCardSubtitle, typeof i1.MatCardTitle, typeof i1.MatCardTitleGroup, typeof i1.MatCardXlImage, typeof i2.MatCommonModule]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<MatCardModule, never, [typeof i1.MatCommonModule, typeof i2.CommonModule, typeof i3.MatCard, typeof i3.MatCardActions, typeof i3.MatCardAvatar, typeof i3.MatCardContent, typeof i3.MatCardFooter, typeof i3.MatCardHeader, typeof i3.MatCardImage, typeof i3.MatCardLgImage, typeof i3.MatCardMdImage, typeof i3.MatCardSmImage, typeof i3.MatCardSubtitle, typeof i3.MatCardTitle, typeof i3.MatCardTitleGroup, typeof i3.MatCardXlImage], [typeof i3.MatCard, typeof i3.MatCardActions, typeof i3.MatCardAvatar, typeof i3.MatCardContent, typeof i3.MatCardFooter, typeof i3.MatCardHeader, typeof i3.MatCardImage, typeof i3.MatCardLgImage, typeof i3.MatCardMdImage, typeof i3.MatCardSmImage, typeof i3.MatCardSubtitle, typeof i3.MatCardTitle, typeof i3.MatCardTitleGroup, typeof i3.MatCardXlImage, typeof i1.MatCommonModule]>;\n }\n \n // @public\n export class MatCardSmImage {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardSmImage, \"[mat-card-sm-image], [matCardImageSmall]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardSmImage, \"[mat-card-sm-image], [matCardImageSmall]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardSmImage, never>;\n }\n@@ -117,7 +117,7 @@ export class MatCardSmImage {\n // @public\n export class MatCardSubtitle {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardSubtitle, \"mat-card-subtitle, [mat-card-subtitle], [matCardSubtitle]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardSubtitle, \"mat-card-subtitle, [mat-card-subtitle], [matCardSubtitle]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardSubtitle, never>;\n }\n@@ -125,7 +125,7 @@ export class MatCardSubtitle {\n // @public\n export class MatCardTitle {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardTitle, \"mat-card-title, [mat-card-title], [matCardTitle]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardTitle, \"mat-card-title, [mat-card-title], [matCardTitle]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardTitle, never>;\n }\n@@ -133,7 +133,7 @@ export class MatCardTitle {\n // @public\n export class MatCardTitleGroup {\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatCardTitleGroup, \"mat-card-title-group\", never, {}, {}, never, [\"mat-card-title, mat-card-subtitle,\\n      [mat-card-title], [mat-card-subtitle],\\n      [matCardTitle], [matCardSubtitle]\", \"[mat-card-image], [matCardImage],\\n                    [mat-card-sm-image], [matCardImageSmall],\\n                    [mat-card-md-image], [matCardImageMedium],\\n                    [mat-card-lg-image], [matCardImageLarge],\\n                    [mat-card-xl-image], [matCardImageXLarge]\", \"*\"], false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatCardTitleGroup, \"mat-card-title-group\", never, {}, {}, never, [\"mat-card-title, mat-card-subtitle,\\n      [mat-card-title], [mat-card-subtitle],\\n      [matCardTitle], [matCardSubtitle]\", \"[mat-card-image], [matCardImage],\\n                    [mat-card-sm-image], [matCardImageSmall],\\n                    [mat-card-md-image], [matCardImageMedium],\\n                    [mat-card-lg-image], [matCardImageLarge],\\n                    [mat-card-xl-image], [matCardImageXLarge]\", \"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardTitleGroup, never>;\n }\n@@ -141,7 +141,7 @@ export class MatCardTitleGroup {\n // @public\n export class MatCardXlImage {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardXlImage, \"[mat-card-xl-image], [matCardImageXLarge]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCardXlImage, \"[mat-card-xl-image], [matCardImageXLarge]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCardXlImage, never>;\n }\n",
+      "diff_sha256": "5df29988d410d6ef4b20efcdf9059ec2d7ac7d1e0b38a3fb967ef10fb05578d9",
+      "original_hunk_count": 34,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-owned-metadata-main-v1/af42dd6be9b094865ffcb3e7ad4aa03135ed6322.json",
+        "sha256": "fcc9a100ca3c5a347053ceab9522e569f2cf235c34c100309bc29aa5cf7ab3f9",
+        "bytes": 23685
+      },
+      "changed_sources": [
+        {
+          "before_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+            "sha256": "2e2c16ba865b712214e0d51a739fd01e20af819e65065e2b99b55cc1433208ad",
+            "bytes": 5279
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+            "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214",
+            "bytes": 5440
+          },
+          "diff_sha256": "c854d3ee28b6049ab13b179e9f1493ca278c45f9c7c22b0ccd7f80153d6620cd",
+          "diff_bytes": 1055,
+          "scope": "The class now resolves the owned legacy animation mode in its existing constructor. The historical card selectors and NgModule declarations remain the owned surface."
+        }
+      ]
+    },
+    {
+      "sha": "824e035e64eeab825c24c7e74e05702fbe2fe8fa",
+      "subject": "refactor(material/checkbox): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The modern checkbox and its required validator become standalone, ripple and module metadata move, and fixtures and public guard change; the TODO is non-operative. Retain the owned checkbox and local required-validator directive with its NG_VALIDATORS multi provider, selector and aliases. That directive extends the public Forms CheckboxRequiredValidator; checkbox option types and default token are peer public exports, not the modern component metadata.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox-module.ts",
+          "sha256": "a1dfbaa86342a3876d3d22dcd4380d8379e85a4e046a8b2be156b6a7b48ce6d5",
+          "bytes": 907
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "bytes": 5636
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+          "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+          "bytes": 16642
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-required-validator.ts",
+          "sha256": "88f2ea043de50069c4abb38c9e53c884d9f3973a71766ba27d0695897734f019",
+          "bytes": 1071
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/color.ts",
+          "sha256": "1236aca56df8cf1d6c78e6378650ffffeeffc954033f26811fbc715daea94bfc",
+          "bytes": 1888
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/disable-ripple.ts",
+          "sha256": "c2aae62682a0aac5ebe46fd0abb02011171049fc9560dd2f3510b1d23537dd53",
+          "bytes": 1211
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/error-state.ts",
+          "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+          "bytes": 2623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/index.ts",
+          "sha256": "888d6d1fe93953653e3137540115c6c3ed244cbdb8624c3016ced3c057bcd16d",
+          "bytes": 625
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/initialized.ts",
+          "sha256": "3206a21d7ae191d6ac761c4b52ba7f1485dd18c6c6cc684f294e3f95a5950625",
+          "bytes": 3061
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/common-behaviors/tabindex.ts",
+          "sha256": "694a0680a4065648c832f39e6ad8e517be9b7bf8301abbdfc70fd45f9177d230",
+          "bytes": 1503
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/owned-transition-state.ts",
+          "sha256": "ffa33cd647c3cede4b576c6fdc77bc4177a2fdfca0e28f67d96301e95965607a",
+          "bytes": 739
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/public-api.ts",
+          "sha256": "ee7d7028843ce1ea3da51a5253501a2fe7304d6ea51cfde777c97d9eb69b823b",
+          "bytes": 1269
+        }
+      ],
+      "diff": "diff --git a/src/material/checkbox/checkbox-required-validator.ts b/src/material/checkbox/checkbox-required-validator.ts\nindex c567302aee7460d5d2ca48c37439afb5444fb193..9b2fc07be65228d566a1ddee6ec9fced18cefce0 100644\n--- a/src/material/checkbox/checkbox-required-validator.ts\n+++ b/src/material/checkbox/checkbox-required-validator.ts\n@@ -15,6 +15,8 @@ export const MAT_CHECKBOX_REQUIRED_VALIDATOR: Provider = {\n   multi: true,\n };\n \n+// TODO(crisbeto): this should be deprecated and moved into `MatCheckbox`.\n+\n /**\n  * Validator for Material checkbox's required attribute in template-driven checkbox.\n  * Current CheckboxRequiredValidator only work with `input type=checkbox` and does not\n@@ -24,5 +26,6 @@ export const MAT_CHECKBOX_REQUIRED_VALIDATOR: Provider = {\n   selector: `mat-checkbox[required][formControlName],\n              mat-checkbox[required][formControl], mat-checkbox[required][ngModel]`,\n   providers: [MAT_CHECKBOX_REQUIRED_VALIDATOR],\n+  standalone: true,\n })\n export class MatCheckboxRequiredValidator extends CheckboxRequiredValidator {}\ndiff --git a/src/material/checkbox/checkbox.spec.ts b/src/material/checkbox/checkbox.spec.ts\nindex ebb3a432124838389c1886d831d8294b03e2dfcd..930aa98a05255a5110c6b007844c8bfa77c1f718 100644\n--- a/src/material/checkbox/checkbox.spec.ts\n+++ b/src/material/checkbox/checkbox.spec.ts\n@@ -1,4 +1,4 @@\n-import {dispatchFakeEvent} from '../../cdk/testing/private';\n+import {dispatchFakeEvent} from '@angular/cdk/testing/private';\n import {ChangeDetectionStrategy, Component, DebugElement, Type} from '@angular/core';\n import {ComponentFixture, fakeAsync, flush, flushMicrotasks, TestBed} from '@angular/core/testing';\n import {ThemePalette} from '@angular/material/core';\n@@ -10,15 +10,15 @@ import {\n   MatCheckbox,\n   MatCheckboxChange,\n   MatCheckboxModule,\n+  MatCheckboxRequiredValidator,\n } from './index';\n \n describe('MDC-based MatCheckbox', () => {\n   let fixture: ComponentFixture<any>;\n \n-  function createComponent<T>(componentType: Type<T>, extraDeclarations: Type<any>[] = []) {\n+  function createComponent<T>(componentType: Type<T>) {\n     TestBed.configureTestingModule({\n-      imports: [MatCheckboxModule, FormsModule, ReactiveFormsModule],\n-      declarations: [componentType, ...extraDeclarations],\n+      imports: [MatCheckboxModule, FormsModule, ReactiveFormsModule, componentType],\n     }).compileComponents();\n \n     return TestBed.createComponent<T>(componentType);\n@@ -526,8 +526,7 @@ describe('MDC-based MatCheckbox', () => {\n       beforeEach(() => {\n         TestBed.resetTestingModule();\n         TestBed.configureTestingModule({\n-          imports: [MatCheckboxModule, FormsModule, ReactiveFormsModule],\n-          declarations: [SingleCheckbox],\n+          imports: [MatCheckboxModule, FormsModule, ReactiveFormsModule, SingleCheckbox],\n           providers: [{provide: MAT_CHECKBOX_DEFAULT_OPTIONS, useValue: {clickAction: 'check'}}],\n         });\n \n@@ -558,8 +557,7 @@ describe('MDC-based MatCheckbox', () => {\n       beforeEach(() => {\n         TestBed.resetTestingModule();\n         TestBed.configureTestingModule({\n-          imports: [MatCheckboxModule, FormsModule, ReactiveFormsModule],\n-          declarations: [SingleCheckbox],\n+          imports: [MatCheckboxModule, FormsModule, ReactiveFormsModule, SingleCheckbox],\n           providers: [{provide: MAT_CHECKBOX_DEFAULT_OPTIONS, useValue: {clickAction: 'noop'}}],\n         });\n \n@@ -1022,8 +1020,7 @@ describe('MatCheckboxDefaultOptions', () => {\n   describe('when MAT_CHECKBOX_DEFAULT_OPTIONS overridden', () => {\n     function configure(defaults: MatCheckboxDefaultOptions) {\n       TestBed.configureTestingModule({\n-        imports: [MatCheckboxModule, FormsModule],\n-        declarations: [SingleCheckbox, SingleCheckbox],\n+        imports: [MatCheckboxModule, FormsModule, SingleCheckbox, SingleCheckbox],\n         providers: [{provide: MAT_CHECKBOX_DEFAULT_OPTIONS, useValue: defaults}],\n       });\n \n@@ -1078,6 +1075,8 @@ describe('MatCheckboxDefaultOptions', () => {\n       Simple checkbox\n     </mat-checkbox>\n   </div>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n })\n class SingleCheckbox {\n   labelPos: 'before' | 'after' = 'after';\n@@ -1100,6 +1099,8 @@ class SingleCheckbox {\n @Component({\n   template: `<mat-checkbox [required]=\"isRequired\" [(ngModel)]=\"isGood\"\n                            [disabled]=\"isDisabled\">Be good</mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox, MatCheckboxRequiredValidator, FormsModule],\n })\n class CheckboxWithNgModel {\n   isGood: boolean = false;\n@@ -1110,6 +1111,8 @@ class CheckboxWithNgModel {\n @Component({\n   template: `<mat-checkbox [required]=\"isRequired\" [(ngModel)]=\"isGood\">Be good</mat-checkbox>`,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n+  standalone: true,\n+  imports: [MatCheckbox, FormsModule],\n })\n class CheckboxWithNgModelAndOnPush extends CheckboxWithNgModel {}\n \n@@ -1119,6 +1122,8 @@ class CheckboxWithNgModelAndOnPush extends CheckboxWithNgModel {}\n     <mat-checkbox>Option 1</mat-checkbox>\n     <mat-checkbox>Option 2</mat-checkbox>\n   `,\n+  standalone: true,\n+  imports: [MatCheckbox],\n })\n class MultipleCheckboxes {}\n \n@@ -1129,6 +1134,8 @@ class MultipleCheckboxes {}\n         [tabIndex]=\"customTabIndex\"\n         [disabled]=\"isDisabled\">\n     </mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n })\n class CheckboxWithTabIndex {\n   customTabIndex: number = 7;\n@@ -1136,46 +1143,78 @@ class CheckboxWithTabIndex {\n }\n \n /** Simple test component with an aria-label set. */\n-@Component({template: `<mat-checkbox aria-label=\"Super effective\"></mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox aria-label=\"Super effective\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n+})\n class CheckboxWithAriaLabel {}\n \n /** Simple test component with an aria-label set. */\n-@Component({template: `<mat-checkbox aria-labelledby=\"some-id\"></mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox aria-labelledby=\"some-id\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n+})\n class CheckboxWithAriaLabelledby {}\n \n /** Simple test component with an aria-describedby set. */\n @Component({\n   template: `<mat-checkbox aria-describedby=\"some-id\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n })\n class CheckboxWithAriaDescribedby {}\n \n /** Simple test component with name attribute */\n-@Component({template: `<mat-checkbox name=\"test-name\"></mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox name=\"test-name\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n+})\n class CheckboxWithNameAttribute {}\n \n /** Simple test component with change event */\n-@Component({template: `<mat-checkbox (change)=\"lastEvent = $event\"></mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox (change)=\"lastEvent = $event\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n+})\n class CheckboxWithChangeEvent {\n   lastEvent: MatCheckboxChange;\n }\n \n /** Test component with reactive forms */\n-@Component({template: `<mat-checkbox [formControl]=\"formControl\"></mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox [formControl]=\"formControl\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox, ReactiveFormsModule],\n+})\n class CheckboxWithFormControl {\n   formControl = new FormControl(false);\n }\n \n /** Test component without label */\n-@Component({template: `<mat-checkbox>{{ label }}</mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox>{{ label }}</mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n+})\n class CheckboxWithoutLabel {\n   label: string;\n }\n \n /** Test component with the native tabindex attribute. */\n-@Component({template: `<mat-checkbox tabindex=\"5\"></mat-checkbox>`})\n+@Component({\n+  template: `<mat-checkbox tabindex=\"5\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n+})\n class CheckboxWithTabindexAttr {}\n \n @Component({\n   template: `<mat-checkbox aria-label=\"Checkbox\" aria-labelledby=\"something\"></mat-checkbox>`,\n+  standalone: true,\n+  imports: [MatCheckbox],\n })\n class CheckboxWithStaticAriaAttributes {}\ndiff --git a/src/material/checkbox/checkbox.ts b/src/material/checkbox/checkbox.ts\nindex 44836988ec230c8a8029f5347495a6b095ed3a9e..6e9eb06ea7a0a9290f5eed728373394315ceff90 100644\n--- a/src/material/checkbox/checkbox.ts\n+++ b/src/material/checkbox/checkbox.ts\n@@ -91,6 +91,8 @@ const defaults = MAT_CHECKBOX_DEFAULT_OPTIONS_FACTORY();\n   exportAs: 'matCheckbox',\n   encapsulation: ViewEncapsulation.None,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n+  standalone: true,\n+  imports: [MatRipple],\n })\n export class MatCheckbox implements AfterViewInit, ControlValueAccessor, FocusableOption {\n   /** Focuses the checkbox. */\ndiff --git a/src/material/checkbox/module.ts b/src/material/checkbox/module.ts\nindex 9c4247f17c1c88f32b2b3b26674a68f561b77f0d..6c74980833b3b83474e06c716a72d8778fd4159f 100644\n--- a/src/material/checkbox/module.ts\n+++ b/src/material/checkbox/module.ts\n@@ -13,14 +13,13 @@ import {MatCheckboxRequiredValidator} from './checkbox-required-validator';\n \n /** This module is used by both original and MDC-based checkbox implementations. */\n @NgModule({\n+  imports: [MatCheckboxRequiredValidator],\n   exports: [MatCheckboxRequiredValidator],\n-  declarations: [MatCheckboxRequiredValidator],\n })\n export class _MatCheckboxRequiredValidatorModule {}\n \n @NgModule({\n-  imports: [MatCommonModule, MatRippleModule, _MatCheckboxRequiredValidatorModule],\n+  imports: [MatCommonModule, MatRippleModule, _MatCheckboxRequiredValidatorModule, MatCheckbox],\n   exports: [MatCheckbox, MatCommonModule, _MatCheckboxRequiredValidatorModule],\n-  declarations: [MatCheckbox],\n })\n export class MatCheckboxModule {}\ndiff --git a/src/material/checkbox/testing/checkbox-harness.spec.ts b/src/material/checkbox/testing/checkbox-harness.spec.ts\nindex b0f1dc4edf72ef6d68a535e278313b29a43650aa..9875ebd07721be922fa47e5d43669fdf92acbb0d 100644\n--- a/src/material/checkbox/testing/checkbox-harness.spec.ts\n+++ b/src/material/checkbox/testing/checkbox-harness.spec.ts\n@@ -12,8 +12,7 @@ describe('MatCheckboxHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatCheckboxModule, ReactiveFormsModule],\n-      declarations: [CheckboxHarnessTest],\n+      imports: [MatCheckboxModule, ReactiveFormsModule, CheckboxHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(CheckboxHarnessTest);\n@@ -68,9 +67,8 @@ describe('MatCheckboxHarness', () => {\n   });\n \n   it('should get indeterminate state', async () => {\n-    const [checkedCheckbox, indeterminateCheckbox] = await loader.getAllHarnesses(\n-      MatCheckboxHarness,\n-    );\n+    const [checkedCheckbox, indeterminateCheckbox] =\n+      await loader.getAllHarnesses(MatCheckboxHarness);\n     expect(await checkedCheckbox.isIndeterminate()).toBe(false);\n     expect(await indeterminateCheckbox.isIndeterminate()).toBe(true);\n   });\n@@ -186,6 +184,8 @@ describe('MatCheckboxHarness', () => {\n     </mat-checkbox>\n     <span id=\"second-label\">Second checkbox</span>\n   `,\n+  standalone: true,\n+  imports: [MatCheckboxModule, ReactiveFormsModule],\n })\n class CheckboxHarnessTest {\n   ctrl = new FormControl(true);\ndiff --git a/tools/public_api_guard/material/checkbox.md b/tools/public_api_guard/material/checkbox.md\nindex 8d28873758d5cb0a28fc2302df4f4e9396ee8ef9..5f2fb0ed6a123d8dfbc46ec4f385b3c62d50015e 100644\n--- a/tools/public_api_guard/material/checkbox.md\n+++ b/tools/public_api_guard/material/checkbox.md\n@@ -12,7 +12,7 @@ import { ElementRef } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n import { FocusableOption } from '@angular/cdk/a11y';\n import * as i0 from '@angular/core';\n-import * as i3 from '@angular/material/core';\n+import * as i2 from '@angular/material/core';\n import { InjectionToken } from '@angular/core';\n import { MatRipple } from '@angular/material/core';\n import { NgZone } from '@angular/core';\n@@ -112,7 +112,7 @@ export class MatCheckbox implements AfterViewInit, ControlValueAccessor, Focusab\n     // (undocumented)\n     writeValue(value: any): void;\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatCheckbox, \"mat-checkbox\", [\"matCheckbox\"], { \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"id\": { \"alias\": \"id\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"indeterminate\": { \"alias\": \"indeterminate\"; \"required\": false; }; }, { \"change\": \"change\"; \"indeterminateChange\": \"indeterminateChange\"; }, never, [\"*\"], false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatCheckbox, \"mat-checkbox\", [\"matCheckbox\"], { \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"id\": { \"alias\": \"id\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"indeterminate\": { \"alias\": \"indeterminate\"; \"required\": false; }; }, { \"change\": \"change\"; \"indeterminateChange\": \"indeterminateChange\"; }, never, [\"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCheckbox, [null, null, null, { attribute: \"tabindex\"; }, { optional: true; }, { optional: true; }]>;\n }\n@@ -139,13 +139,13 @@ export class MatCheckboxModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<MatCheckboxModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<MatCheckboxModule, [typeof i2.MatCheckbox], [typeof i3.MatCommonModule, typeof i3.MatRippleModule, typeof _MatCheckboxRequiredValidatorModule], [typeof i2.MatCheckbox, typeof i3.MatCommonModule, typeof _MatCheckboxRequiredValidatorModule]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<MatCheckboxModule, never, [typeof i2.MatCommonModule, typeof i2.MatRippleModule, typeof _MatCheckboxRequiredValidatorModule, typeof i3.MatCheckbox], [typeof i3.MatCheckbox, typeof i2.MatCommonModule, typeof _MatCheckboxRequiredValidatorModule]>;\n }\n \n // @public\n export class MatCheckboxRequiredValidator extends CheckboxRequiredValidator {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCheckboxRequiredValidator, \"mat-checkbox[required][formControlName],             mat-checkbox[required][formControl], mat-checkbox[required][ngModel]\", never, {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatCheckboxRequiredValidator, \"mat-checkbox[required][formControlName],             mat-checkbox[required][formControl], mat-checkbox[required][ngModel]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCheckboxRequiredValidator, never>;\n }\n@@ -157,7 +157,7 @@ export class _MatCheckboxRequiredValidatorModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<_MatCheckboxRequiredValidatorModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<_MatCheckboxRequiredValidatorModule, [typeof i1.MatCheckboxRequiredValidator], never, [typeof i1.MatCheckboxRequiredValidator]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<_MatCheckboxRequiredValidatorModule, never, [typeof i1.MatCheckboxRequiredValidator], [typeof i1.MatCheckboxRequiredValidator]>;\n }\n \n // @public\n",
+      "diff_sha256": "4f594c9ad29ff217bffcaf4c82b9af4f54e558b1289de6a7e661ff14624683fc",
+      "original_hunk_count": 22,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-owned-metadata-main-v1/824e035e64eeab825c24c7e74e05702fbe2fe8fa.json",
+        "sha256": "9f68d2eadc3c175d119e4d341498e6c79d899764740e7c7cb69783c91ecb4afc",
+        "bytes": 24182
+      },
+      "changed_sources": [
+        {
+          "before_commit": "85dbd48cceafa17d3e2923d08999d22b63212414",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "774db12b55590d631d0a69c68a9aa7289adf600ac3fe62e288dd22fcf3c86766",
+            "bytes": 5525
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          "diff_sha256": "2700891bb519c45a5148ab569ffeb3c2f79898371dc5acecfabfde3c9e29d636",
+          "diff_bytes": 1411,
+          "scope": "The owned optional animation token and its resolver feed the existing checkbox base constructor. The legacy checkbox selector, required validator and module declaration remain in place."
+        }
+      ]
+    },
+    {
+      "sha": "8bc38ae9d49ec8839629f161521563d34acaacb6",
+      "subject": "refactor(material/progress-bar): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The modern progress bar standalone conversion changes component/module metadata, fixtures and public guard. Retain the distinct owned bar and local location token; its local options export aliases the public peer default-options token, and peer public animation-end and mode types do not supply the owned renderer. No animation or style equivalence is asserted.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/color.ts",
+          "sha256": "1236aca56df8cf1d6c78e6378650ffffeeffc954033f26811fbc715daea94bfc",
+          "bytes": 1888
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/disable-ripple.ts",
+          "sha256": "c2aae62682a0aac5ebe46fd0abb02011171049fc9560dd2f3510b1d23537dd53",
+          "bytes": 1211
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/error-state.ts",
+          "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+          "bytes": 2623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/index.ts",
+          "sha256": "888d6d1fe93953653e3137540115c6c3ed244cbdb8624c3016ced3c057bcd16d",
+          "bytes": 625
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/initialized.ts",
+          "sha256": "3206a21d7ae191d6ac761c4b52ba7f1485dd18c6c6cc684f294e3f95a5950625",
+          "bytes": 3061
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/common-behaviors/tabindex.ts",
+          "sha256": "694a0680a4065648c832f39e6ad8e517be9b7bf8301abbdfc70fd45f9177d230",
+          "bytes": 1503
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/progress-bar-defaults.ts",
+          "sha256": "4d4b8301985a5fc14e8b71d05b51616d4791960f05dc5d8d1f7cf8dba2245297",
+          "bytes": 1011
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/internal/progress-bar-location.ts",
+          "sha256": "5a4c922b79216263125ce5dca54cee8fbcc07a8950f42aad51883c35383288cf",
+          "bytes": 1304
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar-module.ts",
+          "sha256": "5ec2fbe0ae38f8b5c86ae7ca476abb471dc0aeb86f198dd1962d1f6c6459760b",
+          "bytes": 671
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+          "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+          "bytes": 7735
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-bar/public-api.ts",
+          "sha256": "1410e0ce79d9a9ea765dc2f5da373c32ff422eec680be3494cb5a52050fd8841",
+          "bytes": 964
+        }
+      ],
+      "diff": "diff --git a/src/material/progress-bar/module.ts b/src/material/progress-bar/module.ts\nindex 7ae0b60a14aceb6c64384b7a74084565b71342fa..9503e34ea866fa2b189c6008a7a867760732bec2 100644\n--- a/src/material/progress-bar/module.ts\n+++ b/src/material/progress-bar/module.ts\n@@ -11,7 +11,7 @@ import {MatCommonModule} from '@angular/material/core';\n import {MatProgressBar} from './progress-bar';\n \n @NgModule({\n+  imports: [MatProgressBar],\n   exports: [MatProgressBar, MatCommonModule],\n-  declarations: [MatProgressBar],\n })\n export class MatProgressBarModule {}\ndiff --git a/src/material/progress-bar/progress-bar.spec.ts b/src/material/progress-bar/progress-bar.spec.ts\nindex 22c9681160358ba3180521641d179c776f90b062..028fc6be2848f65a66b7d280ebc206c54308236a 100644\n--- a/src/material/progress-bar/progress-bar.spec.ts\n+++ b/src/material/progress-bar/progress-bar.spec.ts\n@@ -1,7 +1,7 @@\n import {TestBed, ComponentFixture} from '@angular/core/testing';\n import {ApplicationRef, Component, DebugElement, Provider, Type} from '@angular/core';\n import {By} from '@angular/platform-browser';\n-import {dispatchFakeEvent} from '../../cdk/testing/private';\n+import {dispatchFakeEvent} from '@angular/cdk/testing/private';\n import {MatProgressBarModule, MAT_PROGRESS_BAR_DEFAULT_OPTIONS} from './index';\n import {MatProgressBar} from './progress-bar';\n \n@@ -11,8 +11,7 @@ describe('MDC-based MatProgressBar', () => {\n     providers: Provider[] = [],\n   ): ComponentFixture<T> {\n     TestBed.configureTestingModule({\n-      imports: [MatProgressBarModule],\n-      declarations: [componentType],\n+      imports: [MatProgressBarModule, componentType],\n       providers,\n     }).compileComponents();\n \n@@ -329,8 +328,16 @@ describe('MDC-based MatProgressBar', () => {\n   });\n });\n \n-@Component({template: '<mat-progress-bar></mat-progress-bar>'})\n+@Component({\n+  template: '<mat-progress-bar></mat-progress-bar>',\n+  standalone: true,\n+  imports: [MatProgressBar],\n+})\n class BasicProgressBar {}\n \n-@Component({template: '<mat-progress-bar mode=\"buffer\"></mat-progress-bar>'})\n+@Component({\n+  template: '<mat-progress-bar mode=\"buffer\"></mat-progress-bar>',\n+  standalone: true,\n+  imports: [MatProgressBar],\n+})\n class BufferProgressBar {}\ndiff --git a/src/material/progress-bar/progress-bar.ts b/src/material/progress-bar/progress-bar.ts\nindex 33f6c563cc5f5d081f123a5a792f37859a6f4565..a5635371a4aa6f20105ff98a9681e57a294c0e32 100644\n--- a/src/material/progress-bar/progress-bar.ts\n+++ b/src/material/progress-bar/progress-bar.ts\n@@ -101,6 +101,7 @@ export type ProgressBarMode = 'determinate' | 'indeterminate' | 'buffer' | 'quer\n   styleUrls: ['progress-bar.css'],\n   changeDetection: ChangeDetectionStrategy.OnPush,\n   encapsulation: ViewEncapsulation.None,\n+  standalone: true,\n })\n export class MatProgressBar implements AfterViewInit, OnDestroy {\n   constructor(\ndiff --git a/src/material/progress-bar/testing/progress-bar-harness.spec.ts b/src/material/progress-bar/testing/progress-bar-harness.spec.ts\nindex 32b60030ee11be22d22ca098823b7db375f7ff73..a4ba868d48daa03b803384668301f7c15f78366c 100644\n--- a/src/material/progress-bar/testing/progress-bar-harness.spec.ts\n+++ b/src/material/progress-bar/testing/progress-bar-harness.spec.ts\n@@ -11,8 +11,7 @@ describe('MatProgressBarHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatProgressBarModule],\n-      declarations: [ProgressBarHarnessTest],\n+      imports: [MatProgressBarModule, ProgressBarHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(ProgressBarHarnessTest);\n@@ -45,6 +44,8 @@ describe('MatProgressBarHarness', () => {\n     <mat-progress-bar mode=\"determinate\" [value]=\"value\"></mat-progress-bar>\n     <mat-progress-bar mode=\"indeterminate\"></mat-progress-bar>\n   `,\n+  standalone: true,\n+  imports: [MatProgressBarModule],\n })\n class ProgressBarHarnessTest {\n   value: number;\ndiff --git a/tools/public_api_guard/material/progress-bar.md b/tools/public_api_guard/material/progress-bar.md\nindex 9ebf1bbe1c4c5895b16ddddc7d40611a4d74aa59..7cb34a64da1e6d12e98d3e32ca8fa754675d9d1e 100644\n--- a/tools/public_api_guard/material/progress-bar.md\n+++ b/tools/public_api_guard/material/progress-bar.md\n@@ -53,7 +53,7 @@ export class MatProgressBar implements AfterViewInit, OnDestroy {\n     get value(): number;\n     set value(v: number);\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatProgressBar, \"mat-progress-bar\", [\"matProgressBar\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"bufferValue\": { \"alias\": \"bufferValue\"; \"required\": false; }; \"mode\": { \"alias\": \"mode\"; \"required\": false; }; }, { \"animationEnd\": \"animationEnd\"; }, never, never, false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatProgressBar, \"mat-progress-bar\", [\"matProgressBar\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"bufferValue\": { \"alias\": \"bufferValue\"; \"required\": false; }; \"mode\": { \"alias\": \"mode\"; \"required\": false; }; }, { \"animationEnd\": \"animationEnd\"; }, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatProgressBar, [null, null, null, { optional: true; }, { optional: true; }]>;\n }\n@@ -77,7 +77,7 @@ export class MatProgressBarModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<MatProgressBarModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<MatProgressBarModule, [typeof i1.MatProgressBar], never, [typeof i1.MatProgressBar, typeof i2.MatCommonModule]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<MatProgressBarModule, never, [typeof i1.MatProgressBar], [typeof i1.MatProgressBar, typeof i2.MatCommonModule]>;\n }\n \n // @public\n",
+      "diff_sha256": "93db7285ba3a27b4ddce2b372d3c593dd5273e2ae1f2f1955ca8ea1a070f2c16",
+      "original_hunk_count": 9,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-owned-metadata-main-v1/8bc38ae9d49ec8839629f161521563d34acaacb6.json",
+        "sha256": "142878860b4d9666af413496f4568742c6405fdfddcbbc5760f771ed1c31e8c6",
+        "bytes": 14289
+      },
+      "changed_sources": [
+        {
+          "before_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "815ce6bcc47f7218ee8cc175c84327829c7778ab429fc8b5e137a783e5d7aa3b",
+            "bytes": 7572
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          },
+          "diff_sha256": "d850f29b1f2980b9909dcaa99422c29ec59684e9e26a181ca87d990991d36fef",
+          "diff_bytes": 2067,
+          "scope": "The component normalizes the owned animation token before calculating its local no-op flag. The legacy declaration, progress-bar selector and location token retain their existing ownership."
+        }
+      ]
+    },
+    {
+      "sha": "36b4f18dd7ebe5e7d4efb661a9cdf99f30ceb852",
+      "subject": "refactor(material/progress-spinner): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The modern spinner standalone conversion adds NgTemplateOutlet and changes module, fixture and guard metadata. Retain the owned spinner declaration, two selectors and same-class alias. The public peer options token and types remain delegated while the defaults factory is locally owned; this does not establish modern component inheritance.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/color.ts",
+          "sha256": "1236aca56df8cf1d6c78e6378650ffffeeffc954033f26811fbc715daea94bfc",
+          "bytes": 1888
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/disable-ripple.ts",
+          "sha256": "c2aae62682a0aac5ebe46fd0abb02011171049fc9560dd2f3510b1d23537dd53",
+          "bytes": 1211
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/error-state.ts",
+          "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+          "bytes": 2623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/index.ts",
+          "sha256": "888d6d1fe93953653e3137540115c6c3ed244cbdb8624c3016ced3c057bcd16d",
+          "bytes": 625
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/initialized.ts",
+          "sha256": "3206a21d7ae191d6ac761c4b52ba7f1485dd18c6c6cc684f294e3f95a5950625",
+          "bytes": 3061
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-behaviors/tabindex.ts",
+          "sha256": "694a0680a4065648c832f39e6ad8e517be9b7bf8301abbdfc70fd45f9177d230",
+          "bytes": 1503
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/internal/progress-spinner-defaults.ts",
+          "sha256": "790fe17044a5ea62cbc0a931bd932efcb2e8f71c51a02111840789f544ef5a5c",
+          "bytes": 691
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner-module.ts",
+          "sha256": "dd534b997529760f2682c06c6bd8b9055013aaafbb6335ddbf185ef2753fd36a",
+          "bytes": 690
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+          "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+          "bytes": 12896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts",
+          "sha256": "65b6f439754da93a72a67de0bd544a33c23075c1429b26baa54fb78dc33a03a3",
+          "bytes": 1076
+        }
+      ],
+      "diff": "diff --git a/src/material/progress-spinner/module.ts b/src/material/progress-spinner/module.ts\nindex 704bd25b9518a2399b874c6a44f20b74c0e957a2..dd8577ffdb701baf73b44036080593c4c9547570 100644\n--- a/src/material/progress-spinner/module.ts\n+++ b/src/material/progress-spinner/module.ts\n@@ -12,8 +12,7 @@ import {MatProgressSpinner, MatSpinner} from './progress-spinner';\n import {CommonModule} from '@angular/common';\n \n @NgModule({\n-  imports: [CommonModule],\n+  imports: [CommonModule, MatProgressSpinner, MatSpinner],\n   exports: [MatProgressSpinner, MatSpinner, MatCommonModule],\n-  declarations: [MatProgressSpinner, MatSpinner],\n })\n export class MatProgressSpinnerModule {}\ndiff --git a/src/material/progress-spinner/progress-spinner.spec.ts b/src/material/progress-spinner/progress-spinner.spec.ts\nindex 6b93ca5d7f5f3ff1f37c32c289b734b562d7ce62..446dbe5d13f9006b363d9b87e388488709e94ab8 100644\n--- a/src/material/progress-spinner/progress-spinner.spec.ts\n+++ b/src/material/progress-spinner/progress-spinner.spec.ts\n@@ -8,8 +8,9 @@ import {MatProgressSpinner, MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS} from './progre\n describe('MDC-based MatProgressSpinner', () => {\n   beforeEach(waitForAsync(() => {\n     TestBed.configureTestingModule({\n-      imports: [MatProgressSpinnerModule, CommonModule],\n-      declarations: [\n+      imports: [\n+        MatProgressSpinnerModule,\n+        CommonModule,\n         BasicProgressSpinner,\n         IndeterminateProgressSpinner,\n         ProgressSpinnerWithValueAndBoundMode,\n@@ -297,8 +298,7 @@ describe('MDC-based MatProgressSpinner', () => {\n   it('should be able to set a default diameter', () => {\n     TestBed.resetTestingModule()\n       .configureTestingModule({\n-        imports: [MatProgressSpinnerModule],\n-        declarations: [BasicProgressSpinner],\n+        imports: [MatProgressSpinnerModule, BasicProgressSpinner],\n         providers: [\n           {\n             provide: MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS,\n@@ -318,8 +318,7 @@ describe('MDC-based MatProgressSpinner', () => {\n   it('should be able to set a default stroke width', () => {\n     TestBed.resetTestingModule()\n       .configureTestingModule({\n-        imports: [MatProgressSpinnerModule],\n-        declarations: [BasicProgressSpinner],\n+        imports: [MatProgressSpinnerModule, BasicProgressSpinner],\n         providers: [\n           {\n             provide: MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS,\n@@ -339,8 +338,7 @@ describe('MDC-based MatProgressSpinner', () => {\n   it('should be able to set a default color', () => {\n     TestBed.resetTestingModule()\n       .configureTestingModule({\n-        imports: [MatProgressSpinnerModule],\n-        declarations: [BasicProgressSpinner],\n+        imports: [MatProgressSpinnerModule, BasicProgressSpinner],\n         providers: [\n           {\n             provide: MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS,\n@@ -403,24 +401,42 @@ describe('MDC-based MatProgressSpinner', () => {\n   });\n });\n \n-@Component({template: '<mat-progress-spinner></mat-progress-spinner>'})\n+@Component({\n+  template: '<mat-progress-spinner></mat-progress-spinner>',\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n+})\n class BasicProgressSpinner {}\n \n-@Component({template: '<mat-progress-spinner [strokeWidth]=\"strokeWidth\"></mat-progress-spinner>'})\n+@Component({\n+  template: '<mat-progress-spinner [strokeWidth]=\"strokeWidth\"></mat-progress-spinner>',\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n+})\n class ProgressSpinnerCustomStrokeWidth {\n   strokeWidth: number;\n }\n \n-@Component({template: '<mat-progress-spinner [diameter]=\"diameter\"></mat-progress-spinner>'})\n+@Component({\n+  template: '<mat-progress-spinner [diameter]=\"diameter\"></mat-progress-spinner>',\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n+})\n class ProgressSpinnerCustomDiameter {\n   diameter: number;\n }\n \n-@Component({template: '<mat-progress-spinner mode=\"indeterminate\"></mat-progress-spinner>'})\n+@Component({\n+  template: '<mat-progress-spinner mode=\"indeterminate\"></mat-progress-spinner>',\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n+})\n class IndeterminateProgressSpinner {}\n \n @Component({\n   template: '<mat-progress-spinner [value]=\"value\" [mode]=\"mode\"></mat-progress-spinner>',\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n })\n class ProgressSpinnerWithValueAndBoundMode {\n   mode = 'indeterminate';\n@@ -430,6 +446,8 @@ class ProgressSpinnerWithValueAndBoundMode {\n @Component({\n   template: `\n     <mat-spinner [color]=\"color\"></mat-spinner>`,\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n })\n class SpinnerWithColor {\n   color: string = 'primary';\n@@ -438,6 +456,8 @@ class SpinnerWithColor {\n @Component({\n   template: `\n     <mat-progress-spinner value=\"50\" [color]=\"color\"></mat-progress-spinner>`,\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n })\n class ProgressSpinnerWithColor {\n   color: string = 'primary';\n@@ -447,6 +467,8 @@ class ProgressSpinnerWithColor {\n   template: `\n     <mat-progress-spinner value=\"25\" diameter=\"37\" strokeWidth=\"11\"></mat-progress-spinner>\n   `,\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n })\n class ProgressSpinnerWithStringValues {}\n \n@@ -455,6 +477,8 @@ class ProgressSpinnerWithStringValues {}\n     <mat-progress-spinner mode=\"indeterminate\" [diameter]=\"diameter\"></mat-progress-spinner>\n   `,\n   encapsulation: ViewEncapsulation.ShadowDom,\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n })\n class IndeterminateSpinnerInShadowDom {\n   diameter: number;\n@@ -469,6 +493,8 @@ class IndeterminateSpinnerInShadowDom {\n     }\n   `,\n   encapsulation: ViewEncapsulation.ShadowDom,\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n })\n class IndeterminateSpinnerInShadowDomWithNgIf {\n   @ViewChild(MatProgressSpinner, {read: ElementRef})\n@@ -477,5 +503,9 @@ class IndeterminateSpinnerInShadowDomWithNgIf {\n   diameter: number;\n }\n \n-@Component({template: '<mat-spinner mode=\"determinate\"></mat-spinner>'})\n+@Component({\n+  template: '<mat-spinner mode=\"determinate\"></mat-spinner>',\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule, CommonModule],\n+})\n class SpinnerWithMode {}\ndiff --git a/src/material/progress-spinner/progress-spinner.ts b/src/material/progress-spinner/progress-spinner.ts\nindex 4066fb9e04c626f9b2c82502b26647eac078589b..acefa3c5099f9a8fa9bd6be6e1171a75a999de36 100644\n--- a/src/material/progress-spinner/progress-spinner.ts\n+++ b/src/material/progress-spinner/progress-spinner.ts\n@@ -20,6 +20,7 @@ import {\n } from '@angular/core';\n import {ThemePalette} from '@angular/material/core';\n import {ANIMATION_MODULE_TYPE} from '@angular/platform-browser/animations';\n+import {NgTemplateOutlet} from '@angular/common';\n \n /** Possible mode for a progress spinner. */\n export type ProgressSpinnerMode = 'determinate' | 'indeterminate';\n@@ -86,6 +87,8 @@ const BASE_STROKE_WIDTH = 10;\n   styleUrls: ['progress-spinner.css'],\n   changeDetection: ChangeDetectionStrategy.OnPush,\n   encapsulation: ViewEncapsulation.None,\n+  standalone: true,\n+  imports: [NgTemplateOutlet],\n })\n export class MatProgressSpinner {\n   /** Whether the _mat-animation-noopable class should be applied, disabling animations.  */\ndiff --git a/src/material/progress-spinner/testing/progress-spinner-harness.spec.ts b/src/material/progress-spinner/testing/progress-spinner-harness.spec.ts\nindex 13f3e72c4fcfe07be051e8531558070443f955f6..7d1ff3f9a16c179d2ecd74f2820ef8719f2a667f 100644\n--- a/src/material/progress-spinner/testing/progress-spinner-harness.spec.ts\n+++ b/src/material/progress-spinner/testing/progress-spinner-harness.spec.ts\n@@ -11,8 +11,7 @@ describe('MatProgressSpinnerHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatProgressSpinnerModule],\n-      declarations: [ProgressSpinnerHarnessTest],\n+      imports: [MatProgressSpinnerModule, ProgressSpinnerHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(ProgressSpinnerHarnessTest);\n@@ -27,18 +26,16 @@ describe('MatProgressSpinnerHarness', () => {\n \n   it('should get the value', async () => {\n     fixture.componentInstance.value = 50;\n-    const [determinate, indeterminate, impliedIndeterminate] = await loader.getAllHarnesses(\n-      MatProgressSpinnerHarness,\n-    );\n+    const [determinate, indeterminate, impliedIndeterminate] =\n+      await loader.getAllHarnesses(MatProgressSpinnerHarness);\n     expect(await determinate.getValue()).toBe(50);\n     expect(await indeterminate.getValue()).toBe(null);\n     expect(await impliedIndeterminate.getValue()).toBe(null);\n   });\n \n   it('should get the mode', async () => {\n-    const [determinate, indeterminate, impliedIndeterminate] = await loader.getAllHarnesses(\n-      MatProgressSpinnerHarness,\n-    );\n+    const [determinate, indeterminate, impliedIndeterminate] =\n+      await loader.getAllHarnesses(MatProgressSpinnerHarness);\n     expect(await determinate.getMode()).toBe('determinate');\n     expect(await indeterminate.getMode()).toBe('indeterminate');\n     expect(await impliedIndeterminate.getMode()).toBe('indeterminate');\n@@ -51,6 +48,8 @@ describe('MatProgressSpinnerHarness', () => {\n     <mat-progress-spinner mode=\"indeterminate\"></mat-progress-spinner>\n     <mat-spinner></mat-spinner>\n   `,\n+  standalone: true,\n+  imports: [MatProgressSpinnerModule],\n })\n class ProgressSpinnerHarnessTest {\n   value: number;\ndiff --git a/tools/public_api_guard/material/progress-spinner.md b/tools/public_api_guard/material/progress-spinner.md\nindex cdceb68974261b7ce28392d3f7f54aef900f082a..18dc439c601d9d4ef900950a9182827f8dc0a057 100644\n--- a/tools/public_api_guard/material/progress-spinner.md\n+++ b/tools/public_api_guard/material/progress-spinner.md\n@@ -6,7 +6,7 @@\n \n import { ElementRef } from '@angular/core';\n import * as i0 from '@angular/core';\n-import * as i2 from '@angular/common';\n+import * as i1 from '@angular/common';\n import * as i3 from '@angular/material/core';\n import { InjectionToken } from '@angular/core';\n import { ThemePalette } from '@angular/material/core';\n@@ -45,7 +45,7 @@ export class MatProgressSpinner {\n     set value(v: number);\n     _viewBox(): string;\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatProgressSpinner, \"mat-progress-spinner, mat-spinner\", [\"matProgressSpinner\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"mode\": { \"alias\": \"mode\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"diameter\": { \"alias\": \"diameter\"; \"required\": false; }; \"strokeWidth\": { \"alias\": \"strokeWidth\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatProgressSpinner, \"mat-progress-spinner, mat-spinner\", [\"matProgressSpinner\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"mode\": { \"alias\": \"mode\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"diameter\": { \"alias\": \"diameter\"; \"required\": false; }; \"strokeWidth\": { \"alias\": \"strokeWidth\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatProgressSpinner, [null, { optional: true; }, null]>;\n }\n@@ -65,7 +65,7 @@ export class MatProgressSpinnerModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<MatProgressSpinnerModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<MatProgressSpinnerModule, [typeof i1.MatProgressSpinner, typeof i1.MatProgressSpinner], [typeof i2.CommonModule], [typeof i1.MatProgressSpinner, typeof i1.MatProgressSpinner, typeof i3.MatCommonModule]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<MatProgressSpinnerModule, never, [typeof i1.CommonModule, typeof i2.MatProgressSpinner, typeof i2.MatProgressSpinner], [typeof i2.MatProgressSpinner, typeof i2.MatProgressSpinner, typeof i3.MatCommonModule]>;\n }\n \n // @public @deprecated (undocumented)\n",
+      "diff_sha256": "f9df226ca40b35f19995b89758bffdd6b507100760fcd28854337a05c9c08add",
+      "original_hunk_count": 20,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-owned-metadata-main-v1/36b4f18dd7ebe5e7d4efb661a9cdf99f30ceb852.json",
+        "sha256": "e62ea849057f5de9c6dc5883f5f4a4698a523dbdfdc32eeb4345a65a5d76639f",
+        "bytes": 20719
+      },
+      "changed_sources": [
+        {
+          "before_commit": "6188b09caa2f8120ff4394eb38dfe317eb61cf55",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "85936bc7161a1dcbbc377fbf19c3de46b09f13a32adaa3d503d7dc09204c736c",
+            "bytes": 12785
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          "diff_sha256": "4e8d86040d2a75256bd7e7ca10d54cafb420e85b86e281de930205b03709bb4a",
+          "diff_bytes": 1946,
+          "scope": "The component normalizes the owned animation token when computing whether to disable animation, retaining the existing options and force-animation conditions. The owned declaration and two historical selectors remain."
+        }
+      ]
+    },
+    {
+      "sha": "5142268c7d2ef3d09f2cf9349a0b8ad25bf466d9",
+      "subject": "perf(material/table): Optimize expensive css selector (#30305)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The upstream patch narrows the peer MDC table row-to-cell last-child selector. The owned Material-16 table markup and CSS have their historical `.mat-table` role. The exported `table-theme` is the retained M2 table-token emitter; it does not call `mat.table-overrides` and table is absent from the thirteen-family current-companion contract. Do not port this modern selector into the owned legacy table CSS. This does not claim current peer table CSS behavior as part of this package.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/_table-legacy-index.scss",
+          "sha256": "eb6fb4789f3bc652cccb73a989b09fc54aa6799742658ba147fcf2e9b54bd8eb",
+          "bytes": 178
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/_table-theme.import.scss",
+          "sha256": "cad851af3ec90604d9010eeb817624289e79762706ee95a8206671a88c25449b",
+          "bytes": 367
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/_table-theme.scss",
+          "sha256": "aedf3dd8efef2e070a12d1feb78b4cd9559a496a0a536b70f64d859cf0113160",
+          "bytes": 2560
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+          "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+          "bytes": 6510
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+          "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+          "bytes": 1328
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+          "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+          "bytes": 6940
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+          "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+          "bytes": 1231
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+          "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+          "bytes": 1911
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table.scss",
+          "sha256": "b44bf2db4265779e8f39ce8f2a1a61d8d527da2343655ba32af4b84bf7061b76",
+          "bytes": 1499
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+          "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+          "bytes": 3818
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/text-column.ts",
+          "sha256": "157c01cc18f67ff7e499442e6f16a7a23ec08284d069b2318a5d8bae11dc4431",
+          "bytes": 2578
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+          "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+          "bytes": 35009
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+          "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+          "bytes": 2505
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+          "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+          "bytes": 8191
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-table/_table-theme.scss",
+          "sha256": "552ccc74c5b38664d766fe13ea95af1109c5395ffae7b7eef9894bb9ef271fe3",
+          "bytes": 2539
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/table/_table-flex-styles.scss",
+          "sha256": "959938ccf97e710edbd3b604cc707a4f0d58f6d9226a0cef07c808373a9caf4d",
+          "bytes": 1507
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/table/_table-theme.scss",
+          "sha256": "0a8515d8dba4512748151f6c8bb047d706df6fb1af98c6f407f5f87683c83690",
+          "bytes": 1641
+        }
+      ],
+      "diff": "diff --git a/src/material/table/table.scss b/src/material/table/table.scss\nindex 34cd8588a6620974c8f02db6875aea7826f5526f..1d36a2e3d830d8d9b8443ee4b9a511aa9f527626 100644\n--- a/src/material/table/table.scss\n+++ b/src/material/table/table.scss\n@@ -113,7 +113,7 @@\n     @include token-utils.create-token-slot(letter-spacing, row-item-label-text-tracking);\n     line-height: inherit;\n \n-    .mdc-data-table__row:last-child & {\n+    .mdc-data-table__row:last-child > & {\n       border-bottom: none;\n     }\n   }\n",
+      "diff_sha256": "e0cb7e7aab508d36f6b60be104c93fac831eabf99e952b876d8f0f382f80420f",
+      "original_hunk_count": 1,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-six-selectors-current-integration-v2/5142268c7d2ef3d09f2cf9349a0b8ad25bf466d9.json",
+        "sha256": "ce94d1690d1b943bfa948f72010e8e823d087d9d4caf817b3e8bb7ad104eca01",
+        "bytes": 9672
+      },
+      "changed_sources": [
+        {
+          "before_commit": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "before": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "c953a6c0df04dd73b443548f4872f62fa0704881590ccb508bd7db7741f391fc",
+            "bytes": 975
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          "diff_sha256": "57016f1c683acfcce855a0136bec3c563148cea756ff22593aaca46be1fdd511",
+          "diff_bytes": 2230,
+          "scope": "The added rules feed legacy M2 color maps through the public current Form Field overrides, including normal and error label hover fallbacks. The appended Sass scopes are specific to Form Field. The reviewed table, checkbox, radio and slide-toggle CSS selectors are outside those maps."
+        }
+      ]
+    },
+    {
+      "sha": "e4388c6f2594d81c3a95543482a2edeaa34bccff",
+      "subject": "perf(material/checkbox): Optimize css selectors (#30386)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The upstream patch narrows current MDC checkbox state and ripple selector relationships. The owned Material-16 legacy checkbox CSS uses its historical markup. Separately, this package exports `checkbox-theme`, which calls public `mat.checkbox-overrides`; that is an appended current-peer bridge outside the thirteen-family roster and remains an actual public Sass API. Do not port the modern selectors into legacy checkbox CSS. The coexistence sample used `legacy-checkbox-theme`, not this current checkbox bridge, so it does not qualify that bridge’s current-peer output.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-legacy-index.scss",
+          "sha256": "cbeb8655a2a268ec76486ff6ffe63fa16cb26278f502437ed19f0bb4709e2765",
+          "bytes": 142
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.import.scss",
+          "sha256": "0556d545fda906610767a1a519e16fec8d6fdce721b80d31a8661de76e992a66",
+          "bytes": 337
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+          "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+          "bytes": 4517
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox-module.ts",
+          "sha256": "a1dfbaa86342a3876d3d22dcd4380d8379e85a4e046a8b2be156b6a7b48ce6d5",
+          "bytes": 907
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+          "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+          "bytes": 2202
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+          "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+          "bytes": 13687
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "bytes": 5636
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/owned-transition-state.ts",
+          "sha256": "ffa33cd647c3cede4b576c6fdc77bc4177a2fdfca0e28f67d96301e95965607a",
+          "bytes": 739
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/public-api.ts",
+          "sha256": "ee7d7028843ce1ea3da51a5253501a2fe7304d6ea51cfde777c97d9eb69b823b",
+          "bytes": 1269
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+          "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+          "bytes": 35009
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+          "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+          "bytes": 2505
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+          "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+          "bytes": 8191
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss",
+          "sha256": "97d4de28beacfa9229c148463b16436f5fdbf5e8905d9dc6c463c5e534da17a9",
+          "bytes": 7155
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-checkbox/_checkbox-theme.scss",
+          "sha256": "f50e3f7ec838c204e1ef92c4ceed4b6b4f4aae38602fc3a69b58e5e5c796d3f1",
+          "bytes": 4496
+        }
+      ],
+      "diff": "diff --git a/src/material/checkbox/_checkbox-common.scss b/src/material/checkbox/_checkbox-common.scss\nindex 221c116ef439b84fb97b97a3db4beefebb1803cc..55be454fb01aedc8b4b147f700ae45fd369d9831 100644\n--- a/src/material/checkbox/_checkbox-common.scss\n+++ b/src/material/checkbox/_checkbox-common.scss\n@@ -457,7 +457,7 @@ $_fallback-size: 40px;\n   // MDC expects `.mdc-checkbox__ripple::before` to be the state layer, but we use\n   // `.mdc-checkbox__ripple` instead, so we emit the state layer slots ourselves.\n   &:hover {\n-    .mdc-checkbox__ripple {\n+    > .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(opacity, unselected-hover-state-layer-opacity);\n       @include token-utils.create-token-slot(\n         background-color,\n@@ -465,7 +465,7 @@ $_fallback-size: 40px;\n       );\n     }\n \n-    .mat-mdc-checkbox-ripple .mat-ripple-element {\n+    > .mat-mdc-checkbox-ripple .mat-ripple-element {\n       @include token-utils.create-token-slot(\n         background-color,\n         unselected-hover-state-layer-color\n@@ -474,7 +474,7 @@ $_fallback-size: 40px;\n   }\n \n   .mdc-checkbox__native-control:focus {\n-    & ~ .mdc-checkbox__ripple {\n+    & + .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(opacity, unselected-focus-state-layer-opacity);\n       @include token-utils.create-token-slot(\n         background-color,\n@@ -490,8 +490,8 @@ $_fallback-size: 40px;\n     }\n   }\n \n-  &:active .mdc-checkbox__native-control {\n-    & ~ .mdc-checkbox__ripple {\n+  &:active > .mdc-checkbox__native-control {\n+    & + .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(opacity, unselected-pressed-state-layer-opacity);\n       @include token-utils.create-token-slot(\n         background-color,\n@@ -508,7 +508,7 @@ $_fallback-size: 40px;\n   }\n \n   &:hover .mdc-checkbox__native-control:checked {\n-    & ~ .mdc-checkbox__ripple {\n+    & + .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(opacity, selected-hover-state-layer-opacity);\n       @include token-utils.create-token-slot(\n         background-color,\n@@ -525,7 +525,7 @@ $_fallback-size: 40px;\n   }\n \n   .mdc-checkbox__native-control:focus:checked {\n-    & ~ .mdc-checkbox__ripple {\n+    & + .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(opacity, selected-focus-state-layer-opacity);\n       @include token-utils.create-token-slot(\n         background-color,\n@@ -541,8 +541,8 @@ $_fallback-size: 40px;\n     }\n   }\n \n-  &:active .mdc-checkbox__native-control:checked {\n-    & ~ .mdc-checkbox__ripple {\n+  &:active > .mdc-checkbox__native-control:checked {\n+    & + .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(opacity, selected-pressed-state-layer-opacity);\n       @include token-utils.create-token-slot(\n         background-color,\n@@ -561,7 +561,7 @@ $_fallback-size: 40px;\n   // Needs extra specificity to override the focus, hover, active states.\n   .mdc-checkbox--disabled.mat-mdc-checkbox-disabled-interactive & {\n     .mdc-checkbox__native-control ~ .mat-mdc-checkbox-ripple .mat-ripple-element,\n-    .mdc-checkbox__native-control ~ .mdc-checkbox__ripple {\n+    .mdc-checkbox__native-control + .mdc-checkbox__ripple {\n       @include token-utils.create-token-slot(\n         background-color,\n         unselected-hover-state-layer-color\n",
+      "diff_sha256": "b41cfd3aaae2dfa491f6d0478705b41d8395ce5c6b1142ab4b268e442e8109e4",
+      "original_hunk_count": 8,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-six-selectors-current-integration-v2/e4388c6f2594d81c3a95543482a2edeaa34bccff.json",
+        "sha256": "9f7eb67cc900a2657c0313cf1178c9155fd901f5cda1d339d52f554c68f0ecbd",
+        "bytes": 12259
+      },
+      "changed_sources": [
+        {
+          "before_commit": "85dbd48cceafa17d3e2923d08999d22b63212414",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "774db12b55590d631d0a69c68a9aa7289adf600ac3fe62e288dd22fcf3c86766",
+            "bytes": 5525
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          "diff_sha256": "2700891bb519c45a5148ab569ffeb3c2f79898371dc5acecfabfde3c9e29d636",
+          "diff_bytes": 1411,
+          "scope": "The owned optional animation token and its resolver feed the existing checkbox base constructor. The legacy checkbox selector, required validator and module declaration remain in place."
+        },
+        {
+          "before_commit": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "before": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "c953a6c0df04dd73b443548f4872f62fa0704881590ccb508bd7db7741f391fc",
+            "bytes": 975
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          "diff_sha256": "57016f1c683acfcce855a0136bec3c563148cea756ff22593aaca46be1fdd511",
+          "diff_bytes": 2230,
+          "scope": "The added rules feed legacy M2 color maps through the public current Form Field overrides, including normal and error label hover fallbacks. The appended Sass scopes are specific to Form Field. The reviewed table, checkbox, radio and slide-toggle CSS selectors are outside those maps."
+        }
+      ]
+    },
+    {
+      "sha": "1b3c42e074988dc953198ac071fad1d90298efae",
+      "subject": "perf(material/checkbox): Optimize more expensive selectors (#30409)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The upstream patch narrows current MDC checkbox icon/hover selectors, replaces broad checkbox noop-animation CSS with a finite helper, and uses the helper from the peer list-option stylesheet. The owned Material-16 checkbox and list use historical markup/styles. `checkbox-theme` is an actual separate appended public current-peer bridge via `mat.checkbox-overrides`; it remains unqualified by the sample, which used `legacy-checkbox-theme`. The exported `list-theme` is a historical M2 Sass module, not in the thirteen-family contract and not a `mat.list-overrides` bridge. Do not port peer selector/helper changes into legacy CSS; no current-M2 list bridge qualification is claimed.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-legacy-index.scss",
+          "sha256": "cbeb8655a2a268ec76486ff6ffe63fa16cb26278f502437ed19f0bb4709e2765",
+          "bytes": 142
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.import.scss",
+          "sha256": "0556d545fda906610767a1a519e16fec8d6fdce721b80d31a8661de76e992a66",
+          "bytes": 337
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+          "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+          "bytes": 4517
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox-module.ts",
+          "sha256": "a1dfbaa86342a3876d3d22dcd4380d8379e85a4e046a8b2be156b6a7b48ce6d5",
+          "bytes": 907
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+          "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+          "bytes": 2202
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+          "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+          "bytes": 13687
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "bytes": 5636
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/owned-transition-state.ts",
+          "sha256": "ffa33cd647c3cede4b576c6fdc77bc4177a2fdfca0e28f67d96301e95965607a",
+          "bytes": 739
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/public-api.ts",
+          "sha256": "ee7d7028843ce1ea3da51a5253501a2fe7304d6ea51cfde777c97d9eb69b823b",
+          "bytes": 1269
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/_list-legacy-index.scss",
+          "sha256": "485496c0fa166356a22abddc578341169d695b85c74e2dd95b7d1b1de527d04b",
+          "bytes": 126
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/_list-theme.import.scss",
+          "sha256": "06e4658abda1f8d299fdc081ae2c7ed6abd4a4abc621ffbe8a41262f08efa202",
+          "bytes": 438
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/_list-theme.scss",
+          "sha256": "a690b04f13e970b9b2da3a151f3f948ea2a68c25a589476f82bded6d2a9817fc",
+          "bytes": 3820
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list-item.html",
+          "sha256": "2105cd61534fde43eccfd78c8928f322822984b0b8c8c8cc4acce521d05971c1",
+          "bytes": 431
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list-module.ts",
+          "sha256": "572b01d580e4a9c12c72278bbe11d111faafbd6a5534c1fafec0cd77a9ab5208",
+          "bytes": 1679
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+          "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+          "bytes": 603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list.html",
+          "sha256": "690d120c9e53da33cc3cdc95af9e6b013fcfb6caf1b99f12d754db045820ff08",
+          "bytes": 27
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list.scss",
+          "sha256": "c3c4e1ee2d36547d323c661dd2737e65d5150d414223e75a620a389a7a0b8168",
+          "bytes": 8834
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+          "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+          "bytes": 6980
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/public-api.ts",
+          "sha256": "8d41a1301df99bcb8b54ef437322431d3910136cf554f90550426d1b80889b00",
+          "bytes": 795
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+          "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+          "bytes": 24059
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+          "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+          "bytes": 35009
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+          "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+          "bytes": 2505
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+          "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+          "bytes": 8191
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss",
+          "sha256": "97d4de28beacfa9229c148463b16436f5fdbf5e8905d9dc6c463c5e534da17a9",
+          "bytes": 7155
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-checkbox/_checkbox-theme.scss",
+          "sha256": "f50e3f7ec838c204e1ef92c4ceed4b6b4f4aae38602fc3a69b58e5e5c796d3f1",
+          "bytes": 4496
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-list/_list-theme.scss",
+          "sha256": "f77bb9e621f938d24bdfdbb70f6a135164e24997acfa729bce4933cbe92f8d93",
+          "bytes": 3792
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/list/_list-theme.scss",
+          "sha256": "d46fdf03a1ad4a374e5b47215dc0dee386078298b198255de4efbea8a627321e",
+          "bytes": 5085
+        }
+      ],
+      "diff": "diff --git a/src/material/checkbox/_checkbox-common.scss b/src/material/checkbox/_checkbox-common.scss\nindex 55be454fb01aedc8b4b147f700ae45fd369d9831..2a2392a9697640420b32f3d106d824b88f85c750 100644\n--- a/src/material/checkbox/_checkbox-common.scss\n+++ b/src/material/checkbox/_checkbox-common.scss\n@@ -119,15 +119,17 @@ $_fallback-size: 40px;\n       border-color: transparent;\n     }\n \n-    .mdc-checkbox:hover .mdc-checkbox__native-control:not(:checked) ~ .mdc-checkbox__background,\n+    // stylelint-disable selector-combinator-space-before\n+    .mdc-checkbox:hover > .mdc-checkbox__native-control:not(:checked) ~ .mdc-checkbox__background,\n     .mdc-checkbox:hover\n-      .mdc-checkbox__native-control:not(:indeterminate) ~ .mdc-checkbox__background {\n+      > .mdc-checkbox__native-control:not(:indeterminate) ~ .mdc-checkbox__background {\n       @include token-utils.create-token-slot(border-color, unselected-hover-icon-color);\n       background-color: transparent;\n     }\n+    // stylelint-enable selector-combinator-space-before\n \n-    .mdc-checkbox:hover .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background,\n-    .mdc-checkbox:hover .mdc-checkbox__native-control:indeterminate ~ .mdc-checkbox__background {\n+    .mdc-checkbox:hover > .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background,\n+    .mdc-checkbox:hover > .mdc-checkbox__native-control:indeterminate ~ .mdc-checkbox__background {\n       @include token-utils.create-token-slot(border-color, selected-hover-icon-color);\n       @include token-utils.create-token-slot(background-color, selected-hover-icon-color);\n     }\n@@ -147,7 +149,7 @@ $_fallback-size: 40px;\n \n     // Needs extra specificity to override the focus, hover, active states.\n     .mdc-checkbox--disabled.mat-mdc-checkbox-disabled-interactive {\n-      .mdc-checkbox:hover .mdc-checkbox__native-control ~ .mdc-checkbox__background,\n+      .mdc-checkbox:hover > .mdc-checkbox__native-control ~ .mdc-checkbox__background,\n       .mdc-checkbox .mdc-checkbox__native-control:focus ~ .mdc-checkbox__background,\n       .mdc-checkbox__background {\n         @include token-utils.create-token-slot(border-color, disabled-unselected-icon-color);\n@@ -306,31 +308,31 @@ $_fallback-size: 40px;\n     transition: border-color $_transition-duration $_enter-curve,\n                 background-color $_transition-duration $_enter-curve;\n \n-    .mdc-checkbox__checkmark-path {\n+    > .mdc-checkbox__checkmark > .mdc-checkbox__checkmark-path {\n       stroke-dashoffset: 0;\n     }\n   }\n \n   .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background {\n-    .mdc-checkbox__checkmark {\n+    > .mdc-checkbox__checkmark {\n       transition: opacity $_transition-duration * 2 $_enter-curve,\n                   transform $_transition-duration * 2 $_enter-curve;\n       opacity: 1;\n     }\n \n-    .mdc-checkbox__mixedmark {\n+    > .mdc-checkbox__mixedmark {\n       transform: scaleX(1) rotate(-45deg);\n     }\n   }\n   .mdc-checkbox__native-control:indeterminate ~ .mdc-checkbox__background {\n-    .mdc-checkbox__checkmark {\n+    > .mdc-checkbox__checkmark {\n       transform: rotate(45deg);\n       opacity: 0;\n       transition: opacity $_transition-duration $_exit-curve,\n                   transform $_transition-duration $_exit-curve;\n     }\n \n-    .mdc-checkbox__mixedmark {\n+    > .mdc-checkbox__mixedmark {\n       transform: scaleX(1) rotate(0deg);\n       opacity: 1;\n     }\n@@ -445,11 +447,22 @@ $_fallback-size: 40px;\n \n // Conditionally disables the animations of the checkbox.\n @mixin checkbox-noop-animations() {\n-  &._mat-animation-noopable .mdc-checkbox {\n-    *, *::before {\n-      transition: none !important;\n-      animation: none !important;\n-    }\n+  &._mat-animation-noopable > .mat-internal-form-field > .mdc-checkbox {\n+    @include checkbox-noop-animations-internal;\n+  }\n+}\n+\n+@mixin checkbox-noop-animations-internal() {\n+  > .mat-mdc-checkbox-touch-target,\n+  > .mdc-checkbox__native-control,\n+  > .mdc-checkbox__ripple,\n+  > .mat-mdc-checkbox-ripple::before,\n+  > .mdc-checkbox__background,\n+  > .mdc-checkbox__background > .mdc-checkbox__checkmark,\n+  > .mdc-checkbox__background > .mdc-checkbox__checkmark > .mdc-checkbox__checkmark-path,\n+  > .mdc-checkbox__background > .mdc-checkbox__mixedmark {\n+    transition: none !important;\n+    animation: none !important;\n   }\n }\n \n@@ -465,7 +478,7 @@ $_fallback-size: 40px;\n       );\n     }\n \n-    > .mat-mdc-checkbox-ripple .mat-ripple-element {\n+    > .mat-mdc-checkbox-ripple > .mat-ripple-element {\n       @include token-utils.create-token-slot(\n         background-color,\n         unselected-hover-state-layer-color\ndiff --git a/src/material/list/list-option.scss b/src/material/list/list-option.scss\nindex 5c193ce768b24683ea0fdb09109892630cf54021..fcf3bff9b09233e79f13243c1e196d94722e7f0a 100644\n--- a/src/material/list/list-option.scss\n+++ b/src/material/list/list-option.scss\n@@ -63,10 +63,14 @@\n   // We can't use the MDC checkbox here directly, because this checkbox is purely\n   // decorative and including the MDC one will bring in unnecessary JS.\n   @include checkbox-common.checkbox-structure(false);\n-  @include checkbox-common.checkbox-noop-animations;\n   @include radio-common.radio-structure(false);\n   @include radio-common.radio-noop-animations;\n \n+  &._mat-animation-noopable > .mdc-list-item__start > .mdc-checkbox,\n+  &._mat-animation-noopable > .mdc-list-item__end > .mdc-checkbox {\n+    @include checkbox-common.checkbox-noop-animations-internal;\n+  }\n+\n   // The internal checkbox/radio is purely decorative, but because it's an `input`, the user can\n   // still focus it by tabbing or clicking. Furthermore, `mat-list-option` has the `option` role\n   // which doesn't allow a nested `input`. We use `display: none` both to remove it from the tab\n",
+      "diff_sha256": "0d04eccf18e895496a1c2e12fb22a26c19c1cdc5c449b1df34e314f1fe72d09e",
+      "original_hunk_count": 6,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-six-selectors-current-integration-v2/1b3c42e074988dc953198ac071fad1d90298efae.json",
+        "sha256": "447431e3cbcce765ba5be51d78a0956be90c6b02211e8b11b85b21e0b9a4fe2f",
+        "bytes": 17876
+      },
+      "changed_sources": [
+        {
+          "before_commit": "85dbd48cceafa17d3e2923d08999d22b63212414",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "774db12b55590d631d0a69c68a9aa7289adf600ac3fe62e288dd22fcf3c86766",
+            "bytes": 5525
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          "diff_sha256": "2700891bb519c45a5148ab569ffeb3c2f79898371dc5acecfabfde3c9e29d636",
+          "diff_bytes": 1411,
+          "scope": "The owned optional animation token and its resolver feed the existing checkbox base constructor. The legacy checkbox selector, required validator and module declaration remain in place."
+        },
+        {
+          "before_commit": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "before": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "c953a6c0df04dd73b443548f4872f62fa0704881590ccb508bd7db7741f391fc",
+            "bytes": 975
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          "diff_sha256": "57016f1c683acfcce855a0136bec3c563148cea756ff22593aaca46be1fdd511",
+          "diff_bytes": 2230,
+          "scope": "The added rules feed legacy M2 color maps through the public current Form Field overrides, including normal and error label hover fallbacks. The appended Sass scopes are specific to Form Field. The reviewed table, checkbox, radio and slide-toggle CSS selectors are outside those maps."
+        }
+      ]
+    },
+    {
+      "sha": "6bd31f978613bfdf49ca4f811708dd9893de6585",
+      "subject": "perf(material/radio): Optimize costly css selectors. (#30470)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The upstream patch narrows current MDC radio state/icon/ripple selectors. The owned Material-16 legacy radio CSS uses historical `.mat-radio-*` roles. The package also exports a `radio-theme` historical M2 module, but radio is absent from the thirteen-family current-companion roster and its implementation does not call `mat.radio-overrides`; the separate `legacy-radio-theme` is the owned legacy theme. Do not port modern MDC selectors into legacy radio CSS. No supported current-peer M2 radio bridge is claimed.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/_radio-legacy-index.scss",
+          "sha256": "99359dc40a46215397a96da68109e3ec0b72486210978db222161b0ba4a2083f",
+          "bytes": 154
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/_radio-theme.import.scss",
+          "sha256": "bb09408755f8e964f40676d3e30cf169d747ad18adb6a4069a5b4c325729cb2a",
+          "bytes": 391
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/_radio-theme.scss",
+          "sha256": "63c5ba554e0e4c07ba47da69554e9898e4ada8bb2c32b070955531bc963fe969",
+          "bytes": 3414
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/public-api.ts",
+          "sha256": "c261135ebae4b5cf7e38a7a26ad31aa7b8fa43fb3134dcb0b2e2b121b9deeece",
+          "bytes": 858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio-module.ts",
+          "sha256": "f90f9b9d3b70e742b3bc0a68f9664729c2afd762f661d990ba0e3ee2128f9c76",
+          "bytes": 734
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+          "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+          "bytes": 1697
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+          "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+          "bytes": 6022
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "bytes": 3873
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+          "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+          "bytes": 35009
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+          "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+          "bytes": 2505
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+          "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+          "bytes": 8191
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-radio/_radio-theme.scss",
+          "sha256": "30ba737c4ff96a975884ed4ea574577d45de8a887c79e7c4319cdd11eed50387",
+          "bytes": 3393
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+          "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+          "bytes": 3104
+        }
+      ],
+      "diff": "diff --git a/src/material/radio/_radio-common.scss b/src/material/radio/_radio-common.scss\nindex 21688edc116f6a9fbb290bec0293c13c58f89293..20ce689452987f2e79befb31495b3bc5562d809b 100644\n--- a/src/material/radio/_radio-common.scss\n+++ b/src/material/radio/_radio-common.scss\n@@ -35,41 +35,41 @@ $_icon-size: 20px;\n \n     @if ($is-interactive) {\n       // MDC's hover indication comes from their ripple which we don't use.\n-      &:hover .mdc-radio__native-control:not([disabled]):not(:focus) {\n+      &:hover > .mdc-radio__native-control:not([disabled]):not(:focus) {\n         & ~ .mdc-radio__background::before {\n           opacity: 0.04;\n           transform: scale(1);\n         }\n       }\n \n-      &:hover .mdc-radio__native-control:not([disabled]) ~ .mdc-radio__background {\n-        .mdc-radio__outer-circle {\n+      &:hover > .mdc-radio__native-control:not([disabled]) ~ .mdc-radio__background {\n+        > .mdc-radio__outer-circle {\n           @include token-utils.use-tokens($tokens...) {\n             @include token-utils.create-token-slot(border-color, unselected-hover-icon-color);\n           }\n         }\n       }\n \n-      &:hover .mdc-radio__native-control:enabled:checked + .mdc-radio__background {\n-        .mdc-radio__outer-circle,\n-        .mdc-radio__inner-circle {\n+      &:hover > .mdc-radio__native-control:enabled:checked + .mdc-radio__background {\n+        > .mdc-radio__outer-circle,\n+        > .mdc-radio__inner-circle {\n           @include token-utils.use-tokens($tokens...) {\n             @include token-utils.create-token-slot(border-color, selected-hover-icon-color);\n           }\n         }\n       }\n \n-      &:active .mdc-radio__native-control:enabled:not(:checked) + .mdc-radio__background {\n-        .mdc-radio__outer-circle {\n+      &:active > .mdc-radio__native-control:enabled:not(:checked) + .mdc-radio__background {\n+        > .mdc-radio__outer-circle {\n           @include token-utils.use-tokens($tokens...) {\n             @include token-utils.create-token-slot(border-color, unselected-pressed-icon-color);\n           }\n         }\n       }\n \n-      &:active .mdc-radio__native-control:enabled:checked + .mdc-radio__background {\n-        .mdc-radio__outer-circle,\n-        .mdc-radio__inner-circle {\n+      &:active > .mdc-radio__native-control:enabled:checked + .mdc-radio__background {\n+        > .mdc-radio__outer-circle,\n+        > .mdc-radio__inner-circle {\n           @include token-utils.use-tokens($tokens...) {\n             @include token-utils.create-token-slot(border-color, selected-pressed-icon-color);\n           }\n@@ -152,11 +152,11 @@ $_icon-size: 20px;\n       + .mdc-radio__background {\n         transition: _enter-transition(opacity), _enter-transition(transform);\n \n-        .mdc-radio__outer-circle {\n+        > .mdc-radio__outer-circle {\n           transition: _enter-transition(border-color);\n         }\n \n-        .mdc-radio__inner-circle {\n+        > .mdc-radio__inner-circle {\n           transition: _enter-transition(transform), _enter-transition(border-color);\n         }\n       }\n@@ -172,7 +172,7 @@ $_icon-size: 20px;\n \n     &:disabled {\n       @include token-utils.use-tokens($tokens...) {\n-        &:not(:checked) + .mdc-radio__background .mdc-radio__outer-circle {\n+        &:not(:checked) + .mdc-radio__background > .mdc-radio__outer-circle {\n           @include token-utils.create-token-slot(border-color, disabled-unselected-icon-color);\n           @include token-utils.create-token-slot(opacity, disabled-unselected-icon-opacity);\n         }\n@@ -180,8 +180,8 @@ $_icon-size: 20px;\n         + .mdc-radio__background {\n           cursor: default;\n \n-          .mdc-radio__inner-circle,\n-          .mdc-radio__outer-circle {\n+          > .mdc-radio__inner-circle,\n+          > .mdc-radio__outer-circle {\n             @include token-utils.create-token-slot(border-color, disabled-selected-icon-color);\n             @include token-utils.create-token-slot(opacity, disabled-selected-icon-opacity);\n           }\n@@ -191,21 +191,21 @@ $_icon-size: 20px;\n \n     &:enabled {\n       @include token-utils.use-tokens($tokens...) {\n-        &:not(:checked) + .mdc-radio__background .mdc-radio__outer-circle {\n+        &:not(:checked) + .mdc-radio__background > .mdc-radio__outer-circle {\n           @include token-utils.create-token-slot(border-color, unselected-icon-color);\n         }\n \n         &:checked + .mdc-radio__background {\n-          .mdc-radio__outer-circle,\n-          .mdc-radio__inner-circle {\n+          > .mdc-radio__outer-circle,\n+          > .mdc-radio__inner-circle {\n             @include token-utils.create-token-slot(border-color, selected-icon-color);\n           }\n         }\n \n         @if ($is-interactive) {\n           &:focus:checked + .mdc-radio__background {\n-            .mdc-radio__inner-circle,\n-            .mdc-radio__outer-circle {\n+            > .mdc-radio__inner-circle,\n+            > .mdc-radio__outer-circle {\n               @include token-utils.create-token-slot(border-color, selected-focus-icon-color);\n             }\n           }\n@@ -213,7 +213,7 @@ $_icon-size: 20px;\n       }\n     }\n \n-    &:checked + .mdc-radio__background .mdc-radio__inner-circle {\n+    &:checked + .mdc-radio__background > .mdc-radio__inner-circle {\n       transform: scale(0.5);\n       transition: _enter-transition(transform), _enter-transition(border-color);\n     }\n@@ -224,16 +224,19 @@ $_icon-size: 20px;\n       pointer-events: auto;\n \n       @include token-utils.use-tokens($tokens...) {\n-        .mdc-radio__native-control:not(:checked) + .mdc-radio__background .mdc-radio__outer-circle {\n+        // stylelint-disable selector-combinator-space-before\n+        .mdc-radio__native-control:not(:checked) + .mdc-radio__background\n+            > .mdc-radio__outer-circle {\n           @include token-utils.create-token-slot(border-color, disabled-unselected-icon-color);\n           @include token-utils.create-token-slot(opacity, disabled-unselected-icon-opacity);\n         }\n+        // stylelint-enable selector-combinator-space-before\n \n         &:hover .mdc-radio__native-control:checked + .mdc-radio__background,\n         .mdc-radio__native-control:checked:focus + .mdc-radio__background,\n         .mdc-radio__native-control + .mdc-radio__background {\n-          .mdc-radio__inner-circle,\n-          .mdc-radio__outer-circle {\n+          > .mdc-radio__inner-circle,\n+          > .mdc-radio__outer-circle {\n             @include token-utils.create-token-slot(border-color, disabled-selected-icon-color);\n             @include token-utils.create-token-slot(opacity, disabled-selected-icon-opacity);\n           }\ndiff --git a/src/material/radio/radio.scss b/src/material/radio/radio.scss\nindex a30c07154999c7978b05fbd983cb7b16b9d03bff..0c8416fba55aeb8e45435f4d9cb367a3bae403e5 100644\n--- a/src/material/radio/radio.scss\n+++ b/src/material/radio/radio.scss\n@@ -50,7 +50,7 @@\n     pointer-events: none;\n     border-radius: 50%;\n \n-    .mat-ripple-element {\n+    > .mat-ripple-element {\n       opacity: 0.14;\n     }\n \n@@ -62,8 +62,8 @@\n   // We don't inherit the border focus style from MDC since we don't use their ripple.\n   // Instead we need to replicate it here.\n   @include token-utils.use-tokens(tokens-mdc-radio.$prefix, tokens-mdc-radio.get-token-slots()) {\n-    .mdc-radio .mdc-radio__native-control:focus:enabled:not(:checked) {\n-      & ~ .mdc-radio__background .mdc-radio__outer-circle {\n+    .mdc-radio > .mdc-radio__native-control:focus:enabled:not(:checked) {\n+      & ~ .mdc-radio__background > .mdc-radio__outer-circle {\n         @include token-utils.create-token-slot(border-color, unselected-focus-icon-color);\n       }\n     }\n",
+      "diff_sha256": "fb585897672e9430e7f6d2da6ca16a4517ed5134a66e8a907b6596fd08e90ea2",
+      "original_hunk_count": 9,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-six-selectors-current-integration-v2/6bd31f978613bfdf49ca4f811708dd9893de6585.json",
+        "sha256": "8f785fe90e305db4e537fda24e097fc8cea699f4e69ba92754cef2c337fa7ff3",
+        "bytes": 16355
+      },
+      "changed_sources": [
+        {
+          "before_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "dffd3e4daf0d50d915303b2e3d13d26e8c97fb77756ccf8c618e34022f548f1e",
+            "bytes": 3762
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          "diff_sha256": "6ea5ec876ec505c789a0c3cc741217092014ad4d4f1a0b9baccbc2db135d3285",
+          "diff_bytes": 1469,
+          "scope": "The constructor passes the normalized legacy animation mode to the existing radio base. Its Material 16 role and markup and the separately bound Sass selectors remain the source comparison."
+        },
+        {
+          "before_commit": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "before": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "c953a6c0df04dd73b443548f4872f62fa0704881590ccb508bd7db7741f391fc",
+            "bytes": 975
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          "diff_sha256": "57016f1c683acfcce855a0136bec3c563148cea756ff22593aaca46be1fdd511",
+          "diff_bytes": 2230,
+          "scope": "The added rules feed legacy M2 color maps through the public current Form Field overrides, including normal and error label hover fallbacks. The appended Sass scopes are specific to Form Field. The reviewed table, checkbox, radio and slide-toggle CSS selectors are outside those maps."
+        }
+      ]
+    },
+    {
+      "sha": "6ff9c9f3d6410a9d04c6f93635c4d2fe3101b334",
+      "subject": "perf(material/slide-toggle): Optimize :state descendant selectors (#30521)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The upstream patch experiments with direct MDC switch handle paths. The owned Material-16 slide-toggle CSS uses historical `.mat-slide-toggle-*` roles. The package exports a historical M2 `slide-toggle-theme`, but slide-toggle is outside the thirteen-family current-companion roster and the module has no `mat.slide-toggle-overrides` call; `legacy-slide-toggle-theme` is the owned legacy theme. The selector experiment is reverted before v22.1.7, so its intermediate state is absent at the minimum. Do not port it to legacy CSS; no current-peer behavior for the intermediate selector is claimed.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-legacy-index.scss",
+          "sha256": "768410daf0722c0975c563661f32c79bd11324639464d53c19a6226c5dbcb14a",
+          "bytes": 191
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.import.scss",
+          "sha256": "d71a803a5767dc67c642998aea2063930b1ac6408b7fbd9b33de32f808ab83e6",
+          "bytes": 509
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+          "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+          "bytes": 4261
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/public-api.ts",
+          "sha256": "b6c96f9c4fdfc31b72ee8a4b652d5b2fdab84337a3ad7e79e2cd82ac1da221af",
+          "bytes": 929
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle-config.ts",
+          "sha256": "a49eb76f4b1e58c1b696038d628a54b8469d09dd4f40b411bda062f73433f55c",
+          "bytes": 957
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle-module.ts",
+          "sha256": "f37d9867dee837fe7599b855498f9014ff56fee7f2f6e32ead62770188a115a0",
+          "bytes": 957
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+          "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+          "bytes": 1596
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+          "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+          "bytes": 6572
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+          "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+          "bytes": 5827
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+          "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+          "bytes": 35009
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+          "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+          "bytes": 2505
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+          "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+          "bytes": 8191
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-slide-toggle/_slide-toggle-theme.scss",
+          "sha256": "6ba26ba5cf2851a8c7f5f2dd32ba7813bee90bfcf60ddd6aba0e5db87e01f71f",
+          "bytes": 4226
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/slide-toggle/_slide-toggle-theme.scss",
+          "sha256": "aedceb0a0165c296ad00e875a3fe8313c08936e468a67d8acc812832cc5f507e",
+          "bytes": 3205
+        }
+      ],
+      "diff": "diff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex 161a2f7c4d983c97659aa0fa3006bb307bdf133a..640aad6ce4b92d61eece05cfb2dceed31e035100 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -113,22 +113,22 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n \n     @include token-utils.use-tokens($_mdc-slots...) {\n-      .mdc-switch:enabled:hover:not(:focus):not(:active) & {\n+      .mdc-switch:enabled:hover:not(:focus):not(:active) > & {\n         @include token-utils.create-token-slot(background, unselected-hover-track-color);\n       }\n \n-      .mdc-switch:enabled:focus:not(:active) & {\n+      .mdc-switch:enabled:focus:not(:active) > & {\n         @include token-utils.create-token-slot(background, unselected-focus-track-color);\n       }\n \n-      .mdc-switch:enabled:active & {\n+      .mdc-switch:enabled:active > & {\n         @include token-utils.create-token-slot(background, unselected-pressed-track-color);\n       }\n \n-      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n-      #{$_interactive-disabled-selector}:focus:not(:active) &,\n-      #{$_interactive-disabled-selector}:active &,\n-      .mdc-switch.mdc-switch--disabled & {\n+      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) > &,\n+      #{$_interactive-disabled-selector}:focus:not(:active) > &,\n+      #{$_interactive-disabled-selector}:active > &,\n+      .mdc-switch.mdc-switch--disabled > & {\n         @include token-utils.create-token-slot(background, disabled-unselected-track-color);\n       }\n     }\n@@ -162,22 +162,22 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n \n     @include token-utils.use-tokens($_mdc-slots...) {\n-      .mdc-switch:enabled:hover:not(:focus):not(:active) & {\n+      .mdc-switch:enabled:hover:not(:focus):not(:active) > & {\n         @include token-utils.create-token-slot(background, selected-hover-track-color);\n       }\n \n-      .mdc-switch:enabled:focus:not(:active) & {\n+      .mdc-switch:enabled:focus:not(:active) > & {\n         @include token-utils.create-token-slot(background, selected-focus-track-color);\n       }\n \n-      .mdc-switch:enabled:active & {\n+      .mdc-switch:enabled:active > & {\n         @include token-utils.create-token-slot(background, selected-pressed-track-color);\n       }\n \n-      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n-      #{$_interactive-disabled-selector}:focus:not(:active) &,\n-      #{$_interactive-disabled-selector}:active &,\n-      .mdc-switch.mdc-switch--disabled & {\n+      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) > &,\n+      #{$_interactive-disabled-selector}:focus:not(:active) > &,\n+      #{$_interactive-disabled-selector}:active > &,\n+      .mdc-switch.mdc-switch--disabled > & {\n         @include token-utils.create-token-slot(background, disabled-selected-track-color);\n       }\n     }\n@@ -266,16 +266,19 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n       @include token-utils.create-token-slot(height, with-icon-handle-size);\n     }\n \n-    .mat-mdc-slide-toggle .mdc-switch:active:not(.mdc-switch--disabled) & {\n+    // stylelint-disable-next-line max-line-length\n+    .mat-mdc-slide-toggle .mdc-switch:active:not(.mdc-switch--disabled) > .mdc-switch__handle-track > & {\n       @include token-utils.create-token-slot(width, pressed-handle-size);\n       @include token-utils.create-token-slot(height, pressed-handle-size);\n     }\n \n-    .mat-mdc-slide-toggle .mdc-switch--selected:active:not(.mdc-switch--disabled) & {\n+    // stylelint-disable-next-line max-line-length\n+    .mat-mdc-slide-toggle .mdc-switch--selected:active:not(.mdc-switch--disabled) > .mdc-switch__handle-track > & {\n       @include token-utils.create-token-slot(margin, selected-pressed-handle-horizontal-margin);\n     }\n \n-    .mat-mdc-slide-toggle .mdc-switch--unselected:active:not(.mdc-switch--disabled) & {\n+    // stylelint-disable-next-line max-line-length\n+    .mat-mdc-slide-toggle .mdc-switch--unselected:active:not(.mdc-switch--disabled) > .mdc-switch__handle-track > & {\n       @include token-utils.create-token-slot(margin, unselected-pressed-handle-horizontal-margin);\n     }\n \n@@ -310,46 +313,49 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n \n   @include token-utils.use-tokens($_mdc-slots...) {\n     &::after {\n-      .mdc-switch--selected:enabled & {\n+      .mdc-switch--selected:enabled > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, selected-handle-color);\n       }\n \n-      .mdc-switch--selected:enabled:hover:not(:focus):not(:active) & {\n+      .mdc-switch--selected:enabled:hover:not(:focus):not(:active) > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, selected-hover-handle-color);\n       }\n \n-      .mdc-switch--selected:enabled:focus:not(:active) & {\n+      .mdc-switch--selected:enabled:focus:not(:active) > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, selected-focus-handle-color);\n       }\n \n-      .mdc-switch--selected:enabled:active & {\n+      .mdc-switch--selected:enabled:active > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, selected-pressed-handle-color);\n       }\n \n-      #{$_interactive-disabled-selector}.mdc-switch--selected:hover:not(:focus):not(:active) &,\n-      #{$_interactive-disabled-selector}.mdc-switch--selected:focus:not(:active) &,\n-      #{$_interactive-disabled-selector}.mdc-switch--selected:active &,\n-      .mdc-switch--selected.mdc-switch--disabled & {\n-        @include token-utils.create-token-slot(background, disabled-selected-handle-color);\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:hover:not(:focus):not(:active),\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:focus:not(:active),\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:active,\n+      .mdc-switch--selected.mdc-switch--disabled {\n+        > .mdc-switch__handle-track > & {\n+          @include token-utils.create-token-slot(background, disabled-selected-handle-color);\n+        }\n       }\n \n-      .mdc-switch--unselected:enabled & {\n+      .mdc-switch--unselected:enabled > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, unselected-handle-color);\n       }\n \n-      .mdc-switch--unselected:enabled:hover:not(:focus):not(:active) & {\n+      // stylelint-disable-next-line max-line-length\n+      .mdc-switch--unselected:enabled:hover:not(:focus):not(:active) > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, unselected-hover-handle-color);\n       }\n \n-      .mdc-switch--unselected:enabled:focus:not(:active) & {\n+      .mdc-switch--unselected:enabled:focus:not(:active) > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, unselected-focus-handle-color);\n       }\n \n-      .mdc-switch--unselected:enabled:active & {\n+      .mdc-switch--unselected:enabled:active > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, unselected-pressed-handle-color);\n       }\n \n-      .mdc-switch--unselected.mdc-switch--disabled & {\n+      .mdc-switch--unselected.mdc-switch--disabled > .mdc-switch__handle-track > & {\n         @include token-utils.create-token-slot(background, disabled-unselected-handle-color);\n       }\n     }\n@@ -369,15 +375,17 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n   top: 0;\n \n   @include token-utils.use-tokens($_mdc-slots...) {\n-    .mdc-switch:enabled & {\n+    .mdc-switch:enabled > .mdc-switch__handle-track > .mdc-switch__handle > & {\n       @include token-utils.create-token-slot(box-shadow, handle-elevation-shadow);\n     }\n \n-    #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n-    #{$_interactive-disabled-selector}:focus:not(:active) &,\n-    #{$_interactive-disabled-selector}:active &,\n-    .mdc-switch.mdc-switch--disabled & {\n-      @include token-utils.create-token-slot(box-shadow, disabled-handle-elevation-shadow);\n+    #{$_interactive-disabled-selector}:hover:not(:focus):not(:active),\n+    #{$_interactive-disabled-selector}:focus:not(:active),\n+    #{$_interactive-disabled-selector}:active,\n+    .mdc-switch.mdc-switch--disabled {\n+      > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+        @include token-utils.create-token-slot(box-shadow, disabled-handle-elevation-shadow);\n+      }\n     }\n   }\n }\n@@ -406,7 +414,7 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n       display: block;\n     }\n \n-    .mdc-switch:hover & {\n+    .mdc-switch:hover > .mdc-switch__handle-track > .mdc-switch__handle > & {\n       opacity: 0.04;\n       transition: 75ms opacity cubic-bezier(0, 0, 0.2, 1);\n     }\n@@ -417,32 +425,35 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n \n     @include token-utils.use-tokens($_mdc-slots...) {\n-      #{$_interactive-disabled-selector}:enabled:focus &,\n-      #{$_interactive-disabled-selector}:enabled:active &,\n-      #{$_interactive-disabled-selector}:enabled:hover:not(:focus) &,\n-      .mdc-switch--unselected:enabled:hover:not(:focus) & {\n-        @include token-utils.create-token-slot(background, unselected-hover-state-layer-color);\n+      #{$_interactive-disabled-selector}:enabled:focus,\n+      #{$_interactive-disabled-selector}:enabled:active,\n+      #{$_interactive-disabled-selector}:enabled:hover:not(:focus),\n+      .mdc-switch--unselected:enabled:hover:not(:focus) {\n+        > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+          @include token-utils.create-token-slot(background, unselected-hover-state-layer-color);\n+        }\n       }\n \n-      .mdc-switch--unselected:enabled:focus & {\n+      .mdc-switch--unselected:enabled:focus > .mdc-switch__handle-track > .mdc-switch__handle > & {\n         @include token-utils.create-token-slot(background, unselected-focus-state-layer-color);\n       }\n \n-      .mdc-switch--unselected:enabled:active & {\n+      .mdc-switch--unselected:enabled:active > .mdc-switch__handle-track > .mdc-switch__handle > & {\n         @include token-utils.create-token-slot(background, unselected-pressed-state-layer-color);\n         @include token-utils.create-token-slot(opacity, unselected-pressed-state-layer-opacity);\n         transition: opacity 75ms linear;\n       }\n \n-      .mdc-switch--selected:enabled:hover:not(:focus) & {\n+      // stylelint-disable-next-line max-line-length\n+      .mdc-switch--selected:enabled:hover:not(:focus) > .mdc-switch__handle-track > .mdc-switch__handle > & {\n         @include token-utils.create-token-slot(background, selected-hover-state-layer-color);\n       }\n \n-      .mdc-switch--selected:enabled:focus & {\n+      .mdc-switch--selected:enabled:focus > .mdc-switch__handle-track > .mdc-switch__handle > & {\n         @include token-utils.create-token-slot(background, selected-focus-state-layer-color);\n       }\n \n-      .mdc-switch--selected:enabled:active & {\n+      .mdc-switch--selected:enabled:active > .mdc-switch__handle-track > .mdc-switch__handle > & {\n         @include token-utils.create-token-slot(background, selected-pressed-state-layer-color);\n         @include token-utils.create-token-slot(opacity, selected-pressed-state-layer-opacity);\n         transition: opacity 75ms linear;\n",
+      "diff_sha256": "fa6a95b8ef1663a2f900f7db70b117127d6b02b5651d94de2a9f52e255d8756a",
+      "original_hunk_count": 7,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-six-selectors-current-integration-v2/6ff9c9f3d6410a9d04c6f93635c4d2fe3101b334.json",
+        "sha256": "40bbc3c10beca40b31819421b1b09fa7e60787572381284fa22d6a1027d01d0b",
+        "bytes": 20875
+      },
+      "changed_sources": [
+        {
+          "before_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "2e0a9754b883f36fd8a8d146515c76fc3883d643794ccb524c9226b309bbbc74",
+            "bytes": 5716
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          "diff_sha256": "44df6081860a91f4e7d1d9c77496d98fb680818d99f90b948588fd144e07bb8e",
+          "diff_bytes": 1443,
+          "scope": "The constructor passes the normalized legacy animation mode to the existing role and control implementation. The selector experiment and its revert concern a different peer MDC stylesheet."
+        },
+        {
+          "before_commit": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "before": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "c953a6c0df04dd73b443548f4872f62fa0704881590ccb508bd7db7741f391fc",
+            "bytes": 975
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          "diff_sha256": "57016f1c683acfcce855a0136bec3c563148cea756ff22593aaca46be1fdd511",
+          "diff_bytes": 2230,
+          "scope": "The added rules feed legacy M2 color maps through the public current Form Field overrides, including normal and error label hover fallbacks. The appended Sass scopes are specific to Form Field. The reviewed table, checkbox, radio and slide-toggle CSS selectors are outside those maps."
+        }
+      ]
+    },
+    {
+      "sha": "283f11039203ae23016d1ed52313025489b2a7cf",
+      "subject": "Revert \"perf(material/slide-toggle): Optimize :state descendant selectors\" (#30530)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "This upstream patch reverts the direct MDC switch handle-path experiment to descendant selectors. The owned Material-16 slide-toggle CSS uses historical `.mat-slide-toggle-*` roles. The package exports a historical M2 `slide-toggle-theme`, but slide-toggle is outside the thirteen-family current-companion roster and the module has no `mat.slide-toggle-overrides` call; `legacy-slide-toggle-theme` is the owned legacy theme. Do not port the peer selector revert into legacy CSS; no current-peer M2 slide-toggle bridge qualification is claimed.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-legacy-index.scss",
+          "sha256": "768410daf0722c0975c563661f32c79bd11324639464d53c19a6226c5dbcb14a",
+          "bytes": 191
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.import.scss",
+          "sha256": "d71a803a5767dc67c642998aea2063930b1ac6408b7fbd9b33de32f808ab83e6",
+          "bytes": 509
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+          "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+          "bytes": 4261
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/index.ts",
+          "sha256": "6d5bb470a16548906aa11ad61ef9424e6b5d8f241df971d7860d5c540c3c83e7",
+          "bytes": 233
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/public-api.ts",
+          "sha256": "b6c96f9c4fdfc31b72ee8a4b652d5b2fdab84337a3ad7e79e2cd82ac1da221af",
+          "bytes": 929
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle-config.ts",
+          "sha256": "a49eb76f4b1e58c1b696038d628a54b8469d09dd4f40b411bda062f73433f55c",
+          "bytes": 957
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle-module.ts",
+          "sha256": "f37d9867dee837fe7599b855498f9014ff56fee7f2f6e32ead62770188a115a0",
+          "bytes": 957
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+          "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+          "bytes": 1596
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+          "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+          "bytes": 6572
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+          "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+          "bytes": 5827
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+          "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+          "bytes": 35009
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+          "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+          "bytes": 2505
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+          "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+          "bytes": 8191
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-slide-toggle/_slide-toggle-theme.scss",
+          "sha256": "6ba26ba5cf2851a8c7f5f2dd32ba7813bee90bfcf60ddd6aba0e5db87e01f71f",
+          "bytes": 4226
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/slide-toggle/_slide-toggle-theme.scss",
+          "sha256": "aedceb0a0165c296ad00e875a3fe8313c08936e468a67d8acc812832cc5f507e",
+          "bytes": 3205
+        }
+      ],
+      "diff": "diff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex 640aad6ce4b92d61eece05cfb2dceed31e035100..161a2f7c4d983c97659aa0fa3006bb307bdf133a 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -113,22 +113,22 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n \n     @include token-utils.use-tokens($_mdc-slots...) {\n-      .mdc-switch:enabled:hover:not(:focus):not(:active) > & {\n+      .mdc-switch:enabled:hover:not(:focus):not(:active) & {\n         @include token-utils.create-token-slot(background, unselected-hover-track-color);\n       }\n \n-      .mdc-switch:enabled:focus:not(:active) > & {\n+      .mdc-switch:enabled:focus:not(:active) & {\n         @include token-utils.create-token-slot(background, unselected-focus-track-color);\n       }\n \n-      .mdc-switch:enabled:active > & {\n+      .mdc-switch:enabled:active & {\n         @include token-utils.create-token-slot(background, unselected-pressed-track-color);\n       }\n \n-      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) > &,\n-      #{$_interactive-disabled-selector}:focus:not(:active) > &,\n-      #{$_interactive-disabled-selector}:active > &,\n-      .mdc-switch.mdc-switch--disabled > & {\n+      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n+      #{$_interactive-disabled-selector}:focus:not(:active) &,\n+      #{$_interactive-disabled-selector}:active &,\n+      .mdc-switch.mdc-switch--disabled & {\n         @include token-utils.create-token-slot(background, disabled-unselected-track-color);\n       }\n     }\n@@ -162,22 +162,22 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n \n     @include token-utils.use-tokens($_mdc-slots...) {\n-      .mdc-switch:enabled:hover:not(:focus):not(:active) > & {\n+      .mdc-switch:enabled:hover:not(:focus):not(:active) & {\n         @include token-utils.create-token-slot(background, selected-hover-track-color);\n       }\n \n-      .mdc-switch:enabled:focus:not(:active) > & {\n+      .mdc-switch:enabled:focus:not(:active) & {\n         @include token-utils.create-token-slot(background, selected-focus-track-color);\n       }\n \n-      .mdc-switch:enabled:active > & {\n+      .mdc-switch:enabled:active & {\n         @include token-utils.create-token-slot(background, selected-pressed-track-color);\n       }\n \n-      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) > &,\n-      #{$_interactive-disabled-selector}:focus:not(:active) > &,\n-      #{$_interactive-disabled-selector}:active > &,\n-      .mdc-switch.mdc-switch--disabled > & {\n+      #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n+      #{$_interactive-disabled-selector}:focus:not(:active) &,\n+      #{$_interactive-disabled-selector}:active &,\n+      .mdc-switch.mdc-switch--disabled & {\n         @include token-utils.create-token-slot(background, disabled-selected-track-color);\n       }\n     }\n@@ -266,19 +266,16 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n       @include token-utils.create-token-slot(height, with-icon-handle-size);\n     }\n \n-    // stylelint-disable-next-line max-line-length\n-    .mat-mdc-slide-toggle .mdc-switch:active:not(.mdc-switch--disabled) > .mdc-switch__handle-track > & {\n+    .mat-mdc-slide-toggle .mdc-switch:active:not(.mdc-switch--disabled) & {\n       @include token-utils.create-token-slot(width, pressed-handle-size);\n       @include token-utils.create-token-slot(height, pressed-handle-size);\n     }\n \n-    // stylelint-disable-next-line max-line-length\n-    .mat-mdc-slide-toggle .mdc-switch--selected:active:not(.mdc-switch--disabled) > .mdc-switch__handle-track > & {\n+    .mat-mdc-slide-toggle .mdc-switch--selected:active:not(.mdc-switch--disabled) & {\n       @include token-utils.create-token-slot(margin, selected-pressed-handle-horizontal-margin);\n     }\n \n-    // stylelint-disable-next-line max-line-length\n-    .mat-mdc-slide-toggle .mdc-switch--unselected:active:not(.mdc-switch--disabled) > .mdc-switch__handle-track > & {\n+    .mat-mdc-slide-toggle .mdc-switch--unselected:active:not(.mdc-switch--disabled) & {\n       @include token-utils.create-token-slot(margin, unselected-pressed-handle-horizontal-margin);\n     }\n \n@@ -313,49 +310,46 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n \n   @include token-utils.use-tokens($_mdc-slots...) {\n     &::after {\n-      .mdc-switch--selected:enabled > .mdc-switch__handle-track > & {\n+      .mdc-switch--selected:enabled & {\n         @include token-utils.create-token-slot(background, selected-handle-color);\n       }\n \n-      .mdc-switch--selected:enabled:hover:not(:focus):not(:active) > .mdc-switch__handle-track > & {\n+      .mdc-switch--selected:enabled:hover:not(:focus):not(:active) & {\n         @include token-utils.create-token-slot(background, selected-hover-handle-color);\n       }\n \n-      .mdc-switch--selected:enabled:focus:not(:active) > .mdc-switch__handle-track > & {\n+      .mdc-switch--selected:enabled:focus:not(:active) & {\n         @include token-utils.create-token-slot(background, selected-focus-handle-color);\n       }\n \n-      .mdc-switch--selected:enabled:active > .mdc-switch__handle-track > & {\n+      .mdc-switch--selected:enabled:active & {\n         @include token-utils.create-token-slot(background, selected-pressed-handle-color);\n       }\n \n-      #{$_interactive-disabled-selector}.mdc-switch--selected:hover:not(:focus):not(:active),\n-      #{$_interactive-disabled-selector}.mdc-switch--selected:focus:not(:active),\n-      #{$_interactive-disabled-selector}.mdc-switch--selected:active,\n-      .mdc-switch--selected.mdc-switch--disabled {\n-        > .mdc-switch__handle-track > & {\n-          @include token-utils.create-token-slot(background, disabled-selected-handle-color);\n-        }\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:hover:not(:focus):not(:active) &,\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:focus:not(:active) &,\n+      #{$_interactive-disabled-selector}.mdc-switch--selected:active &,\n+      .mdc-switch--selected.mdc-switch--disabled & {\n+        @include token-utils.create-token-slot(background, disabled-selected-handle-color);\n       }\n \n-      .mdc-switch--unselected:enabled > .mdc-switch__handle-track > & {\n+      .mdc-switch--unselected:enabled & {\n         @include token-utils.create-token-slot(background, unselected-handle-color);\n       }\n \n-      // stylelint-disable-next-line max-line-length\n-      .mdc-switch--unselected:enabled:hover:not(:focus):not(:active) > .mdc-switch__handle-track > & {\n+      .mdc-switch--unselected:enabled:hover:not(:focus):not(:active) & {\n         @include token-utils.create-token-slot(background, unselected-hover-handle-color);\n       }\n \n-      .mdc-switch--unselected:enabled:focus:not(:active) > .mdc-switch__handle-track > & {\n+      .mdc-switch--unselected:enabled:focus:not(:active) & {\n         @include token-utils.create-token-slot(background, unselected-focus-handle-color);\n       }\n \n-      .mdc-switch--unselected:enabled:active > .mdc-switch__handle-track > & {\n+      .mdc-switch--unselected:enabled:active & {\n         @include token-utils.create-token-slot(background, unselected-pressed-handle-color);\n       }\n \n-      .mdc-switch--unselected.mdc-switch--disabled > .mdc-switch__handle-track > & {\n+      .mdc-switch--unselected.mdc-switch--disabled & {\n         @include token-utils.create-token-slot(background, disabled-unselected-handle-color);\n       }\n     }\n@@ -375,17 +369,15 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n   top: 0;\n \n   @include token-utils.use-tokens($_mdc-slots...) {\n-    .mdc-switch:enabled > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+    .mdc-switch:enabled & {\n       @include token-utils.create-token-slot(box-shadow, handle-elevation-shadow);\n     }\n \n-    #{$_interactive-disabled-selector}:hover:not(:focus):not(:active),\n-    #{$_interactive-disabled-selector}:focus:not(:active),\n-    #{$_interactive-disabled-selector}:active,\n-    .mdc-switch.mdc-switch--disabled {\n-      > .mdc-switch__handle-track > .mdc-switch__handle > & {\n-        @include token-utils.create-token-slot(box-shadow, disabled-handle-elevation-shadow);\n-      }\n+    #{$_interactive-disabled-selector}:hover:not(:focus):not(:active) &,\n+    #{$_interactive-disabled-selector}:focus:not(:active) &,\n+    #{$_interactive-disabled-selector}:active &,\n+    .mdc-switch.mdc-switch--disabled & {\n+      @include token-utils.create-token-slot(box-shadow, disabled-handle-elevation-shadow);\n     }\n   }\n }\n@@ -414,7 +406,7 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n       display: block;\n     }\n \n-    .mdc-switch:hover > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+    .mdc-switch:hover & {\n       opacity: 0.04;\n       transition: 75ms opacity cubic-bezier(0, 0, 0.2, 1);\n     }\n@@ -425,35 +417,32 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n \n     @include token-utils.use-tokens($_mdc-slots...) {\n-      #{$_interactive-disabled-selector}:enabled:focus,\n-      #{$_interactive-disabled-selector}:enabled:active,\n-      #{$_interactive-disabled-selector}:enabled:hover:not(:focus),\n-      .mdc-switch--unselected:enabled:hover:not(:focus) {\n-        > .mdc-switch__handle-track > .mdc-switch__handle > & {\n-          @include token-utils.create-token-slot(background, unselected-hover-state-layer-color);\n-        }\n+      #{$_interactive-disabled-selector}:enabled:focus &,\n+      #{$_interactive-disabled-selector}:enabled:active &,\n+      #{$_interactive-disabled-selector}:enabled:hover:not(:focus) &,\n+      .mdc-switch--unselected:enabled:hover:not(:focus) & {\n+        @include token-utils.create-token-slot(background, unselected-hover-state-layer-color);\n       }\n \n-      .mdc-switch--unselected:enabled:focus > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+      .mdc-switch--unselected:enabled:focus & {\n         @include token-utils.create-token-slot(background, unselected-focus-state-layer-color);\n       }\n \n-      .mdc-switch--unselected:enabled:active > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+      .mdc-switch--unselected:enabled:active & {\n         @include token-utils.create-token-slot(background, unselected-pressed-state-layer-color);\n         @include token-utils.create-token-slot(opacity, unselected-pressed-state-layer-opacity);\n         transition: opacity 75ms linear;\n       }\n \n-      // stylelint-disable-next-line max-line-length\n-      .mdc-switch--selected:enabled:hover:not(:focus) > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+      .mdc-switch--selected:enabled:hover:not(:focus) & {\n         @include token-utils.create-token-slot(background, selected-hover-state-layer-color);\n       }\n \n-      .mdc-switch--selected:enabled:focus > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+      .mdc-switch--selected:enabled:focus & {\n         @include token-utils.create-token-slot(background, selected-focus-state-layer-color);\n       }\n \n-      .mdc-switch--selected:enabled:active > .mdc-switch__handle-track > .mdc-switch__handle > & {\n+      .mdc-switch--selected:enabled:active & {\n         @include token-utils.create-token-slot(background, selected-pressed-state-layer-color);\n         @include token-utils.create-token-slot(opacity, selected-pressed-state-layer-opacity);\n         transition: opacity 75ms linear;\n",
+      "diff_sha256": "2a0fb67cce5d21638c57eb266768bd8170934a020ed8c1278d78cd8e6c7c4cbf",
+      "original_hunk_count": 7,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-six-selectors-current-integration-v2/283f11039203ae23016d1ed52313025489b2a7cf.json",
+        "sha256": "440096b2a0916f78cba48f8f82cbe52d9210f289db447396667f10e55832e158",
+        "bytes": 20840
+      },
+      "changed_sources": [
+        {
+          "before_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "2e0a9754b883f36fd8a8d146515c76fc3883d643794ccb524c9226b309bbbc74",
+            "bytes": 5716
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          "diff_sha256": "44df6081860a91f4e7d1d9c77496d98fb680818d99f90b948588fd144e07bb8e",
+          "diff_bytes": 1443,
+          "scope": "The constructor passes the normalized legacy animation mode to the existing role and control implementation. The selector experiment and its revert concern a different peer MDC stylesheet."
+        },
+        {
+          "before_commit": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "before": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "c953a6c0df04dd73b443548f4872f62fa0704881590ccb508bd7db7741f391fc",
+            "bytes": 975
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          "diff_sha256": "57016f1c683acfcce855a0136bec3c563148cea756ff22593aaca46be1fdd511",
+          "diff_bytes": 2230,
+          "scope": "The added rules feed legacy M2 color maps through the public current Form Field overrides, including normal and error label hover fallbacks. The appended Sass scopes are specific to Form Field. The reviewed table, checkbox, radio and slide-toggle CSS selectors are outside those maps."
+        }
+      ]
+    },
+    {
+      "sha": "373a0cbf9531ea9ae0c9eb0e9cbf70f049f863b7",
+      "subject": "fix(material/select): set pointer cursor on entire form field (#27678)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "decision": "The complete parent diff sets pointer cursor on the enabled MDC form-field text-field wrapper when it contains a select. The owned legacy select stylesheet independently sets pointer on its enabled legacy form-field flex element, which is the corresponding wrapper in the owned legacy form-field template. This preserves its historical selectors and does not copy the MDC selector. No computed-style execution is claimed.",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+          "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+          "bytes": 6064
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.html",
+          "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+          "bytes": 2843
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+          "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+          "bytes": 4072
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+          "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+          "bytes": 8224
+        }
+      ],
+      "diff": "diff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex 59ab26c8e..e27bbf5bc 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -197,6 +197,10 @@ div.mat-mdc-select-panel {\n // for select. The select specific styles are not present as they don't use their text field as a\n // container. Below are the styles to account for the select arrow icon at the end.\n .mat-mdc-form-field-type-mat-select {\n+  &:not(.mat-form-field-disabled) .mat-mdc-text-field-wrapper {\n+    cursor: pointer;\n+  }\n+\n   &.mat-form-field-appearance-fill {\n     .mat-mdc-floating-label {\n       max-width: calc(100% - #{$mat-select-placeholder-arrow-space});\n",
+      "diff_sha256": "93b6ffe8ee0bb52185df9ec882ccef5fdcd6560ebde51ca71f6a94d0d9dba99b",
+      "original_hunk_count": 1,
+      "previous_individual_review": {
+        "path": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/373a0cbf9531ea9ae0c9eb0e9cbf70f049f863b7.json",
+        "sha256": "8b3fe1faaedb3edd98da6a21cad7cf108db987da062ea079b6c110b76e3c466f",
+        "bytes": 11792
+      },
+      "changed_sources": [
+        {
+          "before_commit": "6685300af7ebdc6be93ae1e1282ffe48293f25db",
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "2dd63d98dcc0a2305b34df9c07d67e0329ae911a97a417a6738952ca3d76c93c",
+            "bytes": 3980
+          },
+          "after": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          "diff_sha256": "826923b495c8ff548b08d18c6d17a9ef6a49339b631c97fa3319b167cc5ad9b4",
+          "diff_bytes": 1470,
+          "scope": "The form-field template now resolves signal-backed empty, required and disabled values for label and marker presentation. The legacy form-field flex wrapper used by the select pointer rule remains in the template."
+        }
+      ]
+    }
+  ]
+}
