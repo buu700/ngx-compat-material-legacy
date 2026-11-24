@@ -381,6 +381,7 @@ class CurrentSassToolReferences:
             paginator_contracts_ref = dict(path='compatibility/rc/main-current-paginator-public-contracts-readers-v1.json',sha256='742bdb3788bd7929fccb4afda0ec6711adea80d9ac1bff250d8fdc7126c06b72',bytes=2599)
             native_theme_scope_ref = dict(path='compatibility/rc/main-current-native-theme-scope-readers-v1.json',sha256='d386d706fb1511f45b363fa8d7a84839586a782e4a86d39777b512e3c2171aad',bytes=4462)
             overlay_structure_ref = dict(path='compatibility/rc/main-current-overlay-structure-readers-v1.json',sha256='3dc108585ba4654b57295945fdeb27c73bd04a328736dffa79c5451580e9597c',bytes=6373)
+            current_verifier_scope_ref = dict(path='compatibility/rc/main-current-verifier-scope-readers-v1.json',sha256='268628f4b008ebdabd0bcbaa4421c0d4ae15d2ec2a9834abc2237941eda1e0cc',bytes=2336)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -802,6 +803,11 @@ class CurrentSassToolReferences:
                     ['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                     ['scripts/rc_acceptance.py'],
+                ]),
+                (current_verifier_scope_ref,'main current Overlay fixture and Sass inspection source inventory transition',[
+                    ['scripts/upstream-overlay-structure-evidence.mjs'],
+                    ['scripts/check-upstream-audit-disposition.mjs',
+                     'scripts/upstream-sass-inspection-admission.mjs'],
                 ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
