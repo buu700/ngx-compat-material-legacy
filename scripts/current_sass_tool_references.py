@@ -2780,6 +2780,13 @@ class CurrentSassToolReferences:
             assert [row['path'] for row in authored_step['support']] == [
                 'compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json']
             final_steps.append(authored_step)
+            inert_focus = json.loads(self._member(dialog_inert_focus_ref))
+            inert_roster_step = inert_focus['frozen_roster_transition']
+            assert inert_roster_step['before'] == authored_step['after']
+            assert len(inert_roster_step['rows']) == 4
+            assert inert_roster_step['evidence'] == inert_roster_step['support']
+            assert inert_roster_step['source_commit'] == inert_focus['steps'][-1]['commit']
+            final_steps.append(inert_roster_step)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -2792,7 +2799,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == authored_step['after']
+            assert previous_after == inert_roster_step['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -2822,7 +2829,7 @@ class CurrentSassToolReferences:
                             del normalized['source_review_history']
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
-                if step in frozen_roster_steps or step is authored_step:
+                if step in frozen_roster_steps or step in (authored_step, inert_roster_step):
                     refs = [*step['support'], *evidence]
                 else:
                     refs = [*step['support'], evidence]
