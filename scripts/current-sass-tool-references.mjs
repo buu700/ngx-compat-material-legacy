@@ -458,6 +458,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'56f9e51f145354df43fc3611e6baed66743e0801009ee97ac71471300b6d6d61',bytes:1544};
   const currentHistoricalRuntimeRef={path:'compatibility/rc/main-current-historical-runtime-ledger-source-v4.json',
    sha256:'070b08a6dce72964238ab13935f9f243f5adc731bc6f6038dea23e2be55b87d4',bytes:1545};
+  const currentViewportPacketSplitRef={path:'compatibility/rc/main-current-cdk-viewport-source-packet-split-v1.json',
+   sha256:'bfce0bba54be5d661f8830b0f8f7d793990b975d98d815dce932e8756105f908',bytes:2263};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1361,6 +1363,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentScrollBidiSourceRef,'main current CDK scrolling, bidi and Tooltip source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentFormFieldOriginalSourceRef,'main original Form Field source decisions',[['compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentHistoricalRuntimeRef,'main current named historical regression source decisions',[['compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentViewportPacketSplitRef,'main current viewport evidence packet size correction',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1370,6 +1373,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
    'tests/bootstrap_current_source_binding_probe.mjs',
    'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
