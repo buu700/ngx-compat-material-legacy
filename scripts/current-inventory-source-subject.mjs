@@ -1091,8 +1091,22 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(a11yFormFieldRepair.commit,'2abe015890544b36b622764bb2d05c423e85209b');
  assert.deepEqual(a11yFormFieldRepair.support.map(ref=>ref.path),
   ['compatibility/rc/historical-repair-a11y-caller-current-source-v3.json']);
+ const inertDialogRepair = {
+  parent:'7b1fd2a37f92e42695c4200f7c6893e0305fe677',
+  commit:'cf81fb8aca6aee689d90e8532fd2d2765c1db0a8',
+  before:a11yFormFieldRepair.after,
+  after:{path:repairPath,sha256:'dbcb042c85dae89c5d788ba26e2adeb23a2f190aafc91fd523194cdaaaceedb8',bytes:37150},
+  support:[],
+ };
+ const dialogPortalRepair = {
+  parent:inertDialogRepair.commit,
+  commit:'d9c8ee7da6313d058772a2837e634b4f15a16f4d',
+  before:inertDialogRepair.after,
+  after:{path:repairPath,sha256:'9911863b471793c0bcdf5236bf904bf3a0cbab0fbdc7548b35b5a210120ea154',bytes:38562},
+  support:[],
+ };
  const repairEpochs = [repair, latestRepair, retainedRepair, callerRepair, binaryRepair, a11yRepair,
-  formFieldRepair,labelRepair,a11yFormFieldRepair];
+  formFieldRepair,labelRepair,a11yFormFieldRepair,inertDialogRepair,dialogPortalRepair];
  const sassCheckerRef = {path: 'compatibility/rc/main-sass-checker-callback-source-v1.json',
   sha256: '50a8f6933696ace677bc7ee653ea6fa84ceff37e322ec4c876ff2831eb1f47d2', bytes: 2601};
  const sassCheckerRaw = physical(sassCheckerRef.path);
@@ -1304,7 +1318,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   currentRepair = after;
  }
  assert.ok(equal(physical(repairPath), currentRepair));
- previousRepair.update = {...previousRepair.update, after: a11yFormFieldRepair.after};
+ previousRepair.update = {...previousRepair.update, after: dialogPortalRepair.after};
  previousRepair.after = currentRepair;
  // Reconstruct the actual d482 checker and 0bb physical-owner afterimages.
  assert.deepEqual(f9.source_updates.map(u=>u.path),['scripts/check-upstream-audit-disposition.mjs','scripts/check-upstream-audit-disposition.mjs','scripts/authored-use-inventory.mjs']);assert.deepEqual(f9.source_updates.map(u=>u.source_commit),['4efde3a09297b36e126e547417a945bfd5709149','d482c58c3fc2e342d736dfeaf091bbac844ec252','0bb3b83cadead8e414ff1ca5538a237e8dce48e6']);assert.deepEqual(f9.source_updates.map(u=>u.edits.length),[3,5,98]);
