@@ -139,6 +139,12 @@ export function bidiProductSuccessors() {
    before:{sha256:'c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1'},
    after:{sha256:'f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f'},
   },
+  {
+   path:'projects/ngx-material-legacy/legacy-select/internal/select-base.ts',
+   commits:['45becbfb70ec9b599f8d2fd7e63fd25c87cec678'],
+   before:{sha256:'66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00'},
+   after:{sha256:'3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de'},
+  },
  ];
  for(const {path,commits,before,after} of changes) {
   assert.equal(git('log','--reverse','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commits.join('\n'));

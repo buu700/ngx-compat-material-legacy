@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "source_scope_only": true,
+  "g11_claim": "not-passed",
+  "readme_transition": {
+    "before_commit": "7b1fd2a37f92e42695c4200f7c6893e0305fe677",
+    "before": {
+      "path": "README.md",
+      "sha256": "768e9211450681ba5fd7a93ae9c4eb610960670e6d2bc3b2d5a2fb987637d55c",
+      "bytes": 7527
+    },
+    "after": {
+      "path": "README.md",
+      "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+      "bytes": 8128
+    },
+    "changes": "Add the observable Table section. Radio guidance stays byte-identical."
+  },
+  "reviews": [
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/cdk/a11y",
+      "symbol": "FocusOrigin",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The owned radio base uses the public CDK FocusOrigin only as the optional type annotation of the focus method parameter. Its argument is passed to FocusMonitor when truthy; the method body is text-identical to the original tagged Material 16 radio base, and the current owned source is identical to the prior reviewed source. The tagged CDK and installed 22.1.7 public type unions agree. Current documentation and radio public-barrel changes are separately captured. This is a type and source-shape review, not evidence of FocusMonitor runtime, Angular injection, focus events or native interaction.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/cdk/collections",
+      "symbol": "UniqueSelectionDispatcher",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The base retains the exact public dispatcher parameter and listen/notify roles; the changed derived constructor forwards that dispatcher in the original slot while its distinct animation argument is passed through resolveLegacyAnimationMode. The full dispatcher producer tests tagged 16 and current/21 public contracts; seven method bodies match tagged code except a specifically checked `_isDestroyed = true` addition before cleanup. A genuine dispatcher with replayed actual source methods demonstrates both listener removal and no queued focus after destruction in five subject contexts, and rejects missing removal or destruction/late-focus guards. Full old radio forwarding source and the changed derived caller transition are preserved. Owner-document focus and original dispatcher programs separately retain their complete old positive/negative controls on immutable historical subjects. Current tests use protocol receivers; actual component/node DI, native focus, packed consumer, floor and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "AfterContentInit",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: FirstFutureReservedWord AfterContentInit in _MatRadioGroupBase. The entire original/main/21 minimum lifecycle declaration closures pass strict assignment/equality and generic-default checks, and removing selected type imports preserves whole diagnostic executable emit. This closes only the unparameterized type binding; no lifecycle hook body, invocation or scheduling is qualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "AfterViewInit",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: FirstFutureReservedWord AfterViewInit in _MatRadioButtonBase. The entire original/main/21 minimum lifecycle declaration closures pass strict assignment/equality and generic-default checks, and removing selected type imports preserves whole diagnostic executable emit. This closes only the unparameterized type binding; no lifecycle hook body, invocation or scheduling is qualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "ContentChildren",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. ContentChildren remains an imported but unused binding in the unchanged base; the full current property producer records zero bound references and emission erasure. It does not qualify query discovery or inherited metadata. Full old radio forwarding source and the changed derived caller transition are preserved. Owner-document focus and original dispatcher programs separately retain their complete old positive/negative controls on immutable historical subjects. Current tests use protocol receivers; actual component/node DI, native focus, packed consumer, floor and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "Directive",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. Source-only successor: full authentic prior/current source transition and checker-bound exact metadata roles agree: [{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":null,\"expression\":\"@Directive({ standalone: false })\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":null,\"expression\":\"@Directive({ standalone: false })\"}]. Existing complete current class producer and installed 22.1.7 public minimum evidence cover this use. Prior source review and stale evidence are retained as historical evidence, without restamping them. Metadata constructor comparison does not qualify source behavior changes, DI, actual query resolution, inheritance, native execution, rendering, floor, or G11; those obligations remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "DoCheck",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: FirstFutureReservedWord DoCheck in _MatRadioButtonBase. The entire original/main/21 minimum lifecycle declaration closures pass strict assignment/equality and generic-default checks, and removing selected type imports preserves whole diagnostic executable emit. This closes only the unparameterized type binding; no lifecycle hook body, invocation or scheduling is qualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "EventEmitter",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: construction new EventEmitter<MatRadioChange>() in _MatRadioButtonBase.change; construction new EventEmitter<MatRadioChange>() in _MatRadioGroupBase.change; type EventEmitter<MatRadioChange> in _MatRadioButtonBase.change; type EventEmitter<MatRadioChange> in _MatRadioGroupBase.change. The full current producer replays all 41 genuine public emitter construction snippets against original and both minimum public subjects; this binding constructs change (synchronous), change (synchronous). Measured signal-tracking suppression, context/lifetime differences and borrowed RxJS are explicit. Actual event producer, selected caller timing and lifecycle are not qualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "Input",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. Source-only successor: full authentic prior/current source transition and checker-bound exact metadata roles agree: [{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"ariaDescribedby\",\"expression\":\"@Input('aria-describedby')\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"ariaLabel\",\"expression\":\"@Input('aria-label')\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"ariaLabelledby\",\"expression\":\"@Input('aria-labelledby')\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"checked\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"color\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"disabled\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"id\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"labelPosition\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"name\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"required\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"value\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"color\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"disabled\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"labelPosition\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"name\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"required\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"selected\",\"expression\":\"@Input()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"value\",\"expression\":\"@Input()\"}]. Existing complete current property producer and installed 22.1.7 public minimum evidence cover this use. Prior source review and stale evidence are retained as historical evidence, without restamping them. Metadata constructor comparison does not qualify source behavior changes, DI, actual query resolution, inheritance, native execution, rendering, floor, or G11; those obligations remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "OnDestroy",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: FirstFutureReservedWord OnDestroy in _MatRadioButtonBase; FirstFutureReservedWord OnDestroy in _MatRadioGroupBase. The entire original/main/21 minimum lifecycle declaration closures pass strict assignment/equality and generic-default checks, and removing selected type imports preserves whole diagnostic executable emit. This closes only the unparameterized type binding; no lifecycle hook body, invocation or scheduling is qualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "OnInit",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: FirstFutureReservedWord OnInit in _MatRadioButtonBase. The entire original/main/21 minimum lifecycle declaration closures pass strict assignment/equality and generic-default checks, and removing selected type imports preserves whole diagnostic executable emit. This closes only the unparameterized type binding; no lifecycle hook body, invocation or scheduling is qualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "Output",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. Source-only successor: full authentic prior/current source transition and checker-bound exact metadata roles agree: [{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"change\",\"expression\":\"@Output()\"},{\"kind\":\"decorator\",\"owner\":\"_MatRadioGroupBase\",\"member\":\"change\",\"expression\":\"@Output()\"}]. Existing complete current property producer and installed 22.1.7 public minimum evidence cover this use. Prior source review and stale evidence are retained as historical evidence, without restamping them. Metadata constructor comparison does not qualify source behavior changes, DI, actual query resolution, inheritance, native execution, rendering, floor, or G11; those obligations remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "QueryList",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The complete authenticated prior-to-current source transition and checker-bound comparison preserve this import and exact type/construction roles: type QueryList<T> in _MatRadioGroupBase._radios. The full current producer compares the public QueryList declaration and collection/notification protocols on genuine original and both minimum subjects, including selected original-owned menu/tab/option/line protocol contexts. The original EventEmitter-to-current Subject changes stream representation and the post-destroy/lazy behavior differs. This closes only imported type binding; actual query discovery, all caller methods and lifecycle behavior remain unqualified. The previous review and stale evidence remain historical and are not reattributed to current source. Angular node DI, native rendering, AOT, packed artifacts, advertised runtime floors, security and G11 remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/core",
+      "symbol": "ViewChild",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. Source-only successor: full authentic prior/current source transition and checker-bound exact metadata roles agree: [{\"kind\":\"decorator\",\"owner\":\"_MatRadioButtonBase\",\"member\":\"_inputElement\",\"expression\":\"@ViewChild('input')\"}]. Existing complete current property producer and installed 22.1.7 public minimum evidence cover this use. Prior source review and stale evidence are retained as historical evidence, without restamping them. Metadata constructor comparison does not qualify source behavior changes, DI, actual query resolution, inheritance, native execution, rendering, floor, or G11; those obligations remain separate.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/material/core",
+      "symbol": "MatRipple",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The unchanged radio base imports public MatRipple but has no other identifier occurrence in that source. The full affected source transition and prior review are bound independently. Old motion, injection and wrapper behavior results remain historical; no new execution, DI, native, peer-floor or G11 result is claimed.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/material/core",
+      "symbol": "ThemePalette",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The unchanged radio base uses the public ThemePalette type for color fields and accessors. The full affected source transition and prior review are bound independently. Old motion, injection and wrapper behavior results remain historical; no new execution, DI, native, peer-floor or G11 result is claimed.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/material/radio",
+      "symbol": "MAT_RADIO_DEFAULT_OPTIONS",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The named public MAT_RADIO_DEFAULT_OPTIONS import remains present but has no checker-bound references in this file; it carries no runtime, DI or behavior credit. The exact prior and current identifier-bound contexts match; the current strict program and public declaration checks pass. The option disabled-signal change and radio public-barrel/documentation changes are limited to the separately recorded source deltas. Prior observations retain their historical scope; no new behavior, security, DI, native, lifecycle, peer-floor, packed or G11 qualification is claimed. Independent tag/current/minimum review confirms historical peer aliases and named current roles, including unused base token imports. Full leaf animation resolver transition is recorded; constructor, provider/DI, lifecycle and motion remain unqualified.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/material/radio",
+      "symbol": "MAT_RADIO_GROUP",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The named public MAT_RADIO_GROUP import remains present but has no checker-bound references in this file; it carries no runtime, DI or behavior credit. The exact prior and current identifier-bound contexts match; the current strict program and public declaration checks pass. The option disabled-signal change and radio public-barrel/documentation changes are limited to the separately recorded source deltas. Prior observations retain their historical scope; no new behavior, security, DI, native, lifecycle, peer-floor, packed or G11 qualification is claimed. Independent tag/current/minimum review confirms historical peer aliases and named current roles, including unused base token imports. Full leaf animation resolver transition is recorded; constructor, provider/DI, lifecycle and motion remain unqualified.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    },
+    {
+      "file": "legacy-radio/internal/radio-base.ts",
+      "module": "@angular/material/radio",
+      "symbol": "MatRadioDefaultOptions",
+      "candidate_source_sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+      "conclusion": "stable-public-peer",
+      "decision": "The radio code matches the reviewed source. The README retains the reviewed radio guidance and adds a Datepicker range-filter section. The public MatRadioDefaultOptions interface remains on the defaults factory return and optional constructor parameter. The exact prior and current identifier-bound contexts match; the current strict program and public declaration checks pass. The option disabled-signal change and radio public-barrel/documentation changes are limited to the separately recorded source deltas. Prior observations retain their historical scope; no new behavior, security, DI, native, lifecycle, peer-floor, packed or G11 qualification is claimed. Independent tag/current/minimum review confirms historical peer aliases and named current roles, including unused base token imports. Full leaf animation resolver transition is recorded; constructor, provider/DI, lifecycle and motion remain unqualified.",
+      "reviewer": "Retained Radio source review after Table documentation update",
+      "independent_evidence": [
+        {
+          "path": "compatibility/f10/authored-use-reviews/main-current-dialog-form-field-radio-v1.json",
+          "sha256": "9a8a576ce4fc4fa7dddc8ec592b67cef5f7ba15b223a56a3ea9662d8f9dc069d",
+          "bytes": 370914
+        },
+        {
+          "path": "README.md",
+          "sha256": "00e83951b2dafdcecea28fdd071136619bc1ff3f6249a86221190ad610fbd089",
+          "bytes": 8128
+        }
+      ]
+    }
+  ]
+}
