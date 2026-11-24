@@ -1105,6 +1105,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: '4be3cd5b1360f68efb06b6fce812ba609dd58915beee149c85653f0c97a92e14', bytes: 8509},
   {path: 'compatibility/rc/main-current-table-sticky-layout-readers-v1.json',
    sha256: '674c21963fba539323b6e884c95d2a13fcc0765357fffcd16cb08164cb860a59', bytes: 6670},
+  {path: 'compatibility/rc/main-current-datepicker-touch-style-readers-v1.json',
+   sha256: 'f339069c208083b60183b0a36b61536cf3f65be5bce07e6778dd0b54c8a6489d', bytes: 10543},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1150,6 +1152,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  });
  const tableStickyStep = verifierRouting[7].steps[1];
  assert.equal(tableStickyStep.commit, '0f1b1746c7bff04994606fbe0a0055b015a3c5cb');
+ assert.deepEqual(verifierRouting[8].previous, {
+  path: 'compatibility/rc/main-current-table-sticky-layout-owner-v1.json',
+  sha256: '812998cd0f56636fa957e6f1ccd83d81478e994a7c0bd9e0832d4bb0a54b51a8', bytes: 1229,
+ });
+ const datepickerStyleStep = verifierRouting[8].steps[2];
+ assert.equal(datepickerStyleStep.commit, 'aa81ca85aa8d9a7f1579f4e62fed235bbe6f1540');
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
@@ -1157,7 +1165,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(keyManagerStep.commit, 'd6ce5d95c975ad4fc1e5c102b666c93457e88cd9');
  assert.equal(focusTrapsStep.commit, 'cdba086129c656734043536b51ceb0a458fb1d0e');
  for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
-  focusTrapsStep, treeFocusStep, tableStickyStep]) {
+  focusTrapsStep, treeFocusStep, tableStickyStep, datepickerStyleStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1269,9 +1277,13 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.deepEqual(continuedF9Fixture.before, f9Fixture.after);
  assert.ok(equal(continuedF9Fixture.oldBytes, f9FixtureAfter));
  assert.ok(equal(physical(f9Fixture.path), continuedF9Fixture.bytes));
+ const datepickerStylesSupport = new Map();
  const f9SupportPaths=['scripts/datepicker-inherited-live-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs','scripts/table-inherited-live-evidence.mjs','testing/table-inherited/contracts.mjs','scripts/prepare-bidi-physical-epoch.mjs','compatibility/rc/bidi-product-epoch-f9-v1.json','compatibility/rc/bidi-product-epoch-f9-source-review-v1.json','compatibility/f10/authored-use-reviews/frozen-ngmodule-retired-source-f9-v1.json','tests/authored_f9_physical_successor_probe.mjs','tests/test_authored_f9_physical_successor.py','tests/test_bidi_physical_retirement.py','tests/test_prepare_bidi_physical_epoch.py'];assert.deepEqual(f9.support.map(r=>r.path),f9SupportPaths);for(let i=0;i<f9.support.length;i++){const ref=f9.support[i],cut=i<2?'4efde3a09297b36e126e547417a945bfd5709149':i<4?'d482c58c3fc2e342d736dfeaf091bbac844ec252':'0bb3b83cadead8e414ff1ca5538a237e8dce48e6',committed=git(['show',cut+':'+ref.path]);check(committed,ref);
   const successor = bidiWrapperMembers.get(ref.path);
-  if (successor) assert.deepEqual(successor.before, ref);
+  if (i < 2) {
+   assert.equal(successor, undefined);
+   datepickerStylesSupport.set(ref.path, verifiedCurrent(ref.path, ref, committed, [datepickerStyleStep]).ref);
+  } else if (successor) assert.deepEqual(successor.before, ref);
   else if (ref.path === f9Fixture.path) {
    assert.deepEqual(f9Fixture.before, ref);
    assert.ok(equal(committed, f9FixtureBefore));
@@ -1279,7 +1291,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   else assert.ok(equal(physical(ref.path),committed));
  }
  const currentF9Support = f9.support.map(ref => ref.path === f9Fixture.path
-   ? continuedF9Fixture.after : bidiWrapperMembers.get(ref.path)?.after ?? ref);
+   ? continuedF9Fixture.after : datepickerStylesSupport.get(ref.path) ?? bidiWrapperMembers.get(ref.path)?.after ?? ref);
  const finiteRef={path:'compatibility/rc/current-inventory-finite-reentry-source-v1.json',sha256:'def556dfe739de3bba316fc6c4c16478a7ff9b324546644fd35d171e52c7ba4c',bytes:11356},finiteRaw=physical(finiteRef.path);check(finiteRaw,finiteRef);const finite=JSON.parse(finiteRaw);
  assert.equal(finite.schema_version,1);assert.equal(finite.role,'current-inventory-finite-reentry-source-successor');assert.equal(finite.source_parent,'ecbb2126f24aab9eed97ba9082085c9c494787e9');assert.equal(finite.source_commit,'6f134e962163d84257468e6539f1f2e4c9f539e2');for(const [key,value]of Object.entries({source_only:true,historical_programs_executed:false,historical_packets_rewritten:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(finite[key],value);assert.equal(finite.path,'scripts/inventory-finite-tool-successor.mjs');assert.equal(git(['rev-list','--parents','-n','1',finite.source_commit]).toString().trim(),finite.source_commit+' '+finite.source_parent);git(['merge-base','--is-ancestor',finite.source_commit,'HEAD']);const finiteRow=rows.get(finite.path);assert.deepEqual(finite.before,finiteRow.after);assert.equal(finite.after.path,finite.path);const finiteBefore=git(['show',finite.source_parent+':'+finite.path]),finiteAfter=git(['show',finite.source_commit+':'+finite.path]);check(finiteBefore,finite.before);check(finiteAfter,finite.after);assert.ok(finiteBefore.equals(finiteRow.images.get(finite.before.sha256).bytes));assert.equal(finite.edits.length,2);let finiteCursor=0;const finiteParts=[];for(const edit of finite.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=finiteCursor&&edit.offset<=finiteBefore.length);const old=Buffer.from(edit.before);assert.ok(finiteBefore.subarray(edit.offset,edit.offset+old.length).equals(old));finiteParts.push(finiteBefore.subarray(finiteCursor,edit.offset),Buffer.from(edit.after));finiteCursor=edit.offset+old.length;}finiteParts.push(finiteBefore.subarray(finiteCursor));assert.ok(Buffer.concat(finiteParts).equals(finiteAfter));assert.ok(physical(finite.path).equals(finiteAfter));finiteRow.after={...finite.after};finiteRow.images.set(finite.after.sha256,{ref:{...finite.after},bytes:Buffer.from(finiteAfter)});
  const proposalRef={path:'compatibility/rc/current-inventory-proposal-source-ecbb-v1.json',sha256:'2eac47c7f9c05d586ab4c9c7c015bd7b3bfe917d54052ce2f35df2a2ae8871ab',bytes:2635},proposalRaw=physical(proposalRef.path);check(proposalRaw,proposalRef);const proposal=JSON.parse(proposalRaw);
