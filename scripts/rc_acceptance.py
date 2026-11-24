@@ -422,7 +422,7 @@ OVERLAY_STRUCTURE_REVIEW = "compatibility/f10/disposition-ledger/evidence/main-o
 
 def _validate_inherited_browser_outputs(
     snapshot, root, run_path, run, report, binding, invocation, library, *,
-    label, stage, proof_kind, subject_shas, checker, review_path, staged_count, case_passed,
+    label, stage, proof_kind, subject_shas, checker, review_path, staged_count, case_passed, stage_directory=None,
 ):
     prefix = assertion_directory("upstream-audit-disposition", invocation) + "/"
     outputs = report.get("outputs")
@@ -487,7 +487,7 @@ def _validate_inherited_browser_outputs(
     staged = replay["validated_run_files"]
     paths = [item["path"] for item in staged]
     require(len(paths) == len(set(paths)) == staged_count
-            and all(path.startswith(prefix + stage + "-") for path in paths),
+            and all(path.startswith(prefix + (stage_directory or stage) + "-") for path in paths),
             f"{label}: incomplete staged input set")
     for item in staged:
         snapshot.checked("run", item, stage + "-live-input")
@@ -537,6 +537,24 @@ def validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, bin
         subject_shas=TABLE_CELL_ROLE_SHAS, checker="scripts/upstream-table-cell-roles-evidence.mjs",
         review_path="compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json",
         staged_count=5, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
+KEY_MANAGER_SIGNALS_SHAS = frozenset({
+    "da980a80b8775dac782eae0df468de4157550ca6",
+    "d9c8813ca1478374cb2b8113467b50faf63752ac",
+    "ddae8770496849327f73142733b42fa4fdae1bf6",
+    "6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa",
+})
+
+
+def validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Key manager signals", stage="key-manager-signals", proof_kind="main-key-manager-signals-native",
+        subject_shas=KEY_MANAGER_SIGNALS_SHAS, checker="scripts/upstream-key-manager-signals-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+        staged_count=7, stage_directory="key-manager", case_passed=lambda case: case.get("passed") is True,
     )
 
 
@@ -973,6 +991,8 @@ def evaluate_run(
                 captured = validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

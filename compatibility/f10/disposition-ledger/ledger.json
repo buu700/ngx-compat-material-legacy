@@ -26204,12 +26204,14 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/a11y): support signals in ListKeyManager (#28757)",
       "final_disposition": "inherited",
-      "reason": "The patch lets the CDK list key manager take a signal of items and track changes with an effect. The package does not define ListKeyManager. The signal constructor was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The current CDK constructor accepts signal-backed options with an injector and keeps the active option across reordering. Destroying the manager ends the signal subscription. Typeahead reads labels from the current signal-backed options.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/a11y/key-manager/list-key-manager.ts"
+        "src/cdk/a11y/key-manager/list-key-manager.spec.ts",
+        "src/cdk/a11y/key-manager/list-key-manager.ts",
+        "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/da980a80b8775dac782eae0df468de4157550ca6.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26226,7 +26228,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "094ccd2108e641b28a2b68306450719d3a53f3ab15249e80c96daa2b07829004",
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "094ccd2108e641b28a2b68306450719d3a53f3ab15249e80c96daa2b07829004",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK constructor accepts signal-backed options with an injector and keeps the active option across reordering. Destroying the manager ends the signal subscription. Typeahead reads labels from the current signal-backed options.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/signal-options"
+        }
+      }
     },
     {
       "sha": "70d416fe3f04c0088419d64c8f4d7465f80be281",
@@ -36466,12 +36488,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/a11y): handle signal based items in list key manager (#28854)",
       "final_disposition": "inherited",
-      "reason": "The patch sets the last list-key-manager item from the items array so a signal of items has a length. The package does not define ListKeyManager. The array lookup was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The installed manager reads the resolved signal-backed array length before selecting its last entry. The last-item call selects Gamma at index two after the signal list has reordered.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/a11y/key-manager/list-key-manager.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/d9c8813ca1478374cb2b8113467b50faf63752ac.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -36488,7 +36510,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "f1dadf8d96a5b1f9a6fffaf5d3f00021d9ee08ab64d3c4882107fa26579454b6",
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "f1dadf8d96a5b1f9a6fffaf5d3f00021d9ee08ab64d3c4882107fa26579454b6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed manager reads the resolved signal-backed array length before selecting its last entry. The last-item call selects Gamma at index two after the signal list has reordered.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/last-signal-item"
+        }
+      }
     },
     {
       "sha": "32d2683c86a4f5f0e4c388925bb3c0733ef1c554",
@@ -140786,19 +140828,38 @@
       "files": [
         "src/cdk/a11y/key-manager/list-key-manager.ts"
       ],
-      "diff_sha256": "068fd78b5d2b93d70f383621f1e0d6a3595b2762cad8acb2ea9946387a5875ce",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/ddae8770496849327f73142733b42fa4fdae1bf6.json",
+      "diff_sha256": "ae6c5262c4f8124daa1344bd8edfe8a925bc9268b9e563481bc5990571eab1b8",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/key-manager/list-key-manager.ts changes `private _activeItemIndex = -1;`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The current CDK keeps the active index in a signal. A consumer computed value follows selection and option reordering while the active option identity stays stable during reorder.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "ae6c5262c4f8124daa1344bd8edfe8a925bc9268b9e563481bc5990571eab1b8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK keeps the active index in a signal. A consumer computed value follows selection and option reordering while the active option identity stays stable during reorder.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/reactive-active-index"
+        }
       }
     },
     {
@@ -143265,19 +143326,38 @@
         "src/cdk/a11y/key-manager/list-key-manager.ts",
         "src/cdk/menu/menu-base.ts"
       ],
-      "diff_sha256": "60e6ee42e21e0ab1d3055dfead10322deda23442793addcf4c2d6d7dbc04be6f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa.json",
+      "diff_sha256": "235a025dd90fce589982669d01e7bfd50a78c06c471c585eea644a60f2a52ce3",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/key-manager/activedescendant-key-manager.ts changes `override setActiveItem(item: T | number): void;`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The installed ListKeyManager, FocusKeyManager and ActiveDescendantKeyManager declarations accept an option or numeric index. Native observations confirm the selection, focus origin and active-style transitions. Packed legacy Tabs still focuses and selects through its supported keyboard route.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "235a025dd90fce589982669d01e7bfd50a78c06c471c585eea644a60f2a52ce3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed ListKeyManager, FocusKeyManager and ActiveDescendantKeyManager declarations accept an option or numeric index. Native observations confirm the selection, focus origin and active-style transitions. Packed legacy Tabs still focuses and selects through its supported keyboard route.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/mixed-item-or-index"
+        }
       }
     },
     {
