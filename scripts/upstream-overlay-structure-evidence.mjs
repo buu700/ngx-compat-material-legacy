@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {readFileSync, realpathSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
 import {verifyArchive} from './overlay-inherited-archive.mjs';
@@ -20,7 +20,10 @@ import {verifyOverlayStructure} from '../testing/overlay-inherited/structure-ass
 const self = 'scripts/upstream-overlay-structure-evidence.mjs';
 const selfBytes = readFileSync(new URL(import.meta.url));
 const producer = 'scripts/overlay-structure-native-run.mjs';
-const fixture = 'testing/overlay-inherited/structure-consumer.mjs';
+const fixture = relative(
+  fileURLToPath(new URL('../', import.meta.url)),
+  fileURLToPath(new URL('../testing/overlay-inherited/structure-consumer.mjs', import.meta.url)),
+);
 const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json';
 const reviewDigest = 'a890916cd557cfb41ff75e4c211f2e7554e3714c6fd321cb0d7d80547d681064';
 const graphDigest = 'f92452edc52b2f000780e96898d3e99d89a1181be685dadc894a204a9c9f7b38';
