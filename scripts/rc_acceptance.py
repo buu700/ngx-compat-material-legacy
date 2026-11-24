@@ -467,11 +467,7 @@ def validate_overlay_structure_outputs(snapshot, root, run_path, run, report, bi
     review = snapshot.json("repository", OVERLAY_STRUCTURE_REVIEW, snapshot.roles[("repository", OVERLAY_STRUCTURE_REVIEW)])
     for ref in review["reviewed_sources"]:
         key = ("repository", ref["path"])
-        if key in snapshot.files:
-            require(snapshot.files[key] == ref, "overlay structure: conflicting source identity")
-            checked_file(root, ref, "overlay structure reviewed source")
-        else:
-            snapshot.checked("repository", ref, "overlay-structure-checker")
+        snapshot.checked("repository", ref, snapshot.roles.get(key, "overlay-structure-checker"))
 
     args = {"root": str(root), "runDir": str(run_path.parent), "record": record, "binding": binding,
             "runId": run["run_id"], "invocation": invocation, "library": library}
