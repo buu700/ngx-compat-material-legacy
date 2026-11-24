@@ -164,7 +164,18 @@ const {browser, observations} = await withChromium(dist, async ({send, evaluate,
     const forward = await pressTab();
     const backward = await pressTab(8);
     const close = await evaluate('window.focusTrapFixture.close()');
-    observations.push({...observation, keyboard: {fromLast, forward, backward}, close});
+    const inertOpened = await evaluate('window.focusTrapFixture.openInert()');
+    await evaluate("document.getElementById('usable-last').focus(); true");
+    const inertFromLast = await evaluate('window.focusTrapFixture.active()');
+    const inertForward = await pressTab();
+    const inertBackward = await pressTab(8);
+    const inertClose = await evaluate('window.focusTrapFixture.close()');
+    const inert = {
+      opened: inertOpened,
+      keyboard: {fromLast: inertFromLast, forward: inertForward, backward: inertBackward},
+      close: inertClose,
+    };
+    observations.push({...observation, keyboard: {fromLast, forward, backward}, close, inert});
   }
   return {browser, observations};
 }, {debugPort: 0, requireAnnouncedEndpoint: true});

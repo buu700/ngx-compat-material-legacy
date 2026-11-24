@@ -47,6 +47,13 @@ Component({
   template: `<button id="cdk-first">First</button><button id="cdk-last">Last</button>`,
 })(CdkDialogContent);
 
+class InertDialogContent {}
+Component({
+  template: `<section inert><button id="inert-first">Skipped first</button></section>
+    <button id="usable-first">First</button><button id="usable-last">Last</button>
+    <section inert><button id="inert-last">Skipped last</button></section>`,
+})(InertDialogContent);
+
 class Host {
   factory = inject(FocusTrapFactory);
   configurable = inject(ConfigurableFocusTrapFactory);
@@ -180,13 +187,25 @@ async function run() {
   await settle();
   const dialogAfterTestBedStable = dialogFocus();
   const dialogAfterOpened = await bounded(opened, 'Legacy Dialog did not emit afterOpened');
+  let currentDialog = dialog;
+  let currentPanel = panel;
   window.focusTrapFixture = {
     active,
-    close: async () => {
-      const closed = new Promise(resolve => dialog.afterClosed().subscribe(() => resolve(true)));
-      zone.run(() => dialog.close());
+    openInert: async () => {
+      find('trigger').focus();
+      currentDialog = zone.run(() => host.dialog.open(InertDialogContent,
+        {autoFocus: 'first-tabbable', restoreFocus: true}));
+      currentPanel = find('usable-first').closest('mat-dialog-container');
+      const opened = new Promise(resolve => currentDialog.afterOpened().subscribe(resolve));
       await settle();
-      return {closed: await closed, active: active(), panelPresent: panel.isConnected, anchors: anchors(document)};
+      await bounded(opened, 'Inert-content Dialog did not emit afterOpened');
+      return {active: active(), anchors: anchors(currentPanel.parentElement)};
+    },
+    close: async () => {
+      const closed = new Promise(resolve => currentDialog.afterClosed().subscribe(() => resolve(true)));
+      zone.run(() => currentDialog.close());
+      await settle();
+      return {closed: await closed, active: active(), panelPresent: currentPanel.isConnected, anchors: anchors(document)};
     },
   };
   return {

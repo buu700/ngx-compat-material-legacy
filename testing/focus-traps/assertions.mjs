@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 
 export const focusTrapModes = ['zoneful', 'zoneless'];
 const selectedRadios = [{checked: false, tabIndex: -1}, {checked: true, tabIndex: 0}];
+const closedDialog = {closed: true, active: 'trigger', panelPresent: false, anchors: 0};
 
 export function verifyFocusTrapReadiness(observations, nonce) {
   assert.equal(observations.length, focusTrapModes.length);
@@ -35,7 +36,12 @@ export function verifyFocusTrapReadiness(observations, nonce) {
 
     assert.deepEqual(facts.dialogAfterOpened, {active: 'radio-beta', anchors: 2, radio: selectedRadios});
     assert.deepEqual(facts.keyboard, {fromLast: 'dialog-last', forward: 'radio-beta', backward: 'dialog-last'});
-    assert.deepEqual(facts.close, {closed: true, active: 'trigger', panelPresent: false, anchors: 0});
+    assert.deepEqual(facts.close, closedDialog);
+    assert.deepEqual(facts.inert, {
+      opened: {active: 'usable-first', anchors: 2},
+      keyboard: {fromLast: 'usable-last', forward: 'usable-first', backward: 'usable-last'},
+      close: closedDialog,
+    });
   }
   return [
     'factory-readiness-and-inert-lifecycle',
@@ -43,6 +49,7 @@ export function verifyFocusTrapReadiness(observations, nonce) {
     'cdk-dialog-autofocus-and-close',
     'native-material-dialog-focus-with-motion-disabled',
     'legacy-dialog-radio-focus-wrap-and-close',
+    'legacy-dialog-skips-inert-focus-targets',
   ];
 }
 
@@ -55,6 +62,8 @@ export function verifyFocusTrapControls(observations, nonce) {
     ['unfocused-native-selection', facts => facts.nativeSettled.active = 'trigger'],
     ['wrong-legacy-focus', facts => facts.dialogAfterOpened.active = 'radio-alpha'],
     ['unwrapped-keyboard', facts => facts.keyboard.forward = 'trigger'],
+    ['unfocused-inert-dialog', facts => facts.inert.opened.active = 'trigger'],
+    ['unwrapped-inert-dialog', facts => facts.inert.keyboard.backward = null],
     ['wrong-invocation', facts => facts.id = 'other'],
   ];
   for (const [id, mutate] of changes) {
