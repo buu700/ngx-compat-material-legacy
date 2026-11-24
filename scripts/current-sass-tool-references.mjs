@@ -330,6 +330,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'885b1bfc3ec107e0bd95e95130c4177bb570d345dad4af65570e48420aabd66e',bytes:1226};
   const sourceMetadataBudgetRef={path:'compatibility/rc/main-current-source-metadata-budget-readers-v1.json',
    sha256:'e59f5ea6b4066afdc541f456547a244987a00ee654bd5bdca9c8c163944f96f6',bytes:1582};
+  const datepickerTreeRef={path:'compatibility/rc/main-current-datepicker-tree-readers-v1.json',
+   sha256:'4be3cd5b1360f68efb06b6fce812ba609dd58915beee149c85653f0c97a92e14',bytes:8509};
+  const datepickerTreeOwnerRef={path:'compatibility/rc/main-current-datepicker-tree-owner-v1.json',
+   sha256:'1d7569057489ac12095142898561b2936e5f540d08129ca91ffb900e70bd6b6c',bytes:1232};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -837,8 +841,41 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [sourceMetadataBudgetRef,'main current source metadata timeout transition',[
     ['scripts/check-source-contract-regressions.py','scripts/checker-reference-proposal.mjs'],
    ]],
+   [datepickerTreeRef,'main current Datepicker and Tree verifier transition',[
+    [
+     'scripts/datepicker-inherited-fixture-pins.mjs', 'tests/datepicker-inherited/run.mjs'
+    ],
+    [
+     'scripts/tree-roving-focus-native-run.mjs', 'testing/tree-roving-focus/assertions.mjs',
+     'testing/tree-roving-focus/consumer.mjs'
+    ],
+    [
+     'testing/tree-roving-focus/consumer.mjs'
+    ],
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json', 'scripts/check-upstream-audit-disposition.mjs',
+     'scripts/rc_acceptance.py', 'scripts/upstream-individual-evidence-scope.mjs',
+     'scripts/upstream-inherited-execution-evidence.mjs',
+     'scripts/upstream-tree-roving-focus-evidence.mjs'
+    ],
+    [
+     'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v5.json',
+     'scripts/inventory-rc-acceptance-source-successor.mjs',
+     'tests/inventory_rc_acceptance_successor_probe.mjs'
+    ],
+   ]],
+   [datepickerTreeOwnerRef,'main current Datepicker and Tree inventory owner transition',[
+    [
+     'scripts/current-inventory-source-subject.mjs'
+    ],
+   ]],
   ];
-  const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+  const additions=new Set([
+   'compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v5.json',
+   'scripts/tree-roving-focus-native-run.mjs', 'scripts/upstream-tree-roving-focus-evidence.mjs',
+   'testing/tree-roving-focus/assertions.mjs', 'testing/tree-roving-focus/consumer.mjs','compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v4.json',
    'scripts/focus-traps-native-run.mjs','scripts/upstream-focus-traps-evidence.mjs',
@@ -998,7 +1035,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
-    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef].includes(ref)){
+    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
