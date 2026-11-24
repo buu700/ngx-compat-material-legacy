@@ -358,6 +358,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'5175a7c8b479e4f65eca5e560d4aef81b024658cc75f5aca3678b92e0722b459',bytes:11468};
   const inertSassInventoryRef={path:'compatibility/rc/main-current-dialog-inert-sass-inventory-v1.json',
    sha256:'ab3da04ade666a5f6972fee81cbcdec4c8c672ced8e6c1faf2de030304898af1',bytes:1606};
+  const overlayLifecycleRef={path:'compatibility/rc/main-current-overlay-lifecycle-readers-v1.json',
+   sha256:'ee71e6ed139af17a75f54bb875c3a3330c453b6b5fc6efd9c2ae67d5b90214dc',bytes:6174};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -1036,8 +1038,22 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [inertSassInventoryRef,'main current inert Dialog Sass inventory source transition',[
     ['compatibility/rc/main-current-dialog-inert-sass-programs-v1.json','scripts/current-inventory-source-subject.mjs'],
    ]],
+   [overlayLifecycleRef,'main current Overlay lifecycle evidence sources',[
+    ['scripts/overlay-lifecycle-native-run.mjs','testing/overlay-inherited/lifecycle-assertions.mjs',
+     'testing/overlay-inherited/lifecycle-consumer.mjs'],
+    ['compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json','scripts/check-upstream-audit-disposition.mjs',
+     'scripts/rc_acceptance.py','scripts/upstream-inherited-execution-evidence.mjs',
+     'scripts/upstream-overlay-lifecycle-evidence.mjs'],
+    ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v11.json',
+     'scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs'],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v11.json',
+   'scripts/overlay-lifecycle-native-run.mjs','scripts/upstream-overlay-lifecycle-evidence.mjs',
+   'testing/overlay-inherited/lifecycle-assertions.mjs','testing/overlay-inherited/lifecycle-consumer.mjs',
    'compatibility/rc/main-current-dialog-inert-sass-source-v1.json',
    'compatibility/rc/main-current-dialog-inert-sass-programs-v1.json',
    'scripts/dialog-focus-finite-source-v7.mjs', 'scripts/dialog_focus_finite_source_successor_v7.py',
