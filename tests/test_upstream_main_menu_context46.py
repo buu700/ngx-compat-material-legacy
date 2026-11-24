@@ -18,5 +18,5 @@ class MainMenuContext46Tests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         data = json.loads(result.stdout)
         self.assertEqual((data['builds'], data['consolidations']), (14, 32))
-        self.assertEqual((data['context_records'], data['product_paths']), (70, 1143))
+        self.assertEqual(data['product_paths'], 1123)
         self.assertEqual(data['negative_controls'], 22)

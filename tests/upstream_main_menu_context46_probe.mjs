@@ -15,7 +15,7 @@ const consolidation=JSON.parse(read('compatibility/rc/c04-main32-consolidation-s
 const ledger=JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json'));
 const builds=report.scope_sha_ids.map(sha=>ledger.entries.find(e=>e.sha===sha));
 const entries=consolidation.scope_sha_ids.map(sha=>ledger.entries.find(e=>e.sha===sha));
-assert.equal(paths.length,1143);assert.equal(builds.length,14);assert.equal(entries.length,32);assert(builds.every(Boolean)&&entries.every(Boolean));
+assert.equal(paths.length,1123);assert.equal(builds.length,14);assert.equal(entries.length,32);assert(builds.every(Boolean)&&entries.every(Boolean));
 for(const row of builds)assert.equal(buildScopeEvidenceOk(report,row,read,paths),true,row.sha);
 assert.equal(testConsolidationBatchOk(consolidation,read,paths),true);
 for(const row of entries)assert.equal(testConsolidationEntryOk(consolidation,row,read,true),true,row.sha);
@@ -40,7 +40,7 @@ const menuFrame='compatibility/rc/parent-main-menu-context46-source-v1.json';
 const menuReview='compatibility/rc/parent-main-menu-item-di-ownership-review-v1.json';
 for(const path of [...menuFiles,menuFrame,menuReview])assert.equal(buildScopeEvidenceOk(report,builds[0],changed(path),paths),false,'menu source or proof mutation: '+path);
 const wrongRole=structuredClone(JSON.parse(read(menuFrame)));wrongRole.role='other approval';assert.equal(buildScopeEvidenceOk(report,builds[0],p=>p===menuFrame?Buffer.from(JSON.stringify(wrongRole)):read(p),paths),false,'forged role');
-const another=paths.find(p=>!menuFiles.includes(p));assert.equal(buildScopeEvidenceOk(report,builds[0],changed(another),paths),false,'changed one of 1141');
+const another=paths.find(p=>!menuFiles.includes(p));assert.equal(buildScopeEvidenceOk(report,builds[0],changed(another),paths),false,'changed an unrelated current product member');
 let crossed=false;const lateMenu=p=>{if(p===menuReview)crossed=true;return p===menuFiles[1]&&crossed?Buffer.from('late changed menu test'):read(p);};
 assert.equal(buildScopeEvidenceOk(report,builds[0],lateMenu,paths),false,'late menu callback');
-console.log(JSON.stringify({builds:builds.length,consolidations:entries.length,context_records:70,product_paths:paths.length,negative_controls:22,source_only:true,security_runtime_g11:false}));
+console.log(JSON.stringify({builds:builds.length,consolidations:entries.length,product_paths:paths.length,negative_controls:22,source_only:true,security_runtime_g11:false}));

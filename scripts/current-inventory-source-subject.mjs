@@ -181,6 +181,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   source_parent:'4ffa3db5c086a05fd64dc17c5b6c9e646f305278',
   source_commit:'726c39cbfdb0efa0038e151903cf35b03bf3f845',
  };
+ const retainedBuildFramePrograms=[
+  {...dialogProductProgram, before:dialogProductProgram.after,
+   after:{path:dialogProductProgram.path,sha256:'7656e6642e20561ce8b0f5fe54dcf8deabb0e8ea45821ee49f09b9f80d2e6749',bytes:57745},
+   source_parent:'5148dbb65b604581cf80797ed2ae72d7e037de22',
+   source_commit:'400fe062af600586b91de8c968abf5fa0c6efe91'},
+  {...dialogConsolidationProgram, before:dialogConsolidationProgram.after,
+   after:{path:consolidationPath,sha256:'64b01b468ddc13873b8c838da64dab929e3926a2bd33a4b05df8a4afc0bbe8d0',bytes:23356},
+   source_parent:'400fe062af600586b91de8c968abf5fa0c6efe91',
+   source_commit:'7d3e8cf8e28db15e7f77615996587d1e08be8ef7'},
+  {...dialogRetainedValidatorPrograms[0], before:dialogRetainedValidatorPrograms[0].after,
+   after:{path:dialogRetainedValidatorPrograms[0].path,sha256:'9fb63c16c192cd8aba867d6ec1901c2e18b5bd5da6f83a9113a4e778a7d2283e',bytes:25631},
+   source_parent:'7d3e8cf8e28db15e7f77615996587d1e08be8ef7',
+   source_commit:'8aeaf509d61ca6815a8809c4ee1c981e4637d00a'},
+ ];
  const dialogSassRef={path:'compatibility/rc/main-current-dialog-historical-sass-readers-v1.json',
   sha256:'eaaf701dd06f1b9c6b3571d3bf03d88248333f945aa90e7845d628349bd82bac',bytes:5790};
  const dialogDensityRef={path:'compatibility/rc/main-current-dialog-density-source-v1.json',
@@ -241,7 +255,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const namedHistoricalProgram={...namedHistoricalUpdate,
   source_parent:namedHistoricalStep.parent,source_commit:namedHistoricalStep.commit};
  for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
-  dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...dialogSassPrograms,
+  dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...retainedBuildFramePrograms,...dialogSassPrograms,
   ...dialogDensityPrograms,...inertSassPrograms]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);

@@ -27,7 +27,8 @@ class RetainedConsolidationSourceGuardTests(unittest.TestCase):
 
     def test_build_context(self):
         row = self.run_probe('retained_build_context_input_successor_probe.mjs', 240)
-        self.assertEqual((row['cold_rejections'], row['late_rejections'], row['recovery']), (7, 7, 7))
+        self.assertEqual(row['records'], 1191)
+        self.assertEqual((row['cold_rejections'], row['late_rejections'], row['recovery']), (10, 10, 10))
         for key in ['cold_reentry_rejected_and_recovered', 'reentry_rejected_and_recovered',
                     'closing_sweep_rejected_and_recovered']:
             self.assertTrue(row[key], key)
