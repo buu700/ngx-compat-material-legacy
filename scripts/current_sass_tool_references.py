@@ -424,6 +424,10 @@ class CurrentSassToolReferences:
                 sha256='77f316b608b361818be3907e875dbc3a34e162e4d7842baa59fb17a611bfb803',bytes=6094)
             focus_table_edges_ref = dict(path='compatibility/rc/main-current-focus-table-inherited-edges-readers-v1.json',
                 sha256='33b18fdb4ccc2935aeb92d0a101146ed4f5f25b0c468acde67e358601dd882cc',bytes=7249)
+            inert_sass_programs_ref = dict(path='compatibility/rc/main-current-dialog-inert-sass-programs-v1.json',
+                sha256='5175a7c8b479e4f65eca5e560d4aef81b024658cc75f5aca3678b92e0722b459', bytes=11468)
+            inert_sass_inventory_ref = dict(path='compatibility/rc/main-current-dialog-inert-sass-inventory-v1.json',
+                sha256='ab3da04ade666a5f6972fee81cbcdec4c8c672ced8e6c1faf2de030304898af1', bytes=1606)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -1085,8 +1089,28 @@ class CurrentSassToolReferences:
                  ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v10.json',
                   'scripts/inventory-rc-acceptance-source-successor.mjs', 'tests/inventory_rc_acceptance_successor_probe.mjs'],
                 ]),
+                (inert_sass_programs_ref, 'main current inert Dialog Sass verifier transitions', [
+                 ['scripts/current-sass-source.mjs', 'scripts/current_sass_source.py',
+                  'scripts/dialog-focus-finite-source-v7.mjs', 'scripts/dialog_focus_finite_source_successor_v7.py',
+                  'scripts/historical-contract-repair-source.mjs'],
+                 ['compatibility/rc/main-current-dialog-inert-sass-source-v1.json',
+                  'scripts/current-sass-spinner-snack-contract.mjs', 'scripts/current_sass_spinner_snack_admission.py'],
+                 ['scripts/main-density-native-owner-v2.mjs', 'scripts/main-density-resource-owner-v2.mjs',
+                  'scripts/sass-ordinary-density-gate.mjs', 'scripts/sass-spinner-snack-gate-integration.mjs',
+                  'scripts/sass_ordinary_density_gate.py', 'scripts/sass_spinner_snack_gate_integration.py',
+                  'scripts/select-program-transition-source-v2.mjs', 'scripts/select_program_transition_source_v2.py'],
+                 ['scripts/sass-ordinary-control-gate.mjs', 'scripts/sass-private-card-gate.mjs',
+                  'scripts/sass_ordinary_control_gate.py', 'scripts/sass_private_card_gate.py'],
+                 ['scripts/sass_private_card_gate.py'],
+                ]),
+                (inert_sass_inventory_ref, 'main current inert Dialog Sass inventory source transition', [
+                 ['compatibility/rc/main-current-dialog-inert-sass-programs-v1.json','scripts/current-inventory-source-subject.mjs'],
+                ]),
             )
             additions = {
+                'compatibility/rc/main-current-dialog-inert-sass-source-v1.json',
+                'compatibility/rc/main-current-dialog-inert-sass-programs-v1.json',
+                'scripts/dialog-focus-finite-source-v7.mjs', 'scripts/dialog_focus_finite_source_successor_v7.py',
                 'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json',
                 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v10.json',
