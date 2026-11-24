@@ -16,7 +16,7 @@ import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
 import {extractArchive, verifyArchive} from './overlay-inherited-archive.mjs';
 import {captureToolchain} from './overlay-inherited-toolchain.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
-import {tableStickyModes, verifyTableStickyLayout, verifyTableStickyControls} from '../testing/table-sticky-layout/assertions.mjs';
+import {tableStickyCases, verifyTableStickyLayout, verifyTableStickyControls} from '../testing/table-sticky-layout/assertions.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixture = relative(root, fileURLToPath(new URL('../testing/table-sticky-layout/consumer.mjs', import.meta.url)));
@@ -129,9 +129,9 @@ writeFileSync(join(dist, 'index.html'), page, {flag: 'wx'});
 const {browser, observations} = await withChromium(dist, async ({send, evaluate, browser, port}) => {
   assert.equal(browser, profile.browser_product);
   const observations = [];
-  for (const [index, mode] of tableStickyModes.entries()) {
+  for (const [index, {mode, observer}] of tableStickyCases.entries()) {
     const id = nonce + '-' + index;
-    const parameters = new URLSearchParams({id, mode});
+    const parameters = new URLSearchParams({id, mode, observer});
     await send('Page.navigate', {url: 'http://127.0.0.1:' + port + '/index.html?' + parameters});
     const deadline = performance.now() + 30_000;
     let initial;

@@ -14,10 +14,10 @@ import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-br
 import {CdkHeaderRowDef, CdkTable, CdkTableModule} from '@angular/cdk/table';
 import {MatLegacyHeaderRowDef, MatLegacyTable, MatLegacyTableModule} from '@ngx-compat/material-legacy/legacy-table';
 
-const {mode, id} = Object.fromEntries(new URL(location.href).searchParams);
+const {mode, id, observer} = Object.fromEntries(new URL(location.href).searchParams);
 const usedObservers = [];
 const originalObserver = window.ResizeObserver;
-window.ResizeObserver = class extends originalObserver {
+window.ResizeObserver = observer === 'unavailable' ? undefined : class extends originalObserver {
   constructor(callback) {
     const record = {seen: new Set(), disconnects: 0, sizes: 0};
     super((entries, observer) => {
@@ -138,6 +138,22 @@ async function run() {
   await settle();
   await tick();
   const plain=both(), plainObservers=observers();
+  const tables=fixture.debugElement.queryAll(element=>element.nativeElement?.hasAttribute?.('data-table-layout'));
+  const tableInstances=tables.map(table=>table.nativeElement.dataset.tableLayout.startsWith('peer')
+    ? table.injector.get(CdkTable) : table.injector.get(MatLegacyTable));
+  const ordinaryCells=tables.map(table=>[table.nativeElement.dataset.tableLayout,
+    table.nativeElement.querySelector('.second [data-column="c"]')]);
+  for (const [, cell] of ordinaryCells) {
+    cell.style.left='11px';
+    cell.style.right='13px';
+  }
+  for (const table of tableInstances) table.updateStickyColumnStyles();
+  await settle();
+  const untouched=Object.fromEntries(ordinaryCells.map(([layout, cell])=>[layout,rect(cell)]));
+  for (const [, cell] of ordinaryCells) {
+    cell.style.removeProperty('left');
+    cell.style.removeProperty('right');
+  }
   host.sticky.set(true);
   await settle();
   await tick();
@@ -148,17 +164,16 @@ async function run() {
   await new Promise(resolve=>setTimeout(resolve,110));
   await settle();
   const resized=both(), resizedObservers=observers();
+  for (const table of tableInstances) table.updateStickyColumnStyles();
+  await settle();
+  const explicitlyResized=both();
   for (const root of document.querySelectorAll('.scroll')) {
     root.scrollLeft=170;
     root.scrollTop=190;
   }
   await settle();
   const scrolled=both();
-  const tables=fixture.debugElement.queryAll(element=>element.nativeElement?.hasAttribute?.('data-table-layout'));
-  for(const table of tables) {
-    table.injector.get(MatLegacyTable,null)?.updateStickyHeaderRowStyles();
-    if(table.nativeElement.dataset.tableLayout.startsWith('peer')) table.injector.get(CdkTable).updateStickyHeaderRowStyles();
-  }
+  for (const table of tableInstances) table.updateStickyHeaderRowStyles();
   await settle();
   const explicitlyRefreshed=both();
   const differences=discoveredHeaders.map(({definition, owned})=>{
@@ -185,8 +200,9 @@ async function run() {
   await settle();
   const destroyed={tableCount:document.querySelectorAll('[data-table-layout]').length,observers:observers()};
   fixture.destroy();
-  return {id,mode,activeZone:TestBed.inject(NgZone).run(()=>NgZone.isInAngularZone()),
-    plain,plainObservers,initial,initialObservers,resized,resizedObservers,scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed};
+  return {id,mode,observer,activeZone:TestBed.inject(NgZone).run(()=>NgZone.isInAngularZone()),
+    plain,plainObservers,untouched,initial,initialObservers,resized,resizedObservers,explicitlyResized,
+    scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed};
 }
 run().then(value=>window.tableStickyObservation=value,
   error=>window.tableStickyObservation={id,mode,error:String(error.stack||error)});

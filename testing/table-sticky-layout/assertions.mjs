@@ -5,7 +5,8 @@
  */
 import assert from 'node:assert/strict';
 
-export const tableStickyModes = ['zoneful', 'zoneless'];
+export const tableStickyCases = ['zoneful', 'zoneless'].flatMap(mode =>
+  ['native', 'unavailable'].map(observer => ({mode, observer})));
 const layouts = ['native', 'flex', 'peer-native', 'peer-flex'];
 const sections = new Map([
   ['first', ['a', 'd']],
@@ -34,20 +35,22 @@ function cleanStickyStyles(table) {
 }
 
 export function verifyTableStickyLayout(observations, nonce) {
-  assert.equal(observations.length, tableStickyModes.length);
-  for (const [index, mode] of tableStickyModes.entries()) {
+  assert.equal(observations.length, tableStickyCases.length);
+  for (const [index, {mode, observer}] of tableStickyCases.entries()) {
     const row = observations[index];
     assert.equal(row.id, nonce + '-' + index);
     assert.equal(row.mode, mode);
+    assert.equal(row.observer, observer);
     assert.equal(row.activeZone, mode === 'zoneful');
     assert.equal(row.error, undefined);
     const {plainObservers, initialObservers, resizedObservers, destroyed, firstDifferenceCheck} = row;
     assert.deepEqual(plainObservers, []);
-    assert.equal(initialObservers.length, layouts.length);
-    assert.equal(resizedObservers.length, layouts.length);
-    assert.equal(destroyed.observers.length, layouts.length);
+    const expectedObservers = observer === 'native' ? layouts.length : 0;
+    assert.equal(initialObservers.length, expectedObservers);
+    assert.equal(resizedObservers.length, expectedObservers);
+    assert.equal(destroyed.observers.length, expectedObservers);
     assert.equal(destroyed.tableCount, 0);
-    for (let i = 0; i < layouts.length; i++) {
+    for (let i = 0; i < expectedObservers; i++) {
       const before = initialObservers[i];
       assert.ok(before.targets > 0 && before.sizes > 0 && before.disconnects === 0);
       assert.ok(resizedObservers[i].sizes > before.sizes);
@@ -71,7 +74,14 @@ export function verifyTableStickyLayout(observations, nonce) {
       assert.equal(headerOffset(replaced), resized.first.rect.height);
       const width = resized.second.cells[0].width;
       assert.ok(width > initial.second.cells[0].width);
-      assert.ok(Math.abs(pixels(resized.second.cells[1].left) - width) < 0.15);
+      const initialWidth = initial.second.cells[0].width;
+      assert.ok(Math.abs(pixels(initial.second.cells[1].left) - initialWidth) < 0.15);
+      const observedWidth = observer === 'native' ? width : initialWidth;
+      assert.ok(Math.abs(pixels(resized.second.cells[1].left) - observedWidth) < 0.15);
+      const [first, second] = row.explicitlyResized[name].second.cells;
+      assert.ok(Math.abs(pixels(second.left) - first.width) < 0.15);
+      const {left, right, sticky} = row.untouched[name];
+      assert.deepEqual({left, right, sticky}, {left: '11px', right: '13px', sticky: false});
       for (const [section, keys] of sections) {
         assert.deepEqual(replaced[section].cells.map(cell => cell.key), keys);
       }
@@ -79,7 +89,13 @@ export function verifyTableStickyLayout(observations, nonce) {
       cleanStickyStyles(row.unstuck[name]);
     }
   }
-  return {allColumnDefinitionsChecked: true, resizeObservationCleanup: true, stickyColumnsTrackWidth: true};
+  return {
+    allColumnDefinitionsChecked: true,
+    resizeObservationCleanup: true,
+    stickyColumnsTrackWidth: true,
+    domMeasurementWithoutObserver: true,
+    ordinaryOffsetsPreserved: true,
+  };
 }
 
 export function verifyTableStickyControls(observations, nonce) {
@@ -90,13 +106,18 @@ export function verifyTableStickyControls(observations, nonce) {
     'stale-offset-after-column-resize': row => {
       row.resized.native.second.cells[1].left = row.initial.native.second.cells[1].left;
     },
+    'caller-offset-cleared': row => {row.untouched.flex.left = '';},
     'sticky-offset-retained-on-deactivation': row => {row.unstuck.flex.second.cells[0].left = '0px';},
     'missed-footer-column-update': row => {row.replaced.native.last.cells[1].key = 'c';},
   };
-  return Object.entries(mutations).map(([id, mutate]) => {
+  const controls = Object.entries(mutations).map(([id, mutate]) => {
     const changed = structuredClone(observations);
     mutate(changed[0]);
     assert.throws(() => verifyTableStickyLayout(changed, nonce), {name: 'AssertionError'}, id);
     return id;
   });
+  const changed = structuredClone(observations);
+  changed[1].explicitlyResized.native.second.cells[1].left = changed[1].initial.native.second.cells[1].left;
+  assert.throws(() => verifyTableStickyLayout(changed, nonce), {name: 'AssertionError'}, 'missing-fallback-refresh');
+  return [...controls, 'missing-fallback-refresh'];
 }
