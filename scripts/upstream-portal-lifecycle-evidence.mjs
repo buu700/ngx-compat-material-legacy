@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
-import {readFileSync, realpathSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {selectInheritedNativeProfile} from './inherited-native-profiles.mjs';
@@ -232,7 +232,7 @@ export function revalidatePortalLifecycle({root, runDir, record, binding, runId,
   return {ok: true, record, ...result};
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     console.log(JSON.stringify(revalidatePortalLifecycle(JSON.parse(readFileSync(0, 'utf8')))));
   } catch (error) {
