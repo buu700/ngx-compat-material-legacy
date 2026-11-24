@@ -20,6 +20,7 @@ const {id, mode} = Object.fromEntries(new URL(location.href).searchParams);
 const flat = (key, label, level = 0, expandable = false) => ({key, label, level, expandable});
 const nested = (key, label, children = []) => ({key, label, children});
 class TreeHost {
+  show = signal(true);
   cdk = signal([]);
   material = signal([]);
   activations = [];
@@ -33,7 +34,8 @@ class TreeHost {
 }
 Component({
   imports: [CdkTreeModule, MatTreeModule, MatLegacyButtonModule],
-  template: `<button mat-button id="outside">Before CDK Tree</button>
+  template: `@if (show()) {
+    <button mat-button id="outside">Before CDK Tree</button>
     <cdk-tree id="cdk-tree" [dataSource]="cdk()" [levelAccessor]="level" [expansionKey]="key" [trackBy]="trackBy">
       <cdk-tree-node *cdkTreeNodeDef="let node" [isExpandable]="node.expandable" [attr.data-node]="node.key"
         (activation)="activate('cdk', $event)">{{node.label}}</cdk-tree-node>
@@ -43,7 +45,8 @@ Component({
       <mat-tree-node *matTreeNodeDef="let node" [isExpandable]="node.children.length > 0" [attr.data-node]="node.key"
         (activation)="activate('material', $event)">{{node.label}}</mat-tree-node>
     </mat-tree>
-    <button id="after">After both trees</button>`,
+    <button id="after">After both trees</button>
+  }`,
 })(TreeHost);
 
 getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
@@ -132,9 +135,14 @@ async function run() {
     snapshot,
     settle,
     activations: () => [...host.activations],
-    close: () => {
-      fixture.destroy();
-      return {trees: document.querySelectorAll('[role="tree"]').length, opener: !!find('outside')};
+    close: async () => {
+      host.show.set(false);
+      try {
+        await settle();
+        return {trees: document.querySelectorAll('[role="tree"]').length, opener: !!find('outside')};
+      } finally {
+        fixture.destroy();
+      }
     },
     replace: async family => {
       if (family === 'cdk') host.cdk.set([flat('c-gamma','Gamma'),flat('c-delta','Delta')]);
