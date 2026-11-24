@@ -420,75 +420,108 @@ OVERLAY_STRUCTURE_CHECKER = "scripts/upstream-overlay-structure-evidence.mjs"
 OVERLAY_STRUCTURE_REVIEW = "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json"
 
 
-def validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+def _validate_inherited_browser_outputs(
+    snapshot, root, run_path, run, report, binding, invocation, library, *,
+    label, stage, proof_kind, subject_shas, checker, review_path, staged_count, case_passed,
+):
     prefix = assertion_directory("upstream-audit-disposition", invocation) + "/"
     outputs = report.get("outputs")
-    require(isinstance(outputs, list), "overlay structure: missing output roster")
+    require(isinstance(outputs, list), f"{label}: missing output roster")
     records = [row for row in outputs if isinstance(row, dict) and isinstance(row.get("path"), str)
-               and row["path"].startswith(prefix + "overlay-structure-live-")]
+               and row["path"].startswith(prefix + stage + "-live-")]
     if binding.get("source_line") != "main":
-        require(not records, "overlay structure: output outside main")
+        require(not records, f"{label}: output outside main")
         return []
     ledger_path = "compatibility/f10/disposition-ledger/ledger.json"
     ledger_key = ("repository", ledger_path)
-    ledger = snapshot.json("repository", ledger_path, snapshot.roles.get(ledger_key, "overlay-structure-ledger"))
-    required = {row["sha"] for row in ledger["entries"] if row.get("sha") in OVERLAY_STRUCTURE_SHAS
-                and (row.get("individual_proof") or {}).get("proof_kind") == "main-overlay-structural-native"}
+    ledger = snapshot.json("repository", ledger_path, snapshot.roles.get(ledger_key, stage + "-ledger"))
+    required = {row["sha"] for row in ledger["entries"] if row.get("sha") in subject_shas
+                and (row.get("individual_proof") or {}).get("proof_kind") == proof_kind}
     if not required and not records:
         return []
-    require(required == OVERLAY_STRUCTURE_SHAS and len(records) == 1,
-            "overlay structure: incomplete subject or observation roster")
+    require(required == subject_shas and len(records) == 1,
+            f"{label}: incomplete subject or observation roster")
     assertion_path = prefix + "disposition-observations.json"
     assertions = [row for row in outputs if isinstance(row, dict) and row.get("path") == assertion_path]
-    require(len(assertions) == 1, "overlay structure: missing current disposition assertion")
+    require(len(assertions) == 1, f"{label}: missing current disposition assertion")
     assertion = snapshot.json("run", assertion_path, "assertion-output", assertions[0])
     require(assertion.get("run_id") == run["run_id"] and assertion.get("invocation_id") == invocation
-            and assertion.get("binding") == binding, "overlay structure: stale disposition assertion")
+            and assertion.get("binding") == binding, f"{label}: stale disposition assertion")
     rows = [row for row in assertion.get("inherited_execution_evidence", []) if isinstance(row, dict)
-            and row.get("execution") == "live-packed-native-overlay-structure"]
+            and row.get("execution") == "live-packed-native-" + stage]
     require(len(rows) == len(required) and {row.get("sha") for row in rows} == required,
-            "overlay structure: missing, duplicate, or unexpected subject")
+            f"{label}: missing, duplicate, or unexpected subject")
     record = records[0]
     for row in rows:
         nonce = row.get("nonce")
         require(isinstance(nonce, str) and re.fullmatch(r"[a-f0-9]{32}", nonce)
-                and row.get("output") == f"overlay-structure-live-{nonce}.json"
+                and row.get("output") == f"{stage}-live-{nonce}.json"
                 and row.get("run_id") == run["run_id"] and row.get("invocation_id") == invocation
                 and row.get("library") == library and row.get("ok") is True
                 and record == {"path": prefix + row["output"], "sha256": row.get("sha256"), "bytes": row.get("bytes")},
-                "overlay structure: wrong observation identity")
+                f"{label}: wrong observation identity")
     snapshot.checked("run", record, "assertion-output")
-    for path in (OVERLAY_STRUCTURE_CHECKER, OVERLAY_STRUCTURE_REVIEW):
+    for path in (checker, review_path):
         key = ("repository", path)
         if key in snapshot.files:
-            checked_file(root, snapshot.files[key], "overlay structure existing identity")
+            checked_file(root, snapshot.files[key], f"{label} existing identity")
         else:
-            snapshot.capture("repository", path, "overlay-structure-checker")
-    review = snapshot.json("repository", OVERLAY_STRUCTURE_REVIEW, snapshot.roles[("repository", OVERLAY_STRUCTURE_REVIEW)])
+            snapshot.capture("repository", path, stage + "-checker")
+    review = snapshot.json("repository", review_path, snapshot.roles["repository", review_path])
     for ref in review["reviewed_sources"]:
         key = ("repository", ref["path"])
-        snapshot.checked("repository", ref, snapshot.roles.get(key, "overlay-structure-checker"))
+        snapshot.checked("repository", ref, snapshot.roles.get(key, stage + "-checker"))
 
     args = {"root": str(root), "runDir": str(run_path.parent), "record": record, "binding": binding,
             "runId": run["run_id"], "invocation": invocation, "library": library}
-    child = subprocess.run(["node", str(root / OVERLAY_STRUCTURE_CHECKER)], input=json.dumps(args),
+    child = subprocess.run(["node", str(root / checker)], input=json.dumps(args),
                            text=True, capture_output=True, cwd=root, timeout=120)
-    require(child.returncode == 0, "overlay structure: revalidation failed: " + child.stderr.strip())
-    replay = parse_json_value(child.stdout.encode(), "overlay structure revalidation")
+    require(child.returncode == 0, f"{label}: revalidation failed: " + child.stderr.strip())
+    replay = parse_json_value(child.stdout.encode(), f"{label} revalidation")
     require(replay.get("ok") is True and replay.get("record") == record,
-            "overlay structure: wrong revalidated observation")
+            f"{label}: wrong revalidated observation")
     contracts = replay["contracts"]
     require(len(contracts) == len(required) and {case.get("sha") for case in contracts} == required
-            and all(case.get("baseline") is True and case.get("faultAccepted") is False for case in contracts)
-            and all(row.get("contracts") == contracts for row in rows), "overlay structure: wrong revalidated contract")
+            and all(case_passed(case) for case in contracts)
+            and all(row.get("contracts") == contracts for row in rows), f"{label}: wrong revalidated contract")
     staged = replay["validated_run_files"]
     paths = [item["path"] for item in staged]
-    require(len(paths) == len(set(paths)) == 6
-            and all(path.startswith(prefix + "overlay-structure-") for path in paths),
-            "overlay structure: incomplete staged input set")
+    require(len(paths) == len(set(paths)) == staged_count
+            and all(path.startswith(prefix + stage + "-") for path in paths),
+            f"{label}: incomplete staged input set")
     for item in staged:
-        snapshot.checked("run", item, "overlay-structure-live-input")
+        snapshot.checked("run", item, stage + "-live-input")
     return [assertion_path, record["path"]]
+
+
+PORTAL_LIFECYCLE_SHAS = frozenset({
+    "acc24ee97543f55acd0756414ae7b3f31006355f",
+    "873eb01e018018f19434a4187a6b2a871272d09a",
+    "d0d5de489750f396c63a92402623cf3b7abea523",
+    "83df4cb991ab6945de04fb046dac8089f935a843",
+    "b09504802e3fa27793ff2ef86d7e62fe22b67c7c",
+    "24115c02189ca0b1b3f09a909b8962d330f55f91",
+})
+
+
+def validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="overlay structure", stage="overlay-structure", proof_kind="main-overlay-structural-native",
+        subject_shas=OVERLAY_STRUCTURE_SHAS, checker=OVERLAY_STRUCTURE_CHECKER,
+        review_path=OVERLAY_STRUCTURE_REVIEW, staged_count=6,
+        case_passed=lambda case: case.get("baseline") is True and case.get("faultAccepted") is False,
+    )
+
+
+def validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Portal lifecycle", stage="portal-lifecycle", proof_kind="main-portal-lifecycle-native",
+        subject_shas=PORTAL_LIFECYCLE_SHAS, checker="scripts/upstream-portal-lifecycle-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json", staged_count=7,
+        case_passed=lambda case: case.get("passed") is True,
+    )
 
 
 TABLE_LOADED_FILES = frozenset({
@@ -920,6 +953,8 @@ def evaluate_run(
                 captured = validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

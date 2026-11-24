@@ -40,6 +40,7 @@ import {validateInheritedExecution} from './upstream-inherited-execution-evidenc
 import {datepickerOutputRecords} from './datepicker-inherited-live-evidence.mjs';
 import {overlayOutputRecords} from './upstream-overlay-inherited-evidence.mjs';
 import {overlayStructureOutputs} from './upstream-overlay-structure-evidence.mjs';
+import {portalLifecycleOutputs} from './upstream-portal-lifecycle-evidence.mjs';
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {requiresRulesJsBuild,rulesJsBuildEntryEvidenceOk,rulesJsBuildOriginalPatch} from './upstream-rules-js-build-admission.mjs';
@@ -804,6 +805,7 @@ function writeAcceptance(request) {
     ...datepickerOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
     ...overlayOutputRecords(overlayRows, request.runId, request.invocation),
     ...overlayStructureOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...portalLifecycleOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
   ];
   for (const item of liveOutputs) {

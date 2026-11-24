@@ -25638,13 +25638,15 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/portal): convert to standalone",
       "final_disposition": "inherited",
-      "reason": "The patch sets standalone true on CdkPortal, CdkPortalOutlet, and the portal module directives. Those classes are not defined in this package. The standalone flags were not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The supported CDK Portal and outlet declarations are standalone and mount and detach a template without PortalModule. The historical compatibility directives and deprecated PortalInjector are separate retired aliases, not owned runtime exports.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/portal/portal-directives.ts",
-        "src/cdk/portal/portal-injector.ts"
+        "src/cdk/portal/portal-injector.ts",
+        "src/cdk/portal/portal.spec.ts",
+        "tools/public_api_guard/cdk/portal.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -25661,7 +25663,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "433cb375048ce7420c953cc6c418862e72a9dd48dd2c4e324278f378d5236280",
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "433cb375048ce7420c953cc6c418862e72a9dd48dd2c4e324278f378d5236280",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The supported CDK Portal and outlet declarations are standalone and mount and detach a template without PortalModule. The historical compatibility directives and deprecated PortalInjector are separate retired aliases, not owned runtime exports.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/standaloneTemplate"
+        }
+      }
     },
     {
       "sha": "10fbe362cac0d59a6e78d155eb17f02a53350421",
@@ -47005,14 +47027,17 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/portal): remove ComponentFactoryResolver usages (#27427)",
       "final_disposition": "inherited",
-      "reason": "The patch attaches CDK component portals with createComponent and deprecates ComponentFactoryResolver. The owned package does not define the CDK portal outlet. That resolver removal was not applied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The installed peer constructs the portal component through the view container or createComponent, without ComponentFactoryResolver. Verify mounted DOM, view destruction on detach/dispose, and absence of a new resolver input.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/portal/portal.ts",
+        "src/cdk/portal/dom-portal-outlet.ts",
         "src/cdk/portal/portal-directives.ts",
-        "src/cdk/portal/dom-portal-outlet.ts"
+        "src/cdk/portal/portal.spec.ts",
+        "src/cdk/portal/portal.ts",
+        "src/material/dialog/dialog.spec.ts",
+        "tools/public_api_guard/cdk/portal.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -47029,7 +47054,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "61ba3437297f84934c6847c1964208cee987a0f09f2bbccd77c7954ca7c1754d",
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "61ba3437297f84934c6847c1964208cee987a0f09f2bbccd77c7954ca7c1754d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed peer constructs the portal component through the view container or createComponent, without ComponentFactoryResolver. Verify mounted DOM, view destruction on detach/dispose, and absence of a new resolver input.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/createAndDetach"
+        }
+      }
     },
     {
       "sha": "938f478efdc96ef0de1217e806f98939beb027cd",
@@ -58361,12 +58406,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/portal): fix incorrect injector hierarchy with DomPortalOutlet and child environment injectors (#30610)",
       "final_disposition": "inherited",
-      "reason": "The patch reads EnvironmentInjector from the portal injector before attaching a DomPortalOutlet view. This package does not define DomPortalOutlet. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The direct DOM outlet resolves a child EnvironmentInjector through the supplied element injector and falls back to the application environment. Both DOM outlet creation paths use the child token in the current test fixture. The declarative outlet reads the application token in the same fixture.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/portal/dom-portal-outlet.ts"
+        "src/cdk/portal/dom-portal-outlet.ts",
+        "src/cdk/portal/portal.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -58383,7 +58429,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "448c8d7579d202f043ddb04acf442dc7c44af39d702e63a927bc1df80ced508d",
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "448c8d7579d202f043ddb04acf442dc7c44af39d702e63a927bc1df80ced508d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The direct DOM outlet resolves a child EnvironmentInjector through the supplied element injector and falls back to the application environment. Both DOM outlet creation paths use the child token in the current test fixture. The declarative outlet reads the application token in the same fixture.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/environmentHierarchy"
+        }
+      }
     },
     {
       "sha": "1ffe70646eb585e3f0ce0b69919db25b9f2e85eb",
@@ -165332,19 +165398,38 @@
         "src/cdk/portal/portal-directives.ts",
         "src/cdk/portal/portal.ts"
       ],
-      "diff_sha256": "c9f65c39cbbd09b12b49b0f762d7d0e5f0e1ace39b34e1802c6c21b1536be590",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/83df4cb991ab6945de04fb046dac8089f935a843.json",
+      "diff_sha256": "52051839255e2f210216407a0e12e277c0b0350950d5db03d78a1367213e4979",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/portal/portal-directives.ts changes `private _attachedRef: CdkPortalOutletAttachedRef;`. That line is not in the legacy sources. @angular/cdk/portal is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The outlet attached reference begins at null and all public hasAttached/isAttached queries are false before any template or component is attached. Private initialization is retained in the installed peer.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/portal imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "52051839255e2f210216407a0e12e277c0b0350950d5db03d78a1367213e4979",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The outlet attached reference begins at null and all public hasAttached/isAttached queries are false before any template or component is attached. Private initialization is retained in the installed peer.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/cleanInitialState"
+        }
       }
     },
     {
@@ -178097,19 +178182,38 @@
         "src/cdk/portal/portal.spec.ts",
         "src/cdk/portal/portal.ts"
       ],
-      "diff_sha256": "ac2e836bc86f40c948e2c0b45cf529578561c7f85e5c36b67c6c36f1154b332d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b09504802e3fa27793ff2ef86d7e62fe22b67c7c.json",
+      "diff_sha256": "db28fcf2e557677956cd38682fa51fc2c099f2667eb4b2b9e0b16a95131ff2dc",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/portal/dom-portal-outlet.ts changes `bindings: portal.bindings || undefined,`. That line is not in the legacy sources. @angular/cdk/portal is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "ComponentPortal constructor bindings propagate through CdkPortalOutlet and both DomPortalOutlet creation paths; the binding function is observed after changing its value.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/portal imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "db28fcf2e557677956cd38682fa51fc2c099f2667eb4b2b9e0b16a95131ff2dc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "ComponentPortal constructor bindings propagate through CdkPortalOutlet and both DomPortalOutlet creation paths; the binding function is observed after changing its value.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/componentBindings"
+        }
       }
     },
     {
@@ -179983,19 +180087,38 @@
         "src/cdk/portal/portal.spec.ts",
         "src/cdk/portal/portal.ts"
       ],
-      "diff_sha256": "93842f0f834efb94aab22f235bf9c21df60785c96c00cdd7fb0bbc47fd1fc1ac",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/24115c02189ca0b1b3f09a909b8962d330f55f91.json",
+      "diff_sha256": "ec21609a5a49125b5a8a2a31fc36d3295298decb5910f3f93882dd984eeeaadf",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/portal/dom-portal-outlet.ts changes `directives: portal.directives || undefined,`. That line is not in the legacy sources. @angular/cdk/portal is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "ComponentPortal accepts host directives through CdkPortalOutlet and in both DomPortalOutlet branches. The caller can observe the directive on the actual rendered component host.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/portal imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "ec21609a5a49125b5a8a2a31fc36d3295298decb5910f3f93882dd984eeeaadf",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "ComponentPortal accepts host directives through CdkPortalOutlet and in both DomPortalOutlet branches. The caller can observe the directive on the actual rendered component host.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/componentDirectives"
+        }
       }
     },
     {

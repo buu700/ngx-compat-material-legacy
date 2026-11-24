@@ -19,6 +19,7 @@ import {typeaheadBehaviorRequirements, validateTypeaheadBehavior} from './upstre
 import {inheritedHelperRequirements, validateInheritedHelperExecution} from './upstream-inherited-helper-evidence.mjs';
 import {overlayInheritedRequirements, validateOverlayInherited} from './upstream-overlay-inherited-evidence.mjs';
 import {overlayStructureRequirements, validateOverlayStructureInherited} from './upstream-overlay-structure-evidence.mjs';
+import {portalLifecycleRequirements, validatePortalLifecycleInherited} from './upstream-portal-lifecycle-evidence.mjs';
 import {tableInheritedRequirements, validateTableInherited} from './upstream-table-inherited-evidence.mjs';
 import {windowSsrRequirements, validateWindowSsr} from './upstream-window-ssr-evidence.mjs';
 import {datepickerInheritedRequirements, validateDatepickerInherited} from './upstream-datepicker-inherited-evidence.mjs';
@@ -49,6 +50,7 @@ export function validateInheritedExecution({root, entry, proof, request, line}) 
     if (datepickerInheritedRequirements(entry?.sha, line)) return validateDatepickerInherited({root, entry, proof, request, line});
     if (overlayInheritedRequirements(entry?.sha, line)) return validateOverlayInherited({root, entry, proof, request, line});
     if (overlayStructureRequirements(entry?.sha, line)) return validateOverlayStructureInherited({root, entry, proof, request, line});
+    if (portalLifecycleRequirements(entry?.sha, line)) return validatePortalLifecycleInherited({root, entry, proof, request, line});
     if (tableInheritedRequirements(entry?.sha, line)) return validateTableInherited({root, entry, proof, request, line});
     if (typeaheadBehaviorRequirements(entry?.sha, line)) return validateTypeaheadBehavior({root, entry, proof, request, line});
     if (line === '21.x' && entry?.sha === '4de7c0fb2d033bd81074764a52cc46edd02e6774')

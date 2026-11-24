@@ -81,6 +81,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "main-datepicker-inherited-native",
   "main-overlay-inherited-native",
   "main-overlay-structural-native",
+  "main-portal-lifecycle-native",
   "main-table-inherited-native",
   "main-window-table-ssr-inherited",
   "native-required-individual-tab-completion",

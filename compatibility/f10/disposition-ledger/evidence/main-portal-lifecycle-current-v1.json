@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "role": "main current CDK Portal lifecycle peer review",
+  "line": "main",
+  "status": "reviewed",
+  "installed_peer": {
+    "package": "@angular/cdk",
+    "version": "22.1.7",
+    "path": "fesm2022/portal.mjs",
+    "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+  },
+  "source_checkpoint": "c1b007e1b8eac1b4d89449a6e2363876bd354a46",
+  "focused_precheck": {
+    "report_sha256": "bbb0477007099796e52464089cc48b9cbeb802a5eba23c1fa40680416fdabed4",
+    "chromium": "Chrome/151.0.7922.108",
+    "observations": 8,
+    "bundle_input_count": 317,
+    "provides_coordinator_admission": false
+  },
+  "reviewed_sources": [
+    {
+      "path": "scripts/portal-lifecycle-native-run.mjs",
+      "sha256": "86a49be7032ac2ef3e9f0b36ad1f387d5a6de0d48b3fb6e91cf3e1df8f90166b",
+      "bytes": 7577
+    },
+    {
+      "path": "testing/portal-inherited/lifecycle-assertions.mjs",
+      "sha256": "0dde6a9f75653d05693a3721fcfacdb0e0f42924598d2b796a2fe24879412b08",
+      "bytes": 2714
+    },
+    {
+      "path": "testing/portal-inherited/lifecycle-consumer.mjs",
+      "sha256": "de868b183bf026e3f0eac1567f7015ff4fbb84b80599f9dcda3a3db8ac233be5",
+      "bytes": 6965
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+      "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
+      "bytes": 21797
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+      "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+      "bytes": 1364
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+      "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+      "bytes": 11168
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+      "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+      "bytes": 13945
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts",
+      "sha256": "64feb37c27ccc1194b05164d7c96d38c9aaa46b3b2908cc756808e1aa79fb14d",
+      "bytes": 1369
+    }
+  ],
+  "reviews": [
+    {
+      "sha": "acc24ee97543f55acd0756414ae7b3f31006355f",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The supported CDK Portal and outlet declarations are standalone and mount and detach a template without PortalModule. The historical compatibility directives and deprecated PortalInjector are separate retired aliases, not owned runtime exports.",
+      "diff_sha256": "433cb375048ce7420c953cc6c418862e72a9dd48dd2c4e324278f378d5236280",
+      "diff": "diff --git a/src/cdk/portal/portal-directives.ts b/src/cdk/portal/portal-directives.ts\nindex 452249f5bb1b724c12bbebddbfcbb412dca55187..99477b0fab6d7e61dc9228897b0cad0bdd066726 100644\n--- a/src/cdk/portal/portal-directives.ts\n+++ b/src/cdk/portal/portal-directives.ts\n@@ -30,6 +30,7 @@ import {BasePortalOutlet, ComponentPortal, Portal, TemplatePortal, DomPortal} fr\n @Directive({\n   selector: '[cdkPortal]',\n   exportAs: 'cdkPortal',\n+  standalone: true,\n })\n export class CdkPortal extends TemplatePortal {\n   constructor(templateRef: TemplateRef<any>, viewContainerRef: ViewContainerRef) {\n@@ -50,6 +51,7 @@ export class CdkPortal extends TemplatePortal {\n       useExisting: TemplatePortalDirective,\n     },\n   ],\n+  standalone: true,\n })\n export class TemplatePortalDirective extends CdkPortal {}\n \n@@ -69,6 +71,7 @@ export type CdkPortalOutletAttachedRef = ComponentRef<any> | EmbeddedViewRef<any\n   selector: '[cdkPortalOutlet]',\n   exportAs: 'cdkPortalOutlet',\n   inputs: ['portal: cdkPortalOutlet'],\n+  standalone: true,\n })\n export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestroy {\n   private _document: Document;\n@@ -255,11 +258,12 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n       useExisting: PortalHostDirective,\n     },\n   ],\n+  standalone: true,\n })\n export class PortalHostDirective extends CdkPortalOutlet {}\n \n @NgModule({\n+  imports: [CdkPortal, CdkPortalOutlet, TemplatePortalDirective, PortalHostDirective],\n   exports: [CdkPortal, CdkPortalOutlet, TemplatePortalDirective, PortalHostDirective],\n-  declarations: [CdkPortal, CdkPortalOutlet, TemplatePortalDirective, PortalHostDirective],\n })\n export class PortalModule {}\ndiff --git a/src/cdk/portal/portal-injector.ts b/src/cdk/portal/portal-injector.ts\nindex 210f6b844bafc62597b5e3a0def9cda9a2b0b7f9..e087a5c7993fd7ae304b02becf1ece370f41a82b 100644\n--- a/src/cdk/portal/portal-injector.ts\n+++ b/src/cdk/portal/portal-injector.ts\n@@ -16,7 +16,10 @@ import {Injector} from '@angular/core';\n  * @breaking-change 11.0.0\n  */\n export class PortalInjector implements Injector {\n-  constructor(private _parentInjector: Injector, private _customTokens: WeakMap<any, any>) {}\n+  constructor(\n+    private _parentInjector: Injector,\n+    private _customTokens: WeakMap<any, any>,\n+  ) {}\n \n   get(token: any, notFoundValue?: any): any {\n     const value = this._customTokens.get(token);\ndiff --git a/src/cdk/portal/portal.spec.ts b/src/cdk/portal/portal.spec.ts\nindex df20e496453cac075bf5a9f14c9f79eaf46239e4..202f17a0a8a77331dafdab987efcabaaca0c4c4a 100644\n--- a/src/cdk/portal/portal.spec.ts\n+++ b/src/cdk/portal/portal.spec.ts\n@@ -24,8 +24,9 @@ import {CdkPortal, CdkPortalOutlet, PortalModule} from './portal-directives';\n describe('Portals', () => {\n   beforeEach(() => {\n     TestBed.configureTestingModule({\n-      imports: [PortalModule, CommonModule],\n-      declarations: [\n+      imports: [\n+        PortalModule,\n+        CommonModule,\n         PortalTestApp,\n         UnboundPortalTestApp,\n         ArbitraryViewContainerRefComponent,\n@@ -742,6 +743,8 @@ class ChocolateInjector {\n @Component({\n   selector: 'pizza-msg',\n   template: '<p>Pizza</p><p>{{snack}}</p><ng-content></ng-content>',\n+  standalone: true,\n+  imports: [PortalModule, CommonModule],\n })\n class PizzaMsg {\n   constructor(@Optional() public snack: Chocolate) {}\n@@ -753,6 +756,7 @@ class PizzaMsg {\n  */\n @Directive({\n   selector: '[savesParentNodeOnInit]',\n+  standalone: true,\n })\n class SaveParentNodeOnInit implements AfterViewInit {\n   parentOnViewInit: HTMLElement;\n@@ -774,6 +778,8 @@ class SaveParentNodeOnInit implements AfterViewInit {\n       <div savesParentNodeOnInit></div>\n     </ng-template>\n   `,\n+  standalone: true,\n+  imports: [SaveParentNodeOnInit],\n })\n class ArbitraryViewContainerRefComponent {\n   @ViewChild('template') template: TemplateRef<any>;\n@@ -795,12 +801,12 @@ class ArbitraryViewContainerRefComponent {\n \n   <ng-container #alternateContainer></ng-container>\n \n-  <ng-template cdk-portal>Cake</ng-template>\n+  <ng-template cdkPortal>Cake</ng-template>\n \n-  <div *cdk-portal>Pie</div>\n-  <ng-template cdk-portal let-data> {{fruit}} - {{ data?.status }}! <pizza-msg></pizza-msg></ng-template>\n+  <div *cdkPortal>Pie</div>\n+  <ng-template cdkPortal let-data> {{fruit}} - {{ data?.status }}! <pizza-msg></pizza-msg></ng-template>\n \n-  <ng-template cdk-portal>\n+  <ng-template cdkPortal>\n     <ul>\n       @for (fruitName of fruits; track fruitName) {\n         <li> {{fruitName}} </li>\n@@ -816,6 +822,8 @@ class ArbitraryViewContainerRefComponent {\n     </div>\n   </div>\n   `,\n+  standalone: true,\n+  imports: [CdkPortal, CdkPortalOutlet, PizzaMsg],\n })\n class PortalTestApp {\n   @ViewChildren(CdkPortal) portals: QueryList<CdkPortal>;\n@@ -859,6 +867,8 @@ class PortalTestApp {\n       <ng-template cdkPortalOutlet></ng-template>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [CdkPortalOutlet],\n })\n class UnboundPortalTestApp {\n   @ViewChild(CdkPortalOutlet) portalOutlet: CdkPortalOutlet;\ndiff --git a/tools/public_api_guard/cdk/portal.md b/tools/public_api_guard/cdk/portal.md\nindex 5bcbdf4893db383cfc115146eca805100d04a178..4dfe85909b33ca2de94bcfb57413ec1aa0b6b36d 100644\n--- a/tools/public_api_guard/cdk/portal.md\n+++ b/tools/public_api_guard/cdk/portal.md\n@@ -46,7 +46,7 @@ export abstract class BasePortalOutlet implements PortalOutlet {\n export class CdkPortal extends TemplatePortal {\n     constructor(templateRef: TemplateRef<any>, viewContainerRef: ViewContainerRef);\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkPortal, \"[cdkPortal]\", [\"cdkPortal\"], {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkPortal, \"[cdkPortal]\", [\"cdkPortal\"], {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<CdkPortal, never>;\n }\n@@ -68,7 +68,7 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n     get portal(): Portal<any> | null;\n     set portal(portal: Portal<any> | null | undefined | '');\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkPortalOutlet, \"[cdkPortalOutlet]\", [\"cdkPortalOutlet\"], { \"portal\": { \"alias\": \"cdkPortalOutlet\"; \"required\": false; }; }, { \"attached\": \"attached\"; }, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<CdkPortalOutlet, \"[cdkPortalOutlet]\", [\"cdkPortalOutlet\"], { \"portal\": { \"alias\": \"cdkPortalOutlet\"; \"required\": false; }; }, { \"attached\": \"attached\"; }, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<CdkPortalOutlet, never>;\n }\n@@ -129,7 +129,7 @@ export type PortalHost = PortalOutlet;\n // @public @deprecated (undocumented)\n export class PortalHostDirective extends CdkPortalOutlet {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<PortalHostDirective, \"[cdkPortalHost], [portalHost]\", [\"cdkPortalHost\"], { \"portal\": { \"alias\": \"cdkPortalHost\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<PortalHostDirective, \"[cdkPortalHost], [portalHost]\", [\"cdkPortalHost\"], { \"portal\": { \"alias\": \"cdkPortalHost\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<PortalHostDirective, never>;\n }\n@@ -148,7 +148,7 @@ export class PortalModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<PortalModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<PortalModule, [typeof CdkPortal, typeof CdkPortalOutlet, typeof TemplatePortalDirective, typeof PortalHostDirective], never, [typeof CdkPortal, typeof CdkPortalOutlet, typeof TemplatePortalDirective, typeof PortalHostDirective]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<PortalModule, never, [typeof CdkPortal, typeof CdkPortalOutlet, typeof TemplatePortalDirective, typeof PortalHostDirective], [typeof CdkPortal, typeof CdkPortalOutlet, typeof TemplatePortalDirective, typeof PortalHostDirective]>;\n }\n \n // @public\n@@ -180,7 +180,7 @@ export class TemplatePortal<C = any> extends Portal<EmbeddedViewRef<C>> {\n // @public @deprecated (undocumented)\n export class TemplatePortalDirective extends CdkPortal {\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<TemplatePortalDirective, \"[cdk-portal], [portal]\", [\"cdkPortal\"], {}, {}, never, never, false, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<TemplatePortalDirective, \"[cdk-portal], [portal]\", [\"cdkPortal\"], {}, {}, never, never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<TemplatePortalDirective, never>;\n }\n",
+      "upstream_parent": "d0de6bd04929c85e3fae3d75afbf0243b90a05bf",
+      "upstream_files": [
+        {
+          "path": "src/cdk/portal/portal-directives.ts",
+          "hunks": 4
+        },
+        {
+          "path": "src/cdk/portal/portal-injector.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/portal/portal.spec.ts",
+          "hunks": 7
+        },
+        {
+          "path": "tools/public_api_guard/cdk/portal.md",
+          "hunks": 5
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "acc24ee97543f55acd0756414ae7b3f31006355f",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/portal): convert to standalone",
+        "final_disposition": "inherited",
+        "reason": "The patch sets standalone true on CdkPortal, CdkPortalOutlet, and the portal module directives. Those classes are not defined in this package. The standalone flags were not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/portal/portal-directives.ts",
+          "src/cdk/portal/portal-injector.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "portal"
+          ],
+          "owned_import_intersection": [
+            "portal"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "433cb375048ce7420c953cc6c418862e72a9dd48dd2c4e324278f378d5236280",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The supported CDK Portal and outlet declarations are standalone and mount and detach a template without PortalModule. The historical compatibility directives and deprecated PortalInjector are separate retired aliases, not owned runtime exports.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/standaloneTemplate"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "873eb01e018018f19434a4187a6b2a871272d09a",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed peer constructs the portal component through the view container or createComponent, without ComponentFactoryResolver. Verify mounted DOM, view destruction on detach/dispose, and absence of a new resolver input.",
+      "diff_sha256": "61ba3437297f84934c6847c1964208cee987a0f09f2bbccd77c7954ca7c1754d",
+      "diff": "diff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex aa9255d469e5bbafdfbe88e740c750f9208cbc41..61688ef538d76b086d313e7c9c12612fc2544600 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -8,10 +8,11 @@\n \n import {\n   ApplicationRef,\n-  ComponentFactoryResolver,\n   ComponentRef,\n   EmbeddedViewRef,\n   Injector,\n+  NgModuleRef,\n+  createComponent,\n } from '@angular/core';\n import {BasePortalOutlet, ComponentPortal, DomPortal, TemplatePortal} from './portal';\n \n@@ -36,7 +37,11 @@ export class DomPortalOutlet extends BasePortalOutlet {\n   constructor(\n     /** Element into which the content is projected. */\n     public outletElement: Element,\n-    private _componentFactoryResolver?: ComponentFactoryResolver,\n+    /**\n+     * @deprecated No longer in use. To be removed.\n+     * @breaking-change 18.0.0\n+     */\n+    _componentFactoryResolver?: any,\n     private _appRef?: ApplicationRef,\n     private _defaultInjector?: Injector,\n \n@@ -51,18 +56,11 @@ export class DomPortalOutlet extends BasePortalOutlet {\n   }\n \n   /**\n-   * Attach the given ComponentPortal to DOM element using the ComponentFactoryResolver.\n+   * Attach the given ComponentPortal to DOM element.\n    * @param portal Portal to be attached\n    * @returns Reference to the created component.\n    */\n   attachComponentPortal<T>(portal: ComponentPortal<T>): ComponentRef<T> {\n-    const resolver = (portal.componentFactoryResolver || this._componentFactoryResolver)!;\n-\n-    if ((typeof ngDevMode === 'undefined' || ngDevMode) && !resolver) {\n-      throw Error('Cannot attach component portal to outlet without a ComponentFactoryResolver.');\n-    }\n-\n-    const componentFactory = resolver.resolveComponentFactory(portal.component);\n     let componentRef: ComponentRef<T>;\n \n     // If the portal specifies a ViewContainerRef, we will use that as the attachment point\n@@ -70,12 +68,15 @@ export class DomPortalOutlet extends BasePortalOutlet {\n     // When the ViewContainerRef is missing, we use the factory to create the component directly\n     // and then manually attach the view to the application.\n     if (portal.viewContainerRef) {\n-      componentRef = portal.viewContainerRef.createComponent(\n-        componentFactory,\n-        portal.viewContainerRef.length,\n-        portal.injector || portal.viewContainerRef.injector,\n-        portal.projectableNodes || undefined,\n-      );\n+      const injector = portal.injector || portal.viewContainerRef.injector;\n+      const ngModuleRef = injector.get(NgModuleRef, null, {optional: true}) || undefined;\n+\n+      componentRef = portal.viewContainerRef.createComponent(portal.component, {\n+        index: portal.viewContainerRef.length,\n+        injector,\n+        ngModuleRef,\n+        projectableNodes: portal.projectableNodes || undefined,\n+      });\n \n       this.setDisposeFn(() => componentRef.destroy());\n     } else {\n@@ -83,9 +84,12 @@ export class DomPortalOutlet extends BasePortalOutlet {\n         throw Error('Cannot attach component portal to outlet without an ApplicationRef.');\n       }\n \n-      componentRef = componentFactory.create(\n-        portal.injector || this._defaultInjector || Injector.NULL,\n-      );\n+      componentRef = createComponent(portal.component, {\n+        elementInjector: portal.injector || this._defaultInjector || Injector.NULL,\n+        environmentInjector: this._appRef!.injector,\n+        projectableNodes: portal.projectableNodes || undefined,\n+      });\n+\n       this._appRef!.attachView(componentRef.hostView);\n       this.setDisposeFn(() => {\n         // Verify that the ApplicationRef has registered views before trying to detach a host view.\ndiff --git a/src/cdk/portal/portal-directives.ts b/src/cdk/portal/portal-directives.ts\nindex bd8f3199542f7991dcd3d718cb952e0ac5c6ffe5..67d3c620692e303550082dd09bf2d750c62ad71d 100644\n--- a/src/cdk/portal/portal-directives.ts\n+++ b/src/cdk/portal/portal-directives.ts\n@@ -7,7 +7,6 @@\n  */\n \n import {\n-  ComponentFactoryResolver,\n   ComponentRef,\n   Directive,\n   EmbeddedViewRef,\n@@ -20,6 +19,7 @@ import {\n   ViewContainerRef,\n   Input,\n   inject,\n+  NgModuleRef,\n } from '@angular/core';\n import {DOCUMENT} from '@angular/common';\n import {BasePortalOutlet, ComponentPortal, Portal, TemplatePortal, DomPortal} from './portal';\n@@ -79,9 +79,9 @@ export type CdkPortalOutletAttachedRef = ComponentRef<any> | EmbeddedViewRef<any\n   standalone: true,\n })\n export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestroy {\n-  private _componentFactoryResolver = inject(ComponentFactoryResolver);\n-  private _viewContainerRef = inject(ViewContainerRef);\n+  private _moduleRef = inject(NgModuleRef, {optional: true});\n   private _document = inject(DOCUMENT);\n+  private _viewContainerRef = inject(ViewContainerRef);\n \n   /** Whether the portal component is initialized. */\n   private _isInitialized = false;\n@@ -140,7 +140,7 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n   }\n \n   /**\n-   * Attach the given ComponentPortal to this PortalOutlet using the ComponentFactoryResolver.\n+   * Attach the given ComponentPortal to this PortalOutlet.\n    *\n    * @param portal Portal to be attached to the portal outlet.\n    * @returns Reference to the created component.\n@@ -153,14 +153,12 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n     const viewContainerRef =\n       portal.viewContainerRef != null ? portal.viewContainerRef : this._viewContainerRef;\n \n-    const resolver = portal.componentFactoryResolver || this._componentFactoryResolver;\n-    const componentFactory = resolver.resolveComponentFactory(portal.component);\n-    const ref = viewContainerRef.createComponent(\n-      componentFactory,\n-      viewContainerRef.length,\n-      portal.injector || viewContainerRef.injector,\n-      portal.projectableNodes || undefined,\n-    );\n+    const ref = viewContainerRef.createComponent(portal.component, {\n+      index: viewContainerRef.length,\n+      injector: portal.injector || viewContainerRef.injector,\n+      projectableNodes: portal.projectableNodes || undefined,\n+      ngModuleRef: this._moduleRef || undefined,\n+    });\n \n     // If we're using a view container that's different from the injected one (e.g. when the portal\n     // specifies its own) we need to move the component into the outlet, otherwise it'll be rendered\ndiff --git a/src/cdk/portal/portal.spec.ts b/src/cdk/portal/portal.spec.ts\nindex f08f2c2a6613cd53d8c52df77aa074550dfa7dc0..889f0a837eb032a41eb9a4f5bbbef5f31cd9b1bd 100644\n--- a/src/cdk/portal/portal.spec.ts\n+++ b/src/cdk/portal/portal.spec.ts\n@@ -3,14 +3,12 @@ import {\n   AfterViewInit,\n   ApplicationRef,\n   Component,\n-  ComponentFactoryResolver,\n   ComponentRef,\n   Directive,\n   ElementRef,\n   Injector,\n   QueryList,\n   TemplateRef,\n-  Type,\n   ViewChild,\n   ViewChildren,\n   ViewContainerRef,\n@@ -38,12 +36,10 @@ describe('Portals', () => {\n \n   describe('CdkPortalOutlet', () => {\n     let fixture: ComponentFixture<PortalTestApp>;\n-    let componentFactoryResolver: ComponentFactoryResolver;\n \n     beforeEach(() => {\n       fixture = TestBed.createComponent(PortalTestApp);\n       fixture.detectChanges();\n-      componentFactoryResolver = TestBed.inject(ComponentFactoryResolver);\n     });\n \n     it('should load a component into the portal', () => {\n@@ -451,19 +447,6 @@ describe('Portals', () => {\n       expect(instance.portalOutlet.hasAttached()).toBe(true);\n     });\n \n-    it('should use the `ComponentFactoryResolver` from the portal, if available', () => {\n-      const spy = jasmine.createSpy('resolveComponentFactorySpy');\n-      const portal = new ComponentPortal(PizzaMsg, undefined, undefined, {\n-        resolveComponentFactory: <T>(...args: [Type<T>]) => {\n-          spy();\n-          return componentFactoryResolver.resolveComponentFactory(...args);\n-        },\n-      });\n-\n-      fixture.componentInstance.portalOutlet.attachComponentPortal(portal);\n-      expect(spy).toHaveBeenCalled();\n-    });\n-\n     it('should render inside outlet when component portal specifies view container ref', () => {\n       const hostContainer = fixture.nativeElement.querySelector('.portal-container');\n       const portal = new ComponentPortal(PizzaMsg, fixture.componentInstance.alternateContainer);\n@@ -491,7 +474,6 @@ describe('Portals', () => {\n   });\n \n   describe('DomPortalOutlet', () => {\n-    let componentFactoryResolver: ComponentFactoryResolver;\n     let someViewContainerRef: ViewContainerRef;\n     let someInjector: Injector;\n     let someFixture: ComponentFixture<ArbitraryViewContainerRefComponent>;\n@@ -501,18 +483,10 @@ describe('Portals', () => {\n     let appRef: ApplicationRef;\n \n     beforeEach(() => {\n-      componentFactoryResolver = TestBed.inject(ComponentFactoryResolver);\n       injector = TestBed.inject(Injector);\n       appRef = TestBed.inject(ApplicationRef);\n       someDomElement = document.createElement('div');\n-      host = new DomPortalOutlet(\n-        someDomElement,\n-        componentFactoryResolver,\n-        appRef,\n-        injector,\n-        document,\n-      );\n-\n+      host = new DomPortalOutlet(someDomElement, null, appRef, injector, document);\n       someFixture = TestBed.createComponent(ArbitraryViewContainerRefComponent);\n       someViewContainerRef = someFixture.componentInstance.viewContainerRef;\n       someInjector = someFixture.componentInstance.injector;\n@@ -669,19 +643,6 @@ describe('Portals', () => {\n       expect(spy).toHaveBeenCalled();\n     });\n \n-    it('should use the `ComponentFactoryResolver` from the portal, if available', () => {\n-      const spy = jasmine.createSpy('resolveComponentFactorySpy');\n-      const portal = new ComponentPortal(PizzaMsg, undefined, undefined, {\n-        resolveComponentFactory: <T>(...args: [Type<T>]) => {\n-          spy();\n-          return componentFactoryResolver.resolveComponentFactory(...args);\n-        },\n-      });\n-\n-      host.attachComponentPortal(portal);\n-      expect(spy).toHaveBeenCalled();\n-    });\n-\n     it('should attach and detach a DOM portal', () => {\n       const fixture = TestBed.createComponent(PortalTestApp);\n       fixture.detectChanges();\ndiff --git a/src/cdk/portal/portal.ts b/src/cdk/portal/portal.ts\nindex 87d9f836dc85938ece2ac7de054c7ce2657e419c..048196274567dee62bcec4f80c2ec44e36ab987c 100644\n--- a/src/cdk/portal/portal.ts\n+++ b/src/cdk/portal/portal.ts\n@@ -13,7 +13,6 @@ import {\n   ComponentRef,\n   EmbeddedViewRef,\n   Injector,\n-  ComponentFactoryResolver,\n } from '@angular/core';\n import {\n   throwNullPortalOutletError,\n@@ -96,10 +95,10 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n   injector?: Injector | null;\n \n   /**\n-   * Alternate `ComponentFactoryResolver` to use when resolving the associated component.\n-   * Defaults to using the resolver from the outlet that the portal is attached to.\n+   * @deprecated No longer in use. To be removed.\n+   * @breaking-change 18.0.0\n    */\n-  componentFactoryResolver?: ComponentFactoryResolver | null;\n+  componentFactoryResolver?: any;\n \n   /**\n    * List of DOM nodes that should be projected through `<ng-content>` of the attached component.\n@@ -110,14 +109,17 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n     component: ComponentType<T>,\n     viewContainerRef?: ViewContainerRef | null,\n     injector?: Injector | null,\n-    componentFactoryResolver?: ComponentFactoryResolver | null,\n+    /**\n+     * @deprecated No longer in use. To be removed.\n+     * @breaking-change 18.0.0\n+     */\n+    _componentFactoryResolver?: any,\n     projectableNodes?: Node[][] | null,\n   ) {\n     super();\n     this.component = component;\n     this.viewContainerRef = viewContainerRef;\n     this.injector = injector;\n-    this.componentFactoryResolver = componentFactoryResolver;\n     this.projectableNodes = projectableNodes;\n   }\n }\ndiff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex 1e64f000548684403d7b54ddd4671c20c4f539d1..76474d18a9ccfb9baa56d17d54b275dd3eb6b3c7 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -16,8 +16,7 @@ import {SpyLocation} from '@angular/common/testing';\n import {\n   ChangeDetectionStrategy,\n   Component,\n-  ComponentFactoryResolver,\n-  ComponentRef,\n+  createNgModuleRef,\n   Directive,\n   Inject,\n   Injectable,\n@@ -27,7 +26,6 @@ import {\n   ViewChild,\n   ViewContainerRef,\n   ViewEncapsulation,\n-  createNgModuleRef,\n   forwardRef,\n   signal,\n } from '@angular/core';\n@@ -119,7 +117,6 @@ describe('MatDialog', () => {\n \n     expect(overlayContainerElement.textContent).toContain('Pizza');\n     expect(dialogRef.componentInstance instanceof PizzaMsg).toBe(true);\n-    expect(dialogRef.componentRef instanceof ComponentRef).toBe(true);\n     expect(dialogRef.componentInstance.dialogRef).toBe(dialogRef);\n \n     viewContainerFixture.detectChanges();\n@@ -746,21 +743,6 @@ describe('MatDialog', () => {\n     expect(scrollStrategy.enable).toHaveBeenCalled();\n   }));\n \n-  it('should be able to pass in an alternate ComponentFactoryResolver', inject(\n-    [ComponentFactoryResolver],\n-    (resolver: ComponentFactoryResolver) => {\n-      spyOn(resolver, 'resolveComponentFactory').and.callThrough();\n-\n-      dialog.open(PizzaMsg, {\n-        viewContainerRef: testViewContainerRef,\n-        componentFactoryResolver: resolver,\n-      });\n-      viewContainerFixture.detectChanges();\n-\n-      expect(resolver.resolveComponentFactory).toHaveBeenCalled();\n-    },\n-  ));\n-\n   describe('passing in data', () => {\n     it('should be able to pass in data', () => {\n       let config = {data: {stringParam: 'hello', dateParam: new Date()}};\ndiff --git a/tools/public_api_guard/cdk/portal.md b/tools/public_api_guard/cdk/portal.md\nindex c0bc7ad875a5cc5394e7c0df6bb037a7a2126ee4..6430a782d8345e423c3b50a1c7863bdd208d6cd6 100644\n--- a/tools/public_api_guard/cdk/portal.md\n+++ b/tools/public_api_guard/cdk/portal.md\n@@ -5,7 +5,6 @@\n ```ts\n \n import { ApplicationRef } from '@angular/core';\n-import { ComponentFactoryResolver } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\n@@ -77,9 +76,11 @@ export type CdkPortalOutletAttachedRef = ComponentRef<any> | EmbeddedViewRef<any\n \n // @public\n export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n-    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null, componentFactoryResolver?: ComponentFactoryResolver | null, projectableNodes?: Node[][] | null);\n+    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null,\n+    _componentFactoryResolver?: any, projectableNodes?: Node[][] | null);\n     component: ComponentType<T>;\n-    componentFactoryResolver?: ComponentFactoryResolver | null;\n+    // @deprecated (undocumented)\n+    componentFactoryResolver?: any;\n     injector?: Injector | null;\n     projectableNodes?: Node[][] | null;\n     viewContainerRef?: ViewContainerRef | null;\n@@ -104,7 +105,8 @@ export class DomPortalHost extends DomPortalOutlet {\n // @public\n export class DomPortalOutlet extends BasePortalOutlet {\n     constructor(\n-    outletElement: Element, _componentFactoryResolver?: ComponentFactoryResolver | undefined, _appRef?: ApplicationRef | undefined, _defaultInjector?: Injector | undefined,\n+    outletElement: Element,\n+    _componentFactoryResolver?: any, _appRef?: ApplicationRef | undefined, _defaultInjector?: Injector | undefined,\n     _document?: any);\n     attachComponentPortal<T>(portal: ComponentPortal<T>): ComponentRef<T>;\n     // @deprecated\n",
+      "upstream_parent": "560878a231373dca51ecac07f913503ee3e860aa",
+      "upstream_files": [
+        {
+          "path": "src/cdk/portal/dom-portal-outlet.ts",
+          "hunks": 5
+        },
+        {
+          "path": "src/cdk/portal/portal-directives.ts",
+          "hunks": 5
+        },
+        {
+          "path": "src/cdk/portal/portal.spec.ts",
+          "hunks": 6
+        },
+        {
+          "path": "src/cdk/portal/portal.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "hunks": 4
+        },
+        {
+          "path": "tools/public_api_guard/cdk/portal.md",
+          "hunks": 3
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "873eb01e018018f19434a4187a6b2a871272d09a",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/portal): remove ComponentFactoryResolver usages (#27427)",
+        "final_disposition": "inherited",
+        "reason": "The patch attaches CDK component portals with createComponent and deprecates ComponentFactoryResolver. The owned package does not define the CDK portal outlet. That resolver removal was not applied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/portal/portal.ts",
+          "src/cdk/portal/portal-directives.ts",
+          "src/cdk/portal/dom-portal-outlet.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "portal"
+          ],
+          "owned_import_intersection": [
+            "portal"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "61ba3437297f84934c6847c1964208cee987a0f09f2bbccd77c7954ca7c1754d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed peer constructs the portal component through the view container or createComponent, without ComponentFactoryResolver. Verify mounted DOM, view destruction on detach/dispose, and absence of a new resolver input.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/createAndDetach"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "d0d5de489750f396c63a92402623cf3b7abea523",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The direct DOM outlet resolves a child EnvironmentInjector through the supplied element injector and falls back to the application environment. Both DOM outlet creation paths use the child token in the current test fixture. The declarative outlet reads the application token in the same fixture.",
+      "diff_sha256": "448c8d7579d202f043ddb04acf442dc7c44af39d702e63a927bc1df80ced508d",
+      "diff": "diff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex af0530c7906a06617d1014322a8bdd2103151d2c..811d14b6a4eaa63c5f825f5081dcc71edb2d37ea 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -10,6 +10,7 @@ import {\n   ApplicationRef,\n   ComponentRef,\n   EmbeddedViewRef,\n+  EnvironmentInjector,\n   Injector,\n   NgModuleRef,\n   createComponent,\n@@ -65,19 +66,22 @@ export class DomPortalOutlet extends BasePortalOutlet {\n       if ((typeof ngDevMode === 'undefined' || ngDevMode) && !this._appRef) {\n         throw Error('Cannot attach component portal to outlet without an ApplicationRef.');\n       }\n+      const appRef = this._appRef!;\n \n+      const elementInjector = portal.injector || this._defaultInjector || Injector.NULL;\n+      const environmentInjector = elementInjector.get(EnvironmentInjector, appRef.injector);\n       componentRef = createComponent(portal.component, {\n-        elementInjector: portal.injector || this._defaultInjector || Injector.NULL,\n-        environmentInjector: this._appRef!.injector,\n+        elementInjector,\n+        environmentInjector,\n         projectableNodes: portal.projectableNodes || undefined,\n       });\n \n-      this._appRef!.attachView(componentRef.hostView);\n+      appRef.attachView(componentRef.hostView);\n       this.setDisposeFn(() => {\n         // Verify that the ApplicationRef has registered views before trying to detach a host view.\n         // This check also protects the `detachView` from being called on a destroyed ApplicationRef.\n-        if (this._appRef!.viewCount > 0) {\n-          this._appRef!.detachView(componentRef.hostView);\n+        if (appRef.viewCount > 0) {\n+          appRef.detachView(componentRef.hostView);\n         }\n         componentRef.destroy();\n       });\ndiff --git a/src/cdk/portal/portal.spec.ts b/src/cdk/portal/portal.spec.ts\nindex 24b5f89da7115a6c458ee3c5095adb8dcc941516..44f4a37992d01d54c41b040f63125d110bbd86b5 100644\n--- a/src/cdk/portal/portal.spec.ts\n+++ b/src/cdk/portal/portal.spec.ts\n@@ -5,12 +5,15 @@ import {\n   ComponentRef,\n   Directive,\n   ElementRef,\n+  EnvironmentInjector,\n   Injector,\n   QueryList,\n   TemplateRef,\n   ViewChild,\n   ViewChildren,\n   ViewContainerRef,\n+  createComponent,\n+  createEnvironmentInjector,\n   inject,\n } from '@angular/core';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n@@ -614,6 +617,9 @@ describe('Portals', () => {\n       expect(someDomElement.textContent)\n         .withContext('Expected the static string \"Pizza\" in the DomPortalOutlet.')\n         .toContain('Pizza');\n+      expect(someDomElement.textContent)\n+        .withContext('Did not expect the bound string \"Chocolate\" in the DomPortalOutlet')\n+        .not.toContain('Chocolate');\n \n       componentInstance.snack = new Chocolate();\n       someFixture.detectChanges();\n@@ -628,6 +634,28 @@ describe('Portals', () => {\n         .toBe('');\n     });\n \n+    it('should support a component portal with element injector that has a child environment injector as parent', () => {\n+      // https://github.com/angular/components/issues/30609\n+      const childEnvironment = createEnvironmentInjector(\n+        [Chocolate],\n+        someInjector.get(EnvironmentInjector),\n+        'Child environment',\n+      );\n+\n+      @Component({template: ''})\n+      class ChildComponent {}\n+\n+      const component = createComponent(ChildComponent, {\n+        environmentInjector: childEnvironment,\n+      });\n+      const portal = new ComponentPortal(PizzaMsg, null, component.injector);\n+\n+      const componentInstance = portal.attach(host).instance;\n+      expect(componentInstance.snack)\n+        .withContext('Expected Chocolate to have been injected')\n+        .toBeInstanceOf(Chocolate);\n+    });\n+\n     it('should call the dispose function even if the host has no attached content', () => {\n       let spy = jasmine.createSpy('host dispose spy');\n \n",
+      "upstream_parent": "5a98cc69be92387419856468bde3fa9ea6ba3315",
+      "upstream_files": [
+        {
+          "path": "src/cdk/portal/dom-portal-outlet.ts",
+          "hunks": 2
+        },
+        {
+          "path": "src/cdk/portal/portal.spec.ts",
+          "hunks": 3
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "d0d5de489750f396c63a92402623cf3b7abea523",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/portal): fix incorrect injector hierarchy with DomPortalOutlet and child environment injectors (#30610)",
+        "final_disposition": "inherited",
+        "reason": "The patch reads EnvironmentInjector from the portal injector before attaching a DomPortalOutlet view. This package does not define DomPortalOutlet. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/portal/dom-portal-outlet.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "portal"
+          ],
+          "owned_import_intersection": [
+            "portal"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "448c8d7579d202f043ddb04acf442dc7c44af39d702e63a927bc1df80ced508d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The direct DOM outlet resolves a child EnvironmentInjector through the supplied element injector and falls back to the application environment. Both DOM outlet creation paths use the child token in the current test fixture. The declarative outlet reads the application token in the same fixture.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/environmentHierarchy"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "83df4cb991ab6945de04fb046dac8089f935a843",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The outlet attached reference begins at null and all public hasAttached/isAttached queries are false before any template or component is attached. Private initialization is retained in the installed peer.",
+      "diff_sha256": "52051839255e2f210216407a0e12e277c0b0350950d5db03d78a1367213e4979",
+      "diff": "diff --git a/src/cdk/portal/portal-directives.ts b/src/cdk/portal/portal-directives.ts\nindex e50814e91e9bd58a16f3d3e44a7e11c82f0a5c50..22269dd2111ceebf31a8779b5ae8a4a4f7aba4f2 100644\n--- a/src/cdk/portal/portal-directives.ts\n+++ b/src/cdk/portal/portal-directives.ts\n@@ -69,7 +69,7 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n   private _isInitialized = false;\n \n   /** Reference to the currently-attached component/view ref. */\n-  private _attachedRef: CdkPortalOutletAttachedRef;\n+  private _attachedRef: CdkPortalOutletAttachedRef = null;\n \n   constructor(...args: unknown[]);\n \ndiff --git a/src/cdk/portal/portal.ts b/src/cdk/portal/portal.ts\nindex 7865c6d0781e9c293dcedc3e9ce7215fdf20879a..e67cf3db866a897436d933a3f863603002241542 100644\n--- a/src/cdk/portal/portal.ts\n+++ b/src/cdk/portal/portal.ts\n@@ -33,7 +33,7 @@ export interface ComponentType<T> {\n  * It can be attach to / detached from a `PortalOutlet`.\n  */\n export abstract class Portal<T> {\n-  private _attachedHost: PortalOutlet | null;\n+  private _attachedHost: PortalOutlet | null = null;\n \n   /** Attach this portal to a host. */\n   attach(host: PortalOutlet): T {\n@@ -186,10 +186,10 @@ export interface PortalOutlet {\n  */\n export abstract class BasePortalOutlet implements PortalOutlet {\n   /** The portal currently attached to the host. */\n-  protected _attachedPortal: Portal<any> | null;\n+  protected _attachedPortal: Portal<any> | null = null;\n \n   /** A function that will permanently dispose this host. */\n-  private _disposeFn: (() => void) | null;\n+  private _disposeFn: (() => void) | null = null;\n \n   /** Whether this host has already been permanently disposed. */\n   private _isDisposed: boolean = false;\n",
+      "upstream_parent": "d4b46ec2d7ff9e7f745b27e64b980c3d830552a7",
+      "upstream_files": [
+        {
+          "path": "src/cdk/portal/portal-directives.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/portal/portal.ts",
+          "hunks": 2
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "83df4cb991ab6945de04fb046dac8089f935a843",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/portal): fix strict property initialization errors",
+        "files": [
+          "src/cdk/portal/portal-directives.ts",
+          "src/cdk/portal/portal.ts"
+        ],
+        "diff_sha256": "c9f65c39cbbd09b12b49b0f762d7d0e5f0e1ace39b34e1802c6c21b1536be590",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/83df4cb991ab6945de04fb046dac8089f935a843.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/portal/portal-directives.ts changes `private _attachedRef: CdkPortalOutletAttachedRef;`. That line is not in the legacy sources. @angular/cdk/portal is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/portal imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "52051839255e2f210216407a0e12e277c0b0350950d5db03d78a1367213e4979",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The outlet attached reference begins at null and all public hasAttached/isAttached queries are false before any template or component is attached. Private initialization is retained in the installed peer.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/cleanInitialState"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "b09504802e3fa27793ff2ef86d7e62fe22b67c7c",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "ComponentPortal constructor bindings propagate through CdkPortalOutlet and both DomPortalOutlet creation paths; the binding function is observed after changing its value.",
+      "diff_sha256": "db28fcf2e557677956cd38682fa51fc2c099f2667eb4b2b9e0b16a95131ff2dc",
+      "diff": "diff --git a/goldens/cdk/dialog/index.api.md b/goldens/cdk/dialog/index.api.md\nindex 3b63c30c02d762eadd8effc29870bb6b3ff9a5c0..55e96b171d0ccffbfc2a91c55332ec5e0b2c5c8a 100644\n--- a/goldens/cdk/dialog/index.api.md\n+++ b/goldens/cdk/dialog/index.api.md\n@@ -7,6 +7,7 @@\n import { AfterContentInit } from '@angular/core';\n import { AfterViewInit } from '@angular/core';\n import * as _angular_cdk_portal from '@angular/cdk/portal';\n+import { Binding } from '@angular/core';\n import { ChangeDetectorRef } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n import { DoCheck } from '@angular/core';\ndiff --git a/goldens/cdk/menu/index.api.md b/goldens/cdk/menu/index.api.md\nindex 0bb19d86f117444b4ee594cb5527cd037007eacc..3d993e969ad6230f4f0faa5056d1c5b506097602 100644\n--- a/goldens/cdk/menu/index.api.md\n+++ b/goldens/cdk/menu/index.api.md\n@@ -5,6 +5,7 @@\n ```ts\n \n import { AfterContentInit } from '@angular/core';\n+import { Binding } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\ndiff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex d0acaf6c780bc00ae2c60d12604730cbe5031425..69fe37368b94158e1d7b5d906b240567a35e2e37 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -5,6 +5,7 @@\n ```ts\n \n import { AfterContentInit } from '@angular/core';\n+import { Binding } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\ndiff --git a/goldens/cdk/portal/index.api.md b/goldens/cdk/portal/index.api.md\nindex 4df75c360a2ce023424c6056b2b0393e4709d6a6..5f044b53cb2ff0b1684d1f0fba409ccfc97849fb 100644\n--- a/goldens/cdk/portal/index.api.md\n+++ b/goldens/cdk/portal/index.api.md\n@@ -5,6 +5,7 @@\n ```ts\n \n import { ApplicationRef } from '@angular/core';\n+import { Binding } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\n@@ -72,7 +73,8 @@ export type CdkPortalOutletAttachedRef = ComponentRef<any> | EmbeddedViewRef<any\n \n // @public\n export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n-    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null, projectableNodes?: Node[][] | null);\n+    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null, projectableNodes?: Node[][] | null, bindings?: Binding[]);\n+    readonly bindings: Binding[] | null;\n     component: ComponentType<T>;\n     injector?: Injector | null;\n     projectableNodes?: Node[][] | null;\ndiff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex 811d14b6a4eaa63c5f825f5081dcc71edb2d37ea..4bdc595ff10ad89bf23410ec01b28a3199bd7de1 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -59,6 +59,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n         injector,\n         ngModuleRef,\n         projectableNodes: portal.projectableNodes || undefined,\n+        bindings: portal.bindings || undefined,\n       });\n \n       this.setDisposeFn(() => componentRef.destroy());\n@@ -74,6 +75,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n         elementInjector,\n         environmentInjector,\n         projectableNodes: portal.projectableNodes || undefined,\n+        bindings: portal.bindings || undefined,\n       });\n \n       appRef.attachView(componentRef.hostView);\ndiff --git a/src/cdk/portal/portal-directives.ts b/src/cdk/portal/portal-directives.ts\nindex 22269dd2111ceebf31a8779b5ae8a4a4f7aba4f2..7dcb0433417a5c0a79194175cea1bf0818cd88cf 100644\n--- a/src/cdk/portal/portal-directives.ts\n+++ b/src/cdk/portal/portal-directives.ts\n@@ -140,6 +140,7 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n       injector: portal.injector || viewContainerRef.injector,\n       projectableNodes: portal.projectableNodes || undefined,\n       ngModuleRef: this._moduleRef || undefined,\n+      bindings: portal.bindings || undefined,\n     });\n \n     // If we're using a view container that's different from the injected one (e.g. when the portal\ndiff --git a/src/cdk/portal/portal.spec.ts b/src/cdk/portal/portal.spec.ts\nindex 1d660f4291fd9685b13c9cd08e892b5f0d346b3c..e442b498cce7ebf138a011d5d3170c2f54d9210b 100644\n--- a/src/cdk/portal/portal.spec.ts\n+++ b/src/cdk/portal/portal.spec.ts\n@@ -7,6 +7,7 @@ import {\n   ElementRef,\n   EnvironmentInjector,\n   Injector,\n+  Input,\n   QueryList,\n   TemplateRef,\n   ViewChild,\n@@ -15,6 +16,7 @@ import {\n   createComponent,\n   createEnvironmentInjector,\n   inject,\n+  inputBinding,\n } from '@angular/core';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n import {DomPortalOutlet} from './dom-portal-outlet';\n@@ -459,6 +461,25 @@ describe('Portals', () => {\n \n       expect(fixture.nativeElement.textContent).toContain('Projectable node');\n     });\n+\n+    it('should be able to pass bindings to the component', () => {\n+      let flavor = 'pepperoni';\n+      const componentPortal = new ComponentPortal(PizzaMsg, null, null, null, [\n+        inputBinding('flavor', () => flavor),\n+      ]);\n+\n+      fixture.componentInstance.selectedPortal = componentPortal;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      const ref = fixture.componentInstance.portalOutlet.attachedRef as ComponentRef<PizzaMsg>;\n+      expect(ref.instance.flavor).toBe('pepperoni');\n+\n+      flavor = 'cheese';\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+      expect(ref.instance.flavor).toBe('cheese');\n+    });\n   });\n \n   describe('DomPortalOutlet', () => {\n@@ -717,6 +738,17 @@ describe('Portals', () => {\n       host.attachDomPortal(new DomPortal(fixture.componentInstance.domPortalContent));\n       expect(host.hasAttached()).toBe(true);\n     });\n+\n+    it('should be able to pass bindings to the component', () => {\n+      const portal = new ComponentPortal(PizzaMsg, null, null, null, [\n+        inputBinding('flavor', () => 'pepperoni'),\n+      ]);\n+\n+      const componentInstance: PizzaMsg = portal.attach(host).instance;\n+      someFixture.changeDetectorRef.markForCheck();\n+      someFixture.detectChanges();\n+      expect(componentInstance.flavor).toBe('pepperoni');\n+    });\n   });\n });\n \n@@ -744,6 +776,8 @@ class ChocolateInjector {\n })\n class PizzaMsg {\n   snack = inject(Chocolate, {optional: true});\n+\n+  @Input() flavor = 'unknown';\n }\n \n /**\ndiff --git a/src/cdk/portal/portal.ts b/src/cdk/portal/portal.ts\nindex e67cf3db866a897436d933a3f863603002241542..c1db210cf47b61c93885976785b8baa32ade5025 100644\n--- a/src/cdk/portal/portal.ts\n+++ b/src/cdk/portal/portal.ts\n@@ -13,6 +13,7 @@ import {\n   ComponentRef,\n   EmbeddedViewRef,\n   Injector,\n+  Binding,\n } from '@angular/core';\n import {\n   throwNullPortalOutletError,\n@@ -99,17 +100,24 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n    */\n   projectableNodes?: Node[][] | null;\n \n+  /**\n+   * Bindings to apply to the created component.\n+   */\n+  readonly bindings: Binding[] | null;\n+\n   constructor(\n     component: ComponentType<T>,\n     viewContainerRef?: ViewContainerRef | null,\n     injector?: Injector | null,\n     projectableNodes?: Node[][] | null,\n+    bindings?: Binding[],\n   ) {\n     super();\n     this.component = component;\n     this.viewContainerRef = viewContainerRef;\n     this.injector = injector;\n     this.projectableNodes = projectableNodes;\n+    this.bindings = bindings || null;\n   }\n }\n \n",
+      "upstream_parent": "0d36e863ba6752596b6cee5810b5d953d536a9a9",
+      "upstream_files": [
+        {
+          "path": "goldens/cdk/dialog/index.api.md",
+          "hunks": 1
+        },
+        {
+          "path": "goldens/cdk/menu/index.api.md",
+          "hunks": 1
+        },
+        {
+          "path": "goldens/cdk/overlay/index.api.md",
+          "hunks": 1
+        },
+        {
+          "path": "goldens/cdk/portal/index.api.md",
+          "hunks": 2
+        },
+        {
+          "path": "src/cdk/portal/dom-portal-outlet.ts",
+          "hunks": 2
+        },
+        {
+          "path": "src/cdk/portal/portal-directives.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/portal/portal.spec.ts",
+          "hunks": 5
+        },
+        {
+          "path": "src/cdk/portal/portal.ts",
+          "hunks": 2
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "b09504802e3fa27793ff2ef86d7e62fe22b67c7c",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/portal): allow bindings to be passed to component portal (#32814)",
+        "files": [
+          "goldens/cdk/dialog/index.api.md",
+          "goldens/cdk/menu/index.api.md",
+          "goldens/cdk/overlay/index.api.md",
+          "goldens/cdk/portal/index.api.md",
+          "src/cdk/portal/dom-portal-outlet.ts",
+          "src/cdk/portal/portal-directives.ts",
+          "src/cdk/portal/portal.spec.ts",
+          "src/cdk/portal/portal.ts"
+        ],
+        "diff_sha256": "ac2e836bc86f40c948e2c0b45cf529578561c7f85e5c36b67c6c36f1154b332d",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b09504802e3fa27793ff2ef86d7e62fe22b67c7c.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/portal/dom-portal-outlet.ts changes `bindings: portal.bindings || undefined,`. That line is not in the legacy sources. @angular/cdk/portal is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/portal imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "db28fcf2e557677956cd38682fa51fc2c099f2667eb4b2b9e0b16a95131ff2dc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "ComponentPortal constructor bindings propagate through CdkPortalOutlet and both DomPortalOutlet creation paths; the binding function is observed after changing its value.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/componentBindings"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "24115c02189ca0b1b3f09a909b8962d330f55f91",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "ComponentPortal accepts host directives through CdkPortalOutlet and in both DomPortalOutlet branches. The caller can observe the directive on the actual rendered component host.",
+      "diff_sha256": "ec21609a5a49125b5a8a2a31fc36d3295298decb5910f3f93882dd984eeeaadf",
+      "diff": "diff --git a/goldens/cdk/dialog/index.api.md b/goldens/cdk/dialog/index.api.md\nindex 2a30553833d1bb7b8f0244baaaeff6d09effda27..e5d03096cd90373e251499168a45c8c749fca004 100644\n--- a/goldens/cdk/dialog/index.api.md\n+++ b/goldens/cdk/dialog/index.api.md\n@@ -10,6 +10,7 @@ import * as _angular_cdk_portal from '@angular/cdk/portal';\n import { Binding } from '@angular/core';\n import { ChangeDetectorRef } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n+import { DirectiveWithBindings } from '@angular/core';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\ndiff --git a/goldens/cdk/menu/index.api.md b/goldens/cdk/menu/index.api.md\nindex 0b43b2141e0ac88e6e1928189392cc5103dda43b..9a4e965ef739409895d83395838e22ba937c54a4 100644\n--- a/goldens/cdk/menu/index.api.md\n+++ b/goldens/cdk/menu/index.api.md\n@@ -7,6 +7,7 @@\n import { AfterContentInit } from '@angular/core';\n import { Binding } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n+import { DirectiveWithBindings } from '@angular/core';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\ndiff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex 699cb0dd04a1aed1d8898da7f612f32fff44c9d0..1b84e43d9ae3d39746d48ae798e77f7299117236 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -7,6 +7,7 @@\n import { AfterContentInit } from '@angular/core';\n import { Binding } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n+import { DirectiveWithBindings } from '@angular/core';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\ndiff --git a/goldens/cdk/portal/index.api.md b/goldens/cdk/portal/index.api.md\nindex 4f87dba62dfba02bddde101add1ce6ce6c537c89..0d09a65c62f9bb87574701a59bc09ef84d33d8a8 100644\n--- a/goldens/cdk/portal/index.api.md\n+++ b/goldens/cdk/portal/index.api.md\n@@ -7,6 +7,7 @@\n import { ApplicationRef } from '@angular/core';\n import { Binding } from '@angular/core';\n import { ComponentRef } from '@angular/core';\n+import { DirectiveWithBindings } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n@@ -15,6 +16,7 @@ import { Injector } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { OnInit } from '@angular/core';\n import { TemplateRef } from '@angular/core';\n+import { Type } from '@angular/core';\n import { ViewContainerRef } from '@angular/core';\n \n // @public\n@@ -72,9 +74,10 @@ export type CdkPortalOutletAttachedRef = ComponentRef<any> | EmbeddedViewRef<any\n \n // @public\n export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n-    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null, projectableNodes?: Node[][] | null, bindings?: Binding[]);\n+    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null, projectableNodes?: Node[][] | null, bindings?: Binding[], directives?: (Type<unknown> | DirectiveWithBindings<unknown>)[]);\n     readonly bindings: Binding[] | null;\n     component: ComponentType<T>;\n+    readonly directives: (Type<unknown> | DirectiveWithBindings<unknown>)[] | null;\n     injector?: Injector | null;\n     projectableNodes?: Node[][] | null;\n     viewContainerRef?: ViewContainerRef | null;\ndiff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex 4bdc595ff10ad89bf23410ec01b28a3199bd7de1..880f1eea5a3595c9ddcd93fe349ef35acfa01806 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -60,6 +60,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n         ngModuleRef,\n         projectableNodes: portal.projectableNodes || undefined,\n         bindings: portal.bindings || undefined,\n+        directives: portal.directives || undefined,\n       });\n \n       this.setDisposeFn(() => componentRef.destroy());\n@@ -76,6 +77,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n         environmentInjector,\n         projectableNodes: portal.projectableNodes || undefined,\n         bindings: portal.bindings || undefined,\n+        directives: portal.directives || undefined,\n       });\n \n       appRef.attachView(componentRef.hostView);\ndiff --git a/src/cdk/portal/portal-directives.ts b/src/cdk/portal/portal-directives.ts\nindex d234ed8f14d2bf66c1e4efeb17a7d68e008c785f..75a257e9e386922e88e378bb276c0514bb0fa27d 100644\n--- a/src/cdk/portal/portal-directives.ts\n+++ b/src/cdk/portal/portal-directives.ts\n@@ -133,6 +133,7 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n       projectableNodes: portal.projectableNodes || undefined,\n       ngModuleRef: this._moduleRef || undefined,\n       bindings: portal.bindings || undefined,\n+      directives: portal.directives || undefined,\n     });\n \n     // If we're using a view container that's different from the injected one (e.g. when the portal\ndiff --git a/src/cdk/portal/portal.spec.ts b/src/cdk/portal/portal.spec.ts\nindex 63beb67f252843b68c9602983ec1b380733dd9ef..e910307ba319bb3497015f1e687e4975f3ef8c81 100644\n--- a/src/cdk/portal/portal.spec.ts\n+++ b/src/cdk/portal/portal.spec.ts\n@@ -481,6 +481,20 @@ describe('Portals', () => {\n       fixture.detectChanges();\n       expect(ref.instance.flavor).toBe('cheese');\n     });\n+\n+    it('should be able to pass directives to the component via a CdkPortalOutlet', () => {\n+      const componentPortal = new ComponentPortal(PizzaMsg, null, null, null, undefined, [\n+        HighlightDirective,\n+      ]);\n+\n+      fixture.componentInstance.selectedPortal = componentPortal;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      const ref = fixture.componentInstance.portalOutlet.attachedRef as ComponentRef<PizzaMsg>;\n+      const hostElement = ref.location.nativeElement as HTMLElement;\n+      expect(hostElement.style.background).toBe('yellow');\n+    });\n   });\n \n   describe('DomPortalOutlet', () => {\n@@ -750,6 +764,19 @@ describe('Portals', () => {\n       someFixture.detectChanges();\n       expect(componentInstance.flavor).toBe('pepperoni');\n     });\n+\n+    it('should be able to pass directives to the component via a DomPortalOutlet', () => {\n+      const portal = new ComponentPortal(PizzaMsg, null, null, null, undefined, [\n+        HighlightDirective,\n+      ]);\n+\n+      const ref = portal.attach(host);\n+      someFixture.changeDetectorRef.markForCheck();\n+      someFixture.detectChanges();\n+\n+      const hostElement = ref.location.nativeElement as HTMLElement;\n+      expect(hostElement.style.background).toBe('yellow');\n+    });\n   });\n });\n \n@@ -769,6 +796,18 @@ class ChocolateInjector {\n   }\n }\n \n+/** Simple directive for testing directives support in ComponentPortal. */\n+@Directive({\n+  selector: 'pizza-msg',\n+})\n+class HighlightDirective {\n+  private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n+\n+  constructor() {\n+    this._elementRef.nativeElement.style.background = 'yellow';\n+  }\n+}\n+\n /** Simple component for testing ComponentPortal. */\n @Component({\n   selector: 'pizza-msg',\ndiff --git a/src/cdk/portal/portal.ts b/src/cdk/portal/portal.ts\nindex c1db210cf47b61c93885976785b8baa32ade5025..1db5d8532f66ef68780de0601a75f23123a87346 100644\n--- a/src/cdk/portal/portal.ts\n+++ b/src/cdk/portal/portal.ts\n@@ -14,6 +14,8 @@ import {\n   EmbeddedViewRef,\n   Injector,\n   Binding,\n+  Type,\n+  DirectiveWithBindings,\n } from '@angular/core';\n import {\n   throwNullPortalOutletError,\n@@ -105,12 +107,18 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n    */\n   readonly bindings: Binding[] | null;\n \n+  /**\n+   * Directives to apply to the created component.\n+   */\n+  readonly directives: (Type<unknown> | DirectiveWithBindings<unknown>)[] | null;\n+\n   constructor(\n     component: ComponentType<T>,\n     viewContainerRef?: ViewContainerRef | null,\n     injector?: Injector | null,\n     projectableNodes?: Node[][] | null,\n     bindings?: Binding[],\n+    directives?: (Type<unknown> | DirectiveWithBindings<unknown>)[],\n   ) {\n     super();\n     this.component = component;\n@@ -118,6 +126,7 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n     this.injector = injector;\n     this.projectableNodes = projectableNodes;\n     this.bindings = bindings || null;\n+    this.directives = directives || null;\n   }\n }\n \n",
+      "upstream_parent": "0ca47b4a060595919fd2b2cd62d0097071c4795d",
+      "upstream_files": [
+        {
+          "path": "goldens/cdk/dialog/index.api.md",
+          "hunks": 1
+        },
+        {
+          "path": "goldens/cdk/menu/index.api.md",
+          "hunks": 1
+        },
+        {
+          "path": "goldens/cdk/overlay/index.api.md",
+          "hunks": 1
+        },
+        {
+          "path": "goldens/cdk/portal/index.api.md",
+          "hunks": 3
+        },
+        {
+          "path": "src/cdk/portal/dom-portal-outlet.ts",
+          "hunks": 2
+        },
+        {
+          "path": "src/cdk/portal/portal-directives.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/portal/portal.spec.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/cdk/portal/portal.ts",
+          "hunks": 3
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "24115c02189ca0b1b3f09a909b8962d330f55f91",
+        "bucket": "behavior-semantic",
+        "subject": "feat(cdk/portal): add directives support to ComponentPortal (#33142)",
+        "files": [
+          "goldens/cdk/dialog/index.api.md",
+          "goldens/cdk/menu/index.api.md",
+          "goldens/cdk/overlay/index.api.md",
+          "goldens/cdk/portal/index.api.md",
+          "src/cdk/portal/dom-portal-outlet.ts",
+          "src/cdk/portal/portal-directives.ts",
+          "src/cdk/portal/portal.spec.ts",
+          "src/cdk/portal/portal.ts"
+        ],
+        "diff_sha256": "93842f0f834efb94aab22f235bf9c21df60785c96c00cdd7fb0bbc47fd1fc1ac",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/24115c02189ca0b1b3f09a909b8962d330f55f91.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/portal/dom-portal-outlet.ts changes `directives: portal.directives || undefined,`. That line is not in the legacy sources. @angular/cdk/portal is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/portal imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-portal-lifecycle-native",
+        "diff_sha256": "ec21609a5a49125b5a8a2a31fc36d3295298decb5910f3f93882dd984eeeaadf",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "ComponentPortal accepts host directives through CdkPortalOutlet and in both DomPortalOutlet branches. The caller can observe the directive on the actual rendered component host.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/portal.mjs",
+          "sha256": "3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "portal-lifecycle-native/componentDirectives"
+        }
+      },
+      "g11_claim": "not-passed"
+    }
+  ],
+  "g11_claim": "not-passed"
+}
