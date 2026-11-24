@@ -13,7 +13,6 @@ import {testImportBatchOk, testImportEntryOk, TEST_IMPORT_SHAS} from '../scripts
 const read = path => readFileSync(path);
 const currentPath = 'compatibility/rc/c04-b4-test-import-roster-source-v1.json';
 const priorPath = 'compatibility/rc/chip-source-scope-requalification-test-import.json';
-const inventoryPath = 'testing/legacy-runner/historical-inventory.json';
 const current = JSON.parse(read(currentPath));
 const prior = JSON.parse(read(priorPath));
 const ledger = JSON.parse(read('compatibility/f10/disposition-ledger/ledger.json'));
@@ -52,7 +51,9 @@ rejectBatch('wrong roster', current, changedRead(selection, b => Buffer.from(JSO
 const config = 'projects/ngx-material-legacy/tsconfig.lib.json';
 rejectBatch('missing spec exclusion', current, changedRead(config, b => {const value = JSON.parse(b); value.exclude = []; return Buffer.from(JSON.stringify(value));}));
 // The genuine predecessor remains valid at its own authenticated inventory epoch.
-const priorInventory = execFileSync('git', ['show', 'b6ade2e9d8b441a67ec6f7f52d7d75807db7300c:' + inventoryPath]);
-const priorRead = path => path === inventoryPath ? priorInventory : read(path);
+const priorCommit = '4c091cccf74fffe27bda4d3bbc47928c4ab99d65';
+const priorRead = path => execFileSync('git', ['--no-replace-objects', 'show', priorCommit + ':' + path],
+  {maxBuffer: 4 * 1024 * 1024});
+assert.deepEqual(priorRead(priorPath), read(priorPath));
 assert.equal(testImportBatchOk(prior, priorRead, 'main'), true, 'historical predecessor route');
 console.log(JSON.stringify({positive_entries:TEST_IMPORT_SHAS.length, negative_controls:controls, historical_predecessor_passed:true}));
