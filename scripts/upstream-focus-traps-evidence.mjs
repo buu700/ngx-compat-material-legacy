@@ -24,7 +24,7 @@ const fixture = relative(
   fileURLToPath(new URL('../testing/focus-traps/consumer.mjs', import.meta.url)),
 );
 const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json';
-const reviewDigest = '5fab6518df0bf6e6fe508625a0fa9593903518403cb14fe55c9cc3246d9d7b7c';
+const reviewDigest = '7d1378c5b049fcc650e8d3ce0b9a0da766a83bb747bf1a8edf4727730af90dad';
 const graphDigest = 'c791c87f2b1c3fed838fc97e6a75c58d59ef084fe56d92ec28062eff0f220f47';
 const pageDigest = '6b28e27b8d874503c16d143e9c21a212da5cf5a979551ffee2a17a9c918452cd';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
