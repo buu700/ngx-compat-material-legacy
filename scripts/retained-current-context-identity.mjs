@@ -33,6 +33,19 @@ const DIALOG_CLOSE_SOURCE = {
  path: 'compatibility/rc/main-current-dialog-close-aria-source-v1.json',
  sha256: '8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e', bytes: 7727,
 };
+const DIALOG_INERT_FOCUS = {
+ parent: '92fcad17289cf49156ed0dcad7b90f973a83dc2b',
+ commit: 'e66e6ea437df774b07051f6636155e41fdea8679',
+ paths: [
+  'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts',
+  'projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts',
+ ],
+};
+const OVERLAY_LIFECYCLE_SYNTAX = {
+ parent: 'f6d958686cacc11ec05e6fae6ccd95a3bcce912b',
+ commit: '8ce46c1cdec0ca829d0e5d2f25dd2053620d88b1',
+ paths: ['scripts/rc-verify-lite.py'],
+};
 const FIELD_SOURCE = 'projects/ngx-material-legacy/legacy-form-field/form-field.ts';
 const LABEL_SOURCE_PARENT = '783944041ed607e2c50d3aa9d9da08acb1fe64ea';
 const BASE='4e6f608402e99da9fb550bb46040aa68a648440a';
@@ -936,9 +949,27 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   latestRefs.set(path, after);
  }
  add(DIALOG_CLOSE_SOURCE);
+ // Dialog still imports the public CDK owner. The light verifier now checks
+ // the Overlay fixture syntax. Preserve both exact inputs to the older review.
+ const laterFrameChanges = [DIALOG_INERT_FOCUS, OVERLAY_LIFECYCLE_SYNTAX];
+ for (const {parent, commit, paths} of laterFrameChanges) {
+  git(['merge-base','--is-ancestor',latestCut,parent]);
+  git(['merge-base','--is-ancestor',commit,'HEAD']);
+  assert.equal(git(['rev-list','--parents','-n','1',commit]).toString().trim(),commit+' '+parent);
+  assert.deepEqual(git(['diff','--name-only','--no-renames',parent,commit]).toString().trim().split('\n'),paths);
+  for (const path of paths) {
+   assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',path]).toString().trim(),commit);
+   const before = readLatest(path);
+   exact(git(['show',parent+':'+path]),before);
+   const after = git(['show',commit+':'+path]);
+   identity(before);
+   latestRefs.set(path,{path,sha256:sha(after),bytes:after.length});
+  }
+ }
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
-   ...repositionedTests, ...frameUpdates, ...dialogProducts].map(path => 'M\t' + path),
+   ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths)]
+   .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
  verifyGit(latestCut, currentFrame.transitions.map(row=>row.before), latestCut);
@@ -1046,7 +1077,9 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   get bound(){return structuredClone([...bound.values()]);},
   get products(){return structuredClone(products.map(clean));},
   get inputs(){return structuredClone(inputs.map(clean));},
-  get updatedBuildInputs(){return [...currentFrame.updated_tool_inputs,productRoot+'ng-package.json'];},
+  get updatedBuildInputs(){
+   return [...currentFrame.updated_tool_inputs,productRoot+'ng-package.json',...OVERLAY_LIFECYCLE_SYNTAX.paths];
+  },
   get beforeContexts(){return structuredClone(packet.before_contexts.map(profile=>({report:profile.report,products:profile.products.map(clean),inputs:profile.inputs.map(clean),retired_paths:profile.retired_paths,added_paths:profile.added_paths})));},
   // Pure finite descriptor lookup. A caller must bracket consumption with the
   // physical guard and compare fresh reads. This returns no read capability.
