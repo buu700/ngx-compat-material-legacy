@@ -1,0 +1,131 @@
+{
+  "sha": "6d27e0405150855dc5027ebccf356951af2f7c6f",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Adds neutral surface and outline variants to the native M2 theme system and uses them for native MDC disabled, fill, select-arrow and label tokens. The owned legacy form-field appearances use distinct selectors and local palette functions. The existing companion bridge uses only public override entry points and does not vendor the native M2 system implementation.",
+  "diff_sha256": "cf30bb47f5dfcba03d6e6c41abded33299b7adebeb57c57cde043abe935081fc",
+  "diff": "diff --git a/src/material/core/m2/_theming.scss b/src/material/core/m2/_theming.scss\nindex 854b22a6925dea76aebd21184335e4567461eef2..889dd6aa93bf432194992d0d121ff8ae9fc33474 100644\n--- a/src/material/core/m2/_theming.scss\n+++ b/src/material/core/m2/_theming.scss\n@@ -126,12 +126,14 @@\n     background: palette.$light-theme-background-palette,\n     system: (\n       surface: white,\n+      surface-variant: #f6f6f6,\n       on-surface: rgba(black, 0.87),\n       on-surface-variant: rgba(black, 0.54),\n       background: map.get(palette.$grey-palette, 50),\n       inverse-surface: map.get(palette.$grey-palette, 800),\n       inverse-on-surface: white,\n       outline: rgba(black, 0.12),\n+      outline-variant: rgba(black, 0.38),\n       hover-state-layer-opacity: 0.04,\n       focus-state-layer-opacity: 0.12,\n       pressed-state-layer-opacity: 0.12,\n@@ -159,12 +161,14 @@\n     background: palette.$dark-theme-background-palette,\n     system: (\n       surface: map.get(palette.$grey-palette, 800),\n+      surface-variant: #4a4a4a,\n       on-surface: white,\n       on-surface-variant: rgba(white, 0.7),\n       background: #303030,\n       inverse-surface: white,\n       inverse-on-surface: rgba(black, 0.87),\n       outline: rgba(white, 0.12),\n+      outline-variant: rgba(white, 0.38),\n       hover-state-layer-opacity: 0.04,\n       focus-state-layer-opacity: 0.12,\n       pressed-state-layer-opacity: 0.12,\ndiff --git a/src/material/form-field/_m2-form-field.scss b/src/material/form-field/_m2-form-field.scss\nindex f410fb4caa32203d3207a2f425e4c2b4da748cde..eaa40481861bc25dfd3b1d046cc65a46aeaee163 100644\n--- a/src/material/form-field/_m2-form-field.scss\n+++ b/src/material/form-field/_m2-form-field.scss\n@@ -28,13 +28,11 @@\n   $is-dark: inspection.get-theme-type($theme) == dark;\n   $surface: map.get($system, surface);\n   $color-tokens: private-get-color-palette-color-tokens($theme, primary);\n-  $on-surface: if($is-dark, #fff, #000);\n   $disabled: m3-utils.color-with-opacity(map.get($system, on-surface), 38%);\n \n   @return map.merge($color-tokens, (\n     // MDC has a token for the enabled placeholder, but not for the disabled one.\n-    form-field-disabled-input-text-placeholder-color:\n-      inspection.get-theme-color($theme, foreground, base, 0.38),\n+    form-field-disabled-input-text-placeholder-color: $disabled,\n     form-field-state-layer-color: inspection.get-theme-color($theme, system, on-surface),\n     form-field-error-text-color: inspection.get-theme-color($theme, warn),\n \n@@ -62,54 +60,44 @@\n     form-field-error-focus-trailing-icon-color: unset,\n     form-field-error-hover-trailing-icon-color: unset,\n     form-field-error-trailing-icon-color: unset,\n-    form-field-enabled-select-arrow-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.54),\n+    form-field-enabled-select-arrow-color: map.get($system, on-surface-variant),\n     form-field-disabled-select-arrow-color: $disabled,\n     form-field-hover-state-layer-opacity: map.get($system, hover-state-layer-opacity),\n     form-field-focus-state-layer-opacity: map.get($system, focus-state-layer-opacity),\n-    form-field-filled-container-color: _variable-safe-mix($on-surface, $surface, 4%),\n-    form-field-filled-disabled-container-color: _variable-safe-mix($on-surface, $surface, 2%),\n-    form-field-filled-label-text-color: inspection.get-theme-color($theme, foreground, base, 0.6),\n-    form-field-filled-hover-label-text-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.6),\n+    form-field-filled-container-color: map.get($system, surface-variant),\n+    form-field-filled-disabled-container-color:\n+        m3-utils.color-with-opacity(map.get($system, on-surface), 4%),\n+    form-field-filled-label-text-color: map.get($system, on-surface-variant),\n+    form-field-filled-hover-label-text-color: map.get($system, on-surface-variant),\n     form-field-filled-disabled-label-text-color: $disabled,\n-    form-field-filled-input-text-color:\n-        inspection.get-theme-color($theme, system, on-surface),\n+    form-field-filled-input-text-color: map.get($system, on-surface),\n     form-field-filled-disabled-input-text-color: $disabled,\n-    form-field-filled-input-text-placeholder-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.6),\n+    form-field-filled-input-text-placeholder-color: map.get($system, on-surface-variant),\n     form-field-filled-error-hover-label-text-color: map.get($system, error),\n     form-field-filled-error-focus-label-text-color: map.get($system, error),\n     form-field-filled-error-label-text-color: map.get($system, error),\n     form-field-filled-error-caret-color: map.get($system, error),\n-    form-field-filled-active-indicator-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.42),\n+    form-field-filled-active-indicator-color: map.get($system, on-surface-variant),\n     form-field-filled-disabled-active-indicator-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.06),\n-    form-field-filled-hover-active-indicator-color:\n-        inspection.get-theme-color($theme, system, on-surface),\n+        m3-utils.color-with-opacity(map.get($system, on-surface), 12%),\n+    form-field-filled-hover-active-indicator-color: map.get($system, on-surface),\n     form-field-filled-error-active-indicator-color: map.get($system, error),\n     form-field-filled-error-focus-active-indicator-color: map.get($system, error),\n     form-field-filled-error-hover-active-indicator-color: map.get($system, error),\n-    form-field-outlined-label-text-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.6),\n-    form-field-outlined-hover-label-text-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.6),\n+    form-field-outlined-label-text-color: map.get($system, on-surface-variant),\n+    form-field-outlined-hover-label-text-color: map.get($system, on-surface),\n     form-field-outlined-disabled-label-text-color: $disabled,\n-    form-field-outlined-input-text-color:\n-        inspection.get-theme-color($theme, system, on-surface),\n+    form-field-outlined-input-text-color: map.get($system, on-surface),\n     form-field-outlined-disabled-input-text-color: $disabled,\n-    form-field-outlined-input-text-placeholder-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.6),\n+    form-field-outlined-input-text-placeholder-color: map.get($system, on-surface-variant),\n     form-field-outlined-error-caret-color: map.get($system, error),\n     form-field-outlined-error-focus-label-text-color: map.get($system, error),\n     form-field-outlined-error-label-text-color: map.get($system, error),\n     form-field-outlined-error-hover-label-text-color: map.get($system, error),\n-    form-field-outlined-outline-color: inspection.get-theme-color($theme, foreground, base, 0.38),\n+    form-field-outlined-outline-color: map.get($system, outline-variant),\n     form-field-outlined-disabled-outline-color:\n-        inspection.get-theme-color($theme, foreground, base, 0.06),\n-    form-field-outlined-hover-outline-color:\n-        inspection.get-theme-color($theme, system, on-surface),\n+        m3-utils.color-with-opacity(map.get($system, on-surface), 12%),\n+    form-field-outlined-hover-outline-color: map.get($system, on-surface),\n     form-field-outlined-error-focus-outline-color: map.get($system, error),\n     form-field-outlined-error-hover-outline-color: map.get($system, error),\n     form-field-outlined-error-outline-color: map.get($system, error),\n",
+  "upstream_parent": "01ec1e0e1e0a9d62c1f7d294bc91ed9e0e3c7e7d",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/m2/_theming.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/m2/_theming.scss",
+        "sha256": "0c10fb2579a2445acc6fd6e862a196a0bc877fce884d2ef96de8cff718d7ac2e",
+        "bytes": 15887,
+        "oid": "854b22a6925dea76aebd21184335e4567461eef2",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/m2/_theming.scss",
+        "sha256": "e36343d6d7577a3bc505e9535612ff48db086c9d290b17ec062c7a9386c4edb2",
+        "bytes": 16035,
+        "oid": "889dd6aa93bf432194992d0d121ff8ae9fc33474",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "src/material/form-field/_m2-form-field.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/form-field/_m2-form-field.scss",
+        "sha256": "fab7e9f60d42472fecf7358c6d919a04dc5b001c6dabe597e00b7c4e29796d16",
+        "bytes": 13862,
+        "oid": "f410fb4caa32203d3207a2f425e4c2b4da748cde",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/form-field/_m2-form-field.scss",
+        "sha256": "f756326b6f92582d38955bc95c34c357a3b4c67912d2877298b4de89582ab291",
+        "bytes": 13391,
+        "oid": "eaa40481861bc25dfd3b1d046cc65a46aeaee163",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "6d27e0405150855dc5027ebccf356951af2f7c6f",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/form-field): use system for neutral colors (#31272)",
+    "files": [
+      "src/material/core/m2/_theming.scss",
+      "src/material/form-field/_m2-form-field.scss"
+    ],
+    "diff_sha256": "25c5b08f48d2bb884188907c25fa61af7b06e18121f0c251ce1633f47f5acc6f",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6d27e0405150855dc5027ebccf356951af2f7c6f.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/core/m2/_theming.scss changes `surface-variant: #f6f6f6,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/_form-field-theme.scss",
+        "sha256": "06ae94d10e8ebc90d5fa0229328be05ab4cae6c3fbe356edec2889932a22d44d",
+        "bytes": 10250
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+        "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+        "bytes": 2505
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-theme.scss",
+        "sha256": "3d9f82fc2196ccff48a1e0adf21fbf718cf10db117cb9db5431e78af583bc244",
+        "bytes": 10229
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "cf30bb47f5dfcba03d6e6c41abded33299b7adebeb57c57cde043abe935081fc",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Adds neutral surface and outline variants to the native M2 theme system and uses them for native MDC disabled, fill, select-arrow and label tokens. The owned legacy form-field appearances use distinct selectors and local palette functions. The existing companion bridge uses only public override entry points and does not vendor the native M2 system implementation."
+  },
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,107 @@
+{
+  "sha": "951f37e6564c5d0701acdad992b0e0ca23b99882",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Updates disabled ripple and inactive text, focus and hover tokens in the native M2 Tab theme. The owned legacy Tabs use their established legacy text, active tab and ripple color selectors. The peer continues to supply native token values for companion tabs.",
+  "diff_sha256": "1c6794ffdcacd06a6df5e5f996103e4787b613df5f5f9391f1033eccbc29f591",
+  "diff": "diff --git a/src/material/tabs/_m2-tabs.scss b/src/material/tabs/_m2-tabs.scss\nindex 870c5a20345fa1ba28d7acd7e07c098dfeefad38..7df174edf306e1dbeaa974834a285d18d9ae8171 100644\n--- a/src/material/tabs/_m2-tabs.scss\n+++ b/src/material/tabs/_m2-tabs.scss\n@@ -29,22 +29,16 @@\n @function get-color-tokens($theme, $color-variant, $exclude: ()) {\n   $system: m2-utils.get-system($theme);\n   $system: m3-utils.replace-colors-with-variant($system, primary, $color-variant);\n-  $is-dark: inspection.get-theme-type($theme) == dark;\n-  $inactive-label-text-color: inspection.get-theme-color($theme, foreground, base, 0.6);\n \n   $tokens: (\n-    tab-disabled-ripple-color: inspection.get-theme-color($theme, foreground, disabled),\n+    tab-disabled-ripple-color: map.get($system, on-surface-variant),\n     tab-pagination-icon-color: inspection.get-theme-color($theme, system, on-surface),\n-\n-    // Note: MDC has equivalents of these tokens, but they lead to much higher selector specificity.\n-    tab-inactive-label-text-color: $inactive-label-text-color,\n+    tab-inactive-label-text-color: map.get($system, on-surface-variant),\n     tab-active-label-text-color: map.get($system, primary),\n-\n-    // Tokens needed to implement the gmat styles. Externally they don't change.\n     tab-active-ripple-color: map.get($system, primary),\n     tab-inactive-ripple-color: map.get($system, primary),\n-    tab-inactive-focus-label-text-color: $inactive-label-text-color,\n-    tab-inactive-hover-label-text-color: $inactive-label-text-color,\n+    tab-inactive-focus-label-text-color: map.get($system, on-surface-variant),\n+    tab-inactive-hover-label-text-color: map.get($system, on-surface-variant),\n     tab-active-focus-label-text-color: map.get($system, primary),\n     tab-active-hover-label-text-color: map.get($system, primary),\n     tab-active-focus-indicator-color: map.get($system, primary),\n",
+  "upstream_parent": "28f2763f96427239514b03a87ad6543c7bf1ce98",
+  "upstream_file_images": [
+    {
+      "path": "src/material/tabs/_m2-tabs.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/tabs/_m2-tabs.scss",
+        "sha256": "4648971cd882fbcecd3f2bcf5c46eaa7be6508ec7045da9f02623f6511490321",
+        "bytes": 3866,
+        "oid": "870c5a20345fa1ba28d7acd7e07c098dfeefad38",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/tabs/_m2-tabs.scss",
+        "sha256": "f6b24025703d7b84c32fe7475b48a73318b12fa66a9a9b3766ed44504f8845ce",
+        "bytes": 3548,
+        "oid": "7df174edf306e1dbeaa974834a285d18d9ae8171",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "951f37e6564c5d0701acdad992b0e0ca23b99882",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/tabs): update tokens to system colors (#31287)",
+    "files": [
+      "src/material/tabs/_m2-tabs.scss"
+    ],
+    "diff_sha256": "1a8bdca7d79dc3e0b61fde3c293573abc0d187d946809b653cb2ac24217a7ed1",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/951f37e6564c5d0701acdad992b0e0ca23b99882.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/tabs/_m2-tabs.scss changes `$is-dark: inspection.get-theme-type($theme) == dark;`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-theme.scss",
+        "sha256": "6b8d7d37d58ba3c209a753ec7475caa08d655dfc5536e5fead45ca4d63547e17",
+        "bytes": 6332
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-tabs/_tabs-theme.scss",
+        "sha256": "2ab0d5e2e3eac3c8ca7d5a6023b8e60227ed9f6b8d24353fc91f1cd9732d5499",
+        "bytes": 6311
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "1c6794ffdcacd06a6df5e5f996103e4787b613df5f5f9391f1033eccbc29f591",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Updates disabled ripple and inactive text, focus and hover tokens in the native M2 Tab theme. The owned legacy Tabs use their established legacy text, active tab and ripple color selectors. The peer continues to supply native token values for companion tabs."
+  },
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,107 @@
+{
+  "sha": "3dfe50aefeb3561b1992d186302db9af380aab07",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Removes a generated Material 3 snapshot comment and local native system color assignments that are supplied by the upstream palette resolver. The owned legacy theme keeps its own Material 2 palette and delegates the native system output through its public peer API. No copy of this generated M3 color file is shipped by the legacy package.",
+  "diff_sha256": "31686d6ade042f3b98872ceef844a9fc22512a02a67550179b42b1b8382da023",
+  "diff": "diff --git a/src/material/core/tokens/m3/_md-sys-color.scss b/src/material/core/tokens/m3/_md-sys-color.scss\nindex 9eb5802a6231b7be52db78677f18ee5100f8fbed..55f59cd2803f35ffd7bb2251a79749d26bdf7db2 100644\n--- a/src/material/core/tokens/m3/_md-sys-color.scss\n+++ b/src/material/core/tokens/m3/_md-sys-color.scss\n@@ -1,8 +1,3 @@\n-//\n-// Design system display name: Material 3\n-// Design system version: v0.161\n-//\n-\n @use 'sass:map';\n \n // Indicates whether alternative tokens should be used\n@@ -63,9 +58,7 @@ $_alternate-tokens: false;\n \n   @if ($_alternate-tokens) {\n     $values: map.merge($values, (\n-      background: map.get($palettes, neutral, 10),\n       on-surface-variant: map.get($palettes, neutral-variant, 80),\n-      surface: map.get($palettes, neutral, 10),\n       surface-bright: #37393b,\n       surface-container: #1e1f20,\n       surface-container-high: #282a2c,\n@@ -136,17 +129,12 @@ $_alternate-tokens: false;\n   @if ($_alternate-tokens) {\n     $values: map.merge($values, (\n       background: map.get($palettes, neutral, 100),\n-      on-error-container: map.get($palettes, error, 10),\n-      on-primary-container: map.get($palettes, primary, 10),\n-      on-secondary-container: map.get($palettes, secondary, 10),\n-      on-tertiary-container: map.get($palettes, tertiary, 10),\n       surface: map.get($palettes, neutral, 100),\n       surface-bright: map.get($palettes, neutral, 100),\n       surface-container: #f0f4f9,\n       surface-container-high: #e9eef6,\n       surface-container-highest: #dde3ea,\n       surface-container-low: #f8fafd,\n-      surface-container-lowest: map.get($palettes, primary, 100),\n       surface-dim: #d3dbe5,\n       surface-tint: #6991d6,\n     ));\n",
+  "upstream_parent": "8f03c16017cd928f446c8f37576b3c834b6e14ac",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/tokens/m3/_md-sys-color.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/tokens/m3/_md-sys-color.scss",
+        "sha256": "8b7765145387eec8486f9d8f5cf07db4d3652bb6cd1753acf6756cd2f9c95712",
+        "bytes": 7045,
+        "oid": "9eb5802a6231b7be52db78677f18ee5100f8fbed",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/tokens/m3/_md-sys-color.scss",
+        "sha256": "41dc7b1b548641c62db395e98c24abe8c81f145628ec7711eda33d7bed430b97",
+        "bytes": 6552,
+        "oid": "55f59cd2803f35ffd7bb2251a79749d26bdf7db2",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "3dfe50aefeb3561b1992d186302db9af380aab07",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/core): align gm3 colors (#31485)",
+    "files": [
+      "src/material/core/tokens/m3/_md-sys-color.scss"
+    ],
+    "diff_sha256": "bb7f99ae87e5de6ae253736a8f78f6edab4f8c0e18290935d48ca4f9d1f0b21c",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3dfe50aefeb3561b1992d186302db9af380aab07.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/core/tokens/m3/_md-sys-color.scss changes `background: map.get($palettes, neutral, 10),`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+        "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+        "bytes": 3938
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_palette.scss",
+        "sha256": "86fcb97f4fe3c1c005edc4840c48ebe7a677d35fa558988db62fb268b0aef300",
+        "bytes": 17386
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "31686d6ade042f3b98872ceef844a9fc22512a02a67550179b42b1b8382da023",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Removes a generated Material 3 snapshot comment and local native system color assignments that are supplied by the upstream palette resolver. The owned legacy theme keeps its own Material 2 palette and delegates the native system output through its public peer API. No copy of this generated M3 color file is shipped by the legacy package."
+  },
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,107 @@
+{
+  "sha": "8b821cbe346885ab128293aa93811e12884e8605",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Seeds the native M3 brand family when typography is supplied as a single plain value. The owned legacy typography modules build the Material 2 configuration with their historical levels. Native M3 system generation stays in the peer.",
+  "diff_sha256": "393e1e7dab9e2defb8c38b209fd393e3b21a15c7aeff0887db25a5f004a3d230",
+  "diff": "diff --git a/src/material/core/tokens/_m3-system.scss b/src/material/core/tokens/_m3-system.scss\nindex 3d2df55df9c259493c2f0932a9f5edbcde95f9a9..b1d09c9e4f531c9f786000fe8d22f37d4a0ef140 100644\n--- a/src/material/core/tokens/_m3-system.scss\n+++ b/src/material/core/tokens/_m3-system.scss\n@@ -115,6 +115,7 @@\n       $regular: map.get($typography, regular-weight) or $regular;\n     } @else {\n       $plain: $typography;\n+      $brand: $typography;\n     }\n     $typography-config: (\n       definition.$internals: (\n",
+  "upstream_parent": "92a8253e28a676c41c5ca87382aad6006a48d212",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/tokens/_m3-system.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/tokens/_m3-system.scss",
+        "sha256": "4141a18f9d61639b675b2d85a6b4cb1a64ab958e11abf13cecf1bda29fa8ac78",
+        "bytes": 11075,
+        "oid": "3d2df55df9c259493c2f0932a9f5edbcde95f9a9",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/tokens/_m3-system.scss",
+        "sha256": "222f16806498fdbe5ffaa36368de42fe072c59be077944ec3944e8a11253672e",
+        "bytes": 11102,
+        "oid": "b1d09c9e4f531c9f786000fe8d22f37d4a0ef140",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "8b821cbe346885ab128293aa93811e12884e8605",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/core): brand family not set for plain value (#31260)",
+    "files": [
+      "src/material/core/tokens/_m3-system.scss"
+    ],
+    "diff_sha256": "97cb612c8338dfabebd4c5c1f82ed67c546ceefe2c084e232427deb3e578ae57",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8b821cbe346885ab128293aa93811e12884e8605.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/core/tokens/_m3-system.scss changes `$brand: $typography;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+        "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+        "bytes": 3938
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_palette.scss",
+        "sha256": "86fcb97f4fe3c1c005edc4840c48ebe7a677d35fa558988db62fb268b0aef300",
+        "bytes": 17386
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "393e1e7dab9e2defb8c38b209fd393e3b21a15c7aeff0887db25a5f004a3d230",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Seeds the native M3 brand family when typography is supplied as a single plain value. The owned legacy typography modules build the Material 2 configuration with their historical levels. Native M3 system generation stays in the peer."
+  },
+  "g11_claim": "not-passed"
+}

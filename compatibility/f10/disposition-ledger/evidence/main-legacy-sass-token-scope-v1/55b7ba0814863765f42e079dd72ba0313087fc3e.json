@@ -1,0 +1,107 @@
+{
+  "sha": "55b7ba0814863765f42e079dd72ba0313087fc3e",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Changes the native outlined Card border slot from a calculated foreground alpha to the system outline color. The owned legacy Card theme preserves its traditional elevated card selectors and surface. It has no native outlined MDC variant or matching border slot.",
+  "diff_sha256": "28bfce3158a0fe5650524988277dd2cf8dfa7530a1c868bd12b719d9c2c84de6",
+  "diff": "diff --git a/src/material/card/_m2-card.scss b/src/material/card/_m2-card.scss\nindex cc9ee07a87024db8960e1413036d7f1b86efde7e..4ffd84e9f6c6c001c7f1d744e9ac9859d1004399 100644\n--- a/src/material/card/_m2-card.scss\n+++ b/src/material/card/_m2-card.scss\n@@ -23,7 +23,7 @@\n     card-elevated-container-elevation: elevation.get-box-shadow(1),\n     card-outlined-container-color: map.get($system, surface),\n     card-outlined-container-elevation: elevation.get-box-shadow(0),\n-    card-outlined-outline-color: rgba(inspection.get-theme-color($theme, foreground, base), 0.12),\n+    card-outlined-outline-color: inspection.get-theme-color($theme, system, outline),\n     card-subtitle-text-color: map.get($system, surface-variant),\n     card-filled-container-color: map.get($system, surface),\n     card-filled-container-elevation: elevation.get-box-shadow(0)\n",
+  "upstream_parent": "680dd6fa8094657e62755cc3b46123b6e539e547",
+  "upstream_file_images": [
+    {
+      "path": "src/material/card/_m2-card.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/card/_m2-card.scss",
+        "sha256": "5bf2db0eaaee44043a1a5192c119e259f1881e5a37db690a2068b8e6e1baa33a",
+        "bytes": 2453,
+        "oid": "cc9ee07a87024db8960e1413036d7f1b86efde7e",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/card/_m2-card.scss",
+        "sha256": "9ba4c24b0be6591b2a9abf5f8880895066238a7b8713be9de58c1f84b3fed730",
+        "bytes": 2440,
+        "oid": "4ffd84e9f6c6c001c7f1d744e9ac9859d1004399",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "55b7ba0814863765f42e079dd72ba0313087fc3e",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/card): use system outline (#31218)",
+    "files": [
+      "src/material/card/_m2-card.scss"
+    ],
+    "diff_sha256": "54a34b300435f9dcf264e845ea64e5e9b6594e1a583a574c1508dd4b98252d58",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/55b7ba0814863765f42e079dd72ba0313087fc3e.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/card/_m2-card.scss changes `card-outlined-outline-color: rgba(inspection.get-theme-color($theme, foreground, base), 0.12),`. That line is not in the legacy sources. @angular/material/card is exercised by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/card imported by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-card/_card-theme.scss",
+        "sha256": "4c0985d48c85749b353f13cd289a36d3f55184aa725a936ea974f834abf2e5b5",
+        "bytes": 2546
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-card/_card-theme.scss",
+        "sha256": "d42a67062c2687ad7d21e9d31b2ab2548e7c2ace4c28494a685cbb1f9e05524c",
+        "bytes": 2518
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "28bfce3158a0fe5650524988277dd2cf8dfa7530a1c868bd12b719d9c2c84de6",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Changes the native outlined Card border slot from a calculated foreground alpha to the system outline color. The owned legacy Card theme preserves its traditional elevated card selectors and surface. It has no native outlined MDC variant or matching border slot."
+  },
+  "g11_claim": "not-passed"
+}

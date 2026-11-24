@@ -1,0 +1,107 @@
+{
+  "sha": "ea76df6040bf648679d2e2d91608b29ad10deb55",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Corrects prefixed map keys for native Tab background and foreground slots. The owned legacy Sass theme computes its palette overrides and emits legacy background and label selectors through a different mixin. Its scope does not include the changed native map keys.",
+  "diff_sha256": "dd020905b800f9d037925d7808da103a1683805e6daa3e987a5e6222a0e67f0a",
+  "diff": "diff --git a/src/material/tabs/_tabs-theme.scss b/src/material/tabs/_tabs-theme.scss\nindex e4382e2fb25d8f97baaf42fda6e5fe8f6271bc58..429ad2b28a1f894573e16743738caca5072995d3 100644\n--- a/src/material/tabs/_tabs-theme.scss\n+++ b/src/material/tabs/_tabs-theme.scss\n@@ -49,24 +49,24 @@\n       &.mat-background-primary {\n         $tokens: m2-tabs.get-color-tokens($theme, primary);\n         @include token-utils.create-token-values-mixed((\n-          tab-background-color: map.get($tokens, background-color),\n-          tab-foreground-color: map.get($tokens, foreground-color)\n+          tab-background-color: map.get($tokens, tab-background-color),\n+          tab-foreground-color: map.get($tokens, tab-foreground-color)\n         ));\n       }\n \n       &.mat-background-accent {\n         $tokens: m2-tabs.get-color-tokens($theme, secondary);\n         @include token-utils.create-token-values-mixed((\n-          tab-background-color: map.get($tokens, background-color),\n-          tab-foreground-color: map.get($tokens, foreground-color),\n+          tab-background-color: map.get($tokens, tab-background-color),\n+          tab-foreground-color: map.get($tokens, tab-foreground-color),\n         ));\n       }\n \n       &.mat-background-warn {\n         $tokens: m2-tabs.get-color-tokens($theme, error);\n         @include token-utils.create-token-values-mixed((\n-          tab-background-color: map.get($tokens, background-color),\n-          tab-foreground-color: map.get($tokens, foreground-color),\n+          tab-background-color: map.get($tokens, tab-background-color),\n+          tab-foreground-color: map.get($tokens, tab-foreground-color),\n         ));\n       }\n     }\n",
+  "upstream_parent": "d52ede5627ceeed33122838c89afd38a1bfff4a4",
+  "upstream_file_images": [
+    {
+      "path": "src/material/tabs/_tabs-theme.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/tabs/_tabs-theme.scss",
+        "sha256": "b5b9687cb2062b2a183f6e5c415cfb644c0f79f02e5a5b597c66f0a6a7ceafb0",
+        "bytes": 4948,
+        "oid": "e4382e2fb25d8f97baaf42fda6e5fe8f6271bc58",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/tabs/_tabs-theme.scss",
+        "sha256": "45003c59d823076e31bd1f72fca071219503adc8dcbd6d9ded49d455b2060e3c",
+        "bytes": 4972,
+        "oid": "429ad2b28a1f894573e16743738caca5072995d3",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "ea76df6040bf648679d2e2d91608b29ad10deb55",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/tabs): fix missing token values (#31345)",
+    "files": [
+      "src/material/tabs/_tabs-theme.scss"
+    ],
+    "diff_sha256": "75eddb76be31dcbbe3c9c91da5e489d6d85a5ff6179219d8a84283745fd93868",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ea76df6040bf648679d2e2d91608b29ad10deb55.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/tabs/_tabs-theme.scss changes `tab-background-color: map.get($tokens, background-color),`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-theme.scss",
+        "sha256": "6b8d7d37d58ba3c209a753ec7475caa08d655dfc5536e5fead45ca4d63547e17",
+        "bytes": 6332
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-tabs/_tabs-theme.scss",
+        "sha256": "2ab0d5e2e3eac3c8ca7d5a6023b8e60227ed9f6b8d24353fc91f1cd9732d5499",
+        "bytes": 6311
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "dd020905b800f9d037925d7808da103a1683805e6daa3e987a5e6222a0e67f0a",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Corrects prefixed map keys for native Tab background and foreground slots. The owned legacy Sass theme computes its palette overrides and emits legacy background and label selectors through a different mixin. Its scope does not include the changed native map keys."
+  },
+  "g11_claim": "not-passed"
+}

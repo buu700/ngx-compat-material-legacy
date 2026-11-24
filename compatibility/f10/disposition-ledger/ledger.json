@@ -134239,19 +134239,47 @@
       "files": [
         "src/material/tabs/_m3-tabs.scss"
       ],
-      "diff_sha256": "d245b2b0a2ecee77e322376ee75cb1213f0c7507f93ee6b1cb004523643521d8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2fabce590f1d6ab2e8773207c906e13d8fa806f1.json",
+      "diff_sha256": "3ccaf38cfd3f8731cf80d4b76517b31fcf8f8b895a5993cae5ccd85160bc5676",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/2fabce590f1d6ab2e8773207c906e13d8fa806f1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/_m3-tabs.scss changes `disabled-ripple-color: map.get($system, on-surface-variant),`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Adds the disabled ripple slot to the native M3 tab token map. The legacy Tab styles keep their historic color and ripple configuration. There is no owned copy of that native M3 token module.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-theme.scss",
+            "sha256": "6b8d7d37d58ba3c209a753ec7475caa08d655dfc5536e5fead45ca4d63547e17",
+            "bytes": 6332
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-tabs/_tabs-theme.scss",
+            "sha256": "2ab0d5e2e3eac3c8ca7d5a6023b8e60227ed9f6b8d24353fc91f1cd9732d5499",
+            "bytes": 6311
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "3ccaf38cfd3f8731cf80d4b76517b31fcf8f8b895a5993cae5ccd85160bc5676",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Adds the disabled ripple slot to the native M3 tab token map. The legacy Tab styles keep their historic color and ripple configuration. There is no owned copy of that native M3 token module."
       }
     },
     {
@@ -140695,19 +140723,47 @@
       "files": [
         "src/material/card/_m2-card.scss"
       ],
-      "diff_sha256": "54a34b300435f9dcf264e845ea64e5e9b6594e1a583a574c1508dd4b98252d58",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/55b7ba0814863765f42e079dd72ba0313087fc3e.json",
+      "diff_sha256": "28bfce3158a0fe5650524988277dd2cf8dfa7530a1c868bd12b719d9c2c84de6",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/55b7ba0814863765f42e079dd72ba0313087fc3e.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/card/_m2-card.scss changes `card-outlined-outline-color: rgba(inspection.get-theme-color($theme, foreground, base), 0.12),`. That line is not in the legacy sources. @angular/material/card is exercised by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/card imported by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Changes the native outlined Card border slot from a calculated foreground alpha to the system outline color. The owned legacy Card theme preserves its traditional elevated card selectors and surface. It has no native outlined MDC variant or matching border slot.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/_card-theme.scss",
+            "sha256": "4c0985d48c85749b353f13cd289a36d3f55184aa725a936ea974f834abf2e5b5",
+            "bytes": 2546
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-card/_card-theme.scss",
+            "sha256": "d42a67062c2687ad7d21e9d31b2ab2548e7c2ace4c28494a685cbb1f9e05524c",
+            "bytes": 2518
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "28bfce3158a0fe5650524988277dd2cf8dfa7530a1c868bd12b719d9c2c84de6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Changes the native outlined Card border slot from a calculated foreground alpha to the system outline color. The owned legacy Card theme preserves its traditional elevated card selectors and surface. It has no native outlined MDC variant or matching border slot."
       }
     },
     {
@@ -140733,19 +140789,47 @@
       "files": [
         "src/material/card/_m2-card.scss"
       ],
-      "diff_sha256": "7d845c4c94c1a4c4e5a2b10fd1b31d8c241602e1d936b2f1778f5372c9a599e4",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/203c1737eb6853c2e1b92afc8ed5f2756d5484de.json",
+      "diff_sha256": "2e153272bf07eb4677b7812daf214e23ac6ac013519944b536e5c2992e1a4ea6",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/203c1737eb6853c2e1b92afc8ed5f2756d5484de.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/card/_m2-card.scss changes `card-subtitle-text-color: map.get($system, surface-variant),`. That line is not in the legacy sources. @angular/material/card is exercised by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/card imported by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Changes the native M2 Card subtitle token to the system on-surface-variant role. The owned legacy Card subtitle still uses the foreground secondary-text role through its own historical selector. The native token map remains in the installed peer.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/_card-theme.scss",
+            "sha256": "4c0985d48c85749b353f13cd289a36d3f55184aa725a936ea974f834abf2e5b5",
+            "bytes": 2546
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-card/_card-theme.scss",
+            "sha256": "d42a67062c2687ad7d21e9d31b2ab2548e7c2ace4c28494a685cbb1f9e05524c",
+            "bytes": 2518
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2e153272bf07eb4677b7812daf214e23ac6ac013519944b536e5c2992e1a4ea6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Changes the native M2 Card subtitle token to the system on-surface-variant role. The owned legacy Card subtitle still uses the foreground secondary-text role through its own historical selector. The native token map remains in the installed peer."
       }
     },
     {
@@ -141005,19 +141089,47 @@
       "files": [
         "src/material/core/tokens/_m3-system.scss"
       ],
-      "diff_sha256": "97cb612c8338dfabebd4c5c1f82ed67c546ceefe2c084e232427deb3e578ae57",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8b821cbe346885ab128293aa93811e12884e8605.json",
+      "diff_sha256": "393e1e7dab9e2defb8c38b209fd393e3b21a15c7aeff0887db25a5f004a3d230",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/8b821cbe346885ab128293aa93811e12884e8605.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/_m3-system.scss changes `$brand: $typography;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Seeds the native M3 brand family when typography is supplied as a single plain value. The owned legacy typography modules build the Material 2 configuration with their historical levels. Native M3 system generation stays in the peer.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+            "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+            "bytes": 3938
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_palette.scss",
+            "sha256": "86fcb97f4fe3c1c005edc4840c48ebe7a677d35fa558988db62fb268b0aef300",
+            "bytes": 17386
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "393e1e7dab9e2defb8c38b209fd393e3b21a15c7aeff0887db25a5f004a3d230",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Seeds the native M3 brand family when typography is supplied as a single plain value. The owned legacy typography modules build the Material 2 configuration with their historical levels. Native M3 system generation stays in the peer."
       }
     },
     {
@@ -141057,19 +141169,52 @@
         "src/material/core/m2/_theming.scss",
         "src/material/form-field/_m2-form-field.scss"
       ],
-      "diff_sha256": "25c5b08f48d2bb884188907c25fa61af7b06e18121f0c251ce1633f47f5acc6f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6d27e0405150855dc5027ebccf356951af2f7c6f.json",
+      "diff_sha256": "cf30bb47f5dfcba03d6e6c41abded33299b7adebeb57c57cde043abe935081fc",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/6d27e0405150855dc5027ebccf356951af2f7c6f.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/m2/_theming.scss changes `surface-variant: #f6f6f6,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Adds neutral surface and outline variants to the native M2 theme system and uses them for native MDC disabled, fill, select-arrow and label tokens. The owned legacy form-field appearances use distinct selectors and local palette functions. The existing companion bridge uses only public override entry points and does not vendor the native M2 system implementation.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/_form-field-theme.scss",
+            "sha256": "06ae94d10e8ebc90d5fa0229328be05ab4cae6c3fbe356edec2889932a22d44d",
+            "bytes": 10250
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-theme.scss",
+            "sha256": "3d9f82fc2196ccff48a1e0adf21fbf718cf10db117cb9db5431e78af583bc244",
+            "bytes": 10229
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "cf30bb47f5dfcba03d6e6c41abded33299b7adebeb57c57cde043abe935081fc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Adds neutral surface and outline variants to the native M2 theme system and uses them for native MDC disabled, fill, select-arrow and label tokens. The owned legacy form-field appearances use distinct selectors and local palette functions. The existing companion bridge uses only public override entry points and does not vendor the native M2 system implementation."
       }
     },
     {
@@ -141120,19 +141265,47 @@
       "files": [
         "src/material/core/ripple/_m2-ripple.scss"
       ],
-      "diff_sha256": "a18e95b7a32d310af7a18d1a9db40a4593fd295a749c61bd2c6a3b5d1138653f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4d67427cef1442f2c66feb821a2f2cf20a01001b.json",
+      "diff_sha256": "644d1c841a9268f75798abc29897f670484dd7e64ec6c9509fe83eddf9bd5a97",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/4d67427cef1442f2c66feb821a2f2cf20a01001b.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/ripple/_m2-ripple.scss changes `@use 'sass:meta';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Moves the native M2 ripple token from a foreground-base alpha calculation to system on-surface and state opacity. The owned legacy ripple uses its own Sass theme mixin and historical ripple classes. That native token source is outside the owned patch surface.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/ripple/_ripple-theme.scss",
+            "sha256": "3712195361cdda06540e739ca1eb646d58de59ade265191c320bb2f609349623",
+            "bytes": 1470
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/ripple/_ripple.scss",
+            "sha256": "1c48a3a25770755f2e600d18058b184ab406131833d9009e1f9d972c7d9679d3",
+            "bytes": 1591
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "644d1c841a9268f75798abc29897f670484dd7e64ec6c9509fe83eddf9bd5a97",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Moves the native M2 ripple token from a foreground-base alpha calculation to system on-surface and state opacity. The owned legacy ripple uses its own Sass theme mixin and historical ripple classes. That native token source is outside the owned patch surface."
       }
     },
     {
@@ -141142,19 +141315,47 @@
       "files": [
         "src/material/checkbox/_m2-checkbox.scss"
       ],
-      "diff_sha256": "fac69d86ba5a9dc7c627aa25efc5724725752310b5822e37091fa17cb86a587f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/458a17ba4680cc4ed90965f2a71f655699f2bc11.json",
+      "diff_sha256": "1b5b904016177fa58be2b9db3243fa3dd0a0abd704a41caeb18a0e9023fad6a0",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/458a17ba4680cc4ed90965f2a71f655699f2bc11.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/checkbox/_m2-checkbox.scss changes `checkbox-disabled-selected-checkmark-color: #fff,`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Changes the native MDC disabled-selected checkmark token to the system surface and the unselected pressed layer to system on-surface. The owned legacy Checkbox uses its separate checkmark, background and ripple selectors with historically sourced colors. Keep those rules and leave native token generation with its peer.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+            "bytes": 4517
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "f50e3f7ec838c204e1ef92c4ceed4b6b4f4aae38602fc3a69b58e5e5c796d3f1",
+            "bytes": 4496
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "1b5b904016177fa58be2b9db3243fa3dd0a0abd704a41caeb18a0e9023fad6a0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Changes the native MDC disabled-selected checkmark token to the system surface and the unselected pressed layer to system on-surface. The owned legacy Checkbox uses its separate checkmark, background and ripple selectors with historically sourced colors. Keep those rules and leave native token generation with its peer."
       }
     },
     {
@@ -141164,19 +141365,47 @@
       "files": [
         "src/material/list/_m2-list.scss"
       ],
-      "diff_sha256": "e1d7828fd862d723eb7f6648d547fe197db58a8031979e3e34a0fca4ea0d3acd",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/918b6254385ef35c6d95621f6c0c04f294974710.json",
+      "diff_sha256": "50efa8aa59c43753b06150884a1b4121d8e5a9ad46b5f3651f907bb502c8289b",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/918b6254385ef35c6d95621f6c0c04f294974710.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/list/_m2-list.scss changes `$is-dark: inspection.get-theme-type($theme) == dark;`. That line is not in the legacy sources. @angular/material/list is exercised by projects/ngx-material-legacy/legacy-list/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/list imported by projects/ngx-material-legacy/legacy-list/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Updates the native MDC List leading and trailing icon colors across normal, selected, focus and hover roles to system on-surface-variant. The owned legacy List themes its own icons, text and disabled state through the original selectors. The native token map is outside the local Sass implementation.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/_list-theme.scss",
+            "sha256": "a690b04f13e970b9b2da3a151f3f948ea2a68c25a589476f82bded6d2a9817fc",
+            "bytes": 3820
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-list/_list-theme.scss",
+            "sha256": "f77bb9e621f938d24bdfdbb70f6a135164e24997acfa729bce4933cbe92f8d93",
+            "bytes": 3792
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "50efa8aa59c43753b06150884a1b4121d8e5a9ad46b5f3651f907bb502c8289b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Updates the native MDC List leading and trailing icon colors across normal, selected, focus and hover roles to system on-surface-variant. The owned legacy List themes its own icons, text and disabled state through the original selectors. The native token map is outside the local Sass implementation."
       }
     },
     {
@@ -141186,19 +141415,47 @@
       "files": [
         "src/material/menu/_m2-menu.scss"
       ],
-      "diff_sha256": "8a07520b3c74f21f87fc1a4e27736fcedd79ed64652b97cff8d4fb14b45ac209",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/623030b50df52162e4a5c931b6d12226c44a4897.json",
+      "diff_sha256": "98fc76dea988876928320b0fde2a73930fa297ec4a350fca31c13192a507866c",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/623030b50df52162e4a5c931b6d12226c44a4897.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/menu/_m2-menu.scss changes `@use 'sass:map';`. That line is not in the legacy sources. @angular/material/menu is exercised by projects/ngx-material-legacy/legacy-menu/menu.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/menu imported by projects/ngx-material-legacy/legacy-menu/menu.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Replaces native MDC Menu hover and focus foreground alpha with the native system state-layer opacity roles. The owned legacy Menu theme independently assigns historical hover and focused item colors for the legacy panel and item selectors. Preserve the owned contract.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-menu/_menu-theme.scss",
+            "sha256": "153a6e55058a48edf319f20851f44ff347208842339ff1fdbba552f9116216dc",
+            "bytes": 2619
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "98fc76dea988876928320b0fde2a73930fa297ec4a350fca31c13192a507866c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Replaces native MDC Menu hover and focus foreground alpha with the native system state-layer opacity roles. The owned legacy Menu theme independently assigns historical hover and focused item colors for the legacy panel and item selectors. Preserve the owned contract."
       }
     },
     {
@@ -141349,19 +141606,47 @@
       "files": [
         "src/material/tabs/_m2-tabs.scss"
       ],
-      "diff_sha256": "1a8bdca7d79dc3e0b61fde3c293573abc0d187d946809b653cb2ac24217a7ed1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/951f37e6564c5d0701acdad992b0e0ca23b99882.json",
+      "diff_sha256": "1c6794ffdcacd06a6df5e5f996103e4787b613df5f5f9391f1033eccbc29f591",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/951f37e6564c5d0701acdad992b0e0ca23b99882.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/_m2-tabs.scss changes `$is-dark: inspection.get-theme-type($theme) == dark;`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Updates disabled ripple and inactive text, focus and hover tokens in the native M2 Tab theme. The owned legacy Tabs use their established legacy text, active tab and ripple color selectors. The peer continues to supply native token values for companion tabs.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-theme.scss",
+            "sha256": "6b8d7d37d58ba3c209a753ec7475caa08d655dfc5536e5fead45ca4d63547e17",
+            "bytes": 6332
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-tabs/_tabs-theme.scss",
+            "sha256": "2ab0d5e2e3eac3c8ca7d5a6023b8e60227ed9f6b8d24353fc91f1cd9732d5499",
+            "bytes": 6311
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "1c6794ffdcacd06a6df5e5f996103e4787b613df5f5f9391f1033eccbc29f591",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Updates disabled ripple and inactive text, focus and hover tokens in the native M2 Tab theme. The owned legacy Tabs use their established legacy text, active tab and ripple color selectors. The peer continues to supply native token values for companion tabs."
       }
     },
     {
@@ -141738,19 +142023,47 @@
       "files": [
         "src/material/tabs/_tabs-theme.scss"
       ],
-      "diff_sha256": "75eddb76be31dcbbe3c9c91da5e489d6d85a5ff6179219d8a84283745fd93868",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ea76df6040bf648679d2e2d91608b29ad10deb55.json",
+      "diff_sha256": "dd020905b800f9d037925d7808da103a1683805e6daa3e987a5e6222a0e67f0a",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/ea76df6040bf648679d2e2d91608b29ad10deb55.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/_tabs-theme.scss changes `tab-background-color: map.get($tokens, background-color),`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Corrects prefixed map keys for native Tab background and foreground slots. The owned legacy Sass theme computes its palette overrides and emits legacy background and label selectors through a different mixin. Its scope does not include the changed native map keys.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-theme.scss",
+            "sha256": "6b8d7d37d58ba3c209a753ec7475caa08d655dfc5536e5fead45ca4d63547e17",
+            "bytes": 6332
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-tabs/_tabs-theme.scss",
+            "sha256": "2ab0d5e2e3eac3c8ca7d5a6023b8e60227ed9f6b8d24353fc91f1cd9732d5499",
+            "bytes": 6311
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "dd020905b800f9d037925d7808da103a1683805e6daa3e987a5e6222a0e67f0a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Corrects prefixed map keys for native Tab background and foreground slots. The owned legacy Sass theme computes its palette overrides and emits legacy background and label selectors through a different mixin. Its scope does not include the changed native map keys."
       }
     },
     {
@@ -147909,19 +148222,47 @@
       "files": [
         "src/material/core/tokens/m3/_md-sys-color.scss"
       ],
-      "diff_sha256": "bb7f99ae87e5de6ae253736a8f78f6edab4f8c0e18290935d48ca4f9d1f0b21c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3dfe50aefeb3561b1992d186302db9af380aab07.json",
+      "diff_sha256": "31686d6ade042f3b98872ceef844a9fc22512a02a67550179b42b1b8382da023",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/3dfe50aefeb3561b1992d186302db9af380aab07.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/m3/_md-sys-color.scss changes `background: map.get($palettes, neutral, 10),`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "individual source and package review",
+      "reason": "Removes a generated Material 3 snapshot comment and local native system color assignments that are supplied by the upstream palette resolver. The owned legacy theme keeps its own Material 2 palette and delegates the native system output through its public peer API. No copy of this generated M3 color file is shipped by the legacy package.",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+            "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+            "bytes": 3938
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_palette.scss",
+            "sha256": "86fcb97f4fe3c1c005edc4840c48ebe7a677d35fa558988db62fb268b0aef300",
+            "bytes": 17386
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "31686d6ade042f3b98872ceef844a9fc22512a02a67550179b42b1b8382da023",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Removes a generated Material 3 snapshot comment and local native system color assignments that are supplied by the upstream palette resolver. The owned legacy theme keeps its own Material 2 palette and delegates the native system output through its public peer API. No copy of this generated M3 color file is shipped by the legacy package."
       }
     },
     {

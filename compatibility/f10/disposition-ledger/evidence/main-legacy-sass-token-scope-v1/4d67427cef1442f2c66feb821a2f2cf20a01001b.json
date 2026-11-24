@@ -1,0 +1,107 @@
+{
+  "sha": "4d67427cef1442f2c66feb821a2f2cf20a01001b",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Moves the native M2 ripple token from a foreground-base alpha calculation to system on-surface and state opacity. The owned legacy ripple uses its own Sass theme mixin and historical ripple classes. That native token source is outside the owned patch surface.",
+  "diff_sha256": "644d1c841a9268f75798abc29897f670484dd7e64ec6c9509fe83eddf9bd5a97",
+  "diff": "diff --git a/src/material/core/ripple/_m2-ripple.scss b/src/material/core/ripple/_m2-ripple.scss\nindex 97500db8f37b09d80ad41704b9ff80b3702a5d70..72586850531728678dd5b24e3751103ba31b21f3 100644\n--- a/src/material/core/ripple/_m2-ripple.scss\n+++ b/src/material/core/ripple/_m2-ripple.scss\n@@ -1,5 +1,6 @@\n-@use 'sass:meta';\n-@use '../theming/inspection';\n+@use 'sass:map';\n+@use '../tokens/m2-utils';\n+@use '../tokens/m3-utils';\n \n // Tokens that can't be configured through Angular Material's current theming API,\n // but may be in a future version of the theming API.\n@@ -9,16 +10,11 @@\n \n // Tokens that can be configured through Angular Material's color theming API.\n @function get-color-tokens($theme) {\n-  $is-dark: inspection.get-theme-type($theme) == dark;\n-  $base: inspection.get-theme-color($theme, foreground, base);\n-\n-  // If the base is a color *type* we can use it directly in the `rgba` call below.\n-  // If it's anything else (e.g. a CSS variable) we fall back to using static colors\n-  // since we don't have a way of adjusting the opacity.\n-  $color: if(meta.type-of($base) == color, $base, if($is-dark, #fff, #000));\n+  $system: m2-utils.get-system($theme);\n \n   @return (\n-    ripple-color: rgba($color, 0.1),\n+    ripple-color: m3-utils.color-with-opacity(\n+        map.get($system, on-surface), map.get($system, pressed-state-layer-opacity)),\n   );\n }\n \n",
+  "upstream_parent": "576a008b09ce377da892fbd54720947269deb6c6",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/ripple/_m2-ripple.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/ripple/_m2-ripple.scss",
+        "sha256": "243d725dec567578be15253bdc51330b3a7e537cb4877dfdd68510718bf1130e",
+        "bytes": 1114,
+        "oid": "97500db8f37b09d80ad41704b9ff80b3702a5d70",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/ripple/_m2-ripple.scss",
+        "sha256": "f9b0b66c7c391b59517c4ca090746ed8360afc3425e488c36603710553004c1b",
+        "bytes": 851,
+        "oid": "72586850531728678dd5b24e3751103ba31b21f3",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "4d67427cef1442f2c66feb821a2f2cf20a01001b",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/core): update ripple tokens to system colors (#31282)",
+    "files": [
+      "src/material/core/ripple/_m2-ripple.scss"
+    ],
+    "diff_sha256": "a18e95b7a32d310af7a18d1a9db40a4593fd295a749c61bd2c6a3b5d1138653f",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4d67427cef1442f2c66feb821a2f2cf20a01001b.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/core/ripple/_m2-ripple.scss changes `@use 'sass:meta';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/ripple/_ripple-theme.scss",
+        "sha256": "3712195361cdda06540e739ca1eb646d58de59ade265191c320bb2f609349623",
+        "bytes": 1470
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/ripple/_ripple.scss",
+        "sha256": "1c48a3a25770755f2e600d18058b184ab406131833d9009e1f9d972c7d9679d3",
+        "bytes": 1591
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "644d1c841a9268f75798abc29897f670484dd7e64ec6c9509fe83eddf9bd5a97",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Moves the native M2 ripple token from a foreground-base alpha calculation to system on-surface and state opacity. The owned legacy ripple uses its own Sass theme mixin and historical ripple classes. That native token source is outside the owned patch surface."
+  },
+  "g11_claim": "not-passed"
+}

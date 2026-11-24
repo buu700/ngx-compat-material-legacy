@@ -1,0 +1,107 @@
+{
+  "sha": "623030b50df52162e4a5c931b6d12226c44a4897",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Replaces native MDC Menu hover and focus foreground alpha with the native system state-layer opacity roles. The owned legacy Menu theme independently assigns historical hover and focused item colors for the legacy panel and item selectors. Preserve the owned contract.",
+  "diff_sha256": "98fc76dea988876928320b0fde2a73930fa297ec4a350fca31c13192a507866c",
+  "diff": "diff --git a/src/material/menu/_m2-menu.scss b/src/material/menu/_m2-menu.scss\nindex 0b45d4626ce1660f08bfd70de0a9cf2266abd1d8..c2c33ba2a392b106f52192083f9122e32a059fe1 100644\n--- a/src/material/menu/_m2-menu.scss\n+++ b/src/material/menu/_m2-menu.scss\n@@ -1,5 +1,8 @@\n @use '../core/theming/inspection';\n @use '../core/style/elevation';\n+@use 'sass:map';\n+@use '../core/tokens/m2-utils';\n+@use '../core/tokens/m3-utils';\n \n // Tokens that can't be configured through Angular Material's current theming API,\n // but may be in a future version of the theming API.\n@@ -23,15 +26,15 @@\n \n // Tokens that can be configured through Angular Material's color theming API.\n @function get-color-tokens($theme) {\n-  $is-dark: inspection.get-theme-type($theme) == dark;\n-  $active-state-layer-color: inspection.get-theme-color($theme, foreground, base,\n-    if($is-dark, 0.08, 0.04));\n+  $system: m2-utils.get-system($theme);\n \n   @return (\n     menu-item-label-text-color: inspection.get-theme-color($theme, system, on-surface),\n     menu-item-icon-color: inspection.get-theme-color($theme, system, on-surface),\n-    menu-item-hover-state-layer-color: $active-state-layer-color,\n-    menu-item-focus-state-layer-color: $active-state-layer-color,\n+    menu-item-hover-state-layer-color: m3-utils.color-with-opacity(\n+        map.get($system, on-surface), map.get($system, hover-state-layer-opacity)),\n+    menu-item-focus-state-layer-color: m3-utils.color-with-opacity(\n+        map.get($system, on-surface), map.get($system, focus-state-layer-opacity)),\n     menu-container-color: inspection.get-theme-color($theme, system, surface),\n     menu-divider-color: inspection.get-theme-color($theme, system, outline),\n   );\n",
+  "upstream_parent": "918b6254385ef35c6d95621f6c0c04f294974710",
+  "upstream_file_images": [
+    {
+      "path": "src/material/menu/_m2-menu.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/menu/_m2-menu.scss",
+        "sha256": "170aff716da8489012ec248e7b1d26d1a401d45ee45be2f6f32f480e6215933a",
+        "bytes": 2233,
+        "oid": "0b45d4626ce1660f08bfd70de0a9cf2266abd1d8",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/menu/_m2-menu.scss",
+        "sha256": "ac1cdb0a2ae57b63ba0a37c8e64741df8b5e13866b44afce5c62b43e7756ce57",
+        "bytes": 2358,
+        "oid": "c2c33ba2a392b106f52192083f9122e32a059fe1",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "fd6f6f4fb34cbf6daf675ecbb65a2e11020db13d",
+  "previous_ledger_row": {
+    "sha": "623030b50df52162e4a5c931b6d12226c44a4897",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/menu): update tokens to system colors (#31285)",
+    "files": [
+      "src/material/menu/_m2-menu.scss"
+    ],
+    "diff_sha256": "8a07520b3c74f21f87fc1a4e27736fcedd79ed64652b97cff8d4fb14b45ac209",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/623030b50df52162e4a5c931b6d12226c44a4897.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/menu/_m2-menu.scss changes `@use 'sass:map';`. That line is not in the legacy sources. @angular/material/menu is exercised by projects/ngx-material-legacy/legacy-menu/menu.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/menu imported by projects/ngx-material-legacy/legacy-menu/menu.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+        "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+        "bytes": 2647
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-menu/_menu-theme.scss",
+        "sha256": "153a6e55058a48edf319f20851f44ff347208842339ff1fdbba552f9116216dc",
+        "bytes": 2619
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "98fc76dea988876928320b0fde2a73930fa297ec4a350fca31c13192a507866c",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Replaces native MDC Menu hover and focus foreground alpha with the native system state-layer opacity roles. The owned legacy Menu theme independently assigns historical hover and focused item colors for the legacy panel and item selectors. Preserve the owned contract."
+  },
+  "g11_claim": "not-passed"
+}
