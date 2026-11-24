@@ -424,6 +424,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'788c46676503f800f75160ac8b54f1574ee0b07089fd38c4e506e605fb9ee4e1',bytes:1219};
   const selectRetainedRuntimeRef={path:'compatibility/rc/main-current-select-retained-runtime-source-v1.json',
    sha256:'54d5c5cec87d64d8134243addb55e45d3629d1ca05a0a554af42c717fd5c081a',bytes:3842};
+  const selectCollectionsReaderRef={path:'compatibility/rc/main-current-select-collections-reader-v1.json',
+   sha256:'0c7dfaad4baba70931376871d9dc4699781db7c8615f0c32229db06840d508f9',bytes:1098};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1287,6 +1289,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-select-current-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
     ['scripts/current-authored-tab-source-successor.mjs', 'scripts/upstream-overlay-inherited-evidence.mjs', 'tests/current_authored_tab_source_successor_probe.mjs'],
    ]],
+   [selectCollectionsReaderRef,'main current Select CDK Collections evidence reader',[['scripts/upstream-peer-collections-evidence.mjs']]],
   ];
   const additions=new Set([
    'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json',
