@@ -65,12 +65,10 @@ function verifyDialogMembers(before, after, sourceReferences) {
   assert.ok(after.get(declaration).equals(before.get(declaration)));
 }
 
-/** Verify the archive, its extraction and the exact prior package members. */
-export function qualifyDialogCloseAriaArchive(archive, packageRoot) {
+/** Verify the exact prior package members before and after the Dialog close edit. */
+export function verifyDialogCloseAriaMembers(files, packageRoot) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(hash(archive), API_DIALOG_CLOSE_ARIA_SHA);
-    assert.equal(archive.length, 1167394);
+    assert.ok(files instanceof Map);
     const raw = readEvidenceMember(root, directory + '/transition.json');
     assert.equal(hash(raw), '2580c905e5a851ce6a6a4cd79180d0792d9d174f5ba13984952f9e649c3e0a23');
     const packet = JSON.parse(raw);
@@ -83,7 +81,7 @@ export function qualifyDialogCloseAriaArchive(archive, packageRoot) {
     assert.deepEqual(packet.current, {sha256: API_DIALOG_CLOSE_ARIA_SHA, bytes: 1167394, members: 550});
     assert.equal(packet.unchanged_members, 547);
     assert.deepEqual(packet.changed.map(row => row.path), changed);
-    const files = combinedTarMembers(archive, packet.current.members);
+    assert.equal(files.size, packet.current.members);
     if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
     const prior = new Map(files);
     for (const [index, row] of packet.changed.entries()) {
@@ -99,6 +97,18 @@ export function qualifyDialogCloseAriaArchive(archive, packageRoot) {
     verifyDialogMembers(prior, files, packet.source);
     assert.deepEqual(reference(source, readEvidenceMember(root, source)), packet.source.after);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Verify the archive, its extraction and the exact prior package members. */
+export function qualifyDialogCloseAriaArchive(archive, packageRoot) {
+  try {
+    assert.ok(Buffer.isBuffer(archive));
+    assert.equal(hash(archive), API_DIALOG_CLOSE_ARIA_SHA);
+    assert.equal(archive.length, 1167394);
+    return verifyDialogCloseAriaMembers(combinedTarMembers(archive, 550), packageRoot);
   } catch {
     return false;
   }

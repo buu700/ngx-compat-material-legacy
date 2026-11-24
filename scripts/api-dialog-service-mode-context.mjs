@@ -6,6 +6,7 @@
  */
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {API_DIALOG_CLOSE_ARIA_SHA,DIALOG_CLOSE_ARIA_IMAGE} from './api-dialog-close-aria-image.mjs';
+import {API_DIALOG_INERT_FOCUS_SHA,DIALOG_INERT_FOCUS_IMAGE} from './api-dialog-inert-focus-image.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -16,7 +17,11 @@ export const DIALOG_SERVICE_MODE_SYMBOL='legacy-dialog/primary/MatLegacyDialog';
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const priorImage={bundle:'02cbd08f4d1e656cbbfb08e80fa6dd9606222ace6e600b0f7b777642f17b03ac',
  sourceMap:'c24f325f2a9f9b1c50dd62fff06f9b192a74a0fd470e60a368aab25552a633be'};
-const dialogImage=subject=>subject?.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA?DIALOG_CLOSE_ARIA_IMAGE:priorImage;
+function dialogImage(subject){
+ if(subject?.artifact_sha256===API_DIALOG_INERT_FOCUS_SHA)return DIALOG_INERT_FOCUS_IMAGE;
+ if(subject?.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA)return DIALOG_CLOSE_ARIA_IMAGE;
+ return priorImage;
+}
 const flags=['optional','self','skipSelf','host'];
 const labels=['Overlay','Injector','Location','mat-dialog-default-options','mat-dialog-scroll-strategy','MatLegacyDialog','OverlayContainer','LEGACY_ANIMATION_MODE'];
 export function dialogServiceModeProfile(symbol){

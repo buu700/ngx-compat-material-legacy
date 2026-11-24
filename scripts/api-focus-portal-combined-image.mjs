@@ -2,6 +2,9 @@
 /** Finite packed successor: preserve predecessor observation checks and source closure. */
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {API_DIALOG_CLOSE_ARIA_SHA,DIALOG_CLOSE_ARIA_IMAGE} from './api-dialog-close-aria-image.mjs';
+import {
+ API_DIALOG_INERT_FOCUS_SHA, DIALOG_INERT_FOCUS_IMAGE, DIALOG_INERT_FOCUS_SOURCES,
+} from './api-dialog-inert-focus-image.mjs';
 import {readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -17,9 +20,11 @@ export function qualifyFocusPortalCombinedImage(context,family,observedBundle){t
  if(!subject)return false;
  const bytes=readFileSync(snapshot);if(sha(bytes)!=='da5457ef151100cc03f7b383bf32c034f995c07bab72fd667b2ebed5cfd65a57')return false;
  const data=JSON.parse(gunzipSync(bytes))[family],path=join(root,'fesm2022/ngx-compat-material-legacy-legacy-'+family+'.mjs'),bundle=readFileSync(path),mapBytes=readFileSync(path+'.map'),map=JSON.parse(mapBytes);
- const dialogClose=family==='dialog'&&subject.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA;
- const expectedBundle=dialogClose?DIALOG_CLOSE_ARIA_IMAGE.bundle:bundles[family];
- const expectedMap=dialogClose?DIALOG_CLOSE_ARIA_IMAGE.sourceMap:data.new_map_sha256;
+ const dialogInert=family==='dialog'&&subject.artifact_sha256===API_DIALOG_INERT_FOCUS_SHA;
+ const dialogClose=family==='dialog'&&(dialogInert||subject.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA);
+ const image=dialogInert?DIALOG_INERT_FOCUS_IMAGE:dialogClose?DIALOG_CLOSE_ARIA_IMAGE:null;
+ const expectedBundle=image?.bundle??bundles[family];
+ const expectedMap=image?.sourceMap??data.new_map_sha256;
  if(data.new_bundle_sha256!==bundles[family]||sha(bundle)!==expectedBundle||sha(mapBytes)!==expectedMap
   ||(observedBundle!==undefined&&observedBundle!==expectedBundle)
   ||!isDeepStrictEqual(map.sources,data.sources)||map.sourcesContent.length!==data.prior.length)return false;
@@ -28,8 +33,11 @@ export function qualifyFocusPortalCombinedImage(context,family,observedBundle){t
   for(const [start,end,oldText,newText] of transitions){if(start<offset||prior.slice(start,end)!==oldText)return false;result+=prior.slice(offset,start)+newText;offset=end;}
   result+=prior.slice(offset);
   const current=map.sourcesContent[i];
+  const inertSource=dialogInert&&DIALOG_INERT_FOCUS_SOURCES[data.sources[i].split('/legacy-dialog/')[1]];
   if(dialogClose&&data.sources[i].endsWith('/legacy-dialog/dialog-content-directives.ts')){
    if(sha(result)!==DIALOG_CLOSE_ARIA_IMAGE.sourceBefore||sha(current)!==DIALOG_CLOSE_ARIA_IMAGE.sourceAfter)return false;
+  }else if(inertSource){
+   if(sha(result)!==inertSource.before||sha(current)!==inertSource.after)return false;
   }else if(result!==current)return false;
  }
  return true;
