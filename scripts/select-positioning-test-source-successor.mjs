@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentSelectModalTestSource} from './current-historical-spec-inventory.mjs';
 
 const path = 'projects/ngx-material-legacy/legacy-select/select.spec.ts';
 const sourcePath = 'scripts/select-positioning-test-source-successor.mjs';
@@ -47,13 +48,14 @@ export function mainSelectPositioningTestSource(root) {
   assert.equal(transition.before.path,path);
   assert.equal(transition.after.path,path);
   assert.equal(git('rev-list','--parents','-n','1',commit).toString().trim(),commit+' '+parent);
-  assert.equal(git('log','--format=%H',parent+'..HEAD','--',path).toString().trim(),commit);
   assert.equal(git('diff','--name-only','--no-renames',parent,commit).toString().trim(),path);
   check(git('show',parent+':'+path),transition.before);
   check(git('show',commit+':'+path),transition.after);
   assert.equal(hash(git('diff','--full-index','--no-ext-diff','--no-textconv',parent,commit,'--',path)),
     transition.patch_sha256);
-  const refs = [{path:sourcePath,sha256:hash(source),bytes:source.length},proof,transition.after];
+  const current = currentSelectModalTestSource({physical, git: args => git(...args)});
+  check(current.before, transition.after);
+  const refs = [{path:sourcePath,sha256:hash(source),bytes:source.length},proof,current.ref];
   const assertCurrent = () => { for (const ref of refs) check(physical(ref.path),ref); };
   assertCurrent();
   return {transition,refs:structuredClone(refs),assertCurrent};

@@ -209,17 +209,10 @@ function currentDialogInventory({physical, git, inputBytes}) {
 
 function currentSelectModalInventory({physical, git, dialogBytes}) {
   const commit = selectModalInventoryCommit;
-  const specPath = selectModalSpec.path;
-  const originalSpecCommit = sourceCommits.get(specPath);
+  const {before: priorSpec, ref: {path: specPath}} = currentSelectModalTestSource({physical, git});
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
     commit + ' ' + selectModalInventoryParent);
   assert.ok(git(['show', selectModalInventoryParent + ':' + path]).equals(dialogBytes));
-  assert.deepEqual(git(['log', '--format=%H', originalSpecCommit + '..HEAD', '--', specPath])
-    .toString().trim().split('\n'), selectModalSpecCommits);
-  const priorSpec = git(['show', originalSpecCommit + ':' + specPath]);
-  const spec = git(['show', selectModalInventoryParent + ':' + specPath]);
-  match(spec, selectModalSpec);
-  assert.ok(physical(specPath).equals(spec));
   const currentBytes = git(['show', commit + ':' + path]);
   match(currentBytes, selectModalInventory);
   assert.ok(physical(path).equals(currentBytes));
@@ -241,4 +234,16 @@ function currentSelectModalInventory({physical, git, dialogBytes}) {
   row.candidate_sha256 = prior.candidate_sha256;
   assert.deepEqual(current, previous);
   return currentBytes;
+}
+
+export function currentSelectModalTestSource({physical, git}) {
+  const specPath = selectModalSpec.path;
+  const originalCommit = sourceCommits.get(specPath);
+  assert.deepEqual(git(['log', '--format=%H', originalCommit + '..HEAD', '--', specPath])
+    .toString().trim().split('\n'), selectModalSpecCommits);
+  const before = git(['show', originalCommit + ':' + specPath]);
+  const current = git(['show', selectModalInventoryParent + ':' + specPath]);
+  match(current, selectModalSpec);
+  assert.ok(physical(specPath).equals(current));
+  return {before, current, ref: {...selectModalSpec}};
 }

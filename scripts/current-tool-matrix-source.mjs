@@ -11,6 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentHistoricalSpecInventory, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit,
+ selectModalInventoryCommit,
  currentLabelInputMatrix, currentLabelInputSource} from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 const SELF='scripts/current-tool-matrix-source.mjs',image=readFileSync(fileURLToPath(import.meta.url)),GIT_PATH=process.env.PATH;assert.equal(typeof GIT_PATH,'string');
@@ -185,7 +186,7 @@ export function currentToolMatrixSource(options={}){
   const {path, source_parent: parent, source_commit: commit} = row;
   assert.equal(hintGit(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const history = row === tooltipInventory
-   ? [dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
+   ? [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
    : [commit];
   assert.deepEqual(hintGit(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'), history);
   const before = hintGit(['show', parent + ':' + path]), after = hintGit(['show', commit + ':' + path]);

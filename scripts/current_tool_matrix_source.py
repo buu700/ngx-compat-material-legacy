@@ -38,12 +38,20 @@ DIALOG_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
 DIALOG_SPEC_COMMIT = '028e2e0476d38b714d5b12fd691bc195aa41476d'
 DIALOG_SPEC = dict(path='projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts',
     sha256='d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7', bytes=100736)
+SELECT_MODAL_INVENTORY_PARENT = 'df7fe3b9688f15b1f78ae2d62ceb70e6d2a76f4e'
+SELECT_MODAL_INVENTORY_COMMIT = '4600e516b1882807797f5dba7e28475b60fea0e2'
+SELECT_MODAL_INVENTORY = dict(path=CURRENT_SPEC_INVENTORY['path'],
+    sha256='c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39', bytes=122726)
+SELECT_MODAL_SPEC = dict(path='projects/ngx-material-legacy/legacy-select/select.spec.ts',
+    sha256='0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03', bytes=240235)
+SELECT_POSITIONING_SPEC_COMMIT = 'bb12252e5cecfabe00ad4a293a3730a5d1085717'
+SELECT_MODAL_SPEC_COMMITS = [SELECT_MODAL_INVENTORY_PARENT, '45becbfb70ec9b599f8d2fd7e63fd25c87cec678']
 LABEL_INPUT_MATRIX_COMMIT = '4efbac88bb9f64fed6e77878d8258e18c34e1f50'
 LABEL_INPUT_MATRIX = dict(path='compatibility/rc/matrices/full-verify.json',
     sha256='b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes=636014)
 LABEL_INPUT_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-input/input.spec.ts#119'
 SPEC_INVENTORY_HELPER = dict(path='scripts/current-historical-spec-inventory.mjs',
-    sha256='cd2f71d1a509f6557be24ad695a6d57efba733891a7482aad1f6ad302026735d', bytes=11051)
+    sha256='0f330daf1798882dc23295f56b398bc7c7caf7f1b4565422c4f7de98819346e3', bytes=13941)
 PARENT, COMMIT = ('aec05d8f6baf3dfdd92581504291309992abcb89', '1e26eefba6fa380b520ae05cb6f9ff3ea734545a')
 POINTER_PARENT, POINTER_COMMIT = ('d648f9de6d325aab1f858130d0cb8d93e5e5adaa', '45bbb3016f631296c08cf0eaa5f54a0e61455cf1')
 NEW_CASE = 'historical-legacy-artifact/original-and-shared-cases/src/material/legacy-autocomplete/autocomplete.spec.ts#179'
@@ -97,7 +105,6 @@ def _dialog_inventory(root, git, before):
     _require(git('show', DIALOG_INVENTORY_PARENT + ':' + path) == before)
     current = git('show', commit + ':' + path)
     _match(current, DIALOG_INVENTORY)
-    _require(_physical(root, path) == current)
     spec = DIALOG_SPEC['path']
     _require(git('log', '--format=%H', DIALOG_SPEC_COMMIT + '^..HEAD', '--', spec)
              .decode().splitlines() == [DIALOG_SPEC_COMMIT])
@@ -110,6 +117,39 @@ def _dialog_inventory(root, git, before):
     row = next(row for row in normalized['rows'] if row['candidate'] == spec)
     _require(prior['candidate_sha256'] == _hash(prior_spec))
     _require(row['candidate_sha256'] == DIALOG_SPEC['sha256'])
+    _require(row['execution']['bound_to_current_head'] is False and row['execution']['receipt'] is None)
+    snapshot = row['prior_candidate_snapshots'].pop()
+    _require(snapshot['candidate_sha256'] == prior['candidate_sha256'])
+    _require(snapshot['adaptation'] == prior['adaptation'] and snapshot['execution'] == prior['execution'])
+    _require(snapshot['current_source_binding'] is False and bool(snapshot['reason']))
+    row['candidate_sha256'] = prior['candidate_sha256']
+    _require(normalized == previous)
+    return current
+
+
+def _select_modal_inventory(root, git, before):
+    path = SELECT_MODAL_INVENTORY['path']
+    commit = SELECT_MODAL_INVENTORY_COMMIT
+    parent = SELECT_MODAL_INVENTORY_PARENT
+    _require(git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
+    _require(git('show', parent + ':' + path) == before)
+    current = git('show', commit + ':' + path)
+    _match(current, SELECT_MODAL_INVENTORY)
+    _require(_physical(root, path) == current)
+
+    spec = SELECT_MODAL_SPEC['path']
+    history = git('log', '--format=%H', SELECT_POSITIONING_SPEC_COMMIT + '..HEAD', '--', spec)
+    _require(history.decode().splitlines() == SELECT_MODAL_SPEC_COMMITS)
+    prior_spec = git('show', SELECT_POSITIONING_SPEC_COMMIT + ':' + spec)
+    current_spec = git('show', parent + ':' + spec)
+    _match(current_spec, SELECT_MODAL_SPEC)
+    _require(_physical(root, spec) == current_spec)
+
+    previous, normalized = map(json.loads, (before, current))
+    prior = next(row for row in previous['rows'] if row['candidate'] == spec)
+    row = next(row for row in normalized['rows'] if row['candidate'] == spec)
+    _require(prior['candidate_sha256'] == _hash(prior_spec))
+    _require(row['candidate_sha256'] == SELECT_MODAL_SPEC['sha256'])
     _require(row['execution']['bound_to_current_head'] is False and row['execution']['receipt'] is None)
     snapshot = row['prior_candidate_snapshots'].pop()
     _require(snapshot['candidate_sha256'] == prior['candidate_sha256'])
@@ -267,7 +307,7 @@ class CurrentToolMatrixSource:
         def tooltip_edge(row):
             path, parent, commit = row['path'], row['source_parent'], row['source_commit']
             _require(hint_git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent])
-            history = ([DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
+            history = ([SELECT_MODAL_INVENTORY_COMMIT, DIALOG_INVENTORY_COMMIT, LABEL_INPUT_INVENTORY_COMMIT,
                         CURRENT_SPEC_INVENTORY_COMMIT, commit] if row is tooltip_inventory else [commit])
             _require(hint_git('log', '--format=%H', parent + '..HEAD', '--', path).decode().split() == history)
             before, after = (hint_git('show', revision + ':' + path) for revision in (parent, commit))
@@ -304,7 +344,7 @@ class CurrentToolMatrixSource:
             'projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts':
                 'c18c436700bfb6ec95b09aa4a27f6c4e0f7e3e6b',
             'projects/ngx-material-legacy/legacy-select/select.spec.ts':
-                'bb12252e5cecfabe00ad4a293a3730a5d1085717',
+                SELECT_POSITIONING_SPEC_COMMIT,
         }
         changed = []
         current_specs = []
@@ -318,7 +358,9 @@ class CurrentToolMatrixSource:
             _require(hint_git('log', '-1', '--format=%H', CURRENT_SPEC_INVENTORY_PARENT, '--', path).decode().strip()
                      == source_commit)
             source = hint_git('show', source_commit + ':' + path)
-            _require(_hash(source) == current['candidate_sha256'] and _physical(self.root, path) == source)
+            _require(_hash(source) == current['candidate_sha256'])
+            if path != SELECT_MODAL_SPEC['path']:
+                _require(_physical(self.root, path) == source)
             current_specs.append(dict(path=path, sha256=current['candidate_sha256'], bytes=len(source)))
             saved = current['prior_candidate_snapshots'].pop()
             _require(saved['candidate_sha256'] == prior['candidate_sha256'])
@@ -377,7 +419,10 @@ class CurrentToolMatrixSource:
         next_row['candidate_sha256'] = old_row['candidate_sha256']
         _require(next_inventory == old_inventory)
         dialog_inventory = _dialog_inventory(self.root, hint_git, label_inventory)
-        inventory_frame.update(after=dialog_inventory, last=DIALOG_INVENTORY)
+        select_inventory = _select_modal_inventory(self.root, hint_git, dialog_inventory)
+        inventory_frame.update(after=select_inventory, last=SELECT_MODAL_INVENTORY)
+        current_specs = [SELECT_MODAL_SPEC if ref['path'] == SELECT_MODAL_SPEC['path'] else ref
+                         for ref in current_specs]
         current_specs.append(DIALOG_SPEC)
         matrix_path = LABEL_INPUT_MATRIX['path']
         matrix_frame = frames[matrix_path]
