@@ -83,6 +83,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "main-overlay-structural-native",
   "main-portal-lifecycle-native",
   "main-table-inherited-native",
+  "main-table-cell-roles-native",
   "main-window-table-ssr-inherited",
   "native-required-individual-tab-completion",
   "owned-source-and-executed-lifecycle-protocol",

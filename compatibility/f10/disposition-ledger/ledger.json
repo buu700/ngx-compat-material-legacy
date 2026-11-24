@@ -25849,13 +25849,14 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): _cellRole lint error (#28391)",
       "final_disposition": "inherited",
-      "reason": "The patch renames the CDK table _cellRole getter to _getCellRole. The package does not define that role helper. The rename was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer exposes its internal _getCellRole method and its body and footer cell classes call it. The packed legacy cells extend these peer classes.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/table/cell.ts",
-        "src/cdk/table/table.ts"
+        "src/cdk/table/table.ts",
+        "tools/public_api_guard/cdk/table.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -25872,7 +25873,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "5c037eb65b2f9058b69dc6191ac8b9f9d2d2ec1aed0166c106334936c136bbfb",
+      "individual_proof": {
+        "proof_kind": "main-table-cell-roles-native",
+        "diff_sha256": "5c037eb65b2f9058b69dc6191ac8b9f9d2d2ec1aed0166c106334936c136bbfb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer exposes its internal _getCellRole method and its body and footer cell classes call it. The packed legacy cells extend these peer classes.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-cell-roles-native/new-cell-role-lookup"
+        }
+      }
     },
     {
       "sha": "d3e8a28389dd77b865feaef0160911fd2c41f496",
@@ -47449,12 +47470,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): set explicit role on all cells (#29987)",
       "final_disposition": "inherited",
-      "reason": "The patch always sets role=cell on CDK table cells, including native td elements. This package does not define CdkTable. That role was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The installed peer explicitly applies cell to native and flex table cells and gridcell to cells inside grid or treegrid. Browser observations cover body and footer roles across both peer and packed legacy classes.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/table/table.spec.ts",
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -47471,7 +47493,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "c6f3d5eb84a6b19e100b049c81a00269f73056691e6553388066779720ee201e",
+      "individual_proof": {
+        "proof_kind": "main-table-cell-roles-native",
+        "diff_sha256": "c6f3d5eb84a6b19e100b049c81a00269f73056691e6553388066779720ee201e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed peer explicitly applies cell to native and flex table cells and gridcell to cells inside grid or treegrid. Browser observations cover body and footer roles across both peer and packed legacy classes.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-cell-roles-native/explicit-cell-roles"
+        }
+      }
     },
     {
       "sha": "f1c417353964c6bb7f22cee4376595931615de5d",

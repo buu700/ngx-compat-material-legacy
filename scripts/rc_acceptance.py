@@ -524,6 +524,22 @@ def validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, bin
     )
 
 
+TABLE_CELL_ROLE_SHAS = frozenset({
+    "46eb9321cc522aaf55c9473ed5eed8af2548abb6",
+    "80fdf19c5a46ee82f869ab429ef2b42d2fd34d6f",
+})
+
+
+def validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Table cell roles", stage="table-cell-roles", proof_kind="main-table-cell-roles-native",
+        subject_shas=TABLE_CELL_ROLE_SHAS, checker="scripts/upstream-table-cell-roles-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json",
+        staged_count=5, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
 TABLE_LOADED_FILES = frozenset({
     'scripts/browser-evidence-paths.mjs',
     'scripts/packed-consumer-evidence.mjs',
@@ -955,6 +971,8 @@ def evaluate_run(
                 captured = validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel
