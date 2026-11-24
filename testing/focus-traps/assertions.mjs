@@ -1,0 +1,66 @@
+/**
+ * @license
+ * Copyright (c) 2026 Ryan Lester.
+ * Use of this source code is governed by the MIT license in LICENSE.
+ */
+import assert from 'node:assert/strict';
+
+export const focusTrapModes = ['zoneful', 'zoneless'];
+const selectedRadios = [{checked: false, tabIndex: -1}, {checked: true, tabIndex: 0}];
+
+export function verifyFocusTrapReadiness(observations, nonce) {
+  assert.equal(observations.length, focusTrapModes.length);
+  for (const [index, mode] of focusTrapModes.entries()) {
+    const facts = observations[index];
+    assert.equal(facts.id, nonce + '-' + index);
+    assert.equal(facts.mode, mode);
+    assert.equal(facts.activeZone, mode === 'zoneful');
+    assert.equal(facts.error, undefined);
+    for (const name of ['factory', 'configurable']) {
+      const trap = facts[name];
+      assert.deepEqual(trap.before, {resolved: false, active: 'trigger'});
+      assert.deepEqual(trap.after, {resolved: true, active: name + '-first', attached: true, anchors: 2});
+      assert.equal(trap.removed, true);
+    }
+    assert.equal(facts.configurable.outside, 'configurable-first');
+    assert.deepEqual(facts.directive, {active: 'capture-first', anchors: 2});
+    assert.deepEqual(facts.removedDirective, {active: 'trigger', anchors: 0});
+
+    assert.deepEqual(facts.cdkOpened, {active: 'cdk-first', anchors: 2});
+    assert.deepEqual(facts.cdkRestored, {active: 'trigger', anchors: 0});
+    assert.deepEqual(facts.nativeSettled, {
+      active: 'native-beta', checked: [false, true], tabIndices: [-1, 0],
+    });
+    assert.deepEqual(facts.nativeRestored, {active: 'trigger', anchors: 0});
+
+    assert.deepEqual(facts.dialogAfterOpened, {active: 'radio-beta', anchors: 2, radio: selectedRadios});
+    assert.deepEqual(facts.keyboard, {fromLast: 'dialog-last', forward: 'radio-beta', backward: 'dialog-last'});
+    assert.deepEqual(facts.close, {closed: true, active: 'trigger', panelPresent: false, anchors: 0});
+  }
+  return [
+    'factory-readiness-and-inert-lifecycle',
+    'directive-capture-and-restore',
+    'cdk-dialog-autofocus-and-close',
+    'native-material-dialog-focus-with-motion-disabled',
+    'legacy-dialog-radio-focus-wrap-and-close',
+  ];
+}
+
+export function verifyFocusTrapControls(observations, nonce) {
+  const changes = [
+    ['early-ready', facts => facts.factory.before.resolved = true],
+    ['lost-inertness', facts => facts.configurable.outside = 'trigger'],
+    ['unrestored-directive', facts => facts.removedDirective.active = 'capture-first'],
+    ['missing-cdk-anchors', facts => facts.cdkOpened.anchors = 0],
+    ['unfocused-native-selection', facts => facts.nativeSettled.active = 'trigger'],
+    ['wrong-legacy-focus', facts => facts.dialogAfterOpened.active = 'radio-alpha'],
+    ['unwrapped-keyboard', facts => facts.keyboard.forward = 'trigger'],
+    ['wrong-invocation', facts => facts.id = 'other'],
+  ];
+  for (const [id, mutate] of changes) {
+    const changed = structuredClone(observations);
+    mutate(changed[1]);
+    assert.throws(() => verifyFocusTrapReadiness(changed, nonce), assert.AssertionError, id);
+  }
+  return changes.map(([id]) => id);
+}
