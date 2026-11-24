@@ -26255,12 +26255,13 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/a11y): un-deprecate focus trap (#28768)",
       "final_disposition": "inherited",
-      "reason": "The patch removes the deprecation from FocusTrap and FocusTrapFactory. The package does not define those classes. The deprecation change was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Removes the two classes’ deprecation and breaking-change tags from implementation docs and the generated public guard. Both published peers export FocusTrap and FocusTrapFactory without unstable tags. The product consumes the public factory and does not provide either class.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/a11y/focus-trap/focus-trap.ts"
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/70d416fe3f04c0088419d64c8f4d7465f80be281.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26277,7 +26278,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "847de2beba562201397cf3aa486a815be501b9ec9f76c1fda7f47f94e10fb885",
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "847de2beba562201397cf3aa486a815be501b9ec9f76c1fda7f47f94e10fb885",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Removes the two classes’ deprecation and breaking-change tags from implementation docs and the generated public guard. Both published peers export FocusTrap and FocusTrapFactory without unstable tags. The product consumes the public factory and does not provide either class.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/a11y.mjs",
+          "sha256": "664e6e790f99f67c8e730bfd03bcc8d98349d8872b7df720b6f3fe67ef1768e8"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/public-api-without-deprecation"
+        }
+      }
     },
     {
       "sha": "452cde2ad9a34165689811dcba2a08288c2f24cc",
@@ -41623,13 +41644,17 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/dialog): Remove use of focusInitialElementWhenReady (#28727)",
       "final_disposition": "inherited",
-      "reason": "The patch focuses the dialog with focusInitialElement and waits on zone stability or afterNextRender. The package does not define those dialog containers. The focus timing was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Moves CDK Dialog scheduling into the container and updates native Material change detection when disabling animation. Later changes alter the exact scheduler and remove the original zone-specific sequence. The current CDK, native Material and legacy Dialog observations exercise three distinct production callers.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/dialog/dialog-container.ts",
-        "src/material/dialog/dialog-container.ts"
+        "src/cdk/dialog/dialog.spec.ts",
+        "src/material/bottom-sheet/bottom-sheet.spec.ts",
+        "src/material/dialog/dialog-container.ts",
+        "src/material/dialog/dialog.spec.ts",
+        "tslint.json"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41646,7 +41671,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "a5e5f1f6c261d3618b1358b039a5e37514d111dcc6636772965b2d77f9043176",
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "a5e5f1f6c261d3618b1358b039a5e37514d111dcc6636772965b2d77f9043176",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Moves CDK Dialog scheduling into the container and updates native Material change detection when disabling animation. Later changes alter the exact scheduler and remove the original zone-specific sequence. The current CDK, native Material and legacy Dialog observations exercise three distinct production callers.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/dialog.mjs",
+          "sha256": "715d0f484af26b104b4d043243a9de7cc945d0a34b3175e291ad0f56b08f2c29"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/current-dialog-focus-ownership"
+        }
+      }
     },
     {
       "sha": "33b6fc1c850ea892278309999ea1d2b4c62ba7a0",
@@ -41682,13 +41727,15 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/a11y): make focus-trap zoneless compatible (#29031)",
       "final_disposition": "inherited",
-      "reason": "The patch moves the zoneless focus wait into the CDK focus trap and restores focusInitialElementWhenReady on the dialog. The package does not define those classes. The focus wait was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Restores the CDK Dialog readiness route and adds optional injector support with separate stable-zone and render behavior. Later commits replace that split and alter CDK Dialog scheduling again. Both current peers use an injector for afterNextRender. The legacy initial-focus logic selects focus independently.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/a11y/focus-trap/focus-trap.ts",
-        "src/cdk/dialog/dialog-container.ts"
+        "src/cdk/dialog/dialog-container.ts",
+        "tools/public_api_guard/cdk/a11y.md",
+        "tslint.json"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c40cb8003d6ad41178e5290e4c2bc86ab47e832d.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41707,20 +41754,41 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "8997a4ffb31dbc6c3014a3bd3e872321c9ef64ffac1a45059e0d4910031bc77f",
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "8997a4ffb31dbc6c3014a3bd3e872321c9ef64ffac1a45059e0d4910031bc77f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Restores the CDK Dialog readiness route and adds optional injector support with separate stable-zone and render behavior. Later commits replace that split and alter CDK Dialog scheduling again. Both current peers use an injector for afterNextRender. The legacy initial-focus logic selects focus independently.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/a11y.mjs",
+          "sha256": "664e6e790f99f67c8e730bfd03bcc8d98349d8872b7df720b6f3fe67ef1768e8"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/current-focus-trap-and-dialog-scheduling"
+        }
+      }
     },
     {
       "sha": "e7312037f75dad5482b06868542ec2a715c116fc",
       "bucket": "behavior-semantic",
       "subject": "fix(material/dialog): Make autofocus work with animations disabled (#29195)",
       "final_disposition": "inherited",
-      "reason": "The patch defers CDK dialog autofocus until after the next render and removes a destroyed-container guard. The package does not define CdkDialogContainer. The owned open path still traps focus immediately, and afterNextRender was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Defers the native CDK container’s focus selection and removes native Material manual change detection. The native Material fixture achieves requested focus and selection after settling in both modes and peers. Its afterOpened callback can precede radio state initialization. The owned legacy container reaches selected radio focus at its own public afterOpened.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/dialog/dialog-container.ts",
-        "src/material/dialog/dialog-container.ts"
+        "src/material/dialog/dialog-container.ts",
+        "src/material/dialog/dialog.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41737,7 +41805,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "dcc917e6997282451e1cbce2f5dcb8c0b0cbd37e405733c88d81c0e6db2681f0",
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "dcc917e6997282451e1cbce2f5dcb8c0b0cbd37e405733c88d81c0e6db2681f0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Defers the native CDK container’s focus selection and removes native Material manual change detection. The native Material fixture achieves requested focus and selection after settling in both modes and peers. Its afterOpened callback can precede radio state initialization. The owned legacy container reaches selected radio focus at its own public afterOpened.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/dialog.mjs",
+          "sha256": "29309b44d3cdbb5ebf5185d45513ce204f1678a0cccdd64054ce20d1fba36727"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/material-dialog-focus-with-motion-disabled"
+        }
+      }
     },
     {
       "sha": "09df51d8ebb86a3ee76614b6775dd62136660567",
@@ -41816,13 +41904,16 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/a11y): Make focus-trap behavior consistent across zoneful/zoneless (#29225)",
       "final_disposition": "inherited",
-      "reason": "The patch always defers focus-trap work with afterNextRender when an injector exists, instead of waiting on NgZone.onStable. The package does not define FocusTrap. afterNextRender was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Passes the injector through the configurable factory and replaces the old zone-specific wait with the render callback and a fallback timer. Both installed peers now require an injector. Both factory types wait for render, focus the first control and remove anchors on destruction in both modes. The configurable inert strategy also redirects an attempted outside focus.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.ts",
+        "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
         "src/cdk/a11y/focus-trap/focus-trap.ts",
-        "src/cdk/a11y/focus-trap/configurable-focus-trap.ts"
+        "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/5f7680f76f0c6c5d81f4159fb1d103e8801f2b94.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41839,7 +41930,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "e498710b7ba2c833ae3d387ffede054e55219ee089e2be5d9fd868a06ddf5064",
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "e498710b7ba2c833ae3d387ffede054e55219ee089e2be5d9fd868a06ddf5064",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Passes the injector through the configurable factory and replaces the old zone-specific wait with the render callback and a fallback timer. Both installed peers now require an injector. Both factory types wait for render, focus the first control and remove anchors on destruction in both modes. The configurable inert strategy also redirects an attempted outside focus.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/a11y.mjs",
+          "sha256": "664e6e790f99f67c8e730bfd03bcc8d98349d8872b7df720b6f3fe67ef1768e8"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/focus-trap-render-and-inert-lifecycle"
+        }
+      }
     },
     {
       "sha": "ff36c80f9c7a14f0e9f36eafc3e1423d34e7c916",

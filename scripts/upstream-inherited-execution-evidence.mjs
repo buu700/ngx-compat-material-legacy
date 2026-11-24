@@ -23,6 +23,7 @@ import {portalLifecycleRequirements, validatePortalLifecycleInherited} from './u
 import {tableInheritedRequirements, validateTableInherited} from './upstream-table-inherited-evidence.mjs';
 import {tableCellRolesRequirements, validateTableCellRolesInherited} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsRequirements, validateKeyManagerSignalsInherited} from './upstream-key-manager-signals-evidence.mjs';
+import {focusTrapsRequirements, validateFocusTrapsInherited} from './upstream-focus-traps-evidence.mjs';
 import {windowSsrRequirements, validateWindowSsr} from './upstream-window-ssr-evidence.mjs';
 import {datepickerInheritedRequirements, validateDatepickerInherited} from './upstream-datepicker-inherited-evidence.mjs';
 
@@ -56,6 +57,7 @@ export function validateInheritedExecution({root, entry, proof, request, line}) 
     if (tableInheritedRequirements(entry?.sha, line)) return validateTableInherited({root, entry, proof, request, line});
     if (tableCellRolesRequirements(entry?.sha, line)) return validateTableCellRolesInherited({root, entry, proof, request, line});
     if (keyManagerSignalsRequirements(entry?.sha, line)) return validateKeyManagerSignalsInherited({root, entry, proof, request, line});
+    if (focusTrapsRequirements(entry?.sha, line)) return validateFocusTrapsInherited({root, entry, proof, request, line});
     if (typeaheadBehaviorRequirements(entry?.sha, line)) return validateTypeaheadBehavior({root, entry, proof, request, line});
     if (line === '21.x' && entry?.sha === '4de7c0fb2d033bd81074764a52cc46edd02e6774')
       return validateTestingApi21xInheritedExecution({root,entry,proof,line});

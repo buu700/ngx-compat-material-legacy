@@ -557,6 +557,24 @@ def validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, 
         staged_count=7, stage_directory="key-manager", case_passed=lambda case: case.get("passed") is True,
     )
 
+FOCUS_TRAPS_SHAS = frozenset({
+    "70d416fe3f04c0088419d64c8f4d7465f80be281",
+    "02c668cdb196bec0a1ce09e0ab817fd371a4fb8b",
+    "c40cb8003d6ad41178e5290e4c2bc86ab47e832d",
+    "e7312037f75dad5482b06868542ec2a715c116fc",
+    "5f7680f76f0c6c5d81f4159fb1d103e8801f2b94",
+})
+
+
+def validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Focus traps", stage="focus-traps", proof_kind="main-focus-traps-native",
+        subject_shas=FOCUS_TRAPS_SHAS, checker="scripts/upstream-focus-traps-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+        staged_count=6, case_passed=lambda case: case.get("passed") is True,
+    )
+
 
 TABLE_LOADED_FILES = frozenset({
     'scripts/browser-evidence-paths.mjs',
@@ -993,6 +1011,8 @@ def evaluate_run(
                 captured = validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

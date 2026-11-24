@@ -44,6 +44,7 @@ import {portalLifecycleOutputs} from './upstream-portal-lifecycle-evidence.mjs';
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {tableCellRolesOutputs} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsOutputs} from './upstream-key-manager-signals-evidence.mjs';
+import {focusTrapsOutputs} from './upstream-focus-traps-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {requiresRulesJsBuild,rulesJsBuildEntryEvidenceOk,rulesJsBuildOriginalPatch} from './upstream-rules-js-build-admission.mjs';
 import {
@@ -810,6 +811,7 @@ function writeAcceptance(request) {
     ...portalLifecycleOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableCellRolesOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...keyManagerSignalsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...focusTrapsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
   ];
   for (const item of liveOutputs) {
