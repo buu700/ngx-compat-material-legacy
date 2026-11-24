@@ -1153,7 +1153,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [apiDialogInertImageRef,'main current packed Dialog inert-focus API image transition',[
     [...apiDialogInertAdditions,'scripts/api-combined-d70-image.mjs',
      'scripts/api-dialog-close-aria-image.mjs','scripts/api-dialog-service-mode-context.mjs',
-     'scripts/api-focus-portal-combined-image.mjs','scripts/api-form-field-peer-state-image.mjs'],
+     'scripts/api-focus-portal-combined-image.mjs','scripts/api-form-field-peer-state-image.mjs'].sort(),
    ]],
   ];
   const additions=new Set([

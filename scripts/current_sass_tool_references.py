@@ -1227,9 +1227,9 @@ class CurrentSassToolReferences:
                  [table_data_source_review, 'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
                 (api_dialog_inert_image_ref, 'main current packed Dialog inert-focus API image transition', [
-                 [*api_dialog_inert_additions, 'scripts/api-combined-d70-image.mjs',
+                 sorted([*api_dialog_inert_additions, 'scripts/api-combined-d70-image.mjs',
                   'scripts/api-dialog-close-aria-image.mjs', 'scripts/api-dialog-service-mode-context.mjs',
-                  'scripts/api-focus-portal-combined-image.mjs', 'scripts/api-form-field-peer-state-image.mjs'],
+                  'scripts/api-focus-portal-combined-image.mjs', 'scripts/api-form-field-peer-state-image.mjs']),
                 ]),
             )
             additions = {
