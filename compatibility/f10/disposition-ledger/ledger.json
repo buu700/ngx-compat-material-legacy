@@ -1871,7 +1871,7 @@
       "final_disposition": "do-not-adopt",
       "reason": "Read the complete one-path modern tooltip performance patch individually. It defers Overlay, ScrollDispatcher, ViewContainerRef, scroll strategy and DOCUMENT; AriaDescriber/FocusMonitor remain eager. The legacy directive instead extends the independently owned original base, and its12-argument constructor/super body exactly matches untouched16.2.14. Both authentic minimum peers have since evolved again: ViewContainerRef/DOCUMENT are eager, ScrollDispatcher/scroll strategy stay lazy, and Overlay service creation is replaced by current helper functions. Tag ancestry does not establish identical implementation. Preserve the original legacy constructor and supplied dependency identities; do not transplant the modern injection strategy or mirror its helper API. On both minimum peers the actual packed legacy empty/disabled trigger already holds original service/strategy/document identities and a real node container without creating overlay/portal, and manual construction outside injection context honors all12 supplied objects. All79 packed cases including existing tooltip show/hide pass. This bounded do-not-adopt decision does not qualify every tooltip motion/lifecycle/public-peer dependency, all floors, remaining inherited/private contracts or G11.",
       "read_note_disposition": "not-security",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-tooltip-original-constructor-decision.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "files": [],
       "batch_id": "closeout-six-security-source-reads",
       "recorded_at_utc": "2026-10-07T05:31:46.905043+00:00",
@@ -1919,6 +1919,13 @@
             "main",
             "21.x"
           ]
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-tooltip-original-constructor-decision.json",
+          "source_entry_sha256": "480ddb962044f787d6106e9ea96201cbd73d50ddbc77a87eeb46fa301a2b997e"
         }
       ],
       "affected_branches": [
@@ -1927,23 +1934,43 @@
       ],
       "review_depth": "individual-escalated",
       "source_check": {
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "88aed569f1ec66477351d0df2b277afbfc0a0d6dfd2584d2c61893dd62060b05",
-        "patch_path": "compatibility/f10/disposition-ledger/evidence/closeout-tooltip-original-constructor-decision.json",
-        "review_membership": "622152de761b629a426b744ec2ff3e4e79d18889"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       },
       "individual_proof": {
+        "proof_kind": "whole-patch-source-and-original-manual-and-node-constructor",
         "diff_sha256": "88aed569f1ec66477351d0df2b277afbfc0a0d6dfd2584d2c61893dd62060b05",
         "review_depth": "individual-escalated",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
         "decision": "Read the complete one-path modern tooltip performance patch individually. It defers Overlay, ScrollDispatcher, ViewContainerRef, scroll strategy and DOCUMENT; AriaDescriber/FocusMonitor remain eager. The legacy directive instead extends the independently owned original base, and its12-argument constructor/super body exactly matches untouched16.2.14. Both authentic minimum peers have since evolved again: ViewContainerRef/DOCUMENT are eager, ScrollDispatcher/scroll strategy stay lazy, and Overlay service creation is replaced by current helper functions. Tag ancestry does not establish identical implementation. Preserve the original legacy constructor and supplied dependency identities; do not transplant the modern injection strategy or mirror its helper API. On both minimum peers the actual packed legacy empty/disabled trigger already holds original service/strategy/document identities and a real node container without creating overlay/portal, and manual construction outside injection context honors all12 supplied objects. All79 packed cases including existing tooltip show/hide pass. This bounded do-not-adopt decision does not qualify every tooltip motion/lifecycle/public-peer dependency, all floors, remaining inherited/private contracts or G11.",
-        "proof_kind": "whole-patch-source-and-original-manual-and-node-constructor",
-        "reachable_behavior": {
-          "kind": "executed-delegation",
-          "id": "packed-consumer/harness/tooltip-original-eager-dependencies"
-        }
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/patches/material-16.2.14-untouched-legacy-tooltip.ts",
+            "sha256": "f0878a31a521ddd424bd79f316494115505f2d64734560dc939c0ccb3ffc3582",
+            "bytes": 4316
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ]
       }
     },
     {
@@ -20579,7 +20606,7 @@
       "files": [
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
@@ -21646,8 +21673,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -21666,8 +21693,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -21726,8 +21753,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -21736,8 +21763,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -22986,8 +23013,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -23016,8 +23043,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -25647,12 +25674,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "ad87f29214220037789316b5fa18fb6a6656d0c0f2286f4c377ef97051b0e530"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "28cd08ec62ea9430abdcd84b8f45697b15795b7f9a4135cb7260c8b84e3ca4f7"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "0e275d146f7b059760752d9b7fc42f5d7b9d19fce2bb8f0d0b853e7d07361ae7",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -26558,7 +26592,7 @@
       "files": [
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
@@ -27625,8 +27659,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -27645,8 +27679,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -27705,8 +27739,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -27715,8 +27749,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -28965,8 +28999,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -28995,8 +29029,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -31626,12 +31660,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "8749c3461e613527b6c261b277abff23b699006b2fed8e21e6e9e2f21feb69fc"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "f619ba907a9a89f20341db9654a85a2a7ac0e859b2cdcc7121e8e0860c7f3c54"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "383adaa13d13baceedc33c4ba96ac0de4fbfb48e3f4f907e127c6d5ffadaeacd",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -31644,7 +31685,7 @@
       "files": [
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
@@ -32711,8 +32752,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -32731,8 +32772,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -32791,8 +32832,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -32801,8 +32842,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -34051,8 +34092,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -34081,8 +34122,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -36712,12 +36753,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "0f52b441ed0a9602b3ca67ba5602468750a356917f65bbc1f5f037271138cd5c"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "34eeb3830059b3f6323fba68848fd7c7944d92c80ca837645810c751f769e154"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "76bb7ac66c99073ae38573487ee3b24004f9949ee132c61980eaa4f677d52211",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -36779,7 +36827,7 @@
       "files": [
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
@@ -37846,8 +37894,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -37866,8 +37914,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -37926,8 +37974,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -37936,8 +37984,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -39186,8 +39234,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -39216,8 +39264,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -41847,12 +41895,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "f6e51cb108fdebb37f4208b8cdb2c350ef8c6e7ddfa16f9f17b80bb887f33de6"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "c889b175e4e6ac623f41d8da6e7f2d2759972bbf4e29c413e1fc3724645b35b4"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "ccee90976984003524b5eb18812fdc1334f6c672a1ddbd5ebf84ab821684bf91",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -42284,7 +42339,7 @@
       "files": [
         "src/cdk/scrolling/virtual-for-of.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
@@ -43351,8 +43406,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -43371,8 +43426,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -43431,8 +43486,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -43441,8 +43496,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -44691,8 +44746,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -44721,8 +44776,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -47352,12 +47407,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "410695ca7fac829a1d822c7804fc5c856a344a794bb0517c5a92a8eecea816e0"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "d7faebffc69b5e4b799625cb7889e44a906f3208d6764f9442c36bf3acd15a77"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "29f39bfd7232afe96832a890753929f923715651579b4d165a943c72ad637a3f",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -92377,7 +92439,7 @@
         "tools/public_api_guard/cdk/scrolling.md"
       ],
       "patch_sha256": "b7891aea3eac319638b6fe7f03e0bece53144cde811b2344d90c51e534d10a5b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "read_note_disposition": "source-reviewed",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
@@ -93444,8 +93506,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -93464,8 +93526,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -93524,8 +93586,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -93534,8 +93596,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -94784,8 +94846,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -94814,8 +94876,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -97445,12 +97507,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "07d57408215b847b72f54c60ee68f73a9a1e759fd528c01c43232c3c404915b0"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "6d6ffbb0cffc7ef10ef4f901d839f5e28df411c176b8d4617f6879a196901401"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "b7891aea3eac319638b6fe7f03e0bece53144cde811b2344d90c51e534d10a5b",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -105829,7 +105898,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/bidi imported by projects/ngx-material-legacy/internal/common-module.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-services-and-peer-metadata-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "affected_branches": [
         "main"
       ],
@@ -105849,8 +105918,8 @@
         "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
@@ -105873,7 +105942,7 @@
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "a5eeccf0b27c2a3070a736a21f3f65b3ba8ebf0722c0ffb03ad81c107206514b",
-        "evidence_report_sha256": "f843257cc3bf970b410e5b31b11c8adc22eca5f51fe29403ea598090e566130b"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       },
       "prior_dispositions": [
         {
@@ -105882,6 +105951,13 @@
           "final_disposition": "inherited",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/124184aa56a089b62896f7cc89910bca85f1a551.json",
           "source_entry_sha256": "e6a15bf69941525de8c32d16f29c9153af7d17094f5e613150c44fc68333a371"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-services-and-peer-metadata-source-v1.json",
+          "source_entry_sha256": "3b9906191c566cd38a5d2bb313c532cb2b05d7e5ce3414fda133e0a33f81537b"
         }
       ]
     },
@@ -105943,7 +106019,7 @@
       "reason": "The upstream viewport adds and provides CDK_VIRTUAL_SCROLL_VIEWPORT and CdkVirtualForOf injects it. The owned legacy table constructor bridge intercepts this token for the peer CdkTable parent while leaving the original injector available to descendants, preserving historical full-row table behavior. Retain that explicit bridge rather than mirror the peer token or enable automatic table virtualization; source review does not prove injector lifecycle execution.",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "read_note_disposition": "source-reviewed",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
@@ -107007,8 +107083,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -107027,8 +107103,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -107087,8 +107163,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -107097,8 +107173,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -108347,8 +108423,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -108377,8 +108453,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -111008,12 +111084,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "b58102e6a02586bec9eae03a54b2331d74486f54fc70d960e3ec620dc09755e4"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "539ec385b1084594efa65f81e7734bae806d644ea99e1506c4b01d5bf1efbd9e"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "af6012c613f6f3b66c941e175b3d051c3e613f8fb2b44b19c05c56c2fb98e3cb",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -111126,7 +111209,7 @@
       "reason": "The upstream viewport exposes its rendered-content-offset observable, filtering null and duplicate offsets and emitting after transform. Legacy table deliberately suppresses viewport-token discovery by its CDK parent; its source does not own a rendered-content-offset stream. Do not add a new legacy mirror of the modern peer observable; the current peer consumer stream behavior is not tested here.",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "read_note_disposition": "source-reviewed",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
@@ -112190,8 +112273,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -112210,8 +112293,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -112270,8 +112353,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -112280,8 +112363,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -113530,8 +113613,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -113560,8 +113643,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -116191,12 +116274,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "ea3db59f6c9d284222fb26804380ee8243ee8a1cddb4f982068aee1a4df6399f"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "11d3e6c0e6da76f471be30e7518aed5d7215c883621c9091c83323b9e2e1ba7d"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "268d7202a23fbc30aae7afbd034f7aba933d0d1fcc422f22e56db232dc860bd9",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -116497,7 +116587,7 @@
       "reason": "The upstream patch changes ScrollDispatcher and ViewportRuler service decorators. Legacy tooltip calls the peer ScrollDispatcher to find scrollable ancestors, while tabs, autocomplete, select and spinner consume the independently owned _LegacyViewport for historical behavior. Retain the owned service and peer dispatcher boundary without copying the decorator; this does not establish dependency injection or scrolling execution.",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "read_note_disposition": "source-reviewed",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
@@ -117561,8 +117651,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -117581,8 +117671,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -117641,8 +117731,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -117651,8 +117741,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -118901,8 +118991,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -118931,8 +119021,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -121562,12 +121652,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "37fd9412a58d4de2524ddf5f709286b27770943aedce5348d84b81e5f6d79857"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "c929d64b3c3ab6a26a0af3044addeb9904f1c7e9d3c73f7c699c939210dfedfe"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "6a7c595929d986212d1fee669bb1843df5f7ff3959e68a68d0a67b8c1aa4ef53",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -121578,7 +121675,7 @@
       "reason": "The upstream virtual viewport removes explicit OnPush metadata relying on newer Angular default behavior. The legacy add-on owns no corresponding viewport component; the legacy table can be placed inside the peer viewport with automatic table virtualization suppressed. Do not add or change a viewport component to mirror this metadata; default change detection equivalence is not asserted.",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "read_note_disposition": "source-reviewed",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
@@ -122642,8 +122739,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -122662,8 +122759,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -122722,8 +122819,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -122732,8 +122829,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -123982,8 +124079,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -124012,8 +124109,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -126643,12 +126740,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "999f05e1ed09e0e62feec4512c2d6ae260e6849154c43022c766ce74fb313426"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "ab8341a1e3f02ac80e6876b7a7e4fe7e28823cc817a2468332cf9e7297c4ed25"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "e71719b111743b9ab51ea2642463c02891e718fe374374e0e6deb3a4aa4a4fca",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -138200,7 +138304,7 @@
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
       "diff_sha256": "ba5627004d456e91ec71703e54735afaa425026ede04987b4653e7e919d11877",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -139269,8 +139373,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -139289,8 +139393,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -139349,8 +139453,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -139359,8 +139463,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -140609,8 +140713,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -140639,8 +140743,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -143270,12 +143374,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "0ae25e11837e8dc6e393f60608d9ccbdd11dd1fd7b8a875821a0a42a2a7ae92b"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "bb0feb277334110605cf47f2e8ac5319523e529f418b69e7d0241916767b23fd"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "fe9e424382629d2b3decb56b777ff2f110994f280dafae7b1fddecacab578acb",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -146813,7 +146924,7 @@
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
       "diff_sha256": "61654d19dfca13b530e7ca441358dc9469aff4b3878c8f10c981623d85458d39",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -147882,8 +147993,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -147902,8 +148013,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -147962,8 +148073,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -147972,8 +148083,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -149222,8 +149333,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -149252,8 +149363,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -151883,12 +151994,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "0c372e133fc35ac484c13cc126a99782b9c70e863629b9f289282601ca3c2d3d"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "658d59b3721822f8ffde549691fbf7e554a6baa6aa3e79e4c61c0c779405a76c"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "ce9424538dcd4fa057bcc379c5e8c9f94313e7593ba348d8e18c5fbe50ed2a33",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -156098,7 +156216,7 @@
         "src/cdk/scrolling/fixed-size-virtual-scroll.ts"
       ],
       "diff_sha256": "b5434e36c95ae251943b2f38834ef51192c56328a9f0817c33466b8900d71e47",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -157167,8 +157285,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -157187,8 +157305,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -157247,8 +157365,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -157257,8 +157375,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -158507,8 +158625,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -158537,8 +158655,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -161168,12 +161286,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "d602e8447b6b297db144561745580a3fd465e0db426ab14f1e6fa231ef8abaf8"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "7d4649810065f11f4015759c6bcb9bc1b5e43fd266d86875d32eda25dbd2e4d9"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "33e599e4fb1a60442e0266a79c59f08311ed0cecb926bc5a17e54367c9ab049c",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -169029,7 +169154,7 @@
         "src/cdk/scrolling/virtual-scroll-viewport.ts"
       ],
       "diff_sha256": "ebcdc0402a6d5611da6d5d3948c94daa171069cc7234da2605d13104af05d9e1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -170098,8 +170223,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -170118,8 +170243,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -170178,8 +170303,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -170188,8 +170313,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -171438,8 +171563,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -171468,8 +171593,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -174099,12 +174224,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "fb007ae5bcc445ad4e0cb81802a6bb6e59775ba68f86f15b7c7476cbd21956c1"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "bad864949ba264dea1701e980d59654206a1595e23064744199ac689160d2b34"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "bb54785975260f58d3b78aa01db8863691668c8b936e243a0ad22466d49adfec",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -175979,7 +176111,7 @@
         "src/cdk/scrolling/viewport-ruler.ts"
       ],
       "diff_sha256": "57e0111e39a284458286baf39bb843139b42cfa4cfbe92426b2634457984a04c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -177048,8 +177180,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -177068,8 +177200,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -177128,8 +177260,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -177138,8 +177270,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -178388,8 +178520,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -178418,8 +178550,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -181049,12 +181181,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "4b85949bc3143bfda82ca81135f8a61c1ef56b6ce0ce5f7d214f678a5df3bc15"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "fee17d3c475a44afb816b47aaaa0b4e2ccae65103d871681b0ce0708644114c7"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "9e40a60660cc83beb50daf949eb28e2408c5d7c6df8db90596cd36930ea6820d",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
@@ -185975,7 +186114,7 @@
         "src/cdk/scrolling/virtual-scroll-viewport.scss"
       ],
       "diff_sha256": "41f13077d3d87e76d9f1a70993e426ecce81d3ee3d28b94cee1c496e7884a105",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json",
       "batch_id": "c04-scrolling-source-2026-11-14",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -187044,8 +187183,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -187064,8 +187203,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -187124,8 +187263,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -187134,8 +187273,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -188384,8 +188523,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -188414,8 +188553,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -191045,12 +191184,19 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/current-main-scrolling-sixteen-source-v1.json",
           "source_entry_sha256": "a350baa4d87111e9c5727914fcac4c806fbc64760fd561645fab539ff40cdf6f"
+        },
+        {
+          "source_parent": "ab2198a79050e08aa7cf9c7f4429a073df3a4de2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-scrolling-boundary-source-v1.json",
+          "source_entry_sha256": "44b238ffd9eb3db114fbadef32553025e82476fe85d65a3f0990934ab09056e6"
         }
       ],
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "9b7e07e9fa50d15611a06cb51e61018a79d7a8d0015a7e934109588f6f939ce8",
-        "evidence_report_sha256": "96612aefaadb2c6722761643f55d531dbd69e5b9b455e285d3776cb668ee741c"
+        "evidence_report_sha256": "08ff4bdf22c02666d45717dfa525ad7cbf60036299b217fc26f989fe167646e7"
       }
     },
     {
