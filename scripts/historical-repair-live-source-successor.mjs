@@ -338,14 +338,25 @@ export function historicalRepairLiveSourceSuccessor({root}){
   [roleKey({file:autoPath.slice('projects/ngx-material-legacy/'.length),module:'@angular/cdk/layout',symbol:'Breakpoints'}),layoutReview],
   [roleKey({file:autoPath.slice('projects/ngx-material-legacy/'.length),module:'@angular/cdk/portal',symbol:'TemplatePortal'}),portalReview],
  ]);
+ const dialogPath = 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts';
+ const dialogSource = authoredTab.bound.find(ref => ref.path === dialogPath);
+ const dialogReview = authoredTab.bound.find(ref =>
+  ref.path === 'compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json');
+ const dialogRoles = new Set(['BasePortalOutlet', 'CdkPortalOutlet', 'ComponentPortal', 'DomPortal',
+  'TemplatePortal'].map(symbol => roleKey({
+  file: dialogPath.slice('projects/ngx-material-legacy/'.length), module: '@angular/cdk/portal', symbol,
+ })));
+ const dialogDecisions = new Map(packet(dialogReview).reviews.map(row => [roleKey(row), row]));
  const continuedRoles=new Set();
+ const continuedDialogRoles = new Set();
  for (const role of callers.reviewed_current_roles) {
   const {ledger, old_report: oldReport, review, current_source_sha256: currentSha} = role;
   const identity = JSON.stringify(role.key);
   const row = ledgers.get(ledger)?.find(item => roleKey(item) === identity);
   assert.equal(row?.status, 'reviewed');
   assert.equal(row.disposition, 'closed');
-  const continued=currentRoles.get(identity),currentReview=continued??review;
+  const continued=currentRoles.get(identity), dialogContinued = dialogRoles.has(identity);
+  const currentReview = dialogContinued ? dialogReview : continued ?? review;
   assert.equal(row.source_review.path,currentReview.path);
   assert.equal(row.source_review.sha256,currentReview.sha256);
   add(review);
@@ -356,7 +367,18 @@ export function historicalRepairLiveSourceSuccessor({root}){
   assert.equal(role.same_conclusion, true);
   assert.equal(priorCurrent.conclusion,previous.conclusion);
   const path='projects/ngx-material-legacy/'+priorCurrent.file;
-  if (continued) {
+  if (dialogContinued) {
+   assert.equal(path, dialogPath);
+   assert.equal(ledger, 'compatibility/f10/authored-dependency-current-dispositions.json');
+   const current = dialogDecisions.get(identity);
+   assert.deepEqual(current.prior_source_review, review);
+   assert.equal(current.candidate_source_sha256, dialogSource.sha256);
+   assert.equal(row.candidate_source_sha256, dialogSource.sha256);
+   assert.equal(current.conclusion, priorCurrent.conclusion);
+   add(dialogSource);
+   add(dialogReview);
+   continuedDialogRoles.add(identity);
+  } else if (continued) {
    assert.equal(path,autoPath);
    assert.equal(currentSha,valueWrite.source_before.sha256);
    const current=JSON.parse(physical(continued.path)).reviews.find(item=>roleKey(item)===identity);
@@ -367,6 +389,7 @@ export function historicalRepairLiveSourceSuccessor({root}){
   } else add({path,sha256:currentSha,bytes:physical(path).length});
  }
  assert.equal(continuedRoles.size,currentRoles.size);
+ assert.deepEqual(continuedDialogRoles, dialogRoles);
  const nav=transition(tab.source_parent,tab.source_commit,tab.before,tab.after,tab.edits),f=form.form_field,ff=transition(f.parent,f.commit,f.before,f.after,f.edits);assert.ok(same(nav.next,comparison(tab.after)));assert.ok(same(ff.next,comparison(f.after)));const auth=transition(authored.source_parent,authored.source_commit,authored.before,authored.after,authored.edits);assert.ok(same(auth.next,physical(authored.after.path)));
  const sigPrior=JSON.parse(sig[0].old),sigTab=JSON.parse(sig[0].next),sigDialog=JSON.parse(sig[1].next);assert.equal(sigPrior.differences.length,114);assert.equal(sigTab.differences.length,119);assert.equal(sigDialog.differences.length,124);assert.deepEqual(sigTab.differences.slice(0,114),sigPrior.differences);assert.ok(sigTab.differences.slice(114).every(x=>x.symbol_id.startsWith('legacy-tabs/primary/')));assert.deepEqual(sigDialog.differences.slice(5),sigTab.differences);assert.ok(sigDialog.differences.slice(0,5).every(x=>x.symbol_id.startsWith('legacy-dialog/primary/')));assert.deepEqual({...sigPrior,differences:[]},{...sigTab,differences:[]});assert.deepEqual({...sigPrior,differences:[]},{...sigDialog,differences:[]});
  const tabReceipt=JSON.parse(physical(tab.receipt.path)),formReceipt=JSON.parse(physical(form.receipt.path));assert.equal(tabReceipt.base_head,tab.source_parent);assert.deepEqual(tabReceipt.files,tab.support);assert.equal(tabReceipt.before_product_sha256,tab.before.sha256);assert.equal(formReceipt.base_head,f.parent);assert.equal(formReceipt.changes.length,9);for(const r of form.support){const a=formReceipt.changes.filter(x=>x.path.endsWith('/'+r.path));assert.equal(a.length,1);assert.equal(a[0].sha256,r.sha256);assert.equal(a[0].bytes,r.bytes);}
