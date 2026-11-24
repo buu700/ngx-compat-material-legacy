@@ -1262,6 +1262,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: 'ee71e6ed139af17a75f54bb875c3a3330c453b6b5fc6efd9c2ae67d5b90214dc', bytes: 6174},
   {path: 'compatibility/rc/main-current-peer-collections-readers-v1.json',
    sha256: 'ee699421940cd6f19040bb99807465b2d5eca190c296ec2c46d397adc6910b6a', bytes: 6668},
+  {path: 'compatibility/rc/main-datepicker-accessibility-source-v1.json',
+   sha256: '9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85', bytes: 8926},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1331,6 +1333,10 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  });
  const peerCollectionsStep = verifierRouting[11].steps[1];
  assert.equal(peerCollectionsStep.commit, '9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a');
+ const accessibilityRouting = verifierRouting[12];
+ assert.equal(accessibilityRouting.role, 'main Datepicker accessibility fixture and inventory source transitions');
+ const datepickerAccessibilityStep = accessibilityRouting.steps[0];
+ assert.equal(datepickerAccessibilityStep.commit, '2c5c452245b4590a35df4ef58d06eec4f826b94f');
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
@@ -1339,7 +1345,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(focusTrapsStep.commit, 'cdba086129c656734043536b51ceb0a458fb1d0e');
  for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
   focusTrapsStep, treeFocusStep, tableStickyStep, datepickerStyleStep, interactiveStyleStep,
-  overlayLifecycleStep, peerCollectionsStep]) {
+  overlayLifecycleStep, peerCollectionsStep, datepickerAccessibilityStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1458,7 +1464,11 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   const successor = bidiWrapperMembers.get(ref.path);
   if (i < 2) {
    assert.equal(successor, undefined);
-   datepickerStylesSupport.set(ref.path, verifiedCurrent(ref.path, ref, committed, [datepickerStyleStep]).ref);
+   const datepickerSteps = [datepickerStyleStep];
+   if (ref.path === 'testing/datepicker-inherited/contracts-fixture.mjs') {
+    datepickerSteps.push(datepickerAccessibilityStep);
+   }
+   datepickerStylesSupport.set(ref.path, verifiedCurrent(ref.path, ref, committed, datepickerSteps).ref);
   } else if (successor) assert.deepEqual(successor.before, ref);
   else if (ref.path === f9Fixture.path) {
    assert.deepEqual(f9Fixture.before, ref);
