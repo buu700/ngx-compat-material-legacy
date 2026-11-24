@@ -166,6 +166,15 @@ def _verify_private_js_owner(root):
     inert_loader_pins = dict(zip(supports[:2], (
         'a373dba914279419b478543cd6f52fd4ecc967537c22b0e554723167a1c5a9c3',
         '2483c40f187a6c815ec8175c32e10322bb52372e9a332b0de368c10940df0582')))
+    density_loaders = '9f28644eda0b664ae3085df7594e7ca794db1b71'
+    density_pins = dict(zip(supports[:2], (
+        'c09852d53672e4bf7f4c45b2806cc94f252e85db1e2e7d732f6bafec15ee6e64',
+        'b207f4b95d26943377be6a95fc3ed58deb5ae97253d42812276a906a89a7e3b7')))
+    gate_loaders = '8d3cb6795b2e187256750f9c16dd7d86e6b40b18'
+    python_density = '6435ba326ada72f472c76b9f15332f9de2866acc'
+    final_python_pin = 'f1d4e767a7f107bf642d724ca671c62e15757133ec4982e0d5ec0be1359287d6'
+    assert command('rev-list', '--parents', '-n', '1', python_density).decode().split() == [
+        python_density, gate_loaders]
     for item in successor['support']:
         member = item['path']
         data = command('show', successor['commit'] + ':' + member)
@@ -174,7 +183,8 @@ def _verify_private_js_owner(root):
             assert command('show', select_parent + ':' + member) == data
             history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', member).decode().split()
             current_commits, current_hash = current_select[member]
-            assert history == [inert_loaders, dialog_loaders, label_loaders,
+            assert history == [*([python_density] if member.endswith('.py') else []),
+                density_loaders, inert_loaders, dialog_loaders, label_loaders,
                 *(['564d3ae6954bd3ce23057c1f4cc3d83e2837eaca'] if member.endswith('.py') else []),
                 *current_commits, select_commit]
             historical = command('show', select_commit + ':' + member)
@@ -189,6 +199,13 @@ def _verify_private_js_owner(root):
             assert command('show', inert_loaders + '^:' + member) == data
             data = command('show', inert_loaders + ':' + member)
             assert _hash(data) == inert_loader_pins[member]
+            assert command('show', density_loaders + '^:' + member) == data
+            data = command('show', density_loaders + ':' + member)
+            assert _hash(data) == density_pins[member]
+            if member.endswith('.py'):
+                assert command('show', python_density + '^:' + member) == data
+                data = command('show', python_density + ':' + member)
+                assert _hash(data) == final_python_pin
         assert _read(root,member)==data
     update=successor['update'];assert update['path']==name and update['before']==r['after'] and git(successor['parent'])==result;at=0;parts=[]
     for e in update['edits']:
@@ -201,7 +218,8 @@ def _verify_private_js_owner(root):
     runtime_commit = 'd88ed5e9a8fed9a7d6aaa9711ff2673227ea7ea8'
     runtime_parent = '54a94ac4fb64602641a1e2bb941b051d0806c1a2'
     assert command('rev-list', '--parents', '-n', '1', runtime_commit).decode().split() == [runtime_commit, runtime_parent]
-    assert history == [inert_card, dialog_card, label_card, runtime_commit, *current_gate_commits, gate_commit]
+    assert history == [python_density, gate_loaders, inert_card, dialog_card, label_card,
+        runtime_commit, *current_gate_commits, gate_commit]
     assert git(select_commit) == current
     assert _hash(git(gate_commit)) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
     current = git(current_gate_commits[0])
@@ -223,6 +241,15 @@ def _verify_private_js_owner(root):
         assert current.count(prior_pin.encode()) == 1
         current = current.replace(prior_pin.encode(), inert_loader_pins[member].encode())
     assert git(inert_card) == current
+    assert git(gate_loaders + '^') == current
+    for member, prior_pin in inert_loader_pins.items():
+        assert current.count(prior_pin.encode()) == 1
+        current = current.replace(prior_pin.encode(), density_pins[member].encode())
+    assert git(gate_loaders) == git(python_density + '^') == current
+    prior_python_pin = density_pins[supports[1]].encode()
+    assert current.count(prior_python_pin) == 1
+    current = current.replace(prior_python_pin, final_python_pin.encode())
+    assert git(python_density) == current
     assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
     return _hash(current)
