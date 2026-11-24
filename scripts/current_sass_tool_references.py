@@ -478,6 +478,9 @@ class CurrentSassToolReferences:
             select_modal_authored_review = 'compatibility/f10/authored-use-reviews/select-modal-ownership-current-v1.json'
             select_modal_source_review = 'compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json'
             radio_readme_review = 'compatibility/f10/authored-use-reviews/radio-after-table-readme-source-v1.json'
+            select_modal_roster_owner_ref = dict(path='compatibility/rc/main-current-select-modal-frozen-roster-owner-v1.json',
+                sha256='93de046c2f92a3b156186b2d860dec72a3f5d03f151140abbe08fa09df0a50b5', bytes=1598)
+            select_modal_frozen_roster = 'compatibility/rc/main-current-select-modal-frozen-roster-v1.json'
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1272,10 +1275,14 @@ class CurrentSassToolReferences:
                  ['compatibility/f10/authored-dependency-dispositions.json', radio_readme_review,
                   'scripts/prepare-bidi-physical-epoch.mjs'],
                 ]),
+                (select_modal_roster_owner_ref, 'main current Select and Radio frozen roster owner', [
+                 [select_modal_frozen_roster, 'scripts/current-inventory-source-subject.mjs'],
+                ]),
             )
             additions = {
                 *api_dialog_inert_additions, *select_modal_additions,
                 select_modal_authored_review, select_modal_source_review, radio_readme_review,
+                select_modal_frozen_roster,
                 trackby_review, trackby_readme_review, table_data_source_review,
                 *current_runtime_reviews,
                 *peer_collections_additions, peer_collections_readers_ref['path'],
@@ -3017,6 +3024,19 @@ class CurrentSassToolReferences:
             assert inert_roster_step['evidence'] == inert_roster_step['support']
             assert inert_roster_step['source_commit'] == inert_focus['steps'][-1]['commit']
             final_steps.append(inert_roster_step)
+            modal_roster_ref = dict(path='compatibility/rc/main-current-select-modal-frozen-roster-v1.json',
+                sha256='4d0c616e755d8e730d65efd692391f2a670c8dae0a543c8f6bf31867e4425a3c', bytes=94662)
+            modal_roster = json.loads(self._member(modal_roster_ref))
+            assert modal_roster['schema_version'] == 1 and modal_roster['line'] == 'main'
+            assert modal_roster['role'] == 'main current Select and Radio frozen roster transitions'
+            assert modal_roster['source_scope_only'] is True
+            assert modal_roster['artifact_or_audit_admission_granted'] is False
+            modal_steps = modal_roster['transitions']
+            assert [step['source_commit'] for step in modal_steps] == [
+                '3f7e450d956d0f20e8e37cd53e8f3acef217d308', 'c8a1cbbeb5dc22a8778c5ff9a667783c2f8d7d03']
+            assert [len(step['rows']) for step in modal_steps] == [59, 19]
+            assert all(step['evidence'] == step['support'] and len(step['support']) == 1 for step in modal_steps)
+            final_steps.extend(modal_steps)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -3029,7 +3049,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == inert_roster_step['after']
+            assert previous_after == modal_steps[-1]['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -3059,7 +3079,7 @@ class CurrentSassToolReferences:
                             del normalized['source_review_history']
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
-                if step in frozen_roster_steps or step in (authored_step, inert_roster_step):
+                if step in frozen_roster_steps or step in (authored_step, inert_roster_step, *modal_steps):
                     refs = [*step['support'], *evidence]
                 else:
                     refs = [*step['support'], evidence]

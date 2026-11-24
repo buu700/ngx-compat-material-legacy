@@ -407,6 +407,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const selectModalAuthoredReview='compatibility/f10/authored-use-reviews/select-modal-ownership-current-v1.json';
   const selectModalSourceReview='compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json';
   const radioReadmeReview='compatibility/f10/authored-use-reviews/radio-after-table-readme-source-v1.json';
+  const selectModalRosterOwnerRef={path:'compatibility/rc/main-current-select-modal-frozen-roster-owner-v1.json',
+   sha256:'93de046c2f92a3b156186b2d860dec72a3f5d03f151140abbe08fa09df0a50b5',bytes:1598};
+  const selectModalFrozenRoster='compatibility/rc/main-current-select-modal-frozen-roster-v1.json';
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1192,9 +1195,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      selectModalAuthoredReview,selectModalSourceReview],
     ['compatibility/f10/authored-dependency-dispositions.json',radioReadmeReview,'scripts/prepare-bidi-physical-epoch.mjs'],
    ]],
+   [selectModalRosterOwnerRef,'main current Select and Radio frozen roster owner',[
+    [selectModalFrozenRoster,'scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set([
    ...apiDialogInertAdditions,...selectModalAdditions,selectModalAuthoredReview,selectModalSourceReview,radioReadmeReview,
+   selectModalFrozenRoster,
    trackByReview,trackByReadmeReview,tableDataSourceReview,
    ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
@@ -1393,7 +1400,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
-    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef].includes(ref)){
+    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
