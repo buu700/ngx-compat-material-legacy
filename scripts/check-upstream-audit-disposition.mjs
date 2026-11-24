@@ -43,7 +43,10 @@ import {overlayStructureOutputs} from './upstream-overlay-structure-evidence.mjs
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {requiresRulesJsBuild,rulesJsBuildEntryEvidenceOk,rulesJsBuildOriginalPatch} from './upstream-rules-js-build-admission.mjs';
-import {requiresSassInspectionScope,sassInspectionEntryEvidenceOk} from './upstream-sass-inspection-admission.mjs';
+import {
+  SASS_INSPECTION_REVIEW_PATH, SASS_INSPECTION_SHAS, requiresSassInspectionScope,
+  sassInspectionEntryEvidenceOk, sassInspectionEvidenceBatch,
+} from './upstream-sass-inspection-admission.mjs';
 import {requiresHistoricalBehavior,validateHistoricalBehavior,historicalBehaviorRequirements} from './upstream-historical-behavior-evidence.mjs';
 import {CHIP_LIFECYCLE_SCOPE_ROLE,requiresChipLifecycleScope,chipLifecycleScopeEvidenceOk} from './upstream-chip-lifecycle-admission.mjs';
 import {requiresProgressCsp,validateProgressCsp} from './upstream-progress-csp-evidence.mjs';
@@ -151,6 +154,7 @@ const artifactBehaviorResults = new Map();
 const inheritedExecutionResults = new Map();
 const testConsolidationCache = new Map();
 const testImportCache = new Map();
+let sassInspectionCohort;
 let buildScopeProductPaths;
 function currentProductPaths() {
   if (!buildScopeProductPaths) {
@@ -167,6 +171,24 @@ function evidenceJson(file) {
     evidenceCache.set(file, body);
   }
   return evidenceCache.get(file);
+}
+
+function sassInspectionOk(entry, body) {
+  const args = {root, read: readSassInspectionSource, body, line: line || body.line};
+  if (!sassInspectionCohort?.entries.has(entry)) {
+    return sassInspectionEntryEvidenceOk({...args, entry});
+  }
+  const cohort = sassInspectionCohort;
+  if (cohort.body !== body) return false;
+  if (!cohort.attempted) {
+    cohort.attempted = true;
+    try {
+      cohort.proof = sassInspectionEvidenceBatch({...args, entries: [...cohort.entries]});
+    } catch {
+      return false;
+    }
+  }
+  return cohort.proof?.fresh_compiler_execution === true && cohort.proof.validated_shas.includes(entry.sha);
 }
 
 // A pointer is evidence only if the file actually speaks about this SHA: a
@@ -206,8 +228,7 @@ function evidenceClass(entry) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return 'unreadable';
     if (rulesJsBuildScope && !rulesJsBuildEntryEvidenceOk({root,read:readRegularRepoBytes,entry,body,
       line:line||body.line})) return 'invalid-rules-js-build-scope';
-    if (sassInspectionScope && !sassInspectionEntryEvidenceOk({root,read:readSassInspectionSource,entry,body,
-      line:line||body.line})) return 'invalid-sass-inspection-scope';
+    if (sassInspectionScope && !sassInspectionOk(entry, body)) return 'invalid-sass-inspection-scope';
     if (requiresChipLifecycleScope(entry,entry.individual_proof) || body.role === CHIP_LIFECYCLE_SCOPE_ROLE) {
       const readMember = rel => {const member=regularRepoMember(rel);return member?readFileSync(member):null;};
       if (!chipLifecycleScopeEvidenceOk(body,entry,readMember,root,line || body.line,historicalBehaviorRequirements)) return 'invalid-chip-lifecycle-source-scope';
@@ -491,6 +512,13 @@ const conflicts = [];
 for (const entry of ledger.entries || []) {
   if (ledgerBySha.has(entry.sha)) conflicts.push(entry.sha);
   ledgerBySha.set(entry.sha, entry);
+}
+if (line === 'main' && conflicts.length === 0) {
+  const entries = SASS_INSPECTION_SHAS.map(sha => ledgerBySha.get(sha));
+  if (entries.every(entry => entry?.evidence_report === SASS_INSPECTION_REVIEW_PATH)) {
+    const file = regularRepoMember(SASS_INSPECTION_REVIEW_PATH);
+    if (file) sassInspectionCohort = {entries: new Set(entries), body: evidenceJson(file), attempted: false};
+  }
 }
 const missing = [...seedShas].filter(sha => !ledgerBySha.has(sha));
 const unresolved = [];
@@ -837,6 +865,11 @@ if (sourceEpoch) {
   } catch (error) {
     fail(2, `upstream-audit-disposition: source epoch changed: ${error.message}`);
   }
+}
+try {
+  sassInspectionCohort?.proof?.assertCurrent();
+} catch (error) {
+  fail(2, `upstream-audit-disposition: Sass inspection source changed: ${error.message}`);
 }
 mkdirSync(dirname(reportPath), {recursive: true});
 writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);

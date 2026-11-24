@@ -33,6 +33,7 @@ const assertLoaded=root=>assert.ok(readEvidenceMember(root,SELF).equals(image),'
 function readerDescriptor(args){assert.ok(args&&typeof args==='object'&&!types.isProxy(args));assert.equal(Object.getPrototypeOf(args),Object.prototype);const d=Object.getOwnPropertyDescriptor(args,'read');assert.ok(d&&Object.hasOwn(d,'value')&&d.enumerable&&typeof d.value==='function','Sass inspection reader accessor or missing reader');return d;}
 
 const reviewPath='compatibility/rc/upstream-sass-inspection-individual-review.json';
+export {reviewPath as SASS_INSPECTION_REVIEW_PATH};
 const pins={main:'365e3b6177017f35a8bc073ff999723fcf189bebf2dbf8bb01e521fc552df79f',
  '21.x':'702c9a3155cb63987aad40c11a81d6b571adb89caea598f8798c51a52eeadb4c'};
 const patches={
@@ -151,10 +152,7 @@ function validateEntry(args,fresh){
  }catch{return false;}
 }
 
-/** One complete six-decision source operation on the actual inspected subjects.
- * Returned metadata remains guarded by those subjects; it is no reader grant,
- * independently supplied context, fresh compiler result or cached verdict. */
-export function sassInspectionSourceBatch(args){
+function sassInspectionBatch(args,fresh){
  const descriptor=readerDescriptor(args),metadata=()=>captureSpinnerSnackC04Metadata(args,['entries','body','line','root']),snapshot=metadata();
  const {root,line,entries,body}=snapshot,read=descriptor.value;
  assert.ok(Array.isArray(entries));assert.equal(entries.length,SASS_INSPECTION_SHAS.length);
@@ -166,14 +164,26 @@ export function sassInspectionSourceBatch(args){
   const guard=()=>{assertLoaded(root);inspected.assertInputs();inspected.notices.assertCurrent();inspected.c04.assertCurrent();inspected.assertPhysicalScope();inspected.assertInputPhysical();
    assert.deepEqual(metadata(),snapshot,'Sass batch arguments changed');assert.deepEqual(readerDescriptor(args),descriptor,'Sass batch reader changed');
    assert.deepEqual(capture(scope),scopeSnapshot,'Sass batch scope changed');assertLoaded(root);};
-  guard();return Object.freeze({line,scope,assertCurrent:()=>transaction(root,guard),
-   validated_shas:Object.freeze(entries.map(row=>row.sha)),source_scope_only:true,
-   fresh_compiler_execution:false,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'});
+  guard();
+  if(fresh){
+   const rootId=realpathSync(root);
+   const current=measureCurrentSassInspectionScope({root:rootId});
+   assertCurrentSassInspectionScopeSuccessor({root:rootId,historical:inspected.scope,current});
+   guard();
+  }
+  return Object.freeze({line,scope,assertCurrent:()=>transaction(root,guard),
+   validated_shas:Object.freeze(entries.map(row=>row.sha)),source_scope_only:!fresh,
+   fresh_compiler_execution:fresh,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'});
  });
 }
 
+/** Source-only inspection for the closed six-decision cohort. */
+export function sassInspectionSourceBatch(args){return sassInspectionBatch(args,false);}
+
+/** One fresh compiler run over the source scope shared by all six decisions. */
+export function sassInspectionEvidenceBatch(args){return sassInspectionBatch(args,true);}
+
 /** Historical metadata projection checks all current source bytes without
- * claiming a fresh product gate. The real root checker always uses the fresh
- * entry point below; this choice never comes from a report or ledger field. */
+ * claiming a fresh product gate. */
 export function sassInspectionEntrySourceOk(args){return validateEntry(args,false);}
 export function sassInspectionEntryEvidenceOk(args){return validateEntry(args,true);}
