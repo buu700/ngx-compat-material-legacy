@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
 import {dirname,join,resolve} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const here=dirname(fileURLToPath(import.meta.url));
 const args=process.argv.slice(2);
@@ -53,7 +54,20 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  const bundleInputs=Object.keys(result.metafile.inputs).sort().map(p=>{const absolute=realpathSync(resolve(root,p));return {input:p,realpath:absolute,sha256:hash(readFileSync(absolute))};});
  const tooling={node:{path:realpathSync(process.execPath),sha256:hash(readFileSync(realpathSync(process.execPath)))},ngc:{path:realpathSync(join(nodeModules,'@angular/compiler-cli/bundles/src/bin/ngc.js')),sha256:hash(readFileSync(realpathSync(join(nodeModules,'@angular/compiler-cli/bundles/src/bin/ngc.js'))))},esbuild:{path:realpathSync(require.resolve('esbuild')),sha256:hash(readFileSync(realpathSync(require.resolve('esbuild'))))},sass:{path:realpathSync(require.resolve('sass')),sha256:hash(readFileSync(realpathSync(require.resolve('sass'))))},linked,ngcStatus:ngc.status,ngcSignal:ngc.signal,peerThemeSha256:hash(readFileSync(join(root,'dist/peer-theme.css'))),legacyThemeSha256:hash(readFileSync(join(root,'dist/legacy-theme.css')))};
  const resultRows=await withChromium(join(root,'dist'),async({evaluate,send,browser})=>{
- for(let i=0;i<100;i++){if(await evaluate('!!window.lab || !!document.getElementById("bootstrap-error")'))break;await new Promise(r=>setTimeout(r,100));}
+ const bootstrapDeadline = performance.now() + 30_000;
+ let bootstrap;
+ do {
+  bootstrap = await evaluate(`({
+   ready: !!window.lab,
+   error: document.getElementById('bootstrap-error')?.textContent,
+   documentState: document.readyState,
+   pageErrors: window.errors ?? [],
+  })`);
+  if (bootstrap.error !== undefined) throw Error('Datepicker bootstrap failed: ' + bootstrap.error);
+  if (bootstrap.ready) break;
+  await delay(100);
+ } while (performance.now() < bootstrapDeadline);
+ assert.ok(bootstrap.ready, 'Datepicker bootstrap did not finish: ' + JSON.stringify(bootstrap));
  const rows=await evaluate(`(async()=>{if(document.getElementById('bootstrap-error'))throw Error(document.getElementById('bootstrap-error').textContent);const x=window.lab, output={nonce:window.fixtureNonce,adapter:window.adapterOwned,classes:{},filters:{},navigation:{},picker:{}};const first=()=>document.querySelector('lab-root > mat-calendar');const cells=()=>Array.from(first().querySelectorAll('.mat-calendar-body-cell'));const firstCell=()=>cells()[0];const marks=()=>['mark-a','mark-b','mark-c'].map(c=>firstCell().classList.contains(c));const buttons=()=>({prev:first().querySelector('.mat-calendar-previous-button'),next:first().querySelector('.mat-calendar-next-button')});const state=(b)=>({year:x.calendar.activeDate.getFullYear(),month:x.calendar.activeDate.getMonth(),day:x.calendar.activeDate.getDate(),aria:b.getAttribute('aria-disabled'),nativeDisabled:b.disabled,focused:document.activeElement===b});
  output.early=await x.early();output.defaultFilter={count:document.querySelectorAll('#default-calendar .mat-calendar-body-cell').length,disabled:document.querySelectorAll('#default-calendar .mat-calendar-body-cell.mat-calendar-body-disabled').length};
  for(const view of ['month','year','multi-year']){x.calendar.currentView=view;x.update();output.classes[view]={};for(const [name,v] of [['string','mark-a mark-b'],['array',['mark-a','mark-b']],['set',new Set(['mark-a','mark-b'])],['object',{'mark-a':true,'mark-b':false}]]){x.setClass(v);const initial=marks();const baseClass=firstCell().classList.contains('mat-calendar-body-cell');x.setClass('mark-c');output.classes[view][name]={initial,replacement:marks(),baseClass};}}
