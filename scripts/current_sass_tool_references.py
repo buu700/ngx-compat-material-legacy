@@ -493,6 +493,8 @@ class CurrentSassToolReferences:
                 sha256='3b189de9aa45db91352c4427270f09f518fc728fdcd92e7dfed4ea325d1e8066', bytes=6436)
             select_sass_gate_owner_ref = dict(path='compatibility/rc/main-current-select-sass-gate-inventory-v1.json',
                 sha256='788c46676503f800f75160ac8b54f1574ee0b07089fd38c4e506e605fb9ee4e1', bytes=1219)
+            select_retained_runtime_ref = dict(path='compatibility/rc/main-current-select-retained-runtime-source-v1.json',
+                sha256='54d5c5cec87d64d8134243addb55e45d3629d1ca05a0a554af42c717fd5c081a', bytes=3842)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1361,8 +1363,14 @@ class CurrentSassToolReferences:
                 (select_sass_gate_owner_ref,'main current Select Sass gate inventory owner',[
                  ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (select_retained_runtime_ref,'main current Select authored and registered runtime source transitions',[
+                 ['compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-select-current-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
+                 ['scripts/current-authored-tab-source-successor.mjs', 'scripts/upstream-overlay-inherited-evidence.mjs', 'tests/current_authored_tab_source_successor_probe.mjs'],
+                ]),
             )
             additions = {
+                'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-select-current-v1.json',
                 *api_dialog_inert_additions, *select_modal_additions,
                 select_modal_authored_review, select_modal_source_review, radio_readme_review,
                 select_modal_frozen_roster,
