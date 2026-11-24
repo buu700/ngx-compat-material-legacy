@@ -1,0 +1,519 @@
+{
+  "sha": "4697d8e18046540ed7b632bc8c94c74d980d7e02",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "already-adapted",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The owned multiple-selection list handles Ctrl+A and Command+A through its shared option selection path. Both shortcuts toggle all enabled options, leave the disabled option unchanged, prevent the default browser shortcut and update the reactive form value.",
+  "diff_sha256": "5a75e25a730c9088aa49a07fe2a13cc3ec893b8e620fe6e3eaf176e6fb716b9f",
+  "diff": "diff --git a/src/material/list/selection-list.spec.ts b/src/material/list/selection-list.spec.ts\nindex 3bff0576717df9f05d5c0bb543c68e36937da9f7..09b6c723396195459a7afdc217aa41a2c5f13a2f 100644\n--- a/src/material/list/selection-list.spec.ts\n+++ b/src/material/list/selection-list.spec.ts\n@@ -363,7 +363,7 @@ describe('MatSelectionList without forms', () => {\n       expect(event.defaultPrevented).toBe(true);\n     });\n \n-    it('should select all items using ctrl + a', () => {\n+    it('should select and deselect all items using ctrl + a', () => {\n       listOptions.forEach(option => (option.componentInstance.disabled = false));\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n@@ -375,6 +375,29 @@ describe('MatSelectionList without forms', () => {\n       fixture.detectChanges();\n \n       expect(listOptions.every(option => option.componentInstance.selected)).toBe(true);\n+\n+      dispatchKeyboardEvent(listOptions[2].nativeElement, 'keydown', A, 'A', {control: true});\n+      fixture.detectChanges();\n+\n+      expect(listOptions.every(option => option.componentInstance.selected)).toBe(false);\n+    });\n+\n+    it('should select and deselect all items using meta + a', () => {\n+      listOptions.forEach(option => (option.componentInstance.disabled = false));\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(listOptions.some(option => option.componentInstance.selected)).toBe(false);\n+\n+      listOptions[2].nativeElement.focus();\n+      dispatchKeyboardEvent(listOptions[2].nativeElement, 'keydown', A, 'A', {meta: true});\n+      fixture.detectChanges();\n+\n+      expect(listOptions.every(option => option.componentInstance.selected)).toBe(true);\n+      dispatchKeyboardEvent(listOptions[2].nativeElement, 'keydown', A, 'A', {meta: true});\n+      fixture.detectChanges();\n+\n+      expect(listOptions.every(option => option.componentInstance.selected)).toBe(false);\n     });\n \n     it('should not select disabled items when pressing ctrl + a', () => {\ndiff --git a/src/material/list/selection-list.ts b/src/material/list/selection-list.ts\nindex 1b21344e6ad26064fd0f494b4967ba5b53c70659..0ab2b754d26abec1624b195198801d3b9409b337 100644\n--- a/src/material/list/selection-list.ts\n+++ b/src/material/list/selection-list.ts\n@@ -379,7 +379,7 @@ export class MatSelectionList\n       event.keyCode === A &&\n       this.multiple &&\n       !this._keyManager.isTyping() &&\n-      hasModifierKey(event, 'ctrlKey')\n+      hasModifierKey(event, 'ctrlKey', 'metaKey')\n     ) {\n       const shouldSelect = this.options.some(option => !option.disabled && !option.selected);\n       event.preventDefault();\n",
+  "upstream_parent": "b924e869c548850caf9d511a5fa56ab402d435bb",
+  "upstream_file_images": [
+    {
+      "path": "src/material/list/selection-list.spec.ts",
+      "status": "M",
+      "before": {
+        "path": "src/material/list/selection-list.spec.ts",
+        "sha256": "8c83f93dd2f7f3790e47c8ab78618d2200fc769ea58391dfca7f287948701822",
+        "bytes": 72687,
+        "oid": "3bff0576717df9f05d5c0bb543c68e36937da9f7",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/list/selection-list.spec.ts",
+        "sha256": "c4a459db28168026f38bb40a66c49ddb174e960b7c650964898f9745dec49dca",
+        "bytes": 73720,
+        "oid": "09b6c723396195459a7afdc217aa41a2c5f13a2f",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "src/material/list/selection-list.ts",
+      "status": "M",
+      "before": {
+        "path": "src/material/list/selection-list.ts",
+        "sha256": "aacfb3450a74ac7f7f3875d038f27432a3bcc3d9b1432af908e1962f980e4c88",
+        "bytes": 16124,
+        "oid": "1b21344e6ad26064fd0f494b4967ba5b53c70659",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/list/selection-list.ts",
+        "sha256": "3b0c8f27b04cc932c9737c9422e688c3076b131821b95d737918c306606ffd9f",
+        "bytes": 16135,
+        "oid": "0ab2b754d26abec1624b195198801d3b9409b337",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "413f06204e5a87eab0b2b49363564f0a3b2643d0",
+  "previous_ledger_row": {
+    "sha": "4697d8e18046540ed7b632bc8c94c74d980d7e02",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/list): enable MacOS select all with command+a (#30183)",
+    "final_disposition": "already-adapted",
+    "reason": "Selection list select-all accepts ctrlKey or metaKey for macOS command+a.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/list/selection-list.ts"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-list/selection-list.ts hasModifierKey ctrlKey metaKey",
+    "batch_id": "product-adapt-residual-2026-10-01-k",
+    "recorded_at_utc": "2026-10-01T17:45:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+        "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+        "bytes": 24059
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+        "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+        "bytes": 68784
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "5a75e25a730c9088aa49a07fe2a13cc3ec893b8e620fe6e3eaf176e6fb716b9f",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The owned multiple-selection list handles Ctrl+A and Command+A through its shared option selection path. Both shortcuts toggle all enabled options, leave the disabled option unchanged, prevent the default browser shortcut and update the reactive form value."
+  },
+  "focused_packed_observations": [
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ],
+      "peer": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ]
+    },
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ],
+      "peer": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ]
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ],
+      "peer": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ]
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ],
+      "peer": [
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "ctrlKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "true",
+            "true",
+            "false"
+          ],
+          "model": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "modifier": "metaKey",
+          "prevented": true,
+          "selected": [
+            "false",
+            "false",
+            "false"
+          ],
+          "model": []
+        }
+      ]
+    }
+  ],
+  "observations_scope": "Focused actual Chromium behavior at both Angular 22 peer versions with zoneful and zoneless app configurations. Excludes independent coordinator acceptance and other browser engines.",
+  "g11_claim": "not-passed"
+}

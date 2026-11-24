@@ -1,0 +1,236 @@
+{
+  "sha": "4f518f9fffd1c85cddef9d573ae7bbda4981f7cb",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Retain the tagged Material 16 legacy action-button text alignment with physical left and a right-aligned RTL ancestor rule. Current native List applies the nearest text direction, including nested LTR. The legacy style contract preserves the original ancestor cascade.",
+  "diff_sha256": "7906654616e1d5036b12c0856411be7118298ba3c551c9266d520e7e38ffdb05",
+  "diff": "diff --git a/src/material/list/list.scss b/src/material/list/list.scss\nindex 2500f8e5b4f27ad8119bdf20dadfdd4106707f34..9291984fee0586062c68aba392b9826859b60651 100644\n--- a/src/material/list/list.scss\n+++ b/src/material/list/list.scss\n@@ -186,11 +186,7 @@ mat-action-list button {\n   font: inherit;\n   outline: inherit;\n   -webkit-tap-highlight-color: transparent;\n-  text-align: left;\n-\n-  [dir='rtl'] & {\n-    text-align: right;\n-  }\n+  text-align: start;\n \n   &::-moz-focus-inner {\n     border: 0;\n",
+  "upstream_parent": "27df9cf16167f5877d56af1cad3f555994b5674b",
+  "upstream_file_images": [
+    {
+      "path": "src/material/list/list.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/list/list.scss",
+        "sha256": "b0b29d02827dab50e118da7b35351c5588a6329b5789dc21fcd3eb77ed26838c",
+        "bytes": 8316,
+        "oid": "2500f8e5b4f27ad8119bdf20dadfdd4106707f34",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/list/list.scss",
+        "sha256": "0877b9d742187f46c885fc81f85bbbb20011ee63ff642c2a8eed5cfaffacf713",
+        "bytes": 8271,
+        "oid": "9291984fee0586062c68aba392b9826859b60651",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "413f06204e5a87eab0b2b49363564f0a3b2643d0",
+  "previous_ledger_row": {
+    "sha": "4f518f9fffd1c85cddef9d573ae7bbda4981f7cb",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/list): use direction-agnostic text-align",
+    "final_disposition": "already-adapted",
+    "reason": "List action buttons use text-align:start instead of left/RTL right overrides.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/list/list.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-list/list.scss text-align start",
+    "batch_id": "product-adapt-residual-2026-10-01-k",
+    "recorded_at_utc": "2026-10-01T17:45:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list.scss",
+        "sha256": "c3c4e1ee2d36547d323c661dd2737e65d5150d414223e75a620a389a7a0b8168",
+        "bytes": 8834
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+        "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+        "bytes": 6980
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "7906654616e1d5036b12c0856411be7118298ba3c551c9266d520e7e38ffdb05",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Retain the tagged Material 16 legacy action-button text alignment with physical left and a right-aligned RTL ancestor rule. Current native List applies the nearest text direction, including nested LTR. The legacy style contract preserves the original ancestor cascade."
+  },
+  "focused_packed_observations": [
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": [
+        {
+          "direction": "ltr",
+          "textAlign": "left"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "right"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "right"
+        }
+      ],
+      "peer": [
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "start"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        }
+      ]
+    },
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": [
+        {
+          "direction": "ltr",
+          "textAlign": "left"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "right"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "right"
+        }
+      ],
+      "peer": [
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "start"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        }
+      ]
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": [
+        {
+          "direction": "ltr",
+          "textAlign": "left"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "right"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "right"
+        }
+      ],
+      "peer": [
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "start"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        }
+      ]
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": [
+        {
+          "direction": "ltr",
+          "textAlign": "left"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "right"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "right"
+        }
+      ],
+      "peer": [
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        },
+        {
+          "direction": "rtl",
+          "textAlign": "start"
+        },
+        {
+          "direction": "ltr",
+          "textAlign": "start"
+        }
+      ]
+    }
+  ],
+  "observations_scope": "Focused actual Chromium behavior at both Angular 22 peer versions with zoneful and zoneless app configurations. Excludes independent coordinator acceptance and other browser engines.",
+  "g11_claim": "not-passed",
+  "tagged_original": {
+    "path": "src/material/legacy-list/list.scss",
+    "sha256": "6285d9683c1c4b00cc600b9c07b840b47d34d5480c108061711b5d77d61e2fa3",
+    "bytes": 8774,
+    "commit": "df60e733c60e572ba538f6ad0ceff3e63e527b53"
+  },
+  "declaration_sha256": "59bf8f0c368c80f6479e56a71b260cab3e08b3d636983d31f6bb87ccc158548e"
+}

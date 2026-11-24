@@ -68728,37 +68728,93 @@
       "sha": "556bcc3b0ff85bc47fe3727ae90a66b8c6f25348",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): prevent page scroll on space press (#28532)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy tab link preventDefault on SPACE when enabled with tabPanel so page does not scroll.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "Preserve the complete Material 16 tab link key handler restored by 89c5be9ff. An enabled link with a panel activates on Space and leaves the event uncanceled, including the browser default scroll. Disabled links remain cancelable and the native Enter route remains available.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
         "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/556bcc3b0ff85bc47fe3727ae90a66b8c6f25348.json",
       "source_check": "legacy-tabs/internal/tab-nav-bar-base.ts SPACE preventDefault",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "42afdd13c1fc6003802d68e15b4896ffe09ca4b0b3e12ce34a5535bd36edd89f",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "42afdd13c1fc6003802d68e15b4896ffe09ca4b0b3e12ce34a5535bd36edd89f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Preserve the complete Material 16 tab link key handler restored by 89c5be9ff. An enabled link with a panel activates on Space and leaves the event uncanceled, including the browser default scroll. Disabled links remain cancelable and the native Enter route remains available."
+      }
     },
     {
       "sha": "a028b5d8421f1e0094381f30c37f8ec3c02e2c46",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): ink bar not showing when same tab is re-selected (#30121)",
       "final_disposition": "already-adapted",
-      "reason": "Shared MatInkBar.hide clears _currentItem so re-selecting the same tab shows the ink bar.",
-      "read_note_disposition": "owned-retained",
+      "reason": "The classic ink bar uses element visibility and explicit alignment rather than the MDC active-item cache. Its own structure restores the ink bar when the same link is cleared and selected again, including subsequent reuse of the next link.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
-        "src/material/tabs/ink-bar.ts"
+        "src/material/tabs/ink-bar.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/a028b5d8421f1e0094381f30c37f8ec3c02e2c46.json",
       "source_check": "legacy-tabs/internal/ink-bar-shared.ts hide clears _currentItem",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "a7134be8675750b168533591f219ff894b56b8038403e7b319f80b4f4e69fe45",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+            "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+            "bytes": 2457
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "a7134be8675750b168533591f219ff894b56b8038403e7b319f80b4f4e69fe45",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The classic ink bar uses element visibility and explicit alignment rather than the MDC active-item cache. Its own structure restores the ink bar when the same link is cleared and selected again, including subsequent reuse of the next link."
+      }
     },
     {
       "sha": "59a79852a3e655a48d3ccc5d1e7e3c637f60517f",
@@ -69029,55 +69085,137 @@
       "sha": "4f518f9fffd1c85cddef9d573ae7bbda4981f7cb",
       "bucket": "behavior-semantic",
       "subject": "fix(material/list): use direction-agnostic text-align",
-      "final_disposition": "already-adapted",
-      "reason": "List action buttons use text-align:start instead of left/RTL right overrides.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "Retain the tagged Material 16 legacy action-button text alignment with physical left and a right-aligned RTL ancestor rule. Current native List applies the nearest text direction, including nested LTR. The legacy style contract preserves the original ancestor cascade.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
         "src/material/list/list.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4f518f9fffd1c85cddef9d573ae7bbda4981f7cb.json",
       "source_check": "legacy-list/list.scss text-align start",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "7906654616e1d5036b12c0856411be7118298ba3c551c9266d520e7e38ffdb05",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.scss",
+            "sha256": "c3c4e1ee2d36547d323c661dd2737e65d5150d414223e75a620a389a7a0b8168",
+            "bytes": 8834
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+            "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+            "bytes": 6980
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "7906654616e1d5036b12c0856411be7118298ba3c551c9266d520e7e38ffdb05",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Retain the tagged Material 16 legacy action-button text alignment with physical left and a right-aligned RTL ancestor rule. Current native List applies the nearest text direction, including nested LTR. The legacy style contract preserves the original ancestor cascade."
+      }
     },
     {
       "sha": "4697d8e18046540ed7b632bc8c94c74d980d7e02",
       "bucket": "behavior-semantic",
       "subject": "fix(material/list): enable MacOS select all with command+a (#30183)",
       "final_disposition": "already-adapted",
-      "reason": "Selection list select-all accepts ctrlKey or metaKey for macOS command+a.",
-      "read_note_disposition": "owned-retained",
+      "reason": "The owned multiple-selection list handles Ctrl+A and Command+A through its shared option selection path. Both shortcuts toggle all enabled options, leave the disabled option unchanged, prevent the default browser shortcut and update the reactive form value.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
+        "src/material/list/selection-list.spec.ts",
         "src/material/list/selection-list.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4697d8e18046540ed7b632bc8c94c74d980d7e02.json",
       "source_check": "legacy-list/selection-list.ts hasModifierKey ctrlKey metaKey",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "5a75e25a730c9088aa49a07fe2a13cc3ec893b8e620fe6e3eaf176e6fb716b9f",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "5a75e25a730c9088aa49a07fe2a13cc3ec893b8e620fe6e3eaf176e6fb716b9f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The owned multiple-selection list handles Ctrl+A and Command+A through its shared option selection path. Both shortcuts toggle all enabled options, leave the disabled option unchanged, prevent the default browser shortcut and update the reactive form value."
+      }
     },
     {
       "sha": "8b2b944c88c59e58618c30d4722f154972debac4",
       "bucket": "behavior-semantic",
       "subject": "fix(material/list): option views not change detected when control is disabled (#30532)",
       "final_disposition": "already-adapted",
-      "reason": "setDisabledState marks each list option for check so disabled visuals update.",
-      "read_note_disposition": "owned-retained",
+      "reason": "The owned SelectionList marks its legacy options for checking when a reactive form disables the list. Both option accessibility state and the internal pseudo-checkbox update on disable and re-enable. Keep its existing container focus and original pseudo-checkbox structure.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
+        "src/material/list/selection-list.spec.ts",
         "src/material/list/selection-list.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/8b2b944c88c59e58618c30d4722f154972debac4.json",
       "source_check": "legacy-list/selection-list.ts setDisabledState _markOptionsForCheck",
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "35f4fcb079d3cc3e5be92a13780c3041f3af2ac43eff9d782213e303cfd4e12d",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+            "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+            "bytes": 603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "35f4fcb079d3cc3e5be92a13780c3041f3af2ac43eff9d782213e303cfd4e12d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The owned SelectionList marks its legacy options for checking when a reactive form disables the list. Both option accessibility state and the internal pseudo-checkbox update on disable and re-enable. Keep its existing container focus and original pseudo-checkbox structure."
+      }
     },
     {
       "sha": "8980ad584c7ab7d8a0553528cbff88958e94a22a",

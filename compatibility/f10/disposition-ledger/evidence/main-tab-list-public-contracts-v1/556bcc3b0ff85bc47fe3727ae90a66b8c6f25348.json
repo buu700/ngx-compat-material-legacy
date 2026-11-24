@@ -1,0 +1,261 @@
+{
+  "sha": "556bcc3b0ff85bc47fe3727ae90a66b8c6f25348",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Preserve the complete Material 16 tab link key handler restored by 89c5be9ff. An enabled link with a panel activates on Space and leaves the event uncanceled, including the browser default scroll. Disabled links remain cancelable and the native Enter route remains available.",
+  "diff_sha256": "42afdd13c1fc6003802d68e15b4896ffe09ca4b0b3e12ce34a5535bd36edd89f",
+  "diff": "diff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\nindex 9ffc5769e2d2434fe4cc1a912c818da3f774f4c5..2bf7c694a26181e942e4362738d7efa84647b3ca 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -372,6 +372,12 @@ export class MatTabLink\n       if (this.disabled) {\n         event.preventDefault();\n       } else if (this._tabNavBar.tabPanel) {\n+        // Only prevent the default action on space since it can scroll the page.\n+        // Don't prevent enter since it can break link navigation.\n+        if (event.keyCode === SPACE) {\n+          event.preventDefault();\n+        }\n+\n         this.elementRef.nativeElement.click();\n       }\n     }\n",
+  "upstream_parent": "0499dc00e5c0185086967e64fe6b0655216359fb",
+  "upstream_file_images": [
+    {
+      "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+      "status": "M",
+      "before": {
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "0e140bc09f1492c78577ce1841357a78b4fa1e44ad39d52bb6de58d80cceff76",
+        "bytes": 13063,
+        "oid": "9ffc5769e2d2434fe4cc1a912c818da3f774f4c5",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "b5560fb17ea2783bb3d8dce26aa982fc34df1918ec9567999d5e4f08dd918f93",
+        "bytes": 13296,
+        "oid": "2bf7c694a26181e942e4362738d7efa84647b3ca",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "413f06204e5a87eab0b2b49363564f0a3b2643d0",
+  "previous_ledger_row": {
+    "sha": "556bcc3b0ff85bc47fe3727ae90a66b8c6f25348",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/tabs): prevent page scroll on space press (#28532)",
+    "final_disposition": "already-adapted",
+    "reason": "Legacy tab link preventDefault on SPACE when enabled with tabPanel so page does not scroll.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-tabs/internal/tab-nav-bar-base.ts SPACE preventDefault",
+    "batch_id": "product-adapt-residual-2026-10-01-k",
+    "recorded_at_utc": "2026-10-01T17:45:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+        "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+        "bytes": 10136
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "bytes": 5364
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "42afdd13c1fc6003802d68e15b4896ffe09ca4b0b3e12ce34a5535bd36edd89f",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Preserve the complete Material 16 tab link key handler restored by 89c5be9ff. An enabled link with a panel activates on Space and leaves the event uncanceled, including the browser default scroll. Disabled links remain cancelable and the native Enter route remains available."
+  },
+  "focused_packed_observations": [
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": {
+        "sawSpace": false,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "peer": {
+        "sawSpace": true,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "legacy_real_scroll_y": 630,
+      "peer_real_scroll_y": 0,
+      "counterfactual_archive_sha256": "5e9ba624a5ef07db392ff8869b74dcc5e3dc856497d125cd5ce6335efd9287ef",
+      "counterfactual_run_sha256": "5360d79d21ebcf53869d1186f3208f7aa4252b4d4b60edd761d50501dce7857f",
+      "counterfactual_scroll_y": 0,
+      "counterfactual_default_prevented": true
+    },
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": {
+        "sawSpace": false,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "peer": {
+        "sawSpace": true,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "legacy_real_scroll_y": 630,
+      "peer_real_scroll_y": 0,
+      "counterfactual_archive_sha256": "5e9ba624a5ef07db392ff8869b74dcc5e3dc856497d125cd5ce6335efd9287ef",
+      "counterfactual_run_sha256": "5360d79d21ebcf53869d1186f3208f7aa4252b4d4b60edd761d50501dce7857f",
+      "counterfactual_scroll_y": 0,
+      "counterfactual_default_prevented": true
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": {
+        "sawSpace": false,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "peer": {
+        "sawSpace": true,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "legacy_real_scroll_y": 630,
+      "peer_real_scroll_y": 0,
+      "counterfactual_archive_sha256": "5e9ba624a5ef07db392ff8869b74dcc5e3dc856497d125cd5ce6335efd9287ef",
+      "counterfactual_run_sha256": "d6dec941fc564a8463441409ba1b7771b8d2ec87dc5f8f52dab14952b70db54e",
+      "counterfactual_scroll_y": 0,
+      "counterfactual_default_prevented": true
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": {
+        "sawSpace": false,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "peer": {
+        "sawSpace": true,
+        "sawEnter": false,
+        "disabledSpace": true,
+        "clicked": [
+          0,
+          1
+        ],
+        "selected": [
+          "false",
+          "true",
+          "false"
+        ]
+      },
+      "legacy_real_scroll_y": 630,
+      "peer_real_scroll_y": 0,
+      "counterfactual_archive_sha256": "5e9ba624a5ef07db392ff8869b74dcc5e3dc856497d125cd5ce6335efd9287ef",
+      "counterfactual_run_sha256": "d6dec941fc564a8463441409ba1b7771b8d2ec87dc5f8f52dab14952b70db54e",
+      "counterfactual_scroll_y": 0,
+      "counterfactual_default_prevented": true
+    }
+  ],
+  "observations_scope": "Focused actual Chromium behavior at both Angular 22 peer versions with zoneful and zoneless app configurations. Excludes independent coordinator acceptance and other browser engines.",
+  "g11_claim": "not-passed",
+  "tagged_original": {
+    "path": "reference/material-16.2.14/component-behavior-sources/tabs/tab-nav-bar.ts",
+    "sha256": "f027ace09827cf65cbcf53b1d969bf4964563466b1f330b7ddd4d8525934dada",
+    "bytes": 14579,
+    "commit": "df60e733c60e572ba538f6ad0ceff3e63e527b53"
+  },
+  "project_restoration_commit": "89c5be9ff19f10760112dedf15b11273dcdb3f33",
+  "retained_source_probe": "tests/tab_link_keydown_probe.mjs"
+}

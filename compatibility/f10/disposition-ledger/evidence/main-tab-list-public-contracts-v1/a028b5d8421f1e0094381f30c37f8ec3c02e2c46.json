@@ -1,0 +1,544 @@
+{
+  "sha": "a028b5d8421f1e0094381f30c37f8ec3c02e2c46",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "already-adapted",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The classic ink bar uses element visibility and explicit alignment rather than the MDC active-item cache. Its own structure restores the ink bar when the same link is cleared and selected again, including subsequent reuse of the next link.",
+  "diff_sha256": "a7134be8675750b168533591f219ff894b56b8038403e7b319f80b4f4e69fe45",
+  "diff": "diff --git a/src/material/tabs/ink-bar.ts b/src/material/tabs/ink-bar.ts\nindex 77da049c500db201a83e2cf7a0df80e466fd1bfc..d742222b98f9376a0912800649abbc90a605c56a 100644\n--- a/src/material/tabs/ink-bar.ts\n+++ b/src/material/tabs/ink-bar.ts\n@@ -48,6 +48,7 @@ export class MatInkBar {\n   /** Hides the ink bar. */\n   hide() {\n     this._items.forEach(item => item.deactivateInkBar());\n+    this._currentItem = undefined;\n   }\n \n   /** Aligns the ink bar to a DOM node. */\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\nindex 8addcbd7302cfcd79f9565d2b96c01385dcec62c..ce75ae3ed05807b82cedda0bc5f82ca81a60e165 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n@@ -357,6 +357,28 @@ describe('MatTabNavBar', () => {\n     expect(tabLinks[1].classList.contains('mdc-tab--active')).toBe(true);\n   });\n \n+  it('should re-show the ink bar if the same tab is cleared and re-activated', fakeAsync(() => {\n+    const getInkBars = () =>\n+      fixture.nativeElement.querySelectorAll('.mdc-tab-indicator--active').length;\n+    const fixture = TestBed.createComponent(SimpleTabNavBarTestApp);\n+    fixture.componentInstance.activeIndex = 0;\n+    fixture.detectChanges();\n+    tick(20);\n+    expect(getInkBars()).toBe(1);\n+\n+    fixture.componentInstance.activeIndex = -1;\n+    fixture.changeDetectorRef.markForCheck();\n+    fixture.detectChanges();\n+    tick(20);\n+    expect(getInkBars()).toBe(0);\n+\n+    fixture.componentInstance.activeIndex = 0;\n+    fixture.changeDetectorRef.markForCheck();\n+    fixture.detectChanges();\n+    tick(20);\n+    expect(getInkBars()).toBe(1);\n+  }));\n+\n   describe('ripples', () => {\n     let fixture: ComponentFixture<SimpleTabNavBarTestApp>;\n \n",
+  "upstream_parent": "8a55d9a09e35130f07bf63f9dbdff440434a1f33",
+  "upstream_file_images": [
+    {
+      "path": "src/material/tabs/ink-bar.ts",
+      "status": "M",
+      "before": {
+        "path": "src/material/tabs/ink-bar.ts",
+        "sha256": "296b50c0613e677ed8429b40e5c529549bd281f42375f1e6b95a8825cac586b6",
+        "bytes": 6633,
+        "oid": "77da049c500db201a83e2cf7a0df80e466fd1bfc",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/tabs/ink-bar.ts",
+        "sha256": "85985fa1d9f7b62658915a99e7ac9b7fdb1f0be1d84cdd4c5f88e3ab2e016797",
+        "bytes": 6668,
+        "oid": "d742222b98f9376a0912800649abbc90a605c56a",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+      "status": "M",
+      "before": {
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+        "sha256": "10eef693d0e45bb5e77ecc239c83ced112bb32fbb10fd3d9861b368506aae266",
+        "bytes": 22056,
+        "oid": "8addcbd7302cfcd79f9565d2b96c01385dcec62c",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+        "sha256": "1ceca47268d0d0cff7e40369e06ef643b4dee872f88982c70563d09504372570",
+        "bytes": 22809,
+        "oid": "ce75ae3ed05807b82cedda0bc5f82ca81a60e165",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "413f06204e5a87eab0b2b49363564f0a3b2643d0",
+  "previous_ledger_row": {
+    "sha": "a028b5d8421f1e0094381f30c37f8ec3c02e2c46",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/tabs): ink bar not showing when same tab is re-selected (#30121)",
+    "final_disposition": "already-adapted",
+    "reason": "Shared MatInkBar.hide clears _currentItem so re-selecting the same tab shows the ink bar.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/tabs/ink-bar.ts"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-tabs/internal/ink-bar-shared.ts hide clears _currentItem",
+    "batch_id": "product-adapt-residual-2026-10-01-k",
+    "recorded_at_utc": "2026-10-01T17:45:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "product_adaptation": true
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+        "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+        "bytes": 10136
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+        "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+        "bytes": 2457
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+        "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+        "bytes": 5364
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "a7134be8675750b168533591f219ff894b56b8038403e7b319f80b4f4e69fe45",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The classic ink bar uses element visibility and explicit alignment rather than the MDC active-item cache. Its own structure restores the ink bar when the same link is cleared and selected again, including subsequent reuse of the next link."
+  },
+  "focused_packed_observations": [
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "peer": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "animations_disabled": true
+    },
+    {
+      "peer_version": "22.1.7",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "466c796020c0974fa4f79c8d0aae9e110ee617fc1e8a686bd843ec39234b4401",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "bd6314ac06a0eed5cf0fe3a8e4c5cf69526df9541df5e40dc01a406af257fb09",
+      "peer_list_fesm_sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "legacy": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "peer": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "animations_disabled": true
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneful",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "peer": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "animations_disabled": true
+    },
+    {
+      "peer_version": "22.3.0",
+      "mode": "zoneless",
+      "browser": "151.0.7922.108",
+      "run_sha256": "3b4e2b969569bfdd79803fd2874abdd1e9e93b842aa9f69dacbe52e6febcba80",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "peer_tabs_fesm_sha256": "d36ff6104f53d11890da90071688a2c5102eeb3305ce3544fb89491b920957e9",
+      "peer_list_fesm_sha256": "de8a1cfb345ac29526d870701efcb030def3af13495e24051454c1cb74ff9171",
+      "legacy": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "peer": [
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "visible": 0,
+          "active": [
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        {
+          "visible": 1,
+          "active": [
+            "false",
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "animations_disabled": true
+    }
+  ],
+  "observations_scope": "Focused actual Chromium behavior at both Angular 22 peer versions with zoneful and zoneless app configurations. Excludes independent coordinator acceptance and other browser engines.",
+  "g11_claim": "not-passed"
+}
