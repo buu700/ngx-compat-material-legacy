@@ -107915,7 +107915,7 @@
       "bucket": "needs-triage",
       "subject": "perf(cdk/table): Use ResizeObservers instead of dom measurement to reduce layout thrashing (where possible) (#29814)",
       "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=2978309a7ff9328ebb56d847d070f37d283c3235dc9b8029fb8b0e15e14ee058, bytes=7651). Changed paths: src/cdk/table/sticky-styler.ts, tools/public_api_guard/cdk/table.md. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+      "reason": "Legacy Table delegates sticky positioning through the public CdkTable. The installed styler measures geometry before the observer has a cached value. Its optional observer updates widths automatically, and browsers without it use a fresh measurement when the public refresh is invoked. The packed native and flex tables exercise both conditions and compare actual offsets to measured column widths. The original guard change concerns the peer’s internal styler method.",
       "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
@@ -107924,7 +107924,31 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8c52b6d8f14516db3873b6626902ffdf348c006a.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+      "files": [
+        "src/cdk/table/sticky-styler.ts",
+        "tools/public_api_guard/cdk/table.md"
+      ],
+      "diff_sha256": "3652f33f812d6468e8168d5c3a095023ed3a2cd36934e0a047f8900290881afc",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "3652f33f812d6468e8168d5c3a095023ed3a2cd36934e0a047f8900290881afc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Legacy Table delegates sticky positioning through the public CdkTable. The installed styler measures geometry before the observer has a cached value. Its optional observer updates widths automatically, and browsers without it use a fresh measurement when the public refresh is invoked. The packed native and flex tables exercise both conditions and compare actual offsets to measured column widths. The original guard change concerns the peer’s internal styler method.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/sticky-dom-measurement-fallback"
+        }
+      }
     },
     {
       "sha": "a109af7ac782cac8398ded7b605c0c324c4e30f7",
@@ -107983,7 +108007,7 @@
       "bucket": "needs-triage",
       "subject": "perf(cdk/table): Short circuit _removeStickyStyle calls against elements with no sticky styles (#30471)",
       "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=cf7420617986dce0238bd152bf557ba289ebf701a5f406618a8be08dadd349d2, bytes=597). Changed paths: src/cdk/table/sticky-styler.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+      "reason": "The installed peer checks the sticky class before clearing positioning. The packed native and flex tables and raw peer tables preserve caller-supplied left and right offsets on ordinary nonsticky cells through a public sticky-style update. The same fixture verifies genuine sticky offsets are cleared when stickiness is disabled.",
       "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
@@ -107992,7 +108016,30 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+      "files": [
+        "src/cdk/table/sticky-styler.ts"
+      ],
+      "diff_sha256": "25bb210e45d145fed7a2d3dbcfd9b113fa181b026137ddaa71ec76cabd3e1c5f",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "25bb210e45d145fed7a2d3dbcfd9b113fa181b026137ddaa71ec76cabd3e1c5f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed peer checks the sticky class before clearing positioning. The packed native and flex tables and raw peer tables preserve caller-supplied left and right offsets on ordinary nonsticky cells through a public sticky-style update. The same fixture verifies genuine sticky offsets are cleared when stickiness is disabled.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/preserve-ordinary-caller-offsets"
+        }
+      }
     },
     {
       "sha": "3daa360300a98e0c63db770f6812faa94eea1133",

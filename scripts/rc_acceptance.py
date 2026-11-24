@@ -594,6 +594,8 @@ def validate_tree_roving_focus_outputs(snapshot, root, run_path, run, report, bi
 TABLE_STICKY_LAYOUT_SHAS = frozenset({
     "f1c417353964c6bb7f22cee4376595931615de5d",
     "bf94082f818eae53a75d5aaa319a03e7e55d5d4a",
+    "8c52b6d8f14516db3873b6626902ffdf348c006a",
+    "7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5",
 })
 
 
