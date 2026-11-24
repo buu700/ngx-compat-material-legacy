@@ -368,6 +368,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'6e69094a57f55aa78e09169bfa6951f1c834ecea35e1ab2e850a05e33a143f0e',bytes:3908};
   const chipLifecycleReadersRef={path:'compatibility/rc/main-current-chip-lifecycle-readers-v1.json',
    sha256:'659061faea00e0c06e86906160267b47cb9fedb9f86c354d2013f85fbc6e23d5',bytes:2992};
+  const runtimeToolReadersRef={path:'compatibility/rc/main-current-registered-runtime-tool-readers-v1.json',
+   sha256:'179a5e521479965bf8084a730e7630326c1e8d3583bd9d7ffb2ac7590eb589a0',bytes:2929};
+  const runtimeToolReviews=['owned-style-behavior-v2','registered-runtime-bindings-v1',
+   'registered-runtime-bindings-v2','tab-completion-behavior-v2'].map(name=>
+    'compatibility/f10/disposition-ledger/evidence/main-current-'+name+'-tool-source-v1.json');
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -1078,8 +1083,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/chip-focus-source-epoch.mjs','scripts/upstream-modern-chip-scope.mjs'],
     ['compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [runtimeToolReadersRef,'main current registered runtime tool source transitions',[
+    [...runtimeToolReviews,'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set([
+   ...runtimeToolReviews,
    'compatibility/rc/main-retained-chip-exclusion-reports-v4.json','compatibility/rc/main-retained-modern-chip-source-v4.json',
    'compatibility/rc/main-current-slider-source-continuation-v3.json',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
