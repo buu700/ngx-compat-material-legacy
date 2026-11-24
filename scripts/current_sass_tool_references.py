@@ -392,6 +392,12 @@ class CurrentSassToolReferences:
             key_manager_signals_owner_ref = dict(path='compatibility/rc/main-current-key-manager-signals-owner-v1.json',sha256='c68cf1fecb31b194a7b9cd0825bb31c625a44994da6bb1913eb614d61f5ec754',bytes=1235)
             archive_reader_ref = dict(path='compatibility/rc/main-current-archive-reader-source-v1.json',
                 sha256='0f30151deb9394ca24fb1873b02c59d6323bf2161c0f9f4e406d709b1aef99b7',bytes=2195)
+            focus_traps_ref = dict(path='compatibility/rc/main-current-focus-traps-readers-v1.json',
+                sha256='6625460a20c4b68d09b66ae305bec8bf205ba8f7d4e71b980c56c74b8a5d522d',bytes=5126)
+            focus_traps_archive_ref = dict(path='compatibility/rc/main-current-focus-traps-archive-reader-v1.json',
+                sha256='1aa39614e076b1c8b00096aa5d6d810ea873f98704457c398d24aedd4306837b',bytes=2031)
+            focus_traps_owner_ref = dict(path='compatibility/rc/main-current-focus-traps-owner-v1.json',
+                sha256='302c5119b2258f31bce78e7d1bb3da571f1a438f7a09acc9d1aec97395736ef3',bytes=1226)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -883,8 +889,28 @@ class CurrentSassToolReferences:
                   'scripts/inventory-rc-acceptance-source-successor.mjs'],
                  ['tests/inventory_rc_acceptance_successor_probe.mjs'],
                 ]),
+                (focus_traps_ref,'main current focus-trap source inventory transition',[
+                 ['testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs'],
+                 ['scripts/focus-traps-native-run.mjs'],
+                 ['compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json',
+                  'compatibility/f10/disposition-ledger/ledger.json',
+                  'scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py',
+                  'scripts/upstream-focus-traps-evidence.mjs','scripts/upstream-individual-evidence-scope.mjs',
+                  'scripts/upstream-inherited-execution-evidence.mjs'],
+                ]),
+                (focus_traps_archive_ref,'main current focus-trap archive reader source transition',[
+                 ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v4.json',
+                  'scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs'],
+                ]),
+                (focus_traps_owner_ref,'main current focus-trap inventory owner transition',[
+                 ['scripts/current-inventory-source-subject.mjs'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v4.json',
+                'scripts/focus-traps-native-run.mjs','scripts/upstream-focus-traps-evidence.mjs',
+                'testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v3.json',
                 'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json',
                 'scripts/key-manager-native-run.mjs',

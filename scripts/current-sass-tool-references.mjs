@@ -322,6 +322,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const keyManagerSignalsOwnerRef={path:'compatibility/rc/main-current-key-manager-signals-owner-v1.json',sha256:'c68cf1fecb31b194a7b9cd0825bb31c625a44994da6bb1913eb614d61f5ec754',bytes:1235};
   const archiveReaderRef={path:'compatibility/rc/main-current-archive-reader-source-v1.json',
    sha256:'0f30151deb9394ca24fb1873b02c59d6323bf2161c0f9f4e406d709b1aef99b7',bytes:2195};
+  const focusTrapsRef={path:'compatibility/rc/main-current-focus-traps-readers-v1.json',
+   sha256:'6625460a20c4b68d09b66ae305bec8bf205ba8f7d4e71b980c56c74b8a5d522d',bytes:5126};
+  const focusTrapsArchiveRef={path:'compatibility/rc/main-current-focus-traps-archive-reader-v1.json',
+   sha256:'1aa39614e076b1c8b00096aa5d6d810ea873f98704457c398d24aedd4306837b',bytes:2031};
+  const focusTrapsOwnerRef={path:'compatibility/rc/main-current-focus-traps-owner-v1.json',
+   sha256:'302c5119b2258f31bce78e7d1bb3da571f1a438f7a09acc9d1aec97395736ef3',bytes:1226};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -810,8 +816,28 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/inventory-rc-acceptance-source-successor.mjs'],
     ['tests/inventory_rc_acceptance_successor_probe.mjs'],
    ]],
+   [focusTrapsRef,'main current focus-trap source inventory transition',[
+    ['testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs'],
+    ['scripts/focus-traps-native-run.mjs'],
+    ['compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+     'scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py',
+     'scripts/upstream-focus-traps-evidence.mjs','scripts/upstream-individual-evidence-scope.mjs',
+     'scripts/upstream-inherited-execution-evidence.mjs'],
+   ]],
+   [focusTrapsArchiveRef,'main current focus-trap archive reader source transition',[
+    ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v4.json',
+     'scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs'],
+   ]],
+   [focusTrapsOwnerRef,'main current focus-trap inventory owner transition',[
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v4.json',
+   'scripts/focus-traps-native-run.mjs','scripts/upstream-focus-traps-evidence.mjs',
+   'testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v3.json',
    'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json',
    'scripts/key-manager-native-run.mjs',
@@ -967,7 +993,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
-    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef].includes(ref)){
+    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
