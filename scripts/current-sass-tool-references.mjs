@@ -393,6 +393,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ...[1,2,3,4].map(index=>'compatibility/rc/qualification/api-dialog-inert-focus-v1/prior-'+index+'.gz'),
    'compatibility/rc/qualification/api-dialog-inert-focus-v1/transition.json','scripts/api-dialog-inert-focus-image.mjs',
   ];
+  const apiDialogInertOwnerRef={path:'compatibility/rc/main-current-api-dialog-inert-owner-v1.json',
+   sha256:'feb3a870776c88377515cd81d12c5e407b2889a2f74fc330d4f36a327f380b18',bytes:1085};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1154,6 +1156,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     [...apiDialogInertAdditions,'scripts/api-combined-d70-image.mjs',
      'scripts/api-dialog-close-aria-image.mjs','scripts/api-dialog-service-mode-context.mjs',
      'scripts/api-focus-portal-combined-image.mjs','scripts/api-form-field-peer-state-image.mjs'].sort(),
+   ]],
+   [apiDialogInertOwnerRef,'main current packed Dialog focus factory source transition',[
+    ['scripts/api-owned-dialog-focus-context.mjs'],
    ]],
   ];
   const additions=new Set([

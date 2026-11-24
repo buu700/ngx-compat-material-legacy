@@ -463,6 +463,8 @@ class CurrentSassToolReferences:
                 *('compatibility/rc/qualification/api-dialog-inert-focus-v1/prior-' + str(index) + '.gz' for index in (1, 2, 3, 4)),
                 'compatibility/rc/qualification/api-dialog-inert-focus-v1/transition.json', 'scripts/api-dialog-inert-focus-image.mjs',
             ]
+            api_dialog_inert_owner_ref = dict(path='compatibility/rc/main-current-api-dialog-inert-owner-v1.json',
+                sha256='feb3a870776c88377515cd81d12c5e407b2889a2f74fc330d4f36a327f380b18', bytes=1085)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1230,6 +1232,9 @@ class CurrentSassToolReferences:
                  sorted([*api_dialog_inert_additions, 'scripts/api-combined-d70-image.mjs',
                   'scripts/api-dialog-close-aria-image.mjs', 'scripts/api-dialog-service-mode-context.mjs',
                   'scripts/api-focus-portal-combined-image.mjs', 'scripts/api-form-field-peer-state-image.mjs']),
+                ]),
+                (api_dialog_inert_owner_ref, 'main current packed Dialog focus factory source transition', [
+                 ['scripts/api-owned-dialog-focus-context.mjs'],
                 ]),
             )
             additions = {
