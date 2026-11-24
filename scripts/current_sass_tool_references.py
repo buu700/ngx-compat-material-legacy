@@ -440,6 +440,8 @@ class CurrentSassToolReferences:
                 sha256='659061faea00e0c06e86906160267b47cb9fedb9f86c354d2013f85fbc6e23d5', bytes=2992)
             runtime_tool_readers_ref = dict(path='compatibility/rc/main-current-registered-runtime-tool-readers-v1.json',
                 sha256='179a5e521479965bf8084a730e7630326c1e8d3583bd9d7ffb2ac7590eb589a0', bytes=2929)
+            sass_dialog_authored_readers_ref = dict(path='compatibility/rc/main-current-sass-inspection-dialog-authored-readers-v1.json',
+                sha256='7cba2e270b7c3e01d2854ada9aaec329eef8da0ba25826b697071b7da90b6f76', bytes=3744)
             runtime_tool_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-tool-source-v1.json'
                 for name in ('owned-style-behavior-v2', 'registered-runtime-bindings-v1',
@@ -1157,6 +1159,12 @@ class CurrentSassToolReferences:
                 ]),
                 (runtime_tool_readers_ref, 'main current registered runtime tool source transitions', [
                  [*runtime_tool_reviews, 'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
+                (sass_dialog_authored_readers_ref, 'main current Sass inspection Dialog authored reader transitions', [
+                 ['scripts/current-authored-tab-source-successor.mjs', 'scripts/historical-repair-live-source-successor.mjs',
+                  'tests/current_authored_tab_source_successor_probe.mjs'],
+                 ['scripts/historical-repair-live-source-successor.mjs'],
+                 ['scripts/current-inventory-source-subject.mjs'],
                 ]),
             )
             additions = {
