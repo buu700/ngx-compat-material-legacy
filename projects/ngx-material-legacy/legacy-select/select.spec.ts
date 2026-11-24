@@ -27,6 +27,7 @@ import {
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DebugElement,
   OnInit,
@@ -146,6 +147,8 @@ describe('MatSelect', () => {
       const originalPanelId = panel.id;
       expect(modal.getAttribute('aria-owns')).toBe(`consumer-reference ${originalPanelId}`);
       select.id = 'changed-select-id';
+      fixture.debugElement.query(By.directive(MatLegacySelect))
+        .injector.get(ChangeDetectorRef).markForCheck();
       fixture.detectChanges();
       expect(panel.id).toBe('changed-select-id-panel');
       expect(modal.getAttribute('aria-owns')).toBe('consumer-reference changed-select-id-panel');
