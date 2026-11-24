@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,realpathSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {types} from 'node:util';
+import {isDeepStrictEqual,types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 const SELF='scripts/current-authored-tab-source-successor.mjs',image=readFileSync(fileURLToPath(import.meta.url));
@@ -152,18 +152,47 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const inertBaseline=inertUpdates.find(row=>row.path===animation.baseline.path);
  const inertReview=inertUpdates.find(row=>row.path==='compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json').after;
  assert.deepEqual(inertBaseline.before,animation.baseline.after);
- for(const transition of [inertRoster,inertBaseline]){
-  check(git(['show',inertParent+':'+transition.path]),transition.before);
-  const committed=git(['show',inertCommit+':'+transition.path]);
-  check(committed,transition.after);
-  assert.ok(equal(physical(transition.path),committed));
+ check(git(['show',inertParent+':'+path]),inertRoster.before);
+ const inertRosterBytes=git(['show',inertCommit+':'+path]);
+ check(inertRosterBytes,inertRoster.after);
+ check(git(['show',inertParent+':'+inertBaseline.path]),inertBaseline.before);
+ check(git(['show',inertCommit+':'+inertBaseline.path]),inertBaseline.after);
+ check(physical(inertBaseline.path),inertBaseline.after);
+ const modalPacketRef={path:'compatibility/rc/main-current-select-modal-authored-source-v1.json',
+  sha256:'d4715c708f222828e16a033e0c1d2d80b51a918da0ff7f9a072e2f9549b03ff7',bytes:4139};
+ const modalPacketBytes=physical(modalPacketRef.path);
+ check(modalPacketBytes,modalPacketRef);
+ const modalPacket=JSON.parse(modalPacketBytes);
+ assert.equal(modalPacket.role,'main current Select and retained authored review transitions');
+ assert.equal(modalPacket.line,'main');
+ assert.equal(modalPacket.source_scope_only,true);
+ assert.equal(modalPacket.artifact_or_audit_admission_granted,false);
+ const {parent:modalParent,commit:modalCommit,updates:modalUpdates}=modalPacket.steps[0];
+ assert.equal(git(['rev-list','--parents','-n','1',modalCommit]).toString().trim(),modalCommit+' '+modalParent);
+ const modalRoster=modalUpdates.find(row=>row.path===path);
+ const modalReview=modalUpdates.find(row=>row.path==='compatibility/f10/authored-use-reviews/select-modal-ownership-current-v1.json').after;
+ const modalSourceProof=modalUpdates.find(row=>row.path==='compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json').after;
+ assert.deepEqual(modalRoster.before,inertRoster.after);
+ assert.ok(equal(git(['show',modalParent+':'+path]),inertRosterBytes));
+ for(const ref of [modalRoster.after,modalReview,modalSourceProof]){
+  check(git(['show',modalCommit+':'+ref.path]),ref);
+  check(physical(ref.path),ref);
  }
+ const modalSource=JSON.parse(physical(modalSourceProof.path));
+ assert.deepEqual(modalSource.source_before,select.source);
+ const selectPath=select.source.path;
+ const selectCommit=modalSource.source_commit;
+ check(git(['show',selectCommit+'^:'+selectPath]),select.source);
+ check(git(['show',selectCommit+':'+selectPath]),modalSource.source_after);
+ check(physical(selectPath),modalSource.source_after);
+ assert.deepEqual(git(['log','--format=%H','--reverse',select.transition.commit+'..HEAD','--',selectPath])
+  .toString().trim().split('\n'),[selectCommit]);
  const inertReviewBytes=git(['show',inertCommit+':'+inertReview.path]);
  check(inertReviewBytes,inertReview);
  assert.ok(equal(physical(inertReview.path),inertReviewBytes));
  assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
   [...commits.map(([, id]) => id), TOOLTIP_SNAPSHOT.commit, COMMON_MODULE_SNAPSHOT.commit,
-   FORM_FIELD_SNAPSHOT.commit,AUTOCOMPLETE_SNAPSHOT.commit,'5d65d87382e933b3a89f2e3d6bb7bb619a087d6e',inertCommit].join('\n'));
+   FORM_FIELD_SNAPSHOT.commit,AUTOCOMPLETE_SNAPSHOT.commit,'5d65d87382e933b3a89f2e3d6bb7bb619a087d6e',inertCommit,modalCommit].join('\n'));
  const priorBytes = git(['show', select.transition.parent + ':' + path]);
  check(priorBytes, select.transition.before);
  const selectBytes = git(['show', select.transition.commit + ':' + path]);
@@ -186,7 +215,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  for (const ref of [select.source, select.review]) {
   const committed = git(['show', select.transition.commit + ':' + ref.path]);
   check(committed, ref);
-  assert.ok(equal(physical(ref.path), committed));
+  if(ref.path===select.review.path)check(physical(ref.path),ref);
  }
  const review = JSON.parse(physical(select.review.path));
  assert.equal(review.status, 'reviewed');
@@ -600,8 +629,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  assert.equal(inertProof.line,'main');
  assert.equal(inertProof.product_commit,productStep.commit);
  assert.deepEqual(inertProof.source_changes,productRefs);
- const CURRENT=inertRoster.after;
- const finalRoster=JSON.parse(physical(path));
+ const finalRoster=JSON.parse(inertRosterBytes);
  const priorRoles=new Map(liveRoster.symbol_uses.map(row=>[roleKey(row),row]));
  const updatedRoles=new Map(finalRoster.symbol_uses.map(row=>[roleKey(row),row]));
  assert.equal(priorRoles.size,344);
@@ -650,6 +678,38 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
   current_uses:liveRoster.current_uses,symbol_use_count:liveRoster.symbol_use_count,
   live_symbol_use_count:liveRoster.live_symbol_use_count,source_snapshot_history:liveRoster.source_snapshot_history},liveRoster);
 
+ const CURRENT=modalRoster.after;
+ const currentModalRoster=JSON.parse(physical(path));
+ const modalDecisions=new Map(JSON.parse(physical(modalReview.path)).reviews.map(row=>[roleKey(row),row]));
+ const changedSelectRoles=[];
+ for(const [index,row] of currentModalRoster.symbol_uses.entries()){
+  const prior=finalRoster.symbol_uses[index];
+  assert.equal(roleKey(row),roleKey(prior));
+  if(isDeepStrictEqual(row,prior))continue;
+  changedSelectRoles.push([row.module,row.symbol]);
+  assert.equal('projects/ngx-material-legacy/'+row.file,selectPath);
+  assert.deepEqual(row.source_review,modalReview);
+  assert.equal(row.candidate_source_sha256,modalSource.source_after.sha256);
+  const decision=modalDecisions.get(roleKey(row));
+  assert.equal(decision.candidate_source_sha256,row.candidate_source_sha256);
+  const {source_review_history,...identity}=row;
+  assert.deepEqual(source_review_history.slice(0,-1),prior.source_review_history??[]);
+  assert.deepEqual(source_review_history.at(-1).prior_source_review,prior.source_review);
+  const normalized={...identity,source_review:prior.source_review,candidate_source_sha256:prior.candidate_source_sha256};
+  if(Object.hasOwn(prior,'source_review_history'))normalized.source_review_history=prior.source_review_history;
+  assert.deepEqual(normalized,prior);
+ }
+ assert.deepEqual(changedSelectRoles,[['@angular/cdk/keycodes','ESCAPE'],['@angular/core','AfterViewInit'],
+  ['@angular/core','Injector'],['@angular/material/select','MAT_SELECT_CONFIG'],['@angular/core','signal']]);
+ assert.deepEqual(currentModalRoster.source_snapshot_history.slice(0,-1),finalRoster.source_snapshot_history);
+ const modalSnapshot=currentModalRoster.source_snapshot_history.at(-1);
+ assert.equal(modalSnapshot.ledger_sha256,inertRoster.after.sha256);
+ assert.equal(modalSnapshot.source_population_sha256,finalRoster.current_source_population_sha256);
+ assert.equal(modalSnapshot.symbol_use_count,finalRoster.symbol_use_count);
+ assert.deepEqual({...currentModalRoster,symbol_uses:finalRoster.symbol_uses,
+  source_snapshot_history:finalRoster.source_snapshot_history,
+  current_source_population_sha256:finalRoster.current_source_population_sha256},finalRoster);
+
  const olderBaseline=git(['show',inertParent+':'+inertBaseline.path]);
  const formerFocus='c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1';
  const focusSource="current.source_files.find(m=>m.path==='projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts')?.sha256";
@@ -684,11 +744,12 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  for(const [file,beforeSha,afterSha,beforeText,afterText]of edits){const before=git(['show',typeParent+':'+file]),after=git(['show',typeCommit+':'+file]);assert.equal(hash(before),beforeSha);assert.equal(hash(after),afterSha);const text=before.toString();assert.equal(text.split(beforeText).length,2);assert.ok(Buffer.from(text.replace(beforeText,afterText)).equals(after));assert.ok(physical(file).equals(after));}
  const references = new Map();
  for (const ref of [{path: SELF, sha256: hash(image), bytes: image.length}, CURRENT, CONTINUATION,
-  SELECT_CONTINUATION, select.source, select.review, ANIMATION_CONTINUATION, ...animationSupport,
+  SELECT_CONTINUATION, modalSource.source_after, select.review, ANIMATION_CONTINUATION, ...animationSupport,
   CONTEXT_CONTINUATION, ...contextSupport, WITNESS_CONTINUATION, ...witnessSupport, TOOLTIP_PRODUCT,
   tooltipSource.after, COMMON_MODULE_REVIEW, COMMON_MODULE_SOURCE, FORM_FIELD_REVIEW, FORM_FIELD_RUNTIME,
   AUTOCOMPLETE_REVIEW,AUTOCOMPLETE_SOURCE,...autoBound,
   LIVE_REVIEW_CONTINUATION,...liveEvidence,DIALOG_INERT_REVIEW,inertReview,inertBaseline.after,...productRefs,
+  modalPacketRef,modalReview,modalSourceProof,
   ...formSource.bound, ...support]) {
   if (references.has(ref.path)) assert.deepEqual(references.get(ref.path), ref);
   else references.set(ref.path, {...ref});
@@ -699,7 +760,7 @@ export function currentAuthoredTabSourceSuccessor({root,read=p=>readEvidenceMemb
  const qualify=ref=>transaction(root,()=>{
   assert.ok(ref&&typeof ref==='object'&&!types.isProxy(ref)&&Object.getPrototypeOf(ref)===Object.prototype);
   const fields=Object.getOwnPropertyDescriptors(ref),keys=Reflect.ownKeys(fields);assert.ok(keys.every(k=>typeof k==='string'));assert.deepEqual(keys.sort(),Object.hasOwn(fields,'bytes')?['bytes','path','sha256']:['path','sha256']);for(const field of Object.values(fields))assert.ok(Object.hasOwn(field,'value')&&field.enumerable);
-  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,commonRef,formRef,autoRef,liveRef,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
+  if(fields.path.value!==path)return null;const prior=[BEFORE,AFTER,...rosterTransitions.map(row=>row.after),tooltipRosterRef,commonRef,formRef,autoRef,liveRef,inertRoster.after,CURRENT].find(r=>r.sha256===fields.sha256.value);assert.ok(prior,'unknown authored tab source identity');if(fields.bytes)assert.equal(fields.bytes.value,prior.bytes);consume();assert.deepEqual(Object.getOwnPropertyDescriptors(ref),fields,'authored tab reference changed during callback');return {path,sha256:CURRENT.sha256,...(fields.bytes?{bytes:CURRENT.bytes}:{})};
  });
  consume();return {before:{...BEFORE},after:{...CURRENT},bound:structuredClone(bound),assertCurrent,qualify,
   retirementCheckTransition: structuredClone(animation.baseline),

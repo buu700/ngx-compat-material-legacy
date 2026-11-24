@@ -54,12 +54,13 @@ const members=new Map([
  ['compatibility/rc/overlay-inherited-hunk-accountability.json','3241e714a8758583f6fe70231de5df5c49034834850ed69ff67b069c27fb8f8e'],
  ['compatibility/rc/overlay-inherited-deps-main.json','ddaada5e1426b6b0025a23a9f21a90bd8b56a84f475bdf0d29d712402a0fb54e'],
  ['compatibility/rc/main-overlay-current-owned-caller-source-v1.json','444d8f2240f9520215ad6385f53b143d90ec7ec3595a02729c81d701b52c4f33'],
+ ['compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json','efdfd9a4d5a52f11c9959702bfd8448a595f01e7a6053c4d623e11ec310f1eed'],
  ['scripts/overlay-inherited-native-run.mjs','a47057faee42f40be9e679ba949ab5f85d6e9b1c9ca5ac5c2b1e9cf06b20da99'],
  ['scripts/overlay-inherited-browser.mjs','8719f90c0c9df68f75f1ce1b2e53d87199897f0ea4142a82195c0de403277df4'],
  ['testing/overlay-inherited/consumer.ts','c47adebd574a387e1177109f2bb1bb569e0b11b25c65fc9f25b4f9d6c58948be'],
  ['testing/overlay-inherited/contracts-fixture.mjs','a3174b2536a224bf3754af6a96a5f6c648e221ac14ceba847fc4f35d8715870c'],
  ['projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts','129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9'],
- ['projects/ngx-material-legacy/legacy-select/internal/select-base.ts','66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00'],
+ ['projects/ngx-material-legacy/legacy-select/internal/select-base.ts','3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de'],
  ['projects/ngx-material-legacy/legacy-select/select.html','9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2'],
  ['scripts/upstream-packed-run-evidence.mjs','4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac'],
 ]);
@@ -100,12 +101,30 @@ function verifyCurrentCallers(root){
   GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'};
  const git=(...args)=>execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env});
  git('merge-base','--is-ancestor',packet.checked_source,'HEAD');
+ const selectContinuation=JSON.parse(readEvidenceMember(root,
+  'compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json'));
+ demand(selectContinuation.schema_version===1&&selectContinuation.line==='main'&&
+  selectContinuation.source_review_only===true&&selectContinuation.release_admission_granted===false&&
+  selectContinuation.g11_claim==='not-passed','wrong Select modal ownership source review');
  for(const caller of packet.callers){
-  const before=git('show',caller.base+':'+caller.path),current=git('show',packet.checked_source+':'+caller.path);
-  demand(hash(before)===caller.before_sha256&&hash(current)===caller.after_sha256&&
-   caller.after_sha256===members.get(caller.path),'wrong current Overlay caller identities');
+  const before=git('show',caller.base+':'+caller.path),reviewed=git('show',packet.checked_source+':'+caller.path);
+  demand(hash(before)===caller.before_sha256&&hash(reviewed)===caller.after_sha256,'wrong reviewed Overlay caller identities');
+  let expectedCommits=caller.commits;
+  let expectedDigest=caller.after_sha256;
+  if(caller.path===callerPaths[1]){
+   const {source_commit:commit,source_before:prior,source_after:current}=selectContinuation;
+   demand(prior.path===caller.path&&current.path===caller.path&&prior.sha256===caller.after_sha256&&
+    reviewed.length===prior.bytes&&git('show',commit+'^:'+caller.path).equals(reviewed),
+    'wrong Select modal ownership predecessor');
+   const next=git('show',commit+':'+caller.path);
+   demand(hash(next)===current.sha256&&next.length===current.bytes,
+    'wrong Select modal ownership afterimage');
+   expectedCommits=[...expectedCommits,commit];
+   expectedDigest=current.sha256;
+  }
+  demand(expectedDigest===members.get(caller.path),'wrong current Overlay caller identity');
   const history=git('log','--format=%H','--reverse',caller.base+'..HEAD','--',caller.path).toString().trim().split('\n');
-  demand(isDeepStrictEqual(history,caller.commits),'wrong current Overlay caller history');
+  demand(isDeepStrictEqual(history,expectedCommits),'wrong current Overlay caller history');
   const diff=git('diff','--full-index','--no-ext-diff','--no-textconv',caller.base,packet.checked_source,'--',caller.path);
   demand(hash(diff)===caller.full_patch_sha256,'wrong current Overlay caller patch');
  }
