@@ -313,6 +313,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const overlayStructureRef={path:'compatibility/rc/main-current-overlay-structure-readers-v1.json',sha256:'3dc108585ba4654b57295945fdeb27c73bd04a328736dffa79c5451580e9597c',bytes:6373};
   const currentVerifierScopeRef={path:'compatibility/rc/main-current-verifier-scope-readers-v1.json',sha256:'268628f4b008ebdabd0bcbaa4421c0d4ae15d2ec2a9834abc2237941eda1e0cc',bytes:2336};
   const overlayInventoryOwnerRef={path:'compatibility/rc/main-current-overlay-inventory-owner-v1.json',sha256:'025fe57e4222ac9a1247b06b902144ef1096ea9f1508e5a347bb0c0086e6ec61',bytes:1228};
+  const portalLifecycleReaderRef={path:'compatibility/rc/main-current-portal-lifecycle-readers-v1.json',sha256:'1efbb54d450b259ed9f7ead26232a51c112b77309c2288fe771299c561810c6d',bytes:7499};
+  const portalInventoryOwnerRef={path:'compatibility/rc/main-current-portal-inventory-owner-v1.json',sha256:'348c55ebb2006f41493834ce848e9b65f522e5db7b11e60cc86e171351f3ba59',bytes:1928};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -740,8 +742,33 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [overlayInventoryOwnerRef,'main current Overlay and Sass inventory owner transition',[
     ['scripts/current-inventory-source-subject.mjs'],
    ]],
+   [portalLifecycleReaderRef,'main current Portal lifecycle source inventory transition',[
+    ['scripts/portal-lifecycle-native-run.mjs',
+     'testing/portal-inherited/lifecycle-assertions.mjs',
+     'testing/portal-inherited/lifecycle-consumer.mjs'],
+    ['testing/portal-inherited/lifecycle-assertions.mjs',
+     'testing/portal-inherited/lifecycle-consumer.mjs'],
+    ['scripts/portal-lifecycle-native-run.mjs',
+     'testing/portal-inherited/lifecycle-assertions.mjs'],
+    ['compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+     'scripts/check-upstream-audit-disposition.mjs',
+     'scripts/rc_acceptance.py',
+     'scripts/upstream-individual-evidence-scope.mjs',
+     'scripts/upstream-inherited-execution-evidence.mjs',
+     'scripts/upstream-portal-lifecycle-evidence.mjs'],
+   ]],
+   [portalInventoryOwnerRef,'main current Portal inventory owner and module import transition',[
+    ['scripts/current-inventory-source-subject.mjs'],
+    ['scripts/upstream-portal-lifecycle-evidence.mjs'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json',
+   'scripts/portal-lifecycle-native-run.mjs',
+   'scripts/upstream-portal-lifecycle-evidence.mjs',
+   'testing/portal-inherited/lifecycle-assertions.mjs',
+   'testing/portal-inherited/lifecycle-consumer.mjs',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json',
    'scripts/overlay-structure-native-run.mjs',
    'scripts/upstream-overlay-structure-evidence.mjs',
@@ -878,7 +905,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    }
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
-    dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef].includes(ref)){
+    dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
