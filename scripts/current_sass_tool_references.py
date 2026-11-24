@@ -380,6 +380,7 @@ class CurrentSassToolReferences:
             tab_list_contracts_ref = dict(path='compatibility/rc/main-current-tab-list-public-contracts-readers-v1.json',sha256='cffd33422e95eddb98ec6008c13c1de0505e5b9e0b10cb4c2f5b8f8c363c291b',bytes=3580)
             paginator_contracts_ref = dict(path='compatibility/rc/main-current-paginator-public-contracts-readers-v1.json',sha256='742bdb3788bd7929fccb4afda0ec6711adea80d9ac1bff250d8fdc7126c06b72',bytes=2599)
             native_theme_scope_ref = dict(path='compatibility/rc/main-current-native-theme-scope-readers-v1.json',sha256='d386d706fb1511f45b363fa8d7a84839586a782e4a86d39777b512e3c2171aad',bytes=4462)
+            overlay_structure_ref = dict(path='compatibility/rc/main-current-overlay-structure-readers-v1.json',sha256='3dc108585ba4654b57295945fdeb27c73bd04a328736dffa79c5451580e9597c',bytes=6373)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -788,8 +789,27 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/f6e85844a0f5c033763b30276bf5525e8330417a.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (overlay_structure_ref,'main current Overlay structure source inventory transition',[
+                    ['scripts/overlay-structure-native-run.mjs',
+                     'testing/overlay-inherited/structure-assertions.mjs',
+                     'testing/overlay-inherited/structure-consumer.mjs'],
+                    ['scripts/check-upstream-audit-disposition.mjs',
+                     'scripts/overlay-structure-native-run.mjs',
+                     'scripts/rc_acceptance.py',
+                     'scripts/upstream-individual-evidence-scope.mjs',
+                     'scripts/upstream-inherited-execution-evidence.mjs',
+                     'scripts/upstream-overlay-structure-evidence.mjs'],
+                    ['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                    ['scripts/rc_acceptance.py'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json',
+                'scripts/overlay-structure-native-run.mjs',
+                'scripts/upstream-overlay-structure-evidence.mjs',
+                'testing/overlay-inherited/structure-assertions.mjs',
+                'testing/overlay-inherited/structure-consumer.mjs',
                 'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/20ac2b2bd8bf551c6efccd149c21280df18cc31b.json',
                 'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/28f2763f96427239514b03a87ad6543c7bf1ce98.json',
                 'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/3f7d2778fb0cae09a49802102ad6c994984ddb93.json',
