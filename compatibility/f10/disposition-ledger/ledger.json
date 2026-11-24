@@ -15128,34 +15128,126 @@
       "bucket": "behavior-semantic",
       "subject": "Revert \"fix(material/form-field): outline label position (#29123)\" (#29132)",
       "final_disposition": "already-adapted",
-      "reason": "The patch restores the form-field attachment check that accepts any root other than the element and falls back to document.contains. The owned check already does that.",
+      "reason": "This reverts eb22e2e85fc0 and restores the broad getRootNode test plus the older fallback. The original Material 16 method and both checked modern peers have the same method body as the owned legacy implementation.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "The owned check already does that",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "335d52f5a98a300d1a9843c2581c194777ad3c19b16cb6f6671242081f9c1fa5",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "files": [
         "src/material/form-field/form-field.ts"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          }
+        ],
+        "diff_sha256": "335d52f5a98a300d1a9843c2581c194777ad3c19b16cb6f6671242081f9c1fa5",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This reverts eb22e2e85fc0 and restores the broad getRootNode test plus the older fallback. The original Material 16 method and both checked modern peers have the same method body as the owned legacy implementation."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "6951c19416386f100a0962fad1944f175204ecf259ed5fb8b5767ff157625555"
+        }
+      ]
     },
     {
       "sha": "5b52082f1d6c380ffa21c9edb7ff09c96856f9f4",
       "bucket": "behavior-semantic",
       "subject": "Revert \"fix(material/form-field): outline label position (#29138)\" (#29282)",
       "final_disposition": "already-adapted",
-      "reason": "The revert restores the attachment check that accepts any root other than the element and falls back to document.contains. The owned method already matches that check. Nothing was changed.",
+      "reason": "This reverts 6318f24d5757, removing its offsetParent requirement and cached shadow-root lookup. The resulting attachment method is the one retained in the legacy field and in both checked peers.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "The owned method already matches that check",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "18ada0a665fb2e843a91bebebe1a625708f46f4e7ae821eccaf24ebe5400d0f8",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "files": [
         "src/material/form-field/form-field.ts"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          }
+        ],
+        "diff_sha256": "18ada0a665fb2e843a91bebebe1a625708f46f4e7ae821eccaf24ebe5400d0f8",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This reverts 6318f24d5757, removing its offsetParent requirement and cached shadow-root lookup. The resulting attachment method is the one retained in the legacy field and in both checked peers."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "3583af4ab4aa434617453db374f9017369066539048b49319457af9f682ba873"
+        }
+      ]
     },
     {
       "sha": "aa17c2d128c6a2e6a9a5b4b0f943b7b792ac5bea",
@@ -68427,37 +68519,129 @@
       "sha": "eb22e2e85fc007c6357067a2fcf57cb54283f8d5",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): outline label position (#29123)",
-      "final_disposition": "already-adapted",
-      "reason": "_isAttachedToDOM requires the root to be the document or the host shadow root.",
+      "final_disposition": "do-not-adopt",
+      "reason": "This temporarily limited attachment to document or the closest shadow root. The full patch was reverted. The owned legacy method retains the original attachment semantics, while checking the actual dimensions separately before measuring a notch.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/form-field/form-field.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts _isAttachedToDOM",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "2e557e627fd5a8a968037a06c6f32c7f5d5fd92cf2acc4a3fa722f27d565fdc2",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": false,
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          }
+        ],
+        "diff_sha256": "2e557e627fd5a8a968037a06c6f32c7f5d5fd92cf2acc4a3fa722f27d565fdc2",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This temporarily limited attachment to document or the closest shadow root. The full patch was reverted. The owned legacy method retains the original attachment semantics, while checking the actual dimensions separately before measuring a notch."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "8cfc578aca9315f3081b40cecd9434af396cb2f32604dd87b0c5f9ed4ecccec8"
+        }
+      ]
     },
     {
       "sha": "6318f24d57572b9aeb1da9b4556030fd38efad8a",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): outline label position (#29138)",
-      "final_disposition": "already-adapted",
-      "reason": "Attachment also requires a visible offsetParent in the light DOM and caches the shadow root.",
+      "final_disposition": "do-not-adopt",
+      "reason": "This adds visible offsetParent in the document and a cached shadow-root check. The full patch was reverted. The owned legacy method retains the original attachment semantics and defers measurement when its container has zero dimensions.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/form-field/form-field.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts _resolveShadowRoot",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "12d6fc94a6699f8e5b4038841518ea65f48a5e0da9087b257ac9f8a29b56f3e8",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "batch_id": "product-adapt-priority-2026-10-01-j",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": false,
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          }
+        ],
+        "diff_sha256": "12d6fc94a6699f8e5b4038841518ea65f48a5e0da9087b257ac9f8a29b56f3e8",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This adds visible offsetParent in the document and a cached shadow-root check. The full patch was reverted. The owned legacy method retains the original attachment semantics and defers measurement when its container has zero dimensions."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "5cfb2ee3c69fdafc0eb7e7a3c4967a1e9f7281d7641d302264eafdf8401d98fb"
+        }
+      ]
     },
     {
       "sha": "13aef8cf87409a706f3634caa75d5b04505a8ec9",
@@ -71049,54 +71233,224 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): update state if control changes (#29573)",
       "final_disposition": "already-adapted",
-      "reason": "Form field reinitializes subscriptions and type class when projected control changes.",
+      "reason": "The legacy field reinitializes owned state and value subscriptions when the projected control changes, removes the old control type class, and attaches the new one. A native form switched from Input to Select and verified description ownership and teardown.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/form-field/form-field.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts _initializeControl on control swap",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "7f5a2cc9606a7129cfa1ebfbbeef1db0610c9065bc1ebc4e950125d72cf0472d",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ],
+        "diff_sha256": "7f5a2cc9606a7129cfa1ebfbbeef1db0610c9065bc1ebc4e950125d72cf0472d",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy field reinitializes owned state and value subscriptions when the projected control changes, removes the old control type class, and attaches the new one. A native form switched from Input to Select and verified description ownership and teardown."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "fd2e8f5536e76a363b9939e6128a93a15c96aef615b3e27fd5049df6473b20d3"
+        }
+      ]
     },
     {
       "sha": "d62c23629208f50620fccd1b5dc33f64f1df0a10",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): avoid touching the DOM on each state change",
-      "final_disposition": "already-adapted",
-      "reason": "aria-describedby sync runs only when errorState or userAriaDescribedBy changes.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The modern change reads error state and user description in pairwise state notifications and only updates when one changes. A legacy state notification also needs to refresh a changed hint or error ID with these two values constant. The native fixture observed one write on an unchanged notification, then refreshed the ID while preserving the externally authored description. Legacy Input still inherits the peer method that writes the final ID list.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/form-field/form-field.ts"
+        "src/material/form-field/form-field.ts",
+        "src/material/input/input.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts _describedByChanges filter",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "5451594b1ed7c19494e7579bf3a16386a2aff2896dba42852cf3e1e50bc82d25",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": false,
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ],
+        "diff_sha256": "5451594b1ed7c19494e7579bf3a16386a2aff2896dba42852cf3e1e50bc82d25",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change reads error state and user description in pairwise state notifications and only updates when one changes. A legacy state notification also needs to refresh a changed hint or error ID with these two values constant. The native fixture observed one write on an unchanged notification, then refreshed the ID while preserving the externally authored description. Legacy Input still inherits the peer method that writes the final ID list."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "057241b8035066524934ac6eab3553a064214e9e06b85fdb66753d3f33fb7ddf"
+        }
+      ]
     },
     {
       "sha": "cdb15925494fa83bf1e4033b49e42d6649e43deb",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): trigger CD when form (#30395)",
       "final_disposition": "already-adapted",
-      "reason": "Form field markForCheck when control validator function identity changes.",
+      "reason": "The legacy field marks for check when its form validator identity changes and resets the stored validator when control ownership shifts. The required marker responded to removing and restoring a validator and to replacing the FormControl.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/form-field/form-field.ts"
+        "src/material/form-field/form-field.ts",
+        "src/material/input/input.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts _previousControlValidatorFn",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json",
+      "source_check": {
+        "kind": "individual-current-complete-original-source-review",
+        "diff_sha256": "494bdf044bd82dd26deba10e5bacadbd70f3824187de61a97898ef6e51a80480",
+        "evidence_report_sha256": "a6e005ad600329cd1d9c21f8173014a90fbeaaa89369141fae1305641f155dac"
+      },
       "batch_id": "product-adapt-residual-2026-10-01-k",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/public-api.ts",
+            "sha256": "38fe158ff0be71cc9fbbb4804eddbfe3dfcedee0f33882215c6044482f94d4a3",
+            "bytes": 1375
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ],
+        "diff_sha256": "494bdf044bd82dd26deba10e5bacadbd70f3824187de61a97898ef6e51a80480",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy field marks for check when its form validator identity changes and resets the stored validator when control ownership shifts. The required marker responded to removing and restoring a validator and to replacing the FormControl."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f2d2130aa652dbaff166347b42454ea1e204d60b",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+          "source_entry_sha256": "5c6adf7ad1de575bf8b3e96092ce6ed0f7ee200339cc2ac9dca8352ea98996ed"
+        }
+      ]
     },
     {
       "sha": "a5aade2df3a34532924365c3ac797e4b343633f6",
