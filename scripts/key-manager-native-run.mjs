@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {basename, join, relative, resolve, sep} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
@@ -77,29 +77,35 @@ const typePositive = join(stage, 'public-types.mts');
 const typeNegative = join(stage, 'public-types-negative.mts');
 const removedSuppressions = typeSource.toString().replaceAll('@ts-expect-error', 'Expected type error');
 assert.equal(typeSource.toString().split('@ts-expect-error').length - 1, 4);
-symlinkSync(modules, join(stage, 'node_modules'));
 writeFileSync(typePositive, typeSource, {flag: 'wx'});
 writeFileSync(typeNegative, removedSuppressions, {flag: 'wx'});
-const compilerOptions = {strict: true, noEmit: true, module: ts.ModuleKind.NodeNext,
-  target: ts.ScriptTarget.ES2022, types: []};
-const program = ts.createProgram([typePositive], compilerOptions);
-assert.deepEqual(ts.getPreEmitDiagnostics(program), []);
-const negative = ts.createProgram([typeNegative], compilerOptions);
-const diagnostics = ts.getPreEmitDiagnostics(negative).map(problem => {
-  assert.equal(problem.file?.fileName, typeNegative);
-  const {line} = problem.file.getLineAndCharacterOfPosition(problem.start);
-  return {code: problem.code, line: line + 1};
-});
-assert.deepEqual(diagnostics, [
-  {code: 2322, line: 23}, {code: 2345, line: 27}, {code: 2769, line: 29}, {code: 2769, line: 31},
-]);
-const typeInputs = program.getSourceFiles().flatMap(file => {
-  const absolute = realpathSync(file.fileName);
-  return within(absolute, modules)
-    ? [{path: 'node_modules/' + relative(modules, absolute), sha256: fileHash(absolute), absolute}]
-    : [];
-}).sort((a,b) => a.path.localeCompare(b.path));
-assert.ok(typeInputs.some(item => item.path.endsWith('/@angular/cdk/types/a11y.d.ts')));
+const typeModuleLink = join(stage, 'node_modules');
+symlinkSync(modules, typeModuleLink);
+let diagnostics, typeInputs;
+try {
+  const compilerOptions = {strict: true, noEmit: true, module: ts.ModuleKind.NodeNext,
+    target: ts.ScriptTarget.ES2022, types: []};
+  const program = ts.createProgram([typePositive], compilerOptions);
+  assert.deepEqual(ts.getPreEmitDiagnostics(program), []);
+  const negative = ts.createProgram([typeNegative], compilerOptions);
+  diagnostics = ts.getPreEmitDiagnostics(negative).map(problem => {
+    assert.equal(problem.file?.fileName, typeNegative);
+    const {line} = problem.file.getLineAndCharacterOfPosition(problem.start);
+    return {code: problem.code, line: line + 1};
+  });
+  assert.deepEqual(diagnostics, [
+    {code: 2322, line: 23}, {code: 2345, line: 27}, {code: 2769, line: 29}, {code: 2769, line: 31},
+  ]);
+  typeInputs = program.getSourceFiles().flatMap(file => {
+    const absolute = realpathSync(file.fileName);
+    return within(absolute, modules)
+      ? [{path: 'node_modules/' + relative(modules, absolute), sha256: fileHash(absolute), absolute}]
+      : [];
+  }).sort((a,b) => a.path.localeCompare(b.path));
+  assert.ok(typeInputs.some(item => item.path.endsWith('/@angular/cdk/types/a11y.d.ts')));
+} finally {
+  unlinkSync(typeModuleLink);
+}
 const build = await require('esbuild').build({
   absWorkingDir: root,
   entryPoints: [fixtureFile],
