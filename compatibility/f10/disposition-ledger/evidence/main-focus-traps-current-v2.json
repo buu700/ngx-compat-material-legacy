@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "role": "Main inherited CDK focus traps and dialog lifecycle source review",
+  "line": "main",
+  "status": "reviewed",
+  "source_checkpoint": "d66ba4b5f3a4e18cca8872c58a6d46df08d818b7",
+  "asserted_types": {
+    "typescript": "6.0.3",
+    "files": [
+      {
+        "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/a11y.d.ts",
+        "bytes": 22225,
+        "sha256": "d3c1b9be3d42573c4ef2bea969a3749c41bd26f86f89d8a921cdc5ce3ae73be6",
+        "symbols": [
+          {
+            "name": "ConfigurableFocusTrap",
+            "tags": []
+          },
+          {
+            "name": "ConfigurableFocusTrapFactory",
+            "tags": []
+          }
+        ]
+      },
+      {
+        "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/_a11y-module-chunk.d.ts",
+        "bytes": 13740,
+        "sha256": "a0727db98298971c25c5de5796bce82cb139fb339343fdf23df6b14aecbdcd0b",
+        "symbols": [
+          {
+            "name": "FocusTrap",
+            "tags": []
+          },
+          {
+            "name": "FocusTrapFactory",
+            "tags": []
+          }
+        ]
+      }
+    ]
+  },
+  "reviewed_sources": [
+    {
+      "path": "scripts/focus-traps-native-run.mjs",
+      "sha256": "b66bd8e8add0a0a32060d9a832dca343b4339fbe56b40d568de1e51e9b677ee2",
+      "bytes": 10033
+    },
+    {
+      "path": "testing/focus-traps/consumer.mjs",
+      "sha256": "9da4785ab0803569a9d290cbe5206e12b8d6eb2e42c991e74abd2ac8aac95eea",
+      "bytes": 11049
+    },
+    {
+      "path": "testing/focus-traps/assertions.mjs",
+      "sha256": "38cfb9e77ff3dcfef8ce998c03f069aebfd420695fee0968d0528ad23aef0980",
+      "bytes": 4294
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+      "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+      "bytes": 10390
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+      "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+      "bytes": 22147
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+      "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+      "bytes": 5780
+    }
+  ],
+  "reviews": [
+    {
+      "sha": "70d416fe3f04c0088419d64c8f4d7465f80be281",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Removes the two classes’ deprecation and breaking-change tags from implementation docs and the generated public guard. Both published peers export FocusTrap and FocusTrapFactory without unstable tags. The product consumes the public factory and does not provide either class.",
+      "diff_sha256": "847de2beba562201397cf3aa486a815be501b9ec9f76c1fda7f47f94e10fb885",
+      "diff": "diff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex cb7726f8d48d838399fc9a4adc62c13a42bd2875..2b7b62f09335327832478c3f23068f0019c4440e 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -32,9 +32,6 @@ import {InteractivityChecker} from '../interactivity-checker/interactivity-check\n  * This class currently uses a relatively simple approach to focus trapping.\n  * It assumes that the tab order is the same as DOM order, which is not necessarily true.\n  * Things like `tabIndex > 0`, flex `order`, and shadow roots can cause the two to be misaligned.\n- *\n- * @deprecated Use `ConfigurableFocusTrap` instead.\n- * @breaking-change 11.0.0\n  */\n export class FocusTrap {\n   private _startAnchor: HTMLElement | null;\n@@ -368,8 +365,6 @@ export class FocusTrap {\n \n /**\n  * Factory that allows easy instantiation of focus traps.\n- * @deprecated Use `ConfigurableFocusTrapFactory` instead.\n- * @breaking-change 11.0.0\n  */\n @Injectable({providedIn: 'root'})\n export class FocusTrapFactory {\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex c54465c9f897085906713cdc6aa24a288a9aa1e4..2e80c6b97c52eb5e6cb517c0013afdbf1e4df80d 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -217,7 +217,7 @@ export { FocusOptions_2 as FocusOptions }\n // @public (undocumented)\n export type FocusOrigin = 'touch' | 'mouse' | 'keyboard' | 'program' | null;\n \n-// @public @deprecated\n+// @public\n export class FocusTrap {\n     constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, deferAnchors?: boolean);\n     attachAnchors(): boolean;\n@@ -246,7 +246,7 @@ export class FocusTrap {\n     protected toggleAnchors(enabled: boolean): void;\n }\n \n-// @public @deprecated\n+// @public\n export class FocusTrapFactory {\n     constructor(_checker: InteractivityChecker, _ngZone: NgZone, _document: any);\n     create(element: HTMLElement, deferCaptureElements?: boolean): FocusTrap;\n",
+      "upstream_parent": "1fe7c55dcafc24e702a381484a91fcb733af3c87",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "hunks": 2
+        },
+        {
+          "path": "tools/public_api_guard/cdk/a11y.md",
+          "hunks": 2
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "70d416fe3f04c0088419d64c8f4d7465f80be281",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): un-deprecate focus trap (#28768)",
+        "final_disposition": "inherited",
+        "reason": "The patch removes the deprecation from FocusTrap and FocusTrapFactory. The package does not define those classes. The deprecation change was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/focus-trap/focus-trap.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/70d416fe3f04c0088419d64c8f4d7465f80be281.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "847de2beba562201397cf3aa486a815be501b9ec9f76c1fda7f47f94e10fb885",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Removes the two classes’ deprecation and breaking-change tags from implementation docs and the generated public guard. Both published peers export FocusTrap and FocusTrapFactory without unstable tags. The product consumes the public factory and does not provide either class.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/a11y.mjs",
+          "sha256": "664e6e790f99f67c8e730bfd03bcc8d98349d8872b7df720b6f3fe67ef1768e8"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/public-api-without-deprecation"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "02c668cdb196bec0a1ce09e0ab817fd371a4fb8b",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Moves CDK Dialog scheduling into the container and updates native Material change detection when disabling animation. Later changes alter the exact scheduler and remove the original zone-specific sequence. The current CDK, native Material and legacy Dialog observations exercise three distinct production callers.",
+      "diff_sha256": "a5e5f1f6c261d3618b1358b039a5e37514d111dcc6636772965b2d77f9043176",
+      "diff": "diff --git a/src/cdk/dialog/dialog-container.ts b/src/cdk/dialog/dialog-container.ts\nindex 964bca1e4d01999b262fb68bcceca200646cbb66..7e135978c3f50f52be375bdbfc7713cd866e73b1 100644\n--- a/src/cdk/dialog/dialog-container.ts\n+++ b/src/cdk/dialog/dialog-container.ts\n@@ -31,13 +31,16 @@ import {\n   ElementRef,\n   EmbeddedViewRef,\n   Inject,\n+  Injector,\n   NgZone,\n   OnDestroy,\n   Optional,\n   ViewChild,\n   ViewEncapsulation,\n+  afterNextRender,\n   inject,\n } from '@angular/core';\n+import {take} from 'rxjs/operators';\n import {DialogConfig} from './dialog-config';\n \n export function throwDialogContentAlreadyAttachedError() {\n@@ -102,6 +105,8 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n \n   protected readonly _changeDetectorRef = inject(ChangeDetectorRef);\n \n+  private _injector = inject(Injector);\n+\n   constructor(\n     protected _elementRef: ElementRef,\n     protected _focusTrapFactory: FocusTrapFactory,\n@@ -266,13 +271,33 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n         break;\n       case true:\n       case 'first-tabbable':\n-        this._focusTrap?.focusInitialElementWhenReady().then(focusedSuccessfully => {\n-          // If we weren't able to find a focusable element in the dialog, then focus the dialog\n-          // container instead.\n+        const doFocus = () => {\n+          const focusedSuccessfully = this._focusTrap?.focusInitialElement();\n+          // If we weren't able to find a focusable element in the dialog, then focus the\n+          // dialog container instead.\n           if (!focusedSuccessfully) {\n             this._focusDialogContainer();\n           }\n-        });\n+        };\n+\n+        // TODO(mmalerba): Make this behave consistently across zonefull / zoneless.\n+        if (!this._ngZone.isStable) {\n+          // Subscribing `onStable` has slightly different behavior than `afterNextRender`.\n+          // `afterNextRender` does not wait for state changes queued up in a Promise\n+          // to avoid change after checked errors. In most cases we would consider this an\n+          // acceptable behavior change, the dialog at least made its best effort to focus the\n+          // first element. However, this is particularly problematic when combined with the\n+          // current behavior of the mat-radio-group, which adjusts the tabindex of its child\n+          // radios based on the selected value of the group. When the selected value is bound\n+          // via `[(ngModel)]` it hits this \"state change in a promise\" edge-case and can wind up\n+          // putting the focus on a radio button that is not supposed to be eligible to receive\n+          // focus. For now, we side-step this whole sequence of events by continuing to use\n+          // `onStable` in zonefull apps, but it should be noted that zoneless apps can still\n+          // suffer from this issue.\n+          this._ngZone.onStable.pipe(take(1)).subscribe(doFocus);\n+        } else {\n+          afterNextRender(doFocus, {injector: this._injector});\n+        }\n         break;\n       case 'first-heading':\n         this._focusByCssSelector('h1, h2, h3, h4, h5, h6, [role=\"heading\"]');\ndiff --git a/src/cdk/dialog/dialog.spec.ts b/src/cdk/dialog/dialog.spec.ts\nindex 688949e10bf8f6cadb16ea44822e7684a6307041..f3a7b7f95ddad613aab4c8506f02f1be5dd4e84c 100644\n--- a/src/cdk/dialog/dialog.spec.ts\n+++ b/src/cdk/dialog/dialog.spec.ts\n@@ -1,17 +1,19 @@\n+import {Directionality} from '@angular/cdk/bidi';\n+import {A, ESCAPE} from '@angular/cdk/keycodes';\n+import {Overlay, OverlayContainer, ScrollDispatcher} from '@angular/cdk/overlay';\n+import {_supportsShadowDom} from '@angular/cdk/platform';\n import {\n-  ComponentFixture,\n-  fakeAsync,\n-  flushMicrotasks,\n-  TestBed,\n-  tick,\n-  flush,\n-} from '@angular/core/testing';\n+  createKeyboardEvent,\n+  dispatchEvent,\n+  dispatchKeyboardEvent,\n+} from '@angular/cdk/testing/private';\n+import {Location} from '@angular/common';\n+import {SpyLocation} from '@angular/common/testing';\n import {\n   ChangeDetectionStrategy,\n   Component,\n   ComponentRef,\n   Directive,\n-  inject,\n   Inject,\n   InjectionToken,\n   Injector,\n@@ -19,19 +21,17 @@ import {\n   ViewChild,\n   ViewContainerRef,\n   ViewEncapsulation,\n+  inject,\n } from '@angular/core';\n-import {By} from '@angular/platform-browser';\n-import {Location} from '@angular/common';\n-import {SpyLocation} from '@angular/common/testing';\n-import {Directionality} from '@angular/cdk/bidi';\n-import {Overlay, OverlayContainer, ScrollDispatcher} from '@angular/cdk/overlay';\n-import {A, ESCAPE} from '@angular/cdk/keycodes';\n-import {_supportsShadowDom} from '@angular/cdk/platform';\n import {\n-  dispatchKeyboardEvent,\n-  createKeyboardEvent,\n-  dispatchEvent,\n-} from '@angular/cdk/testing/private';\n+  ComponentFixture,\n+  TestBed,\n+  fakeAsync,\n+  flush,\n+  flushMicrotasks,\n+  tick,\n+} from '@angular/core/testing';\n+import {By} from '@angular/platform-browser';\n import {Subject} from 'rxjs';\n import {DIALOG_DATA, Dialog, DialogModule, DialogRef} from './index';\n \n@@ -282,17 +282,20 @@ describe('Dialog', () => {\n     const spy = jasmine.createSpy('backdropClick spy');\n     dialogRef.backdropClick.subscribe(spy);\n     viewContainerFixture.detectChanges();\n+    flush();\n \n     const backdrop = overlayContainerElement.querySelector('.cdk-overlay-backdrop') as HTMLElement;\n \n     backdrop.click();\n     viewContainerFixture.detectChanges();\n+    flush();\n     expect(spy).toHaveBeenCalledTimes(1);\n \n     // Additional clicks after the dialog has closed should not be emitted\n     dialogRef.disableClose = false;\n     backdrop.click();\n     viewContainerFixture.detectChanges();\n+    flush();\n     expect(spy).toHaveBeenCalledTimes(1);\n   }));\n \n@@ -303,6 +306,7 @@ describe('Dialog', () => {\n     dialogRef.keydownEvents.subscribe(spy);\n \n     viewContainerFixture.detectChanges();\n+    flush();\n \n     let backdrop = overlayContainerElement.querySelector('.cdk-overlay-backdrop') as HTMLElement;\n     let container = overlayContainerElement.querySelector('cdk-dialog-container') as HTMLElement;\n@@ -757,9 +761,11 @@ describe('Dialog', () => {\n       fakeAsync(() => {\n         const templateInjectFixture = TestBed.createComponent(TemplateInjectorParentComponent);\n         templateInjectFixture.detectChanges();\n+        flush();\n \n         dialog.open(templateInjectFixture.componentInstance.templateRef);\n         templateInjectFixture.detectChanges();\n+        flush();\n \n         expect(templateInjectFixture.componentInstance.innerComponentValue).toBe(\n           'hello from parent component',\n@@ -840,7 +846,7 @@ describe('Dialog', () => {\n       });\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.tagName)\n         .withContext('Expected first tabbable element (input) in the dialog to be focused.')\n@@ -910,9 +916,8 @@ describe('Dialog', () => {\n \n       let dialogRef = dialog.open(PizzaMsg, {viewContainerRef: testViewContainerRef});\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.id).not.toBe(\n         'dialog-trigger',\n@@ -920,7 +925,6 @@ describe('Dialog', () => {\n       );\n \n       dialogRef.close();\n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n       flush();\n \n@@ -939,18 +943,18 @@ describe('Dialog', () => {\n       viewContainerFixture.destroy();\n       const fixture = TestBed.createComponent(ShadowDomComponent);\n       fixture.detectChanges();\n+      flush();\n       const button = fixture.debugElement.query(By.css('button'))!.nativeElement;\n \n       button.focus();\n \n       const dialogRef = dialog.open(PizzaMsg);\n-      flushMicrotasks();\n       fixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       const spy = spyOn(button, 'focus').and.callThrough();\n       dialogRef.close();\n-      flushMicrotasks();\n+      flush();\n       fixture.detectChanges();\n       tick(500);\n \n@@ -994,7 +998,7 @@ describe('Dialog', () => {\n       dialog.open(DialogWithoutFocusableElements);\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.tagName.toLowerCase())\n         .withContext('Expected dialog container to be focused.')\n@@ -1013,14 +1017,12 @@ describe('Dialog', () => {\n         restoreFocus: false,\n       });\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.id).not.toBe('dialog-trigger');\n \n       dialogRef.close();\n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n       flush();\n \ndiff --git a/src/material/bottom-sheet/bottom-sheet.spec.ts b/src/material/bottom-sheet/bottom-sheet.spec.ts\nindex 036a752c0b25f4ccc3c287e3b07d57cf68f153c1..cce2c2dc6bffb3a979e9630d3996a357a1a5f094 100644\n--- a/src/material/bottom-sheet/bottom-sheet.spec.ts\n+++ b/src/material/bottom-sheet/bottom-sheet.spec.ts\n@@ -4,9 +4,9 @@ import {OverlayContainer, ScrollStrategy} from '@angular/cdk/overlay';\n import {_supportsShadowDom} from '@angular/cdk/platform';\n import {ViewportRuler} from '@angular/cdk/scrolling';\n import {\n-  dispatchKeyboardEvent,\n   createKeyboardEvent,\n   dispatchEvent,\n+  dispatchKeyboardEvent,\n } from '@angular/cdk/testing/private';\n import {Location} from '@angular/common';\n import {SpyLocation} from '@angular/common/testing';\n@@ -23,11 +23,11 @@ import {\n } from '@angular/core';\n import {\n   ComponentFixture,\n+  TestBed,\n   fakeAsync,\n   flush,\n   flushMicrotasks,\n   inject,\n-  TestBed,\n   tick,\n } from '@angular/core/testing';\n import {By} from '@angular/platform-browser';\n@@ -640,7 +640,7 @@ describe('MatBottomSheet', () => {\n         });\n \n         viewContainerFixture.detectChanges();\n-        flushMicrotasks();\n+        flush();\n \n         expect(document.activeElement!.tagName)\n           .withContext('Expected first tabbable element (input) in the dialog to be focused.')\ndiff --git a/src/material/dialog/dialog-container.ts b/src/material/dialog/dialog-container.ts\nindex 5b4ef223e287025704a54cb3eab7d8fbc5143cd3..b8d37b98c03850cca46a43a06dedab5e9353baff 100644\n--- a/src/material/dialog/dialog-container.ts\n+++ b/src/material/dialog/dialog-container.ts\n@@ -94,6 +94,8 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n   /** Current timer for dialog animations. */\n   private _animationTimer: ReturnType<typeof setTimeout> | null = null;\n \n+  private _isDestroyed = false;\n+\n   constructor(\n     elementRef: ElementRef,\n     focusTrapFactory: FocusTrapFactory,\n@@ -262,6 +264,10 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n    * be called by sub-classes that use different animation implementations.\n    */\n   protected _openAnimationDone(totalTime: number) {\n+    if (this._isDestroyed) {\n+      return;\n+    }\n+\n     if (this._config.delayFocusTrap) {\n       this._trapFocus();\n     }\n@@ -275,6 +281,8 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n     if (this._animationTimer !== null) {\n       clearTimeout(this._animationTimer);\n     }\n+\n+    this._isDestroyed = true;\n   }\n \n   override attachComponentPortal<T>(portal: ComponentPortal<T>): ComponentRef<T> {\ndiff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex fe0a4606f5d4ef107d9b799f9aca9070555a94d5..efa1d782d0fa1380b7447f2706db4f7c23fa4c51 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -18,7 +18,6 @@ import {\n   Component,\n   ComponentFactoryResolver,\n   ComponentRef,\n-  createNgModuleRef,\n   Directive,\n   Inject,\n   Injectable,\n@@ -29,34 +28,35 @@ import {\n   ViewChild,\n   ViewContainerRef,\n   ViewEncapsulation,\n+  createNgModuleRef,\n   forwardRef,\n   signal,\n } from '@angular/core';\n import {\n   ComponentFixture,\n+  TestBed,\n   fakeAsync,\n   flush,\n   flushMicrotasks,\n   inject,\n-  TestBed,\n   tick,\n } from '@angular/core/testing';\n import {By} from '@angular/platform-browser';\n import {BrowserAnimationsModule, NoopAnimationsModule} from '@angular/platform-browser/animations';\n import {Subject} from 'rxjs';\n+import {CLOSE_ANIMATION_DURATION, OPEN_ANIMATION_DURATION} from './dialog-container';\n import {\n-  MatDialog,\n-  MatDialogState,\n-  MatDialogModule,\n-  MatDialogRef,\n   MAT_DIALOG_DATA,\n   MAT_DIALOG_DEFAULT_OPTIONS,\n-  MatDialogContent,\n-  MatDialogTitle,\n+  MatDialog,\n   MatDialogActions,\n   MatDialogClose,\n+  MatDialogContent,\n+  MatDialogModule,\n+  MatDialogRef,\n+  MatDialogState,\n+  MatDialogTitle,\n } from './index';\n-import {CLOSE_ANIMATION_DURATION, OPEN_ANIMATION_DURATION} from './dialog-container';\n \n describe('MDC-based MatDialog', () => {\n   let dialog: MatDialog;\n@@ -165,7 +165,7 @@ describe('MDC-based MatDialog', () => {\n     // callback should not be called before animation is complete\n     expect(spy).not.toHaveBeenCalled();\n \n-    flushMicrotasks();\n+    flush();\n     expect(spy).toHaveBeenCalled();\n   }));\n \n@@ -398,6 +398,7 @@ describe('MDC-based MatDialog', () => {\n     dialogRef.keydownEvents().subscribe(spy);\n \n     viewContainerFixture.detectChanges();\n+    flush();\n \n     let backdrop = overlayContainerElement.querySelector('.cdk-overlay-backdrop') as HTMLElement;\n     let container = overlayContainerElement.querySelector('mat-dialog-container') as HTMLElement;\n@@ -483,11 +484,11 @@ describe('MDC-based MatDialog', () => {\n \n     tick(500);\n     viewContainerFixture.detectChanges();\n-    flushMicrotasks();\n \n     dialogRef = dialog.open(PizzaMsg, {maxWidth: '100px'});\n \n     viewContainerFixture.detectChanges();\n+    flush();\n \n     overlayPane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;\n \n@@ -761,6 +762,7 @@ describe('MDC-based MatDialog', () => {\n     };\n \n     dialog.open(PizzaMsg, {scrollStrategy});\n+    flush();\n     expect(scrollStrategy.enable).toHaveBeenCalled();\n   }));\n \n@@ -814,6 +816,7 @@ describe('MDC-based MatDialog', () => {\n   it('should assign a unique id to each dialog', fakeAsync(() => {\n     const one = dialog.open(PizzaMsg);\n     const two = dialog.open(PizzaMsg);\n+    flush();\n \n     expect(one.id).toBeTruthy();\n     expect(two.id).toBeTruthy();\n@@ -969,7 +972,9 @@ describe('MDC-based MatDialog', () => {\n       dialog.open(PizzaMsg, {disableClose: true, viewContainerRef: testViewContainerRef});\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n+      flush();\n \n       let backdrop = overlayContainerElement.querySelector('.cdk-overlay-backdrop') as HTMLElement;\n       let input = overlayContainerElement.querySelector('input') as HTMLInputElement;\n@@ -998,7 +1003,9 @@ describe('MDC-based MatDialog', () => {\n         });\n \n         viewContainerFixture.detectChanges();\n-        flushMicrotasks();\n+        flush();\n+        viewContainerFixture.detectChanges();\n+        flush();\n \n         let backdrop = overlayContainerElement.querySelector(\n           '.cdk-overlay-backdrop',\n@@ -1183,7 +1190,9 @@ describe('MDC-based MatDialog', () => {\n       dialog.open(PizzaMsg, {viewContainerRef: testViewContainerRef});\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n+      flush();\n \n       expect(document.activeElement!.tagName)\n         .withContext('Expected first tabbable element (input) in the dialog to be focused.')\n@@ -1265,11 +1274,12 @@ describe('MDC-based MatDialog', () => {\n       document.body.appendChild(button);\n       button.focus();\n \n-      let dialogRef = dialog.open(PizzaMsg, {viewContainerRef: testViewContainerRef});\n+      const dialogRef = TestBed.inject(NgZone).run(() =>\n+        dialog.open(PizzaMsg, {viewContainerRef: testViewContainerRef}),\n+      );\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.id).not.toBe(\n         'dialog-trigger',\n@@ -1282,7 +1292,6 @@ describe('MDC-based MatDialog', () => {\n         'Expected the focus not to have changed before the animation finishes.',\n       );\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n       tick(500);\n \n@@ -1301,18 +1310,17 @@ describe('MDC-based MatDialog', () => {\n       viewContainerFixture.destroy();\n       const fixture = TestBed.createComponent(ShadowDomComponent);\n       fixture.detectChanges();\n+      flush();\n       const button = fixture.debugElement.query(By.css('button'))!.nativeElement;\n \n       button.focus();\n \n       const dialogRef = dialog.open(PizzaMsg);\n-      flushMicrotasks();\n       fixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       const spy = spyOn(button, 'focus').and.callThrough();\n       dialogRef.close();\n-      flushMicrotasks();\n       fixture.detectChanges();\n       tick(500);\n \n@@ -1509,7 +1517,9 @@ describe('MDC-based MatDialog', () => {\n       dialog.open(DialogWithoutFocusableElements);\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n+      flush();\n \n       expect(document.activeElement!.tagName)\n         .withContext('Expected dialog container to be focused.')\n@@ -1523,14 +1533,15 @@ describe('MDC-based MatDialog', () => {\n       document.body.appendChild(button);\n       button.focus();\n \n-      const dialogRef = dialog.open(PizzaMsg, {\n-        viewContainerRef: testViewContainerRef,\n-        restoreFocus: false,\n-      });\n+      const dialogRef = TestBed.inject(NgZone).run(() =>\n+        dialog.open(PizzaMsg, {\n+          viewContainerRef: testViewContainerRef,\n+          restoreFocus: false,\n+        }),\n+      );\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.id).not.toBe(\n         'dialog-trigger',\n@@ -1538,7 +1549,6 @@ describe('MDC-based MatDialog', () => {\n       );\n \n       dialogRef.close();\n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n       tick(500);\n \n@@ -1561,11 +1571,12 @@ describe('MDC-based MatDialog', () => {\n       body.appendChild(otherButton);\n       button.focus();\n \n-      const dialogRef = dialog.open(PizzaMsg, {viewContainerRef: testViewContainerRef});\n+      const dialogRef = TestBed.inject(NgZone).run(() =>\n+        dialog.open(PizzaMsg, {viewContainerRef: testViewContainerRef}),\n+      );\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n \n       expect(document.activeElement!.id).not.toBe(\n         'dialog-trigger',\n@@ -1580,7 +1591,6 @@ describe('MDC-based MatDialog', () => {\n         .withContext('Expected focus to be on the alternate button.')\n         .toBe('other-button');\n \n-      flushMicrotasks();\n       viewContainerFixture.detectChanges();\n       flush();\n \ndiff --git a/tslint.json b/tslint.json\nindex 0bbce003ac8f0c81e2cf39164d0b478120db9f94..674b05d3eee1906096a8c8e983884f74b267b078 100644\n--- a/tslint.json\n+++ b/tslint.json\n@@ -188,7 +188,8 @@\n         // Tests may need to verify behavior with zones.\n         \"**/*.spec.ts\",\n         // TODO(mmalerba): following files to be cleaned up and removed from this list:\n-        \"**/cdk/a11y/focus-trap/focus-trap.ts\"\n+        \"**/cdk/a11y/focus-trap/focus-trap.ts\",\n+        \"**/cdk/dialog/dialog-container.ts\"\n       ]\n     ]\n   },\n",
+      "upstream_parent": "9a502e77b2606d7de84611f731c5ccc4e3f5380a",
+      "upstream_files": [
+        {
+          "path": "src/cdk/dialog/dialog-container.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/cdk/dialog/dialog.spec.ts",
+          "hunks": 11
+        },
+        {
+          "path": "src/material/bottom-sheet/bottom-sheet.spec.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/material/dialog/dialog-container.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "hunks": 18
+        },
+        {
+          "path": "tslint.json",
+          "hunks": 1
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "02c668cdb196bec0a1ce09e0ab817fd371a4fb8b",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/dialog): Remove use of focusInitialElementWhenReady (#28727)",
+        "final_disposition": "inherited",
+        "reason": "The patch focuses the dialog with focusInitialElement and waits on zone stability or afterNextRender. The package does not define those dialog containers. The focus timing was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/dialog/dialog-container.ts",
+          "src/material/dialog/dialog-container.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "dialog"
+          ],
+          "owned_import_intersection": [
+            "dialog"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "a5e5f1f6c261d3618b1358b039a5e37514d111dcc6636772965b2d77f9043176",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Moves CDK Dialog scheduling into the container and updates native Material change detection when disabling animation. Later changes alter the exact scheduler and remove the original zone-specific sequence. The current CDK, native Material and legacy Dialog observations exercise three distinct production callers.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/dialog.mjs",
+          "sha256": "715d0f484af26b104b4d043243a9de7cc945d0a34b3175e291ad0f56b08f2c29"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/current-dialog-focus-ownership"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "c40cb8003d6ad41178e5290e4c2bc86ab47e832d",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Restores the CDK Dialog readiness route and adds optional injector support with separate stable-zone and render behavior. Later commits replace that split and alter CDK Dialog scheduling again. Both current peers use an injector for afterNextRender. The legacy initial-focus logic selects focus independently.",
+      "diff_sha256": "8997a4ffb31dbc6c3014a3bd3e872321c9ef64ffac1a45059e0d4910031bc77f",
+      "diff": "diff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 2b7b62f09335327832478c3f23068f0019c4440e..0628ae4e9a11c89f516b747c1eb503111d8c3940 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -11,15 +11,17 @@ import {DOCUMENT} from '@angular/common';\n import {\n   AfterContentInit,\n   Directive,\n+  DoCheck,\n   ElementRef,\n   Inject,\n   Injectable,\n+  Injector,\n   Input,\n   NgZone,\n+  OnChanges,\n   OnDestroy,\n-  DoCheck,\n   SimpleChanges,\n-  OnChanges,\n+  afterNextRender,\n   booleanAttribute,\n   inject,\n } from '@angular/core';\n@@ -62,6 +64,8 @@ export class FocusTrap {\n     readonly _ngZone: NgZone,\n     readonly _document: Document,\n     deferAnchors = false,\n+    /** @breaking-change 20.0.0 param to become required */\n+    readonly _injector?: Injector,\n   ) {\n     if (!deferAnchors) {\n       this.attachAnchors();\n@@ -355,10 +359,27 @@ export class FocusTrap {\n \n   /** Executes a function when the zone is stable. */\n   private _executeOnStable(fn: () => any): void {\n-    if (this._ngZone.isStable) {\n-      fn();\n-    } else {\n+    // TODO(mmalerba): Make this behave consistently across zonefull / zoneless.\n+    if (!this._ngZone.isStable) {\n+      // Subscribing `onStable` has slightly different behavior than `afterNextRender`.\n+      // `afterNextRender` does not wait for state changes queued up in a Promise\n+      // to avoid change after checked errors. In most cases we would consider this an\n+      // acceptable behavior change, the dialog at least made its best effort to focus the\n+      // first element. However, this is particularly problematic when combined with the\n+      // current behavior of the mat-radio-group, which adjusts the tabindex of its child\n+      // radios based on the selected value of the group. When the selected value is bound\n+      // via `[(ngModel)]` it hits this \"state change in a promise\" edge-case and can wind up\n+      // putting the focus on a radio button that is not supposed to be eligible to receive\n+      // focus. For now, we side-step this whole sequence of events by continuing to use\n+      // `onStable` in zonefull apps, but it should be noted that zoneless apps can still\n+      // suffer from this issue.\n       this._ngZone.onStable.pipe(take(1)).subscribe(fn);\n+    } else {\n+      if (this._injector) {\n+        afterNextRender(fn, {injector: this._injector});\n+      } else {\n+        fn();\n+      }\n     }\n   }\n }\n@@ -369,6 +390,7 @@ export class FocusTrap {\n @Injectable({providedIn: 'root'})\n export class FocusTrapFactory {\n   private _document: Document;\n+  private _injector = inject(Injector);\n \n   constructor(\n     private _checker: InteractivityChecker,\n@@ -392,6 +414,7 @@ export class FocusTrapFactory {\n       this._ngZone,\n       this._document,\n       deferCaptureElements,\n+      this._injector,\n     );\n   }\n }\ndiff --git a/src/cdk/dialog/dialog-container.ts b/src/cdk/dialog/dialog-container.ts\nindex 7e135978c3f50f52be375bdbfc7713cd866e73b1..964bca1e4d01999b262fb68bcceca200646cbb66 100644\n--- a/src/cdk/dialog/dialog-container.ts\n+++ b/src/cdk/dialog/dialog-container.ts\n@@ -31,16 +31,13 @@ import {\n   ElementRef,\n   EmbeddedViewRef,\n   Inject,\n-  Injector,\n   NgZone,\n   OnDestroy,\n   Optional,\n   ViewChild,\n   ViewEncapsulation,\n-  afterNextRender,\n   inject,\n } from '@angular/core';\n-import {take} from 'rxjs/operators';\n import {DialogConfig} from './dialog-config';\n \n export function throwDialogContentAlreadyAttachedError() {\n@@ -105,8 +102,6 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n \n   protected readonly _changeDetectorRef = inject(ChangeDetectorRef);\n \n-  private _injector = inject(Injector);\n-\n   constructor(\n     protected _elementRef: ElementRef,\n     protected _focusTrapFactory: FocusTrapFactory,\n@@ -271,33 +266,13 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n         break;\n       case true:\n       case 'first-tabbable':\n-        const doFocus = () => {\n-          const focusedSuccessfully = this._focusTrap?.focusInitialElement();\n-          // If we weren't able to find a focusable element in the dialog, then focus the\n-          // dialog container instead.\n+        this._focusTrap?.focusInitialElementWhenReady().then(focusedSuccessfully => {\n+          // If we weren't able to find a focusable element in the dialog, then focus the dialog\n+          // container instead.\n           if (!focusedSuccessfully) {\n             this._focusDialogContainer();\n           }\n-        };\n-\n-        // TODO(mmalerba): Make this behave consistently across zonefull / zoneless.\n-        if (!this._ngZone.isStable) {\n-          // Subscribing `onStable` has slightly different behavior than `afterNextRender`.\n-          // `afterNextRender` does not wait for state changes queued up in a Promise\n-          // to avoid change after checked errors. In most cases we would consider this an\n-          // acceptable behavior change, the dialog at least made its best effort to focus the\n-          // first element. However, this is particularly problematic when combined with the\n-          // current behavior of the mat-radio-group, which adjusts the tabindex of its child\n-          // radios based on the selected value of the group. When the selected value is bound\n-          // via `[(ngModel)]` it hits this \"state change in a promise\" edge-case and can wind up\n-          // putting the focus on a radio button that is not supposed to be eligible to receive\n-          // focus. For now, we side-step this whole sequence of events by continuing to use\n-          // `onStable` in zonefull apps, but it should be noted that zoneless apps can still\n-          // suffer from this issue.\n-          this._ngZone.onStable.pipe(take(1)).subscribe(doFocus);\n-        } else {\n-          afterNextRender(doFocus, {injector: this._injector});\n-        }\n+        });\n         break;\n       case 'first-heading':\n         this._focusByCssSelector('h1, h2, h3, h4, h5, h6, [role=\"heading\"]');\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex 2e80c6b97c52eb5e6cb517c0013afdbf1e4df80d..b449a42315f24cdd46109722b0a488289fba8e06 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -219,7 +219,8 @@ export type FocusOrigin = 'touch' | 'mouse' | 'keyboard' | 'program' | null;\n \n // @public\n export class FocusTrap {\n-    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, deferAnchors?: boolean);\n+    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, deferAnchors?: boolean,\n+    _injector?: Injector | undefined);\n     attachAnchors(): boolean;\n     destroy(): void;\n     // (undocumented)\n@@ -239,6 +240,7 @@ export class FocusTrap {\n     focusLastTabbableElement(options?: FocusOptions): boolean;\n     focusLastTabbableElementWhenReady(options?: FocusOptions): Promise<boolean>;\n     hasAttached(): boolean;\n+    readonly _injector?: Injector | undefined;\n     // (undocumented)\n     readonly _ngZone: NgZone;\n     // (undocumented)\ndiff --git a/tslint.json b/tslint.json\nindex 674b05d3eee1906096a8c8e983884f74b267b078..0bbce003ac8f0c81e2cf39164d0b478120db9f94 100644\n--- a/tslint.json\n+++ b/tslint.json\n@@ -188,8 +188,7 @@\n         // Tests may need to verify behavior with zones.\n         \"**/*.spec.ts\",\n         // TODO(mmalerba): following files to be cleaned up and removed from this list:\n-        \"**/cdk/a11y/focus-trap/focus-trap.ts\",\n-        \"**/cdk/dialog/dialog-container.ts\"\n+        \"**/cdk/a11y/focus-trap/focus-trap.ts\"\n       ]\n     ]\n   },\n",
+      "upstream_parent": "3e19768ff4fb896e6779d85143acc2339a0dd355",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "hunks": 5
+        },
+        {
+          "path": "src/cdk/dialog/dialog-container.ts",
+          "hunks": 3
+        },
+        {
+          "path": "tools/public_api_guard/cdk/a11y.md",
+          "hunks": 2
+        },
+        {
+          "path": "tslint.json",
+          "hunks": 1
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "c40cb8003d6ad41178e5290e4c2bc86ab47e832d",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): make focus-trap zoneless compatible (#29031)",
+        "final_disposition": "inherited",
+        "reason": "The patch moves the zoneless focus wait into the CDK focus trap and restores focusInitialElementWhenReady on the dialog. The package does not define those classes. The focus wait was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "src/cdk/dialog/dialog-container.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c40cb8003d6ad41178e5290e4c2bc86ab47e832d.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y",
+            "dialog"
+          ],
+          "owned_import_intersection": [
+            "a11y",
+            "dialog"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "8997a4ffb31dbc6c3014a3bd3e872321c9ef64ffac1a45059e0d4910031bc77f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Restores the CDK Dialog readiness route and adds optional injector support with separate stable-zone and render behavior. Later commits replace that split and alter CDK Dialog scheduling again. Both current peers use an injector for afterNextRender. The legacy initial-focus logic selects focus independently.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/a11y.mjs",
+          "sha256": "664e6e790f99f67c8e730bfd03bcc8d98349d8872b7df720b6f3fe67ef1768e8"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/current-focus-trap-and-dialog-scheduling"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "e7312037f75dad5482b06868542ec2a715c116fc",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Defers the native CDK container’s focus selection and removes native Material manual change detection. The native Material fixture achieves requested focus and selection after settling in both modes and peers. Its afterOpened callback can precede radio state initialization. The owned legacy container reaches selected radio focus at its own public afterOpened.",
+      "diff_sha256": "dcc917e6997282451e1cbce2f5dcb8c0b0cbd37e405733c88d81c0e6db2681f0",
+      "diff": "diff --git a/src/cdk/dialog/dialog-container.ts b/src/cdk/dialog/dialog-container.ts\nindex 964bca1e4d01999b262fb68bcceca200646cbb66..aeb1c9a742ba8e3c84c7af2cc8780184b6b2f2e4 100644\n--- a/src/cdk/dialog/dialog-container.ts\n+++ b/src/cdk/dialog/dialog-container.ts\n@@ -31,11 +31,13 @@ import {\n   ElementRef,\n   EmbeddedViewRef,\n   Inject,\n+  Injector,\n   NgZone,\n   OnDestroy,\n   Optional,\n   ViewChild,\n   ViewEncapsulation,\n+  afterNextRender,\n   inject,\n } from '@angular/core';\n import {DialogConfig} from './dialog-config';\n@@ -102,6 +104,10 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n \n   protected readonly _changeDetectorRef = inject(ChangeDetectorRef);\n \n+  private _injector = inject(Injector);\n+\n+  private _isDestroyed = false;\n+\n   constructor(\n     protected _elementRef: ElementRef,\n     protected _focusTrapFactory: FocusTrapFactory,\n@@ -150,6 +156,7 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n   }\n \n   ngOnDestroy() {\n+    this._isDestroyed = true;\n     this._restoreFocus();\n   }\n \n@@ -246,13 +253,18 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n    * cannot be moved then focus will go to the dialog container.\n    */\n   protected _trapFocus() {\n+    if (this._isDestroyed) {\n+      return;\n+    }\n+\n     const element = this._elementRef.nativeElement;\n     // If were to attempt to focus immediately, then the content of the dialog would not yet be\n     // ready in instances where change detection has to run first. To deal with this, we simply\n     // wait for the microtask queue to be empty when setting focus when autoFocus isn't set to\n     // dialog. If the element inside the dialog can't be focused, then the container is focused\n     // so the user can't tab into other elements behind it.\n-    switch (this._config.autoFocus) {\n+    const autoFocus = this._config.autoFocus;\n+    switch (autoFocus) {\n       case false:\n       case 'dialog':\n         // Ensure that focus is on the dialog container. It's possible that a different\n@@ -260,9 +272,14 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n         // https://github.com/angular/components/issues/16215. Note that we only want to do this\n         // if the focus isn't inside the dialog already, because it's possible that the consumer\n         // turned off `autoFocus` in order to move focus themselves.\n-        if (!this._containsFocus()) {\n-          element.focus();\n-        }\n+        afterNextRender(\n+          () => {\n+            if (!this._containsFocus()) {\n+              element.focus();\n+            }\n+          },\n+          {injector: this._injector},\n+        );\n         break;\n       case true:\n       case 'first-tabbable':\n@@ -275,10 +292,20 @@ export class CdkDialogContainer<C extends DialogConfig = DialogConfig>\n         });\n         break;\n       case 'first-heading':\n-        this._focusByCssSelector('h1, h2, h3, h4, h5, h6, [role=\"heading\"]');\n+        afterNextRender(\n+          () => {\n+            this._focusByCssSelector('h1, h2, h3, h4, h5, h6, [role=\"heading\"]');\n+          },\n+          {injector: this._injector},\n+        );\n         break;\n       default:\n-        this._focusByCssSelector(this._config.autoFocus!);\n+        afterNextRender(\n+          () => {\n+            this._focusByCssSelector(autoFocus!);\n+          },\n+          {injector: this._injector},\n+        );\n         break;\n     }\n   }\ndiff --git a/src/material/dialog/dialog-container.ts b/src/material/dialog/dialog-container.ts\nindex b8d37b98c03850cca46a43a06dedab5e9353baff..5b4ef223e287025704a54cb3eab7d8fbc5143cd3 100644\n--- a/src/material/dialog/dialog-container.ts\n+++ b/src/material/dialog/dialog-container.ts\n@@ -94,8 +94,6 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n   /** Current timer for dialog animations. */\n   private _animationTimer: ReturnType<typeof setTimeout> | null = null;\n \n-  private _isDestroyed = false;\n-\n   constructor(\n     elementRef: ElementRef,\n     focusTrapFactory: FocusTrapFactory,\n@@ -264,10 +262,6 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n    * be called by sub-classes that use different animation implementations.\n    */\n   protected _openAnimationDone(totalTime: number) {\n-    if (this._isDestroyed) {\n-      return;\n-    }\n-\n     if (this._config.delayFocusTrap) {\n       this._trapFocus();\n     }\n@@ -281,8 +275,6 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n     if (this._animationTimer !== null) {\n       clearTimeout(this._animationTimer);\n     }\n-\n-    this._isDestroyed = true;\n   }\n \n   override attachComponentPortal<T>(portal: ComponentPortal<T>): ComponentRef<T> {\ndiff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex 2ac6b19d431e1a4eab3ba0e6f6e22323c5da81f2..d5474b4e26d11908e436d2479ae10345b1a81d32 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -30,8 +30,8 @@ import {\n   ViewEncapsulation,\n   createNgModuleRef,\n   forwardRef,\n-  signal,\n   provideZoneChangeDetection,\n+  signal,\n } from '@angular/core';\n import {\n   ComponentFixture,\n@@ -1041,7 +1041,8 @@ describe('MDC-based MatDialog', () => {\n         });\n \n         viewContainerFixture.detectChanges();\n-        flushMicrotasks();\n+        flush();\n+        viewContainerFixture.detectChanges();\n \n         let backdrop = overlayContainerElement.querySelector(\n           '.cdk-overlay-backdrop',\n@@ -1209,7 +1210,8 @@ describe('MDC-based MatDialog', () => {\n       });\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n \n       let container = overlayContainerElement.querySelector(\n         '.mat-mdc-dialog-container',\n@@ -1245,7 +1247,8 @@ describe('MDC-based MatDialog', () => {\n       });\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n \n       let firstParagraph = overlayContainerElement.querySelector(\n         'p[tabindex=\"-1\"]',\n",
+      "upstream_parent": "566057b8f58fab1b5328cbd4336b7b19ea412fd3",
+      "upstream_files": [
+        {
+          "path": "src/cdk/dialog/dialog-container.ts",
+          "hunks": 6
+        },
+        {
+          "path": "src/material/dialog/dialog-container.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/material/dialog/dialog.spec.ts",
+          "hunks": 4
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "e7312037f75dad5482b06868542ec2a715c116fc",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/dialog): Make autofocus work with animations disabled (#29195)",
+        "final_disposition": "inherited",
+        "reason": "The patch defers CDK dialog autofocus until after the next render and removes a destroyed-container guard. The package does not define CdkDialogContainer. The owned open path still traps focus immediately, and afterNextRender was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/dialog/dialog-container.ts",
+          "src/material/dialog/dialog-container.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "dialog"
+          ],
+          "owned_import_intersection": [
+            "dialog"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "dcc917e6997282451e1cbce2f5dcb8c0b0cbd37e405733c88d81c0e6db2681f0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Defers the native CDK container’s focus selection and removes native Material manual change detection. The native Material fixture achieves requested focus and selection after settling in both modes and peers. Its afterOpened callback can precede radio state initialization. The owned legacy container reaches selected radio focus at its own public afterOpened.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/dialog.mjs",
+          "sha256": "29309b44d3cdbb5ebf5185d45513ce204f1678a0cccdd64054ce20d1fba36727"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/material-dialog-focus-with-motion-disabled"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "5f7680f76f0c6c5d81f4159fb1d103e8801f2b94",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Passes the injector through the configurable factory and replaces the old zone-specific wait with the render callback and a fallback timer. Both installed peers now require an injector. Both factory types wait for render, focus the first control and remove anchors on destruction in both modes. The configurable inert strategy also redirects an attempted outside focus.",
+      "diff_sha256": "e498710b7ba2c833ae3d387ffede054e55219ee089e2be5d9fd868a06ddf5064",
+      "diff": "diff --git a/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts b/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\nindex f76e6f11a450e2f36b00c3fefcc364c140f360c1..dcbad3e10dbc948ee7fdf027619a5fb568b6f41d 100644\n--- a/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\n+++ b/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\n@@ -7,12 +7,12 @@\n  */\n \n import {DOCUMENT} from '@angular/common';\n-import {Inject, Injectable, Optional, NgZone} from '@angular/core';\n+import {Inject, Injectable, Injector, NgZone, Optional, inject} from '@angular/core';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n import {ConfigurableFocusTrap} from './configurable-focus-trap';\n import {ConfigurableFocusTrapConfig} from './configurable-focus-trap-config';\n-import {FOCUS_TRAP_INERT_STRATEGY, FocusTrapInertStrategy} from './focus-trap-inert-strategy';\n import {EventListenerFocusTrapInertStrategy} from './event-listener-inert-strategy';\n+import {FOCUS_TRAP_INERT_STRATEGY, FocusTrapInertStrategy} from './focus-trap-inert-strategy';\n import {FocusTrapManager} from './focus-trap-manager';\n \n /** Factory that allows easy instantiation of configurable focus traps. */\n@@ -21,6 +21,8 @@ export class ConfigurableFocusTrapFactory {\n   private _document: Document;\n   private _inertStrategy: FocusTrapInertStrategy;\n \n+  private readonly _injector = inject(Injector);\n+\n   constructor(\n     private _checker: InteractivityChecker,\n     private _ngZone: NgZone,\n@@ -65,6 +67,7 @@ export class ConfigurableFocusTrapFactory {\n       this._focusTrapManager,\n       this._inertStrategy,\n       configObject,\n+      this._injector,\n     );\n   }\n }\ndiff --git a/src/cdk/a11y/focus-trap/configurable-focus-trap.ts b/src/cdk/a11y/focus-trap/configurable-focus-trap.ts\nindex c77f444643d5842dbca2c19b4d8bb1db9ab5e674..17200b619a0df10523604ebc91aa0d5937e294b4 100644\n--- a/src/cdk/a11y/focus-trap/configurable-focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/configurable-focus-trap.ts\n@@ -6,12 +6,12 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {NgZone} from '@angular/core';\n+import {Injector, NgZone} from '@angular/core';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n+import {ConfigurableFocusTrapConfig} from './configurable-focus-trap-config';\n import {FocusTrap} from './focus-trap';\n-import {FocusTrapManager, ManagedFocusTrap} from './focus-trap-manager';\n import {FocusTrapInertStrategy} from './focus-trap-inert-strategy';\n-import {ConfigurableFocusTrapConfig} from './configurable-focus-trap-config';\n+import {FocusTrapManager, ManagedFocusTrap} from './focus-trap-manager';\n \n /**\n  * Class that allows for trapping focus within a DOM element.\n@@ -41,8 +41,9 @@ export class ConfigurableFocusTrap extends FocusTrap implements ManagedFocusTrap\n     private _focusTrapManager: FocusTrapManager,\n     private _inertStrategy: FocusTrapInertStrategy,\n     config: ConfigurableFocusTrapConfig,\n+    injector?: Injector,\n   ) {\n-    super(_element, _checker, _ngZone, _document, config.defer);\n+    super(_element, _checker, _ngZone, _document, config.defer, injector);\n     this._focusTrapManager.register(this);\n   }\n \ndiff --git a/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts b/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts\nindex 5f28cf5ab768d98f3706435e77d11f83bde73fa8..5aadb345a618ad580bdd91e22f533bd4fdeb38a1 100644\n--- a/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts\n+++ b/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts\n@@ -1,10 +1,10 @@\n-import {AfterViewInit, Component, ElementRef, Type, ViewChild, Provider} from '@angular/core';\n-import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';\n+import {AfterViewInit, Component, ElementRef, Provider, Type, ViewChild} from '@angular/core';\n+import {ComponentFixture, TestBed, fakeAsync, flush} from '@angular/core/testing';\n import {patchElementFocus} from '../../testing/private';\n import {\n   A11yModule,\n-  ConfigurableFocusTrapFactory,\n   ConfigurableFocusTrap,\n+  ConfigurableFocusTrapFactory,\n   EventListenerFocusTrapInertStrategy,\n   FOCUS_TRAP_INERT_STRATEGY,\n } from '../index';\n@@ -31,6 +31,7 @@ describe('EventListenerFocusTrapInertStrategy', () => {\n     const fixture = createComponent(SimpleFocusTrap, providers);\n     const componentInstance = fixture.componentInstance;\n     fixture.detectChanges();\n+    flush();\n \n     componentInstance.secondFocusableElement.nativeElement.focus();\n     flush();\n@@ -43,6 +44,7 @@ describe('EventListenerFocusTrapInertStrategy', () => {\n   it('should not intercept focus if it moved outside the trap and back in again', fakeAsync(() => {\n     const fixture = createComponent(SimpleFocusTrap, providers);\n     fixture.detectChanges();\n+    flush();\n     const {secondFocusableElement, outsideFocusableElement} = fixture.componentInstance;\n \n     outsideFocusableElement.nativeElement.focus();\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 0628ae4e9a11c89f516b747c1eb503111d8c3940..887beee6b53a565460fbbaebf9cc6e5f27e87a84 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -25,7 +25,6 @@ import {\n   booleanAttribute,\n   inject,\n } from '@angular/core';\n-import {take} from 'rxjs/operators';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n \n /**\n@@ -359,27 +358,11 @@ export class FocusTrap {\n \n   /** Executes a function when the zone is stable. */\n   private _executeOnStable(fn: () => any): void {\n-    // TODO(mmalerba): Make this behave consistently across zonefull / zoneless.\n-    if (!this._ngZone.isStable) {\n-      // Subscribing `onStable` has slightly different behavior than `afterNextRender`.\n-      // `afterNextRender` does not wait for state changes queued up in a Promise\n-      // to avoid change after checked errors. In most cases we would consider this an\n-      // acceptable behavior change, the dialog at least made its best effort to focus the\n-      // first element. However, this is particularly problematic when combined with the\n-      // current behavior of the mat-radio-group, which adjusts the tabindex of its child\n-      // radios based on the selected value of the group. When the selected value is bound\n-      // via `[(ngModel)]` it hits this \"state change in a promise\" edge-case and can wind up\n-      // putting the focus on a radio button that is not supposed to be eligible to receive\n-      // focus. For now, we side-step this whole sequence of events by continuing to use\n-      // `onStable` in zonefull apps, but it should be noted that zoneless apps can still\n-      // suffer from this issue.\n-      this._ngZone.onStable.pipe(take(1)).subscribe(fn);\n+    // TODO: remove this conditional when injector is required in the constructor.\n+    if (this._injector) {\n+      afterNextRender(fn, {injector: this._injector});\n     } else {\n-      if (this._injector) {\n-        afterNextRender(fn, {injector: this._injector});\n-      } else {\n-        fn();\n-      }\n+      setTimeout(fn);\n     }\n   }\n }\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex b449a42315f24cdd46109722b0a488289fba8e06..c967e2cc4a8459123892e7acd3ee02711f37accb 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -127,7 +127,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n \n // @public\n export class ConfigurableFocusTrap extends FocusTrap implements ManagedFocusTrap {\n-    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, _focusTrapManager: FocusTrapManager, _inertStrategy: FocusTrapInertStrategy, config: ConfigurableFocusTrapConfig);\n+    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, _focusTrapManager: FocusTrapManager, _inertStrategy: FocusTrapInertStrategy, config: ConfigurableFocusTrapConfig, injector?: Injector);\n     destroy(): void;\n     _disable(): void;\n     _enable(): void;\n",
+      "upstream_parent": "e2d70a8cca1d098faffee417b8ea4407e34ca903",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/cdk/a11y/focus-trap/configurable-focus-trap.ts",
+          "hunks": 2
+        },
+        {
+          "path": "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
+          "hunks": 3
+        },
+        {
+          "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "hunks": 2
+        },
+        {
+          "path": "tools/public_api_guard/cdk/a11y.md",
+          "hunks": 1
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "5f7680f76f0c6c5d81f4159fb1d103e8801f2b94",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): Make focus-trap behavior consistent across zoneful/zoneless (#29225)",
+        "final_disposition": "inherited",
+        "reason": "The patch always defers focus-trap work with afterNextRender when an injector exists, instead of waiting on NgZone.onStable. The package does not define FocusTrap. afterNextRender was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "src/cdk/a11y/focus-trap/configurable-focus-trap.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/5f7680f76f0c6c5d81f4159fb1d103e8801f2b94.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "e498710b7ba2c833ae3d387ffede054e55219ee089e2be5d9fd868a06ddf5064",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Passes the injector through the configurable factory and replaces the old zone-specific wait with the render callback and a fallback timer. Both installed peers now require an injector. Both factory types wait for render, focus the first control and remove anchors on destruction in both modes. The configurable inert strategy also redirects an attempted outside focus.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/a11y.mjs",
+          "sha256": "664e6e790f99f67c8e730bfd03bcc8d98349d8872b7df720b6f3fe67ef1768e8"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/focus-trap-render-and-inert-lifecycle"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed CDK directive coerces template values on the enabled and auto-capture inputs. The packed application exercises ten bound values plus the static attributes, observes both anchor tab indices and checks the transition to a focusable control. The old Boolean helpers and current template behavior were compared. Direct assignments now follow the peer’s boolean property type. Legacy Dialog uses the public factory and does not supply a copy of the directive.",
+      "diff_sha256": "cb4726c996f41d7cb57bdb41c92bf0ee7de17a270930aa99a9169fcc7573e296",
+      "diff": "diff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 970c779ea2c06b3aa7bb6d918b45d3db3e3c77ad..9578898e925919b8777e2d0089545e99df692b7d 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -6,7 +6,6 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {BooleanInput, coerceBooleanProperty} from '@angular/cdk/coercion';\n import {_getFocusedElementPierceShadowDom} from '@angular/cdk/platform';\n import {DOCUMENT} from '@angular/common';\n import {\n@@ -21,6 +20,7 @@ import {\n   DoCheck,\n   SimpleChanges,\n   OnChanges,\n+  booleanAttribute,\n } from '@angular/core';\n import {take} from 'rxjs/operators';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n@@ -413,26 +413,19 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n   private _previouslyFocusedElement: HTMLElement | null = null;\n \n   /** Whether the focus trap is active. */\n-  @Input('cdkTrapFocus')\n+  @Input({alias: 'cdkTrapFocus', transform: booleanAttribute})\n   get enabled(): boolean {\n     return this.focusTrap.enabled;\n   }\n-  set enabled(value: BooleanInput) {\n-    this.focusTrap.enabled = coerceBooleanProperty(value);\n+  set enabled(value: boolean) {\n+    this.focusTrap.enabled = value;\n   }\n \n   /**\n    * Whether the directive should automatically move focus into the trapped region upon\n    * initialization and return focus to the previous activeElement upon destruction.\n    */\n-  @Input('cdkTrapFocusAutoCapture')\n-  get autoCapture(): boolean {\n-    return this._autoCapture;\n-  }\n-  set autoCapture(value: BooleanInput) {\n-    this._autoCapture = coerceBooleanProperty(value);\n-  }\n-  private _autoCapture: boolean;\n+  @Input({alias: 'cdkTrapFocusAutoCapture', transform: booleanAttribute}) autoCapture: boolean;\n \n   constructor(\n     private _elementRef: ElementRef<HTMLElement>,\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex a2b136168ad712a9986ade6429d890aaf843d78b..42111b5190396f9803f84623f052013feec733c0 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -6,7 +6,6 @@\n \n import { AfterContentInit } from '@angular/core';\n import { AfterViewInit } from '@angular/core';\n-import { BooleanInput } from '@angular/cdk/coercion';\n import { ContentObserver } from '@angular/cdk/observers';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\n@@ -102,12 +101,15 @@ export class CdkMonitorFocus implements AfterViewInit, OnDestroy {\n export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoCheck {\n     constructor(_elementRef: ElementRef<HTMLElement>, _focusTrapFactory: FocusTrapFactory,\n     _document: any);\n-    get autoCapture(): boolean;\n-    set autoCapture(value: BooleanInput);\n+    autoCapture: boolean;\n     get enabled(): boolean;\n-    set enabled(value: BooleanInput);\n+    set enabled(value: boolean);\n     focusTrap: FocusTrap;\n     // (undocumented)\n+    static ngAcceptInputType_autoCapture: unknown;\n+    // (undocumented)\n+    static ngAcceptInputType_enabled: unknown;\n+    // (undocumented)\n     ngAfterContentInit(): void;\n     // (undocumented)\n     ngDoCheck(): void;\n",
+      "upstream_parent": "db06fa8d8939d793f598bc3dbedc96a5a71c0db0",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "hunks": [
+            "@@ -6,7 +6,6 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {BooleanInput, coerceBooleanProperty} from '@angular/cdk/coercion';\n import {_getFocusedElementPierceShadowDom} from '@angular/cdk/platform';\n import {DOCUMENT} from '@angular/common';\n import {\n",
+            "@@ -21,6 +20,7 @@ import {\n   DoCheck,\n   SimpleChanges,\n   OnChanges,\n+  booleanAttribute,\n } from '@angular/core';\n import {take} from 'rxjs/operators';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n",
+            "@@ -413,26 +413,19 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n   private _previouslyFocusedElement: HTMLElement | null = null;\n \n   /** Whether the focus trap is active. */\n-  @Input('cdkTrapFocus')\n+  @Input({alias: 'cdkTrapFocus', transform: booleanAttribute})\n   get enabled(): boolean {\n     return this.focusTrap.enabled;\n   }\n-  set enabled(value: BooleanInput) {\n-    this.focusTrap.enabled = coerceBooleanProperty(value);\n+  set enabled(value: boolean) {\n+    this.focusTrap.enabled = value;\n   }\n \n   /**\n    * Whether the directive should automatically move focus into the trapped region upon\n    * initialization and return focus to the previous activeElement upon destruction.\n    */\n-  @Input('cdkTrapFocusAutoCapture')\n-  get autoCapture(): boolean {\n-    return this._autoCapture;\n-  }\n-  set autoCapture(value: BooleanInput) {\n-    this._autoCapture = coerceBooleanProperty(value);\n-  }\n-  private _autoCapture: boolean;\n+  @Input({alias: 'cdkTrapFocusAutoCapture', transform: booleanAttribute}) autoCapture: boolean;\n \n   constructor(\n     private _elementRef: ElementRef<HTMLElement>,\n"
+          ]
+        },
+        {
+          "path": "tools/public_api_guard/cdk/a11y.md",
+          "hunks": [
+            "@@ -6,7 +6,6 @@\n \n import { AfterContentInit } from '@angular/core';\n import { AfterViewInit } from '@angular/core';\n-import { BooleanInput } from '@angular/cdk/coercion';\n import { ContentObserver } from '@angular/cdk/observers';\n import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\n",
+            "@@ -102,12 +101,15 @@ export class CdkMonitorFocus implements AfterViewInit, OnDestroy {\n export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoCheck {\n     constructor(_elementRef: ElementRef<HTMLElement>, _focusTrapFactory: FocusTrapFactory,\n     _document: any);\n-    get autoCapture(): boolean;\n-    set autoCapture(value: BooleanInput);\n+    autoCapture: boolean;\n     get enabled(): boolean;\n-    set enabled(value: BooleanInput);\n+    set enabled(value: boolean);\n     focusTrap: FocusTrap;\n     // (undocumented)\n+    static ngAcceptInputType_autoCapture: unknown;\n+    // (undocumented)\n+    static ngAcceptInputType_enabled: unknown;\n+    // (undocumented)\n     ngAfterContentInit(): void;\n     // (undocumented)\n     ngDoCheck(): void;\n"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "floor": {
+            "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+            "sha256": "53abbe3d4fb259795982dd453603ee65b02f27be33d7ccdd6522283694f9247d",
+            "bytes": 15479
+          },
+          "newest": {
+            "path": "src/cdk/a11y/focus-trap/focus-trap.ts",
+            "sha256": "53abbe3d4fb259795982dd453603ee65b02f27be33d7ccdd6522283694f9247d",
+            "bytes": 15479
+          }
+        },
+        {
+          "path": "tools/public_api_guard/cdk/a11y.md",
+          "floor": {
+            "path": "goldens/cdk/a11y/index.api.md",
+            "sha256": "aac799c772ee81656b8338231c0e2a10c712a1175918c186190eb290db6a4b79",
+            "bytes": 17591
+          },
+          "newest": {
+            "path": "goldens/cdk/a11y/index.api.md",
+            "sha256": "99de3680c6fecb59939984baf5ac467df79dd0432e7372de2d514aedb05a654c",
+            "bytes": 17618
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): switch to input transforms",
+        "final_disposition": "inherited",
+        "reason": "The patch replaces coerceBooleanProperty setters on CdkTrapFocus with booleanAttribute transforms for cdkTrapFocus and cdkTrapFocusAutoCapture. This package does not define that directive. No source was changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "tools/public_api_guard/cdk/a11y.md"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "cb4726c996f41d7cb57bdb41c92bf0ee7de17a270930aa99a9169fcc7573e296",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK directive coerces template values on the enabled and auto-capture inputs. The packed application exercises ten bound values plus the static attributes, observes both anchor tab indices and checks the transition to a focusable control. The old Boolean helpers and current template behavior were compared. Direct assignments now follow the peer’s boolean property type. Legacy Dialog uses the public factory and does not supply a copy of the directive.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_a11y-module-chunk.mjs",
+          "sha256": "fdac8c799d3adab5f92370a80c37eaa1f11dad9861142b6564aa32b67f2481a4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/directive-boolean-input-transforms"
+        }
+      },
+      "verified_contract": "directive-boolean-input-transforms",
+      "g11_claim": "not-passed"
+    }
+  ],
+  "focused_precheck": {
+    "report_sha256": "00b21e9ec7f1429bf6faa01984a94865ca620403f226f4f7a566ef77e5c1e4fe",
+    "chromium": "Chrome/151.0.7922.108",
+    "observed_modes": 2,
+    "bundle_input_count": 319,
+    "provides_coordinator_admission": false
+  },
+  "qualified_floor_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+  "tested_newest_commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+  "g11_claim": "not-passed",
+  "current_inert_focus": {
+    "original_fixture_checkpoint": "7c58ad9be9d88c05b66267ed510e7fd9e6e21f19",
+    "upstream_commit": "92b97f6fb188fc2b686d027f50ae58dd8ff7812b",
+    "scope": "Legacy Dialog default initial selection, keyboard wrapping, teardown and opener restoration. The older standard CDK receives a Dialog-local checker adapter. Native CDK and Material consumers continue to use their installed peers.",
+    "peer_floor": "22.1.7",
+    "peer_with_upstream_fix": "22.3.0",
+    "candidate_sha256": "fc9f7e8a60d98ada49e069d26db33ab4ccf8b94e82bdcc4eabc7b52bdd4efe10",
+    "floor_regression_report_sha256": "58d1a6e71254d1d09b91c70e0fe5537bdfa54f01fd011b7b7a30cd2f5b259f9f",
+    "floor_regression_report_bytes": 65692,
+    "verified_release_admission": false
+  },
+  "prior_source_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+    "sha256": "7d1378c5b049fcc650e8d3ce0b9a0da766a83bb747bf1a8edf4727730af90dad",
+    "bytes": 68106
+  },
+  "current_edge_evidence": {
+    "candidate_sha256": "fc9f7e8a60d98ada49e069d26db33ab4ccf8b94e82bdcc4eabc7b52bdd4efe10",
+    "native_fixture": {
+      "path": "main-native-current-verifier-96g/output/main-d66ba4b5f-focus-input-native.json",
+      "sha256": "939a4a7d78da40241e723fc5efeec98c455fb69812a5b04b031a9429bcc5e562",
+      "bytes": 67979
+    },
+    "two_peer_scope": {
+      "path": "c04-main-e6da670aa-focus-trap-input-transform-reviewed.json",
+      "sha256": "23b7d1569d7f75b6682b0457eae89b657a6b1b55d67aa437fbb0cf984b909a1f",
+      "bytes": 1025
+    },
+    "mutated_fixture": {
+      "path": "c04-main-e6da670aa-focus-trap-input-transform-negative-reviewed.json",
+      "sha256": "a7af1f45204e8dee1e276cca68fe64f60f9ed46db526e982ca646eb62354c032",
+      "bytes": 1402
+    },
+    "release_admission": false
+  }
+}

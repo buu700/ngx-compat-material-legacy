@@ -23,8 +23,8 @@ const fixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
   fileURLToPath(new URL('../testing/table-sticky-layout/consumer.mjs', import.meta.url)),
 );
-const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json';
-const reviewDigest = 'fc079627e6b5d1be3784e6b379bb1f462cf1ecdb3fcccc169806d7008e8d263f';
+const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json';
+const reviewDigest = '786532da2ccf838ae816d07edecc8527de689aec026d3356d3526fd2fe19f7d9';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
 const profileId = 'linux-x64-nix-node24.22.3-chromium151';
 const prefix = 'table-sticky-layout-live-';
@@ -35,6 +35,7 @@ const shaToContract = new Map([
   ['bf94082f818eae53a75d5aaa319a03e7e55d5d4a', 'skip-unneeded-observers-and-disconnect'],
   ['8c52b6d8f14516db3873b6626902ffdf348c006a', 'sticky-dom-measurement-fallback'],
   ['7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5', 'preserve-ordinary-caller-offsets'],
+  ['8950ec3720e4220b830a591261f4579e7fea42c2', 'skip-zero-width-column-notifications'],
 ]);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const cache = new Map();

@@ -23,8 +23,8 @@ const fixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
   fileURLToPath(new URL('../testing/focus-traps/consumer.mjs', import.meta.url)),
 );
-const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json';
-const reviewDigest = '7d1378c5b049fcc650e8d3ce0b9a0da766a83bb747bf1a8edf4727730af90dad';
+const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json';
+const reviewDigest = '0322d292ca3b871d367dc940c13d0613652d677a01c7fcabc1427a87d64f872f';
 const graphDigest = 'c791c87f2b1c3fed838fc97e6a75c58d59ef084fe56d92ec28062eff0f220f47';
 const pageDigest = '6b28e27b8d874503c16d143e9c21a212da5cf5a979551ffee2a17a9c918452cd';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
@@ -38,6 +38,7 @@ const shaToContract = new Map([
   ['c40cb8003d6ad41178e5290e4c2bc86ab47e832d', 'current-focus-trap-and-dialog-scheduling'],
   ['e7312037f75dad5482b06868542ec2a715c116fc', 'material-dialog-focus-with-motion-disabled'],
   ['5f7680f76f0c6c5d81f4159fb1d103e8801f2b94', 'focus-trap-render-and-inert-lifecycle'],
+  ['d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5', 'directive-boolean-input-transforms'],
 ]);
 const packedInputs = ['legacy-core', 'legacy-dialog', 'legacy-radio'].map(
   name => 'package/fesm2022/ngx-compat-material-legacy-' + name + '.mjs',

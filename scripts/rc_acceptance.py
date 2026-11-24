@@ -562,6 +562,7 @@ FOCUS_TRAPS_SHAS = frozenset({
     "c40cb8003d6ad41178e5290e4c2bc86ab47e832d",
     "e7312037f75dad5482b06868542ec2a715c116fc",
     "5f7680f76f0c6c5d81f4159fb1d103e8801f2b94",
+    "d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5",
 })
 
 
@@ -570,7 +571,7 @@ def validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding,
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Focus traps", stage="focus-traps", proof_kind="main-focus-traps-native",
         subject_shas=FOCUS_TRAPS_SHAS, checker="scripts/upstream-focus-traps-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
         staged_count=6, case_passed=lambda case: case.get("passed") is True,
     )
 
@@ -596,6 +597,7 @@ TABLE_STICKY_LAYOUT_SHAS = frozenset({
     "bf94082f818eae53a75d5aaa319a03e7e55d5d4a",
     "8c52b6d8f14516db3873b6626902ffdf348c006a",
     "7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5",
+    "8950ec3720e4220b830a591261f4579e7fea42c2",
 })
 
 
@@ -604,7 +606,7 @@ def validate_table_sticky_layout_outputs(snapshot, root, run_path, run, report, 
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Table sticky layout", stage="table-sticky-layout", proof_kind="main-table-sticky-layout-native",
         subject_shas=TABLE_STICKY_LAYOUT_SHAS, checker="scripts/upstream-table-sticky-layout-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
         staged_count=5, case_passed=lambda case: case.get("passed") is True,
     )
 

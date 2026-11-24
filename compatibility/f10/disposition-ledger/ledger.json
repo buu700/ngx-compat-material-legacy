@@ -20340,13 +20340,13 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/a11y): switch to input transforms",
       "final_disposition": "inherited",
-      "reason": "The patch replaces coerceBooleanProperty setters on CdkTrapFocus with booleanAttribute transforms for cdkTrapFocus and cdkTrapFocusAutoCapture. This package does not define that directive. No source was changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The installed CDK directive coerces template values on the enabled and auto-capture inputs. The packed application exercises ten bound values plus the static attributes, observes both anchor tab indices and checks the transition to a focusable control. The old Boolean helpers and current template behavior were compared. Direct assignments now follow the peer’s boolean property type. Legacy Dialog uses the public factory and does not supply a copy of the directive.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/a11y/focus-trap/focus-trap.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -20363,7 +20363,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "cb4726c996f41d7cb57bdb41c92bf0ee7de17a270930aa99a9169fcc7573e296",
+      "individual_proof": {
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "cb4726c996f41d7cb57bdb41c92bf0ee7de17a270930aa99a9169fcc7573e296",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK directive coerces template values on the enabled and auto-capture inputs. The packed application exercises ten bound values plus the static attributes, observes both anchor tab indices and checks the transition to a focusable control. The old Boolean helpers and current template behavior were compared. Direct assignments now follow the peer’s boolean property type. Legacy Dialog uses the public factory and does not supply a copy of the directive.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_a11y-module-chunk.mjs",
+          "sha256": "fdac8c799d3adab5f92370a80c37eaa1f11dad9861142b6564aa32b67f2481a4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/directive-boolean-input-transforms"
+        }
+      }
     },
     {
       "sha": "1dac6cea9347e031a090de002f179b1c384dfc53",
@@ -26261,7 +26281,7 @@
         "src/cdk/a11y/focus-trap/focus-trap.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41654,7 +41674,7 @@
         "src/material/dialog/dialog.spec.ts",
         "tslint.json"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41735,7 +41755,7 @@
         "tools/public_api_guard/cdk/a11y.md",
         "tslint.json"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41788,7 +41808,7 @@
         "src/material/dialog/dialog-container.ts",
         "src/material/dialog/dialog.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41913,7 +41933,7 @@
         "src/cdk/a11y/focus-trap/focus-trap.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -47701,7 +47721,7 @@
       "files": [
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48068,12 +48088,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): Column sizing and scrolling bug when number of columns in table changes (#30378)",
       "final_disposition": "inherited",
-      "reason": "The patch clears the table width after a column resize and skips a sticky-column update when every cell width is empty. This package does not define the CDK sticky styler or column resize strategy. That sizing was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Both installed peers skip sticky column notifications when the measured widths are all zero. The packed native and flex tables and the raw CDK controls stay silent while hidden and publish measured start and end widths after reveal. The original patch also clears an explicit width in experimental column resize. The packed legacy library has no CDK experimental import to that route.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk-experimental/column-resize/resize-strategy.ts",
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48090,7 +48111,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "b0e5caacfa313c81c01f171d9bcf705fec4a5a47c535bd5581b15fc067f5576d",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "b0e5caacfa313c81c01f171d9bcf705fec4a5a47c535bd5581b15fc067f5576d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Both installed peers skip sticky column notifications when the measured widths are all zero. The packed native and flex tables and the raw CDK controls stay silent while hidden and publish measured start and end widths after reveal. The original patch also clears an explicit width in experimental column resize. The packed legacy library has no CDK experimental import to that route.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/skip-zero-width-column-notifications"
+        }
+      }
     },
     {
       "sha": "be74ffeab87b838b6086951250b37cf589c32f08",
@@ -53203,7 +53244,7 @@
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -107924,7 +107965,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
       "files": [
         "src/cdk/table/sticky-styler.ts",
         "tools/public_api_guard/cdk/table.md"
@@ -108016,7 +108057,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
