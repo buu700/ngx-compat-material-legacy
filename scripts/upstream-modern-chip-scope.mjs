@@ -168,6 +168,7 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
  for (const [path,sha256] of [
   ['compatibility/rc/main-retained-modern-chip-source-v2.json','a8831af3e2c95e6d8437cb590d9eb4e9cf9293c6621a47210bc5d7453ed32ffe'],
   ['compatibility/rc/main-retained-modern-chip-source-v3.json','c1cff4e8d713eded165118bf6a8186515e4d2167f816558385395c80613c1ca5'],
+  ['compatibility/rc/main-retained-modern-chip-source-v4.json','385aea479083ecd35ee03e4db13d65b617205d1d9e6b4a60f08cff81013f05e3'],
  ]) {
   if (currentContext === proof.current_context_sha256) break;
   const raw = readMember(path);
@@ -177,7 +178,7 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
   assert.deepEqual(next.previous,lastRef);
   assert.deepEqual(next.original_report,retained.original_report);
   assert.equal(next.prior_context_sha256,retained.prior_context_sha256);
-  if (next.schema_version === 3) assert.equal(next.previous_reviewed_context_sha256,proof.current_context_sha256);
+  if (next.schema_version >= 3) assert.equal(next.previous_reviewed_context_sha256,proof.current_context_sha256);
   proof = next;
   lastRef = {path,sha256};
  }

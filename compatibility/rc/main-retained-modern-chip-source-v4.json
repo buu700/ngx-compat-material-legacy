@@ -1,0 +1,91 @@
+{
+  "schema_version": 4,
+  "role": "main-retained-modern-chip-source-exclusion",
+  "line": "main",
+  "original_report": {
+    "path": "compatibility/rc/packed-upstream-source-modern-chip.json",
+    "sha256": "3cc74ca8825c2c78127663aa7f80beb70b46997b8433ead1933220ca9f30b21d"
+  },
+  "previous": {
+    "path": "compatibility/rc/main-retained-modern-chip-source-v3.json",
+    "sha256": "c1cff4e8d713eded165118bf6a8186515e4d2167f816558385395c80613c1ca5"
+  },
+  "prior_context_sha256": "5014544a4132c33d8858e5730ad5d1f07987ca17a62b641ac4b6192e312c4be3",
+  "previous_reviewed_context_sha256": "e50483beafc0449b9fd0f0e2f645747a5d097ba907bf7f998ecef9498aaf76c0",
+  "current_context_sha256": "c6e221c1598f66af1d52514814939448df8871dbdaa57048d10ab4d5eec94128",
+  "scope_sha_ids": [
+    "49f6859246bde08ff50c9a19de936227dccd0626",
+    "6ef5959afc2a452885e25afba4d311c896693f85",
+    "051917432ad18aadd1747c5b6e8d5af0e861cc52"
+  ],
+  "source_only": true,
+  "historical_dispositions_changed": false,
+  "g11_claim": "not-passed",
+  "prior_product_commit": "abfd4bfaff79cdd4685a070376e9945629534a40",
+  "reviewed_product_commit": "e66e6ea437df774b07051f6636155e41fdea8679",
+  "product_members": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+      "before_sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
+      "after_sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+      "before_sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
+      "after_sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f"
+    }
+  ],
+  "population": {
+    "previous": 590,
+    "current": 569,
+    "added": [
+      "projects/ngx-material-legacy/legacy-form-field/internal/hint-id.ts",
+      "projects/ngx-material-legacy/legacy-tabs/tab-body-reversal.spec.ts"
+    ],
+    "removed": [
+      "projects/ngx-material-legacy/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-autocomplete/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-button/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-card/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-checkbox/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-chips/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-dialog/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-form-field/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-input/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-list/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-menu/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-paginator/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-progress-bar/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-progress-spinner/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-radio/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-select/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-slide-toggle/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-slider/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-snack-bar/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-table/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-tabs/internal/common-module.ts",
+      "projects/ngx-material-legacy/legacy-tooltip/internal/common-module.ts",
+      "projects/ngx-material-legacy/src/internal/common-module.ts"
+    ],
+    "shared_changed": 108
+  },
+  "changed_context_members": [
+    {
+      "path": "projects/ngx-material-legacy/ng-package.json",
+      "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+      "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2"
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-chips/chips-module.ts",
+      "sha256": "e99e362f4da973a42b30cef7a0e4f35eee00b12e85ccbcf7bb55ce741af5481b"
+    }
+  ],
+  "observations": [
+    "The current Dialog handler ignores a clicked aria-disabled close control. The Dialog spec exercises that guard.",
+    "The Form Field recalculates its outline and schedules an OnPush check when projected label presence changes. The Input spec exercises projected label replacement.",
+    "The packaging manifest includes the vendored MDC notice files. No Chip source, selector, template or Sass module changed."
+  ]
+}
