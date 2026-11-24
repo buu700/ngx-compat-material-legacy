@@ -372,6 +372,16 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'179a5e521479965bf8084a730e7630326c1e8d3583bd9d7ffb2ac7590eb589a0',bytes:2929};
   const sassDialogAuthoredReadersRef={path:'compatibility/rc/main-current-sass-inspection-dialog-authored-readers-v1.json',
    sha256:'7cba2e270b7c3e01d2854ada9aaec329eef8da0ba25826b697071b7da90b6f76',bytes:3744};
+  const peerCollectionsReadersRef={path:'compatibility/rc/main-current-peer-collections-readers-v1.json',
+   sha256:'ee699421940cd6f19040bb99807465b2d5eca190c296ec2c46d397adc6910b6a',bytes:6668};
+  const peerCollectionsInventoryRef={path:'compatibility/rc/main-current-peer-collections-inventory-v1.json',
+   sha256:'472500a676e99d0619caafc1a39e738bde73a5f1260e8e790d499593fa456e2c',bytes:1596};
+  const peerCollectionsAdditions=[
+   'scripts/peer-collections-native-run.mjs','testing/peer-collections/consumer.ts','testing/peer-collections/contracts.mjs',
+   'compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json',
+   'scripts/upstream-peer-collections-evidence.mjs',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v12.json',
+  ];
   const runtimeToolReviews=['owned-style-behavior-v2','registered-runtime-bindings-v1',
    'registered-runtime-bindings-v2','tab-completion-behavior-v2'].map(name=>
     'compatibility/f10/disposition-ledger/evidence/main-current-'+name+'-tool-source-v1.json');
@@ -1094,8 +1104,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['scripts/historical-repair-live-source-successor.mjs'],
     ['scripts/current-inventory-source-subject.mjs'],
    ]],
+   [peerCollectionsReadersRef,'main current CDK Collections source reader transitions',[
+    peerCollectionsAdditions.slice(0,3),
+    [peerCollectionsAdditions[3],'compatibility/f10/disposition-ledger/ledger.json',
+     'scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py',
+     'scripts/upstream-individual-evidence-scope.mjs','scripts/upstream-inherited-execution-evidence.mjs',
+     peerCollectionsAdditions[4]],
+    [peerCollectionsAdditions[5],'scripts/inventory-rc-acceptance-source-successor.mjs',
+     'tests/inventory_rc_acceptance_successor_probe.mjs'],
+   ]],
+   [peerCollectionsInventoryRef,'main current CDK Collections inventory source transition',[
+    [peerCollectionsReadersRef.path,'scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set([
+   ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
    ...runtimeToolReviews,
    'compatibility/rc/main-retained-chip-exclusion-reports-v4.json','compatibility/rc/main-retained-modern-chip-source-v4.json',
    'compatibility/rc/main-current-slider-source-continuation-v3.json',
@@ -1291,7 +1314,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
-    sassDialogAuthoredReadersRef].includes(ref)){
+    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
