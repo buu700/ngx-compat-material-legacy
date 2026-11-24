@@ -523,6 +523,8 @@ class CurrentSassToolReferences:
                 sha256='32959f9b9c14b0a86d81252ec93d311ff3e8ae17bef23ca413487a7353e25da6', bytes=2766)
             current_material_specs_ref = dict(path='compatibility/rc/main-current-material-spec-ledger-source-v1.json',
                 sha256='79bef70310b172ea7c1ccb101e7935525d944e8dda18e42581adb30a6a27f630', bytes=1526)
+            current_scroll_bidi_source_ref = dict(path='compatibility/rc/main-current-cdk-scroll-bidi-and-tooltip-ledger-source-v1.json',
+                sha256='92741e390fe41b3317aa49cd99f1a1d86fcdbbba068e363ca34d05a6b11f151c', bytes=1562)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1432,12 +1434,14 @@ class CurrentSassToolReferences:
                 (live_cdk_spec_ref,'main current CDK specification source review',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_bootstrap_source_ref,'main current bootstrap fixture source reconciliation',[['compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json', 'scripts/bootstrap-stability-evidence.mjs', 'tests/bootstrap_current_source_binding_probe.mjs']]),
                 (current_material_specs_ref,'main current Material test fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_scroll_bidi_source_ref,'main current CDK scrolling, bidi and Tooltip source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json',
                 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
                 'tests/bootstrap_current_source_binding_probe.mjs',
                 'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
