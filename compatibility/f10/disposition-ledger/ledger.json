@@ -150353,18 +150353,46 @@
         "src/cdk/table/table.ts"
       ],
       "diff_sha256": "37080b628e06a7fcbf4b343abc8e958a515d752b3ad93c3bf20b0dd95240ec94",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5b45df30ca60b75b27313d3b1b52c42ac037eb4f.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-trackby-revert-review.json",
+      "batch_id": "main-table-trackby-revert-review",
+      "recorded_at_utc": "2026-11-24T12:12:45Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/table/table.spec.ts changes `TrackByFunction,`. That line is not in the legacy sources. @angular/cdk/table is exercised by projects/ngx-material-legacy/legacy-table/table.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "reason": "Keep the CDK table renderer delegated. Both normal exits in the original patch request a change-detection check, and the fixture verifies same-key replacement under an OnPush host. Angular reverted both requests after a consumer encountered an infinite detection cycle. The packed legacy wrapper and raw CDK table reproduce stale direct-observable cell text on both tested peers, consistent with the executed Material 16 baseline. The documented AsyncPipe binding updates retained row elements without modifying legacy runtime.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts",
+            "sha256": "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e",
+            "bytes": 1216
+          }
+        ],
+        "diff_sha256": "1edd7e5adc2ac3f946ef9fbf4ac21ae0cb0af0ecdeff247f91027c5982b442e3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the CDK table renderer delegated. Both normal exits in the original patch request a change-detection check, and the fixture verifies same-key replacement under an OnPush host. Angular reverted both requests after a consumer encountered an infinite detection cycle. The packed legacy wrapper and raw CDK table reproduce stale direct-observable cell text on both tested peers, consistent with the executed Material 16 baseline. The documented AsyncPipe binding updates retained row elements without modifying legacy runtime."
+      },
+      "source_check": {
+        "evidence_report_sha256": "113d8244ccdeece10f80ed611a1ffce4158166893ecadf1fce4533cbaa38a2d8",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "prior_read_note_disposition": "inherited"
       }
     },
     {
@@ -150376,18 +150404,46 @@
         "src/cdk/table/table.ts"
       ],
       "diff_sha256": "e038d0b573b48fadce4ef7f7aacca2b632ff58f08e5bbd8cd155ac2a58997028",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/835d9a8ceba310fab8a32026a5e88c463ebd83f6.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-trackby-revert-review.json",
+      "batch_id": "main-table-trackby-revert-review",
+      "recorded_at_utc": "2026-11-24T12:12:45Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/table/table.spec.ts changes `TrackByFunction,`. That line is not in the legacy sources. @angular/cdk/table is exercised by projects/ngx-material-legacy/legacy-table/table.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "reason": "Keep the existing delegated renderer and apply no reverse patch to the legacy wrapper. The revert restores both upstream files byte-for-byte to the parent of the original fix, dropping the two unconditional check requests and their test. The owned table has no renderRows override. Both current CDK peer renderers retain the identity-change context update, and native runs confirm the historical direct-observable behavior and the public AsyncPipe workaround. The separate no-data transition qualification remains a separate case.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts",
+            "sha256": "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e",
+            "bytes": 1216
+          }
+        ],
+        "diff_sha256": "47278432cd5b0e3e5d8122793796e335de86c250b94bab725b93e7861ef46b70",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the existing delegated renderer and apply no reverse patch to the legacy wrapper. The revert restores both upstream files byte-for-byte to the parent of the original fix, dropping the two unconditional check requests and their test. The owned table has no renderRows override. Both current CDK peer renderers retain the identity-change context update, and native runs confirm the historical direct-observable behavior and the public AsyncPipe workaround. The separate no-data transition qualification remains a separate case."
+      },
+      "source_check": {
+        "evidence_report_sha256": "113d8244ccdeece10f80ed611a1ffce4158166893ecadf1fce4533cbaa38a2d8",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "prior_read_note_disposition": "inherited"
       }
     },
     {
