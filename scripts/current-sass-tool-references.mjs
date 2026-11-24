@@ -309,6 +309,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const legacySassTokenRef={path:'compatibility/rc/main-current-legacy-sass-token-scope-readers-v1.json',sha256:'9bea58a1dd9e73daf9e4ccf586d98474e78fd6d3f3134b92a43366d88fcb5859',bytes:6971};
   const tabListContractsRef={path:'compatibility/rc/main-current-tab-list-public-contracts-readers-v1.json',sha256:'cffd33422e95eddb98ec6008c13c1de0505e5b9e0b10cb4c2f5b8f8c363c291b',bytes:3580};
   const paginatorContractsRef={path:'compatibility/rc/main-current-paginator-public-contracts-readers-v1.json',sha256:'742bdb3788bd7929fccb4afda0ec6711adea80d9ac1bff250d8fdc7126c06b72',bytes:2599};
+  const nativeThemeScopeRef={path:'compatibility/rc/main-current-native-theme-scope-readers-v1.json',sha256:'d386d706fb1511f45b363fa8d7a84839586a782e4a86d39777b512e3c2171aad',bytes:4462};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -704,8 +705,25 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/f2cf22987220ac087c665524708fd95f5da15119.json',
      'compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [nativeThemeScopeRef,'main current native theme source inventory transition',[
+    ['compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/20ac2b2bd8bf551c6efccd149c21280df18cc31b.json',
+     'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/28f2763f96427239514b03a87ad6543c7bf1ce98.json',
+     'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/3f7d2778fb0cae09a49802102ad6c994984ddb93.json',
+     'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/7bb0a82a434c40d01a0d1aa35bcddaa3f725eccb.json',
+     'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/9a96db32338dc13407b58ebb29de0a67db34cc52.json',
+     'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/b77d37aa7034e335bae2a6329c86b07dc2576261.json',
+     'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/f6e85844a0f5c033763b30276bf5525e8330417a.json',
+     'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/20ac2b2bd8bf551c6efccd149c21280df18cc31b.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/28f2763f96427239514b03a87ad6543c7bf1ce98.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/3f7d2778fb0cae09a49802102ad6c994984ddb93.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/7bb0a82a434c40d01a0d1aa35bcddaa3f725eccb.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/9a96db32338dc13407b58ebb29de0a67db34cc52.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/b77d37aa7034e335bae2a6329c86b07dc2576261.json',
+   'compatibility/f10/disposition-ledger/evidence/main-native-theme-scope-v1/f6e85844a0f5c033763b30276bf5525e8330417a.json',
    'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/4d0719a6a0d0472ee1729750100167d9941b1641.json',
    'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/99b33120e774768467120b77703ee4fb9d98d411.json',
    'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/f2cf22987220ac087c665524708fd95f5da15119.json',
