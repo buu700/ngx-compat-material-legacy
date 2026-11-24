@@ -420,6 +420,8 @@ class CurrentSassToolReferences:
                 sha256='c4271f70650447f43c1fc751fff1e9448ee3741bcd274bf8cfa786004f70dfb0',bytes=14438)
             dialog_inert_focus_owner_ref = dict(path='compatibility/rc/main-current-dialog-inert-focus-owner-v1.json',
                 sha256='22aa07c17de287bda425aadfba3184b9c60463c291e978864d256070bae3e041',bytes=1235)
+            table_sticky_fallback_ref = dict(path='compatibility/rc/main-current-table-sticky-fallback-readers-v1.json',
+                sha256='77f316b608b361818be3907e875dbc3a34e162e4d7842baa59fb17a611bfb803',bytes=6094)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -1062,8 +1064,18 @@ class CurrentSassToolReferences:
                 (dialog_inert_focus_owner_ref,'main current Dialog inert focus inventory owner transition',[
                  ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (table_sticky_fallback_ref,'main current Table sticky fallback source transition',[
+                 ['scripts/table-sticky-layout-native-run.mjs', 'testing/table-sticky-layout/assertions.mjs',
+                  'testing/table-sticky-layout/consumer.mjs'],
+                 ['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json',
+                  'compatibility/f10/disposition-ledger/ledger.json', 'scripts/rc_acceptance.py',
+                  'scripts/upstream-table-sticky-layout-evidence.mjs'],
+                 ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v9.json',
+                  'scripts/inventory-rc-acceptance-source-successor.mjs', 'tests/inventory_rc_acceptance_successor_probe.mjs'],
+                ]),
             )
             additions = {
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v9.json',
                 'compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v8.json',
