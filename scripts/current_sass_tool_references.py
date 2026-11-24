@@ -412,6 +412,10 @@ class CurrentSassToolReferences:
                 sha256='f339069c208083b60183b0a36b61536cf3f65be5bce07e6778dd0b54c8a6489d',bytes=10543)
             datepicker_touch_styles_owner_ref = dict(path='compatibility/rc/main-current-datepicker-touch-style-owner-v1.json',
                 sha256='f8ca6398c66977eb6de86a95d7fb9a9521a4a9a4333ab121b3af6bf7d62c6263',bytes=1243)
+            peer_interactive_style_ref = dict(path='compatibility/rc/main-current-peer-interactive-style-readers-v1.json',
+                sha256='0bcd2833ed86bef96e6050c93b63cb2b6a30713e9cef132bdd24efa27c537a3f',bytes=8581)
+            peer_interactive_style_owner_ref = dict(path='compatibility/rc/main-current-peer-interactive-style-owner-v1.json',
+                sha256='2dc0459d61a07981d9e8be7812b434def6b2c657b8ca55cf95419dbb658d4988',bytes=1246)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -1009,8 +1013,47 @@ class CurrentSassToolReferences:
                     'scripts/current-inventory-source-subject.mjs'
                  ],
                 ]),
+                (peer_interactive_style_ref,'main current interactive Material style verifier transition',[
+                 [
+                    'scripts/peer-interactive-style-native-run.mjs',
+                    'testing/peer-interactive-styles/consumer.ts',
+                    'testing/peer-interactive-styles/contracts.mjs',
+                    'testing/peer-interactive-styles/observe.mjs',
+                    'testing/peer-interactive-styles/theme.scss'
+                 ],
+                 [
+                    'scripts/peer-interactive-style-native-run.mjs',
+                    'testing/peer-interactive-styles/observe.mjs'
+                 ],
+                 [
+                    'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json',
+                    'compatibility/f10/disposition-ledger/ledger.json',
+                    'scripts/check-upstream-audit-disposition.mjs', 'scripts/rc_acceptance.py',
+                    'scripts/upstream-individual-evidence-scope.mjs',
+                    'scripts/upstream-inherited-execution-evidence.mjs',
+                    'scripts/upstream-peer-interactive-style-evidence.mjs'
+                 ],
+                 [
+                    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v8.json',
+                    'scripts/inventory-rc-acceptance-source-successor.mjs',
+                    'tests/inventory_rc_acceptance_successor_probe.mjs'
+                 ],
+                ]),
+                (peer_interactive_style_owner_ref,'main current interactive Material style inventory owner transition',[
+                 [
+                    'scripts/current-inventory-source-subject.mjs'
+                 ],
+                ]),
             )
             additions = {
+                'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v8.json',
+                'scripts/peer-interactive-style-native-run.mjs',
+                'scripts/upstream-peer-interactive-style-evidence.mjs',
+                'testing/peer-interactive-styles/consumer.ts',
+                'testing/peer-interactive-styles/contracts.mjs',
+                'testing/peer-interactive-styles/observe.mjs',
+                'testing/peer-interactive-styles/theme.scss',
                 'compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json',
                 'compatibility/rc/datepicker-inherited-original-patches/9a247a8da23f2c9d5ed03c68d21659f814ae29c6.diff',
                 'compatibility/rc/datepicker-inherited-original-patches/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b.diff',
