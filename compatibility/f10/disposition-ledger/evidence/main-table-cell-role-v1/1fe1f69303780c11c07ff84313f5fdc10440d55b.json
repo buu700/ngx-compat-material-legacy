@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "sha": "1fe1f69303780c11c07ff84313f5fdc10440d55b",
+  "status": "reviewed",
+  "affected_branches": [
+    "main"
+  ],
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "decision": "The installed CDK supersedes the original lazy role cache and implicit native table cell role. Keep the current peer behavior in the legacy Table, which extends CDK’s cell classes. The current peer explicitly assigns the cell role for native and flex table layouts and checks the host role for newly created cells.",
+  "diff_sha256": "a2505d28784407e3e8fdc1fdc5ee021523042ff0981592e705c80f397f579366",
+  "diff": "diff --git a/src/cdk/table/cell.ts b/src/cdk/table/cell.ts\nindex fdf8db43d82abad18d33b8e3324dd50c3e3362a9..d19afa8ee25dfe99196ad8c06e0d7208439594a2 100644\n--- a/src/cdk/table/cell.ts\n+++ b/src/cdk/table/cell.ts\n@@ -191,9 +191,8 @@ export class CdkHeaderCell extends BaseCdkCell {\n export class CdkFooterCell extends BaseCdkCell {\n   constructor(columnDef: CdkColumnDef, elementRef: ElementRef) {\n     super(columnDef, elementRef);\n-    if (columnDef._table?._elementRef.nativeElement.nodeType === 1) {\n-      const tableRole = columnDef._table._elementRef.nativeElement.getAttribute('role');\n-      const role = tableRole === 'grid' || tableRole === 'treegrid' ? 'gridcell' : 'cell';\n+    const role = columnDef._table?._cellRole;\n+    if (role) {\n       elementRef.nativeElement.setAttribute('role', role);\n     }\n   }\n@@ -210,9 +209,8 @@ export class CdkFooterCell extends BaseCdkCell {\n export class CdkCell extends BaseCdkCell {\n   constructor(columnDef: CdkColumnDef, elementRef: ElementRef) {\n     super(columnDef, elementRef);\n-    if (columnDef._table?._elementRef.nativeElement.nodeType === 1) {\n-      const tableRole = columnDef._table._elementRef.nativeElement.getAttribute('role');\n-      const role = tableRole === 'grid' || tableRole === 'treegrid' ? 'gridcell' : 'cell';\n+    const role = columnDef._table?._cellRole;\n+    if (role) {\n       elementRef.nativeElement.setAttribute('role', role);\n     }\n   }\ndiff --git a/src/cdk/table/table.spec.ts b/src/cdk/table/table.spec.ts\nindex 1ac2f5cb3dce86d20a6e5199338a01b2cbb9c8a6..fd30f25a35dcb4ca324c2ea625b9d1b67c789f9e 100644\n--- a/src/cdk/table/table.spec.ts\n+++ b/src/cdk/table/table.spec.ts\n@@ -537,6 +537,27 @@ describe('CdkTable', () => {\n     ]);\n   });\n \n+  it('defaults to table role in native HTML table', () => {\n+    const fixture = createComponent(NativeHtmlTableApp);\n+    const tableElement = fixture.nativeElement.querySelector('table');\n+    fixture.detectChanges();\n+    expect(tableElement.getAttribute('role')).toBe('table');\n+\n+    expect(getHeaderRows(tableElement)[0].getAttribute('role')).toBe('row');\n+    const header = getHeaderRows(tableElement)[0];\n+    getHeaderCells(header).forEach(cell => {\n+      expect(cell.getAttribute('role')).toBe('columnheader');\n+    });\n+\n+    getRows(tableElement).forEach(row => {\n+      expect(row.getAttribute('role')).toBe('row');\n+      getCells(row).forEach(cell => {\n+        // Native role of TD elements is row.\n+        expect(cell.getAttribute('role')).toBe(null);\n+      });\n+    });\n+  });\n+\n   it('should be able to nest tables', () => {\n     const thisFixture = createComponent(NestedHtmlTableApp);\n     thisFixture.detectChanges();\ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex 8a93aeba15249b0f6307fa82865b6b6b64f58586..e367385b3b0c8790361720d938ba9e7a94f61909 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -435,6 +435,19 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n   /** Whether the table has rendered out all the outlets for the first time. */\n   private _hasRendered = false;\n \n+  /** Aria role to apply to the table's cells based on the table's own role. */\n+  get _cellRole(): string | null {\n+    if (this._cellRoleInternal === undefined) {\n+      // Perform this lazily in case the table's role was updated by a directive after construction.\n+      const role = this._elementRef.nativeElement.getAttribute('role');\n+      const cellRole = role === 'grid' || role === 'treegrid' ? 'gridcell' : 'cell';\n+      this._cellRoleInternal = this._isNativeHtmlTable && cellRole === 'cell' ? null : cellRole;\n+    }\n+\n+    return this._cellRoleInternal;\n+  }\n+  private _cellRoleInternal: string | null | undefined = undefined;\n+\n   /**\n    * Tracking function that will be used to check the differences in data changes. Used similarly\n    * to `ngFor` `trackBy` function. Optimize row operations by identifying a row based on its data\ndiff --git a/tools/public_api_guard/cdk/table.md b/tools/public_api_guard/cdk/table.md\nindex a3f7a7cc1439080003db6839d0f2f9ef2946e37e..3997f57e2d0efc0c83a6f7e2a28a7ae9c53d5097 100644\n--- a/tools/public_api_guard/cdk/table.md\n+++ b/tools/public_api_guard/cdk/table.md\n@@ -296,6 +296,7 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n     addFooterRowDef(footerRowDef: CdkFooterRowDef): void;\n     addHeaderRowDef(headerRowDef: CdkHeaderRowDef): void;\n     addRowDef(rowDef: CdkRowDef<T>): void;\n+    get _cellRole(): string | null;\n     // (undocumented)\n     protected readonly _changeDetectorRef: ChangeDetectorRef;\n     // (undocumented)\n",
+  "complete_changed_paths": [
+    "src/cdk/table/cell.ts",
+    "src/cdk/table/table.spec.ts",
+    "src/cdk/table/table.ts",
+    "tools/public_api_guard/cdk/table.md"
+  ],
+  "previous_ledger_row": {
+    "sha": "1fe1f69303780c11c07ff84313f5fdc10440d55b",
+    "bucket": "behavior-semantic",
+    "subject": "perf(cdk/table): Optimize a11y role logic in CdkCell. (#28336)",
+    "final_disposition": "inherited",
+    "reason": "The patch caches the CDK table cell role and skips the cell role on a native table. The owned cell classes extend the peer CdkCell and do not compute the role. That cache was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+    "read_note_disposition": "not-owned",
+    "files": [
+      "src/cdk/table/cell.ts",
+      "src/cdk/table/table.ts"
+    ],
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/1fe1f69303780c11c07ff84313f5fdc10440d55b.json",
+    "peer_floor": {
+      "package": "@angular/cdk",
+      "advertised_range": "^22.1.7",
+      "installed_version": "22.1.7",
+      "contains_fix_tag": "v22.1.7",
+      "sha_is_ancestor_of_tag": true,
+      "cdk_modules": [
+        "table"
+      ],
+      "owned_import_intersection": [
+        "table"
+      ]
+    },
+    "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+    "recorded_at_utc": "2026-10-01T16:49:17Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+  },
+  "source_checkpoint": "c321cf3deb69cdd4f2a9da7bfc569c541999bca8",
+  "focused_packed_observations": [
+    {
+      "peer_version": "22.1.7",
+      "sha256": "6485002582367b07bd9d1cd8eddbda7b006e40503da9bddb9b9a1a03dd1ccdd7"
+    },
+    {
+      "peer_version": "22.3.0",
+      "sha256": "77ea30aa10c61adff83aa533621231c9f7cb78ebcf048b7e086555f84a47e9c2"
+    }
+  ],
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+        "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+        "bytes": 6510
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+        "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+        "bytes": 3818
+      },
+      {
+        "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+        "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+        "bytes": 77604
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "a2505d28784407e3e8fdc1fdc5ee021523042ff0981592e705c80f397f579366",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The installed CDK supersedes the original lazy role cache and implicit native table cell role. Keep the current peer behavior in the legacy Table, which extends CDK’s cell classes. The current peer explicitly assigns the cell role for native and flex table layouts and checks the host role for newly created cells."
+  },
+  "g11_claim": "not-passed"
+}

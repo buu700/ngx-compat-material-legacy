@@ -25799,31 +25799,50 @@
       "sha": "1fe1f69303780c11c07ff84313f5fdc10440d55b",
       "bucket": "behavior-semantic",
       "subject": "perf(cdk/table): Optimize a11y role logic in CdkCell. (#28336)",
-      "final_disposition": "inherited",
-      "reason": "The patch caches the CDK table cell role and skips the cell role on a native table. The owned cell classes extend the peer CdkCell and do not compute the role. That cache was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The installed CDK supersedes the original lazy role cache and implicit native table cell role. Keep the current peer behavior in the legacy Table, which extends CDK’s cell classes. The current peer explicitly assigns the cell role for native and flex table layouts and checks the host role for newly created cells.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/table/cell.ts",
-        "src/cdk/table/table.ts"
+        "src/cdk/table/table.spec.ts",
+        "src/cdk/table/table.ts",
+        "tools/public_api_guard/cdk/table.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/1fe1f69303780c11c07ff84313f5fdc10440d55b.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "table"
-        ],
-        "owned_import_intersection": [
-          "table"
-        ]
-      },
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-cell-role-v1/1fe1f69303780c11c07ff84313f5fdc10440d55b.json",
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "a2505d28784407e3e8fdc1fdc5ee021523042ff0981592e705c80f397f579366",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "a2505d28784407e3e8fdc1fdc5ee021523042ff0981592e705c80f397f579366",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK supersedes the original lazy role cache and implicit native table cell role. Keep the current peer behavior in the legacy Table, which extends CDK’s cell classes. The current peer explicitly assigns the cell role for native and flex table layouts and checks the host role for newly created cells."
+      }
     },
     {
       "sha": "46eb9321cc522aaf55c9473ed5eed8af2548abb6",
