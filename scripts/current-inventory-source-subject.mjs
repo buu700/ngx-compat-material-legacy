@@ -515,6 +515,18 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['rev-list','--parents','-n','1',inertStep.commit]).toString().trim(),
   inertStep.commit+' '+inertStep.parent);
  const inertProgramCommit=path=>path===inertBidiProgram.path?inertStep.commit:undefined;
+ const modalAuthoredRef={path:'compatibility/rc/main-current-select-modal-authored-source-v1.json',
+  sha256:'d4715c708f222828e16a033e0c1d2d80b51a918da0ff7f9a072e2f9549b03ff7',bytes:4139};
+ const modalAuthoredRaw=physical(modalAuthoredRef.path);
+ check(modalAuthoredRaw,modalAuthoredRef);
+ const modalAuthored=JSON.parse(modalAuthoredRaw);
+ assert.equal(modalAuthored.role,'main current Select and retained authored review transitions');
+ const modalBidiStep=modalAuthored.steps.at(-1);
+ assert.equal(modalBidiStep.commit,'c8a1cbbeb5dc22a8778c5ff9a667783c2f8d7d03');
+ assert.equal(git(['rev-list','--parents','-n','1',modalBidiStep.commit]).toString().trim(),
+  modalBidiStep.commit+' '+modalBidiStep.parent);
+ const modalBidiProgram=modalBidiStep.updates.find(row=>row.path===inertBidiProgram.path);
+ const modalBidiProgramCommit=path=>path===modalBidiProgram.path?modalBidiStep.commit:undefined;
  assert.deepEqual(currentFrozenPeer.transitions.map(step=>step.rows.length),[62,33,24]);
  const frozenSupport = git(['show',authoredReviewCommits.at(-1)+':'+FROZEN_REVIEW_SUPPORT.path]);
  check(frozenSupport,FROZEN_REVIEW_SUPPORT);
@@ -532,7 +544,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const liveProgram=frozenPrograms.get(path);
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
-   dialogProgramCommit(path),inertProgramCommit(path)].filter(Boolean);
+   dialogProgramCommit(path),inertProgramCommit(path),modalBidiProgramCommit(path)].filter(Boolean);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -578,6 +590,14 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    check(next,inertBidiProgram.after);
    archived.push(current);
    current={ref:inertBidiProgram.after,bytes:next};
+  }
+  if(modalBidiProgramCommit(path)){
+   assert.deepEqual(modalBidiProgram.before,current.ref);
+   assert.ok(equal(git(['show',modalBidiStep.parent+':'+path]),current.bytes));
+   const next=git(['show',modalBidiStep.commit+':'+path]);
+   check(next,modalBidiProgram.after);
+   archived.push(current);
+   current={ref:modalBidiProgram.after,bytes:next};
   }
   assert.ok(equal(physical(path), current.bytes));
   tooltipProgramImages.set(path, {...step, oldBytes, bytes, current, archived});
@@ -631,7 +651,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
      assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
       [successor && previousCommit, continued?.source_commit,
        ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
-       frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path)].filter(Boolean).join('\n'));
+       frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path),
+       modalBidiProgramCommit(path)].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
       assert.ok(equal(continued.oldBytes, previousBytes));
@@ -825,6 +846,29 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   row.path==='compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json').after]);
  peerEvidence.push(dialogInertRef,...inertRoster.support);
  peerRoleTransitions.push(inertRoster);
+ const selectModalRosterRef={path:'compatibility/rc/main-current-select-modal-frozen-roster-v1.json',
+  sha256:'4d0c616e755d8e730d65efd692391f2a670c8dae0a543c8f6bf31867e4425a3c',bytes:94662};
+ const selectModalRosterRaw=physical(selectModalRosterRef.path);
+ check(selectModalRosterRaw,selectModalRosterRef);
+ const selectModalRoster=JSON.parse(selectModalRosterRaw);
+ assert.equal(selectModalRoster.schema_version,1);
+ assert.equal(selectModalRoster.line,'main');
+ assert.equal(selectModalRoster.role,'main current Select and Radio frozen roster transitions');
+ assert.equal(selectModalRoster.source_scope_only,true);
+ assert.equal(selectModalRoster.artifact_or_audit_admission_granted,false);
+ const selectModalTransitions=selectModalRoster.transitions;
+ assert.deepEqual(selectModalTransitions.map(step=>step.source_commit),
+  ['3f7e450d956d0f20e8e37cd53e8f3acef217d308','c8a1cbbeb5dc22a8778c5ff9a667783c2f8d7d03']);
+ assert.deepEqual(selectModalTransitions.map(step=>step.rows.length),[59,19]);
+ assert.deepEqual(selectModalTransitions[0].before,inertRoster.after);
+ assert.deepEqual(selectModalTransitions[1].before,selectModalTransitions[0].after);
+ peerEvidence.push(selectModalRosterRef,modalAuthoredRef);
+ for(const step of selectModalTransitions) {
+  assert.deepEqual(step.support,step.evidence);
+  assert.equal(step.support.length,1);
+  peerEvidence.push(...step.support);
+  peerRoleTransitions.push(step);
+ }
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
