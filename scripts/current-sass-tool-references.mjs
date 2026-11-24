@@ -442,6 +442,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85',bytes:8926};
   const datepickerAccessibilityOwnerRef={path:'compatibility/rc/main-datepicker-accessibility-inventory-owner-v1.json',
    sha256:'0cab70770f241e992fd5fc82016fcfd326dcc8a3053aa55afa7acffcb2ed479d',bytes:1218};
+  const liveAuditGuardRef={path:'compatibility/rc/main-current-live-audit-select-guard-v1.json',
+   sha256:'70e9cd9c3faf86865d1835636b88e22e4bdd1c3138861fb73c2c58c33c9abc37',bytes:1114};
+  const liveAuditOwnerRef={path:'compatibility/rc/main-current-live-audit-inventory-owner-v1.json',
+   sha256:'5c3f4ca807267b47a2a126a86d8ff5d4af059a7d2ba08c5274da5ad2bda4ec56',bytes:1575};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1337,8 +1341,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['tests/test_datepicker_inherited_seal.py'],
    ]],
    [datepickerAccessibilityOwnerRef,'main Datepicker accessibility inventory owner',[['scripts/current-inventory-source-subject.mjs']]],
+   [liveAuditGuardRef,'main live audit Select inventory guard source transition',[['scripts/inventory-reference-live-source-epoch.mjs']]],
+   [liveAuditOwnerRef,'main live audit Select inventory owner',[['compatibility/rc/main-current-live-audit-select-guard-v1.json','scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set([
+   'compatibility/rc/main-current-live-audit-select-guard-v1.json',
    'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
    'compatibility/rc/datepicker-inherited-original-patches/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.diff',
    'compatibility/rc/datepicker-inherited-original-patches/f15a9395a89b00b74a973f65f3c323d56462879a.diff',
@@ -1563,7 +1570,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
-    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef].includes(ref)){
+    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef,liveAuditOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
