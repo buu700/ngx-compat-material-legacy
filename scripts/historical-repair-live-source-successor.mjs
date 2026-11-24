@@ -133,7 +133,9 @@ export function historicalRepairLiveSourceSuccessor({root}){
   if (step) steps.push(step);
   if (step && retirement.path === group.path) {
    assert.deepEqual(retirement.before, step.after);
-   steps.push(retirement);
+   const inertBaseline=authoredTab.inertBaselineTransition;
+   assert.deepEqual(inertBaseline.before,retirement.after);
+   steps.push(retirement,inertBaseline);
   }
   if (group.path===field.path) steps.push(fieldStep,labelFieldStep);
   if (group.path===retiredPath) steps.push(...retirementSteps);
