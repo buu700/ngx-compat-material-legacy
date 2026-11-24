@@ -1,0 +1,71 @@
+/**
+ * @license
+ * Copyright (c) 2026 Ryan Lester.
+ * Use of this source code is governed by the MIT license in LICENSE.
+ */
+import 'zone.js';
+import {Component, ErrorHandler, provideZoneChangeDetection, provideZonelessChangeDetection} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatListModule} from '@angular/material/list';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {MatLegacyRadioModule} from '@ngx-compat/material-legacy/legacy-radio';
+import {MatLegacySlideToggleModule} from '@ngx-compat/material-legacy/legacy-slide-toggle';
+
+const errors: string[] = [];
+class Capture implements ErrorHandler {
+  handleError(error: unknown) { errors.push(String(error)); }
+}
+
+@Component({
+  selector: 'lab-root',
+  imports: [MatFormFieldModule, MatInputModule, MatListModule, MatRadioModule, MatSlideToggleModule],
+  template: `
+    <section id="current">
+      <mat-radio-button id="current-radio">Named radio</mat-radio-button>
+      <mat-radio-button id="current-radio-empty" aria-label="Current radio without label text"></mat-radio-button>
+      <mat-selection-list [multiple]="false" aria-label="List with decorative radio">
+        <mat-list-option id="current-option">Decorative radio</mat-list-option>
+      </mat-selection-list>
+      <mat-slide-toggle id="current-toggle">Named switch</mat-slide-toggle>
+      <mat-slide-toggle id="current-toggle-empty" aria-label="Current switch without label text"></mat-slide-toggle>
+      <mat-slide-toggle id="compact-toggle">Compact switch</mat-slide-toggle>
+      <mat-form-field appearance="outline" id="current-field">
+        <mat-label>Search phrase</mat-label><input matInput type="search" value="filled">
+      </mat-form-field>
+    </section>
+  `,
+})
+class CurrentProbes {}
+
+@Component({
+  selector: 'legacy-probes',
+  imports: [MatLegacyRadioModule, MatLegacySlideToggleModule],
+  template: `
+    <section id="legacy">
+      <mat-radio-button id="legacy-radio">Named radio</mat-radio-button>
+      <mat-radio-button id="legacy-radio-empty" aria-label="Legacy radio without label text"></mat-radio-button>
+      <mat-slide-toggle id="legacy-toggle">Named switch</mat-slide-toggle>
+      <mat-slide-toggle id="legacy-toggle-empty" aria-label="Legacy switch without label text"></mat-slide-toggle>
+    </section>
+  `,
+})
+class LegacyProbes {}
+
+@Component({
+  selector: 'style-probes',
+  imports: [CurrentProbes, LegacyProbes],
+  template: '<label id="outside-label" aria-hidden="true"></label><lab-root></lab-root><legacy-probes></legacy-probes>',
+})
+class ProbeApp {}
+
+const mode = new URL(location.href).searchParams.get('mode') ??
+  document.documentElement.dataset['mode'];
+bootstrapApplication(ProbeApp, {providers: [
+  mode === 'zoneful' ? provideZoneChangeDetection() : provideZonelessChangeDetection(),
+  {provide: ErrorHandler, useClass: Capture},
+]}).then(app => {
+  Object.assign(window, {styleFixture: {mode, errors, destroy: () => app.destroy()}});
+}).catch(error => Object.assign(window, {styleFixture: {mode, errors:[String(error)]}}));
