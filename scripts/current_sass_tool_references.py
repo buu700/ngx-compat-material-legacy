@@ -457,6 +457,12 @@ class CurrentSassToolReferences:
             table_data_source_ref = dict(path='compatibility/rc/main-current-owned-table-data-source-v1.json',
                 sha256='5ec8d022624e2a6f87e872dcc71c2aa2ad361ab8e642e3a9c18560e431d1645e', bytes=1528)
             table_data_source_review = 'compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json'
+            api_dialog_inert_image_ref = dict(path='compatibility/rc/main-current-api-dialog-inert-image-v1.json',
+                sha256='ecfa99b247199809aaeb3040a59b06ea4300217f36bf7d1da38934c1b0b3747c', bytes=5347)
+            api_dialog_inert_additions = [
+                *('compatibility/rc/qualification/api-dialog-inert-focus-v1/prior-' + str(index) + '.gz' for index in (1, 2, 3, 4)),
+                'compatibility/rc/qualification/api-dialog-inert-focus-v1/transition.json', 'scripts/api-dialog-inert-focus-image.mjs',
+            ]
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1220,8 +1226,14 @@ class CurrentSassToolReferences:
                 (table_data_source_ref, 'main current owned Table data source decision transition', [
                  [table_data_source_review, 'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (api_dialog_inert_image_ref, 'main current packed Dialog inert-focus API image transition', [
+                 [*api_dialog_inert_additions, 'scripts/api-combined-d70-image.mjs',
+                  'scripts/api-dialog-close-aria-image.mjs', 'scripts/api-dialog-service-mode-context.mjs',
+                  'scripts/api-focus-portal-combined-image.mjs', 'scripts/api-form-field-peer-state-image.mjs'],
+                ]),
             )
             additions = {
+                *api_dialog_inert_additions,
                 trackby_review, trackby_readme_review, table_data_source_review,
                 *current_runtime_reviews,
                 *peer_collections_additions, peer_collections_readers_ref['path'],

@@ -387,6 +387,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const tableDataSourceRef={path:'compatibility/rc/main-current-owned-table-data-source-v1.json',
    sha256:'5ec8d022624e2a6f87e872dcc71c2aa2ad361ab8e642e3a9c18560e431d1645e',bytes:1528};
   const tableDataSourceReview='compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json';
+  const apiDialogInertImageRef={path:'compatibility/rc/main-current-api-dialog-inert-image-v1.json',
+   sha256:'ecfa99b247199809aaeb3040a59b06ea4300217f36bf7d1da38934c1b0b3747c',bytes:5347};
+  const apiDialogInertAdditions=[
+   ...[1,2,3,4].map(index=>'compatibility/rc/qualification/api-dialog-inert-focus-v1/prior-'+index+'.gz'),
+   'compatibility/rc/qualification/api-dialog-inert-focus-v1/transition.json','scripts/api-dialog-inert-focus-image.mjs',
+  ];
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1144,8 +1150,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [tableDataSourceRef,'main current owned Table data source decision transition',[
     [tableDataSourceReview,'compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [apiDialogInertImageRef,'main current packed Dialog inert-focus API image transition',[
+    [...apiDialogInertAdditions,'scripts/api-combined-d70-image.mjs',
+     'scripts/api-dialog-close-aria-image.mjs','scripts/api-dialog-service-mode-context.mjs',
+     'scripts/api-focus-portal-combined-image.mjs','scripts/api-form-field-peer-state-image.mjs'],
+   ]],
   ];
   const additions=new Set([
+   ...apiDialogInertAdditions,
    trackByReview,trackByReadmeReview,tableDataSourceReview,
    ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
