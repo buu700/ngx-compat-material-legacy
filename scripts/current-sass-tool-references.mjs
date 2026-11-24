@@ -416,6 +416,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1',bytes:5957};
   const retainedRosterOwnerRef={path:'compatibility/rc/main-current-retained-roster-inventory-owner-v1.json',
    sha256:'ebc44050d5cb31b14de5ac77c79731848a1e67daf79bb4005ec5599b1954ab73',bytes:2381};
+  const inputFixtureSourceRef={path:'compatibility/rc/main-current-input-fixture-source-reviews-v1.json',
+   sha256:'58bb0da3d48e01a7ed220387e68fb716d8bd90c75a44a8c4a6df6021068daeb5',bytes:2376};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1259,10 +1261,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
     ['scripts/current-inventory-source-subject.mjs'],
    ]],
+   [inputFixtureSourceRef,'main current Input and fixture source reviews',[
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-current-owned-input-and-form-field-source-v1.json',
+     'compatibility/f10/disposition-ledger/evidence/main-current-unowned-peer-scheduler-source-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+     'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v4.json',
+    ],
+   ]],
   ];
   const additions=new Set([
    ...apiDialogInertAdditions,...selectModalAdditions,selectModalAuthoredReview,selectModalSourceReview,radioReadmeReview,
    selectModalFrozenRoster,
+   'compatibility/f10/disposition-ledger/evidence/main-current-owned-input-and-form-field-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-unowned-peer-scheduler-source-v1.json',
+   'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-retained-wrapper-source-v1.json',

@@ -487,6 +487,8 @@ class CurrentSassToolReferences:
                 sha256='16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1', bytes=5957)
             retained_roster_owner_ref = dict(path='compatibility/rc/main-current-retained-roster-inventory-owner-v1.json',
                 sha256='ebc44050d5cb31b14de5ac77c79731848a1e67daf79bb4005ec5599b1954ab73', bytes=2381)
+            input_fixture_source_ref = dict(path='compatibility/rc/main-current-input-fixture-source-reviews-v1.json',
+                sha256='58bb0da3d48e01a7ed220387e68fb716d8bd90c75a44a8c4a6df6021068daeb5', bytes=2376)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1339,11 +1341,22 @@ class CurrentSassToolReferences:
                  ['compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
                  ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (input_fixture_source_ref, 'main current Input and fixture source reviews', [
+                 [
+                  'compatibility/f10/disposition-ledger/evidence/main-current-owned-input-and-form-field-source-v1.json',
+                  'compatibility/f10/disposition-ledger/evidence/main-current-unowned-peer-scheduler-source-v1.json',
+                  'compatibility/f10/disposition-ledger/ledger.json',
+                  'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v4.json',
+                 ],
+                ]),
             )
             additions = {
                 *api_dialog_inert_additions, *select_modal_additions,
                 select_modal_authored_review, select_modal_source_review, radio_readme_review,
                 select_modal_frozen_roster,
+                'compatibility/f10/disposition-ledger/evidence/main-current-owned-input-and-form-field-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-unowned-peer-scheduler-source-v1.json',
+                'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-retained-wrapper-source-v1.json',
