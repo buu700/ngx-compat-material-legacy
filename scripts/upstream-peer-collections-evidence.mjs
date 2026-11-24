@@ -5,7 +5,7 @@
  * Use of this source code is governed by the MIT license in LICENSE.
  */
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -24,6 +24,12 @@ const producer = 'scripts/peer-collections-native-run.mjs';
 const consumer = 'testing/peer-collections/consumer.ts';
 const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json';
 const reviewDigest = 'eee07fcdf80106288e6d71923ec6e08154d02a7ac1b08547b28f73738b5fed3d';
+const selectPath = 'projects/ngx-material-legacy/legacy-select/internal/select-base.ts';
+const selectModalReview = {
+  path: 'compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json',
+  sha256: 'efdfd9a4d5a52f11c9959702bfd8448a595f01e7a6053c4d623e11ec310f1eed',
+  bytes: 3013,
+};
 const proofKind = 'main-peer-collections-native';
 const execution = 'live-packed-native-peer-collections';
 const outputPrefix = 'peer-collections-live-';
@@ -56,7 +62,28 @@ function assertSourceReview(root) {
   assert.equal(review.line, 'main');
   assert.equal(review.source_scope_only, true);
   assert.deepEqual(review.reviews.map(row => row.sha), subjects);
-  for (const member of review.reviewed_sources) exact(root, member);
+  const modal = JSON.parse(exact(root, selectModalReview));
+  assert.equal(modal.line, 'main');
+  assert.equal(modal.source_review_only, true);
+  assert.equal(modal.release_admission_granted, false);
+  assert.deepEqual(modal.source_before, review.reviewed_sources.find(member => member.path === selectPath));
+  assert.equal(modal.source_after.path, selectPath);
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
+    cwd: root,
+    env: {PATH: process.env.PATH, LANG: 'C', LC_ALL: 'C', GIT_NO_LAZY_FETCH: '1',
+      GIT_NO_REPLACE_OBJECTS: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null',
+      GIT_TERMINAL_PROMPT: '0'},
+  });
+  const oldSelect = git('show', review.source_checkpoint + ':' + selectPath);
+  assert.equal(oldSelect.length, modal.source_before.bytes);
+  assert.equal(hash(oldSelect), modal.source_before.sha256);
+  assert.deepEqual(git('show', modal.source_commit + '^:' + selectPath), oldSelect);
+  assert.deepEqual(git('log', '--format=%H', review.source_checkpoint + '..HEAD', '--', selectPath)
+    .toString().trim().split('\n'), [modal.source_commit]);
+  assert.deepEqual(exact(root, modal.source_after), git('show', modal.source_commit + ':' + selectPath));
+  for (const member of review.reviewed_sources) {
+    if (member.path !== selectPath) exact(root, member);
+  }
   return review;
 }
 
