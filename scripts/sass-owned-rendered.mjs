@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
 import {join, sep} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {mixinArgumentCatalog,mixinArgumentProgram} from './sass-mixin-arguments.mjs';
 import {installConsumer, buildLab, readPackedPackage, versionsFor, withChromium} from './check-companion-computed-styles.mjs';
@@ -114,11 +115,34 @@ export async function renderOwnedStyles({tarball,argumentEvidence}) {
     ]));
     writeFileSync(join(dist,'index.html'),'<!doctype html><html><head><style id="light-sheet">'+sheetTexts['light-reference']+'</style><style id="custom-sheet"></style><style id="typography-sheet"></style></head><body><owned-style-lab></owned-style-lab><script src="app.js"></script></body></html>');
     const observations=await withChromium(dist,async({evaluate,browser})=>{
-      for(let i=0;i<200;i++){if(await evaluate('!!window.__ownedStyleLab || !!window.__ownedStyleError'))break;await new Promise(r=>setTimeout(r,100));}
-      if(!(await evaluate('!!window.__ownedStyleLab')))throw new Error(await evaluate('window.__ownedStyleError||"owned style lab not ready"'));
+      const bootstrapDeadline = performance.now() + 60_000;
+      let bootstrap;
+      do {
+        bootstrap = await evaluate(`({
+          ready: !!window.__ownedStyleLab,
+          error: window.__ownedStyleError ?? null,
+          documentState: document.readyState,
+          scriptStatus: performance.getEntriesByType('resource').find(entry => entry.name.endsWith('/app.js'))?.responseStatus ?? null,
+        })`);
+        if (bootstrap.error) throw new Error('Owned style lab bootstrap failed: ' + bootstrap.error);
+        if (bootstrap.ready) break;
+        await delay(100);
+      } while (performance.now() < bootstrapDeadline);
+      if (!bootstrap.ready) throw new Error('Owned style lab did not finish bootstrapping: ' + JSON.stringify(bootstrap));
+
       await evaluate('window.__ownedStyleLab.prepare()');
-      for(let i=0;i<100;i++){if(await evaluate('!!document.querySelector(".mat-simple-snackbar-action button") && !!document.querySelector("#s-invalid.mat-select-invalid")'))break;await new Promise(r=>setTimeout(r,30));}
-      if(!(await evaluate('!!document.querySelector("#s-invalid.mat-select-invalid")')))throw new Error('required select did not reach invalid state');
+      const controlsDeadline = performance.now() + 15_000;
+      let controls;
+      do {
+        controls = await evaluate(`({
+          snackAction: !!document.querySelector('.mat-simple-snackbar-action button'),
+          invalidSelect: !!document.querySelector('#s-invalid.mat-select-invalid'),
+        })`);
+        if (controls.snackAction && controls.invalidSelect) break;
+        await delay(30);
+      } while (performance.now() < controlsDeadline);
+      if (!controls.snackAction || !controls.invalidSelect)
+        throw new Error('Owned style controls did not finish rendering: ' + JSON.stringify(controls));
       const reader=`(() => {const effectiveOpacity=el=>{let n=el,opacity=1;while(n){const style=getComputedStyle(n);if(style.visibility!=='visible'||style.display==='none')return '0';opacity*=Number(style.opacity);n=n.parentElement;}const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');ctx.fillStyle=getComputedStyle(el).color;ctx.fillRect(0,0,1,1);return String(opacity*ctx.getImageData(0,0,1,1).data[3]/255);};const probes=${JSON.stringify(OWNED_STYLE_PROBES)};const context=document.body.dataset.ownedStyleContext;return Object.fromEntries(Object.entries(probes).filter(([id,p])=>p.context===context).map(([id,p])=>{if(p.selector.startsWith('#s-combined'))document.getElementById('s-combined').classList.add('mat-select-invalid');const el=document.querySelector(p.selector);if(el&&p.state==='focus')el.focus();let component=null;if(el&&p.state==='disabled'){component=window.ng?.getComponent(el);if(!component)throw new Error('legacy action button component unavailable');component.disabled=true;window.ng.applyChanges(component);}const s=el?getComputedStyle(el):null;const values=Object.fromEntries(p.properties.map(k=>[k,s?(k==='effective-opacity'?effectiveOpacity(el):k==='state-active'?String(p.state==='focus'?document.activeElement===el:component.disabled===true&&el.disabled===true&&el.classList.contains('mat-button-disabled')):k==='rect-height'?String(el.getBoundingClientRect().height):k==='rect-width'?String(el.getBoundingClientRect().width):s.getPropertyValue(k).trim()):null]));if(el&&p.state==='disabled'){component.disabled=false;window.ng.applyChanges(component);}if(el&&p.state==='focus')el.blur();return [id,{found:!!el,values}]}));})()`;
       const themeFrames={reference:{},candidate:{},negative:{}};
       const captureThemeFrame=async(mode,context)=>{
@@ -149,7 +173,7 @@ export async function renderOwnedStyles({tarball,argumentEvidence}) {
         await evaluate("document.getElementById('owned-mutation').remove()");
       }
       const lifecycle=await evaluate(`(async()=>{const lab=window.__ownedStyleLab;const first=document.querySelector('.mat-snack-bar-container');document.querySelector('.mat-simple-snackbar-action button').click();const wait=async(p)=>{const end=performance.now()+5000;while(!p()&&performance.now()<end)await new Promise(r=>setTimeout(r,20));return p()};await wait(()=>lab.events.includes('dismissed:true')&&!document.querySelector('.mat-snack-bar-container'));const first_events=[...lab.events],first_removed=!document.querySelector('.mat-snack-bar-container');lab.events=[];lab.ref=lab.snack.open('Reopened action','Again',{duration:0});lab.ref.onAction().subscribe(()=>lab.events.push('action'));lab.ref.afterDismissed().subscribe(e=>lab.events.push('dismissed:'+e.dismissedByAction));await wait(()=>!!document.querySelector('.mat-snack-bar-container'));const second=document.querySelector('.mat-snack-bar-container');const reopened=!!second&&second!==first;lab.ref.dismiss();await wait(()=>lab.events.includes('dismissed:false')&&!document.querySelector('.mat-snack-bar-container'));const second_events=[...lab.events],second_removed=!document.querySelector('.mat-snack-bar-container');lab.events=[];lab.ref=lab.snack.open('Mutant','Again',{duration:0});lab.ref.onAction().subscribe(()=>lab.events.push('action'));lab.ref.afterDismissed().subscribe(e=>lab.events.push('dismissed:'+e.dismissedByAction));await wait(()=>!!document.querySelector('.mat-snack-bar-container'));lab.ref.dismiss();await wait(()=>lab.events.includes('dismissed:false')&&!document.querySelector('.mat-snack-bar-container'));return {first_events,first_removed,reopened,second_events,second_removed,negative_events:[...lab.events],negative_removed:!document.querySelector('.mat-snack-bar-container')};})()`);return {browser,settlement,theme_frames:themeFrames,...captures,negative,lifecycle};
-    },{debugPort:9349});
+    },{debugPort:0,requireAnnouncedEndpoint:true});
     return {line,versions,custom_typography_theme:customTypography,custom_themes:customThemes,tarball_sha256:hash(readFileSync(tarball)),source_kind:'packed',reference_kind:'untouched-material-16.2.14-css',strict_templates:true,skip_lib_check:false,identities,...observations,results:Object.fromEntries(Object.entries(assessOwnedStyles(observations.reference,observations.candidate,observations.negative)).map(([id,item])=>id.includes('/snack-')?[id,{...item,lifecycle:observations.lifecycle,result:item.result==='pass'&&assessSnackLifecycle(observations.lifecycle)?'pass':'fail'}]:[id,item]))};
   } finally {rmSync(consumer,{recursive:true,force:true});}
 }
