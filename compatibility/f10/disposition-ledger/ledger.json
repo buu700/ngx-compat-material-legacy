@@ -144089,18 +144089,51 @@
         "src/material/table/table-data-source.ts"
       ],
       "diff_sha256": "467b2b051d4ce034fe75a5c91a00e911f29be771f17c420d92fc66dee6022e1b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9627c293346738fdf0e3c7284ac055a86e64d99d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json",
+      "batch_id": "main-owned-table-data-source-current-review",
+      "recorded_at_utc": "2026-11-24T12:37:43Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/table/table-data-source.ts changes `set sort(sort: MatSort | null) {`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      "reason": "Modern Material accepts undefined for both control setters. The legacy add-on owns the Material 16 data source with its null-typed setters. Both implementations accept undefined from JavaScript and detach. Strict templates can keep legacy null normalization with sort ?? null and paginator ?? null. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+            "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/public-api.ts",
+            "sha256": "19954de13259512097c3cafabc26aa47a4967ed6ad68101083404d13ccfcadf1",
+            "bytes": 1080
+          }
+        ],
+        "diff_sha256": "3311e814662cb514ab8cb487676f62c25a2458b9bca48698b41c016dfdbd4410",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Material accepts undefined for both control setters. The legacy add-on owns the Material 16 data source with its null-typed setters. Both implementations accept undefined from JavaScript and detach. Strict templates can keep legacy null normalization with sort ?? null and paginator ?? null. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation."
+      },
+      "source_check": {
+        "evidence_report_sha256": "2aba5fce661204af86250cae2e22e4e6b6aa0eb5fa057424a35e466125e0c052",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "prior_read_note_disposition": "inherited"
       }
     },
     {
@@ -149546,18 +149579,51 @@
         "src/material/table/table-data-source.ts"
       ],
       "diff_sha256": "7f236a230251dd270af6652fcd7ca8a15e6678844b5abe419d8a80b15eb94797",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9e25efb6f0d1e02e79e537b2252c38ce7f5e34ed.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json",
+      "batch_id": "main-owned-table-data-source-current-review",
+      "recorded_at_utc": "2026-11-24T12:37:43Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/table/table-data-source.ts changes `get sort(): MatSort | null {`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      "reason": "Modern Material widens both returned control types to include undefined, matching the observed initialization and explicit undefined values. The legacy declarations keep their narrower Material 16 getter contract. Widening a return type changes strict consumer assignments. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+            "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/public-api.ts",
+            "sha256": "19954de13259512097c3cafabc26aa47a4967ed6ad68101083404d13ccfcadf1",
+            "bytes": 1080
+          }
+        ],
+        "diff_sha256": "bc2a4c7616ab9df030b3f08a2a9e2891bd7d938a11e31692830b548289bef16c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Material widens both returned control types to include undefined, matching the observed initialization and explicit undefined values. The legacy declarations keep their narrower Material 16 getter contract. Widening a return type changes strict consumer assignments. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation."
+      },
+      "source_check": {
+        "evidence_report_sha256": "2aba5fce661204af86250cae2e22e4e6b6aa0eb5fa057424a35e466125e0c052",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "prior_read_note_disposition": "inherited"
       }
     },
     {
@@ -178613,18 +178679,51 @@
         "src/material/table/table-data-source.ts"
       ],
       "diff_sha256": "ef40f7d2a92b66923e017e4b7330949968541ebb410dec7ed3a3d12bb18a9939",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/019b9024bdca4964cd951cb549c04b3fa428c19e.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json",
+      "batch_id": "main-owned-table-data-source-current-review",
+      "recorded_at_utc": "2026-11-24T12:37:43Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/table/table-data-source.spec.ts changes `declare global {`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      "reason": "Modern Material warns on primitive and null predicate inputs. The legacy add-on owns the Material 16 delimited predicate and preserves its existing behavior. Both implementations still throw TypeError for null. Native Node observes both modern warnings, no legacy warnings, and the legacy packed oracle matches the untouched Material 16 suite byte-for-byte. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation.",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+            "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/public-api.ts",
+            "sha256": "19954de13259512097c3cafabc26aa47a4967ed6ad68101083404d13ccfcadf1",
+            "bytes": 1080
+          }
+        ],
+        "diff_sha256": "c76f1e5d67ad2b914b5d3b1d02e0e915750b1077c33d578a843519fd54e5fbef",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Material warns on primitive and null predicate inputs. The legacy add-on owns the Material 16 delimited predicate and preserves its existing behavior. Both implementations still throw TypeError for null. Native Node observes both modern warnings, no legacy warnings, and the legacy packed oracle matches the untouched Material 16 suite byte-for-byte. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation."
+      },
+      "source_check": {
+        "evidence_report_sha256": "2aba5fce661204af86250cae2e22e4e6b6aa0eb5fa057424a35e466125e0c052",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "prior_read_note_disposition": "inherited"
       }
     },
     {

@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "individual owned legacy table data source applicability reviews",
+  "reviewed_source": "28a740d712ef11cacd896e50b40bbaebf1fab2e5",
+  "original_material16_commit": "df60e733c60e572ba538f6ad0ceff3e63e527b53",
+  "recorded_at_utc": "2026-11-24T12:37:43Z",
+  "focused_diagnostic": {
+    "kind": "focused exact packed legacy and current Material table data source behavior",
+    "artifact_sha256": "fc9f7e8a60d98ada49e069d26db33ab4ccf8b94e82bdcc4eabc7b52bdd4efe10",
+    "historical": {
+      "path": "main-native-guest-96g/output/main-table-data-source-16.2.14-historical-v1.json",
+      "sha256": "5587d6d2550779cbdc6bc173233ba8e8b0a84bf2d97cbaed1c25434ad0aa9f6a",
+      "bytes": 3387
+    },
+    "historical_cases": 25,
+    "peers": {
+      "22.1.7": {
+        "packed_legacy_historical_behavior": {
+          "path": "main-native-guest-96g/output/main-table-data-source-22.1.7-owned-v1.json",
+          "sha256": "5587d6d2550779cbdc6bc173233ba8e8b0a84bf2d97cbaed1c25434ad0aa9f6a",
+          "bytes": 3387
+        },
+        "current_and_legacy_comparison": {
+          "path": "main-native-guest-96g/output/main-table-data-source-22.1.7-peers-v1.json",
+          "sha256": "aa8f8a657af2aa18f9dcff9a30900820b171e8ca4e2e95fd5142c817aa47d995",
+          "bytes": 830
+        },
+        "observed_exports": {
+          "legacy": "910c9d3236ffce442c874cb7a57bf5e4a9218e8b89b68537ced9143dcbad2494",
+          "peer": "21ee1e121c3767bc7d7e11ad280992f4dd2617ec4259fafaab23231aedc8832a"
+        },
+        "original_cases_equal": true
+      },
+      "22.3.0": {
+        "packed_legacy_historical_behavior": {
+          "path": "main-native-guest-96g/output/main-table-data-source-22.3.0-owned-v1.json",
+          "sha256": "5587d6d2550779cbdc6bc173233ba8e8b0a84bf2d97cbaed1c25434ad0aa9f6a",
+          "bytes": 3387
+        },
+        "current_and_legacy_comparison": {
+          "path": "main-native-guest-96g/output/main-table-data-source-22.3.0-peers-v1.json",
+          "sha256": "274271d6ae6e487c03c2357d2ca35399960fd9bec17d704720124abdd2c2419f",
+          "bytes": 830
+        },
+        "observed_exports": {
+          "legacy": "910c9d3236ffce442c874cb7a57bf5e4a9218e8b89b68537ced9143dcbad2494",
+          "peer": "239c364018ac0a46b5e07a9214e3c15b1747757fb69288fb1f85c1a39ec72bb3"
+        },
+        "original_cases_equal": true
+      }
+    },
+    "strict_types": {
+      "path": "c04-main-table-data-source-control-types-v1.log",
+      "sha256": "3dc13090af6535895d7f24b5e69a50a7c969f6c9d6c6d8f580c63516ece6dead",
+      "bytes": 208
+    },
+    "type_consumer": {
+      "path": "main-webkit-guest.YmL9p7/input/main-table-data-source-control-types-v1.ts",
+      "sha256": "63b780d07700617cfb51714e20b187821cc537640f772a08e9cf8c5eea6603c4",
+      "bytes": 1046
+    },
+    "runtime_consumer": {
+      "path": "main-webkit-guest.YmL9p7/input/main-table-run-data-source-peers-v1.mjs",
+      "sha256": "89268f6204c89d804601e73e05636a191fc5a1424c158c81b3956d5063d7bd9c",
+      "bytes": 2788
+    },
+    "reviewed_changes": [
+      {
+        "sha": "9627c293346738fdf0e3c7284ac055a86e64d99d",
+        "raw_patch_sha256": "3311e814662cb514ab8cb487676f62c25a2458b9bca48698b41c016dfdbd4410",
+        "raw_patch_bytes": 2151,
+        "changed_files": [
+          "goldens/material/table/index.api.md",
+          "src/material/table/table-data-source.ts"
+        ],
+        "focused_finding": "Modern Material accepts undefined for both control setters. The legacy add-on owns the Material 16 data source with its null-typed setters. Both implementations accept undefined from JavaScript and detach. Strict templates can keep legacy null normalization with sort ?? null and paginator ?? null."
+      },
+      {
+        "sha": "9e25efb6f0d1e02e79e537b2252c38ce7f5e34ed",
+        "raw_patch_sha256": "bc2a4c7616ab9df030b3f08a2a9e2891bd7d938a11e31692830b548289bef16c",
+        "raw_patch_bytes": 2970,
+        "changed_files": [
+          "goldens/material/table/index.api.md",
+          "src/material/table/table-data-source.ts"
+        ],
+        "focused_finding": "Modern Material widens both returned control types to include undefined, matching the observed initialization and explicit undefined values. The legacy declarations keep their narrower Material 16 getter contract. Widening a return type changes strict consumer assignments."
+      },
+      {
+        "sha": "019b9024bdca4964cd951cb549c04b3fa428c19e",
+        "raw_patch_sha256": "c76f1e5d67ad2b914b5d3b1d02e0e915750b1077c33d578a843519fd54e5fbef",
+        "raw_patch_bytes": 4330,
+        "changed_files": [
+          "src/material/table/table-data-source.spec.ts",
+          "src/material/table/table-data-source.ts"
+        ],
+        "focused_finding": "Modern Material warns on primitive and null predicate inputs. The legacy add-on owns the Material 16 delimited predicate and preserves its existing behavior. Both implementations still throw TypeError for null. Native Node observes both modern warnings, no legacy warnings, and the legacy packed oracle matches the untouched Material 16 suite byte-for-byte."
+      }
+    ],
+    "full_coordinator_admission": false,
+    "g11_claim": "not-passed"
+  },
+  "reviews": [
+    {
+      "sha": "9627c293346738fdf0e3c7284ac055a86e64d99d",
+      "subject": "feat(material/table): accept undefined sort and paginator (#31269)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+          "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+          "bytes": 16475
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+          "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+          "bytes": 1231
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+          "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+          "bytes": 1328
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/testing/public-api.ts",
+          "sha256": "19954de13259512097c3cafabc26aa47a4967ed6ad68101083404d13ccfcadf1",
+          "bytes": 1080
+        }
+      ],
+      "diff_sha256": "3311e814662cb514ab8cb487676f62c25a2458b9bca48698b41c016dfdbd4410",
+      "diff": "diff --git a/goldens/material/table/index.api.md b/goldens/material/table/index.api.md\nindex 17adb1a56a829bfa60630baa2d642ed362b164fa..f4fd3ba46c74ac2b8e9f6a4c88e57781e38e6ccd 100644\n--- a/goldens/material/table/index.api.md\n+++ b/goldens/material/table/index.api.md\n@@ -187,10 +187,10 @@ export class MatTableDataSource<T, P extends MatPaginator = MatPaginator> extend\n     _orderData(data: T[]): T[];\n     _pageData(data: T[]): T[];\n     get paginator(): P | null;\n-    set paginator(paginator: P | null);\n+    set paginator(paginator: P | null | undefined);\n     _renderChangesSubscription: Subscription | null;\n     get sort(): MatSort | null;\n-    set sort(sort: MatSort | null);\n+    set sort(sort: MatSort | null | undefined);\n     sortData: (data: T[], sort: MatSort) => T[];\n     sortingDataAccessor: (data: T, sortHeaderId: string) => string | number;\n     _updateChangeSubscription(): void;\ndiff --git a/src/material/table/table-data-source.ts b/src/material/table/table-data-source.ts\nindex c19e8e1e921a83b5efce6a0f568903fa2e30c34a..5052a6b8356b3f3375589428efa18bc1a174abe5 100644\n--- a/src/material/table/table-data-source.ts\n+++ b/src/material/table/table-data-source.ts\n@@ -107,8 +107,10 @@ export class MatTableDataSource<T, P extends MatPaginator = MatPaginator> extend\n     return this._sort;\n   }\n \n-  set sort(sort: MatSort | null) {\n-    this._sort = sort;\n+  set sort(sort: MatSort | null | undefined) {\n+    // Treat undefined like the initial this._sort value.\n+    // Note that the API can be changed in a breaking change to fix the cast.\n+    this._sort = sort as MatSort | null;\n     this._updateChangeSubscription();\n   }\n \n@@ -128,8 +130,10 @@ export class MatTableDataSource<T, P extends MatPaginator = MatPaginator> extend\n     return this._paginator;\n   }\n \n-  set paginator(paginator: P | null) {\n-    this._paginator = paginator;\n+  set paginator(paginator: P | null | undefined) {\n+    // Treat undefined like the initial this._paginator value.\n+    // Note that the API can be changed in a breaking change to fix the cast.\n+    this._paginator = paginator as P | null;\n     this._updateChangeSubscription();\n   }\n \n",
+      "decision": "Modern Material accepts undefined for both control setters. The legacy add-on owns the Material 16 data source with its null-typed setters. Both implementations accept undefined from JavaScript and detach. Strict templates can keep legacy null normalization with sort ?? null and paginator ?? null. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation.",
+      "prior_ledger_diff_sha256": "467b2b051d4ce034fe75a5c91a00e911f29be771f17c420d92fc66dee6022e1b",
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/mechanical/9627c293346738fdf0e3c7284ac055a86e64d99d.json",
+        "sha256": "abf0dcd4ce657bd222aa01c4cd9e42d70361b8d3a4de18e014e22a925bca403e",
+        "bytes": 2537
+      },
+      "prior_peer_floor_claim": {
+        "package": "@angular/material",
+        "installed": "22.1.7",
+        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      }
+    },
+    {
+      "sha": "9e25efb6f0d1e02e79e537b2252c38ce7f5e34ed",
+      "subject": "fix(material/table): return undefined sort and paginator (#31593)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+          "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+          "bytes": 16475
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+          "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+          "bytes": 1231
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+          "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+          "bytes": 1328
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/testing/public-api.ts",
+          "sha256": "19954de13259512097c3cafabc26aa47a4967ed6ad68101083404d13ccfcadf1",
+          "bytes": 1080
+        }
+      ],
+      "diff_sha256": "bc2a4c7616ab9df030b3f08a2a9e2891bd7d938a11e31692830b548289bef16c",
+      "diff": "diff --git a/goldens/material/table/index.api.md b/goldens/material/table/index.api.md\nindex f4fd3ba46c74ac2b8e9f6a4c88e57781e38e6ccd..9a45495c768ee635750f7ce274900cf874d64fdc 100644\n--- a/goldens/material/table/index.api.md\n+++ b/goldens/material/table/index.api.md\n@@ -186,10 +186,10 @@ export class MatTableDataSource<T, P extends MatPaginator = MatPaginator> extend\n     filterPredicate: (data: T, filter: string) => boolean;\n     _orderData(data: T[]): T[];\n     _pageData(data: T[]): T[];\n-    get paginator(): P | null;\n+    get paginator(): P | null | undefined;\n     set paginator(paginator: P | null | undefined);\n     _renderChangesSubscription: Subscription | null;\n-    get sort(): MatSort | null;\n+    get sort(): MatSort | null | undefined;\n     set sort(sort: MatSort | null | undefined);\n     sortData: (data: T[], sort: MatSort) => T[];\n     sortingDataAccessor: (data: T, sortHeaderId: string) => string | number;\ndiff --git a/src/material/table/table-data-source.ts b/src/material/table/table-data-source.ts\nindex 5052a6b8356b3f3375589428efa18bc1a174abe5..81c16d3acd1400bb3ed7b4dd67d670f177c075a6 100644\n--- a/src/material/table/table-data-source.ts\n+++ b/src/material/table/table-data-source.ts\n@@ -103,18 +103,16 @@ export class MatTableDataSource<T, P extends MatPaginator = MatPaginator> extend\n    * Instance of the MatSort directive used by the table to control its sorting. Sort changes\n    * emitted by the MatSort will trigger an update to the table's rendered data.\n    */\n-  get sort(): MatSort | null {\n+  get sort(): MatSort | null | undefined {\n     return this._sort;\n   }\n \n   set sort(sort: MatSort | null | undefined) {\n-    // Treat undefined like the initial this._sort value.\n-    // Note that the API can be changed in a breaking change to fix the cast.\n-    this._sort = sort as MatSort | null;\n+    this._sort = sort;\n     this._updateChangeSubscription();\n   }\n \n-  private _sort: MatSort | null;\n+  private _sort: MatSort | null | undefined;\n \n   /**\n    * Instance of the paginator component used by the table to control what page of the data is\n@@ -126,18 +124,16 @@ export class MatTableDataSource<T, P extends MatPaginator = MatPaginator> extend\n    * e.g. `[pageLength]=100` or `[pageIndex]=1`, then be sure that the paginator's view has been\n    * initialized before assigning it to this data source.\n    */\n-  get paginator(): P | null {\n+  get paginator(): P | null | undefined {\n     return this._paginator;\n   }\n \n   set paginator(paginator: P | null | undefined) {\n-    // Treat undefined like the initial this._paginator value.\n-    // Note that the API can be changed in a breaking change to fix the cast.\n-    this._paginator = paginator as P | null;\n+    this._paginator = paginator;\n     this._updateChangeSubscription();\n   }\n \n-  private _paginator: P | null;\n+  private _paginator: P | null | undefined;\n \n   /**\n    * Data accessor function that is used for accessing data properties for sorting through\n",
+      "decision": "Modern Material widens both returned control types to include undefined, matching the observed initialization and explicit undefined values. The legacy declarations keep their narrower Material 16 getter contract. Widening a return type changes strict consumer assignments. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation.",
+      "prior_ledger_diff_sha256": "7f236a230251dd270af6652fcd7ca8a15e6678844b5abe419d8a80b15eb94797",
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/mechanical/9e25efb6f0d1e02e79e537b2252c38ce7f5e34ed.json",
+        "sha256": "4b8048c23caba07932d3106cf628afdc4657d8ccf6ddb6598fafb682a96909b9",
+        "bytes": 2527
+      },
+      "prior_peer_floor_claim": {
+        "package": "@angular/material",
+        "installed": "22.1.7",
+        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      }
+    },
+    {
+      "sha": "019b9024bdca4964cd951cb549c04b3fa428c19e",
+      "subject": "refactor(material/table): add filterPredicate non-object warning (#32578)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+          "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+          "bytes": 16475
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+          "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+          "bytes": 1231
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+          "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+          "bytes": 1328
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/testing/public-api.ts",
+          "sha256": "19954de13259512097c3cafabc26aa47a4967ed6ad68101083404d13ccfcadf1",
+          "bytes": 1080
+        }
+      ],
+      "diff_sha256": "c76f1e5d67ad2b914b5d3b1d02e0e915750b1077c33d578a843519fd54e5fbef",
+      "diff": "diff --git a/src/material/table/table-data-source.spec.ts b/src/material/table/table-data-source.spec.ts\nindex b46c14d2ad08d108feb582e346fe4cf8a91d75ca..feaf4a846e2ac2a286287ac9f821fd9f6032b4e8 100644\n--- a/src/material/table/table-data-source.spec.ts\n+++ b/src/material/table/table-data-source.spec.ts\n@@ -1,11 +1,17 @@\n import {MatTableDataSource} from './table-data-source';\n-import {ComponentFixture, TestBed} from '@angular/core/testing';\n+import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';\n import {MatSort, MatSortModule} from '@angular/material/sort';\n import {Component, ViewChild} from '@angular/core';\n \n+declare global {\n+  interface Window {\n+    ngDevMode?: object | null;\n+  }\n+}\n+\n describe('MatTableDataSource', () => {\n   describe('sort', () => {\n-    let dataSource: MatTableDataSource<any>;\n+    let dataSource: MatTableDataSource<{'prop': string | number}>;\n     let fixture: ComponentFixture<MatSortApp>;\n     let sort: MatSort;\n \n@@ -18,7 +24,7 @@ describe('MatTableDataSource', () => {\n     });\n \n     /** Test the data source's `sortData` function. */\n-    function testSortWithValues(values: any[]) {\n+    function testSortWithValues(values: (string | number)[]) {\n       // The data source and MatSort expect the list to contain objects with values, where\n       // the sort should be performed over a particular key.\n       // Map the values into an array of objects where each value is keyed by \"prop\"\n@@ -73,13 +79,45 @@ describe('MatTableDataSource', () => {\n     });\n \n     it('should update filteredData even if the data source is disconnected', () => {\n-      dataSource.data = [1, 2, 3, 4, 5];\n-      expect(dataSource.filteredData).toEqual([1, 2, 3, 4, 5]);\n+      dataSource.data = [{'prop': 1}, {'prop': 2}, {'prop': 3}];\n+      expect(dataSource.filteredData).toEqual([{'prop': 1}, {'prop': 2}, {'prop': 3}]);\n \n       dataSource.disconnect();\n-      dataSource.data = [5, 4, 3, 2, 1];\n-      expect(dataSource.filteredData).toEqual([5, 4, 3, 2, 1]);\n+      dataSource.data = [{'prop': 3}, {'prop': 2}, {'prop': 1}];\n+      expect(dataSource.filteredData).toEqual([{'prop': 3}, {'prop': 2}, {'prop': 1}]);\n     });\n+\n+    it('should filter data', () => {\n+      dataSource.data = [{'prop': 1}, {'prop': 'foo'}, {'prop': 'banana'}];\n+      dataSource.filter = 'b';\n+      expect(dataSource.filteredData).toEqual([{'prop': 'banana'}]);\n+    });\n+\n+    it('does not warn in non-dev mode when filtering non-object data', fakeAsync(() => {\n+      const warnSpy = spyOn(console, 'warn');\n+      window.ngDevMode = null;\n+      dataSource.data = [1, 2, 3, 4, 5] as unknown as {'prop': number}[];\n+\n+      dataSource.filter = '1';\n+      tick();\n+\n+      expect(warnSpy).not.toHaveBeenCalled();\n+      expect(dataSource.filteredData).toEqual([]);\n+    }));\n+\n+    it('displays the warning in dev mode when filtering non-object data', fakeAsync(() => {\n+      const warnSpy = spyOn(console, 'warn');\n+      window.ngDevMode = {};\n+      dataSource.data = [1, 2, 3, 4, 5] as unknown as {'prop': number}[];\n+\n+      dataSource.filter = '1';\n+      tick();\n+\n+      expect(warnSpy).toHaveBeenCalledWith(\n+        jasmine.stringContaining('requires data to be a non-null object'),\n+      );\n+      expect(dataSource.filteredData).toEqual([]);\n+    }));\n   });\n });\n \ndiff --git a/src/material/table/table-data-source.ts b/src/material/table/table-data-source.ts\nindex 984b4d9fef3d1b0e5d08c805f14c1804e38306a3..96b944a6d555f8e5d8de522e1bc5b78db2b80374 100644\n--- a/src/material/table/table-data-source.ts\n+++ b/src/material/table/table-data-source.ts\n@@ -233,6 +233,15 @@ export class MatTableDataSource<\n    * @returns Whether the filter matches against the data\n    */\n   filterPredicate: (data: T, filter: string) => boolean = (data: T, filter: string): boolean => {\n+    if (\n+      (typeof ngDevMode === 'undefined' || ngDevMode) &&\n+      (typeof data !== 'object' || data === null)\n+    ) {\n+      console.warn(\n+        'Default implementation of filterPredicate requires data to be a non-null object.',\n+      );\n+    }\n+\n     // Transform the filter by converting it to lowercase and removing whitespace.\n     const transformedFilter = filter.trim().toLowerCase();\n     // Loops over the values in the array and returns true if any of them match the filter string\n",
+      "decision": "Modern Material warns on primitive and null predicate inputs. The legacy add-on owns the Material 16 delimited predicate and preserves its existing behavior. Both implementations still throw TypeError for null. Native Node observes both modern warnings, no legacy warnings, and the legacy packed oracle matches the untouched Material 16 suite byte-for-byte. The legacy data-source class and its predicate are implemented in the packed add-on. The existing testing export path does not delegate that implementation.",
+      "prior_ledger_diff_sha256": "ef40f7d2a92b66923e017e4b7330949968541ebb410dec7ed3a3d12bb18a9939",
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/mechanical/019b9024bdca4964cd951cb549c04b3fa428c19e.json",
+        "sha256": "eea3e307701ab8e7bcddf2c71a3a51081c62108249595d7187d99c876d1e9b0f",
+        "bytes": 2601
+      },
+      "prior_peer_floor_claim": {
+        "package": "@angular/material",
+        "installed": "22.1.7",
+        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      }
+    }
+  ],
+  "full_coordinator_admission": false,
+  "g11_claim": "not-passed"
+}
