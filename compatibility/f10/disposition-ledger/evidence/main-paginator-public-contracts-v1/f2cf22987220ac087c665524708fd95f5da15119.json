@@ -1,0 +1,1321 @@
+{
+  "sha": "f2cf22987220ac087c665524708fd95f5da15119",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "do-not-adopt",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Keep the tagged Material 16 CanvasText fill for Paginator navigation icons in forced-colors mode. The owned legacy controls use native disabled buttons, while current Material uses interactive aria-disabled controls and GrayText. Both sets of icons are painted in the observed forced-colors mode, with separate disabled treatment.",
+  "diff_sha256": "b3196e5523ce09b7eb895c800e39f286dda10100564e51c31db6bdbf542fd272",
+  "diff": "diff --git a/src/material/paginator/paginator.scss b/src/material/paginator/paginator.scss\nindex 39d8d9a801e6372cfadc327c3dd8e4874b9495df..ab3e9e9b06ecc7789455f4295035b07e18605697 100644\n--- a/src/material/paginator/paginator.scss\n+++ b/src/material/paginator/paginator.scss\n@@ -131,17 +131,17 @@ $button-icon-size: 28px;\n \n @include cdk.high-contrast {\n   // The disabled button icon has to be set explicitly since the selector is too specific.\n-  .mat-mdc-icon-button[disabled] .mat-mdc-paginator-icon,\n+  .mat-mdc-icon-button[aria-disabled] .mat-mdc-paginator-icon,\n   .mat-mdc-paginator-icon {\n     fill: currentColor;\n-\n-    // On Chromium browsers the `currentColor` blends in with the\n-    // background for SVGs so we have to fall back to `CanvasText`.\n-    fill: CanvasText;\n   }\n \n   .mat-mdc-paginator-range-actions .mat-mdc-icon-button {\n     outline: solid 1px;\n+\n+    &[aria-disabled] {\n+      color: GrayText;\n+    }\n   }\n }\n \n",
+  "upstream_parent": "3d7f2714afd4a8acdbb292296a491b1992dc5088",
+  "upstream_file_images": [
+    {
+      "path": "src/material/paginator/paginator.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/paginator/paginator.scss",
+        "sha256": "67b0d23cb5e1cfbe95b7bb9d6f76700550f0cda7ecc0b0e30a277dfeb3cbd7aa",
+        "bytes": 4509,
+        "oid": "39d8d9a801e6372cfadc327c3dd8e4874b9495df",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/paginator/paginator.scss",
+        "sha256": "db105ab018a3f562138702233764c923af3ba419c75f9d469fc54f6c7bec48a6",
+        "bytes": 4410,
+        "oid": "ab3e9e9b06ecc7789455f4295035b07e18605697",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "7ab82326f4d71005ac29a79662a29014e4233d7a",
+  "previous_ledger_row": {
+    "sha": "f2cf22987220ac087c665524708fd95f5da15119",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/paginator): disabled buttons not visible in high contrast mode (#30505)",
+    "final_disposition": "already-adapted",
+    "reason": "Legacy paginator HC styles use currentColor for icons and GrayText on disabled navigation buttons.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/paginator/paginator.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-paginator/paginator.scss high-contrast GrayText",
+    "batch_id": "product-adapt-residual-2026-10-01-l",
+    "recorded_at_utc": "2026-10-01T18:30:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "category": "paginator-hc-disabled",
+    "product_adaptation": true
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-paginator/paginator.scss",
+        "sha256": "6fe0290b49b259e2b13a7ed133abd77560efd56ffb7a9bdfa8e5a062ef3b131f",
+        "bytes": 1810
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-paginator/paginator.html",
+        "sha256": "3fc7b35a5dd392ac0f80fdc39583f9ae7426535c89ec3cce95008ed6052ff12d",
+        "bytes": 4015
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "b3196e5523ce09b7eb895c800e39f286dda10100564e51c31db6bdbf542fd272",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Keep the tagged Material 16 CanvasText fill for Paginator navigation icons in forced-colors mode. The owned legacy controls use native disabled buttons, while current Material uses interactive aria-disabled controls and GrayText. Both sets of icons are painted in the observed forced-colors mode, with separate disabled treatment."
+  },
+  "focused_packed_observations": [
+    {
+      "peer": "22.1.7",
+      "mode": "zoneful",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.1.7",
+      "mode": "zoneful",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.1.7",
+      "mode": "zoneless",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.1.7",
+      "mode": "zoneless",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneful",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneful",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneless",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgba(16, 16, 16, 0.3)",
+            "outlineWidth": "3px",
+            "fill": "rgba(16, 16, 16, 0.3)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "3px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ]
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneless",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": true,
+            "ariaDisabled": null,
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ]
+      ],
+      "native": [
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": null,
+            "color": "rgb(0, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(0, 0, 0)"
+          }
+        ],
+        [
+          {
+            "state": "first",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "previous",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "next",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          },
+          {
+            "state": "last",
+            "isNativeDisabled": false,
+            "ariaDisabled": "true",
+            "color": "rgb(96, 0, 0)",
+            "outlineWidth": "1px",
+            "fill": "rgb(96, 0, 0)"
+          }
+        ]
+      ]
+    }
+  ],
+  "observations_scope": "Default Paginator Sass and ordinary trusted pointer events in Chromium at the installed floor and newest evaluated Angular 22 peer. Each uses both Angular modes and forced-colors and ordinary media. No coordinator, native browser matrix, density, or full audit qualification.",
+  "g11_claim": "not-passed",
+  "tagged_original": {
+    "path": "src/material/legacy-paginator/paginator.scss",
+    "sha256": "fac3097c6684068573c6af65ad4ffb767adc87c61a2ebc78d59afffa2ebe100d",
+    "bytes": 1771,
+    "commit": "df60e733c60e572ba538f6ad0ceff3e63e527b53"
+  },
+  "project_restoration_commit": "eaf4cd6e14c7fbc50f3c5b81cf3ec38edccad9c2"
+}

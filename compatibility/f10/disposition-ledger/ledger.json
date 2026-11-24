@@ -65646,19 +65646,44 @@
       "sha": "4d0719a6a0d0472ee1729750100167d9941b1641",
       "bucket": "behavior-semantic",
       "subject": "fix(material/paginator): match visual and reading order (#28285)",
-      "final_disposition": "already-adapted",
-      "reason": "Adapted paginator container flex-wrap from wrap-reverse to wrap so narrow-screen visual order matches DOM/reading order.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "Keep the tagged Material 16 Paginator narrow-layout wrap-reverse treatment restored by eaf4cd6e1. The original order of items in the DOM remains size controls followed by actions. The native Paginator uses wrap to align reading and visual order. Adopting that value would move the owned action row below the size controls.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
         "src/material/paginator/paginator.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/4d0719a6a0d0472ee1729750100167d9941b1641.json",
       "source_check": "legacy-paginator/paginator.scss flex-wrap: wrap",
       "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "3f1c7ff7a2a1d0ec0c46e94d18764c59dd070a6dfbabf7aeab19362889f56380",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.scss",
+            "sha256": "6fe0290b49b259e2b13a7ed133abd77560efd56ffb7a9bdfa8e5a062ef3b131f",
+            "bytes": 1810
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.html",
+            "sha256": "3fc7b35a5dd392ac0f80fdc39583f9ae7426535c89ec3cce95008ed6052ff12d",
+            "bytes": 4015
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "3f1c7ff7a2a1d0ec0c46e94d18764c59dd070a6dfbabf7aeab19362889f56380",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the tagged Material 16 Paginator narrow-layout wrap-reverse treatment restored by eaf4cd6e1. The original order of items in the DOM remains size controls followed by actions. The native Paginator uses wrap to align reading and visual order. Adopting that value would move the owned action row below the size controls."
+      }
     },
     {
       "sha": "cf456a2d43837497367662e7de22f1b2bcbf4f00",
@@ -70509,21 +70534,57 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/paginator): items per page form field touch target size insufficient (#29109)",
       "final_disposition": "already-adapted",
-      "reason": "Legacy paginator page-size select gains a 48px transparent touch-target overlay that opens the select.",
-      "read_note_disposition": "owned-retained",
+      "reason": "The legacy Paginator extends pointer activation to a 48px-high region at the material select’s natural width. The separate native implementation uses an 84px by 48px markup target and density tokens. The owned handler preserves the legacy HTML, styles and regular form-field click route while opening the popup with the expanded pointer target.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
+        "src/material/core/tokens/_density.scss",
+        "src/material/core/tokens/m2/mat/_paginator.scss",
         "src/material/paginator/paginator.html",
-        "src/material/paginator/paginator.scss",
-        "src/material/core/tokens/m2/mat/_paginator.scss"
+        "src/material/paginator/paginator.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/99b33120e774768467120b77703ee4fb9d98d411.json",
       "source_check": "legacy-paginator/paginator.html mat-paginator-touch-target",
       "batch_id": "product-adapt-residual-2026-10-01-l",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "paginator-touch-target",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "28ed3a0b57301a37f7a6f3aa0805e2494cbb448d0585eb58af0f0d258e732a1d",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.ts",
+            "sha256": "4f050bc5f5818f13d33c7428bdd9d7a8a36b4bf70dbb77ac12e088002bbd9540",
+            "bytes": 4639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.spec.ts",
+            "sha256": "204cb605c641c0a4e24982cfe77d45790842bbece10255a26a6e17d956669df8",
+            "bytes": 26794
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.scss",
+            "sha256": "6fe0290b49b259e2b13a7ed133abd77560efd56ffb7a9bdfa8e5a062ef3b131f",
+            "bytes": 1810
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.html",
+            "sha256": "3fc7b35a5dd392ac0f80fdc39583f9ae7426535c89ec3cce95008ed6052ff12d",
+            "bytes": 4015
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "28ed3a0b57301a37f7a6f3aa0805e2494cbb448d0585eb58af0f0d258e732a1d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy Paginator extends pointer activation to a 48px-high region at the material select’s natural width. The separate native implementation uses an 84px by 48px markup target and density tokens. The owned handler preserves the legacy HTML, styles and regular form-field click route while opening the popup with the expanded pointer target."
+      }
     },
     {
       "sha": "f67ffa5c0f3c45ca4ce1661b8be6356dd615feed",
@@ -71697,20 +71758,45 @@
       "sha": "f2cf22987220ac087c665524708fd95f5da15119",
       "bucket": "behavior-semantic",
       "subject": "fix(material/paginator): disabled buttons not visible in high contrast mode (#30505)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy paginator HC styles use currentColor for icons and GrayText on disabled navigation buttons.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "Keep the tagged Material 16 CanvasText fill for Paginator navigation icons in forced-colors mode. The owned legacy controls use native disabled buttons, while current Material uses interactive aria-disabled controls and GrayText. Both sets of icons are painted in the observed forced-colors mode, with separate disabled treatment.",
+      "read_note_disposition": "individual source and focused packed review",
       "files": [
         "src/material/paginator/paginator.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/f2cf22987220ac087c665524708fd95f5da15119.json",
       "source_check": "legacy-paginator/paginator.scss high-contrast GrayText",
       "batch_id": "product-adapt-residual-2026-10-01-l",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "paginator-hc-disabled",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "diff_sha256": "b3196e5523ce09b7eb895c800e39f286dda10100564e51c31db6bdbf542fd272",
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.scss",
+            "sha256": "6fe0290b49b259e2b13a7ed133abd77560efd56ffb7a9bdfa8e5a062ef3b131f",
+            "bytes": 1810
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.html",
+            "sha256": "3fc7b35a5dd392ac0f80fdc39583f9ae7426535c89ec3cce95008ed6052ff12d",
+            "bytes": 4015
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "b3196e5523ce09b7eb895c800e39f286dda10100564e51c31db6bdbf542fd272",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the tagged Material 16 CanvasText fill for Paginator navigation icons in forced-colors mode. The owned legacy controls use native disabled buttons, while current Material uses interactive aria-disabled controls and GrayText. Both sets of icons are painted in the observed forced-colors mode, with separate disabled treatment."
+      }
     },
     {
       "sha": "d27f79357786e6d0b67d3895cb6e79135954ac11",

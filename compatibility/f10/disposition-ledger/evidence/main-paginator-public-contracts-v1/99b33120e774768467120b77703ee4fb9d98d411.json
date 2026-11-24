@@ -1,0 +1,637 @@
+{
+  "sha": "99b33120e774768467120b77703ee4fb9d98d411",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "already-adapted",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "The legacy Paginator extends pointer activation to a 48px-high region at the material select’s natural width. The separate native implementation uses an 84px by 48px markup target and density tokens. The owned handler preserves the legacy HTML, styles and regular form-field click route while opening the popup with the expanded pointer target.",
+  "diff_sha256": "28ed3a0b57301a37f7a6f3aa0805e2494cbb448d0585eb58af0f0d258e732a1d",
+  "diff": "diff --git a/src/material/core/tokens/_density.scss b/src/material/core/tokens/_density.scss\nindex 992efa60462e3fabbfa960a4f595055b0f218c2a..a3063ff10c916533e9eee5ac83ee81f002b68095 100644\n--- a/src/material/core/tokens/_density.scss\n+++ b/src/material/core/tokens/_density.scss\n@@ -120,6 +120,7 @@ $_density-tokens: (\n     container-size: (56px, 52px, 48px, 40px),\n     form-field-container-height: (40px, 40px, 40px, 40px, 40px, 36px),\n     form-field-container-vertical-padding: (8px, 8px, 8px, 8px, 8px, 6px),\n+    touch-target-display: (block, block, none, none),\n   ),\n   (mat, radio): (\n     touch-target-display: (block, block, none, none),\ndiff --git a/src/material/core/tokens/m2/mat/_paginator.scss b/src/material/core/tokens/m2/mat/_paginator.scss\nindex 4405b905d8ce0435838ae60f5c9abaaff55ed917..8a23984847732e2bf6f84f90c682a2b91337a93f 100644\n--- a/src/material/core/tokens/m2/mat/_paginator.scss\n+++ b/src/material/core/tokens/m2/mat/_paginator.scss\n@@ -69,6 +69,7 @@ $prefix: (mat, paginator);\n     container-size: map.get($size-scale, $density-scale),\n     form-field-container-height: $form-field-height,\n     form-field-container-vertical-padding: $form-field-vertical-padding,\n+    touch-target-display: if($density-scale < -2, none, block),\n   );\n }\n \ndiff --git a/src/material/paginator/paginator.html b/src/material/paginator/paginator.html\nindex d1bf7519d330a26ef487d675aa5334a3bd348dfb..2e3e3114751807a555498148af2632df1c8160d1 100644\n--- a/src/material/paginator/paginator.html\n+++ b/src/material/paginator/paginator.html\n@@ -12,6 +12,7 @@\n             [color]=\"color\"\n             class=\"mat-mdc-paginator-page-size-select\">\n             <mat-select\n+              #selectRef\n               [value]=\"pageSize\"\n               [disabled]=\"disabled\"\n               [aria-labelledby]=\"_pageSizeLabelId\"\n@@ -25,6 +26,7 @@\n                 </mat-option>\n               }\n             </mat-select>\n+          <div class=\"mat-mdc-paginator-touch-target\" (click)=\"selectRef.open()\"></div>\n           </mat-form-field>\n         }\n \ndiff --git a/src/material/paginator/paginator.scss b/src/material/paginator/paginator.scss\nindex 3994a8269baec050b548f86ca283cccc1b3309d4..4c66c6e456bde77fb825bec8f25eebb51d56a785 100644\n--- a/src/material/paginator/paginator.scss\n+++ b/src/material/paginator/paginator.scss\n@@ -9,6 +9,7 @@ $page-size-margin-right: 8px;\n $items-per-page-label-margin: 0 4px;\n $selector-margin: 0 4px;\n $selector-trigger-width: 84px;\n+$touch-target-height: 48px;\n \n $range-label-margin: 0 32px 0 24px;\n $button-icon-size: 28px;\n@@ -17,7 +18,9 @@ $button-icon-size: 28px;\n   display: block;\n \n   @include token-utils.use-tokens(\n-    tokens-mat-paginator.$prefix, tokens-mat-paginator.get-token-slots()) {\n+    tokens-mat-paginator.$prefix,\n+    tokens-mat-paginator.get-token-slots()\n+  ) {\n     @include mdc-typography.smooth-font();\n     @include token-utils.create-token-slot(color, container-text-color);\n     @include token-utils.create-token-slot(background-color, container-background-color);\n@@ -29,9 +32,13 @@ $button-icon-size: 28px;\n \n     // Apply custom form-field density for paginator.\n     @include token-utils.create-token-slot(\n-        --mat-form-field-container-height, form-field-container-height);\n+      --mat-form-field-container-height,\n+      form-field-container-height\n+    );\n     @include token-utils.create-token-slot(\n-        --mat-form-field-container-vertical-padding, form-field-container-vertical-padding);\n+      --mat-form-field-container-vertical-padding,\n+      form-field-container-vertical-padding\n+    );\n \n     .mat-mdc-select-value {\n       @include token-utils.create-token-slot(font-size, select-trigger-text-size);\n@@ -66,7 +73,9 @@ $button-icon-size: 28px;\n   width: 100%;\n \n   @include token-utils.use-tokens(\n-    tokens-mat-paginator.$prefix, tokens-mat-paginator.get-token-slots()) {\n+    tokens-mat-paginator.$prefix,\n+    tokens-mat-paginator.get-token-slots()\n+  ) {\n     @include token-utils.create-token-slot(min-height, container-size);\n   }\n }\n@@ -105,7 +114,9 @@ $button-icon-size: 28px;\n   width: $button-icon-size;\n \n   @include token-utils.use-tokens(\n-    tokens-mat-paginator.$prefix, tokens-mat-paginator.get-token-slots()) {\n+    tokens-mat-paginator.$prefix,\n+    tokens-mat-paginator.get-token-slots()\n+  ) {\n     @include token-utils.create-token-slot(fill, enabled-icon-color);\n \n     .mat-mdc-icon-button[disabled] & {\n@@ -133,3 +144,21 @@ $button-icon-size: 28px;\n     outline: solid 1px;\n   }\n }\n+\n+.mat-mdc-paginator-touch-target {\n+  @include token-utils.use-tokens(\n+    tokens-mat-paginator.$prefix,\n+    tokens-mat-paginator.get-token-slots()\n+  ) {\n+    @include token-utils.create-token-slot(display, touch-target-display);\n+  }\n+\n+  position: absolute;\n+  top: 50%;\n+  left: 50%;\n+  width: $selector-trigger-width;\n+  height: $touch-target-height;\n+  background-color: transparent;\n+  transform: translate(-50%, -50%);\n+  cursor: pointer;\n+}\n",
+  "upstream_parent": "43b8dcbb1f17a9d5fcedc88e996c241ab9e28dd8",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/tokens/_density.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/tokens/_density.scss",
+        "sha256": "30c63b30787b67abb2ecf3ebe74b59e324184426cfd3cf643c1a1ef610a76131",
+        "bytes": 6083,
+        "oid": "992efa60462e3fabbfa960a4f595055b0f218c2a",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/tokens/_density.scss",
+        "sha256": "8502ce2ee4a94d15597a1b45036b67017865233b2dc70a6784838bdd97d85363",
+        "bytes": 6137,
+        "oid": "a3063ff10c916533e9eee5ac83ee81f002b68095",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "src/material/core/tokens/m2/mat/_paginator.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/tokens/m2/mat/_paginator.scss",
+        "sha256": "3ba6773d64ce3781fcc1888190fac60702934c20869fac31430957717b74500f",
+        "bytes": 3607,
+        "oid": "4405b905d8ce0435838ae60f5c9abaaff55ed917",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/tokens/m2/mat/_paginator.scss",
+        "sha256": "db5451301e90ac49f5bd99136b3c3bb9108b2b1e8a7a6def4360c581dfc26bb4",
+        "bytes": 3671,
+        "oid": "8a23984847732e2bf6f84f90c682a2b91337a93f",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "src/material/paginator/paginator.html",
+      "status": "M",
+      "before": {
+        "path": "src/material/paginator/paginator.html",
+        "sha256": "b67d3f01a2b846d349f4a18ba215bad24ddf0bd1440b3a3b42cd9549ff1ac66f",
+        "bytes": 4316,
+        "oid": "d1bf7519d330a26ef487d675aa5334a3bd348dfb",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/paginator/paginator.html",
+        "sha256": "f513f63aa78087adeafa919dd245390b7615c1b7a0da62bc07c3894f1a2ea3db",
+        "bytes": 4429,
+        "oid": "2e3e3114751807a555498148af2632df1c8160d1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "src/material/paginator/paginator.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/paginator/paginator.scss",
+        "sha256": "5b458aa02acd6484ed64da9bb8edb5aef08a7205f11dc7ecbf5ba24b4f5f1b90",
+        "bytes": 4033,
+        "oid": "3994a8269baec050b548f86ca283cccc1b3309d4",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/paginator/paginator.scss",
+        "sha256": "2d276fa547806951b090e90504fd681f3d6bd58f9714a819dc2786313759bcd5",
+        "bytes": 4536,
+        "oid": "4c66c6e456bde77fb825bec8f25eebb51d56a785",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "7ab82326f4d71005ac29a79662a29014e4233d7a",
+  "previous_ledger_row": {
+    "sha": "99b33120e774768467120b77703ee4fb9d98d411",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/paginator): items per page form field touch target size insufficient (#29109)",
+    "final_disposition": "already-adapted",
+    "reason": "Legacy paginator page-size select gains a 48px transparent touch-target overlay that opens the select.",
+    "read_note_disposition": "owned-retained",
+    "files": [
+      "src/material/paginator/paginator.html",
+      "src/material/paginator/paginator.scss",
+      "src/material/core/tokens/m2/mat/_paginator.scss"
+    ],
+    "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+    "source_check": "legacy-paginator/paginator.html mat-paginator-touch-target",
+    "batch_id": "product-adapt-residual-2026-10-01-l",
+    "recorded_at_utc": "2026-10-01T18:30:00Z",
+    "g11_claim": "not-passed",
+    "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+    "category": "paginator-touch-target",
+    "product_adaptation": true
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/legacy-paginator/paginator.ts",
+        "sha256": "4f050bc5f5818f13d33c7428bdd9d7a8a36b4bf70dbb77ac12e088002bbd9540",
+        "bytes": 4639
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-paginator/paginator.spec.ts",
+        "sha256": "204cb605c641c0a4e24982cfe77d45790842bbece10255a26a6e17d956669df8",
+        "bytes": 26794
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-paginator/paginator.scss",
+        "sha256": "6fe0290b49b259e2b13a7ed133abd77560efd56ffb7a9bdfa8e5a062ef3b131f",
+        "bytes": 1810
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-paginator/paginator.html",
+        "sha256": "3fc7b35a5dd392ac0f80fdc39583f9ae7426535c89ec3cce95008ed6052ff12d",
+        "bytes": 4015
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "28ed3a0b57301a37f7a6f3aa0805e2494cbb448d0585eb58af0f0d258e732a1d",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "The legacy Paginator extends pointer activation to a 48px-high region at the material select’s natural width. The separate native implementation uses an 84px by 48px markup target and density tokens. The owned handler preserves the legacy HTML, styles and regular form-field click route while opening the popup with the expanded pointer target."
+  },
+  "focused_packed_observations": [
+    {
+      "peer": "22.1.7",
+      "mode": "zoneful",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.1.7",
+      "mode": "zoneful",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.1.7",
+      "mode": "zoneless",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.1.7",
+      "mode": "zoneless",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "548dd1d4991545285a4eb0747ffed8f2c0071c4cabce3639340ce08df7d195db",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "56b2c7b502539f65fd3fcca99d426d6bbee4d0324167238729e8b7990a2c7062",
+        "@angular/material/fesm2022/select.mjs": "ff5933e67ecdc489b88dbd5307278993b2bb8441aa2a45c0c2436e8d557f1669"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneful",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneful",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneless",
+      "forced_colors": "none",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    },
+    {
+      "peer": "22.3.0",
+      "mode": "zoneless",
+      "forced_colors": "active",
+      "browser": "151.0.7922.108",
+      "packed_sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "report_sha256": "c1fa59ac14832203829e51638e5e9260597d47dbbe4b17abe341ed6985108339",
+      "packed_and_peer_members": {
+        "./legacy-paginator": "7a153b0a728a95853e60b0e173fd5e30d3a9abd4cb527f4842f14d671bd674cc",
+        "./legacy-select": "b9132cbc55d37592a95e8af94a5aa523134bbedc7dcf2fa4183181aa02a44419",
+        "@angular/material/fesm2022/paginator.mjs": "a9ca0f36df7e8a61fd298a7f64b621279a6960d6367e706689764d33cb03394f",
+        "@angular/material/fesm2022/select.mjs": "639f01077aa55eda601780b5022c7d809cdf5d667601ed6e35a442bb53d5e0e5"
+      },
+      "legacy": {
+        "layout": {
+          "wrap": "wrap-reverse",
+          "visualOrder": "actions-first",
+          "domOrder": true,
+          "selectWidth": 56,
+          "selectHeight": 18,
+          "overlayTouchTarget": null
+        },
+        "target": {
+          "x": 196,
+          "y": 98,
+          "css": "div",
+          "className": "mat-paginator-page-size"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      },
+      "native": {
+        "layout": {
+          "wrap": "wrap",
+          "visualOrder": "size-first",
+          "domOrder": true,
+          "selectWidth": 84,
+          "selectHeight": 24,
+          "overlayTouchTarget": {
+            "left": 140,
+            "right": 224,
+            "top": 4,
+            "bottom": 52,
+            "width": 84,
+            "height": 48
+          }
+        },
+        "target": {
+          "x": 182,
+          "y": 4,
+          "css": "div",
+          "className": "mat-mdc-paginator-touch-target"
+        },
+        "click": {
+          "expanded": "true",
+          "panel": true
+        }
+      }
+    }
+  ],
+  "observations_scope": "Default Paginator Sass and ordinary trusted pointer events in Chromium at the installed floor and newest evaluated Angular 22 peer. Each uses both Angular modes and forced-colors and ordinary media. No coordinator, native browser matrix, density, or full audit qualification.",
+  "g11_claim": "not-passed",
+  "project_activation_commit": "8b2a15c38e124b274f8ad627964437d2414e32ae"
+}
