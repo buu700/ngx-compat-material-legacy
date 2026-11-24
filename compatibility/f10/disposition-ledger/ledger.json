@@ -46953,13 +46953,15 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): load structural styles in a cascade layer (#29725)",
       "final_disposition": "inherited",
-      "reason": "The patch wraps customizable CDK overlay structural styles in a cdk-overlay cascade layer and loads them from a private structure stylesheet. The owned package does not define the CDK overlay styles. The layer was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "reason": "The installed CDK auto-loads overlay structure and layers six customizable selector groups. Physical early consumer overrides win over the later layered defaults. Flattening the peer layer changes the three properties tested. The separately published overlay-prebuilt.css has no cascade layer.",
+      "read_note_disposition": "reviewed current packed delegation",
       "files": [
+        "src/cdk/overlay/BUILD.bazel",
         "src/cdk/overlay/_index.scss",
+        "src/cdk/overlay/overlay-container.ts",
         "src/cdk/overlay/overlay-structure.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -46976,7 +46978,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1",
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK auto-loads overlay structure and layers six customizable selector groups. Physical early consumer overrides win over the later layered defaults. Flattening the peer layer changes the three properties tested. The separately published overlay-prebuilt.css has no cascade layer.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/560878a231373dca51ecac07f913503ee3e860aa"
+        }
+      }
     },
     {
       "sha": "873eb01e018018f19434a4187a6b2a871272d09a",
@@ -58542,12 +58564,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): disable overlay animation with prefers-reduced-motion (#30858)",
       "final_disposition": "inherited",
-      "reason": "The patch shortens the CDK overlay backdrop transition to 1ms when the user prefers reduced motion. This package does not define the CDK overlay stylesheet. That media query was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "reason": "With animations explicitly enabled, the direct installed CDK overlay backdrop computes 400 ms normally and 1 ms under Chromium reduced-motion preference. This direct route is distinct from the packed legacy Select fixture configured with Material animations disabled.",
+      "read_note_disposition": "reviewed current packed delegation",
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -58564,7 +58586,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "d0a4c6831356724564f1a7d492e14b5d47d79740aeea82ea8ab6f5fbc4f3ee0f",
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "d0a4c6831356724564f1a7d492e14b5d47d79740aeea82ea8ab6f5fbc4f3ee0f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "With animations explicitly enabled, the direct installed CDK overlay backdrop computes 400 ms normally and 1 ms under Chromium reduced-motion preference. This direct route is distinct from the packed legacy Select fixture configured with Material animations disabled.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f"
+        }
+      }
     },
     {
       "sha": "08f4acfefd57bcc213e34ac399f04c3923c53e26",
@@ -58744,12 +58786,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): reduce touch interaction delay on backdrop (#30971)",
       "final_disposition": "inherited",
-      "reason": "The patch sets touch-action manipulation on the CDK overlay backdrop to remove the tap delay. This package does not define the CDK overlay stylesheet. That property was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "reason": "Both current CDK presentations and the packed legacy Select use the peer backdrop touch-action manipulation. The scoped CSS control changes the observed property to auto. No timed device-level input-delay claim is made.",
+      "read_note_disposition": "reviewed current packed delegation",
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -58766,7 +58808,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "74f6ea0c5e2397cc7f5fa5855c82434557c105740e847db0860d476faee15899",
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "74f6ea0c5e2397cc7f5fa5855c82434557c105740e847db0860d476faee15899",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Both current CDK presentations and the packed legacy Select use the peer backdrop touch-action manipulation. The scoped CSS control changes the observed property to auto. No timed device-level input-delay claim is made.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03"
+        }
+      }
     },
     {
       "sha": "8c3d8d645857a381cb2a752a600796c36338ea9e",
@@ -163949,19 +164011,38 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "diff_sha256": "3b49b4232e2f48e4cf5b5bf46dffac2e04902fb8395db755626c9d1fc6cc4ba0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bd522451c1827e56a3f11e1c544a9e4ad85b7253.json",
+      "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/_index.scss changes `&::backdrop {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "read_note_disposition": "reviewed current packed delegation",
+      "reason": "The two installed CDK peers provide an open native popover with no painted native ::backdrop. The actual peer backdrop stays in the popover host. The packed legacy Select uses that same transparent CDK backdrop. An explicit CSS control re-enables the native pseudo-element.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two installed CDK peers provide an open native popover with no painted native ::backdrop. The actual peer backdrop stays in the popover host. The packed legacy Select uses that same transparent CDK backdrop. An explicit CSS control re-enables the native pseudo-element.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/bd522451c1827e56a3f11e1c544a9e4ad85b7253"
+        }
       }
     },
     {

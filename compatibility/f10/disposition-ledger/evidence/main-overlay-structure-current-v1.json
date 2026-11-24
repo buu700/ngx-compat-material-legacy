@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "role": "main current CDK overlay structure peer review",
+  "line": "main",
+  "status": "reviewed",
+  "reviewed_sources": [
+    {
+      "path": "scripts/overlay-structure-native-run.mjs",
+      "sha256": "2e9afd4df5fb6275f72763615425fb33940b723317385318edc76867efcf78ea",
+      "bytes": 8467
+    },
+    {
+      "path": "testing/overlay-inherited/structure-consumer.mjs",
+      "sha256": "2d66ca3d56d8f4f36923c69c1e6465e8220e0c8e1de6cb1b12487cba87875635",
+      "bytes": 6070
+    },
+    {
+      "path": "testing/overlay-inherited/structure-assertions.mjs",
+      "sha256": "3ceb96db95ad3c50589dbddba74ee0858220bfed5578c74fc9161d5f988c86a4",
+      "bytes": 4032
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/select.html",
+      "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+      "bytes": 2843
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+      "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+      "bytes": 47471
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+      "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+      "bytes": 1261
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+      "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+      "bytes": 30731
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+      "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+      "bytes": 35876
+    }
+  ],
+  "installed_peer": {
+    "package": "@angular/cdk",
+    "version": "22.1.7",
+    "path": "fesm2022/_overlay-module-chunk.mjs",
+    "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+  },
+  "source_checkpoint": "820bdd1c7ccdb290d449fe8be96555bd2af213ed",
+  "reviews": [
+    {
+      "sha": "560878a231373dca51ecac07f913503ee3e860aa",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed CDK auto-loads overlay structure and layers six customizable selector groups. Physical early consumer overrides win over the later layered defaults. Flattening the peer layer changes the three properties tested. The separately published overlay-prebuilt.css has no cascade layer.",
+      "diff_sha256": "7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1",
+      "diff": "diff --git a/src/cdk/overlay/BUILD.bazel b/src/cdk/overlay/BUILD.bazel\nindex a7bc728efa0afa50037fea1ebcf28073e8e82188..03eefa013649c473238b38064fd49e9c7c6663c7 100644\n--- a/src/cdk/overlay/BUILD.bazel\n+++ b/src/cdk/overlay/BUILD.bazel\n@@ -19,7 +19,7 @@ ng_module(\n         exclude = [\"**/*.spec.ts\"],\n     ),\n     assets = [\n-        \":overlay-prebuilt.css\",\n+        \":overlay-structure.css\",\n     ],\n     deps = [\n         \"//src:dev_mode_types\",\n@@ -46,7 +46,14 @@ sass_binary(\n     src = \"overlay-prebuilt.scss\",\n     deps = [\n         \":overlay_scss_lib\",\n-        \"//src/cdk/a11y:a11y_scss_lib\",\n+    ],\n+)\n+\n+sass_binary(\n+    name = \"overlay_structure_scss\",\n+    src = \"overlay-structure.scss\",\n+    deps = [\n+        \":overlay_scss_lib\",\n     ],\n )\n \ndiff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 2da3f6020dad8cdf153fdd81e283fabdfb15ece7..ce8be7b73c5be56de261a063f2521ab32c5d6f66 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -12,8 +12,20 @@ $overlay-backdrop-color: rgba(0, 0, 0, 0.32) !default;\n $backdrop-animation-duration: 400ms !default;\n $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n \n-/// Emits structural styles required for cdk/overlay to function.\n-@mixin overlay() {\n+// Conditionally wraps some styles in a layer depending on a flag.\n+@mixin _conditional-layer($should-wrap) {\n+  @if ($should-wrap) {\n+    @layer cdk-overlay {\n+      @content;\n+    }\n+  } @else {\n+    @content;\n+  }\n+}\n+\n+// Structural styles for the overlay. Pass `$wrap-customizable-styles` to emit\n+// the styles that support customization in a way that makes them easier to change.\n+@mixin private-overlay-structure($wrap-customizable-styles) {\n   .cdk-overlay-container, .cdk-global-overlay-wrapper {\n     // Disable events from being captured on the overlay container.\n     pointer-events: none;\n@@ -28,7 +40,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   // The overlay-container is an invisible element which contains all individual overlays.\n   .cdk-overlay-container {\n     position: fixed;\n-    z-index: $overlay-container-z-index;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-container-z-index;\n+    }\n \n     &:empty {\n       // Hide the element when it doesn't have any child nodes. This doesn't\n@@ -44,7 +59,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   .cdk-global-overlay-wrapper {\n     display: flex;\n     position: absolute;\n-    z-index: $overlay-z-index;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-z-index;\n+    }\n   }\n \n   // A single overlay pane.\n@@ -54,13 +72,16 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     position: absolute;\n     pointer-events: auto;\n     box-sizing: border-box;\n-    z-index: $overlay-z-index;\n \n     // For connected-position overlays, we set `display: flex` in\n     // order to force `max-width` and `max-height` to take effect.\n     display: flex;\n     max-width: 100%;\n     max-height: 100%;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-z-index;\n+    }\n   }\n \n   .cdk-overlay-backdrop {\n@@ -71,11 +92,14 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     left: 0;\n     right: 0;\n \n-    z-index: $overlay-backdrop-z-index;\n     pointer-events: auto;\n     -webkit-tap-highlight-color: transparent;\n-    transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n     opacity: 0;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-backdrop-z-index;\n+      transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n+    }\n   }\n \n   .cdk-overlay-backdrop-showing {\n@@ -84,7 +108,7 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // Note that we can't import and use the `high-contrast` mixin from `_a11y.scss`, because\n     // this file will be copied to the top-level `cdk` package when putting together the files\n     // for npm. Any relative import paths we use here will become invalid once the file is copied.\n-    .cdk-high-contrast-active & {\n+    @media (forced-colors: active) {\n       // In high contrast mode the rgba background will become solid\n       // so we need to fall back to making it opaque using `opacity`.\n       opacity: 0.6;\n@@ -92,8 +116,9 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   }\n \n   .cdk-overlay-dark-backdrop {\n-    // Add a CSS variable to make this easier to override.\n-    background: var(--cdk-overlay-backdrop-dark-color, $overlay-backdrop-color);\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      background: $overlay-backdrop-color;\n+    }\n   }\n \n   .cdk-overlay-transparent-backdrop {\n@@ -121,7 +146,6 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   // overlay element's size to fit within the viewport.\n   .cdk-overlay-connected-position-bounding-box {\n     position: absolute;\n-    z-index: $overlay-z-index;\n \n     // We use `display: flex` on this element exclusively for centering connected overlays.\n     // When *not* centering, a top/left/bottom/right will be set which overrides the normal\n@@ -135,6 +159,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // Add some dimensions so the element has an `innerText` which some people depend on in tests.\n     min-width: 1px;\n     min-height: 1px;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-z-index;\n+    }\n   }\n \n   // Used when disabling global scrolling.\n@@ -152,3 +180,8 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     overflow-y: scroll;\n   }\n }\n+\n+/// Emits structural styles required for cdk/overlay to function.\n+@mixin overlay {\n+  @include private-overlay-structure(false);\n+}\ndiff --git a/src/cdk/overlay/overlay-container.ts b/src/cdk/overlay/overlay-container.ts\nindex a6b8124dae25affe8ec07a02deacbb8ae62eeeea..526d983c91490b60a8f8f0b14e80b78c7797d5e0 100644\n--- a/src/cdk/overlay/overlay-container.ts\n+++ b/src/cdk/overlay/overlay-container.ts\n@@ -23,7 +23,7 @@ import {Platform, _isTestEnvironment} from '@angular/cdk/platform';\n   changeDetection: ChangeDetectionStrategy.OnPush,\n   encapsulation: ViewEncapsulation.None,\n   standalone: true,\n-  styleUrl: 'overlay-prebuilt.css',\n+  styleUrl: 'overlay-structure.css',\n   host: {'cdk-overlay-style-loader': ''},\n })\n export class _CdkOverlayStyleLoader {}\ndiff --git a/src/cdk/overlay/overlay-structure.scss b/src/cdk/overlay/overlay-structure.scss\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..ab1fc6573daf70819a8052a402eb91e7781399a6\n--- /dev/null\n+++ b/src/cdk/overlay/overlay-structure.scss\n@@ -0,0 +1,7 @@\n+@use './index' as overlay;\n+\n+// We don't emit the layer internally, because all the breaking changes\n+// have been resolved already and the `@layer` seems to break some targets.\n+$_is-external-build: true;\n+\n+@include overlay.private-overlay-structure($_is-external-build);\n",
+      "upstream_parent": "b8ec0a6f1cdcadeb2911ddcd0cb08e5c03b3b61c",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/BUILD.bazel",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/BUILD.bazel",
+            "sha256": "79733fbfa4ad3d85d5e79993b370a2c8b7e75c33391dda8c835cb9634f902dbb",
+            "bytes": 1989,
+            "mode": "100644",
+            "object": "a7bc728efa0afa50037fea1ebcf28073e8e82188"
+          },
+          "after": {
+            "path": "src/cdk/overlay/BUILD.bazel",
+            "sha256": "72f813573174729717376c5bf4a3402a3d2a597c283fb47d554a01ab9520cfab",
+            "bytes": 2088,
+            "mode": "100644",
+            "object": "03eefa013649c473238b38064fd49e9c7c6663c7"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "d8b34bae08ae6721df4cded43efca5135c7a41580c99fafa4d405baa35234493",
+            "bytes": 5529,
+            "mode": "100644",
+            "object": "2da3f6020dad8cdf153fdd81e283fabdfb15ece7"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "823fdb2977832a225ba8946129c2517b3df9692d1e2929557be1274917cc197b",
+            "bytes": 6337,
+            "mode": "100644",
+            "object": "ce8be7b73c5be56de261a063f2521ab32c5d6f66"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-container.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-container.ts",
+            "sha256": "6df0f044a1b46d5ae7c1332acbc268fa39acb15203d7a217142ddac22735c3be",
+            "bytes": 3948,
+            "mode": "100644",
+            "object": "a6b8124dae25affe8ec07a02deacbb8ae62eeeea"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-container.ts",
+            "sha256": "911500a633c25324f0ca9f1a41f1cbe3383c8d43584631ed5cb787ab8d63d910",
+            "bytes": 3949,
+            "mode": "100644",
+            "object": "526d983c91490b60a8f8f0b14e80b78c7797d5e0"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-structure.scss",
+          "status": "A",
+          "before": null,
+          "after": {
+            "path": "src/cdk/overlay/overlay-structure.scss",
+            "sha256": "796ec85eb322ea7e5e77010b8719fc8a2feb5049b7b7a87f6753cbf431684efb",
+            "bytes": 269,
+            "mode": "100644",
+            "object": "ab1fc6573daf70819a8052a402eb91e7781399a6"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "560878a231373dca51ecac07f913503ee3e860aa",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): load structural styles in a cascade layer (#29725)",
+        "final_disposition": "inherited",
+        "reason": "The patch wraps customizable CDK overlay structural styles in a cdk-overlay cascade layer and loads them from a private structure stylesheet. The owned package does not define the CDK overlay styles. The layer was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/_index.scss",
+          "src/cdk/overlay/overlay-structure.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK auto-loads overlay structure and layers six customizable selector groups. Physical early consumer overrides win over the later layered defaults. Flattening the peer layer changes the three properties tested. The separately published overlay-prebuilt.css has no cascade layer.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/560878a231373dca51ecac07f913503ee3e860aa"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "With animations explicitly enabled, the direct installed CDK overlay backdrop computes 400 ms normally and 1 ms under Chromium reduced-motion preference. This direct route is distinct from the packed legacy Select fixture configured with Material animations disabled.",
+      "diff_sha256": "d0a4c6831356724564f1a7d492e14b5d47d79740aeea82ea8ab6f5fbc4f3ee0f",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex ce8be7b73c5be56de261a063f2521ab32c5d6f66..8b351bfca65381f4a91b61041a39cadc7a6e7eee 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -85,7 +85,6 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   }\n \n   .cdk-overlay-backdrop {\n-    // TODO(jelbourn): reuse sidenav fullscreen mixin.\n     position: absolute;\n     top: 0;\n     bottom: 0;\n@@ -100,6 +99,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n       z-index: $overlay-backdrop-z-index;\n       transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n     }\n+\n+    @media (prefers-reduced-motion) {\n+      transition-duration: 1ms;\n+    }\n   }\n \n   .cdk-overlay-backdrop-showing {\n",
+      "upstream_parent": "2bade9d6f9fbb570871e901e929a6f628cc77675",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "823fdb2977832a225ba8946129c2517b3df9692d1e2929557be1274917cc197b",
+            "bytes": 6337,
+            "mode": "100644",
+            "object": "ce8be7b73c5be56de261a063f2521ab32c5d6f66"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3ea6b4d4de6e615d3a5b3fcd3c9acd6f61e56e618555b4e99a49ac3c2fdf058f",
+            "bytes": 6359,
+            "mode": "100644",
+            "object": "8b351bfca65381f4a91b61041a39cadc7a6e7eee"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): disable overlay animation with prefers-reduced-motion (#30858)",
+        "final_disposition": "inherited",
+        "reason": "The patch shortens the CDK overlay backdrop transition to 1ms when the user prefers reduced motion. This package does not define the CDK overlay stylesheet. That media query was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "d0a4c6831356724564f1a7d492e14b5d47d79740aeea82ea8ab6f5fbc4f3ee0f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "With animations explicitly enabled, the direct installed CDK overlay backdrop computes 400 ms normally and 1 ms under Chromium reduced-motion preference. This direct route is distinct from the packed legacy Select fixture configured with Material animations disabled.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Both current CDK presentations and the packed legacy Select use the peer backdrop touch-action manipulation. The scoped CSS control changes the observed property to auto. No timed device-level input-delay claim is made.",
+      "diff_sha256": "74f6ea0c5e2397cc7f5fa5855c82434557c105740e847db0860d476faee15899",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 8b351bfca65381f4a91b61041a39cadc7a6e7eee..6952e9dcb9ba8a62d89bfc6b1e36ad4e46f4f7e1 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -95,6 +95,9 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     -webkit-tap-highlight-color: transparent;\n     opacity: 0;\n \n+    // Removes the tap delay on touch devices (see #30965).\n+    touch-action: manipulation;\n+\n     @include _conditional-layer($wrap-customizable-styles) {\n       z-index: $overlay-backdrop-z-index;\n       transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n",
+      "upstream_parent": "b44111c21a7bba07b44f16bd5473d57aee80daf8",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3ea6b4d4de6e615d3a5b3fcd3c9acd6f61e56e618555b4e99a49ac3c2fdf058f",
+            "bytes": 6359,
+            "mode": "100644",
+            "object": "8b351bfca65381f4a91b61041a39cadc7a6e7eee"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "285b3a45b34806655c69a19df0ee3de1eb10eb23f938b435cca26d25aee3dbb2",
+            "bytes": 6452,
+            "mode": "100644",
+            "object": "6952e9dcb9ba8a62d89bfc6b1e36ad4e46f4f7e1"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): reduce touch interaction delay on backdrop (#30971)",
+        "final_disposition": "inherited",
+        "reason": "The patch sets touch-action manipulation on the CDK overlay backdrop to remove the tap delay. This package does not define the CDK overlay stylesheet. That property was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "74f6ea0c5e2397cc7f5fa5855c82434557c105740e847db0860d476faee15899",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Both current CDK presentations and the packed legacy Select use the peer backdrop touch-action manipulation. The scoped CSS control changes the observed property to auto. No timed device-level input-delay claim is made.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "bd522451c1827e56a3f11e1c544a9e4ad85b7253",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The two installed CDK peers provide an open native popover with no painted native ::backdrop. The actual peer backdrop stays in the popover host. The packed legacy Select uses that same transparent CDK backdrop. An explicit CSS control re-enables the native pseudo-element.",
+      "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 753cd40a046469e3d66a7997ef1b238fd97afc3c..50c929a0665d16c2d2100fca10d596c82aa3b0ce 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -204,6 +204,11 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // with `align-self` can break the positioning (see #29809).\n     inset: auto;\n \n+    // For the time being we're using our `.cdk-overlay-backdrop` element instead of the native one.\n+    &::backdrop {\n+      display: none;\n+    }\n+\n     .cdk-overlay-backdrop {\n       position: fixed;\n     }\n",
+      "upstream_parent": "9332207e893e2f07b9876bfab13557169907d8d7",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "96c5fe34846131c5d5a29a59fa267c41b15859a4f4a22db8f864a2f1f77f14bb",
+            "bytes": 6974,
+            "mode": "100644",
+            "object": "753cd40a046469e3d66a7997ef1b238fd97afc3c"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3fb4a2b346de25780546216f1fb35ba8aa767281b62a06d0932ad17e35977d99",
+            "bytes": 7121,
+            "mode": "100644",
+            "object": "50c929a0665d16c2d2100fca10d596c82aa3b0ce"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "bd522451c1827e56a3f11e1c544a9e4ad85b7253",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): hide native backdrop",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "diff_sha256": "3b49b4232e2f48e4cf5b5bf46dffac2e04902fb8395db755626c9d1fc6cc4ba0",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bd522451c1827e56a3f11e1c544a9e4ad85b7253.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/_index.scss changes `&::backdrop {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two installed CDK peers provide an open native popover with no painted native ::backdrop. The actual peer backdrop stays in the popover host. The packed legacy Select uses that same transparent CDK backdrop. An explicit CSS control re-enables the native pseudo-element.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/bd522451c1827e56a3f11e1c544a9e4ad85b7253"
+        }
+      },
+      "g11_claim": "not-passed"
+    }
+  ],
+  "focused_precheck": {
+    "report_sha256": "0283b8bd5b8a0d2270ae49650e88e014bbf3418e14ad7c12241e66c84b2beccb",
+    "chromium": "Chrome/151.0.7922.108",
+    "contracts": [
+      {
+        "sha": "560878a231373dca51ecac07f913503ee3e860aa",
+        "baseline": true,
+        "fault": "flat-layer",
+        "faultAccepted": false
+      },
+      {
+        "sha": "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
+        "baseline": true,
+        "fault": "backdrop-duration",
+        "faultAccepted": false
+      },
+      {
+        "sha": "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
+        "baseline": true,
+        "fault": "backdrop-touch",
+        "faultAccepted": false
+      },
+      {
+        "sha": "bd522451c1827e56a3f11e1c544a9e4ad85b7253",
+        "baseline": true,
+        "fault": "native-backdrop",
+        "faultAccepted": false
+      }
+    ],
+    "bundle_input_count": 322,
+    "provides_coordinator_admission": false
+  },
+  "g11_claim": "not-passed"
+}
