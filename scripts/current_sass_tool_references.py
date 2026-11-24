@@ -503,6 +503,8 @@ class CurrentSassToolReferences:
                 sha256='bdfe53144e11315157ff40ccc28564f99478cce7e9a70de1c9cdfedf0db8046d', bytes=2663)
             obsolete_platform_docs_ref = dict(path='compatibility/rc/main-obsolete-platform-and-docs-ledger-source-v1.json',
                 sha256='20228755abf3aa9c040eb532ffef6ec8d234a1efe0b45faf08556e3e09b6b1ee', bytes=1540)
+            nonretained_peer_spec_ref = dict(path='compatibility/rc/main-nonretained-peer-spec-ledger-source-v1.json',
+                sha256='67145e5f46b08a31dfc322a8c6d5821ccd4fc07c64b82ec072b30c878e393cda', bytes=1528)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1379,8 +1381,10 @@ class CurrentSassToolReferences:
                 (select_generated_progress_ref,'main current Select generated identity and Progress CSP source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-collections-checker-v1-select-generated-progress-current-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-collections-progress-csp-v1-select-generated-progress-current-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
                 (select_aria_helper_ref,'main current Select ARIA helper and bounded fixture source transitions',[['scripts/aria-reference-use-review.mjs', 'scripts/upstream-inherited-helper-evidence.mjs', 'tests/inherited_helper_execution_probe.mjs', 'tests/upstream/artifact-behavior-fixture.mjs']]),
                 (obsolete_platform_docs_ref,'main obsolete platform and documentation build source reviews',[['compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
+                (nonretained_peer_spec_ref,'main nonretained peer specification source reviews',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
+                'compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-select-current-v1.json',
