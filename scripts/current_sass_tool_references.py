@@ -1977,6 +1977,7 @@ class CurrentSassToolReferences:
             aggregate_guard_steps = (
                 dict(path='compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v1.json', sha256='7889fae1ca789c3959a4c79e9c742f04f8d75502379ea3aca5d813b40aa2962b', bytes=1479),
                 dict(path='compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v2.json', sha256='96983a851314cd05ad6e2dac97164d76ea029be2f62e2b0b0fd4986715c77972', bytes=1479),
+                dict(path='compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v3.json', sha256='8334965da37649c34578cb21e5cd8dccbde714af2234eb59169e7ea1655bfc57', bytes=1479),
             )
             for version, ref in enumerate(aggregate_guard_steps, 1):
                 aggregate_guard = json.loads(self._member(ref))

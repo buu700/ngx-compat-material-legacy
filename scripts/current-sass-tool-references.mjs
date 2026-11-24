@@ -1952,6 +1952,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const aggregateGuardSteps=[
    {path:'compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v1.json',sha256:'7889fae1ca789c3959a4c79e9c742f04f8d75502379ea3aca5d813b40aa2962b',bytes:1479},
    {path:'compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v2.json',sha256:'96983a851314cd05ad6e2dac97164d76ea029be2f62e2b0b0fd4986715c77972',bytes:1479},
+   {path:'compatibility/rc/main-current-ordered-aggregate-source-guard-programs-v3.json',sha256:'8334965da37649c34578cb21e5cd8dccbde714af2234eb59169e7ea1655bfc57',bytes:1479},
   ];
   for(const [index,ref] of aggregateGuardSteps.entries()){
    const aggregateGuard=JSON.parse(member(ref));
