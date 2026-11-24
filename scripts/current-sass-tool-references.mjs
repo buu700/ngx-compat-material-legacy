@@ -376,6 +376,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'ee699421940cd6f19040bb99807465b2d5eca190c296ec2c46d397adc6910b6a',bytes:6668};
   const peerCollectionsInventoryRef={path:'compatibility/rc/main-current-peer-collections-inventory-v1.json',
    sha256:'472500a676e99d0619caafc1a39e738bde73a5f1260e8e790d499593fa456e2c',bytes:1596};
+  const currentRuntimeCheckerRef={path:'compatibility/rc/main-current-runtime-checker-after-collections-v1.json',
+   sha256:'782cab4f3327d2242bbead49d8a3f0f0a0ffaeca5462ad02f54e4c46b9beaad5',bytes:3490};
+  const currentRuntimeReviews=[
+   'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
+   'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
+   'tab-completion-behavior-v2-collections-checker',
+  ].map(name=>'compatibility/f10/disposition-ledger/evidence/main-current-'+name+'-v1.json');
   const peerCollectionsAdditions=[
    'scripts/peer-collections-native-run.mjs','testing/peer-collections/consumer.ts','testing/peer-collections/contracts.mjs',
    'compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json',
@@ -1116,8 +1123,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [peerCollectionsInventoryRef,'main current CDK Collections inventory source transition',[
     [peerCollectionsReadersRef.path,'scripts/current-inventory-source-subject.mjs'],
    ]],
+   [currentRuntimeCheckerRef,'main current registered runtime checker reference transitions',[
+    [...currentRuntimeReviews,'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set([
+   ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
    ...runtimeToolReviews,
    'compatibility/rc/main-retained-chip-exclusion-reports-v4.json','compatibility/rc/main-retained-modern-chip-source-v4.json',

@@ -446,6 +446,16 @@ class CurrentSassToolReferences:
                 sha256='ee699421940cd6f19040bb99807465b2d5eca190c296ec2c46d397adc6910b6a', bytes=6668)
             peer_collections_inventory_ref = dict(path='compatibility/rc/main-current-peer-collections-inventory-v1.json',
                 sha256='472500a676e99d0619caafc1a39e738bde73a5f1260e8e790d499593fa456e2c', bytes=1596)
+            current_runtime_checker_ref = dict(path='compatibility/rc/main-current-runtime-checker-after-collections-v1.json',
+                sha256='782cab4f3327d2242bbead49d8a3f0f0a0ffaeca5462ad02f54e4c46b9beaad5', bytes=3490)
+            current_runtime_reviews = [
+                'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
+                for name in ('owned-style-behavior-v2-collections-checker',
+                             'registered-runtime-bindings-v1-collections-checker',
+                             'registered-runtime-bindings-v2-collections-checker',
+                             'registered-runtime-bindings-v2-collections-progress-csp',
+                             'tab-completion-behavior-v2-collections-checker')
+            ]
             peer_collections_additions = [
                 'scripts/peer-collections-native-run.mjs', 'testing/peer-collections/consumer.ts',
                 'testing/peer-collections/contracts.mjs',
@@ -1189,8 +1199,12 @@ class CurrentSassToolReferences:
                 (peer_collections_inventory_ref, 'main current CDK Collections inventory source transition', [
                  [peer_collections_readers_ref['path'], 'scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (current_runtime_checker_ref, 'main current registered runtime checker reference transitions', [
+                 [*current_runtime_reviews, 'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {
+                *current_runtime_reviews,
                 *peer_collections_additions, peer_collections_readers_ref['path'],
                 *runtime_tool_reviews,
                 'compatibility/rc/main-retained-chip-exclusion-reports-v4.json','compatibility/rc/main-retained-modern-chip-source-v4.json',
