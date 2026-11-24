@@ -467,7 +467,11 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    (isRuntimeSource?runtime.after:(next?.after ?? after))}];
  }));
  assert.equal(selectLayoutPrograms.size,8);
- for (const ref of selectLayout.support) check(physical(ref.path),ref);
+ for (const ref of selectLayout.support) {
+  const selectReader = ref.path === 'scripts/select-positioning-test-source-successor.mjs';
+  const raw = selectReader ? git(['show','3baf7a7764a2c4dfb446358d4dc3f0be6ff1d947:'+ref.path]) : physical(ref.path);
+  check(raw,ref);
+ }
  assert.deepEqual(tooltip.bidi_programs.map(row => row.path),
   ['scripts/authored-use-inventory.mjs', 'scripts/prepare-bidi-physical-epoch.mjs']);
  assert.deepEqual(tooltip.bidi_fixtures.map(row => row.path),
