@@ -82,6 +82,13 @@ export function verifyTableStickyLayout(observations, nonce) {
       assert.ok(Math.abs(pixels(second.left) - first.width) < 0.15);
       const {left, right, sticky} = row.untouched[name];
       assert.deepEqual({left, right, sticky}, {left: '11px', right: '13px', sticky: false});
+      assert.deepEqual(row.positioning.hidden[name], {widths: [0, 0, 0, 0], start: [], end: []});
+      const visible = row.positioning.visible[name];
+      assert.equal(visible.widths.length, 4);
+      assert.ok(visible.widths.every(width => width > 0));
+      assert.ok(visible.start.length && visible.end.length);
+      for (const sizes of visible.start) assert.deepEqual(sizes, visible.widths.slice(0, 2));
+      for (const sizes of visible.end) assert.deepEqual(sizes, visible.widths.slice(-1));
       for (const [section, keys] of sections) {
         assert.deepEqual(replaced[section].cells.map(cell => cell.key), keys);
       }
@@ -95,6 +102,7 @@ export function verifyTableStickyLayout(observations, nonce) {
     stickyColumnsTrackWidth: true,
     domMeasurementWithoutObserver: true,
     ordinaryOffsetsPreserved: true,
+    hiddenSizesNotPublished: true,
   };
 }
 
@@ -107,6 +115,7 @@ export function verifyTableStickyControls(observations, nonce) {
       row.resized.native.second.cells[1].left = row.initial.native.second.cells[1].left;
     },
     'caller-offset-cleared': row => {row.untouched.flex.left = '';},
+    'hidden-sticky-sizes-published': row => {row.positioning.hidden.native.start.push([0, 0]);},
     'sticky-offset-retained-on-deactivation': row => {row.unstuck.flex.second.cells[0].left = '0px';},
     'missed-footer-column-update': row => {row.replaced.native.last.cells[1].key = 'c';},
   };

@@ -7,11 +7,12 @@
 import 'zone.js';
 import '@angular/compiler';
 import {
-  Component, Directive, inject, NgZone, provideZoneChangeDetection, provideZonelessChangeDetection, signal,
+  Component, Directive, ElementRef, inject, NgZone, provideZoneChangeDetection,
+  provideZonelessChangeDetection, signal,
 } from '@angular/core';
 import {getTestBed, TestBed} from '@angular/core/testing';
 import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
-import {CdkHeaderRowDef, CdkTable, CdkTableModule} from '@angular/cdk/table';
+import {CdkHeaderRowDef, CdkTable, CdkTableModule, STICKY_POSITIONING_LISTENER} from '@angular/cdk/table';
 import {MatLegacyHeaderRowDef, MatLegacyTable, MatLegacyTableModule} from '@ngx-compat/material-legacy/legacy-table';
 
 const {mode, id, observer} = Object.fromEntries(new URL(location.href).searchParams);
@@ -68,6 +69,22 @@ class ObserveHeaderDefinition {
   }
 }
 Directive({selector: '[matHeaderRowDef],[cdkHeaderRowDef]'})(ObserveHeaderDefinition);
+const positioningUpdates = new Map();
+class ObservePositions {}
+Directive({
+  selector: '[data-table-layout]',
+  providers: [{provide: STICKY_POSITIONING_LISTENER, useFactory: () => {
+    const element = inject(ElementRef).nativeElement;
+    const updates = {start: [], end: []};
+    positioningUpdates.set(element, updates);
+    return {
+      stickyColumnsUpdated: ({sizes}) => updates.start.push([...sizes]),
+      stickyEndColumnsUpdated: ({sizes}) => updates.end.push([...sizes]),
+      stickyHeaderRowsUpdated() {},
+      stickyFooterRowsUpdated() {},
+    };
+  }}],
+})(ObservePositions);
 class TableHost {
   live = signal(true);
   sticky = signal(false);
@@ -79,7 +96,7 @@ class TableHost {
   rows = signal(Array.from({length:18},(_,i) => 'row-'+i));
 }
 Component({
-  imports:[MatLegacyTableModule, CdkTableModule, ObserveHeaderDefinition],
+  imports:[MatLegacyTableModule, CdkTableModule, ObserveHeaderDefinition, ObservePositions],
   template: `@if(live()) { ${table('native',false,'mat')} ${table('flex',true,'mat')} ${table('peer-native',false,'cdk')} ${table('peer-flex',true,'cdk')} }`,
   styles:[`
     .scroll{display:block;width:255px;height:180px;overflow:auto;border:1px solid black}
@@ -199,10 +216,40 @@ async function run() {
   host.live.set(false);
   await settle();
   const destroyed={tableCount:document.querySelectorAll('[data-table-layout]').length,observers:observers()};
+
+  positioningUpdates.clear();
+  fixture.nativeElement.style.display = 'none';
+  const allColumns = ['a','b','c','d'];
+  host.firstColumns.set(allColumns);
+  host.columns.set(allColumns);
+  host.footColumns.set(allColumns);
+  host.sticky.set(true);
+  host.live.set(true);
+  await settle();
+  await tick();
+  const positions = () => Object.fromEntries([...positioningUpdates].map(([element, updates]) => {
+    const cells = [...element.querySelectorAll('.second [data-column]')];
+    return [element.dataset.tableLayout, {
+      widths: cells.map(cell => cell.getBoundingClientRect().width), ...structuredClone(updates),
+    }];
+  }));
+  const hidden = positions();
+  fixture.nativeElement.style.removeProperty('display');
+  await settle();
+  const revealed = fixture.debugElement.queryAll(element =>
+    element.nativeElement?.hasAttribute?.('data-table-layout'));
+  for (const table of revealed) {
+    const instance = table.nativeElement.dataset.tableLayout.startsWith('peer')
+      ? table.injector.get(CdkTable) : table.injector.get(MatLegacyTable);
+    instance.updateStickyColumnStyles();
+  }
+  await settle();
+  await tick();
+  const positioning = {hidden, visible: positions()};
   fixture.destroy();
   return {id,mode,observer,activeZone:TestBed.inject(NgZone).run(()=>NgZone.isInAngularZone()),
     plain,plainObservers,untouched,initial,initialObservers,resized,resizedObservers,explicitlyResized,
-    scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed};
+    scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed,positioning};
 }
 run().then(value=>window.tableStickyObservation=value,
   error=>window.tableStickyObservation={id,mode,error:String(error.stack||error)});

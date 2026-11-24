@@ -11,7 +11,7 @@ import {
 import {getTestBed, TestBed} from '@angular/core/testing';
 import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
 import {FormsModule} from '@angular/forms';
-import {A11yModule, ConfigurableFocusTrapFactory, FocusTrapFactory} from '@angular/cdk/a11y';
+import {A11yModule, CdkTrapFocus, ConfigurableFocusTrapFactory, FocusTrapFactory} from '@angular/cdk/a11y';
 import {Dialog, DialogModule} from '@angular/cdk/dialog';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
@@ -61,10 +61,23 @@ class Host {
   nativeDialog = inject(MatDialog);
   cdkDialog = inject(Dialog);
   capture = signal(false);
+  coercionVisible = signal(true);
+  enabledValue = signal(false);
+  captureValue = signal(false);
 }
 Component({
   imports: [A11yModule, DialogModule, MatDialogModule, MatLegacyDialogModule],
   template: `<button id="trigger">Open dialog</button>
+    @if (coercionVisible()) {
+      <div id="coercion-context">
+        <section id="coercion-region" [cdkTrapFocus]="enabledValue()" [cdkTrapFocusAutoCapture]="captureValue()">
+          <button id="coercion-first">First</button><button id="coercion-last">Last</button>
+        </section>
+        <section id="coercion-static" cdkTrapFocus cdkTrapFocusAutoCapture="false">
+          <button id="static-first">Static input</button>
+        </section>
+      </div>
+    }
     <section id="factory-trap"><button id="factory-first">First</button><button id="factory-last">Last</button></section>
     <section id="configurable-trap"><button id="configurable-first">First</button><button id="configurable-last">Last</button></section>
     @if (capture()) {
@@ -94,6 +107,27 @@ async function run() {
     await fixture.whenStable();
     fixture.detectChanges();
   };
+  await settle();
+  const directiveAt = id => fixture.debugElement.query(element => element.nativeElement === find(id))
+    .injector.get(CdkTrapFocus);
+  const staticTrap = directiveAt('coercion-static');
+  const staticInputs = {enabled: staticTrap.enabled, autoCapture: staticTrap.autoCapture};
+  const dynamicTrap = directiveAt('coercion-region');
+  const inputs = [];
+  const sample = [
+    ['null', null], ['undefined', undefined], ['false', false], ['string-false', 'false'],
+    ['attribute-present', ''], ['true', true], ['string-true', 'true'],
+    ['capitalized-false', 'False'], ['string-zero', '0'], ['numeric-zero', 0],
+  ];
+  for (const [value, input] of sample) {
+    host.enabledValue.set(input);
+    host.captureValue.set(input);
+    await settle();
+    inputs.push({value, enabled: dynamicTrap.enabled, autoCapture: dynamicTrap.autoCapture,
+      active: active(), anchorTabIndices: [...find('coercion-context').querySelectorAll('.cdk-focus-trap-anchor')]
+        .slice(0,2).map(anchor => anchor.tabIndex)});
+  }
+  host.coercionVisible.set(false);
   await settle();
   async function observeFactory(name, service) {
     find('trigger').focus();
@@ -210,6 +244,7 @@ async function run() {
   };
   return {
     id, mode, activeZone: zone.run(() => NgZone.isInAngularZone()),
+    staticInputs, inputs,
     factory, configurable, directive, removedDirective,
     nativeAfterOpened, nativeSettled, nativeRestored, cdkOpened, cdkRestored,
     dialogAfterTestBedStable, dialogAfterOpened,
