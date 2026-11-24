@@ -338,6 +338,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'674c21963fba539323b6e884c95d2a13fcc0765357fffcd16cb08164cb860a59',bytes:6670};
   const tableStickyLayoutOwnerRef={path:'compatibility/rc/main-current-table-sticky-layout-owner-v1.json',
    sha256:'812998cd0f56636fa957e6f1ccd83d81478e994a7c0bd9e0832d4bb0a54b51a8',bytes:1229};
+  const datepickerTouchStylesRef={path:'compatibility/rc/main-current-datepicker-touch-style-readers-v1.json',
+   sha256:'f339069c208083b60183b0a36b61536cf3f65be5bce07e6778dd0b54c8a6489d',bytes:10543};
+  const datepickerTouchStylesOwnerRef={path:'compatibility/rc/main-current-datepicker-touch-style-owner-v1.json',
+   sha256:'f8ca6398c66977eb6de86a95d7fb9a9521a4a9a4333ab121b3af6bf7d62c6263',bytes:1243};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -898,8 +902,42 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/current-inventory-source-subject.mjs'
     ],
    ]],
+   [datepickerTouchStylesRef,'main current Datepicker touch style verifier transition',[
+    [
+     'scripts/datepicker-inherited-fixture-pins.mjs', 'tests/datepicker-inherited/run.mjs',
+     'tests/datepicker-inherited/theme.scss'
+    ],
+    [
+     'scripts/datepicker-inherited-fixture-pins.mjs', 'scripts/revalidate-datepicker-inherited.mjs',
+     'tests/datepicker-inherited/run.mjs'
+    ],
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+     'compatibility/rc/datepicker-inherited-original-patches/9a247a8da23f2c9d5ed03c68d21659f814ae29c6.diff',
+     'compatibility/rc/datepicker-inherited-original-patches/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b.diff',
+     'scripts/datepicker-inherited-identities.mjs', 'scripts/datepicker-inherited-live-evidence.mjs',
+     'scripts/rc_acceptance.py', 'scripts/upstream-datepicker-inherited-evidence.mjs',
+     'testing/datepicker-inherited/contracts-fixture.mjs',
+     'tests/datepicker-inherited-identities.test.mjs'
+    ],
+    [
+     'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v7.json',
+     'scripts/inventory-rc-acceptance-source-successor.mjs',
+     'tests/inventory_rc_acceptance_successor_probe.mjs'
+    ],
+   ]],
+   [datepickerTouchStylesOwnerRef,'main current Datepicker touch style inventory owner transition',[
+    [
+     'scripts/current-inventory-source-subject.mjs'
+    ],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json',
+   'compatibility/rc/datepicker-inherited-original-patches/9a247a8da23f2c9d5ed03c68d21659f814ae29c6.diff',
+   'compatibility/rc/datepicker-inherited-original-patches/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b.diff',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v7.json',
    'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v6.json',
    'scripts/table-sticky-layout-native-run.mjs', 'scripts/upstream-table-sticky-layout-evidence.mjs',
@@ -1068,7 +1106,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
-    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef].includes(ref)){
+    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
