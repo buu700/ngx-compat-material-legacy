@@ -417,6 +417,16 @@ OVERLAY_STRUCTURE_SHAS = frozenset({
 })
 OVERLAY_STRUCTURE_CHECKER = "scripts/upstream-overlay-structure-evidence.mjs"
 OVERLAY_STRUCTURE_REVIEW = "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json"
+OVERLAY_LIFECYCLE_SHAS = frozenset({
+    "643484111146cdbc5dec10605e944d189300281e",
+    "f9973ee231166e02bb176f5c6172f1d4a1e0bfef",
+    "3a62ab11fe6e97931ec4d758b03cb660ffdd4fc5",
+    "33b6fc1c850ea892278309999ea1d2b4c62ba7a0",
+    "b513b50bb44fc17d28e9d022f9eba609d5e4b509",
+    "5a6b94db577ba2580c18d43e6a3a8cf2a894a3a1",
+    "af71c3114a48d83d336df12f7750ed07cae0c3a6",
+    "67a5031db78e1e6e6e683b864a49e47c38ab81bd",
+})
 
 
 def _validate_inherited_browser_outputs(
@@ -510,6 +520,16 @@ def validate_overlay_structure_outputs(snapshot, root, run_path, run, report, bi
         subject_shas=OVERLAY_STRUCTURE_SHAS, checker=OVERLAY_STRUCTURE_CHECKER,
         review_path=OVERLAY_STRUCTURE_REVIEW, staged_count=6,
         case_passed=lambda case: case.get("baseline") is True and case.get("faultAccepted") is False,
+    )
+
+
+def validate_overlay_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Overlay lifecycle", stage="overlay-lifecycle", proof_kind="main-overlay-lifecycle-native",
+        subject_shas=OVERLAY_LIFECYCLE_SHAS, checker="scripts/upstream-overlay-lifecycle-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+        staged_count=7, case_passed=lambda case: case.get("passed") is True,
     )
 
 
@@ -1063,6 +1083,8 @@ def evaluate_run(
                 captured = validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_overlay_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)

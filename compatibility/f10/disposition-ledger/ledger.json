@@ -26079,12 +26079,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): run positionChange event inside the zone",
       "final_disposition": "inherited",
-      "reason": "The patch emits the connected overlay position change inside NgZone. The package does not define CdkConnectedOverlay. The owned menu still treats the peer position change as outside the zone. The zone run was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Applying the position strategy outside Angular still delivers the directive output inside the configured Zone when Zone.js scheduling is active. The zoneless fixture delivers the same position without an active Zone.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/overlay/overlay-directives.spec.ts",
         "src/cdk/overlay/overlay-directives.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26101,7 +26102,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "53e6c9ca5e005de32b5167ec4664ba78378c3677d1eb3a5d845cbe28dba515c9",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "53e6c9ca5e005de32b5167ec4664ba78378c3677d1eb3a5d845cbe28dba515c9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Applying the position strategy outside Angular still delivers the directive output inside the configured Zone when Zone.js scheduling is active. The zoneless fixture delivers the same position without an active Zone.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/position-output-zone"
+        }
+      }
     },
     {
       "sha": "8f60b62c9482c1e0044a0da57edf31bf29609e6c",
@@ -41718,12 +41739,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): skip trigger interactions in outside click event (#29044)",
       "final_disposition": "inherited",
-      "reason": "The patch skips overlay outside clicks whose target is the connected origin. The package does not define CdkConnectedOverlay. The origin filter was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer filters origin and descendant clicks for the directive, ElementRef, and native element forms. A point origin still reports clicks on the unrelated trigger elements. Panel clicks stay within the overlay.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/overlay/overlay-directives.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -41740,7 +41761,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "dea3b86db8c0d71f8e165e7a264731bb03b956bd542b19327f02f192a43ecdc5",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "dea3b86db8c0d71f8e165e7a264731bb03b956bd542b19327f02f192a43ecdc5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer filters origin and descendant clicks for the directive, ElementRef, and native element forms. A point origin still reports clicks on the unrelated trigger elements. Panel clicks stay within the overlay.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/outside-pointer-origin"
+        }
+      }
     },
     {
       "sha": "c40cb8003d6ad41178e5290e4c2bc86ab47e832d",
@@ -47149,12 +47190,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): avoid leaking memory through afterNextRender (#29709)",
       "final_disposition": "inherited",
-      "reason": "The patch stores the overlay afterNextRender handle and destroys it before the next call and on dispose. The owned package does not define OverlayRef and does not call afterNextRender. That cleanup was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer destroys the previous position handle when replacing it and destroys the active handle during disposal. The ordinary empty detach removes its host and panel class.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/overlay/overlay-ref.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -47171,7 +47212,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "a6633cc1a993e64617578384c992e60bbf72e18ba2a9b6b100402c177223c008",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "a6633cc1a993e64617578384c992e60bbf72e18ba2a9b6b100402c177223c008",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer destroys the previous position handle when replacing it and destroys the active handle during disposal. The ordinary empty detach removes its host and panel class.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/render-cleanup"
+        }
+      }
     },
     {
       "sha": "b8ec0a6f1cdcadeb2911ddcd0cb08e5c03b3b61c",
@@ -47606,12 +47667,13 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/overlay): use ID generator",
       "final_disposition": "inherited",
-      "reason": "The patch assigns overlay pane ids through the CDK _IdGenerator instead of a local counter. This package does not define the CDK Overlay class. That id assignment was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer allocates a distinct DOM ID for each simultaneous overlay under both the injected service and functional creation API. An existing directive pane keeps its ID across close and reopen.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/overlay/BUILD.bazel",
         "src/cdk/overlay/overlay.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -47628,7 +47690,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "4d703391bf1acc7a3eae0a449ba03a1543ab89ceee17ca3bd59c6000fb384b8d",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "4d703391bf1acc7a3eae0a449ba03a1543ab89ceee17ca3bd59c6000fb384b8d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer allocates a distinct DOM ID for each simultaneous overlay under both the injected service and functional creation API. An existing directive pane keeps its ID across close and reopen.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/overlay-identity"
+        }
+      }
     },
     {
       "sha": "17ff5befb6f7d94f0f56c0c20ee10310cf986a10",
@@ -48059,12 +48141,13 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/overlay): add method to programmatically attach/detach overlay directive",
       "final_disposition": "inherited",
-      "reason": "The patch makes CdkConnectedOverlay attach and detach public so a caller can open and close the overlay. This package does not define CdkConnectedOverlay. That method was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer directive exposes manual attachment and detachment. An ordinary attach, detach, repeated detach and reopen preserve the expected pane identity and attachment events.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/overlay/overlay-directives.ts"
+        "src/cdk/overlay/overlay-directives.ts",
+        "tools/public_api_guard/cdk/overlay.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48081,7 +48164,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "dbe1e919b227e3ec267f0c535d06b868be0811c7d6568680aa76099c8f161173",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "dbe1e919b227e3ec267f0c535d06b868be0811c7d6568680aa76099c8f161173",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer directive exposes manual attachment and detachment. An ordinary attach, detach, repeated detach and reopen preserve the expected pane identity and attachment events.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/imperative-attachment"
+        }
+      }
     },
     {
       "sha": "8950ec3720e4220b830a591261f4579e7fea42c2",
@@ -53288,12 +53391,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): avoid issues with overlapping backdrop removals (#30474)",
       "final_disposition": "inherited",
-      "reason": "The patch moves CDK overlay backdrop attach and detach into a BackdropRef so overlapping removals do not share one element. This package does not define the CDK overlay. That backdrop type was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Separate CDK backdrop handles preserve two overlapping removals. Reattaching one overlay disposes its old backdrop listener while the other backdrop can finish independently.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/overlay/backdrop-ref.ts"
+        "src/cdk/overlay/backdrop-ref.ts",
+        "src/cdk/overlay/overlay-ref.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -53310,7 +53414,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "3aed3a8c317abb33ecde01bc8f6a757d4d4260e498989b32619704a6002ec9d2",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "3aed3a8c317abb33ecde01bc8f6a757d4d4260e498989b32619704a6002ec9d2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Separate CDK backdrop handles preserve two overlapping removals. Reattaching one overlay disposes its old backdrop listener while the other backdrop can finish independently.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/backdrop-lifetime"
+        }
+      }
     },
     {
       "sha": "9494ff2d65c98726046e6a20dd6a6d938e97a2f6",
@@ -58861,12 +58985,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): use MutationObserver to detach overlay (#30703)",
       "final_disposition": "inherited",
-      "reason": "The patch detaches an overlay with a MutationObserver after the content animates out, with an afterNextRender fallback. This package does not define OverlayRef. That observer was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer preserves a detached host while leaving children remain. Removing the last child outside a render removes the host and panel class. Reattaching the packed Select and a direct overlay preserves their new content.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/overlay/overlay-ref.ts"
+        "src/cdk/overlay/overlay-ref.ts",
+        "src/cdk/overlay/overlay.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -58883,7 +59008,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "08786be11dbc141acff6ed2f7c23f40f33157e309ba6d3d3473871a2fcb18a71",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "08786be11dbc141acff6ed2f7c23f40f33157e309ba6d3d3473871a2fcb18a71",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer preserves a detached host while leaving children remain. Removing the last child outside a render removes the host and panel class. Reattaching the packed Select and a direct overlay preserves their new content.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/pane-lifetime"
+        }
+      }
     },
     {
       "sha": "590971359f053f93e891d84d8544c6295d6d321e",
@@ -188059,19 +188204,38 @@
       "files": [
         "src/cdk/overlay/overlay.ts"
       ],
-      "diff_sha256": "99b6860924ca091cada960809dda6a842a3efb795d733964c44d62be02936e88",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/67a5031db78e1e6e6e683b864a49e47c38ab81bd.json",
+      "diff_sha256": "03a53383b44cfd073c9cdf711ee85f7807d7177df1067711ebc27d4ace476039",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay.ts changes `if (!('showPopover' in doc.body)) {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "Requesting a popover for a detached document with an absent body chooses the normal overlay container. A document with Popover API support creates the expected manual popover under the same browser profile.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "03a53383b44cfd073c9cdf711ee85f7807d7177df1067711ebc27d4ace476039",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Requesting a popover for a detached document with an absent body chooses the normal overlay container. A document with Popover API support creates the expected manual popover under the same browser profile.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/popover-without-body"
+        }
       }
     },
     {
