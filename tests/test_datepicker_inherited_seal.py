@@ -32,7 +32,7 @@ class DatepickerSealerTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('trusted test checker')
         ledger = self.root / 'compatibility/f10/disposition-ledger/ledger.json'
-        ledger.parent.mkdir(parents=True)
+        ledger.parent.mkdir(parents=True, exist_ok=True)
         ledger.write_text(json.dumps({'entries': [{'sha': SHA, 'individual_proof': {'proof_kind': 'main-datepicker-inherited-native'}}]}))
         self.binding = {'source_line': 'main', 'source_commit': 'a' * 40, 'source_tree': 'b' * 40}
         self.run = {'run_id': 'run'}; self.library = {'sha256': 'c' * 64, 'bytes': 10}
