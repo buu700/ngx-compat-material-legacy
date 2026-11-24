@@ -261,13 +261,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256:'16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1',bytes:5957};
  const selectGateRef={path:'compatibility/rc/main-current-select-sass-gate-readers-v1.json',
   sha256:'3b189de9aa45db91352c4427270f09f518fc728fdcd92e7dfed4ea325d1e8066',bytes:6436};
+ const liveAuditGuardRef={path:'compatibility/rc/main-current-live-audit-select-guard-v1.json',
+  sha256:'70e9cd9c3faf86865d1835636b88e22e4bdd1c3138861fb73c2c58c33c9abc37',bytes:1114};
  const selectReviewPrograms=[...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...retainedBuildFramePrograms,...dialogSassPrograms,
   ...dialogDensityPrograms,...inertSassPrograms];
  const ownedProgramPaths=new Set(selectReviewPrograms.map(row=>row.path));
  for(const [ref,role] of [[selectReviewRef,'main current Select retained source reviews'],
   [selectSassRef,'main current Select Sass integration source'],
-  [selectGateRef,'main current Select control and card Sass gate readers']]){
+  [selectGateRef,'main current Select control and card Sass gate readers'],
+  [liveAuditGuardRef,'main live audit Select inventory guard source transition']]){
   const raw=physical(ref.path);
   check(raw,ref);
   const packet=JSON.parse(raw);
@@ -1588,7 +1591,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
   reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
-  selectReviewRef,selectSassRef,selectGateRef];
+  selectReviewRef,selectSassRef,selectGateRef,liveAuditGuardRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
