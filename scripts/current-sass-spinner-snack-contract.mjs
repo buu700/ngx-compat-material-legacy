@@ -211,6 +211,24 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     runtimeReaders.set(path,{start:prior.start,steps:[...prior.steps,
      {parent:dialogReaders.parent,commit:dialogReaders.commit,before,after}]});
    }
+   const inertReaders=JSON.parse(member({path:'compatibility/rc/main-current-dialog-inert-sass-source-v1.json',
+    sha256:'75f048d398b336b9ce0e438ce30f1ece980bf49f22971f402b0e321c944d3688',bytes:2038}));
+   assert.equal(inertReaders.schema_version,1);
+   assert.equal(inertReaders.role,'main current Dialog inert focus source owners');
+   assert.equal(inertReaders.line,'main');
+   assert.equal(inertReaders.source_scope_only,true);
+   assert.equal(inertReaders.artifact_or_audit_admission_granted,false);
+   assert.deepEqual(inertReaders.transitions.map(row=>row.path),[...expectedLayout.slice(2),'scripts/historical-contract-repair-source.mjs']);
+   assert.deepEqual(inertReaders.support.map(row=>row.path),['scripts/dialog-focus-finite-source-v7.mjs','scripts/dialog_focus_finite_source_successor_v7.py']);
+   for(const support of inertReaders.support){
+    assert.deepEqual(ref(support.path,git('show',inertReaders.commit+':'+support.path)),support);
+    member(support);
+   }
+   for(const {path,before,after} of inertReaders.transitions.slice(0,2)){
+    const previous=runtimeReaders.get(path);
+    assert.deepEqual(before,previous.steps.at(-1).after);
+    previous.steps.push({parent:inertReaders.parent,commit:inertReaders.commit,before,after});
+   }
    const currentRuntimeReader = (path, initial) => {
     const history = runtimeReaders.get(path);
     if (!history) return initial;

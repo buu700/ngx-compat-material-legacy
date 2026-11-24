@@ -231,6 +231,28 @@ class CurrentSpinnerSnackContract:
                 runtime_readers[path] = dict(start=prior['start'], steps=[*steps, dict(
                     parent=dialog_readers['parent'], commit=dialog_readers['commit'], before=before, after=after)])
 
+            inert_readers = json.loads(member(dict(
+                path='compatibility/rc/main-current-dialog-inert-sass-source-v1.json',
+                sha256='75f048d398b336b9ce0e438ce30f1ece980bf49f22971f402b0e321c944d3688', bytes=2038)))
+            assert inert_readers['schema_version'] == 1 and inert_readers['line'] == 'main'
+            assert inert_readers['role'] == 'main current Dialog inert focus source owners'
+            assert inert_readers['source_scope_only'] is True
+            assert inert_readers['artifact_or_audit_admission_granted'] is False
+            assert [row['path'] for row in inert_readers['transitions']] == [
+                *expected_layout[2:], 'scripts/historical-contract-repair-source.mjs']
+            assert [row['path'] for row in inert_readers['support']] == [
+                'scripts/dialog-focus-finite-source-v7.mjs', 'scripts/dialog_focus_finite_source_successor_v7.py']
+            for support in inert_readers['support']:
+                path = support['path']
+                assert _ref(path, git_form('show', inert_readers['commit'] + ':' + path)) == support
+                member(support)
+            for transition in inert_readers['transitions'][:2]:
+                path, before, after = (transition[k] for k in ('path', 'before', 'after'))
+                steps = runtime_readers[path]['steps']
+                assert before == steps[-1]['after']
+                steps.append(dict(parent=inert_readers['parent'], commit=inert_readers['commit'],
+                                  before=before, after=after))
+
             def current_runtime_reader(path, expected):
                 if path not in runtime_readers:
                     return expected
