@@ -473,6 +473,11 @@ class CurrentSassToolReferences:
                 'compatibility/rc/qualification/api-select-modal-ownership-v1/transition.json',
                 'scripts/api-select-modal-ownership-image.mjs',
             ]
+            select_modal_authored_ref = dict(path='compatibility/rc/main-current-select-modal-authored-source-v1.json',
+                sha256='d4715c708f222828e16a033e0c1d2d80b51a918da0ff7f9a072e2f9549b03ff7', bytes=4139)
+            select_modal_authored_review = 'compatibility/f10/authored-use-reviews/select-modal-ownership-current-v1.json'
+            select_modal_source_review = 'compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json'
+            radio_readme_review = 'compatibility/f10/authored-use-reviews/radio-after-table-readme-source-v1.json'
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1260,9 +1265,17 @@ class CurrentSassToolReferences:
                   'scripts/select-positioning-test-source-successor.mjs'],
                  ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (select_modal_authored_ref, 'main current Select and retained authored review transitions', [
+                 ['compatibility/f10/authored-dependency-current-dispositions.json',
+                  'compatibility/f10/authored-dependency-dispositions.json',
+                  select_modal_authored_review, select_modal_source_review],
+                 ['compatibility/f10/authored-dependency-dispositions.json', radio_readme_review,
+                  'scripts/prepare-bidi-physical-epoch.mjs'],
+                ]),
             )
             additions = {
                 *api_dialog_inert_additions, *select_modal_additions,
+                select_modal_authored_review, select_modal_source_review, radio_readme_review,
                 trackby_review, trackby_readme_review, table_data_source_review,
                 *current_runtime_reviews,
                 *peer_collections_additions, peer_collections_readers_ref['path'],
