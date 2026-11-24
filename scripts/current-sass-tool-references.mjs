@@ -318,6 +318,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const tableCellRoleSupersessionRef={path:'compatibility/rc/main-current-table-cell-role-supersession-readers-v1.json',sha256:'d255804c50e1dd108a6e3ed587bc77c93280d75e041247b556541da965db3194',bytes:1585};
   const tableCellRolesNativeRef={path:'compatibility/rc/main-current-table-cell-roles-native-readers-v1.json',sha256:'db53ae94fe7e03e2102f46420ffcb5463f8666f72441127bb45bab72a9d8b20b',bytes:5197};
   const tableCellRoleInventoryOwnerRef={path:'compatibility/rc/main-current-table-cell-role-inventory-owner-v1.json',sha256:'62cca7754ef19f1af355fda92006c8c17391d6bb439593f3386d033c6b8c1072',bytes:1236};
+  const keyManagerSignalsRef={path:'compatibility/rc/main-current-key-manager-signals-readers-v1.json',sha256:'f3623fbda75250e9650375dd15295d79b4a48fbf8ce94f4daded8733f27e2b45',bytes:6205};
+  const keyManagerSignalsOwnerRef={path:'compatibility/rc/main-current-key-manager-signals-owner-v1.json',sha256:'c68cf1fecb31b194a7b9cd0825bb31c625a44994da6bb1913eb614d61f5ec754',bytes:1235};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -784,8 +786,31 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [tableCellRoleInventoryOwnerRef,'main current Table cell role inventory owner transition',[
     ['scripts/current-inventory-source-subject.mjs'],
    ]],
+   [keyManagerSignalsRef,'main current key manager signal source inventory transition',[
+    ['testing/key-manager-inherited/assertions.mjs',
+     'testing/key-manager-inherited/consumer.mjs',
+     'testing/key-manager-inherited/public-types.mts'],
+    ['scripts/key-manager-native-run.mjs'],
+    ['scripts/key-manager-native-run.mjs'],
+    ['compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+     'scripts/check-upstream-audit-disposition.mjs',
+     'scripts/rc_acceptance.py',
+     'scripts/upstream-individual-evidence-scope.mjs',
+     'scripts/upstream-inherited-execution-evidence.mjs',
+     'scripts/upstream-key-manager-signals-evidence.mjs'],
+   ]],
+   [keyManagerSignalsOwnerRef,'main current key manager signal inventory owner transition',[
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json',
+   'scripts/key-manager-native-run.mjs',
+   'scripts/upstream-key-manager-signals-evidence.mjs',
+   'testing/key-manager-inherited/assertions.mjs',
+   'testing/key-manager-inherited/consumer.mjs',
+   'testing/key-manager-inherited/public-types.mts',
    'compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json',
    'scripts/table-cell-roles-native-run.mjs',
    'scripts/upstream-table-cell-roles-evidence.mjs',
@@ -934,7 +959,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
-    tableCellRoleInventoryOwnerRef].includes(ref)){
+    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
