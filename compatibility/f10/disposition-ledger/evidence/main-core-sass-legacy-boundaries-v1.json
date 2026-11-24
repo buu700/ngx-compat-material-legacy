@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "individual retained core Sass source decisions",
+  "status": "reviewed",
+  "source_conclusion_only": true,
+  "release_admission_granted": false,
+  "g11_claim": "not-passed",
+  "reviewed_at_utc": "2026-11-24T14:12:16+00:00",
+  "packed_observation": {
+    "library_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "paired_material_versions": [
+      "22.1.7",
+      "22.3.0"
+    ],
+    "compiler": "dart-sass\t1.104.1\t(Sass Compiler)\t[Dart]",
+    "both_compilations_css_sha256": "fdb0adbd334b9a66830d315186f46b028d5ad9f998bf989af29bfd0d75025014",
+    "runtime_observation_review_sha256": "6d00cfdb4f9f2a5fdcabfecd520b696896fd4d2b3cf975e0d4505154b0d79e16",
+    "system_token_scope_review_sha256": "537652ac2aaabb64a632e81021af6ebf00af6c9670842ea6a047f0871113051f"
+  },
+  "reviews": [
+    {
+      "sha": "576a008b09ce377da892fbd54720947269deb6c6",
+      "status": "reviewed",
+      "diff_sha256": "6bdce433904e17224c38be8eef80cb4209e22eada4bb95fb14397517b5af4002",
+      "diff": "diff --git a/src/material/core/style/BUILD.bazel b/src/material/core/style/BUILD.bazel\nindex 906d6af56d3eb873b08828c58786f3d5debedfbe..959dc5a7c22f624794ce0673c1209d466cc1d45a 100644\n--- a/src/material/core/style/BUILD.bazel\n+++ b/src/material/core/style/BUILD.bazel\n@@ -22,15 +22,6 @@ sass_library(\n     ],\n )\n \n-sass_library(\n-    name = \"form_common\",\n-    srcs = [\"_form-common.scss\"],\n-    deps = [\n-        \":sass_utils\",\n-        \"//src/material/core/theming:_inspection\",\n-    ],\n-)\n-\n sass_library(\n     name = \"layout_common\",\n     srcs = [\"_layout-common.scss\"],\ndiff --git a/src/material/core/style/_form-common.scss b/src/material/core/style/_form-common.scss\ndeleted file mode 100644\nindex 3c7f9aa20df761b639171f115eee6a60b2cb3851..0000000000000000000000000000000000000000\n--- a/src/material/core/style/_form-common.scss\n+++ /dev/null\n@@ -1,19 +0,0 @@\n-@use '../theming/inspection';\n-\n-// Renders a gradient for showing the dashed line when the input is disabled.\n-// Unlike using a border, a gradient allows us to adjust the spacing of the dotted line\n-// to match the Material Design spec.\n-@mixin private-control-disabled-underline($color) {\n-  background-image: linear-gradient(to right, $color 0%, $color 33%, transparent 0%);\n-  background-size: 4px 100%;\n-  background-repeat: repeat-x;\n-}\n-\n-// Figures out the color of the placeholder for a form control.\n-// Used primarily to prevent the various form controls from\n-// becoming out of sync since these colors aren't in a palette.\n-@function private-control-placeholder-color($theme) {\n-  $is-dark-theme: inspection.get-theme-type($theme) == dark;\n-  @return\n-      inspection.get-theme-color($theme, foreground, base, if($is-dark-theme, 0.5, 0.42));\n-}\n",
+      "original_parent": "0d47628d2eb1a5d72198769fbc7cfb978c8074d6",
+      "original_files": [
+        "src/material/core/style/BUILD.bazel",
+        "src/material/core/style/_form-common.scss"
+      ],
+      "final_disposition": "do-not-adopt",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/576a008b09ce377da892fbd54720947269deb6c6.json",
+      "prior_disposition": "inherited",
+      "prior_read_note_disposition": "inherited",
+      "original_seed_diff_sha256": "f9c222598a9b84363c1f06f6e133f6259080499f997cc8aee5b95c41a16a6ed7",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/core/style/_form-common.scss",
+          "sha256": "56630dc96e475ef5dc28a82c80851cd6a3e585c40c3b3ccfbb30e046a9af5658",
+          "bytes": 891
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-legacy-theme.scss",
+          "sha256": "f0468140a9d22db1095a386da15f3055236d7fa2c80dbb3f738070c4619dce0b",
+          "bytes": 9027
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-standard-theme.scss",
+          "sha256": "6df9f1ee202304ee4d8277024aff5b0a9b1c3972d37fda5ecf984c640952a7ef",
+          "bytes": 2188
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-input/_input-theme.scss",
+          "sha256": "c8510c480138fb9b2d49a2587fdd77d3645348d4ebdce0bbb01cb5aee48ba8d4",
+          "bytes": 4112
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/legacy-select/_select-theme.scss",
+          "sha256": "42f5d0d0aa21b2034cee66aa1b022ffd7b6d7f17ad7f636bc2490cd4ccbdccc8",
+          "bytes": 3365
+        }
+      ],
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Keep the owned form-control Sass helpers. The original removes a private modern Sass file and its Bazel target. The legacy Sass facade reaches the owned helper through standard and legacy Form Field, Input and Select. The actual packed compilation on both peers emits the two dashed disabled gradients and the expected rgba(0, 0, 0, 0.42) placeholder declarations."
+    },
+    {
+      "sha": "ed7e1dab2f3bc4acc849169bd65d5c44c219242f",
+      "status": "reviewed",
+      "diff_sha256": "3340897d88e7d84788e1082b43fdc8d9d833f4290133be56f68bc93ef890dc66",
+      "diff": "diff --git a/guides/theming.md b/guides/theming.md\nindex 13188ce4cb1eec14182bbc18209d3acb60b31368..d0bb0567a59dfa918180ce7023e06398d83c727c 100644\n--- a/guides/theming.md\n+++ b/guides/theming.md\n@@ -58,7 +58,7 @@ body {\n }\n ```\n \n-You can also define a convenient set of CSS utility classes that let you apply \n+You can also define a convenient set of CSS utility classes that let you apply\n theme styles from your component templates.\n \n ```scss\n@@ -103,10 +103,10 @@ distinct accent color to some components.\n \n You can also set the `theme-type` to determine the color values are defined:\n \n-*   `color-scheme` \\- include both light and dark colors using the `light-dark`\n-    CSS color function\n-*   `light` \\- only define the light color values\n-*   `dark` \\- only define the dark color values\n+- `color-scheme` \\- include both light and dark colors using the `light-dark`\n+  CSS color function\n+- `light` \\- only define the light color values\n+- `dark` \\- only define the dark color values\n \n The `light-dark` CSS color function is\n [widely available](https://caniuse.com/?search=light-dark) for all major\n@@ -227,18 +227,18 @@ scheme to communicate an application’s hierarchy, state, and brand.\n Angular Material provides twelve prebuilt color palettes that can be used for\n your application’s theme:\n \n-* `$red-palette`\n-* `$green-palette`\n-* `$blue-palette`\n-* `$yellow-palette`\n-* `$cyan-palette`\n-* `$magenta-palette`\n-* `$orange-palette`\n-* `$chartreuse-palette`\n-* `$spring-green-palette`\n-* `$azure-palette`\n-* `$violet-palette`\n-* `$rose-palette`\n+- `$red-palette`\n+- `$green-palette`\n+- `$blue-palette`\n+- `$yellow-palette`\n+- `$cyan-palette`\n+- `$magenta-palette`\n+- `$orange-palette`\n+- `$chartreuse-palette`\n+- `$spring-green-palette`\n+- `$azure-palette`\n+- `$violet-palette`\n+- `$rose-palette`\n \n ### Custom Color Palettes\n \n@@ -485,46 +485,32 @@ by the Material Design specification. This behavior, however, can fall short of\n requirements, such as [WCAG 4.5:1][], which require a stronger indication of browser focus.\n \n Angular Material supports rendering highly visible outlines on focused elements. Applications can\n-enable these strong focus indicators via two Sass mixins:\n-`strong-focus-indicators` and `strong-focus-indicators-theme`.\n-\n-The `strong-focus-indicators` mixin emits structural indicator styles for all components. This mixin\n-should be included exactly once in an application, similar to the `core` mixin described above.\n-\n-The `strong-focus-indicators-theme` mixin emits only the indicator's color styles. This mixin should\n-be included once per theme, similar to the theme mixins described above. Additionally, you can use\n-this mixin to change the color of the focus indicators in situations in which the default color\n-would not contrast sufficiently with the background color.\n-\n-The following example includes strong focus indicator styles in an application alongside the rest of\n-the custom theme API.\n+enable these strong focus indicators by calling `mat.strong-focus-indicators()`.\n \n ```scss\n @use '@angular/material' as mat;\n \n-$my-theme: (\n-  color: mat.$violet-palette,\n-  typography: Roboto,\n-  density: 0\n-);\n-\n-@include mat.strong-focus-indicators();\n-\n html {\n   color-scheme: light dark;\n-  @include mat.theme($my-theme);\n-  @include mat.strong-focus-indicators-theme($my-theme);\n+  @include mat.theme((\n+    color: mat.$violet-palette,\n+    typography: Roboto,\n+    density: 0\n+  ));\n+  @include mat.strong-focus-indicators();\n }\n ```\n \n+By default, the focus indicator uses the theme's secondary color, but you can customize this color\n+by calling the `strong-focus-indicators-theme($color)` mixin. Additionally, you can use\n+this mixin to change the color of the focus indicators in situations in which the default color\n+would not contrast sufficiently with the background color.\n+\n ### Customizing strong focus indicators\n \n You can pass a configuration map to `strong-focus-indicators` to customize the appearance of the\n-indicators. This configuration includes `border-style`, `border-width`, and `border-radius`.\n-\n-You also can customize the color of indicators with `strong-focus-indicators-theme`. This mixin\n-accepts either a theme, as described earlier in this guide, or a CSS color value. When providing a\n-theme, the indicators will use the default hue of the primary palette.\n+indicators. This configuration includes `border-color`, `border-style`, `border-width`, and\n+`border-radius`.\n \n The following example includes strong focus indicator styles with custom settings alongside the rest\n of the custom theme API.\n@@ -533,22 +519,11 @@ of the custom theme API.\n @use '@angular/material' as mat;\n \n @include mat.strong-focus-indicators((\n+  border-color: red,\n   border-style: dotted,\n   border-width: 4px,\n   border-radius: 2px,\n ));\n-\n-html {\n-  color-scheme: light dark;\n-\n-  @include mat.theme((\n-    color: mat.$rose-palette,\n-    typography: Roboto,\n-    density: 0\n-  ));\n-\n-  @include mat.strong-focus-indicators-theme(orange);\n-}\n ```\n \n [WCAG]: https://www.w3.org/WAI/standards-guidelines/wcag/glance/\ndiff --git a/src/dev-app/theme-m3.scss b/src/dev-app/theme-m3.scss\nindex 9daf464fd72d4137676a152aa34cbd48e3aaf680..d01796105ac3007a537dbc8f82448376b420eff9 100644\n--- a/src/dev-app/theme-m3.scss\n+++ b/src/dev-app/theme-m3.scss\n@@ -60,10 +60,7 @@ html {\n @include mat.typography-hierarchy($light-theme);\n \n .demo-strong-focus {\n-  // Note: we can theme the indicators directly through `strong-focus-indicators` as well.\n-  // Use the theme so we have some coverage over the entire API surface.\n   @include mat.strong-focus-indicators();\n-  @include mat.strong-focus-indicators-theme($light-theme);\n }\n \n // Include the alternative theme styles inside of a block with a CSS class. You can make this\n@@ -80,11 +77,6 @@ body.demo-unicorn-dark-theme {\n     // @include matx.column-resize-color($dark-theme);\n     // @include matx.popover-edit-color($dark-theme);\n   }\n-\n-  // Include the dark theme colors for focus indicators.\n-  &.demo-strong-focus {\n-    @include mat.strong-focus-indicators-color($dark-theme);\n-  }\n }\n \n // Create classes for all density scales which are supported by all MDC-based components.\ndiff --git a/src/material/core/focus-indicators/_private.scss b/src/material/core/focus-indicators/_private.scss\nindex 7cee4592e5abc94eee2a7d8de9a44a2158eaf285..52b78eada3104053f58b4f0b58dc038a81816f91 100644\n--- a/src/material/core/focus-indicators/_private.scss\n+++ b/src/material/core/focus-indicators/_private.scss\n@@ -78,7 +78,7 @@ $default-border-radius: 4px;\n @mixin strong-focus-indicators($config: ()) {\n   // Default focus indicator config.\n   $default-config: (\n-    border-color: black,\n+    border-color: var(--mat-sys-secondary, black),\n     display: block,\n   );\n \n",
+      "original_parent": "55581ab8b64826850c2f16d8b92e72e8f0cebf4d",
+      "original_files": [
+        "guides/theming.md",
+        "src/dev-app/theme-m3.scss",
+        "src/material/core/focus-indicators/_private.scss"
+      ],
+      "final_disposition": "do-not-adopt",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ed7e1dab2f3bc4acc849169bd65d5c44c219242f.json",
+      "prior_disposition": "inherited",
+      "prior_read_note_disposition": "inherited",
+      "original_seed_diff_sha256": "d7ae9855f7796c963d090451e457e2e02d70ecb5fcd2006db96eb068a096fcc6",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators-theme.scss",
+          "sha256": "0c7e876578d99f885215d06a80536ef1ac66a279d8590425fc1978153a935d5a",
+          "bytes": 554
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss",
+          "sha256": "e2ad7e073a9dd1954dc85a5816cc5f9c05644b9d441abc1359847b31b30f7f73",
+          "bytes": 412
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+          "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+          "bytes": 5481
+        }
+      ],
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Keep the historical fixed black default for the public legacy focus-indicator mixin. Its companion wrapper explicitly asks the current peer for a black ring and forwards consumer border overrides. The upstream default uses the secondary system color for direct current-Material consumers. Both actual paired compilations produced these defaults and the same explicit three-pixel custom color."
+    },
+    {
+      "sha": "2aff3c8ca42a9fb01a248f28960a58b28f4e7679",
+      "status": "reviewed",
+      "diff_sha256": "6e1bb7087b3dbde0dd146a532e0250b376cbc15291db24befa0b8be20352f458",
+      "diff": "diff --git a/src/material/_index.scss b/src/material/_index.scss\nindex 851e396540787a6eded343b9bf13f337822576b2..31089de57f34523551d362187b56c16e1f1abfa1 100644\n--- a/src/material/_index.scss\n+++ b/src/material/_index.scss\n@@ -37,7 +37,7 @@\n @forward './core/core' show core, app-background, elevation-classes;\n @forward './core/ripple/ripple' show ripple;\n @forward './core/focus-indicators/private' show strong-focus-indicators,\n-  strong-focus-indicators-color, strong-focus-indicators-theme;\n+  strong-focus-indicators-color, strong-focus-indicators-theme, strong-focus-indicators-structure;\n @forward './core/style/elevation' show elevation, overridable-elevation, elevation-transition;\n \n // Theme bundles\ndiff --git a/src/material/core/focus-indicators/_private.scss b/src/material/core/focus-indicators/_private.scss\nindex 1d2127e032bb7a4f9698715d21ae027b96402ec8..c71b3131efcfa3351d1269f2984c55aaffd182a2 100644\n--- a/src/material/core/focus-indicators/_private.scss\n+++ b/src/material/core/focus-indicators/_private.scss\n@@ -11,7 +11,7 @@ $default-border-color: transparent;\n $default-border-radius: 4px;\n \n // Mixin that renders the focus indicator structural styles.\n-@mixin structural-styling() {\n+@mixin strong-focus-indicators-structure() {\n   .mat-focus-indicator {\n     position: relative;\n \ndiff --git a/src/material/core/focus-indicators/structural-styles.scss b/src/material/core/focus-indicators/structural-styles.scss\nindex 4764f56397df514ee0b2c5e58bb78c38f2ed4814..9087e727cb982485572d4a93bdb90df7cebaa29f 100644\n--- a/src/material/core/focus-indicators/structural-styles.scss\n+++ b/src/material/core/focus-indicators/structural-styles.scss\n@@ -1,3 +1,3 @@\n @use './private';\n \n-@include private.structural-styling();\n+@include private.strong-focus-indicators-structure();\n",
+      "original_parent": "3521e20c27b0669962d303d55cd3ba3e3bbe337a",
+      "original_files": [
+        "src/material/_index.scss",
+        "src/material/core/focus-indicators/_private.scss",
+        "src/material/core/focus-indicators/structural-styles.scss"
+      ],
+      "final_disposition": "do-not-adopt",
+      "prior_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2aff3c8ca42a9fb01a248f28960a58b28f4e7679.json",
+      "prior_disposition": "inherited",
+      "prior_read_note_disposition": "inherited",
+      "original_seed_diff_sha256": "cf91710ee7a245652a89aee304fd08202ee31cbe6af00da4fda2cf3e5549684a",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss",
+          "sha256": "e2ad7e073a9dd1954dc85a5816cc5f9c05644b9d441abc1359847b31b30f7f73",
+          "bytes": 412
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+          "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+          "bytes": 5481
+        }
+      ],
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Keep the historical legacy Sass focus-indicator facade and its combined structure and ring styles. The current peer separately exports the upstream structural-only mixin and native Sass compilation emits its selectors. The legacy facade invokes the companion styling through the public combined mixin, preserving its existing public Sass surface."
+    }
+  ]
+}

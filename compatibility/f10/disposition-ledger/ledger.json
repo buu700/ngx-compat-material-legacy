@@ -142290,19 +142290,63 @@
         "src/material/core/style/_form-common.scss"
       ],
       "diff_sha256": "f9c222598a9b84363c1f06f6e133f6259080499f997cc8aee5b95c41a16a6ed7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/576a008b09ce377da892fbd54720947269deb6c6.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/style/_form-common.scss changes `@use '../theming/inspection';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "Keep the owned form-control Sass helpers. The original removes a private modern Sass file and its Bazel target. The legacy Sass facade reaches the owned helper through standard and legacy Form Field, Input and Select. The actual packed compilation on both peers emits the two dashed disabled gradients and the expected rgba(0, 0, 0, 0.42) placeholder declarations.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
-      }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_form-common.scss",
+            "sha256": "56630dc96e475ef5dc28a82c80851cd6a3e585c40c3b3ccfbb30e046a9af5658",
+            "bytes": 891
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-legacy-theme.scss",
+            "sha256": "f0468140a9d22db1095a386da15f3055236d7fa2c80dbb3f738070c4619dce0b",
+            "bytes": 9027
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-standard-theme.scss",
+            "sha256": "6df9f1ee202304ee4d8277024aff5b0a9b1c3972d37fda5ecf984c640952a7ef",
+            "bytes": 2188
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-input/_input-theme.scss",
+            "sha256": "c8510c480138fb9b2d49a2587fdd77d3645348d4ebdce0bbb01cb5aee48ba8d4",
+            "bytes": 4112
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-select/_select-theme.scss",
+            "sha256": "42f5d0d0aa21b2034cee66aa1b022ffd7b6d7f17ad7f636bc2490cd4ccbdccc8",
+            "bytes": 3365
+          }
+        ],
+        "diff_sha256": "6bdce433904e17224c38be8eef80cb4209e22eada4bb95fb14397517b5af4002",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the owned form-control Sass helpers. The original removes a private modern Sass file and its Bazel target. The legacy Sass facade reaches the owned helper through standard and legacy Form Field, Input and Select. The actual packed compilation on both peers emits the two dashed disabled gradients and the expected rgba(0, 0, 0, 0.42) placeholder declarations."
+      },
+      "source_check": "main-core-sass-legacy-boundaries-v1"
     },
     {
       "sha": "4d67427cef1442f2c66feb821a2f2cf20a01001b",
@@ -165756,19 +165800,53 @@
         "src/material/core/focus-indicators/_private.scss"
       ],
       "diff_sha256": "d7ae9855f7796c963d090451e457e2e02d70ecb5fcd2006db96eb068a096fcc6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ed7e1dab2f3bc4acc849169bd65d5c44c219242f.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/theme-m3.scss changes `@include mat.strong-focus-indicators-theme($light-theme);`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "Keep the historical fixed black default for the public legacy focus-indicator mixin. Its companion wrapper explicitly asks the current peer for a black ring and forwards consumer border overrides. The upstream default uses the secondary system color for direct current-Material consumers. Both actual paired compilations produced these defaults and the same explicit three-pixel custom color.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
-      }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators-theme.scss",
+            "sha256": "0c7e876578d99f885215d06a80536ef1ac66a279d8590425fc1978153a935d5a",
+            "bytes": 554
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss",
+            "sha256": "e2ad7e073a9dd1954dc85a5816cc5f9c05644b9d441abc1359847b31b30f7f73",
+            "bytes": 412
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          }
+        ],
+        "diff_sha256": "3340897d88e7d84788e1082b43fdc8d9d833f4290133be56f68bc93ef890dc66",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the historical fixed black default for the public legacy focus-indicator mixin. Its companion wrapper explicitly asks the current peer for a black ring and forwards consumer border overrides. The upstream default uses the secondary system color for direct current-Material consumers. Both actual paired compilations produced these defaults and the same explicit three-pixel custom color."
+      },
+      "source_check": "main-core-sass-legacy-boundaries-v1"
     },
     {
       "sha": "29a8a2fddcc67ac82fbc9c6d744959945f5ae139",
@@ -179246,19 +179324,48 @@
         "src/material/core/focus-indicators/structural-styles.scss"
       ],
       "diff_sha256": "cf91710ee7a245652a89aee304fd08202ee31cbe6af00da4fda2cf3e5549684a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2aff3c8ca42a9fb01a248f28960a58b28f4e7679.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/_index.scss changes `strong-focus-indicators-color, strong-focus-indicators-theme;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "Keep the historical legacy Sass focus-indicator facade and its combined structure and ring styles. The current peer separately exports the upstream structural-only mixin and native Sass compilation emits its selectors. The legacy facade invokes the companion styling through the public combined mixin, preserving its existing public Sass surface.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
-      }
+      },
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_focus-indicators.scss",
+            "sha256": "e2ad7e073a9dd1954dc85a5816cc5f9c05644b9d441abc1359847b31b30f7f73",
+            "bytes": 412
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          }
+        ],
+        "diff_sha256": "6e1bb7087b3dbde0dd146a532e0250b376cbc15291db24befa0b8be20352f458",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Keep the historical legacy Sass focus-indicator facade and its combined structure and ring styles. The current peer separately exports the upstream structural-only mixin and native Sass compilation emits its selectors. The legacy facade invokes the companion styling through the public combined mixin, preserving its existing public Sass surface."
+      },
+      "source_check": "main-core-sass-legacy-boundaries-v1"
     },
     {
       "sha": "0d36e863ba6752596b6cee5810b5d953d536a9a9",
