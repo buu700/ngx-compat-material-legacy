@@ -16,24 +16,22 @@ const attached = [true, true];
 const detached = [false, false, true];
 
 function outletLifecycle(outlet) {
-  return equal(outlet?.attached, attached) && equal(outlet.detached, detached);
+  return equal(outlet?.attached, attached) && outlet.mounted === true && equal(outlet.detached, detached);
 }
 
 export function portalLifecycleContracts(row) {
-  const displays = (outlet, environment) => outlet?.first === environment + ':pepperoni' &&
-    outlet.second === environment + ':cheese';
+  const outlets = [row.declarative, row.dom, row.domWithAnchor];
+  const displaysBindings = outlet => outlet?.first === outlet?.environment + ':pepperoni' &&
+    outlet.second === outlet.environment + ':cheese';
   return {
     standaloneTemplate: equal(row.template, [true, true, 'Standalone template']) &&
       equal(row.templateDetached, detached),
     cleanInitialState: row.initialRefIsNull === true && equal(row.initial, [false, null, false, false]),
-    createAndDetach: outletLifecycle(row.declarative) && outletLifecycle(row.dom) &&
-      equal(row.disposed, [false, true, false]),
-    environmentHierarchy: row.dom?.first?.startsWith('child:') === true &&
-      row.declarative?.first?.startsWith('application:') === true &&
+    createAndDetach: outlets.every(outletLifecycle) && equal(row.disposed, [false, true, false]),
+    environmentHierarchy: equal(outlets.map(outlet => outlet?.environment), ['application', 'child', 'application']) &&
       equal(row.applicationFallback, ['application', 'application:default']),
-    componentBindings: displays(row.declarative, 'application') &&
-      row.dom?.first?.endsWith(':pepperoni') === true && row.dom?.second?.endsWith(':cheese') === true,
-    componentDirectives: row.declarative?.highlighted === true && row.dom?.highlighted === true,
+    componentBindings: outlets.every(displaysBindings),
+    componentDirectives: outlets.every(outlet => outlet?.highlighted === true),
     packedDialog: equal(row.ownedDialog, [true, 'application:default']) &&
       row.ownedDialogDestroyed === true && row.dialogClosedSignal === true,
   };

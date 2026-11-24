@@ -8,7 +8,7 @@ import 'zone.js';
 import '@angular/compiler';
 import {
   ApplicationRef, Component, Directive, ElementRef, EnvironmentInjector, InjectionToken,
-  Input, NgZone, ViewChild, createComponent, createEnvironmentInjector, inject, inputBinding,
+  Input, NgZone, ViewChild, ViewContainerRef, createComponent, createEnvironmentInjector, inject, inputBinding,
   provideZoneChangeDetection, provideZonelessChangeDetection,
 } from '@angular/core';
 import {getTestBed, TestBed} from '@angular/core/testing';
@@ -41,11 +41,12 @@ class Host {
 }
 ViewChild(CdkPortalOutlet)(Host.prototype, 'outlet');
 ViewChild(CdkPortal)(Host.prototype, 'templatePortal');
+ViewChild('portalAnchor', {read: ViewContainerRef})(Host.prototype, 'portalAnchor');
 Component({
   imports: [CdkPortal, CdkPortalOutlet, MatLegacyDialogModule, MatLegacySnackBarModule],
   template: '<ng-template cdkPortal><span id="standalone-content">Standalone template</span></ng-template>'
     + '<section id="template-outlet" cdkPortalOutlet></section>'
-    + '<section id="dom-outlet"></section>',
+    + '<ng-template #portalAnchor></ng-template><section id="dom-outlet"></section>',
 })(Host);
 
 const parameters = new URL(location.href).searchParams;
@@ -90,18 +91,25 @@ async function run() {
     cdkOutlet.detach();
     observations.templateDetached = [template.isAttached, cdkOutlet.hasAttached(), templateRef.destroyed];
 
-    for (const [name, outlet] of [['declarative', cdkOutlet], ['dom', domOutlet]]) {
+    const outlets = [
+      {name: 'declarative', outlet: cdkOutlet, anchor: null},
+      {name: 'dom', outlet: domOutlet, anchor: null},
+      {name: 'domWithAnchor', outlet: domOutlet, anchor: host.componentInstance.portalAnchor},
+    ];
+    for (const {name, outlet, anchor} of outlets) {
       let flavor = 'pepperoni';
       const injector = fault === 'no-child-environment' ? null : child.injector;
       const bindings = fault === 'no-binding' ? undefined : [inputBinding('flavor', () => flavor)];
       const directives = fault === 'no-directive' ? undefined : [PortalHighlight];
-      const portal = new ComponentPortal(PortalContent, null, injector, null, bindings, directives);
+      const portal = new ComponentPortal(PortalContent, anchor, injector, null, bindings, directives);
       const ref = portal.attach(outlet);
       ref.changeDetectorRef.detectChanges();
       observations[name] = {
         attached: [portal.isAttached, outlet.hasAttached()],
         first: body(ref),
+        environment: ref.instance.context,
         highlighted: highlighted(ref),
+        mounted: (outlet === domOutlet ? domElement : host.nativeElement).contains(ref.location.nativeElement),
       };
       flavor = 'cheese';
       ref.changeDetectorRef.detectChanges();
