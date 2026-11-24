@@ -1,6 +1,6 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 import assert from 'node:assert/strict';
-import {cpSync,existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,realpathSync,symlinkSync,writeFileSync} from 'node:fs';
+import {cpSync,existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,realpathSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
@@ -14,7 +14,15 @@ if(args[0]!=='--supervised') {
  if(existsSync(out)) throw Error('output must not exist');
  mkdirSync(out);
  for(const mode of ['zoneless','zoneful']) {
-  const result=spawnSync('python3',['-B',join(here,'supervised.py'),workspace,process.execPath,resolve(process.argv[1]),'--supervised',packageRoot,workspace,join(out,mode),mode,nonce],{cwd:workspace,stdio:'inherit'});
+  const modeOutput = join(out, mode);
+  let result;
+  try {
+   result = spawnSync('python3',['-B',join(here,'supervised.py'),workspace,process.execPath,resolve(process.argv[1]),'--supervised',packageRoot,workspace,modeOutput,mode,nonce],{cwd:workspace,stdio:'inherit'});
+  } finally {
+   // The recorded bundle inputs already point to their physical files.
+   // Remove the temporary dependency links from the retained fixture.
+   rmSync(join(modeOutput, 'node_modules'), {recursive: true, force: true});
+  }
   if(result.error) throw result.error; if(result.signal) throw Error('supervisor terminated: '+result.signal); if(result.status!==0) process.exit(result.status ?? 1);
  }
  const a=JSON.parse(readFileSync(join(out,'zoneless/result.json'))), b=JSON.parse(readFileSync(join(out,'zoneful/result.json')));
