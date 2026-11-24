@@ -259,12 +259,15 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256:'64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e',bytes:11642};
  const selectSassRef={path:'compatibility/rc/main-current-select-sass-integration-source-v1.json',
   sha256:'16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1',bytes:5957};
+ const selectGateRef={path:'compatibility/rc/main-current-select-sass-gate-readers-v1.json',
+  sha256:'3b189de9aa45db91352c4427270f09f518fc728fdcd92e7dfed4ea325d1e8066',bytes:6436};
  const selectReviewPrograms=[...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...retainedBuildFramePrograms,...dialogSassPrograms,
   ...dialogDensityPrograms,...inertSassPrograms];
  const ownedProgramPaths=new Set(selectReviewPrograms.map(row=>row.path));
  for(const [ref,role] of [[selectReviewRef,'main current Select retained source reviews'],
-  [selectSassRef,'main current Select Sass integration source']]){
+  [selectSassRef,'main current Select Sass integration source'],
+  [selectGateRef,'main current Select control and card Sass gate readers']]){
   const raw=physical(ref.path);
   check(raw,ref);
   const packet=JSON.parse(raw);
@@ -1575,7 +1578,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
   reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
-  selectReviewRef,selectSassRef];
+  selectReviewRef,selectSassRef,selectGateRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
