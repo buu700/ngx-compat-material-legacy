@@ -376,6 +376,7 @@ class CurrentSassToolReferences:
             legacy_button_style_ref = dict(path='compatibility/rc/main-current-legacy-button-style-scope-readers-v1.json',sha256='f187772f923417186f0db81669abb2e00af11b461d3c981a88537a5c519f5186',bytes=4068)
             legacy_chip_style_ref = dict(path='compatibility/rc/main-current-legacy-chip-style-scope-readers-v1.json',sha256='2b39563143fbb9355901a3c7b8f671141e0ed5fe5216cf4fae183b33ba81dd3a',bytes=3560)
             legacy_motion_scope_ref = dict(path='compatibility/rc/main-current-legacy-motion-scope-readers-v1.json',sha256='f32d1eb23df72d04cd7976ac9258bd4ae4651675bdc06f1c9cbfa16673ffffc5',bytes=3519)
+            legacy_sass_token_ref = dict(path='compatibility/rc/main-current-legacy-sass-token-scope-readers-v1.json',sha256='9bea58a1dd9e73daf9e4ccf586d98474e78fd6d3f3134b92a43366d88fcb5859',bytes=6971)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -745,8 +746,35 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/eb8e998c6967a29a09531771f908c7fc3fcffaae.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (legacy_sass_token_ref,'main current legacy Sass token source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/203c1737eb6853c2e1b92afc8ed5f2756d5484de.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/2fabce590f1d6ab2e8773207c906e13d8fa806f1.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/3dfe50aefeb3561b1992d186302db9af380aab07.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/458a17ba4680cc4ed90965f2a71f655699f2bc11.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/4d67427cef1442f2c66feb821a2f2cf20a01001b.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/55b7ba0814863765f42e079dd72ba0313087fc3e.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/623030b50df52162e4a5c931b6d12226c44a4897.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/6d27e0405150855dc5027ebccf356951af2f7c6f.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/8b821cbe346885ab128293aa93811e12884e8605.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/918b6254385ef35c6d95621f6c0c04f294974710.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/951f37e6564c5d0701acdad992b0e0ca23b99882.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/ea76df6040bf648679d2e2d91608b29ad10deb55.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/203c1737eb6853c2e1b92afc8ed5f2756d5484de.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/2fabce590f1d6ab2e8773207c906e13d8fa806f1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/3dfe50aefeb3561b1992d186302db9af380aab07.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/458a17ba4680cc4ed90965f2a71f655699f2bc11.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/4d67427cef1442f2c66feb821a2f2cf20a01001b.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/55b7ba0814863765f42e079dd72ba0313087fc3e.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/623030b50df52162e4a5c931b6d12226c44a4897.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/6d27e0405150855dc5027ebccf356951af2f7c6f.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/8b821cbe346885ab128293aa93811e12884e8605.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/918b6254385ef35c6d95621f6c0c04f294974710.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/951f37e6564c5d0701acdad992b0e0ca23b99882.json',
+                'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/ea76df6040bf648679d2e2d91608b29ad10deb55.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/0eb901277742e23a0528342252051b8e007a7615.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4620df14f77d807fe444a11045e61e8de28b4c9b.json',
                 'compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/4fa46bccc99e33096d245334b26818edbd6423c3.json',
