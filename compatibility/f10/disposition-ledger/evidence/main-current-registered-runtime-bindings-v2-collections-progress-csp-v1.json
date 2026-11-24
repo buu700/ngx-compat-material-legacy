@@ -1,0 +1,676 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Current source bindings for registered packed and native behavior checks",
+  "source_commit": "a30315fa94e206c9aacff3992141238d100e7fab",
+  "source_conclusion_only": true,
+  "status": "reviewed",
+  "requires_current_same_run_observations": true,
+  "g11_claim": "not-passed",
+  "previous_report": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json",
+    "sha256": "fdc3dc21bae442cb24fb2c7054729687971ef0fd3f5f369fca385e761993f9bf",
+    "bytes": 303291
+  },
+  "current_historical_inventory": {
+    "previous": {
+      "commit": "5c463f947662d438a70eddb67537b808bfdf6c29",
+      "ref": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+        "bytes": 121630
+      }
+    },
+    "current": {
+      "commit": "e7b6696e8dc79df68561699e942cd045ff2d701f",
+      "ref": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+        "bytes": 122189
+      }
+    },
+    "helper": {
+      "path": "scripts/current-historical-spec-inventory.mjs",
+      "sha256": "cd2f71d1a509f6557be24ad695a6d57efba733891a7482aad1f6ad302026735d",
+      "bytes": 11051
+    },
+    "affected_spec": {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+      "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+      "bytes": 100736
+    },
+    "unchanged_inventory_rows": 56,
+    "execution_claim": "not-claimed"
+  },
+  "reviews": [
+    {
+      "sha": "cf3506adf1af1556d705dbb651e7e96a7141b81d",
+      "subject": "fix(material/progress-bar): avoid CSP issues for apps not using buffer mode (#28946)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete one-file/one-hunk non-buffer CSP fix is satisfied through two distinct preserved boundaries. Owned Material16 legacy progress markup uses an inline SVG pattern and never a current MDC buffer-dot element. The exported ordinary companion theme remains reachable, so legacy markup alone cannot exclude the change: both advertised minimum public MatProgressBar implementations create dots only in buffer mode. The owned companion still emits historical background CSS, including its inactive IE-only data URI, and the ordinary current component supplies its structural gradient. Require actual current packed Sass plus public current/legacy controls in both Angular runtime modes, all four progress modes, no positive image-policy violations and a real blocked-data-image negative. No template/style migration, current private machinery or ordinary component fork is introduced. Source identity is conditional evidence; complete native artifact admission and all global release gates remain mandatory.",
+      "diff_sha256": "18842b79bf257366ae8e8dcd2c2a2ce43401dfb91d7a2efd29e98598649f6fdf",
+      "authoritative_full_index_diff_sha256": "f648aa7974f4bfe01e9f6779434f89393456650ba2b469014fc84cbad1f5c974",
+      "individual_proof": {
+        "proof_kind": "browser-required-individual-progress-csp",
+        "diff_sha256": "18842b79bf257366ae8e8dcd2c2a2ce43401dfb91d7a2efd29e98598649f6fdf",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete one-file/one-hunk non-buffer CSP fix is satisfied through two distinct preserved boundaries. Owned Material16 legacy progress markup uses an inline SVG pattern and never a current MDC buffer-dot element. The exported ordinary companion theme remains reachable, so legacy markup alone cannot exclude the change: both advertised minimum public MatProgressBar implementations create dots only in buffer mode. The owned companion still emits historical background CSS, including its inactive IE-only data URI, and the ordinary current component supplies its structural gradient. Require actual current packed Sass plus public current/legacy controls in both Angular runtime modes, all four progress modes, no positive image-policy violations and a real blocked-data-image negative. No template/style migration, current private machinery or ordinary component fork is introduced. Source identity is conditional evidence; complete native artifact admission and all global release gates remain mandatory.",
+        "progress_csp_behavior": {
+          "kind": "progress-non-buffer-dot-resource-isolation",
+          "runtimes": [
+            "zoneful",
+            "zoneless"
+          ],
+          "modes": [
+            "determinate",
+            "buffer",
+            "query",
+            "indeterminate"
+          ],
+          "source_members": [
+            {
+              "path": "scripts/upstream-progress-csp-evidence.mjs",
+              "sha256": "1b9cb3119a7d5bc784f249bc4bef8b0aae3d2d050cf7aaf81d62c3ffd6816a6a",
+              "bytes": 5341
+            },
+            {
+              "path": "scripts/upstream-packed-run-evidence.mjs",
+              "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+              "bytes": 9092
+            },
+            {
+              "path": "scripts/upstream-browser-run-evidence.mjs",
+              "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+              "bytes": 8505
+            },
+            {
+              "path": "scripts/check-upstream-audit-disposition.mjs",
+              "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+              "bytes": 55425
+            },
+            {
+              "path": "scripts/rc-verify.py",
+              "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+              "bytes": 103582
+            },
+            {
+              "path": "scripts/browser-matrix-acceptance.mjs",
+              "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+              "bytes": 17018
+            },
+            {
+              "path": "scripts/browser-matrix-roster.mjs",
+              "sha256": "370350b69325c8b9a54c6c5cffa2c62c7e4b616096598d78a5c87345116b0c8c",
+              "bytes": 4502
+            },
+            {
+              "path": "scripts/browser-surface-families.mjs",
+              "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+              "bytes": 40717
+            },
+            {
+              "path": "scripts/progress-csp-style-contract.mjs",
+              "sha256": "e4dbf8db4853f18a328c4146983a2619e5ae71e2178bd726909148b98c7cb321",
+              "bytes": 1533
+            },
+            {
+              "path": "scripts/legacy-core-high-contrast-contract.mjs",
+              "sha256": "833b2104610b2efb92220515824789e177e48b55786a905634fe1a43316a2c9a",
+              "bytes": 6544
+            },
+            {
+              "path": "scripts/peer-icon-tt-admission.mjs",
+              "sha256": "d47b536cd0a0dac917c230fed0fd4467db4dc3a70d52727d0e501aa0b153e6a5",
+              "bytes": 821
+            },
+            {
+              "path": "compatibility/rc/matrices/full-verify.json",
+              "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+              "bytes": 636014
+            },
+            {
+              "path": "testing/legacy-runner/historical-inventory.json",
+              "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+              "bytes": 122189
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+              "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+              "bytes": 7735
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.html",
+              "sha256": "00f81e3d99f77d0157c006d81f251a6325b26773885dd76c355720a0bf89ff8a",
+              "bytes": 1048
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.scss",
+              "sha256": "9072277ad7c923e98433ee109a83eb412bd85571dda1dd90c3be5db0f6d5d6b6",
+              "bytes": 9704
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/progress-bar/_progress-bar-theme.scss",
+              "sha256": "ab15375193165ec7eefe33eb919213e51a9f3a3aff6789a5abcd834dc34a4f7a",
+              "bytes": 2506
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mdc/_linear-progress.scss",
+              "sha256": "c6f0cc135ada40694b4f8a4392d85394f9d2c8777a095a71f5ec7f0182ca39f9",
+              "bytes": 2063
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/vendor/mdc/linear-progress/_linear-progress-theme.scss",
+              "sha256": "8f0f8ceb75f565514e11e4579cdfe3a4378255ee4c1b736af589d180156cf802",
+              "bytes": 8782
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/vendor/mdc/dom/_dom.scss",
+              "sha256": "316b7d43f65b4e053e0eda8cadefd01e597b69ba5749c8c95e9378951ed0f7b7",
+              "bytes": 3749
+            },
+            {
+              "path": "compatibility/rc/progress-csp-admission-peer-fesm2022--progress-bar.mjs.gz",
+              "sha256": "f6f5c8c399ab8ec1a3d19db95b16ab83eb49c3813396ad65af45785010ed0272",
+              "bytes": 3864
+            },
+            {
+              "path": "compatibility/rc/progress-csp-admission-peer-progress-bar--_m2-progress-bar.scss.gz",
+              "sha256": "71d74036ad5a1862e01cf62146103935a0f477c3ce9e757af6454e4fc61fb889",
+              "bytes": 420
+            },
+            {
+              "path": "compatibility/rc/progress-csp-admission-peer-progress-bar--_progress-bar-theme.scss.gz",
+              "sha256": "10ed79f2cb816101c983daf5e1317173e53567c27ce7b9513ac28f4e3b59c73f",
+              "bytes": 725
+            }
+          ]
+        },
+        "historical_roster_source_context": {
+          "path": "compatibility/rc/historical-roster-reconciliation-proof.json",
+          "sha256": "7694977ba8e20050d29e2d1c605a9b168f5232345a42f589eb70f0977c5f172b"
+        }
+      },
+      "original_source_report": {
+        "path": "compatibility/rc/progress-media-source-4903-cf3506adf1af1556d705dbb651e7e96a7141b81d.json",
+        "sha256": "340bc51168570ab0f8f2f56ab78bb393775bd0acc49f9153d6537255d7997be4",
+        "bytes": 87352
+      },
+      "changed_contexts": [
+        {
+          "path": "scripts/upstream-progress-csp-evidence.mjs",
+          "prior_revision": "56ba5ab801caca63c9c906318a420d60422affa7",
+          "prior_sha256": "e48cb0dcebcf7440d1026b7eced2fe52ba3939b5af1ff7698e376da05fffb67d",
+          "prior_bytes": 10765,
+          "current": {
+            "path": "scripts/upstream-progress-csp-evidence.mjs",
+            "sha256": "1b9cb3119a7d5bc784f249bc4bef8b0aae3d2d050cf7aaf81d62c3ffd6816a6a",
+            "bytes": 5341
+          },
+          "change_commits": [
+            "2b7ea7f665a40071bc80abc38aaf9b723d96eeca"
+          ],
+          "full_diff_sha256": "f2e0f214aff0eb073ca6c1bcb7d7a449b4840f5bfeb8b9687e86b726eb7ee392",
+          "full_diff_bytes": 8991
+        },
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "4efde3a09297b36e126e547417a945bfd5709149",
+          "prior_sha256": "666219d90ed459993fa4e8543cc9eb802a0b240eb629be06f26f89c7c2a7786b",
+          "prior_bytes": 50670,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "420a16bbae148893c78d750fc06fd514ff1d55a654228a8d4f095369416c1e5a",
+          "full_diff_bytes": 5425
+        },
+        {
+          "path": "scripts/rc-verify.py",
+          "prior_revision": "63b4d9502d3c112d870b14dcbd9a4fe7de18edba",
+          "prior_sha256": "58799e570aeb8959c34cd7cb8d67d8fa41177f3a4a0e92346c925846105e0604",
+          "prior_bytes": 103520,
+          "current": {
+            "path": "scripts/rc-verify.py",
+            "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+            "bytes": 103582
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "8dea500af522ae0501e4055b83faa0c8a08faab283256c175815b74f835516d3",
+          "full_diff_bytes": 675
+        },
+        {
+          "path": "scripts/browser-matrix-acceptance.mjs",
+          "prior_revision": "e89d9e0cd8877036e368e431cc4ac3cc712963fa",
+          "prior_sha256": "89825af639a7d8dfae33cfec9849035b913adecd165d5cfe94ac300350178142",
+          "prior_bytes": 17157,
+          "current": {
+            "path": "scripts/browser-matrix-acceptance.mjs",
+            "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+            "bytes": 17018
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "5e5e30b98f39019168e5861acf4406f7cde333acb5b5819f32e159e4d6d42112",
+          "full_diff_bytes": 4645
+        },
+        {
+          "path": "scripts/browser-surface-families.mjs",
+          "prior_revision": "19927d5c51c24a0f550bdf5d22e86cefbc2bb739",
+          "prior_sha256": "0aa9847f84d27f607c8a5ce8f5e4e19e77576ffa76c298477ca59843ef1e7756",
+          "prior_bytes": 40602,
+          "current": {
+            "path": "scripts/browser-surface-families.mjs",
+            "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+            "bytes": 40717
+          },
+          "change_commits": [
+            "a4148915ba6f0065f68ef7d566e0233b96be21b0"
+          ],
+          "full_diff_sha256": "3201428068dd74af487a1a23b6c3b82b304c8f174c78707b6c09ceacc4148797",
+          "full_diff_bytes": 1061
+        },
+        {
+          "path": "compatibility/rc/matrices/full-verify.json",
+          "prior_revision": "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+          "prior_sha256": "64a7336ecd18098bd3051b0252434840ebd1bea4f7863f1ef53bc7659471cabf",
+          "prior_bytes": 634508,
+          "current": {
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
+          },
+          "change_commits": [
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "aa34d99a64b6c02f0b267ccbcb9407f4f9139592",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "4efbac88bb9f64fed6e77878d8258e18c34e1f50"
+          ],
+          "full_diff_sha256": "5ae31a1c4c7e4ef4335b19d1efea9c20290b353eaab364c2575147eee3b5a5da",
+          "full_diff_bytes": 6286
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+          "prior_sha256": "c15f9b3b21f0ae6001246243e85be4e61155e60af50c86c9272dd6289514504b",
+          "prior_bytes": 118011,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "6efe5e8ccb596dfb76c13cb5de0e35c658754e35c105ef1a27f49004b70f795e",
+          "full_diff_bytes": 9560
+        }
+      ],
+      "added_source_members": [
+        {
+          "path": "scripts/upstream-browser-run-evidence.mjs",
+          "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+          "bytes": 8505
+        }
+      ],
+      "retired_source_members": [],
+      "archived_contexts": [],
+      "execution_claim": "not-claimed",
+      "patch_file": "compatibility/rc/progress-csp-admission-cf3506adf1af1556d705dbb651e7e96a7141b81d.diff",
+      "current_tool_source_transitions": [
+        {
+          "scope": "progress_csp_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "378b9f9493e8c1b350564947504e223c5902bba0",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "after": {
+            "commit": "9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a",
+            "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+            "bytes": 55425
+          }
+        }
+      ]
+    },
+    {
+      "sha": "878700d10ab042b6a62c6f86f4fcc24d5a0ae685",
+      "subject": "fix(material/progress-bar): avoid CSP issues due to buffer dots (#31818)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete one-file/two-hunk buffer CSP fix is satisfied by the current minimum public companion structure while retaining the independently owned historical contract. Both own-line minimum peer structural styles remove the data-SVG mask and use a track-colored radial gradient with half-track-height dots, repeated size, fixed left position, inherited buffering transform/animation and forced-color fallback. The exported historical ordinary progress theme retains its original selectors/backgrounds and IE-only SVG data URI; its existing public progress-bar-overrides bridge supplies the independently owned M2 track/indicator colors consumed by the current structure. Require the actual packed exported Sass, current buffer gradient/color/no-mask and all non-buffer modes, inactive IE media, retained historical URI and legacy inline SVG, with enforced image-policy positive/negative observations in both real Angular runtime modes. No consumer CSS/SCSS change, palette mutation, helper rename, current m2 compatibility call-through, golden change or animation fork is authorized. This fixed-theme resource/style conclusion does not qualify arbitrary themes, enabled motion, general CSP/security, full Sass or the release.",
+      "diff_sha256": "020fb04d57aa9aeb6199fd2d0f6a8ae11a27a4a55312efd3ce9e7134f924aabf",
+      "authoritative_full_index_diff_sha256": "7ef0f8050bacedb6efc303bf46c9a5a13dbf845af08ab8ba6d11bcd40aa27b90",
+      "individual_proof": {
+        "proof_kind": "browser-required-individual-progress-csp",
+        "diff_sha256": "020fb04d57aa9aeb6199fd2d0f6a8ae11a27a4a55312efd3ce9e7134f924aabf",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete one-file/two-hunk buffer CSP fix is satisfied by the current minimum public companion structure while retaining the independently owned historical contract. Both own-line minimum peer structural styles remove the data-SVG mask and use a track-colored radial gradient with half-track-height dots, repeated size, fixed left position, inherited buffering transform/animation and forced-color fallback. The exported historical ordinary progress theme retains its original selectors/backgrounds and IE-only SVG data URI; its existing public progress-bar-overrides bridge supplies the independently owned M2 track/indicator colors consumed by the current structure. Require the actual packed exported Sass, current buffer gradient/color/no-mask and all non-buffer modes, inactive IE media, retained historical URI and legacy inline SVG, with enforced image-policy positive/negative observations in both real Angular runtime modes. No consumer CSS/SCSS change, palette mutation, helper rename, current m2 compatibility call-through, golden change or animation fork is authorized. This fixed-theme resource/style conclusion does not qualify arbitrary themes, enabled motion, general CSP/security, full Sass or the release.",
+        "progress_csp_behavior": {
+          "kind": "progress-buffer-gradient-resource-isolation",
+          "runtimes": [
+            "zoneful",
+            "zoneless"
+          ],
+          "modes": [
+            "determinate",
+            "buffer",
+            "query",
+            "indeterminate"
+          ],
+          "source_members": [
+            {
+              "path": "scripts/upstream-progress-csp-evidence.mjs",
+              "sha256": "1b9cb3119a7d5bc784f249bc4bef8b0aae3d2d050cf7aaf81d62c3ffd6816a6a",
+              "bytes": 5341
+            },
+            {
+              "path": "scripts/upstream-packed-run-evidence.mjs",
+              "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+              "bytes": 9092
+            },
+            {
+              "path": "scripts/upstream-browser-run-evidence.mjs",
+              "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+              "bytes": 8505
+            },
+            {
+              "path": "scripts/check-upstream-audit-disposition.mjs",
+              "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+              "bytes": 55425
+            },
+            {
+              "path": "scripts/rc-verify.py",
+              "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+              "bytes": 103582
+            },
+            {
+              "path": "scripts/browser-matrix-acceptance.mjs",
+              "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+              "bytes": 17018
+            },
+            {
+              "path": "scripts/browser-matrix-roster.mjs",
+              "sha256": "370350b69325c8b9a54c6c5cffa2c62c7e4b616096598d78a5c87345116b0c8c",
+              "bytes": 4502
+            },
+            {
+              "path": "scripts/browser-surface-families.mjs",
+              "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+              "bytes": 40717
+            },
+            {
+              "path": "scripts/progress-csp-style-contract.mjs",
+              "sha256": "e4dbf8db4853f18a328c4146983a2619e5ae71e2178bd726909148b98c7cb321",
+              "bytes": 1533
+            },
+            {
+              "path": "scripts/legacy-core-high-contrast-contract.mjs",
+              "sha256": "833b2104610b2efb92220515824789e177e48b55786a905634fe1a43316a2c9a",
+              "bytes": 6544
+            },
+            {
+              "path": "scripts/peer-icon-tt-admission.mjs",
+              "sha256": "d47b536cd0a0dac917c230fed0fd4467db4dc3a70d52727d0e501aa0b153e6a5",
+              "bytes": 821
+            },
+            {
+              "path": "compatibility/rc/matrices/full-verify.json",
+              "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+              "bytes": 636014
+            },
+            {
+              "path": "testing/legacy-runner/historical-inventory.json",
+              "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+              "bytes": 122189
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+              "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+              "bytes": 7735
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.html",
+              "sha256": "00f81e3d99f77d0157c006d81f251a6325b26773885dd76c355720a0bf89ff8a",
+              "bytes": 1048
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.scss",
+              "sha256": "9072277ad7c923e98433ee109a83eb412bd85571dda1dd90c3be5db0f6d5d6b6",
+              "bytes": 9704
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/progress-bar/_progress-bar-theme.scss",
+              "sha256": "ab15375193165ec7eefe33eb919213e51a9f3a3aff6789a5abcd834dc34a4f7a",
+              "bytes": 2506
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mdc/_linear-progress.scss",
+              "sha256": "c6f0cc135ada40694b4f8a4392d85394f9d2c8777a095a71f5ec7f0182ca39f9",
+              "bytes": 2063
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/vendor/mdc/linear-progress/_linear-progress-theme.scss",
+              "sha256": "8f0f8ceb75f565514e11e4579cdfe3a4378255ee4c1b736af589d180156cf802",
+              "bytes": 8782
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/vendor/mdc/dom/_dom.scss",
+              "sha256": "316b7d43f65b4e053e0eda8cadefd01e597b69ba5749c8c95e9378951ed0f7b7",
+              "bytes": 3749
+            },
+            {
+              "path": "compatibility/rc/progress-csp-admission-peer-fesm2022--progress-bar.mjs.gz",
+              "sha256": "f6f5c8c399ab8ec1a3d19db95b16ab83eb49c3813396ad65af45785010ed0272",
+              "bytes": 3864
+            },
+            {
+              "path": "compatibility/rc/progress-csp-admission-peer-progress-bar--_m2-progress-bar.scss.gz",
+              "sha256": "71d74036ad5a1862e01cf62146103935a0f477c3ce9e757af6454e4fc61fb889",
+              "bytes": 420
+            },
+            {
+              "path": "compatibility/rc/progress-csp-admission-peer-progress-bar--_progress-bar-theme.scss.gz",
+              "sha256": "10ed79f2cb816101c983daf5e1317173e53567c27ce7b9513ac28f4e3b59c73f",
+              "bytes": 725
+            }
+          ]
+        },
+        "historical_roster_source_context": {
+          "path": "compatibility/rc/historical-roster-reconciliation-proof.json",
+          "sha256": "7694977ba8e20050d29e2d1c605a9b168f5232345a42f589eb70f0977c5f172b"
+        }
+      },
+      "original_source_report": {
+        "path": "compatibility/rc/progress-media-source-4903-878700d10ab042b6a62c6f86f4fcc24d5a0ae685.json",
+        "sha256": "f5b260f564f62baf931d50a8ba87889471438de3b3c2ae1b478627420f4ed451",
+        "bytes": 89904
+      },
+      "changed_contexts": [
+        {
+          "path": "scripts/upstream-progress-csp-evidence.mjs",
+          "prior_revision": "56ba5ab801caca63c9c906318a420d60422affa7",
+          "prior_sha256": "e48cb0dcebcf7440d1026b7eced2fe52ba3939b5af1ff7698e376da05fffb67d",
+          "prior_bytes": 10765,
+          "current": {
+            "path": "scripts/upstream-progress-csp-evidence.mjs",
+            "sha256": "1b9cb3119a7d5bc784f249bc4bef8b0aae3d2d050cf7aaf81d62c3ffd6816a6a",
+            "bytes": 5341
+          },
+          "change_commits": [
+            "2b7ea7f665a40071bc80abc38aaf9b723d96eeca"
+          ],
+          "full_diff_sha256": "f2e0f214aff0eb073ca6c1bcb7d7a449b4840f5bfeb8b9687e86b726eb7ee392",
+          "full_diff_bytes": 8991
+        },
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "4efde3a09297b36e126e547417a945bfd5709149",
+          "prior_sha256": "666219d90ed459993fa4e8543cc9eb802a0b240eb629be06f26f89c7c2a7786b",
+          "prior_bytes": 50670,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "420a16bbae148893c78d750fc06fd514ff1d55a654228a8d4f095369416c1e5a",
+          "full_diff_bytes": 5425
+        },
+        {
+          "path": "scripts/rc-verify.py",
+          "prior_revision": "63b4d9502d3c112d870b14dcbd9a4fe7de18edba",
+          "prior_sha256": "58799e570aeb8959c34cd7cb8d67d8fa41177f3a4a0e92346c925846105e0604",
+          "prior_bytes": 103520,
+          "current": {
+            "path": "scripts/rc-verify.py",
+            "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+            "bytes": 103582
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "8dea500af522ae0501e4055b83faa0c8a08faab283256c175815b74f835516d3",
+          "full_diff_bytes": 675
+        },
+        {
+          "path": "scripts/browser-matrix-acceptance.mjs",
+          "prior_revision": "e89d9e0cd8877036e368e431cc4ac3cc712963fa",
+          "prior_sha256": "89825af639a7d8dfae33cfec9849035b913adecd165d5cfe94ac300350178142",
+          "prior_bytes": 17157,
+          "current": {
+            "path": "scripts/browser-matrix-acceptance.mjs",
+            "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+            "bytes": 17018
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "5e5e30b98f39019168e5861acf4406f7cde333acb5b5819f32e159e4d6d42112",
+          "full_diff_bytes": 4645
+        },
+        {
+          "path": "scripts/browser-surface-families.mjs",
+          "prior_revision": "19927d5c51c24a0f550bdf5d22e86cefbc2bb739",
+          "prior_sha256": "0aa9847f84d27f607c8a5ce8f5e4e19e77576ffa76c298477ca59843ef1e7756",
+          "prior_bytes": 40602,
+          "current": {
+            "path": "scripts/browser-surface-families.mjs",
+            "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+            "bytes": 40717
+          },
+          "change_commits": [
+            "a4148915ba6f0065f68ef7d566e0233b96be21b0"
+          ],
+          "full_diff_sha256": "3201428068dd74af487a1a23b6c3b82b304c8f174c78707b6c09ceacc4148797",
+          "full_diff_bytes": 1061
+        },
+        {
+          "path": "compatibility/rc/matrices/full-verify.json",
+          "prior_revision": "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+          "prior_sha256": "64a7336ecd18098bd3051b0252434840ebd1bea4f7863f1ef53bc7659471cabf",
+          "prior_bytes": 634508,
+          "current": {
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
+          },
+          "change_commits": [
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "aa34d99a64b6c02f0b267ccbcb9407f4f9139592",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "4efbac88bb9f64fed6e77878d8258e18c34e1f50"
+          ],
+          "full_diff_sha256": "5ae31a1c4c7e4ef4335b19d1efea9c20290b353eaab364c2575147eee3b5a5da",
+          "full_diff_bytes": 6286
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+          "prior_sha256": "c15f9b3b21f0ae6001246243e85be4e61155e60af50c86c9272dd6289514504b",
+          "prior_bytes": 118011,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "6efe5e8ccb596dfb76c13cb5de0e35c658754e35c105ef1a27f49004b70f795e",
+          "full_diff_bytes": 9560
+        }
+      ],
+      "added_source_members": [
+        {
+          "path": "scripts/upstream-browser-run-evidence.mjs",
+          "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+          "bytes": 8505
+        }
+      ],
+      "retired_source_members": [],
+      "archived_contexts": [],
+      "execution_claim": "not-claimed",
+      "patch_file": "compatibility/rc/progress-csp-admission-878700d10ab042b6a62c6f86f4fcc24d5a0ae685.diff",
+      "current_tool_source_transitions": [
+        {
+          "scope": "progress_csp_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "378b9f9493e8c1b350564947504e223c5902bba0",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "after": {
+            "commit": "9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a",
+            "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+            "bytes": 55425
+          }
+        }
+      ]
+    }
+  ],
+  "source_review_predecessor": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2.json",
+    "sha256": "1c8be685ad55add18b37e9ac6361c8f6dc5d95fcb62472f4ebfa439b13db6497",
+    "bytes": 134243
+  },
+  "tool_source_scope_only": true,
+  "current_execution_admission_granted": false
+}
