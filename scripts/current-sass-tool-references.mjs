@@ -410,6 +410,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const selectModalRosterOwnerRef={path:'compatibility/rc/main-current-select-modal-frozen-roster-owner-v1.json',
    sha256:'93de046c2f92a3b156186b2d860dec72a3f5d03f151140abbe08fa09df0a50b5',bytes:1598};
   const selectModalFrozenRoster='compatibility/rc/main-current-select-modal-frozen-roster-v1.json';
+  const selectRetainedSourceRef={path:'compatibility/rc/main-current-select-retained-source-review-v1.json',
+   sha256:'64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e',bytes:11642};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1198,10 +1200,50 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [selectModalRosterOwnerRef,'main current Select and Radio frozen roster owner',[
     [selectModalFrozenRoster,'scripts/current-inventory-source-subject.mjs'],
    ]],
+   [selectRetainedSourceRef,'main current Select retained source reviews',[
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+    ],
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-current-retained-wrapper-source-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+    ],
+    [
+     'scripts/retained-current-context-identity.mjs',
+     'scripts/upstream-test-import-cleanup-evidence.mjs',
+    ],
+    [
+     'scripts/retained-current-consolidation-context.mjs',
+     'tests/upstream_test_import_roster_successor_probe.mjs',
+    ],
+    [
+     'compatibility/rc/main-current-slider-source-continuation-v4.json',
+     'compatibility/rc/main-retained-chip-exclusion-reports-v5.json',
+     'compatibility/rc/main-retained-modern-chip-source-v5.json',
+     'scripts/chip-focus-source-epoch.mjs',
+     'scripts/upstream-modern-chip-scope.mjs',
+     'scripts/upstream-slider-input-scope.mjs',
+     'scripts/upstream-slider-range-followups.mjs',
+    ],
+    [
+     'scripts/current-sass-source.mjs',
+     'scripts/current_sass_source.py',
+     'scripts/historical-contract-repair-source.mjs',
+     'scripts/inventory-reference-proposal.mjs',
+     'scripts/select-dialog-finite-source-v8.mjs',
+     'scripts/select_dialog_finite_source_successor_v8.py',
+    ],
+   ]],
   ];
   const additions=new Set([
    ...apiDialogInertAdditions,...selectModalAdditions,selectModalAuthoredReview,selectModalSourceReview,radioReadmeReview,
    selectModalFrozenRoster,
+   'compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-retained-wrapper-source-v1.json',
+   'compatibility/rc/main-current-slider-source-continuation-v4.json',
+   'compatibility/rc/main-retained-chip-exclusion-reports-v5.json',
+   'compatibility/rc/main-retained-modern-chip-source-v5.json',
    trackByReview,trackByReadmeReview,tableDataSourceReview,
    ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
