@@ -527,6 +527,8 @@ class CurrentSassToolReferences:
                 sha256='92741e390fe41b3317aa49cd99f1a1d86fcdbbba068e363ca34d05a6b11f151c', bytes=1562)
             current_form_field_original_source_ref = dict(path='compatibility/rc/main-owned-form-field-original-ledger-source-v1.json',
                 sha256='56f9e51f145354df43fc3611e6baed66743e0801009ee97ac71471300b6d6d61', bytes=1544)
+            current_historical_runtime_ref = dict(path='compatibility/rc/main-current-historical-runtime-ledger-source-v4.json',
+                sha256='070b08a6dce72964238ab13935f9f243f5adc731bc6f6038dea23e2be55b87d4', bytes=1545)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1438,6 +1440,7 @@ class CurrentSassToolReferences:
                 (current_material_specs_ref,'main current Material test fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_scroll_bidi_source_ref,'main current CDK scrolling, bidi and Tooltip source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_form_field_original_source_ref,'main original Form Field source decisions',[['compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_historical_runtime_ref,'main current named historical regression source decisions',[['compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1446,6 +1449,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
                 'tests/bootstrap_current_source_binding_probe.mjs',
                 'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
