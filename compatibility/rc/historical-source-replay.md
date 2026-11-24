@@ -1212,9 +1212,9 @@ The main dependency checker has a committed reviewed body for the current npm so
   "line": "main",
   "profile": {
     "path": "compatibility/rc/parent-private-npm-current-profile-inputs-v3.json",
-    "sha256": "b558348d36b63c06f25a3593b3bf61757595f575e6cd48d95f711261ac2bac86",
-    "bytes": 1866323,
-    "commit": "ff27e0282b6cb28bb0289406220b2d9b13ccce7b"
+    "sha256": "f21a002121542de14dbf681a31ca3fb78ef132038f6d8c391e779bcde37253c2",
+    "bytes": 1866861,
+    "commit": "19190caa02d0784d94f3e1122698be98ac20e00e"
   },
   "checker_body": {
     "commit": "688cc0dd9443bb292621d8807f9ec4faaa9b097d",
