@@ -8,6 +8,7 @@
 /** Finite qualification of actual current bootstrap preparation; original source history stays immutable. */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {bootstrapBefore, publicFixtureReferenceFacts, compareBootstrapSource, BOOTSTRAP_PATH} from './bootstrap-stability-contract.mjs';
 const hash = data => createHash('sha256').update(data).digest('hex');
 const prefix = 'compatibility/rc/bootstrap-stability-';
@@ -57,6 +58,56 @@ export function inspectBootstrapPreparation(read) {
     all_original_historical_callbacks_and_product_sources_preserved: true,
     actual_Angular_fixture_fakeAsync_native_browser_SSR_or_floor_qualified: false, g11_claim: 'not-passed'};
 }
+const MAIN_BOOTSTRAP_SOURCE_BINDINGS = Object.freeze({
+  path: 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
+  sha256: '0332234cd666c70e7245a77d3cee7e99605b6a42e5485af7de16dfa5fb67ab88',
+  bytes: 69347,
+});
+const MAIN_BOOTSTRAP_EVIDENCE = 'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json';
+const bootstrapEvidencePath = 'scripts/bootstrap-stability-evidence.mjs';
+const bootstrapEvidenceImage = readFileSync(new URL(import.meta.url));
+
+function readBoundSource(read, ref) {
+  const raw = read(ref.path);
+  assert.equal(raw.length, ref.bytes, 'changed source size '+ref.path);
+  assert.equal(hash(raw), ref.sha256, 'changed source digest '+ref.path);
+  return raw;
+}
+
+export function expectedMainBootstrapProof(entry, read) {
+  const batch = JSON.parse(readBoundSource(read, MAIN_BOOTSTRAP_SOURCE_BINDINGS));
+  assert.equal(batch.line, 'main');
+  assert.equal(batch.source_scope_only, true);
+  assert.equal(batch.artifact_or_audit_admission_granted, false);
+  assert.equal(batch.reviewed_subjects.length, receiptShas.size);
+  assert.deepEqual(new Set(batch.reviewed_subjects.map(row => row.sha)), receiptShas);
+  const row = batch.reviewed_subjects.find(row => row.sha === entry.sha);
+  assert.ok(row, 'unregistered current bootstrap subject');
+  assert.equal(batch.preparation.path, BOOTSTRAP_QUALIFICATION_REPORT);
+  readBoundSource(read, batch.preparation);
+  readBoundSource(read, row.prior_evidence);
+  readBoundSource(read, row.historical_evidence);
+  const refs = row.current_sources;
+  assert.equal(new Set(refs.map(ref => ref.path)).size, refs.length);
+  for (const ref of refs) readBoundSource(read, ref);
+  assert.ok(read(bootstrapEvidencePath).equals(bootstrapEvidenceImage), 'changed bootstrap evidence source');
+  const ownRef = {path: bootstrapEvidencePath, sha256: hash(bootstrapEvidenceImage), bytes: bootstrapEvidenceImage.length};
+  return {row, proof: {
+    proof_kind: 'individual-complete-spec-source-applicability',
+    source_conclusion_only: true,
+    execution_claim: 'not-claimed',
+    source_evidence: [...refs, ownRef, MAIN_BOOTSTRAP_SOURCE_BINDINGS],
+    source_evidence_scope: 'current',
+    diff_sha256: row.diff_sha256,
+    review_depth: 'individual-compatibility',
+    affected_branches: ['main'],
+    decision: entry.reason,
+    current_bootstrap_preparation: {path: batch.preparation.path, sha256: batch.preparation.sha256},
+    current_bootstrap_source_bindings: MAIN_BOOTSTRAP_SOURCE_BINDINGS,
+  }};
+}
+
+
 export function expectedBootstrapProof(original, preparationRef, read) {
   const proof = structuredClone(original); let count = 0;
   proof.source_evidence = proof.source_evidence.map(ref => {
@@ -77,9 +128,30 @@ export function bootstrapPreparationEntryOk(entry, proof, read) {
     const old = row.prior_source_entry;
     for (const field of ['sha', 'final_disposition', 'reason', 'files', 'read_note_disposition', 'source_conclusion_only'])
       same(entry[field], old[field], 'source conclusion changed '+field);
-    same(proof, expectedBootstrapProof(old.individual_proof, ref, read), 'source proof not exact current preparation');
     const bodyBytes = read(entry.evidence_report), body = JSON.parse(bodyBytes);
     assert.equal(hash(bodyBytes), entry.source_check.evidence_report_sha256);
+    if (Object.hasOwn(proof, 'current_bootstrap_source_bindings')) {
+      assert.equal(before.line, 'main');
+      assert.equal(entry.evidence_report, MAIN_BOOTSTRAP_EVIDENCE);
+      const {row: current, proof: expected} = expectedMainBootstrapProof(entry, read);
+      assert.equal(current.historical_evidence.path, row.evidence_report);
+      assert.equal(current.historical_evidence.sha256, row.evidence_report_sha256);
+      same(proof, expected, 'changed current bootstrap source proof');
+      assert.equal(body.line, 'main');
+      assert.equal(body.source_conclusion_only, true);
+      assert.equal(body.actual_current_native_or_floor_qualified, false);
+      assert.equal(body.reviews.length, receiptShas.size);
+      assert.deepEqual(new Set(body.reviews.map(review => review.sha)), receiptShas);
+      const review = body.reviews.find(review => review.sha === entry.sha);
+      same(review.individual_proof, proof, 'changed current bootstrap review proof');
+      same(review.historical_source_review, current.historical_evidence, 'changed original bootstrap review');
+      same(review.prior_evidence, current.prior_evidence, 'changed preceding bootstrap review');
+      assert.equal(review.decision, entry.reason);
+      assert.equal(review.diff_sha256, current.diff_sha256);
+      return true;
+    }
+
+    same(proof, expectedBootstrapProof(old.individual_proof, ref, read), 'source proof not exact current preparation');
     assert.equal(body.sha, entry.sha); same(body.individual_proof, proof);
     same(body.historical_source_review, JSON.parse(read(row.evidence_report)), 'historical original source review changed');
     same(body.current_bootstrap_preparation, ref);
