@@ -5,7 +5,7 @@ import {BrowserModule} from '@angular/platform-browser';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {DateAdapter} from '@angular/material/core';
-import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerModule} from '@angular/material/datepicker';
+import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerModule, MatDateRangePicker} from '@angular/material/datepicker';
 import {MatLegacyNativeDateModule, LegacyNativeDateAdapter} from '@ngx-compat/material-legacy/legacy-core';
 import {MatLegacyFormFieldModule} from '@ngx-compat/material-legacy/legacy-form-field';
 import {MatLegacyInputModule} from '@ngx-compat/material-legacy/legacy-input';
@@ -15,13 +15,24 @@ class Capture implements ErrorHandler {handleError(e:unknown){errors.push(String
 @Component({selector:'lab-root',standalone:false,template:`
 <mat-calendar [startAt]="start" [minDate]="min" [maxDate]="max" [dateClass]="dateClass" [dateFilter]="filter"></mat-calendar>
 <mat-calendar id="default-calendar" [startAt]="start"></mat-calendar>
-<mat-date-range-input [rangePicker]="rangePicker" [dateFilter]="inputFilter"><input matStartDate [formControl]="rangeStart"><input matEndDate [formControl]="rangeEnd"></mat-date-range-input><mat-date-range-picker #rangePicker></mat-date-range-picker>
+<mat-date-range-input [rangePicker]="rangePicker" [dateFilter]="inputFilter"
+    [comparisonStart]="comparisonStart" [comparisonEnd]="comparisonEnd">
+  <input matStartDate [formControl]="rangeStart" aria-label="Start">
+  <input matEndDate [formControl]="rangeEnd" aria-label="End">
+</mat-date-range-input>
+<mat-date-range-picker #rangePicker [startAt]="start"></mat-date-range-picker>
+<mat-datepicker-toggle id="aria-range-toggle" [for]="rangePicker"></mat-datepicker-toggle>
 <mat-form-field><input matInput [matDatepicker]="picker" [formControl]="control" [matDatepickerFilter]="inputFilter"><mat-datepicker #picker></mat-datepicker></mat-form-field>
+<mat-datepicker-toggle id="aria-date-toggle" [for]="picker"></mat-datepicker-toggle>
+<mat-datepicker-toggle id="aria-unbound-toggle"></mat-datepicker-toggle>
 `})
 class Lab {
  rangeStart=new FormControl<Date|null>(new Date(2024,1,15)); rangeEnd=new FormControl<Date|null>(new Date(2024,1,16));
  @ViewChild(MatDatepicker) picker!:MatDatepicker<Date>; control=new FormControl<Date|null>(new Date(2024,1,15));
  @ViewChild(MatCalendar) calendar!:MatCalendar<Date>;
+ @ViewChild(MatDateRangePicker) ariaRangePicker!: MatDateRangePicker<Date>;
+ comparisonStart = new Date(2024, 1, 9);
+ comparisonEnd = new Date(2024, 1, 12);
  start=new Date(2024,1,15); min:Date|null=new Date(2024,0,1);max:Date|null=new Date(2024,2,31);
  invalidFilter=42; badClass=42;
  dateClass:MatCalendarCellClassFunction<Date>=()=>'';

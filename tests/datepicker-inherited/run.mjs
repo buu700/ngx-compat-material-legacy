@@ -72,6 +72,7 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
   await delay(100);
  } while (performance.now() < bootstrapDeadline);
  assert.ok(bootstrap.ready, 'Datepicker bootstrap did not finish: ' + JSON.stringify(bootstrap));
+ const accessibility = await evaluate(`(${observeDatepickerAccessibility.toString()})()`);
  const rows=await evaluate(`(async()=>{if(document.getElementById('bootstrap-error'))throw Error(document.getElementById('bootstrap-error').textContent);const x=window.lab, output={nonce:window.fixtureNonce,adapter:window.adapterOwned,classes:{},filters:{},navigation:{},picker:{}};const first=()=>document.querySelector('lab-root > mat-calendar');const cells=()=>Array.from(first().querySelectorAll('.mat-calendar-body-cell'));const firstCell=()=>cells()[0];const marks=()=>['mark-a','mark-b','mark-c'].map(c=>firstCell().classList.contains(c));const buttons=()=>({prev:first().querySelector('.mat-calendar-previous-button'),next:first().querySelector('.mat-calendar-next-button')});const state=(b)=>({year:x.calendar.activeDate.getFullYear(),month:x.calendar.activeDate.getMonth(),day:x.calendar.activeDate.getDate(),aria:b.getAttribute('aria-disabled'),nativeDisabled:b.disabled,focused:document.activeElement===b});
  output.early=await x.early();output.defaultFilter={count:document.querySelectorAll('#default-calendar .mat-calendar-body-cell').length,disabled:document.querySelectorAll('#default-calendar .mat-calendar-body-cell.mat-calendar-body-disabled').length};
  for(const view of ['month','year','multi-year']){x.calendar.currentView=view;x.update();output.classes[view]={};for(const [name,v] of [['string','mark-a mark-b'],['array',['mark-a','mark-b']],['set',new Set(['mark-a','mark-b'])],['object',{'mark-a':true,'mark-b':false}]]){x.setClass(v);const initial=marks();const baseClass=firstCell().classList.contains('mat-calendar-body-cell');x.setClass('mark-c');output.classes[view][name]={initial,replacement:marks(),baseClass};}}
@@ -93,6 +94,7 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  rows.navigation.keyboardPastMax=await evaluate(`(()=>{window.lab.update();return window.nav.state(window.nav.buttons().next)})()`);
  await new Promise(r=>setTimeout(r,150));
  rows.faults=await evaluate(`(async()=>{const x=window.lab,first=document.querySelector('lab-root > mat-calendar');x.setClass('wrong-class');const cell=first.querySelector('.mat-calendar-body-cell');const classes={initial:['mark-a','mark-b','mark-c'].map(c=>cell.classList.contains(c)),baseClass:cell.classList.contains('mat-calendar-body-cell')};const earlyFocus=await x.early('focus'),earlyToday=await x.early('today');x.calendar.activeDate=new Date(2024,0,15);x.update();const prev=window.nav.buttons().prev;prev.focus();prev.blur();const navigation=window.nav.state(prev);x.setFilter('function');x.inputFilter=()=>true;x.update();const filters={single:x.control.valid,rangeStart:x.rangeStart.valid,rangeEnd:x.rangeEnd.valid};return {classes,earlyFocus,earlyToday,navigation,filters}})()`);
+ rows.accessibility = accessibility;
  rows.touchStyles=await observeTouchStyles({evaluate,send});
  rows.typeNegatives=typeNegatives;rows.cleanup=await evaluate(`(async()=>{window.lab.app.components[0].destroy();await new Promise(r=>setTimeout(r,100));return {rootPresent:!!document.querySelector('lab-root'),overlayCalendars:document.querySelectorAll('.cdk-overlay-container mat-calendar').length,errors:[...window.errors]}})()`);
  return {browser,rows};},{debugPort:0,requireAnnouncedEndpoint:true});
@@ -101,6 +103,117 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  assert.deepEqual(inventory(packageRoot),before,'source package changed');assert.deepEqual(inventory(pkg),before,'tested package changed');
  const rows=resultRows.rows;writeFileSync(join(out,'result.json'),JSON.stringify({mode,package_root:packageRoot,package_inventory:before,package_inventory_sha256:hash(JSON.stringify(before)),module_sha256:before.find(([p])=>p===filename)[1],bundleInputs,tooling,...resultRows},null,2)+'\n',{flag:'wx'});
  console.log(`datepicker observations: ${mode} collected`);
+
+async function observeDatepickerAccessibility() {
+  const lab = window.lab;
+  const query = selector => document.querySelector(selector);
+  const popup = () => query('.cdk-overlay-container mat-calendar');
+
+  async function waitFor(observe, message) {
+    const deadline = performance.now() + 4000;
+    do {
+      lab.update();
+      const value = observe();
+      if (value) return value;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    } while (performance.now() < deadline);
+    throw new Error(message);
+  }
+
+  function describedDay(calendar, day) {
+    const buttons = [...calendar.querySelectorAll('button.mat-calendar-body-cell')];
+    const button = buttons.find(cell => cell.textContent.trim() === String(day));
+    if (!button) throw new Error('Missing datepicker day ' + day);
+    const read = () => {
+      const ids = (button.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+      const labels = ids.map(id => document.getElementById(id)?.textContent.trim().replace(/\s+/g, ' ') ?? null);
+      return {ids, labels};
+    };
+    return {button, read};
+  }
+
+  function withoutAttribute(element, attribute, observe) {
+    const initial = element.getAttribute(attribute);
+    element.removeAttribute(attribute);
+    try {
+      return observe();
+    } finally {
+      if (initial !== null) element.setAttribute(attribute, initial);
+    }
+  }
+
+  const button = query('#aria-date-toggle button');
+  const expanded = () => button.getAttribute('aria-expanded');
+  const toggle = {
+    initial: expanded(),
+    unbound: query('#aria-unbound-toggle button').getAttribute('aria-expanded'),
+  };
+  button.click();
+  const calendar = await waitFor(popup, 'Datepicker did not open for the bound toggle');
+  toggle.open = expanded();
+  const missingToggleState = withoutAttribute(button, 'aria-expanded', expanded);
+
+  const period = calendar.querySelector('.mat-calendar-period-button');
+  const periodLabel = () => document.getElementById(period.getAttribute('aria-describedby'));
+  const readPeriod = () => {
+    const label = periodLabel();
+    return {
+      id: label?.id ?? null,
+      live: label?.getAttribute('aria-live') ?? null,
+      buttonLive: period.getAttribute('aria-live'),
+      description: label?.textContent.trim() ?? null,
+    };
+  };
+  const before = readPeriod();
+  calendar.querySelector('.mat-calendar-next-button').click();
+  const after = await waitFor(() => {
+    const state = readPeriod();
+    return state.description !== before.description && state;
+  }, 'Datepicker month description did not change');
+  const oldLivePlacement = withoutAttribute(periodLabel(), 'aria-live', () => {
+    period.setAttribute('aria-live', 'polite');
+    try {
+      return readPeriod();
+    } finally {
+      period.removeAttribute('aria-live');
+    }
+  });
+
+  lab.picker.close();
+  await waitFor(() => !calendar.isConnected && expanded() === 'false', 'Datepicker did not clear its expanded state');
+  toggle.closed = expanded();
+
+  const rangeToggle = query('#aria-range-toggle button');
+  rangeToggle.click();
+  const comparison = await waitFor(popup, 'Date range picker did not open');
+  const start = describedDay(comparison, 15);
+  const end = describedDay(comparison, 16);
+  const comparisonStart = describedDay(comparison, 9);
+  const comparisonEnd = describedDay(comparison, 12);
+  const range = {
+    start: start.read(),
+    end: end.read(),
+    comparisonStart: comparisonStart.read(),
+    comparisonEnd: comparisonEnd.read(),
+    unrelated: describedDay(comparison, 13).read(),
+  };
+  const missingComparison = withoutAttribute(comparisonStart.button, 'aria-describedby', comparisonStart.read);
+  lab.ariaRangePicker.close();
+  await waitFor(() => !comparison.isConnected, 'Date comparison popup did not detach');
+  const normalComparisonEnd = lab.comparisonEnd;
+  lab.comparisonEnd = lab.comparisonStart;
+  lab.update();
+  rangeToggle.click();
+  const oneDay = await waitFor(popup, 'One-day comparison popup did not open');
+  range.combined = describedDay(oneDay, 9).read();
+  lab.ariaRangePicker.close();
+  await waitFor(() => !oneDay.isConnected, 'One-day comparison popup did not detach');
+  lab.comparisonEnd = normalComparisonEnd;
+  lab.update();
+
+  return {toggle, header: {before, after}, range,
+    controls: {missingToggleState, oldLivePlacement, missingComparison}};
+}
 
 async function observeTouchStyles({evaluate, send}) {
   const popup = '.cdk-overlay-container .mat-datepicker-content-touch';

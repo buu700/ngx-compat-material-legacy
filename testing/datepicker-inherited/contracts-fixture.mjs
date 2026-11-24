@@ -9,7 +9,14 @@
 // coordinator-owned producer must independently authenticate every input,
 // actual child status, fixture faults, source graph, AOT and both mode results.
 import {isDeepStrictEqual as eq} from 'node:util';
-import {CALENDAR_FOCUS_STYLE_SHA, DATEPICKER_SHAS, TOUCH_LAYOUT_SHA} from '../../scripts/datepicker-inherited-identities.mjs';
+import {
+  CALENDAR_COMPARISON_LABELS_SHA,
+  CALENDAR_FOCUS_STYLE_SHA,
+  CALENDAR_HEADER_LIVE_SHA,
+  DATEPICKER_SHAS,
+  DATEPICKER_TOGGLE_EXPANDED_SHA,
+  TOUCH_LAYOUT_SHA,
+} from '../../scripts/datepicker-inherited-identities.mjs';
 const CLASSES='0d36e863ba6752596b6cee5810b5d953d536a9a9';
 const FILTERS='2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b';
 const EARLY='5db8dca18b5967c203a5898dfa713ff03d9e7134';
@@ -71,10 +78,57 @@ function touchStyleCase(sha, styles, common) {
  };
 }
 
+function dateDescription(row, labels) {
+  return Array.isArray(row?.ids) && eq(row.labels, labels) && row.ids.length === labels.length &&
+    row.ids.every(id => typeof id === 'string' && id.length > 0) &&
+    new Set(row.ids).size === row.ids.length;
+}
+
+function accessibilityCase(sha, accessibility, common) {
+  const {toggle, header, range, controls} = accessibility ?? {};
+  if (sha === DATEPICKER_TOGGLE_EXPANDED_SHA) {
+    return {
+      baseline: Boolean(common && eq(toggle, {initial:'false', open:'true', closed:'false', unbound:null})),
+      negative: Boolean(toggle?.open === 'true' && controls?.missingToggleState === null),
+    };
+  }
+
+  if (sha === CALENDAR_HEADER_LIVE_SHA) {
+    const {before, after} = header ?? {};
+    const period = row => typeof row?.description === 'string'
+      ? row.description.trim().replace(/\s+/g, ' ').toUpperCase()
+      : null;
+    const liveLabel = row => typeof row?.id === 'string' && row.id.length > 0 &&
+      row.live === 'polite' && row.buttonLive === null;
+    const old = controls?.oldLivePlacement;
+    return {
+      baseline: Boolean(common && liveLabel(before) && liveLabel(after) && before.id === after.id &&
+        period(before) === 'FEB 2024' && period(after) === 'MAR 2024'),
+      negative: Boolean(liveLabel(after) && old?.id === after.id && old.live === null &&
+        old.buttonLive === 'polite' && period(old) === period(after)),
+    };
+  }
+
+  const {start, end, comparisonStart, comparisonEnd, unrelated, combined} = range ?? {};
+  const distinctEndpoints = [start, end, comparisonStart, comparisonEnd];
+  const comparisonStartLabel = 'Comparison range Start';
+  const comparisonEndLabel = 'Comparison range End';
+  return {
+    baseline: Boolean(common && dateDescription(start, ['Start']) && dateDescription(end, ['End']) &&
+      dateDescription(comparisonStart, [comparisonStartLabel]) && dateDescription(comparisonEnd, [comparisonEndLabel]) &&
+      new Set(distinctEndpoints.flatMap(row => row.ids)).size === 4 && dateDescription(unrelated, []) &&
+      dateDescription(combined, [comparisonStartLabel, comparisonEndLabel])),
+    negative: Boolean(dateDescription(comparisonStart, [comparisonStartLabel]) &&
+      dateDescription(controls?.missingComparison, [])),
+  };
+}
+
 export function evaluateDatepickerRows(sha,rows,nonce){
  // These are checks of raw observations, not proof of execution or origin.
  if(!DATEPICKER_SHAS.includes(sha)||!rows||!/^[a-f0-9]{32,64}$/.test(nonce)||rows.nonce!==nonce)return {baseline:false,negative:false};
  const common=rows.adapter===true&&eq(rows.errors,[])&&rows.picker?.open===true&&rows.picker?.closed===true&&rows.cleanup?.rootPresent===false&&rows.cleanup?.overlayCalendars===0&&eq(rows.cleanup?.errors,[]);
  if (sha === TOUCH_LAYOUT_SHA || sha === CALENDAR_FOCUS_STYLE_SHA) return touchStyleCase(sha, rows.touchStyles, common);
+ if (sha === CALENDAR_HEADER_LIVE_SHA || sha === CALENDAR_COMPARISON_LABELS_SHA ||
+     sha === DATEPICKER_TOGGLE_EXPANDED_SHA) return accessibilityCase(sha, rows.accessibility, common);
  return {baseline:Boolean(common&&baseline(sha,rows)),negative:Boolean(controlRejected(sha,rows.faults))};
 }

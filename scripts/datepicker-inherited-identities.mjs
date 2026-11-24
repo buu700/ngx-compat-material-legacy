@@ -13,6 +13,9 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 export const TOUCH_LAYOUT_SHA='bc7b351a4fd9354553411f5ca1f95acb7d93ec0b';
 export const CALENDAR_FOCUS_STYLE_SHA='9a247a8da23f2c9d5ed03c68d21659f814ae29c6';
+export const CALENDAR_HEADER_LIVE_SHA='b9fedfe9f900111d749262b2e25cc2fff8aac01f';
+export const CALENDAR_COMPARISON_LABELS_SHA='e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5';
+export const DATEPICKER_TOGGLE_EXPANDED_SHA='f15a9395a89b00b74a973f65f3c323d56462879a';
 const originalSubjects=Object.freeze({
  '0d36e863ba6752596b6cee5810b5d953d536a9a9':Object.freeze({parent:'dce147f6cac375983f1379a366dc40c46e8163e6',patch:'e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014',bytes:3694,case_id:'calendar-classes'}),
  '2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b':Object.freeze({parent:'c848d24dbb9bc468b47b107ae6a82ce32ded8502',patch:'19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4',bytes:9738,case_id:'nullable-filters'}),
@@ -25,6 +28,12 @@ const subjects=Object.freeze({
   patch:'5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f',bytes:788,case_id:'touch-popup-height'}),
  [CALENDAR_FOCUS_STYLE_SHA]:Object.freeze({parent:'14d896a9366bca6df253af2aade8de4c09f98ba7',
   patch:'fee6e0132af52606e244f780b5674670c9545a5bf6c102857fb90d763239bc38',bytes:491,case_id:'calendar-focus-shape'}),
+ [CALENDAR_HEADER_LIVE_SHA]:Object.freeze({parent:'c9e1d4aedd929b611b908633afac28a2bfb474d2',
+  patch:'2b86493827e8a3ca9c142153730098b214f81242e5b20b5f3cf66a3dbace577b',bytes:1421,case_id:'calendar-header-live-description'}),
+ [CALENDAR_COMPARISON_LABELS_SHA]:Object.freeze({parent:'525e7815c88101fae2dc0a66190aa7b2413db0d2',
+  patch:'b52bbd63b5aa8a293fd640b14237318191b70a3cf15a2e5188bac501d1fdc839',bytes:5508,case_id:'calendar-comparison-descriptions'}),
+ [DATEPICKER_TOGGLE_EXPANDED_SHA]:Object.freeze({parent:'bf204263c32a306b57bc031356d24e5b91b61ef4',
+  patch:'3f60d400079ecb388e96716daedbef03b3de189b3878f146963afc8ec8162efa',bytes:4134,case_id:'datepicker-toggle-expanded'}),
 });
 export const DATEPICKER_SHAS=Object.freeze(Object.keys(subjects));
 // Registry tarball SHA-512 equals the existing pnpm lockfile integrity. These
