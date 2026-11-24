@@ -273,21 +273,33 @@ class SelectDialogFiniteSourceV8:
             assert layout['release_or_audit_admission_granted'] is False and layout['g11_claim'] == 'not-passed'
             assert (layout['source_parent'], layout['source_commit'], layout['path']) == (layout_parent, layout_commit, select_path)
             assert git('rev-list', '--parents', '-n', '1', layout_commit).decode().split() == [layout_commit, layout_parent]
-            assert git('log', '--format=%H', layout_parent + '..HEAD', '--', select_path).decode().splitlines() == [layout_commit]
+            modal_parent = '997fe92d3398dfede509e385daf0deb794a33ae7'
+            modal_change = '45becbfb70ec9b599f8d2fd7e63fd25c87cec678'
+            modal_spec = 'df7fe3b9688f15b1f78ae2d62ceb70e6d2a76f4e'
+            assert git('log', '--format=%H', layout_parent + '..HEAD', '--', select_path).decode().splitlines() == [
+                modal_spec, modal_change, layout_commit]
             assert git('diff', '--name-only', '--no-renames', layout_parent, layout_commit).decode().splitlines() == [select_path]
             patch = git('diff', '--full-index', '--no-ext-diff', '--no-textconv', layout_parent, layout_commit, '--', select_path)
             assert _hash(patch) == layout['patch_sha256']
             before, after = (_historical(root, revision, select_path) for revision in (layout_parent, layout_commit))
             assert before == rendered[select_path] and _ref(select_path, before) == layout['before']
-            assert after == _physical(root, select_path) and _ref(select_path, after) == layout['after']
+            assert _ref(select_path, after) == layout['after']
+            assert _historical(root, modal_parent, select_path) == after
+            for parent, commit in ((modal_parent, modal_change), (modal_change, modal_spec)):
+                assert git('rev-list', '--parents', '-n', '1', commit).decode().split() == [commit, parent]
+            current_select = _historical(root, modal_spec, select_path)
+            current_ref = _ref(select_path, current_select)
+            assert current_ref == dict(path=select_path, bytes=240235,
+                sha256='0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03')
+            assert current_select == _physical(root, select_path)
             previous = next(row for row in effective if row['path'] == select_path)
-            intermediates.append(previous['after'])
-            previous['after'] = dict(layout['after'], git_blob=_blob(after))
-            rendered[select_path] = after
+            intermediates.extend([previous['after'], layout['after']])
+            previous['after'] = dict(current_ref, git_blob=_blob(current_select))
+            rendered[select_path] = current_select
             helper_path = 'scripts/select-positioning-test-source-successor.mjs'
             helper = _ref(helper_path, _physical(root, helper_path))
             assert (helper['sha256'], helper['bytes']) == (
-                '9f1d89fb314e6e38ea7c6962a14e1406990afef6e8a78c1a06396cfb5a8a5400', 3248)
+                '7b3fe5ee8ebe8f536f970661d656d13870c8f225c962006f7df8034e2ead3599', 3366)
             bound.extend([helper, _ref(packet_path, packet_bytes)])
         dialog_path = TESTS[1]
         dialog_commit = '028e2e0476d38b714d5b12fd691bc195aa41476d'

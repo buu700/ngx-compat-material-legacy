@@ -185,7 +185,7 @@ class CurrentSassSource:
                 assert _ref(after['path'], current(after['path'])) == after
                 toolchain_inputs[before['path']] = row
         Product = (_verified_helper(root,'scripts/select_dialog_finite_source_successor_v8.py',
-                    'f5aceec2d9a22cb812167bc147f41ca55824429be495af7da217a513ff1eb438','SelectDialogFiniteSourceV8')
+                    'ac1bd6eb7ddab76faa89ba3f4ae30405c858bd1b4759534477ddc8f0eceee613','SelectDialogFiniteSourceV8')
                    if initial_line=='main' else SelectDialogFiniteSourceV4)
         product = Product(root, read=read, line=initial_line)
         Focus = (_verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v7.py', '2e85e1ed1379da5c89dd0ab356505e38d7225e950566eee839e8395276a0f718', 'DialogFocusFiniteSourceV7') if initial_line=='main' else _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py', '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5'))
@@ -286,7 +286,7 @@ class CurrentSassSource:
             js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
             assert _ref(SOURCE_JS['path'], js_source) == js_ref
-            js_ref = dict(path=SOURCE_JS['path'], sha256='d541d97e46a1d44a3c2f861e049a1f40c1d188d92af7a076158a7460b68bc1fe', bytes=36060)
+            js_ref = dict(path=SOURCE_JS['path'], sha256='7824fe75d658af981dca9d2c81dcd3c49ba25e6a782ce95764fb4a0fbb00ff21', bytes=36060)
         member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA

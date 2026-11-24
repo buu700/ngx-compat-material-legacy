@@ -11,6 +11,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
+import {currentSelectModalTestSource} from './current-historical-spec-inventory.mjs';
 import {mainSelectPositioningTestSource} from './select-positioning-test-source-successor.mjs';
 
 const SELF = 'scripts/select-dialog-finite-source-v8.mjs';
@@ -184,10 +185,10 @@ export function selectDialogFiniteSuccessor({root, read, line}) {
     const {transition,refs} = positioning;
     const previous = effective.find(row => row.path === transition.path);
     assert.deepEqual(ref(transition.path,rendered.get(transition.path)),transition.before);
-    const current = physical(transition.path);
-    assert.deepEqual(ref(transition.path,current),transition.after);
-    intermediates.push(previous.after);
-    previous.after = {...transition.after,git_blob:blob(current)};
+    const {before, current, ref: currentRef} = currentSelectModalTestSource({physical, git: args => git(...args)});
+    assert.deepEqual(ref(transition.path,before),transition.after);
+    intermediates.push(previous.after,transition.after);
+    previous.after = {...currentRef,git_blob:blob(current)};
     rendered.set(transition.path,current);
     bound.push(...refs.filter(row=>row.path!==transition.path));
   }
