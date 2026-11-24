@@ -398,6 +398,8 @@ class CurrentSassToolReferences:
                 sha256='1aa39614e076b1c8b00096aa5d6d810ea873f98704457c398d24aedd4306837b',bytes=2031)
             focus_traps_owner_ref = dict(path='compatibility/rc/main-current-focus-traps-owner-v1.json',
                 sha256='302c5119b2258f31bce78e7d1bb3da571f1a438f7a09acc9d1aec97395736ef3',bytes=1226)
+            source_metadata_budget_ref = dict(path='compatibility/rc/main-current-source-metadata-budget-readers-v1.json',
+                sha256='a5d6f333eef6f0fd89d135c7b5e3d4817570cf56f659ab5a435ab449da98803d',bytes=1582)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -904,6 +906,9 @@ class CurrentSassToolReferences:
                 ]),
                 (focus_traps_owner_ref,'main current focus-trap inventory owner transition',[
                  ['scripts/current-inventory-source-subject.mjs'],
+                ]),
+                (source_metadata_budget_ref,'main current source metadata timeout transition',[
+                 ['scripts/check-source-contract-regressions.py','scripts/checker-reference-proposal.mjs'],
                 ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
