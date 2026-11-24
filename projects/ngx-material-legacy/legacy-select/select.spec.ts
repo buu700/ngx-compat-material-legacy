@@ -126,6 +126,11 @@ describe('MatSelect', () => {
 
     it('keeps an interrupted exit attached and detaches only after a completed close', fakeAsync(() => {
       const fixture = TestBed.createComponent(BasicSelect);
+      const modal = document.createElement('div');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-owns', 'consumer-reference');
+      modal.append(fixture.nativeElement);
+      overlayContainerElement.append(modal);
       fixture.detectChanges();
       const select = fixture.componentInstance.select;
       const host = fixture.nativeElement.querySelector('mat-select') as HTMLElement;
@@ -138,6 +143,12 @@ describe('MatSelect', () => {
       fixture.detectChanges();
       expect(overlay.overlayRef.hasAttached()).toBe(true);
       const panel = overlayContainerElement.querySelector('.mat-select-panel')!;
+      const originalPanelId = panel.id;
+      expect(modal.getAttribute('aria-owns')).toBe(`consumer-reference ${originalPanelId}`);
+      select.id = 'changed-select-id';
+      fixture.detectChanges();
+      expect(panel.id).toBe('changed-select-id-panel');
+      expect(modal.getAttribute('aria-owns')).toBe('consumer-reference changed-select-id-panel');
       const modified = dispatchKeyboardEvent(host, 'keydown', ESCAPE, undefined, {alt: true});
       expect(modified.defaultPrevented).toBe(false);
       expect(select.panelOpen).toBe(true);
@@ -147,6 +158,7 @@ describe('MatSelect', () => {
       expect(escape.defaultPrevented).toBe(true);
       expect(select.panelOpen).toBe(false);
       expect(overlay.overlayRef.hasAttached()).toBe(true);
+      expect(modal.getAttribute('aria-owns')).toBe('consumer-reference changed-select-id-panel');
       select.open();
       fixture.detectChanges();
       tick(250);
@@ -154,17 +166,21 @@ describe('MatSelect', () => {
       expect(select.panelOpen).toBe(true);
       expect(overlay.overlayRef.hasAttached()).toBe(true);
       expect(panel.isConnected).toBe(true);
+      expect(modal.getAttribute('aria-owns')).toBe('consumer-reference changed-select-id-panel');
       dispatchKeyboardEvent(host, 'keydown', ESCAPE);
       fixture.detectChanges();
       tick(250);
       fixture.detectChanges();
       expect(select.panelOpen).toBe(false);
       expect(overlay.overlayRef.hasAttached()).toBe(false);
+      expect(modal.getAttribute('aria-owns')).toBe('consumer-reference');
       select.open();
       fixture.detectChanges();
       expect(overlay.overlayRef.hasAttached()).toBe(true);
+      expect(modal.getAttribute('aria-owns')).toBe('consumer-reference changed-select-id-panel');
       fixture.destroy();
       flush();
+      expect(modal.getAttribute('aria-owns')).toBe('consumer-reference');
     }));
 
     it('handles synchronous destruction by the touched callback during Escape', fakeAsync(() => {
@@ -215,6 +231,10 @@ describe('MatSelect', () => {
 
     it('closes once on backdrop or Escape and reopens after each close', fakeAsync(() => {
       const fixture = TestBed.createComponent(BasicSelect);
+      const modal = document.createElement('div');
+      modal.setAttribute('aria-modal', 'true');
+      modal.append(fixture.nativeElement);
+      overlayContainerElement.append(modal);
       fixture.detectChanges();
       const select = fixture.componentInstance.select;
       const host = fixture.nativeElement.querySelector('mat-select') as HTMLElement;
@@ -224,12 +244,14 @@ describe('MatSelect', () => {
       fixture.detectChanges();
       flush();
       fixture.detectChanges();
+      expect(modal.getAttribute('aria-owns')).toBe(`${select.id}-panel`);
       (overlayContainerElement.querySelector('.cdk-overlay-backdrop') as HTMLElement).click();
       fixture.detectChanges();
       flush();
       fixture.detectChanges();
       expect(select.panelOpen).toBe(false);
       expect(overlayContainerElement.querySelector('.mat-select-panel')).toBeNull();
+      expect(modal.hasAttribute('aria-owns')).toBe(false);
       select.open();
       fixture.detectChanges();
       flush();
@@ -242,6 +264,7 @@ describe('MatSelect', () => {
       fixture.detectChanges();
       expect(select.panelOpen).toBe(false);
       expect(overlayContainerElement.querySelector('.mat-select-panel')).toBeNull();
+      expect(modal.hasAttribute('aria-owns')).toBe(false);
       expect(events).toEqual([true, false, true, false]);
       fixture.destroy();
     }));

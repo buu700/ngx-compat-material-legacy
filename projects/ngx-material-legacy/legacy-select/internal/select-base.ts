@@ -466,7 +466,12 @@ export abstract class _MatSelectBase<C>
     return this._id;
   }
   set id(value: string) {
-    this._id = value || this._uid;
+    const id = value || this._uid;
+    const changed = this._id !== id;
+    this._id = id;
+    if (changed && this._trackedModal) {
+      this._applyModalPanelOwnership();
+    }
     this.stateChanges.next();
   }
   private _id: string;
@@ -704,7 +709,7 @@ export abstract class _MatSelectBase<C>
    * inside an aria-modal, we apply aria-owns to the parent modal with the `id` of the options
    * panel. Track the modal we have changed so we can undo the changes on destroy.
    */
-  private _trackedModal: Element | null = null;
+  private _trackedModal: {element: Element; panelId: string} | null = null;
 
   /**
    * If the autocomplete trigger is inside of an `aria-modal` element, connect
@@ -736,32 +741,23 @@ export abstract class _MatSelectBase<C>
       'body > .cdk-overlay-container [aria-modal="true"]',
     );
 
+    this._clearFromModal();
     if (!modal) {
-      // Most commonly, the autocomplete trigger is not inside a modal.
       return;
     }
 
     const panelId = `${this.id}-panel`;
-
-    if (this._trackedModal) {
-      removeAriaReferencedId(this._trackedModal, 'aria-owns', panelId);
-    }
-
     addAriaReferencedId(modal, 'aria-owns', panelId);
-    this._trackedModal = modal;
+    this._trackedModal = {element: modal, panelId};
   }
 
   /** Clears the reference to the listbox overlay element from the modal it was added to. */
   private _clearFromModal() {
-    if (!this._trackedModal) {
-      // Most commonly, the autocomplete trigger is not used inside a modal.
-      return;
+    const tracked = this._trackedModal;
+    if (tracked) {
+      this._trackedModal = null;
+      removeAriaReferencedId(tracked.element, 'aria-owns', tracked.panelId);
     }
-
-    const panelId = `${this.id}-panel`;
-
-    removeAriaReferencedId(this._trackedModal, 'aria-owns', panelId);
-    this._trackedModal = null;
   }
 
   /** Closes the overlay panel and focuses the host element. */
@@ -839,6 +835,7 @@ export abstract class _MatSelectBase<C>
     this._cancelExit();
     this._panelExiting = false;
     this._overlayAttached = false;
+    this._clearFromModal();
     this._changeDetectorRef.markForCheck();
     if (!this._motionDestroyed && sequence === this._motionSequence && !this._panelOpen) {
       this._panelDoneAnimatingStream.next('void');
