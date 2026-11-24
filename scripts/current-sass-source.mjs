@@ -17,7 +17,7 @@ import {selectDialogFiniteSuccessor} from './select-dialog-finite-source-success
 import {selectDialogFiniteSuccessor as selectDialogV6,selectDialogFiniteLoadedImage as selectV6Image} from './select-dialog-finite-source-v6.mjs';
 import {dialogFocusFiniteSourceSuccessor} from './dialog-focus-finite-source-successor.mjs';
 import {selectDialogFiniteSuccessor as selectDialogV8,selectDialogFiniteLoadedImage as selectV8Image} from './select-dialog-finite-source-v8.mjs';
-import {dialogFocusFiniteSourceSuccessor as dialogFocusV6,dialogFocusFiniteLoadedImage as focusV6Image} from './dialog-focus-finite-source-v6.mjs';
+import {dialogFocusFiniteSourceSuccessor as dialogFocusV7,dialogFocusFiniteLoadedImage as focusV7Image} from './dialog-focus-finite-source-v7.mjs';
 import {mainSassGraphSuccessor} from './main-sass-graph-successor-v2.mjs';
 
 const SELF = 'scripts/current-sass-source.mjs';
@@ -208,8 +208,8 @@ export function createCurrentSassSource({root = process.cwd(), read: providedRea
     product=selectDialogV8({root,read:productRead,line:initialLine});
   }else product=selectDialogFiniteSuccessor({root,read:productRead,line:initialLine});
   assert.equal(hash(physical(root, FOCUS_HELPER.path)), FOCUS_HELPER.sha256);
-  if(initialLine==='main')assert.deepEqual(focusV6Image,{path:'scripts/dialog-focus-finite-source-v6.mjs',sha256:'c40a155191130898771839bf761183f850d3582fa2298fe2d9b197567c672f56',bytes:13030});
-  const focus = (initialLine==='main'?dialogFocusV6:dialogFocusFiniteSourceSuccessor)({root, read: providedRead ?? (path => physical(root,path)), line: initialLine});
+  if(initialLine==='main')assert.deepEqual(focusV7Image,{path:'scripts/dialog-focus-finite-source-v7.mjs',sha256:'05f934b5309c86d25f363c7c76992df5eacc09262587910bbb108b68c2ace253',bytes:15202});
+  const focus = (initialLine==='main'?dialogFocusV7:dialogFocusFiniteSourceSuccessor)({root, read: providedRead ?? (path => physical(root,path)), line: initialLine});
   const sixth = stepperFactory(root,initialLine)({root, read: providedRead});
   for (const owner of [product, focus, sixth]) for (const ref of owner.bound) {
     if (bound.has(ref.path)) assert.deepEqual(bound.get(ref.path), ref);

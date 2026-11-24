@@ -148,12 +148,12 @@ export function historicalRepairFocusSourceOwner({root=process.cwd(),read,line}=
  let selected;
  if(line==='21.x')selected=dialogFocusFiniteSourceSuccessor({root,read:guardedRead,line});
  else {
-  const source={path:'scripts/dialog-focus-finite-source-v6.mjs',sha256:'c40a155191130898771839bf761183f850d3582fa2298fe2d9b197567c672f56',bytes:13030};
+  const source={path:'scripts/dialog-focus-finite-source-v7.mjs',sha256:'05f934b5309c86d25f363c7c76992df5eacc09262587910bbb108b68c2ace253',bytes:15202};
   const raw=physical(source.path);exact(raw,source);
-  const module=requireLocal('./dialog-focus-finite-source-v6.mjs');
+  const module=requireLocal('./dialog-focus-finite-source-v7.mjs');
   assert.ok(Object.isFrozen(module.dialogFocusFiniteLoadedImage));
   assert.deepEqual(module.dialogFocusFiniteLoadedImage,source);
-  assert.equal(hash(functionToString.call(module.dialogFocusFiniteSourceSuccessor)),'d1f0240417a224d4a35ac711fbabdfa578e497916119b42ee5b7c9ea02d5da42','unauthenticated current dialog focus source successor');
+  assert.equal(hash(functionToString.call(module.dialogFocusFiniteSourceSuccessor)),'f181e9f2e668d522b378b4253e74006b04f23a6ad9e198722efb7144a98213ae','unauthenticated current dialog focus source successor');
   selected=module.dialogFocusFiniteSourceSuccessor({root,read:guardedRead,line});
  }
  sweep();

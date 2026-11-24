@@ -188,7 +188,7 @@ class CurrentSassSource:
                     'f5aceec2d9a22cb812167bc147f41ca55824429be495af7da217a513ff1eb438','SelectDialogFiniteSourceV8')
                    if initial_line=='main' else SelectDialogFiniteSourceV4)
         product = Product(root, read=read, line=initial_line)
-        Focus = (_verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v6.py', '9fad0c4fe637b283fa7dee92335271b1e06a393573ab634995b408807e3bf45a', 'DialogFocusFiniteSourceV6') if initial_line=='main' else _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py', '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5'))
+        Focus = (_verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v7.py', '2e85e1ed1379da5c89dd0ab356505e38d7225e950566eee839e8395276a0f718', 'DialogFocusFiniteSourceV7') if initial_line=='main' else _verified_helper(root, 'scripts/dialog_focus_finite_source_successor_v5.py', '75b912981d5ea107b1b56736b26543601574cbf549bec19e667d4987afce5778', 'DialogFocusFiniteSourceV5'))
         Sixth = (_verified_helper(root, 'scripts/stepper_current_peer_source_v6.py',
                                   '3947f31b4fc9c2f129ca3492bb9c8f79ac63316ea475631f9648669014057ed1', 'StepperCurrentPeerSourceV4')
                  if initial_line == 'main' else _verified_helper(root, 'scripts/stepper_sixth_source.py',
@@ -286,7 +286,7 @@ class CurrentSassSource:
             js_source = toolchain_git('show', 'cc545f21d32707e73452ee66c0625b53b9b73515:' + SOURCE_JS['path'])
             js_ref = dict(path=SOURCE_JS['path'], sha256='ebc47e77ea43a9a857d157b27fa89288459fc7381b84204cfb2078b7c355496f', bytes=36060)
             assert _ref(SOURCE_JS['path'], js_source) == js_ref
-            js_ref = dict(path=SOURCE_JS['path'], sha256='7b1d95477400178189c14e6fd47a84dbbbfc879ba710e8a3e05be1429aaa78c4', bytes=36060)
+            js_ref = dict(path=SOURCE_JS['path'], sha256='d541d97e46a1d44a3c2f861e049a1f40c1d188d92af7a076158a7460b68bc1fe', bytes=36060)
         member(js_ref)
         raw = current(INPUTS)
         assert _hash(raw) == INPUTS_SHA
