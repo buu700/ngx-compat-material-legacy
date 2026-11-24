@@ -454,6 +454,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'79bef70310b172ea7c1ccb101e7935525d944e8dda18e42581adb30a6a27f630',bytes:1526};
   const currentScrollBidiSourceRef={path:'compatibility/rc/main-current-cdk-scroll-bidi-and-tooltip-ledger-source-v1.json',
    sha256:'92741e390fe41b3317aa49cd99f1a1d86fcdbbba068e363ca34d05a6b11f151c',bytes:1562};
+  const currentFormFieldOriginalSourceRef={path:'compatibility/rc/main-owned-form-field-original-ledger-source-v1.json',
+   sha256:'56f9e51f145354df43fc3611e6baed66743e0801009ee97ac71471300b6d6d61',bytes:1544};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1355,6 +1357,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentBootstrapSourceRef,'main current bootstrap fixture source reconciliation',[['compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json', 'scripts/bootstrap-stability-evidence.mjs', 'tests/bootstrap_current_source_binding_probe.mjs']]],
    [currentMaterialSpecsRef,'main current Material test fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentScrollBidiSourceRef,'main current CDK scrolling, bidi and Tooltip source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentFormFieldOriginalSourceRef,'main original Form Field source decisions',[['compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1362,6 +1365,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json',
    'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
    'tests/bootstrap_current_source_binding_probe.mjs',
    'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
