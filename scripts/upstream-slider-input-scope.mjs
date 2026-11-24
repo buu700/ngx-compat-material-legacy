@@ -115,11 +115,38 @@ export function reviewSliderInputScope(readMember, productPaths, line) {
     source_only: true, iOS_or_native_or_packed_execution: false, g11_claim: 'not-passed'};
 }
 
+export const MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION = {
+  path: 'compatibility/rc/main-current-slider-source-continuation-v3.json',
+  sha256: '69d0c05e49d584017bd97a26ed3037b32866f33e1b5d2bfc3c667acc4336e707',
+  bytes: 2035,
+};
+
+export function assertReviewedSliderInputSource(expected, actual, read, line) {
+  const before = expected.product_source_population_sha256;
+  const after = actual.product_source_population_sha256;
+  assert.deepEqual({...actual, product_source_population_sha256: before}, expected);
+  if (before === after) return;
+
+  assert.equal(line, 'main');
+  const ref = MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION;
+  const raw = read(ref.path);
+  assert.equal(raw.length, ref.bytes);
+  assert.equal(hash(raw), ref.sha256);
+  const continuation = JSON.parse(raw);
+  assert.deepEqual(continuation.source_population, {before, after, members: actual.product_source_files});
+  for (const {path, after: member} of continuation.changes) {
+    const source = read(path);
+    assert.equal(source.length, member.bytes);
+    assert.equal(hash(source), member.sha256);
+  }
+}
+
 export function sliderInputScopeEvidenceOk(body, entry, readMember, productPaths, line) {
   try {
     assert.equal(body.role, SLIDER_INPUT_ROLE); assert.equal(body.line, line);
     assert.deepEqual(body.reviews.map(r => r.sha), SLIDER_INPUT_SHAS);
-    const actual = reviewSliderInputScope(readMember, productPaths, line); assert.deepEqual(body.source_scope, actual);
+    const actual = reviewSliderInputScope(readMember, productPaths, line);
+    assertReviewedSliderInputSource(body.source_scope, actual, readMember, line);
     const index = SLIDER_INPUT_SHAS.indexOf(entry.sha); assert.ok(index >= 0);
     const review = body.reviews[index], patch = actual.reviews[index];
     assert.equal(review.sha, entry.sha); assert.equal(review.diff_sha256, patch.diff_sha256);

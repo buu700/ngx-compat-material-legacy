@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {gunzipSync} from 'node:zlib';
-import {analyzeSliderInputSubjects, reviewSliderInputScope} from './upstream-slider-input-scope.mjs';
+import {analyzeSliderInputSubjects, assertReviewedSliderInputSource, reviewSliderInputScope} from './upstream-slider-input-scope.mjs';
 
 const ts = createRequire(import.meta.url)('typescript');
 const hash = raw => createHash('sha256').update(raw).digest('hex');
@@ -136,7 +136,9 @@ export function sliderThumbDestroyEvidenceOk(body, entry, readMember, productPat
     assert.equal(body.role, SLIDER_THUMB_DESTROY_ROLE); assert.equal(body.status, 'reviewed'); assert.equal(body.line, line);
     assert.equal(body.g11_claim, 'not-passed');
     assert.equal(body.diff_sha256, patchHash); assert.equal(hash(body.diff), patchHash);
-    assert.deepEqual(body.source_scope, reviewSliderThumbDestroyScope(readMember, productPaths, line));
+    const actual = reviewSliderThumbDestroyScope(readMember, productPaths, line);
+    assertReviewedSliderInputSource(body.source_scope.retained_architecture, actual.retained_architecture, readMember, line);
+    assert.deepEqual({...actual, retained_architecture: body.source_scope.retained_architecture}, body.source_scope);
     assert.deepEqual(entry.files, paths); assert.deepEqual(body.paths, paths);
     assert.deepEqual(body.hunk_reviews.map(row => [row.path, row.hunk]), [[paths[0], 1], [paths[0], 2], [paths[1], 1]]);
     assert.ok(body.hunk_reviews.every(row => typeof row.decision === 'string' && row.decision.length > 50));

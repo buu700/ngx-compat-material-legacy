@@ -11,7 +11,7 @@ import {createHash} from 'node:crypto';
 import {assertQualifiedProductSourcePopulation} from './tab-adapter-product-inventory-context.mjs';
 import {createRequire} from 'node:module';
 import {gunzipSync} from 'node:zlib';
-import {analyzeSliderInputSubjects} from './upstream-slider-input-scope.mjs';
+import {analyzeSliderInputSubjects, MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION} from './upstream-slider-input-scope.mjs';
 const ts = createRequire(import.meta.url)('typescript');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const gitHash = (kind, value) => createHash('sha1').update(`${kind} ${Buffer.byteLength(value)}\0`).update(value).digest('hex');
@@ -244,6 +244,7 @@ function matchesCurrentMainSliderScope(read, line, count, digest) {
   const continuations = [
     {path: 'compatibility/rc/main-current-slider-source-continuation-v1.json', sha256: '4e6a993386aad4c9cd5fce814fd17384415be6e9ad115f63852e7e03346fa965', bytes: 3805},
     {path: 'compatibility/rc/main-current-slider-source-continuation-v2.json', sha256: 'fc17d87fc445bda3b828e0ab0dcbe2c100969d3ea7ec49daf9fd57b6e6c92200', bytes: 3363},
+    MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION,
   ];
   let previous;
   let population = context.product_source_population_sha256;
