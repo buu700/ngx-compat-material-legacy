@@ -1,0 +1,112 @@
+{
+  "sha": "20ac2b2bd8bf551c6efccd149c21280df18cc31b",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Moves three native M2 pseudo-checkbox disabled colors to 38 percent of the system on-surface color. The owned legacy pseudo-checkbox mixin keeps its established light and dark disabled palette, including the rule consumed by legacy List options. The changed native map is outside the legacy pseudo-checkbox implementation.",
+  "diff_sha256": "a43873637b48ad7ca5cfe2e351e85c2c4512546562305cbebfae549a28f7e359",
+  "diff": "diff --git a/src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss b/src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss\nindex 8c35cfea31c640d916b9909d78d3011171713dea..7d40a631cbe7693e75ae51786443eb9c18a6872f 100644\n--- a/src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss\n+++ b/src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss\n@@ -1,6 +1,4 @@\n-@use '../../theming/inspection';\n @use 'sass:map';\n-@use 'sass:meta';\n @use '../../tokens/m2-utils';\n @use '../../tokens/m3-utils';\n \n@@ -15,12 +13,6 @@\n \n // Tokens that can be configured through Angular Material's color theming API.\n @function private-get-color-palette-color-tokens($theme, $color-variant) {\n-  // TODO: Use system colors instead of checking theme type\n-  $is-dark: false;\n-  @if (meta.type-of($theme) == map and map.get($theme, color)) {\n-    $is-dark: inspection.get-theme-type($theme) == dark;\n-  }\n-  $disabled-color: if($is-dark, #686868, #b0b0b0);\n   $system: m2-utils.get-system($theme);\n   $system: m3-utils.replace-colors-with-variant($system, secondary, $color-variant);\n \n@@ -29,9 +21,12 @@\n     pseudo-checkbox-full-selected-checkmark-color: map.get($system, background),\n     pseudo-checkbox-full-unselected-icon-color: map.get($system, on-surface-variant),\n     pseudo-checkbox-full-disabled-selected-checkmark-color: map.get($system, background),\n-    pseudo-checkbox-full-disabled-unselected-icon-color: $disabled-color,\n-    pseudo-checkbox-full-disabled-selected-icon-color: $disabled-color,\n+    pseudo-checkbox-full-disabled-unselected-icon-color:\n+        m3-utils.color-with-opacity(map.get($system, on-surface), 38%),\n+    pseudo-checkbox-full-disabled-selected-icon-color:\n+        m3-utils.color-with-opacity(map.get($system, on-surface), 38%),\n     pseudo-checkbox-minimal-selected-checkmark-color: map.get($system, secondary),\n-    pseudo-checkbox-minimal-disabled-selected-checkmark-color: $disabled-color,\n+    pseudo-checkbox-minimal-disabled-selected-checkmark-color:\n+        m3-utils.color-with-opacity(map.get($system, on-surface), 38%),\n   );\n }\n",
+  "upstream_parent": "8860e65171f085c805cd0e353d3d2e35ff857e64",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss",
+        "sha256": "f370f28fea519ec000046a0a62bd874f431148c26175eceee96643f4541653a7",
+        "bytes": 1497,
+        "oid": "8c35cfea31c640d916b9909d78d3011171713dea",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss",
+        "sha256": "914b7d99df6ce16def7094103d6ae6a26c2ad12ab7188663b2d0df8bfdd974d5",
+        "bytes": 1355,
+        "oid": "7d40a631cbe7693e75ae51786443eb9c18a6872f",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "20ac2b2bd8bf551c6efccd149c21280df18cc31b",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/core): improve disabled psuedo checkbox contrast (#31464)",
+    "files": [
+      "src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss"
+    ],
+    "diff_sha256": "76efabfb9d8d245bba214ec4b1ce60485d265f2cd383f7fc4491471141cfed8e",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/20ac2b2bd8bf551c6efccd149c21280df18cc31b.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/core/selection/pseudo-checkbox/_m2-pseudo-checkbox.scss changes `@use '../../theming/inspection';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+        "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+        "bytes": 603
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/selection/pseudo-checkbox/_pseudo-checkbox-theme.scss",
+        "sha256": "033dfde139e2a0e6129c54910544db5783127325ecdcc7e6bbf4e7653a7fde64",
+        "bytes": 3407
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-list/_list-theme.scss",
+        "sha256": "f77bb9e621f938d24bdfdbb70f6a135164e24997acfa729bce4933cbe92f8d93",
+        "bytes": 3792
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "a43873637b48ad7ca5cfe2e351e85c2c4512546562305cbebfae549a28f7e359",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Moves three native M2 pseudo-checkbox disabled colors to 38 percent of the system on-surface color. The owned legacy pseudo-checkbox mixin keeps its established light and dark disabled palette, including the rule consumed by legacy List options. The changed native map is outside the legacy pseudo-checkbox implementation."
+  },
+  "g11_claim": "not-passed"
+}

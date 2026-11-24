@@ -1,0 +1,112 @@
+{
+  "sha": "3f7d2778fb0cae09a49802102ad6c994984ddb93",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Changes native Material 3 Radio variant handling to deep-remove the unselected icon key. The legacy Radio theme and retained MDC Material 2 helper are separate Sass programs. Native Material 3 key removal stays with the installed peer.",
+  "diff_sha256": "bfd0116300bccb2501f391f6c8415be4136c296fca2fc60e8891993d87ba9f79",
+  "diff": "diff --git a/src/material/radio/_m3-radio.scss b/src/material/radio/_m3-radio.scss\nindex 814ada004e1a524f37676cc3ba691d2d3be39e33..fa317bb3ed5c737c290ba4a72791138d8e562978 100644\n--- a/src/material/radio/_m3-radio.scss\n+++ b/src/material/radio/_m3-radio.scss\n@@ -47,7 +47,7 @@\n   // Temporary removal where color variants previously did not include the\n   // unselected icon color. Remove this and approve internal screenshot changes.\n   @if $color-variant {\n-    $tokens: map.remove($tokens, color, radio-unselected-icon-color);\n+    $tokens: map.deep-remove($tokens, color, radio-unselected-icon-color);\n   }\n \n   @return $tokens;\n",
+  "upstream_parent": "9ce023d9771b07229df59c6aa360ae0462980b60",
+  "upstream_file_images": [
+    {
+      "path": "src/material/radio/_m3-radio.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/radio/_m3-radio.scss",
+        "sha256": "5632a2fed1b7d5cec484bd1273ba6d69503a5faea19db6382cf04cfa5f131c53",
+        "bytes": 2740,
+        "oid": "814ada004e1a524f37676cc3ba691d2d3be39e33",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/radio/_m3-radio.scss",
+        "sha256": "b2b5a30b9c2e66705d5500c00f5bb99d8fd75f812adfc4c944099c0ce33e0445",
+        "bytes": 2745,
+        "oid": "fa317bb3ed5c737c290ba4a72791138d8e562978",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "3f7d2778fb0cae09a49802102ad6c994984ddb93",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/radio): color tokens excluded when passing in variant (#31321)",
+    "files": [
+      "src/material/radio/_m3-radio.scss"
+    ],
+    "diff_sha256": "78bcde436a7a235dd4c832b86dd7191f99bc1489f54e8ec26f211bd843fedc8d",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3f7d2778fb0cae09a49802102ad6c994984ddb93.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/radio/_m3-radio.scss changes `$tokens: map.remove($tokens, color, radio-unselected-icon-color);`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+        "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+        "bytes": 6022
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-radio/_radio-theme.scss",
+        "sha256": "30ba737c4ff96a975884ed4ea574577d45de8a887c79e7c4319cdd11eed50387",
+        "bytes": 3393
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+        "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+        "bytes": 3104
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "bfd0116300bccb2501f391f6c8415be4136c296fca2fc60e8891993d87ba9f79",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Changes native Material 3 Radio variant handling to deep-remove the unselected icon key. The legacy Radio theme and retained MDC Material 2 helper are separate Sass programs. Native Material 3 key removal stays with the installed peer."
+  },
+  "g11_claim": "not-passed"
+}

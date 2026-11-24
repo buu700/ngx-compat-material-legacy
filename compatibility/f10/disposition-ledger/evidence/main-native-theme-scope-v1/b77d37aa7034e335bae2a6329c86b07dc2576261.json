@@ -1,0 +1,112 @@
+{
+  "sha": "b77d37aa7034e335bae2a6329c86b07dc2576261",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Restores a pointer-transparent selected or focused MDC List item pseudo-element for the native structure. The owned legacy item uses historical .mat-list-item and .mat-list-option selectors and its concrete ripple element. The upstream MDC structural file is outside the legacy List dependency graph.",
+  "diff_sha256": "3a0dff37f311c6a144ea404abe2157ad1648280a67018d460f1620dfb094535e",
+  "diff": "diff --git a/src/material/list/_list-inherited-structure.scss b/src/material/list/_list-inherited-structure.scss\nindex 44b4b67c228c8ff11745450a21485e643892a446..427febfec4b4583cb0f49c94a746662085a0b3ba 100644\n--- a/src/material/list/_list-inherited-structure.scss\n+++ b/src/material/list/_list-inherited-structure.scss\n@@ -92,6 +92,20 @@\n         margin-top: 16px;\n       }\n     }\n+\n+    // Not used in Material, but some internal tests seem to depend on it.\n+    &.mdc-list-item--selected::before,\n+    &.mdc-list-item--selected:focus::before,\n+    &:not(.mdc-list-item--selected):focus::before {\n+      position: absolute;\n+      box-sizing: border-box;\n+      width: 100%;\n+      height: 100%;\n+      top: 0;\n+      left: 0;\n+      content: '';\n+      pointer-events: none;\n+    }\n   }\n \n   a.mdc-list-item {\n",
+  "upstream_parent": "fead293e907f40a37e478779c6b0b3b50992262b",
+  "upstream_file_images": [
+    {
+      "path": "src/material/list/_list-inherited-structure.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/list/_list-inherited-structure.scss",
+        "sha256": "7ffcc534d1b2259ee4c795501ca36aa24f0428a25b3292998ea79bf182adb9d1",
+        "bytes": 13246,
+        "oid": "44b4b67c228c8ff11745450a21485e643892a446",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/list/_list-inherited-structure.scss",
+        "sha256": "4fb51f9a90540f1784417bb5a4016afb43c710e01aed0d94bfc6a94b447ba345",
+        "bytes": 13635,
+        "oid": "427febfec4b4583cb0f49c94a746662085a0b3ba",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "b77d37aa7034e335bae2a6329c86b07dc2576261",
+    "bucket": "needs-triage",
+    "subject": "refactor(material/list): restore before pseudo element (#29719)",
+    "files": [
+      "src/material/list/_list-inherited-structure.scss"
+    ],
+    "diff_sha256": "97fc8e7eb67395d59d36bffd1dce1e7ca697fda73ea08942a3f67873fc19bd48",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b77d37aa7034e335bae2a6329c86b07dc2576261.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/list/_list-inherited-structure.scss changes `&.mdc-list-item--selected::before,`. That line is not in the legacy sources. @angular/material/list is exercised by projects/ngx-material-legacy/legacy-list/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/list imported by projects/ngx-material-legacy/legacy-list/public-api.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+        "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+        "bytes": 603
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-list/list.scss",
+        "sha256": "c3c4e1ee2d36547d323c661dd2737e65d5150d414223e75a620a389a7a0b8168",
+        "bytes": 8834
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-list/_list-theme.scss",
+        "sha256": "f77bb9e621f938d24bdfdbb70f6a135164e24997acfa729bce4933cbe92f8d93",
+        "bytes": 3792
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "3a0dff37f311c6a144ea404abe2157ad1648280a67018d460f1620dfb094535e",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Restores a pointer-transparent selected or focused MDC List item pseudo-element for the native structure. The owned legacy item uses historical .mat-list-item and .mat-list-option selectors and its concrete ripple element. The upstream MDC structural file is outside the legacy List dependency graph."
+  },
+  "g11_claim": "not-passed"
+}

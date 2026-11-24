@@ -1,0 +1,112 @@
+{
+  "sha": "f6e85844a0f5c033763b30276bf5525e8330417a",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Resets will-change on the native MDC floating label and wrapper to avoid extra compositing layers. The owned legacy Form Field has separate label and wrapper classes and position rules. The public companion state-color bridge leaves native structural CSS to the installed peer.",
+  "diff_sha256": "638ef42f9b8c0280daf26d1e006a78800361f92f9e5549657f8972afe84301b2",
+  "diff": "diff --git a/src/material/form-field/_mdc-text-field-structure-overrides.scss b/src/material/form-field/_mdc-text-field-structure-overrides.scss\nindex fcd1ad5f4f7a1949d7171d120cd9323ba77f11c1..94609c8dccdabd473ec54378e15778050909f9b4 100644\n--- a/src/material/form-field/_mdc-text-field-structure-overrides.scss\n+++ b/src/material/form-field/_mdc-text-field-structure-overrides.scss\n@@ -4,6 +4,14 @@\n @use '../core/tokens/token-utils';\n @use '../core/style/vendor-prefixes';\n \n+// TODO(b/263527625): should be removed when this is addressed on the MDC side.\n+// MDC sets a will-change on this element, because of the animation. This can cause\n+// scrolling performance degradation on pages with a lot of form fields so we reset it.\n+// The animation is on a `transform` which is hardware-accelerated already.\n+// This flag is used to re-add the `will-change` internally since removing it causes a\n+// lot of screenshot diffs.\n+$_enable-form-field-will-change-reset: true;\n+\n // Mixin that can be included to override the default MDC text-field\n // styles to fit our needs. See individual comments for context on why\n // certain MDC styles need to be modified.\n@@ -36,6 +44,10 @@\n     // and makes migration from the legacy form-field easier for tests that were depending on\n     // clicking the label to focus the input.\n     pointer-events: all;\n+\n+    @if ($_enable-form-field-will-change-reset) {\n+      will-change: auto;\n+    }\n   }\n \n   .mat-mdc-form-field:not(.mat-form-field-disabled) .mat-mdc-floating-label.mdc-floating-label {\n@@ -68,6 +80,10 @@\n   .mat-mdc-text-field-wrapper {\n     height: auto;\n     flex: auto;\n+\n+    @if ($_enable-form-field-will-change-reset) {\n+      will-change: auto;\n+    }\n   }\n \n   // The icon prefix/suffix is closer to the edge of the form-field than the infix is in a\n",
+  "upstream_parent": "76b4ea1190d3e7fa42c3dc60794f6e9d457bcb9a",
+  "upstream_file_images": [
+    {
+      "path": "src/material/form-field/_mdc-text-field-structure-overrides.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/form-field/_mdc-text-field-structure-overrides.scss",
+        "sha256": "34077aaf51be6b1a0a821ac953fc0192efcf9448512f58e867b30f5eff7e177d",
+        "bytes": 9416,
+        "oid": "fcd1ad5f4f7a1949d7171d120cd9323ba77f11c1",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/form-field/_mdc-text-field-structure-overrides.scss",
+        "sha256": "0b2c45fe2653acaa4d1ef99c5c62798d3d32a78f1c72f5889fce792088f5ba01",
+        "bytes": 10069,
+        "oid": "94609c8dccdabd473ec54378e15778050909f9b4",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "f6e85844a0f5c033763b30276bf5525e8330417a",
+    "bucket": "needs-triage",
+    "subject": "perf(material/form-field): resolve scrolling performance issues (#27251)",
+    "files": [
+      "src/material/form-field/_mdc-text-field-structure-overrides.scss"
+    ],
+    "diff_sha256": "5a39f595486b19dfb2a4793f98b855769541d83f93691e2b74149fbd3b97ed82",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f6e85844a0f5c033763b30276bf5525e8330417a.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/form-field/_mdc-text-field-structure-overrides.scss changes `$_enable-form-field-will-change-reset: true;`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field-input.scss",
+        "sha256": "8dc187ec61b21252220ef168712485166447e1f09f44120151a01da85dfe28fa",
+        "bytes": 7432
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+        "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+        "bytes": 8224
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+        "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+        "bytes": 2505
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "638ef42f9b8c0280daf26d1e006a78800361f92f9e5549657f8972afe84301b2",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Resets will-change on the native MDC floating label and wrapper to avoid extra compositing layers. The owned legacy Form Field has separate label and wrapper classes and position rules. The public companion state-color bridge leaves native structural CSS to the installed peer."
+  },
+  "g11_claim": "not-passed"
+}

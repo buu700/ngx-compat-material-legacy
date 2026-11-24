@@ -1,0 +1,107 @@
+{
+  "sha": "7bb0a82a434c40d01a0d1aa35bcddaa3f725eccb",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Removes the native M2 Snack Bar special-case primary hue calculation in favor of inverse-primary. The owned legacy theme retains the historical action color and selector. The native CSS custom property token is provided by peer theming, not by a copied native token file.",
+  "diff_sha256": "a0cf9e754d5ccea4744ab781705c6b2be7302ad7a3395af383c2058e93ca341f",
+  "diff": "diff --git a/src/material/snack-bar/_m2-snack-bar.scss b/src/material/snack-bar/_m2-snack-bar.scss\nindex e65c58565d779fa1402d8867082dbb2c68cd54ec..63bfa6058dcd0d917ff148c05d61118882dac11c 100644\n--- a/src/material/snack-bar/_m2-snack-bar.scss\n+++ b/src/material/snack-bar/_m2-snack-bar.scss\n@@ -1,22 +1,9 @@\n-@use '../core/theming/inspection';\n @use '../core/tokens/m2-utils';\n @use 'sass:map';\n-@use 'sass:meta';\n \n @function get-tokens($theme) {\n   $system: m2-utils.get-system($theme);\n \n-  // TODO: Use system colors instead of checking theme type and using primary hues\n-  $snack-bar-button-color: map.get($system, inverse-primary);\n-  @if (meta.type-of($theme) == map and map.get($theme, color)) {\n-    $is-dark: inspection.get-theme-type($theme) == dark;\n-    $snack-bar-button-color: if(\n-        $is-dark,\n-        inspection.get-theme-color($theme, primary, 500),\n-        inspection.get-theme-color($theme, primary, 100)\n-    );\n-  }\n-\n   @return (\n     base: (\n       snack-bar-container-shape: 4px,\n@@ -24,7 +11,7 @@\n     color: (\n       snack-bar-container-color: map.get($system, inverse-surface),\n       snack-bar-supporting-text-color: map.get($system, inverse-on-surface),\n-      snack-bar-button-color: $snack-bar-button-color\n+      snack-bar-button-color: map.get($system, inverse-primary)\n     ),\n     typography: (\n       snack-bar-supporting-text-font: map.get($system, body-medium-font),\n",
+  "upstream_parent": "20ac2b2bd8bf551c6efccd149c21280df18cc31b",
+  "upstream_file_images": [
+    {
+      "path": "src/material/snack-bar/_m2-snack-bar.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/snack-bar/_m2-snack-bar.scss",
+        "sha256": "cf972f9f1173654afca661a403875e2b393760015deb9160eaa4c8cc7279de5d",
+        "bytes": 1271,
+        "oid": "e65c58565d779fa1402d8867082dbb2c68cd54ec",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/snack-bar/_m2-snack-bar.scss",
+        "sha256": "3b357afc1196495b1cb1ab4a4b66b5b3df2b173aff250bea3c1b3178f66ce174",
+        "bytes": 783,
+        "oid": "63bfa6058dcd0d917ff148c05d61118882dac11c",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "7bb0a82a434c40d01a0d1aa35bcddaa3f725eccb",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/snack-bar): use inverse primary for button color (#31465)",
+    "files": [
+      "src/material/snack-bar/_m2-snack-bar.scss"
+    ],
+    "diff_sha256": "4dc3e1c8f61644be0107cf180f2001a770b8ab0c55ba2623cd0a227f0c8f35ef",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7bb0a82a434c40d01a0d1aa35bcddaa3f725eccb.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/snack-bar/_m2-snack-bar.scss changes `@use '../core/theming/inspection';`. That line is not in the legacy sources. @angular/material/snack-bar is exercised by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/snack-bar imported by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-snack-bar/_snack-bar-theme.scss",
+        "sha256": "fe3d16c42f28230628478c600dde9f3acedc0cb96a34301f501d6cfa8fb15cc7",
+        "bytes": 2541
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-snack-bar/_snack-bar-theme.scss",
+        "sha256": "b9a6613433a84b02035c6252dd226d31cc74eb71c5dcb68ce76e012579a848bf",
+        "bytes": 2506
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "a0cf9e754d5ccea4744ab781705c6b2be7302ad7a3395af383c2058e93ca341f",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Removes the native M2 Snack Bar special-case primary hue calculation in favor of inverse-primary. The owned legacy theme retains the historical action color and selector. The native CSS custom property token is provided by peer theming, not by a copied native token file."
+  },
+  "g11_claim": "not-passed"
+}

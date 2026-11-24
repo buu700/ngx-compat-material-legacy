@@ -1,0 +1,107 @@
+{
+  "sha": "28f2763f96427239514b03a87ad6543c7bf1ce98",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Splits native M2 hover, focus and selected layer colors according to system opacity roles. The owned legacy Option theme continues to use its historical palette and background rules; the changed native color token map is supplied by the installed peer.",
+  "diff_sha256": "1adf37750ae40871a5a119d9b6b91da4acf7b89f09d5a582781a6c7081038915",
+  "diff": "diff --git a/src/material/core/option/_m2-option.scss b/src/material/core/option/_m2-option.scss\nindex 8ebb4265531b401a44beab061da96e8fb8376bbe..c39fef5a140de93ee3db950d57d58ae70f24d53f 100644\n--- a/src/material/core/option/_m2-option.scss\n+++ b/src/material/core/option/_m2-option.scss\n@@ -12,17 +12,18 @@\n // Tokens that can be configured through Angular Material's color theming API.\n @function get-color-tokens($theme, $color-variant) {\n   $is-dark: inspection.get-theme-type($theme) == dark;\n-  $active-state-layer-color: inspection.get-theme-color($theme, foreground, base,\n-    if($is-dark, 0.08, 0.04));\n   $system: m2-utils.get-system($theme);\n   $system: m3-utils.replace-colors-with-variant($system, primary, $color-variant);\n \n   @return (\n     option-selected-state-label-text-color: map.get($system, primary),\n     option-label-text-color: inspection.get-theme-color($theme, system, on-surface),\n-    option-hover-state-layer-color: $active-state-layer-color,\n-    option-focus-state-layer-color: $active-state-layer-color,\n-    option-selected-state-layer-color: $active-state-layer-color,\n+    option-hover-state-layer-color: m3-utils.color-with-opacity(\n+        map.get($system, on-surface), map.get($system, hover-state-layer-opacity)),\n+    option-focus-state-layer-color: m3-utils.color-with-opacity(\n+        map.get($system, on-surface), map.get($system, focus-state-layer-opacity)),\n+    option-selected-state-layer-color: m3-utils.color-with-opacity(\n+        map.get($system, on-surface), map.get($system, pressed-state-layer-opacity)),\n   );\n }\n \n",
+  "upstream_parent": "0f26b91425b5b7f34fdabf877e0f84929a6c8032",
+  "upstream_file_images": [
+    {
+      "path": "src/material/core/option/_m2-option.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/core/option/_m2-option.scss",
+        "sha256": "03416bab82231a01efd7abcab426783663f214cff1a998dc1d74624c9c1ad5c2",
+        "bytes": 1829,
+        "oid": "8ebb4265531b401a44beab061da96e8fb8376bbe",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/core/option/_m2-option.scss",
+        "sha256": "660c6e41a0882a31c24c426c8ed7c7af4af54f54c6073d872c51a20379800718",
+        "bytes": 1976,
+        "oid": "c39fef5a140de93ee3db950d57d58ae70f24d53f",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "28f2763f96427239514b03a87ad6543c7bf1ce98",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/core): update tokens to system colors (#31281)",
+    "files": [
+      "src/material/core/option/_m2-option.scss"
+    ],
+    "diff_sha256": "31316fa5b6dcc37cd4c69032f63f35fef4c2f4c409adb9d327231642299ed1dc",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/28f2763f96427239514b03a87ad6543c7bf1ce98.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/core/option/_m2-option.scss changes `$active-state-layer-color: inspection.get-theme-color($theme, foreground, base,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-core/option/option.scss",
+        "sha256": "04b18cbb5bc0113ff8983ba97b37d35e10a3e47000cb59e940718345efd75680",
+        "bytes": 2917
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-core/option/_option-theme.scss",
+        "sha256": "5936d345e3c7004fce80de9f1ce3787edd892cebfc7464a1b3ae567cafc09d31",
+        "bytes": 2945
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "1adf37750ae40871a5a119d9b6b91da4acf7b89f09d5a582781a6c7081038915",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Splits native M2 hover, focus and selected layer colors according to system opacity roles. The owned legacy Option theme continues to use its historical palette and background rules; the changed native color token map is supplied by the installed peer."
+  },
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,112 @@
+{
+  "sha": "9a96db32338dc13407b58ebb29de0a67db34cc52",
+  "status": "reviewed",
+  "line": "main",
+  "final_disposition": "not-applicable",
+  "review_depth": "individual-compatibility",
+  "affected_branches": [
+    "main"
+  ],
+  "decision": "Removes an internal build-only hardcoded color path in native M2 Select token generation. The owned legacy Select uses its own historical foreground, background and disabled rules. Its own Sass files have no private-is-internal-build switch or native M2 Select token import.",
+  "diff_sha256": "0080a3c8e0ad80939b5809ccf20850deae05f77af1f4ea08cf7ebe10d4844cc4",
+  "diff": "diff --git a/src/material/select/_m2-select.scss b/src/material/select/_m2-select.scss\nindex e25e44b77aa0fe9e9ef241e71eebb020cbc479aa..18f1b9e2e6eb191c07f5c91a5a69c47328259e2d 100644\n--- a/src/material/select/_m2-select.scss\n+++ b/src/material/select/_m2-select.scss\n@@ -1,5 +1,4 @@\n @use 'sass:map';\n-@use '../core/tokens/m2-utils';\n @use '../core/theming/inspection';\n @use '../core/theming/theming';\n @use '../core/style/elevation';\n@@ -16,16 +15,9 @@\n // Tokens that can be configured through Angular Material's color theming API.\n @function get-color-tokens($theme, $palette-name: primary) {\n   $is-dark: inspection.get-theme-type($theme) == dark;\n-\n-  // Ideally we would derive all values directly from the theme, but it causes a lot of regressions\n-  // internally. For now we fall back to the old hardcoded behavior only for internal apps.\n-  $on-surface: if($is-dark, #fff, #000);\n-  $text-color-base: if(m2-utils.$private-is-internal-build, $on-surface,\n-    inspection.get-theme-color($theme, foreground, text, 1));\n-  $disabled-text-color-base: if(m2-utils.$private-is-internal-build, $on-surface,\n-    inspection.get-theme-color($theme, foreground, disabled-text, 1));\n-  $icon-color-base: if(m2-utils.$private-is-internal-build, $on-surface,\n-    inspection.get-theme-color($theme, foreground, base));\n+  $text-color-base: inspection.get-theme-color($theme, foreground, text, 1);\n+  $disabled-text-color-base: inspection.get-theme-color($theme, foreground, disabled-text, 1);\n+  $icon-color-base: inspection.get-theme-color($theme, foreground, base);\n \n   @return (\n     select-panel-background-color: inspection.get-theme-color($theme, system, surface),\n",
+  "upstream_parent": "aa195ca5439b17c559a0d950a9461fa739f57699",
+  "upstream_file_images": [
+    {
+      "path": "src/material/select/_m2-select.scss",
+      "status": "M",
+      "before": {
+        "path": "src/material/select/_m2-select.scss",
+        "sha256": "a12cdec2bef2385550df9078d88f3c86e116683a8bb2c84fba4a2e5c456b3d27",
+        "bytes": 3156,
+        "oid": "e25e44b77aa0fe9e9ef241e71eebb020cbc479aa",
+        "mode": "100644"
+      },
+      "after": {
+        "path": "src/material/select/_m2-select.scss",
+        "sha256": "6f9b2448e8d1da7f015623a660c3144d8010861d22a459a5758fddf2b11f4eff",
+        "bytes": 2716,
+        "oid": "18f1b9e2e6eb191c07f5c91a5a69c47328259e2d",
+        "mode": "100644"
+      }
+    }
+  ],
+  "source_checkpoint": "15e2b8577bfe70a9ce8426b6d00804c127e57a22",
+  "previous_ledger_row": {
+    "sha": "9a96db32338dc13407b58ebb29de0a67db34cc52",
+    "bucket": "behavior-semantic",
+    "subject": "fix(material/select): remove internal-only M2 styles (#31022)",
+    "files": [
+      "src/material/select/_m2-select.scss"
+    ],
+    "diff_sha256": "6d2fc4ce9d1429fb0c3f6eefb9fb0c41c9b461f4a8b4d5a3f1b2ea9263862494",
+    "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9a96db32338dc13407b58ebb29de0a67db34cc52.json",
+    "batch_id": "unread-seed-content-review-2026-10-02",
+    "recorded_at_utc": "2026-10-02T18:49:16Z",
+    "g11_claim": "not-passed",
+    "final_disposition": "inherited",
+    "read_note_disposition": "inherited",
+    "reason": "The diff in src/material/select/_m2-select.scss changes `@use '../core/tokens/m2-utils';`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+    "peer_floor": {
+      "package": "@angular/material",
+      "installed": "22.1.7",
+      "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+      "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+    }
+  },
+  "packed_archive": {
+    "identity": {
+      "path": "candidate.tgz",
+      "sha256": "fe315f02396be246764ff31b6fcb8c15434e89ad52e9818dfd4f63386e3c05ad",
+      "bytes": 1167394
+    },
+    "regular_members": 550,
+    "exact_upstream_after_images_present": 0
+  },
+  "archived_sass_context": {
+    "source_commit": "350cd67ccc32902f6dc4a3944ee8264fb1492c8d",
+    "stage_report_sha256": "b50eaf7cb3bdfc2adb7a5e4b324a7c6337e1db47f07de7b5597c1b8c045a0ade",
+    "passed": 1318,
+    "qualifies_current_source": false
+  },
+  "individual_proof": {
+    "proof_kind": "individual-source-scope",
+    "source_conclusion_only": true,
+    "execution_claim": "not-claimed",
+    "source_evidence": [
+      {
+        "path": "projects/ngx-material-legacy/_index.scss",
+        "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+        "bytes": 14151
+      },
+      {
+        "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+        "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+        "bytes": 6064
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+        "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+        "bytes": 24061
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_select.scss",
+        "sha256": "07bb24fba4b7487228a9fd03cc40298ffa5a050630dbc45ed23d23deecb261ff",
+        "bytes": 2918
+      },
+      {
+        "path": "projects/ngx-material-legacy/styles/legacy-select/_select-theme.scss",
+        "sha256": "42f5d0d0aa21b2034cee66aa1b022ffd7b6d7f17ad7f636bc2490cd4ccbdccc8",
+        "bytes": 3365
+      }
+    ],
+    "source_evidence_scope": "current",
+    "diff_sha256": "0080a3c8e0ad80939b5809ccf20850deae05f77af1f4ea08cf7ebe10d4844cc4",
+    "review_depth": "individual-compatibility",
+    "affected_branches": [
+      "main"
+    ],
+    "decision": "Removes an internal build-only hardcoded color path in native M2 Select token generation. The owned legacy Select uses its own historical foreground, background and disabled rules. Its own Sass files have no private-is-internal-build switch or native M2 Select token import."
+  },
+  "g11_claim": "not-passed"
+}
