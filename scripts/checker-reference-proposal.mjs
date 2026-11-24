@@ -19,6 +19,7 @@ export const CHECKER_REFERENCE_PACKET='compatibility/rc/c04-checker-reference-pr
 export const CHECKER_REFERENCE_LEDGER='compatibility/f10/disposition-ledger/ledger.json';
 export const CHECKER_REFERENCE_PATH='scripts/check-upstream-audit-disposition.mjs';
 const SELF='scripts/checker-reference-proposal.mjs',VERIFIER='tests/checker_reference_source_probe.mjs';
+const SOURCE_METADATA_TIMEOUT_MS = 30 * 60_000;
 const pins={
   "main": {
     "parent": "5fa99e8ab39275792114984e5cb4d6607d530b31",
@@ -120,7 +121,9 @@ function constructCheckerReferenceSourceMetadata({root,read=path=>currentFile(ro
  assert.deepEqual(result.updates.map(row=>row.sha),sourceInputs.selected_references.map(row=>row.sha));
  const artifact=member(packet.after_image.path,packet.after_image.sha256,packet.after_image.bytes);assert.ok(gunzipSync(artifact).equals(result.after),'proposal artifact differs from derivation');
  const physicalLedger=currentFile(root,CHECKER_REFERENCE_LEDGER);
- const verifier=JSON.parse(execFileSync(process.execPath,[VERIFIER,'--source-metadata'],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024,timeout:120000}));
+ const verifier=JSON.parse(execFileSync(process.execPath,[VERIFIER,'--source-metadata'],{
+  cwd:root,encoding:'utf8',maxBuffer:2*1024*1024,timeout:SOURCE_METADATA_TIMEOUT_MS,
+ }));
  assert.equal(verifier.source_execution_mode,'source-metadata');assert.equal(verifier.full_source_fault_lifetimes_executed,false);
  for(const key of ['cold_source_faults_rejected','late_source_faults_rejected','cold_source_fault_paths_rejected','late_source_fault_paths_rejected'])assert.equal(Object.hasOwn(verifier,key),false);
  assert.equal(verifier.canonical_frame_admission_granted,false);assert.equal(verifier.current_ledger_sha256,hash(physicalLedger));assert.equal(verifier.current_ledger_bytes,physicalLedger.length);

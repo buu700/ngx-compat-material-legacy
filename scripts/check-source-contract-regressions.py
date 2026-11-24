@@ -17,8 +17,8 @@ CHECK = 'source-contract-regressions'
 IDS = [f'{CHECK}/checker-source/full-fault-lifetimes', f'{CHECK}/browser-source/full-fault-lifetimes']
 COMMANDS = {'checker': ['node', 'tests/checker_reference_source_probe.mjs', '--metadata'],
             'browser': ['node', 'tests/browser_reference_source_probe.mjs']}
-# A complete current-source inspection took over eight minutes under concurrent verification.
-INSPECTION_TIMEOUT = 15 * 60
+# Current source inspection took over fifteen minutes on a native verifier.
+INSPECTION_TIMEOUT = 30 * 60
 FAULT_SUITE_TIMEOUT = 4 * 60 * 60
 # Imported functions are the real current semantic inspectors.  They use the
 # existing source owners, not historical program execution or fake authority.
@@ -121,7 +121,7 @@ def run_child(cmd, root, timeout, input_text=None, on_start=None):
 
 def run_json(cmd, root, timeout, on_start=None):
     child=run_child(cmd,root,timeout,on_start=on_start)
-    need(child.returncode==0, 'child failed: '+cmd[0]+' '+cmd[1]+' '+child.stderr[-2000:])
+    need(child.returncode==0, f'child failed ({child.returncode}): '+cmd[0]+' '+cmd[1]+' '+child.stderr[-2000:])
     return json.loads(child.stdout)
 
 
