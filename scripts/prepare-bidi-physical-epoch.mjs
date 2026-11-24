@@ -127,6 +127,18 @@ export function bidiProductSuccessors() {
    before:{sha256:'07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a'},
    after:{sha256:'c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d'},
   },
+  {
+   path:'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts',
+   commits:['e66e6ea437df774b07051f6636155e41fdea8679'],
+   before:{sha256:'1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e'},
+   after:{sha256:'9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8'},
+  },
+  {
+   path:'projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts',
+   commits:['e66e6ea437df774b07051f6636155e41fdea8679'],
+   before:{sha256:'c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1'},
+   after:{sha256:'f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f'},
+  },
  ];
  for(const {path,commits,before,after} of changes) {
   assert.equal(git('log','--reverse','--format=%H',retainedEpoch+'..HEAD','--',path).toString().trim(),commits.join('\n'));
