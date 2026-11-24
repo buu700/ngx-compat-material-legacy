@@ -66,7 +66,7 @@ if (endDate != null) {
 
 ### Observable data in an OnPush table
 
-With an `OnPush` host, a legacy table that receives an observable directly as its data source can show stale cells when `trackBy` reuses a row for a replacement record. Import Angular's `AsyncPipe`, bind `[dataSource]="rows$ | async"`, and emit a new array when row values change. This keeps row tracking and lets the pipe mark the host for change detection. See [Angular's table issue](https://github.com/angular/components/issues/24483) and [the upstream revert](https://github.com/angular/components/pull/31716).
+With an `OnPush` host, a legacy table that receives an observable directly as its data source can show stale cells when `trackBy` reuses a row for a replacement record. Import Angular's `AsyncPipe`, bind `[dataSource]="(rows$ | async) ?? []"`, and emit a new array when row values change. The pipe marks the host for change detection, and the fallback supplies an empty array before the first emission. See [Angular's table issue](https://github.com/angular/components/issues/24483) and [the upstream revert](https://github.com/angular/components/pull/31716).
 
 Support only version combinations published in the tested matrix once that matrix exists. Build success alone is not visual parity. Contributions require preserved tests, provenance and explicit API/CSS exception review. No guaranteed response time or enterprise support is implied. See `CONTRIBUTING.md`, `SECURITY.md`, and `AGENTS.md`.
 
