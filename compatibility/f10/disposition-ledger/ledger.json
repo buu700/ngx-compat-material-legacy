@@ -78923,13 +78923,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test: fix failing test",
       "final_disposition": "not-applicable",
-      "reason": "The complete original keyboard-dispatcher patch changes two private test spy expectations: addEventListener capture false becomes undefined, and removeEventListener gains explicit undefined options. It changes no dispatcher implementation or public API. Owned autocomplete/menu/dialog code reaches keyboard events through public CDK overlay APIs, so the dependency is reachable; it is not an absent-package exclusion. The owned package defines no OverlayKeyboardDispatcher fork or matching listener-spy spec. Keep its current public overlay subscriptions and real teardown/keyboard obligations. Do not copy an upstream private spy-arity expectation into product code or claim inherited listener behavior from this test-only patch.",
-      "read_note_disposition": "individual complete-original source conclusion; no public peer behavior/floor or full-G11 admission",
+      "reason": "The original CDK spec changes the keyboard listener add expectation from false to undefined and requires a third undefined argument for remove. The retained Tooltip test exercises real events across overlays and the owned trigger uses the public keydownEvents stream. The historical roster contains no CDK dispatcher spy fixture. Main has no test assertion to update from this private spec change.",
+      "read_note_disposition": "Individual original-spec and current retained-roster source review.",
       "files": [
         "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/spec-peer-test-9cd1d30839a737c2fc929f32e20242f180bc3828.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:25:11Z",
       "g11_claim": "not-passed",
       "patch_sha256": "31792f03cb94ebdb410d2cf5998db37023fc348b30aea0878001c227eaa78cbd",
       "affected_branches": [
@@ -78939,72 +78939,47 @@
       "review_depth": "individual-compatibility",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e",
+            "bytes": 20145
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642",
+            "bytes": 12819
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "6aafdf1fcb3ea8dc9dddb2411e1ee6530b22d6286593c99b2e7087b76f4026ce",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete original keyboard-dispatcher patch changes two private test spy expectations: addEventListener capture false becomes undefined, and removeEventListener gains explicit undefined options. It changes no dispatcher implementation or public API. Owned autocomplete/menu/dialog code reaches keyboard events through public CDK overlay APIs, so the dependency is reachable; it is not an absent-package exclusion. The owned package defines no OverlayKeyboardDispatcher fork or matching listener-spy spec. Keep its current public overlay subscriptions and real teardown/keyboard obligations. Do not copy an upstream private spy-arity expectation into product code or claim inherited listener behavior from this test-only patch.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/spec-peer-test-source-review.mjs",
-            "sha256": "3e71112f2dc68f77880715fe5ceac2bd1bb134093a347e8632086155d95450d1"
-          },
-          {
-            "path": "tests/spec_peer_test_source_probe.mjs",
-            "sha256": "362179f5138e299c5c38a819ace034ac2155c94e0d581d1c20812e2c0b3441ce"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-subjects.json.gz",
-            "sha256": "23ca9d18b86e2d40c4c0fd953ff55b26383de028ab17023eac5b07e1ad8ba71f"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-acquisition.json.gz",
-            "sha256": "e69744b2ab59336779d5189bc865bc19d63641a0fa71d5d0da9d9def85bbaeae"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-controls.json",
-            "sha256": "4f0735fbdcb2568310ae32ac318d4de7080e4c613a7cf678ec864330ce981be3"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-review.json",
-            "sha256": "360eca8ee166009b69483f1e476686bcb34bb16037b10f26fd94bbcb99d73044"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
-            "sha256": "948fd1d57f52e617eca301b693261127e42b3e4d23d0db8b2a3e2f012db0a85d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-form-field/internal/after-form-field-render.ts",
-            "sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "f61e8eab5779d3e745b075308331394f56b6b75d6cb73a43d14acf0c836dbdad"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-list-harness.spec.ts",
-            "sha256": "167fc9336006c449744495f8b63214da56ae0bd64d269cdbb6c7dc0cc4ed3bf3"
-          },
-          {
-            "path": "projects/ngx-material-legacy/package.json",
-            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
-          }
-        ],
-        "actual_Angular_browser_native_packed_or_floor_qualified": false
+        "decision": "The original CDK spec changes the keyboard listener add expectation from false to undefined and requires a third undefined argument for remove. The retained Tooltip test exercises real events across overlays and the owned trigger uses the public keydownEvents stream. The historical roster contains no CDK dispatcher spy fixture. Main has no test assertion to update from this private spec change."
       },
       "source_check": "Both exact spy argument edits are confined to the same listener registration/disposal test. The listener event name and function matchers remain; the expectations distinguish omitted, false and explicit undefined arguments. The complete remaining test file is exact. This patch provides no runtime dispatch, event-capture or teardown execution evidence for either supported peer.",
       "source_conclusion_only": true,
@@ -79395,13 +79370,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(cdk/overlay): change how renders are counted in test (#30712)",
       "final_disposition": "do-not-adopt",
-      "reason": "The complete four-hunk outside-pointer test patch replaces an afterRender hook counter with a nested Counter component whose interpolated method increments a variable, then resets the baseline and changes expected counts1/2/2/2 to0/1/1/1. These are different observations, not a type-only or equivalent rendering proof. In particular the final expectation still requires no additional count after the subscribed click, despite the case title mentioning change detection. The owned tooltip uses public outsidePointerEvents, while owned form-field/render helpers have their own stable public afterEveryRender/afterNextRender subscriptions and cleanup. No removed afterRender import or dispatcher fork exists in the owned source. Retain those lifecycle protocols and actual runtime obligations; do not replace them with the private upstream test counter or infer a production fix.",
-      "read_note_disposition": "individual complete-original source conclusion; no public peer behavior/floor or full-G11 admission",
+      "reason": "The original CDK spec replaces a global afterRender count with a component interpolation counter and resets the count baseline. Those observations are different measures of rendering. The retained Tooltip outside-pointer case checks real dispatch and the owned form-field render helper has its own afterEveryRender protocol. The historical roster contains no CDK outside-click counter fixture.",
+      "read_note_disposition": "Individual original-spec and current retained-roster source review.",
       "files": [
         "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/spec-peer-test-d69de974a469d6ad5a3a81f60bbee54f88d0ffff.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:25:11Z",
       "g11_claim": "not-passed",
       "patch_sha256": "4f651db913ef6d2898a15443cb115e94ecd6ad598473d8007e5aa4af33f1076a",
       "affected_branches": [
@@ -79411,72 +79386,52 @@
       "review_depth": "individual-compatibility",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e",
+            "bytes": 20145
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642",
+            "bytes": 12819
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4",
+            "bytes": 62969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/internal/after-form-field-render.ts",
+            "sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a",
+            "bytes": 1201
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "170459b243fb50fe6083de264838f56dd47b874ddfe084eb2bfcb2436e2dd828",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete four-hunk outside-pointer test patch replaces an afterRender hook counter with a nested Counter component whose interpolated method increments a variable, then resets the baseline and changes expected counts1/2/2/2 to0/1/1/1. These are different observations, not a type-only or equivalent rendering proof. In particular the final expectation still requires no additional count after the subscribed click, despite the case title mentioning change detection. The owned tooltip uses public outsidePointerEvents, while owned form-field/render helpers have their own stable public afterEveryRender/afterNextRender subscriptions and cleanup. No removed afterRender import or dispatcher fork exists in the owned source. Retain those lifecycle protocols and actual runtime obligations; do not replace them with the private upstream test counter or infer a production fix.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/spec-peer-test-source-review.mjs",
-            "sha256": "3e71112f2dc68f77880715fe5ceac2bd1bb134093a347e8632086155d95450d1"
-          },
-          {
-            "path": "tests/spec_peer_test_source_probe.mjs",
-            "sha256": "362179f5138e299c5c38a819ace034ac2155c94e0d581d1c20812e2c0b3441ce"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-subjects.json.gz",
-            "sha256": "23ca9d18b86e2d40c4c0fd953ff55b26383de028ab17023eac5b07e1ad8ba71f"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-acquisition.json.gz",
-            "sha256": "e69744b2ab59336779d5189bc865bc19d63641a0fa71d5d0da9d9def85bbaeae"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-controls.json",
-            "sha256": "4f0735fbdcb2568310ae32ac318d4de7080e4c613a7cf678ec864330ce981be3"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-review.json",
-            "sha256": "360eca8ee166009b69483f1e476686bcb34bb16037b10f26fd94bbcb99d73044"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
-            "sha256": "948fd1d57f52e617eca301b693261127e42b3e4d23d0db8b2a3e2f012db0a85d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-form-field/internal/after-form-field-render.ts",
-            "sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "f61e8eab5779d3e745b075308331394f56b6b75d6cb73a43d14acf0c836dbdad"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-list-harness.spec.ts",
-            "sha256": "167fc9336006c449744495f8b63214da56ae0bd64d269cdbb6c7dc0cc4ed3bf3"
-          },
-          {
-            "path": "projects/ngx-material-legacy/package.json",
-            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
-          }
-        ],
-        "actual_Angular_browser_native_packed_or_floor_qualified": false
+        "decision": "The original CDK spec replaces a global afterRender count with a component interpolation counter and resets the count baseline. Those observations are different measures of rendering. The retained Tooltip outside-pointer case checks real dispatch and the owned form-field render helper has its own afterEveryRender protocol. The historical roster contains no CDK outside-click counter fixture."
       },
       "source_check": "The first hunk removes the afterRender import and reorders existing public Component/ApplicationRef, RxJS and portal/overlay imports. That test-import change does not authorize importing a compatibility-only hook or changing owned afterEveryRender lifecycle subscriptions. The second hunk replaces TestBed.runInInjectionContext plus afterRender with a local Counter component and TestBed.createComponent. The observer now measures interpolation calls, not the previous application render hook. Do not assert cross-observer equivalence from its variable name. The third hunk resets renders to0 after stability and changes the baseline assertion from1 to0. This is an explicit expectation/baseline change, not an unchanged semantic oracle. The fourth hunk changes all three subsequent expectations2 to1, including the subscribed outside-pointer click. The full case still attaches/registers the overlay, performs both outside clicks and subscribes once. It does not require a final increment and does not establish actual owned change-detection behavior. Keep the public consumer and lifecycle checks separate.",
       "source_conclusion_only": true,
@@ -82815,13 +82770,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(cdk/scrolling): Change test spying on tick (#31247)",
       "final_disposition": "do-not-adopt",
-      "reason": "The complete two-hunk viewport patch removes ApplicationRef test setup and changes the regression from no global tick without viewChange listeners to no viewChange.next emission without listeners. It also renames that case. Event emission and application change detection are distinct contracts; passing the new expectation would not prove the old one. The owned table tests use the stable public CdkVirtualScrollViewport and CDK_VIRTUAL_SCROLL_VIEWPORT token in a consumer fixture; no viewport or virtual-for implementation is owned. Retain that fixture and its row/layout/injection checks. Do not import the modern private virtualForOf instrumentation or treat the replaced assertion as evidence that current public peer rendering is compatible. Actual artifact/browser/floor checks remain required.",
-      "read_note_disposition": "individual complete-original source conclusion; no public peer behavior/floor or full-G11 admission",
+      "reason": "The original CDK spec substitutes absence of a private virtual-for viewChange emission for absence of an application tick when there are no listeners. The retained table viewport fixture exercises rows and the public viewport injection token. The historical roster contains no CDK viewport spec with either instrumentation. Preserve the retained table fixture and assess the public viewport separately.",
+      "read_note_disposition": "Individual original-spec and current retained-roster source review.",
       "files": [
         "src/cdk/scrolling/virtual-scroll-viewport.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/spec-peer-test-905835c0ba1cf0eb495fbab2cba0dd188f6956db.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:25:11Z",
       "g11_claim": "not-passed",
       "patch_sha256": "3336464fc54381a368e0ff9b0cb18d5822785f8159e54c5a90757a1fcd93ab7a",
       "affected_branches": [
@@ -82831,72 +82786,47 @@
       "review_depth": "individual-compatibility",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e",
+            "bytes": 20145
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642",
+            "bytes": 12819
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.spec.ts",
+            "sha256": "ed279c80cd52c3be99deeed14628870c0f7e3e00b5ab1e18079107a80148f1ca",
+            "bytes": 2806
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "43fa35df817d51643f1a1503ba36ef1e2876e48d0a17ddb6f02e4cafc7fd745f",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete two-hunk viewport patch removes ApplicationRef test setup and changes the regression from no global tick without viewChange listeners to no viewChange.next emission without listeners. It also renames that case. Event emission and application change detection are distinct contracts; passing the new expectation would not prove the old one. The owned table tests use the stable public CdkVirtualScrollViewport and CDK_VIRTUAL_SCROLL_VIEWPORT token in a consumer fixture; no viewport or virtual-for implementation is owned. Retain that fixture and its row/layout/injection checks. Do not import the modern private virtualForOf instrumentation or treat the replaced assertion as evidence that current public peer rendering is compatible. Actual artifact/browser/floor checks remain required.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/spec-peer-test-source-review.mjs",
-            "sha256": "3e71112f2dc68f77880715fe5ceac2bd1bb134093a347e8632086155d95450d1"
-          },
-          {
-            "path": "tests/spec_peer_test_source_probe.mjs",
-            "sha256": "362179f5138e299c5c38a819ace034ac2155c94e0d581d1c20812e2c0b3441ce"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-subjects.json.gz",
-            "sha256": "23ca9d18b86e2d40c4c0fd953ff55b26383de028ab17023eac5b07e1ad8ba71f"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-acquisition.json.gz",
-            "sha256": "e69744b2ab59336779d5189bc865bc19d63641a0fa71d5d0da9d9def85bbaeae"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-controls.json",
-            "sha256": "4f0735fbdcb2568310ae32ac318d4de7080e4c613a7cf678ec864330ce981be3"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-review.json",
-            "sha256": "360eca8ee166009b69483f1e476686bcb34bb16037b10f26fd94bbcb99d73044"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
-            "sha256": "948fd1d57f52e617eca301b693261127e42b3e4d23d0db8b2a3e2f012db0a85d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-form-field/internal/after-form-field-render.ts",
-            "sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "f61e8eab5779d3e745b075308331394f56b6b75d6cb73a43d14acf0c836dbdad"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-list-harness.spec.ts",
-            "sha256": "167fc9336006c449744495f8b63214da56ae0bd64d269cdbb6c7dc0cc4ed3bf3"
-          },
-          {
-            "path": "projects/ngx-material-legacy/package.json",
-            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
-          }
-        ],
-        "actual_Angular_browser_native_packed_or_floor_qualified": false
+        "decision": "The original CDK spec substitutes absence of a private virtual-for viewChange emission for absence of an application tick when there are no listeners. The retained table viewport fixture exercises rows and the public viewport injection token. The historical roster contains no CDK viewport spec with either instrumentation. Preserve the retained table fixture and assess the public viewport separately."
       },
       "source_check": "The first hunk removes only ApplicationRef from imports because the private test no longer inspects the application tick method. No production provider or public API is changed. The second hunk removes the appRef variable/beforeEach/global tick spy, adds a viewChange.next spy before initialization, renames the case and replaces its final assertion. Both versions still initialize, set ten items, mark/render/flush, scroll to index5 and trigger scrolling. The changed observation is explicitly not equivalent to global render suppression. The add-on public viewport consumer remains intact.",
       "source_conclusion_only": true,
@@ -85805,119 +85735,58 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(cdk/a11y): attempt to deflake tests (#33073)",
       "final_disposition": "do-not-adopt",
-      "reason": "The complete one-file one-hunk tree test change is a coverage contraction, not merely a deflake. It removes the default200ms debounce registration under both declared itemParameters contexts (Observable children and array children), and removes the custom300ms near-boundary assertion while widening inter-key waits1/1 to50/50 and the final wait to1.5 times the configured interval. Static registrations53 to52 pair52 retained cases;51 callbacks are unchanged and one is individually recorded with three assertions reduced to two. There is no owned legacy-tree TypeScript family: only the historical tree Sass modules are owned. Decline this private CDK test contraction; retain owned select typeahead default/custom interval and blur observations without claiming they execute or replace TreeKeyManager coverage. Current public CDK accessibility remains a reachable peer dependency; no CDK fork, invented legacy tree fixture, upstream-test absence waiver or inherited behavior pass. Actual artifact/native and supported-floor gates remain open.",
-      "read_note_disposition": "individual complete-original source conclusion; actual product/floor and G11 gates remain separate",
+      "reason": "The original CDK TreeKeyManager spec removes the default debounce registration and the custom-interval partial check. The remaining explicit interval test uses 50 ms inter-key waits and a final wait of 1.5 times the interval. The retained Select and selection-list tests exercise their own typeahead behavior. Main has no owned TypeScript tree family or retained TreeKeyManager fixture.",
+      "read_note_disposition": "Individual original-spec and current retained-roster source review.",
       "files": [
         "src/cdk/a11y/key-manager/tree-key-manager.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/spec-stability-ad5fba32ac21e4fb32ba75591dfa1273f692d58a.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:25:11Z",
       "g11_claim": "not-passed",
       "patch_sha256": "f36b1a84972e0f6d728753ef9186d9544d2bc7a1f614f8dc4ec1e603ea4ee88d",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e",
+            "bytes": 20145
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642",
+            "bytes": 12819
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "4f352fb92415fba9cc4037fbcb08609a85bb393448d73e3b22e4c2e0b78c1ae0",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete one-file one-hunk tree test change is a coverage contraction, not merely a deflake. It removes the default200ms debounce registration under both declared itemParameters contexts (Observable children and array children), and removes the custom300ms near-boundary assertion while widening inter-key waits1/1 to50/50 and the final wait to1.5 times the configured interval. Static registrations53 to52 pair52 retained cases;51 callbacks are unchanged and one is individually recorded with three assertions reduced to two. There is no owned legacy-tree TypeScript family: only the historical tree Sass modules are owned. Decline this private CDK test contraction; retain owned select typeahead default/custom interval and blur observations without claiming they execute or replace TreeKeyManager coverage. Current public CDK accessibility remains a reachable peer dependency; no CDK fork, invented legacy tree fixture, upstream-test absence waiver or inherited behavior pass. Actual artifact/native and supported-floor gates remain open.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/spec-test-environment-source-review.mjs",
-            "sha256": "372019625c8c3a2a48c1af3a12b1f4016528750835be96e3fb169e18d48aaadd"
-          },
-          {
-            "path": "scripts/spec-stability-source-review.mjs",
-            "sha256": "7a69a7fc852bbd0fa39d121f44ecbcb95fb578e07a9774d196b67acdd86b8981"
-          },
-          {
-            "path": "tests/spec_stability_source_probe.mjs",
-            "sha256": "11215d22f86336a9d9bd2f20f6f6f35ece30e64ed1228cbe37bda2a8207f8ce2"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-subjects.json.gz",
-            "sha256": "9612288e34795175517212df2ff4a9052ba0975c96166927d2cfb2c37be265a2"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-acquisition.json.gz",
-            "sha256": "706373adfb5cae2b22018979d2f9d3494af8bcf4428b442104a0a923e9514acc"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-controls.json",
-            "sha256": "551c7fdf984ec2b7812aded8b5b1c4eae26df1d3bb7fa54246732a3aaddd08a8"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-review.json.gz",
-            "sha256": "fadd4916ec34b01c85eb158af9b34b84e6d228d823f432238e1cb14afd882d00"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-python.log.gz",
-            "sha256": "04c1a725bc32b7e9b1fb9acba27cd75a34b7fbce553260125865f5d7a7291091"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-cyph-sanity.json",
-            "sha256": "77007e75d0ab7f8f70ee16f1aee7dcfd10049346073d42799857f46ee374fbb5"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "tests/spec_stability_chip_probe.mjs",
-            "sha256": "2abc2e89300ca68cf4c88e57ecc166f649db1b62203301b098473e37109bf032"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-source-chip-repair-checkpoint.json",
-            "sha256": "98afc2ceca25ccb8dbaf9737032d8ebaa8474d48538dff95129ffaa5798017c1"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-context-checkpoint.json",
-            "sha256": "0a7710d23ad4f3167f9811210197a06013e806bc343f05999a29956fbeae7c90"
-          },
-          {
-            "path": "compatibility/rc/spec-stability-replay-checkpoint.json",
-            "sha256": "3f0315ca68ff5d92e0ebf6d26c09ae9d7bc4ae14169a797072a836046861a159"
-          },
-          {
-            "path": "projects/ngx-material-legacy/package.json",
-            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
-            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
-            "sha256": "20ecc8bb27b6d305f8d51b1b8c7f2f18ddea6c93147c4b1f90c00fbb3e524fc0"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
-            "sha256": "ed4f565e8ee1b853e1f1d469468cd8db70730c7585693d654ada3f6f0cc394ba"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "f96cb38f85bcbb73138f7a2f05eb713087181ca09037a7832f1c271e2ec63a13"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
-            "sha256": "509a20c7a7600499b105c308bcd23c4dd8785b6ced438d97abcde9f246223757"
-          },
-          {
-            "path": "testing/legacy-runner/historical-inventory.json",
-            "sha256": "a6077c325b7f13e34eded6d0831f17fe880a229519d183d52de99f4924288c77"
-          }
-        ],
-        "actual_Angular_native_artifact_or_floor_qualified": false
+        "decision": "The original CDK TreeKeyManager spec removes the default debounce registration and the custom-interval partial check. The remaining explicit interval test uses 50 ms inter-key waits and a final wait of 1.5 times the interval. The retained Select and selection-list tests exercise their own typeahead behavior. Main has no owned TypeScript tree family or retained TreeKeyManager fixture."
       },
       "diff_sha256": "4f352fb92415fba9cc4037fbcb08609a85bb393448d73e3b22e4c2e0b78c1ae0",
       "review_depth": "individual-compatibility",
@@ -87058,13 +86927,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "refactor(material/divider): fix strict property initialization errors",
       "final_disposition": "not-applicable",
-      "reason": "The complete original divider patch initializes the private MatDividerTestComponent vertical and inset fields to false instead of leaving them undefined. This changes emitted runtime values and is not a type-only strictness annotation. The owned package has no such fixture. It does use the stable public MatDividerModule in its list module and MatDividerHarness in its list harness, so divider is reachable and remains subject to peer compatibility. The patch changes no divider implementation, public declaration, selector, style or Sass. Do not copy the private fixture or alter the public dependency to mirror these unrelated private defaults.",
-      "read_note_disposition": "individual complete-original source conclusion; current product and release gates remain separate",
+      "reason": "The original Material divider spec initializes its private vertical and inset fields to false. The retained list uses the public MatDividerModule and divider harness and embeds dividers in list fixtures. The historical roster contains no matching private divider fixture or initialization to update.",
+      "read_note_disposition": "Individual original-spec and current retained-roster source review.",
       "files": [
         "src/material/divider/divider.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-fixture-inventory-source-v1.json",
-      "recorded_at_utc": "2026-10-01T18:47:11Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:25:11Z",
       "g11_claim": "not-passed",
       "patch_sha256": "953bc5fd76df3654acd2a35155594ff5eb5bdd6035378dfe085afae857dae47e",
       "diff_sha256": "ccdae267f2f2c9beb78d82a2b2de1bc8acb05d340ff11485a8dfcfa4b25e099f",
@@ -87074,101 +86943,52 @@
       ],
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e",
+            "bytes": 20145
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642",
+            "bytes": 12819
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-module.ts",
+            "sha256": "572b01d580e4a9c12c72278bbe11d111faafbd6a5534c1fafec0cd77a9ab5208",
+            "bytes": 1679
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/testing/list-harness-base.ts",
+            "sha256": "c511626638a75dc4ef705e01c706765b6eb90975e42291395144de94794d468f",
+            "bytes": 6954
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/testing/shared.spec.ts",
+            "sha256": "b6f494de1dcd122bc136a930c3ed10b09c42b7366fa2ebda5319d3c53035e660",
+            "bytes": 21929
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "ccdae267f2f2c9beb78d82a2b2de1bc8acb05d340ff11485a8dfcfa4b25e099f",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete original divider patch initializes the private MatDividerTestComponent vertical and inset fields to false instead of leaving them undefined. This changes emitted runtime values and is not a type-only strictness annotation. The owned package has no such fixture. It does use the stable public MatDividerModule in its list module and MatDividerHarness in its list harness, so divider is reachable and remains subject to peer compatibility. The patch changes no divider implementation, public declaration, selector, style or Sass. Do not copy the private fixture or alter the public dependency to mirror these unrelated private defaults.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/spec-small-source-review.mjs",
-            "sha256": "a3f8c6ea65db0588648675819751fc76df41001b0ac160099b87de6ae00e3b16"
-          },
-          {
-            "path": "tests/spec_small_source_probe.mjs",
-            "sha256": "385b82de643416a5c54c82016a79367cd4b84c2f3ec548d0bdb19b2056f36f62"
-          },
-          {
-            "path": "compatibility/rc/spec-small-source-subjects.json.gz",
-            "sha256": "055c40ba3907191e258676b4ebff84ea5d233fb5c00bb877eac0f525dcf5ccfd"
-          },
-          {
-            "path": "compatibility/rc/spec-small-source-acquisition.json.gz",
-            "sha256": "f71a905296710e45c15a2e6bfb3766a741061aebb39b8d55e7aa7d48fa6a8200"
-          },
-          {
-            "path": "compatibility/rc/spec-small-fixture-prior.json.gz",
-            "sha256": "da83db9d7a07c2cc3f1dcf89a5fd312f433966b3486ceebf5b05d9d45bf1c9fc"
-          },
-          {
-            "path": "compatibility/rc/spec-small-source-controls.json",
-            "sha256": "b81aa3d32cbce32f51164dcc63776ada5c1e7e63537ae150c8693783b6d666ba"
-          },
-          {
-            "path": "compatibility/rc/spec-small-context-proof.json",
-            "sha256": "835ff94c0a8ffdd4c49f6e3816bb908c35f6464c8a5017c76b9e4fcaeca91888"
-          },
-          {
-            "path": "compatibility/rc/spec-small-context-checkpoint.json",
-            "sha256": "686dc5ec22f4fc6e2cb557c65d8c206f33ee605b30fbd87476598932322d85fa"
-          },
-          {
-            "path": "compatibility/rc/historical-source-replay-fixture-context-checkpoint.json",
-            "sha256": "c5ef2627c3f93f029af03036f3a8f9b2c9f453cdf610332ea935885f0271c4cd"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
-            "sha256": "0493c16b0d5cf24ec65916b109df2ea7823b3ab3472c2f1de4d4498fbc42108b"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
-            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-list/list-module.ts",
-            "sha256": "572b01d580e4a9c12c72278bbe11d111faafbd6a5534c1fafec0cd77a9ab5208"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-list/testing/list-harness-base.ts",
-            "sha256": "c511626638a75dc4ef705e01c706765b6eb90975e42291395144de94794d468f"
-          },
-          {
-            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
-            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863"
-          },
-          {
-            "path": "projects/ngx-material-legacy/ng-package.json",
-            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89"
-          },
-          {
-            "path": "testing/legacy-runner/adapt-spec.mjs",
-            "sha256": "668f2a08a004a9ba0b97a1738df051dcb9f81eb50a98672155c83c842b0cc6b3"
-          },
-          {
-            "path": "testing/legacy-runner/historical-inventory.json",
-            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e"
-          }
-        ],
-        "source_evidence_scope": "current",
-        "execution_claim": "not-claimed"
+        "decision": "The original Material divider spec initializes its private vertical and inset fields to false. The retained list uses the public MatDividerModule and divider harness and embeds dividers in list fixtures. The historical roster contains no matching private divider fixture or initialization to update."
       },
       "source_check": "The only hunk replaces two uninitialized boolean fields with false initializers. Complete source confirms the fixture template binds those fields; undefined-to-false is a real test input change. Current list public module/harness imports are retained and hashed in the review. Only this private upstream fixture is excluded; ordinary divider theming and public compatibility are not exempted.",
       "source_conclusion_only": true,
