@@ -395,6 +395,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   ];
   const apiDialogInertOwnerRef={path:'compatibility/rc/main-current-api-dialog-inert-owner-v1.json',
    sha256:'feb3a870776c88377515cd81d12c5e407b2889a2f74fc330d4f36a327f380b18',bytes:1085};
+  const selectModalSourceRef={path:'compatibility/rc/main-current-select-modal-ownership-source-v1.json',
+   sha256:'b98c4fe40f89e467df3ff81993a73154f3b883457a0cebbef2ba2629ac447c4b',bytes:11326};
+  const selectModalAdditions=[
+   ...[1,2,3].map(index=>'compatibility/rc/qualification/api-select-modal-ownership-v1/prior-'+index+'.gz'),
+   'compatibility/rc/qualification/api-select-modal-ownership-v1/transition.json',
+   'scripts/api-select-modal-ownership-image.mjs',
+  ];
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1160,9 +1167,20 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [apiDialogInertOwnerRef,'main current packed Dialog focus factory source transition',[
     ['scripts/api-owned-dialog-focus-context.mjs'],
    ]],
+   [selectModalSourceRef,'main current Select modal ownership verifier sources',[
+    [...selectModalAdditions,'scripts/api-combined-d70-image.mjs','scripts/api-combined-token-signatures.mjs',
+     'scripts/api-dialog-inert-focus-image.mjs','scripts/api-dialog-service-mode-context.mjs',
+     'scripts/api-focus-portal-combined-image.mjs','scripts/api-form-field-peer-state-image.mjs',
+     'scripts/api-full-combined-viewport-successor.mjs','scripts/api-owned-node-injector-context.mjs',
+     'scripts/current-historical-spec-inventory.mjs','scripts/tooltip-material16-routing-epoch.mjs'].sort(),
+    ['scripts/current-historical-spec-inventory.mjs','scripts/current-inventory-source-subject.mjs',
+     'scripts/current-tool-matrix-source.mjs','scripts/current_tool_matrix_source.py',
+     'scripts/select-positioning-test-source-successor.mjs'],
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set([
-   ...apiDialogInertAdditions,
+   ...apiDialogInertAdditions,...selectModalAdditions,
    trackByReview,trackByReadmeReview,tableDataSourceReview,
    ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
@@ -1352,7 +1370,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256, bound:packet.inventory_bound_inputs};
    }
-   if(ref===chipMatrixReadersRef || ref===dialogHistoricalRef || ref===historicalMatrixRef){
+   if(ref===chipMatrixReadersRef || ref===dialogHistoricalRef || ref===historicalMatrixRef || ref===selectModalSourceRef){
     assert.match(packet.matrix_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     formMatrixEntrypointSha=packet.matrix_js_entrypoint_sha256;
    }
@@ -1361,7 +1379,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
-    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef].includes(ref)){
+    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};

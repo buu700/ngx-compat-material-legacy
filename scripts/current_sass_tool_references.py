@@ -465,6 +465,14 @@ class CurrentSassToolReferences:
             ]
             api_dialog_inert_owner_ref = dict(path='compatibility/rc/main-current-api-dialog-inert-owner-v1.json',
                 sha256='feb3a870776c88377515cd81d12c5e407b2889a2f74fc330d4f36a327f380b18', bytes=1085)
+            select_modal_source_ref = dict(path='compatibility/rc/main-current-select-modal-ownership-source-v1.json',
+                sha256='b98c4fe40f89e467df3ff81993a73154f3b883457a0cebbef2ba2629ac447c4b', bytes=11326)
+            select_modal_additions = [
+                *('compatibility/rc/qualification/api-select-modal-ownership-v1/prior-' + str(index) + '.gz'
+                  for index in (1, 2, 3)),
+                'compatibility/rc/qualification/api-select-modal-ownership-v1/transition.json',
+                'scripts/api-select-modal-ownership-image.mjs',
+            ]
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1236,9 +1244,21 @@ class CurrentSassToolReferences:
                 (api_dialog_inert_owner_ref, 'main current packed Dialog focus factory source transition', [
                  ['scripts/api-owned-dialog-focus-context.mjs'],
                 ]),
+                (select_modal_source_ref, 'main current Select modal ownership verifier sources', [
+                 sorted([*select_modal_additions, 'scripts/api-combined-d70-image.mjs',
+                         'scripts/api-combined-token-signatures.mjs', 'scripts/api-dialog-inert-focus-image.mjs',
+                         'scripts/api-dialog-service-mode-context.mjs', 'scripts/api-focus-portal-combined-image.mjs',
+                         'scripts/api-form-field-peer-state-image.mjs', 'scripts/api-full-combined-viewport-successor.mjs',
+                         'scripts/api-owned-node-injector-context.mjs', 'scripts/current-historical-spec-inventory.mjs',
+                         'scripts/tooltip-material16-routing-epoch.mjs']),
+                 ['scripts/current-historical-spec-inventory.mjs', 'scripts/current-inventory-source-subject.mjs',
+                  'scripts/current-tool-matrix-source.mjs', 'scripts/current_tool_matrix_source.py',
+                  'scripts/select-positioning-test-source-successor.mjs'],
+                 ['scripts/current-inventory-source-subject.mjs'],
+                ]),
             )
             additions = {
-                *api_dialog_inert_additions,
+                *api_dialog_inert_additions, *select_modal_additions,
                 trackby_review, trackby_readme_review, table_data_source_review,
                 *current_runtime_reviews,
                 *peer_collections_additions, peer_collections_readers_ref['path'],
