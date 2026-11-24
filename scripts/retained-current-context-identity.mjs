@@ -13,7 +13,8 @@ import {types} from 'node:util';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {mainTooltipRoutingSource} from './tooltip-material16-routing-epoch.mjs';
 import {
- currentLabelInputSource, dialogCloseInventoryCommit, historicalSpecInventoryCommit, labelInputInventoryCommit,
+ currentLabelInputSource, currentSelectModalTestSource, dialogCloseInventoryCommit,
+ historicalSpecInventoryCommit, labelInputInventoryCommit, selectModalInventoryCommit,
 } from './current-historical-spec-inventory.mjs';
 import {currentMainFormFieldPeerStateSource} from './current-main-form-field-peer-state-source.mjs';
 import {verifyAutocompleteNoopTestSource} from './autocomplete-current-spec-source-successor.mjs';
@@ -32,6 +33,11 @@ const DOCUMENTATION_SOURCE = {
 const DIALOG_CLOSE_SOURCE = {
  path: 'compatibility/rc/main-current-dialog-close-aria-source-v1.json',
  sha256: '8244900c6fa6726eddc73f3ad7a8a711387309fcbb26563c4611dc2c1e275b7e', bytes: 7727,
+};
+const SELECT_MODAL_SOURCE = {
+ path: 'compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json',
+ sha256: 'efdfd9a4d5a52f11c9959702bfd8448a595f01e7a6053c4d623e11ec310f1eed',
+ bytes: 3013,
 };
 const DIALOG_INERT_FOCUS = {
  parent: '92fcad17289cf49156ed0dcad7b90f973a83dc2b',
@@ -966,9 +972,26 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
    latestRefs.set(path,{path,sha256:sha(after),bytes:after.length});
   }
  }
+ const selectModal = JSON.parse(member(SELECT_MODAL_SOURCE));
+ assert.equal(selectModal.line, 'main');
+ assert.equal(selectModal.source_review_only, true);
+ assert.equal(selectModal.release_admission_granted, false);
+ const selectBase = selectModal.source_after.path;
+ const selectCommit = '45becbfb70ec9b599f8d2fd7e63fd25c87cec678';
+ assert.equal(selectModal.source_commit, selectCommit);
+ assert.equal(selectBase, 'projects/ngx-material-legacy/legacy-select/internal/select-base.ts');
+ assert.equal(selectModal.source_before.path, selectBase);
+ assert.equal(git(['log','--format=%H',latestCut+'..HEAD','--',selectBase]).toString().trim(),selectCommit);
+ assert.deepEqual(readLatest(selectBase),clean(selectModal.source_before));
+ exact(git(['show',selectCommit+'^:'+selectBase]),selectModal.source_before);
+ exact(git(['show',selectCommit+':'+selectBase]),selectModal.source_after);
+ identity(selectModal.source_before);
+ latestRefs.set(selectBase,selectModal.source_after);
+ add(SELECT_MODAL_SOURCE);
  assert.deepEqual(frameChanges.sort(), [
   ...[...tooltip.transitions.map(step => step.path), autocompletePath, verifierPath, inputLabel.after.path,
-   ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths)]
+   ...repositionedTests, ...frameUpdates, ...dialogProducts, ...laterFrameChanges.flatMap(step => step.paths),
+   selectBase]
    .map(path => 'M\t' + path),
   ...docChanges.map(row => row.join('\t')),
  ].sort());
@@ -996,7 +1019,7 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   assert.deepEqual(clean(latestRefs.get(path) ?? priorRefs.get(path)), before);
   assert.deepEqual(git(['log', '--format=%H', latestCut + '..HEAD', '--', path]).toString().trim().split('\n'),
    currentSpecInventory
-    ? [dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
+    ? [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, historicalSpecInventoryCommit, commit]
     : [commit]);
   identity(before);
   identity(after);
@@ -1012,7 +1035,10 @@ export function retainedCurrentContextIdentity({root=process.cwd(),read}={}){
   const {transition,refs} = selectPositioning;
   assert.deepEqual(transition.before,readLatest(transition.path));
   identity(transition.before);
-  latestRefs.set(transition.path,transition.after);
+  identity(transition.after);
+  const modalSpec = currentSelectModalTestSource({physical, git});
+  exact(modalSpec.before,transition.after);
+  latestRefs.set(transition.path,modalSpec.ref);
   for (const ref of refs) add(ref);
  }
  identity(readLatest(autocompletePath));
