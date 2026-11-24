@@ -485,6 +485,8 @@ class CurrentSassToolReferences:
                 sha256='64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e', bytes=11642)
             select_sass_integration_ref = dict(path='compatibility/rc/main-current-select-sass-integration-source-v1.json',
                 sha256='16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1', bytes=5957)
+            retained_roster_owner_ref = dict(path='compatibility/rc/main-current-retained-roster-inventory-owner-v1.json',
+                sha256='ebc44050d5cb31b14de5ac77c79731848a1e67daf79bb4005ec5599b1954ab73', bytes=2381)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1333,11 +1335,16 @@ class CurrentSassToolReferences:
                   'scripts/select_program_transition_source_v2.py',
                  ],
                 ]),
+                (retained_roster_owner_ref, 'main current retained roster and source inventory owner', [
+                 ['compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'],
+                 ['scripts/current-inventory-source-subject.mjs'],
+                ]),
             )
             additions = {
                 *api_dialog_inert_additions, *select_modal_additions,
                 select_modal_authored_review, select_modal_source_review, radio_readme_review,
                 select_modal_frozen_roster,
+                'compatibility/f10/disposition-ledger/evidence/main-current-retained-historical-roster-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-core-sass-legacy-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-retained-wrapper-source-v1.json',
                 'compatibility/rc/main-current-slider-source-continuation-v4.json',
