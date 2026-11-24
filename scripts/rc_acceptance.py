@@ -607,6 +607,29 @@ def validate_table_sticky_layout_outputs(snapshot, root, run_path, run, report, 
     )
 
 
+PEER_INTERACTIVE_STYLE_SHAS = frozenset({
+    "737c69fce7c362a4e49fb7f7869ed7237f4f8a35",
+    "4ff346bbb56bb8f6b117c9d03b6f80eac32bc2f8",
+    "d81320fadf92e5f865a851e6325cf94040b45197",
+    "204788b9458a24145cce55cc3744b0bc793fbb0f",
+    "bee55117c674ac1ab3ec44acc624e92d1f960e14",
+    "0669de57f2eb0b80b418545ab5a8d9725c1c8f51",
+    "a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed",
+    "fe865b12ce52f3469e7749b81dc3fc2a3206d3dc",
+    "4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76",
+})
+
+
+def validate_peer_interactive_style_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Interactive Material styles", stage="peer-interactive-styles", proof_kind="main-peer-interactive-styles-native",
+        subject_shas=PEER_INTERACTIVE_STYLE_SHAS, checker="scripts/upstream-peer-interactive-style-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
+        staged_count=11, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
 TABLE_LOADED_FILES = frozenset({
     'scripts/browser-evidence-paths.mjs',
     'scripts/packed-consumer-evidence.mjs',
@@ -1048,6 +1071,8 @@ def evaluate_run(
                 captured = validate_tree_roving_focus_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_table_sticky_layout_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_peer_interactive_style_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

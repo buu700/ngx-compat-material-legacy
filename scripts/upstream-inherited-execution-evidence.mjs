@@ -26,6 +26,7 @@ import {keyManagerSignalsRequirements, validateKeyManagerSignalsInherited} from 
 import {focusTrapsRequirements, validateFocusTrapsInherited} from './upstream-focus-traps-evidence.mjs';
 import {treeFocusRequirements, validateTreeFocusInherited} from './upstream-tree-roving-focus-evidence.mjs';
 import {tableStickyRequirements, validateTableStickyInherited} from './upstream-table-sticky-layout-evidence.mjs';
+import {peerInteractiveStyleRequirements, validatePeerInteractiveStyleInherited} from './upstream-peer-interactive-style-evidence.mjs';
 import {windowSsrRequirements, validateWindowSsr} from './upstream-window-ssr-evidence.mjs';
 import {datepickerInheritedRequirements, validateDatepickerInherited} from './upstream-datepicker-inherited-evidence.mjs';
 
@@ -62,6 +63,9 @@ export function validateInheritedExecution({root, entry, proof, request, line}) 
     if (focusTrapsRequirements(entry?.sha, line)) return validateFocusTrapsInherited({root, entry, proof, request, line});
     if (treeFocusRequirements(entry?.sha, line)) return validateTreeFocusInherited({root, entry, proof, request, line});
     if (tableStickyRequirements(entry?.sha, line)) return validateTableStickyInherited({root, entry, proof, request, line});
+    if (peerInteractiveStyleRequirements(entry?.sha, line)) {
+      return validatePeerInteractiveStyleInherited({root, entry, proof, request, line});
+    }
     if (typeaheadBehaviorRequirements(entry?.sha, line)) return validateTypeaheadBehavior({root, entry, proof, request, line});
     if (line === '21.x' && entry?.sha === '4de7c0fb2d033bd81074764a52cc46edd02e6774')
       return validateTestingApi21xInheritedExecution({root,entry,proof,line});

@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "role": "current-peer-interactive-style-individual-scope",
+  "line": "main",
+  "captured_floor_source": "429360ad7716b5e25424c7a7ad4f2d34b9ab5ace",
+  "peer_floor": "22.1.7",
+  "peer_files": [
+    {
+      "path": "fesm2022/radio.mjs",
+      "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+      "bytes": 48274
+    },
+    {
+      "path": "fesm2022/list.mjs",
+      "sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+      "bytes": 262188
+    },
+    {
+      "path": "fesm2022/slide-toggle.mjs",
+      "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+      "bytes": 55204
+    },
+    {
+      "path": "fesm2022/_form-field-chunk.mjs",
+      "sha256": "8796ccc010d8fa1862a78c3a799af465b989fecf19a90fb0a8859079a4777d85",
+      "bytes": 126113
+    }
+  ],
+  "reviewed_sources": [
+    {
+      "path": "scripts/peer-interactive-style-native-run.mjs",
+      "sha256": "35129726ced97c51d59b18a8d46c14cbee4d94e24e32f10fe21074f85938f6bd",
+      "bytes": 7951
+    },
+    {
+      "path": "testing/peer-interactive-styles/consumer.ts",
+      "sha256": "deed87b84fc109cdaaa6bd31f49ea8cf4c13b54f503959d3ce9402cf7858128b",
+      "bytes": 3261
+    },
+    {
+      "path": "testing/peer-interactive-styles/contracts.mjs",
+      "sha256": "2244f4ad8c4eca2af59d8b384fd6d5b71f6f4bd910d2dcb13b3e0528e53f7f9c",
+      "bytes": 2985
+    },
+    {
+      "path": "testing/peer-interactive-styles/observe.mjs",
+      "sha256": "1bb1467ed99d0eebea377b7b0e1e5d4ee7d94145591f428c4997c651968a08be",
+      "bytes": 7657
+    },
+    {
+      "path": "testing/peer-interactive-styles/theme.scss",
+      "sha256": "9670df7a6447d12e21f1e67b4f2d5d439410d8f5ce0163b0468cdbe29925ce61",
+      "bytes": 845
+    }
+  ],
+  "reviews": [
+    {
+      "sha": "737c69fce7c362a4e49fb7f7869ed7237f4f8a35",
+      "diff": "diff --git a/src/material/radio/radio.scss b/src/material/radio/radio.scss\nindex d92b39e23ba6b16f0f0b2f7aee771cd390242e21..2b294bb1cd81b2c3cfedd7bedaf9d9999d93f972 100644\n--- a/src/material/radio/radio.scss\n+++ b/src/material/radio/radio.scss\n@@ -11,6 +11,12 @@ $fallbacks: m3-radio.get-tokens();\n   @include radio-common.radio-structure(true);\n   @include radio-common.radio-noop-animations();\n \n+  // Clicking the label toggles the radio, but MDC does not include any styles that inform the\n+  // user of this. Therefore we add the pointer cursor on top of MDC's styles.\n+  label {\n+    cursor: pointer;\n+  }\n+\n   .mdc-radio__background::before {\n     background-color: token-utils.slot(radio-ripple-color, $fallbacks);\n   }\n",
+      "diff_sha256": "b48871d88935d5f690b1c90eabff887a491100b50d688e3cc8c72459f1384c92",
+      "original_parent": "b5f1f883f2c7eb39880632be398e067e06fa3601",
+      "files": [
+        "src/material/radio/radio.scss"
+      ],
+      "subject": "feat(material/radio): Hovering over label of a radio will show the pointer cursor (#31894)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The native Radio label keeps the pointer cue and delegates activation to its linked input. The packed consumer checks the rendered label and clicks it to select the actual input.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "b48871d88935d5f690b1c90eabff887a491100b50d688e3cc8c72459f1384c92",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native Radio label keeps the pointer cue and delegates activation to its linked input. The packed consumer checks the rendered label and clicks it to select the actual input.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/radio.mjs",
+          "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+          "bytes": 48274
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-label-pointer"
+        }
+      }
+    },
+    {
+      "sha": "4ff346bbb56bb8f6b117c9d03b6f80eac32bc2f8",
+      "diff": "diff --git a/src/material/form-field/_mdc-text-field-structure-overrides.scss b/src/material/form-field/_mdc-text-field-structure-overrides.scss\nindex e3df7f0db1675ed0369532a1609fca09057d679f..9bcc1572612f2935948e76d0bf928c6a7f8a5d03 100644\n--- a/src/material/form-field/_mdc-text-field-structure-overrides.scss\n+++ b/src/material/form-field/_mdc-text-field-structure-overrides.scss\n@@ -3,14 +3,7 @@\n @use '../core/style/vendor-prefixes';\n \n $fallbacks: m3-form-field.get-tokens();\n-\n-// TODO(b/263527625): should be removed when this is addressed on the MDC side.\n-// MDC sets a will-change on this element, because of the animation. This can cause\n-// scrolling performance degradation on pages with a lot of form fields so we reset it.\n-// The animation is on a `transform` which is hardware-accelerated already.\n-// This flag is used to re-add the `will-change` internally since removing it causes a\n-// lot of screenshot diffs.\n-$_enable-form-field-will-change-reset: true;\n+$_is-external-build: true;\n \n // Mixin that can be included to override the default MDC text-field\n // styles to fit our needs. See individual comments for context on why\n@@ -45,7 +38,13 @@ $_enable-form-field-will-change-reset: true;\n     // clicking the label to focus the input.\n     pointer-events: all;\n \n-    @if ($_enable-form-field-will-change-reset) {\n+    // TODO(b/263527625): should be removed when this is addressed on the MDC side.\n+    // MDC sets a will-change on this element, because of the animation. This can cause\n+    // scrolling performance degradation on pages with a lot of form fields so we reset it.\n+    // The animation is on a `transform` which is hardware-accelerated already.\n+    // This flag is used to re-add the `will-change` internally since removing it causes a\n+    // lot of screenshot diffs.\n+    @if ($_is-external-build) {\n       will-change: auto;\n     }\n   }\n@@ -81,7 +80,8 @@ $_enable-form-field-will-change-reset: true;\n     height: auto;\n     flex: auto;\n \n-    @if ($_enable-form-field-will-change-reset) {\n+    // TODO(b/263527625): should be removed when this is addressed on the MDC side.\n+    @if ($_is-external-build) {\n       will-change: auto;\n     }\n   }\ndiff --git a/src/material/radio/radio.scss b/src/material/radio/radio.scss\nindex 2b294bb1cd81b2c3cfedd7bedaf9d9999d93f972..e5440a137d6414f9929d41bd79198c76bb325006 100644\n--- a/src/material/radio/radio.scss\n+++ b/src/material/radio/radio.scss\n@@ -4,6 +4,7 @@\n @use './radio-common';\n \n $fallbacks: m3-radio.get-tokens();\n+$_is-external-build: true;\n \n .mat-mdc-radio-button {\n   -webkit-tap-highlight-color: transparent;\n@@ -15,6 +16,14 @@ $fallbacks: m3-radio.get-tokens();\n   // user of this. Therefore we add the pointer cursor on top of MDC's styles.\n   label {\n     cursor: pointer;\n+\n+    // TODO(crisbeto): disable internally due to a large amount of breakages.\n+    // Prevent the label from taking up space when it's empty.\n+    @if ($_is-external-build) {\n+      &:empty {\n+        display: none;\n+      }\n+    }\n   }\n \n   .mdc-radio__background::before {\n",
+      "diff_sha256": "1d79a46f95dc275ab10990f7d836c23b3b948cc155316406679625b5fb72dbec",
+      "original_parent": "70f8b6aac471a20dcc8f51da7aefdc930469b185",
+      "files": [
+        "src/material/form-field/_mdc-text-field-structure-overrides.scss",
+        "src/material/radio/radio.scss"
+      ],
+      "subject": "fix(material/radio): hide empty labels (#32754)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The native Radio hides its empty projected text while keeping its real radio control. The packed legacy radio keeps its existing wrapper. The same browser checks both Form Field will-change resets moved by this patch.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "1d79a46f95dc275ab10990f7d836c23b3b948cc155316406679625b5fb72dbec",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native Radio hides its empty projected text while keeping its real radio control. The packed legacy radio keeps its existing wrapper. The same browser checks both Form Field will-change resets moved by this patch.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/radio.mjs",
+          "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+          "bytes": 48274
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-hidden-label"
+        }
+      }
+    },
+    {
+      "sha": "d81320fadf92e5f865a851e6325cf94040b45197",
+      "diff": "diff --git a/src/material/radio/_radio-common.scss b/src/material/radio/_radio-common.scss\nindex 517a2f3cc734227b216b477b06186b2e818e846c..b73b0382d591b0ee7df3bc5664181dab0939157d 100644\n--- a/src/material/radio/_radio-common.scss\n+++ b/src/material/radio/_radio-common.scss\n@@ -23,7 +23,6 @@ $fallbacks: m3-radio.get-tokens();\n     box-sizing: content-box;\n     width: $_icon-size;\n     height: $_icon-size;\n-    cursor: pointer;\n \n     // This is something we inherited from MDC, but it shouldn't be necessary.\n     // Removing it will likely lead to screenshot diffs.\n@@ -33,6 +32,8 @@ $fallbacks: m3-radio.get-tokens();\n     padding: calc((#{$size-token} - #{$_icon-size}) / 2);\n \n     @if ($is-interactive) {\n+      cursor: pointer;\n+\n       // MDC's hover indication comes from their ripple which we don't use.\n       &:hover > .mdc-radio__native-control:not([disabled]):not(:focus) {\n         & ~ .mdc-radio__background::before {\n",
+      "diff_sha256": "005bcc5e870c9837800a0f978f39033cfc5ff1596196a358bcd568de99ba2960",
+      "original_parent": "40e267406ac346c9940a4c97cd2a67c8585e9aec",
+      "files": [
+        "src/material/radio/_radio-common.scss"
+      ],
+      "subject": "fix(material/radio): do not set cursor on non interactive radio (#33418)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The decorative radio inside a native single-selection list inherits the list option cursor and stays outside the keyboard tab order. The standalone interactive Radio still uses a pointer, and a direct pointer override makes the decorative observation fail.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "005bcc5e870c9837800a0f978f39033cfc5ff1596196a358bcd568de99ba2960",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The decorative radio inside a native single-selection list inherits the list option cursor and stays outside the keyboard tab order. The standalone interactive Radio still uses a pointer, and a direct pointer override makes the decorative observation fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/list.mjs",
+          "sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+          "bytes": 262188
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-decorative-cursor"
+        }
+      }
+    },
+    {
+      "sha": "204788b9458a24145cce55cc3744b0bc793fbb0f",
+      "diff": "diff --git a/src/dev-app/slide-toggle/slide-toggle-demo.html b/src/dev-app/slide-toggle/slide-toggle-demo.html\nindex 59b711ac3e9fe720a2d2cfc13a573fc0e1f6cf52..fff54d7903282d6550474e0f7804349756e8a726 100644\n--- a/src/dev-app/slide-toggle/slide-toggle-demo.html\n+++ b/src/dev-app/slide-toggle/slide-toggle-demo.html\n@@ -1,16 +1,30 @@\n <div class=\"demo-slide-toggle\">\n-  <mat-slide-toggle color=\"primary\" [(ngModel)]=\"firstToggle\">Default Slide Toggle</mat-slide-toggle>\n+  <mat-slide-toggle color=\"primary\" [(ngModel)]=\"firstToggle\"\n+    >Default Slide Toggle</mat-slide-toggle\n+  >\n   <mat-slide-toggle [(ngModel)]=\"firstToggle\" disabled>Disabled Slide Toggle</mat-slide-toggle>\n   <mat-slide-toggle [disabled]=\"firstToggle\">Disable Bound</mat-slide-toggle>\n-  <mat-slide-toggle disabled disabledInteractive [(ngModel)]=\"firstToggle\">Disabled Interactive Toggle</mat-slide-toggle>\n+  <mat-slide-toggle disabled disabledInteractive [(ngModel)]=\"firstToggle\"\n+    >Disabled Interactive Toggle</mat-slide-toggle\n+  >\n   <mat-slide-toggle hideIcon [(ngModel)]=\"firstToggle\">No icon</mat-slide-toggle>\n \n   <p>With label before the slide toggle.</p>\n \n-  <mat-slide-toggle labelPosition=\"before\" color=\"primary\" [(ngModel)]=\"firstToggle\">Default Slide Toggle</mat-slide-toggle>\n-  <mat-slide-toggle labelPosition=\"before\" [(ngModel)]=\"firstToggle\" disabled>Disabled Slide Toggle</mat-slide-toggle>\n+  <mat-slide-toggle labelPosition=\"before\" color=\"primary\" [(ngModel)]=\"firstToggle\"\n+    >Default Slide Toggle</mat-slide-toggle\n+  >\n+  <mat-slide-toggle labelPosition=\"before\" [(ngModel)]=\"firstToggle\" disabled\n+    >Disabled Slide Toggle</mat-slide-toggle\n+  >\n   <mat-slide-toggle labelPosition=\"before\" [disabled]=\"firstToggle\">Disable Bound</mat-slide-toggle>\n-  <mat-slide-toggle labelPosition=\"before\" hideIcon [(ngModel)]=\"firstToggle\">No icon</mat-slide-toggle>\n+  <mat-slide-toggle labelPosition=\"before\" hideIcon [(ngModel)]=\"firstToggle\"\n+    >No icon</mat-slide-toggle\n+  >\n+\n+  <p>With no label.</p>\n+\n+  <mat-slide-toggle aria-label=\"Toggle only\" hideLabel color=\"primary\" [(ngModel)]=\"firstToggle\" />\n \n   <p>Example where the slide toggle is required inside of a form.</p>\n \ndiff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex babf986b0f8d06bc1abe74220892fe4b3052ca38..dfc10d88bc9f7ceb21997a1e97883d16adf7de84 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -33,6 +33,11 @@ $fallbacks: m3-slide-toggle.get-tokens();\n   }\n }\n \n+// Ensure no label element (with a click handler) present to ensure hidden from screen readers.\n+label:empty {\n+  display: none;\n+}\n+\n .mdc-switch__track {\n   overflow: hidden;\n   position: relative;\n@@ -66,9 +71,13 @@ $fallbacks: m3-slide-toggle.get-tokens();\n \n     .mdc-switch--disabled & {\n       border-width: token-utils.slot(\n-          slide-toggle-disabled-unselected-track-outline-width, $fallbacks);\n+        slide-toggle-disabled-unselected-track-outline-width,\n+        $fallbacks\n+      );\n       border-color: token-utils.slot(\n-          slide-toggle-disabled-unselected-track-outline-color, $fallbacks);\n+        slide-toggle-disabled-unselected-track-outline-color,\n+        $fallbacks\n+      );\n     }\n   }\n \n@@ -223,7 +232,9 @@ $fallbacks: m3-slide-toggle.get-tokens();\n \n     &:has(.mdc-switch__icons) {\n       margin: token-utils.slot(\n-          slide-toggle-unselected-with-icon-handle-horizontal-margin, $fallbacks);\n+        slide-toggle-unselected-with-icon-handle-horizontal-margin,\n+        $fallbacks\n+      );\n     }\n   }\n \n@@ -234,7 +245,9 @@ $fallbacks: m3-slide-toggle.get-tokens();\n \n     &:has(.mdc-switch__icons) {\n       margin: token-utils.slot(\n-          slide-toggle-selected-with-icon-handle-horizontal-margin, $fallbacks);\n+        slide-toggle-selected-with-icon-handle-horizontal-margin,\n+        $fallbacks\n+      );\n     }\n   }\n \n@@ -275,7 +288,8 @@ $fallbacks: m3-slide-toggle.get-tokens();\n     left: 0;\n     position: absolute;\n     top: 0;\n-    transition: background-color 75ms 0ms cubic-bezier(0.4, 0, 0.2, 1),\n+    transition:\n+      background-color 75ms 0ms cubic-bezier(0.4, 0, 0.2, 1),\n       border-color 75ms 0ms cubic-bezier(0.4, 0, 0.2, 1);\n     z-index: -1;\n \ndiff --git a/src/material/slide-toggle/slide-toggle.spec.ts b/src/material/slide-toggle/slide-toggle.spec.ts\nindex 58b9332262b9068421b894d0180aedc19ae98cd9..3af4a67d3a8001cc58a567d2ae71abfc7e07cf58 100644\n--- a/src/material/slide-toggle/slide-toggle.spec.ts\n+++ b/src/material/slide-toggle/slide-toggle.spec.ts\n@@ -654,6 +654,8 @@ describe('MatSlideToggle with forms', () => {\n \n     it('should update checked state on click if control is checked initially', fakeAsync(() => {\n       fixture = TestBed.createComponent(SlideToggleWithModel);\n+      fixture.detectChanges();\n+\n       slideToggle = fixture.debugElement.query(By.directive(MatSlideToggle))!.componentInstance;\n       labelElement = fixture.debugElement.query(By.css('label'))!.nativeElement;\n \n",
+      "diff_sha256": "80dd8ff65a33d93664f5d8f77ec0e803b48d070d9926eef8a97fec8289fd0751",
+      "original_parent": "a947f684383c0be1940203b48565d6f313e84311",
+      "files": [
+        "src/dev-app/slide-toggle/slide-toggle-demo.html",
+        "src/material/slide-toggle/slide-toggle.scss",
+        "src/material/slide-toggle/slide-toggle.spec.ts"
+      ],
+      "subject": "fix(material/slide-toggle): Fix a11y issues by hiding label when it has no content. (#32480)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The native Slide Toggle suppresses empty label space and keeps the separately named switch exposed as a switch in the browser accessibility tree. The named label stays visible and activates its switch.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "80dd8ff65a33d93664f5d8f77ec0e803b48d070d9926eef8a97fec8289fd0751",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native Slide Toggle suppresses empty label space and keeps the separately named switch exposed as a switch in the browser accessibility tree. The named label stays visible and activates its switch.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-empty-label"
+        }
+      }
+    },
+    {
+      "sha": "bee55117c674ac1ab3ec44acc624e92d1f960e14",
+      "diff": "diff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex dfc10d88bc9f7ceb21997a1e97883d16adf7de84..23d274a3ad0818d892d2eb03d048bdd11bbd183d 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -33,11 +33,6 @@ $fallbacks: m3-slide-toggle.get-tokens();\n   }\n }\n \n-// Ensure no label element (with a click handler) present to ensure hidden from screen readers.\n-label:empty {\n-  display: none;\n-}\n-\n .mdc-switch__track {\n   overflow: hidden;\n   position: relative;\n@@ -555,6 +550,11 @@ label:empty {\n   .mdc-switch--disabled + label {\n     color: token-utils.slot(slide-toggle-disabled-label-text-color, $fallbacks);\n   }\n+\n+  // Ensure no label element (with a click handler) present to ensure hidden from screen readers.\n+  label:empty {\n+    display: none;\n+  }\n }\n \n // Element used to provide a larger tap target for users on touch devices.\n",
+      "diff_sha256": "0c70d2fe44f0eda83ae1aaee3d2824f9d1531a2baaf1cda271c34da394919a45",
+      "original_parent": "977004bc126f7df07417b0c8d66570b75bbf0107",
+      "files": [
+        "src/material/slide-toggle/slide-toggle.scss"
+      ],
+      "subject": "fix(material/slide-toggle): overly broad selector (#32740)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The empty label rule is scoped to the native Slide Toggle. An unrelated empty label remains displayed in the packed fixture, and the original global selector makes that assertion fail.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "0c70d2fe44f0eda83ae1aaee3d2824f9d1531a2baaf1cda271c34da394919a45",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The empty label rule is scoped to the native Slide Toggle. An unrelated empty label remains displayed in the packed fixture, and the original global selector makes that assertion fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-empty-label-scope"
+        }
+      }
+    },
+    {
+      "sha": "0669de57f2eb0b80b418545ab5a8d9725c1c8f51",
+      "diff": "diff --git a/src/material/form-field/_mdc-text-field-structure.scss b/src/material/form-field/_mdc-text-field-structure.scss\nindex f9b63d6cca94ebce509d11f33b7f93f9b6c05afd..e84c27a5a683bee6dd73f6de0416e25dfdf655cb 100644\n--- a/src/material/form-field/_mdc-text-field-structure.scss\n+++ b/src/material/form-field/_mdc-text-field-structure.scss\n@@ -369,6 +369,8 @@ $fallbacks: m3-form-field.get-tokens();\n     box-sizing: border-box;\n     height: 100%;\n     pointer-events: none;\n+    // Reset border coming from something like Tailwind (see #32511).\n+    border: none;\n     border-top: 1px solid;\n     border-bottom: 1px solid;\n \n",
+      "diff_sha256": "70a8673ba096b980cfd6c7168111797fccbc6b4d629a8c8f4cb65ae468aefc24",
+      "original_parent": "eab53ab8f29343ea17b0bbd8669819763d4430a4",
+      "files": [
+        "src/material/form-field/_mdc-text-field-structure.scss"
+      ],
+      "subject": "fix(material/form-field): outline being thrown off by Tailwind (#32513)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The native outlined field resets a broad border rule and preserves the floating-label notch. The real notch keeps its transparent spacing edge and its bottom outline. A visible extra edge makes the browser assertion fail.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "70a8673ba096b980cfd6c7168111797fccbc6b4d629a8c8f4cb65ae468aefc24",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native outlined field resets a broad border rule and preserves the floating-label notch. The real notch keeps its transparent spacing edge and its bottom outline. A visible extra edge makes the browser assertion fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/_form-field-chunk.mjs",
+          "sha256": "8796ccc010d8fa1862a78c3a799af465b989fecf19a90fb0a8859079a4777d85",
+          "bytes": 126113
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/outline-reset"
+        }
+      }
+    },
+    {
+      "sha": "a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed",
+      "diff": "diff --git a/src/material/radio/_m2-radio.scss b/src/material/radio/_m2-radio.scss\nindex 807e55255f58035e2b6cead36953ec583bbb3aa2..9e4ba08b219784d73a9a88f3509461c01c992c16 100644\n--- a/src/material/radio/_m2-radio.scss\n+++ b/src/material/radio/_m2-radio.scss\n@@ -15,6 +15,7 @@\n       // determines the size of the radio button itself and there are internal\n       // tests who don't configure the theme correctly.\n       radio-state-layer-size: 40px,\n+      radio-touch-target-size: 48px,\n     ),\n     color: private-get-color-palette-color-tokens($theme, secondary),\n     typography: (\ndiff --git a/src/material/radio/_m3-radio.scss b/src/material/radio/_m3-radio.scss\nindex ab4e3e6078569b1144ed410a57149222a975656c..b133ecd230699b3e7e51e922e309c610d066b519 100644\n--- a/src/material/radio/_m3-radio.scss\n+++ b/src/material/radio/_m3-radio.scss\n@@ -16,6 +16,7 @@\n     base: (\n       radio-disabled-unselected-icon-opacity: 0.38,\n       radio-disabled-selected-icon-opacity: 0.38,\n+      radio-touch-target-size: 48px,\n     ),\n     color: (\n       radio-checked-ripple-color: map.get($system, primary),\ndiff --git a/src/material/radio/radio.scss b/src/material/radio/radio.scss\nindex a13db4c9fee9aa8f889056dc4d7006df4619514e..d92b39e23ba6b16f0f0b2f7aee771cd390242e21 100644\n--- a/src/material/radio/radio.scss\n+++ b/src/material/radio/radio.scss\n@@ -88,8 +88,8 @@ $fallbacks: m3-radio.get-tokens();\n   position: absolute;\n   top: 50%;\n   left: 50%;\n-  height: 48px;\n-  width: 48px;\n+  height: token-utils.slot(radio-touch-target-size, $fallbacks);\n+  width: token-utils.slot(radio-touch-target-size, $fallbacks);\n   transform: translate(-50%, -50%);\n   display: token-utils.slot(radio-touch-target-display, $fallbacks);\n \n",
+      "diff_sha256": "dc0462f79ba95dd2b7463143af3ff69c30f6bbb5bad3eb3715bd8bd37bcdb9d1",
+      "original_parent": "febe2c6eec30bc71007bc0c4e4a1d7ec2089cbf4",
+      "files": [
+        "src/material/radio/_m2-radio.scss",
+        "src/material/radio/_m3-radio.scss",
+        "src/material/radio/radio.scss"
+      ],
+      "subject": "fix(material/radio): allow touch target size to be customized",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The public current Radio token customizes both axes of the real touch target and the default remains 48 pixels. The packed application observes both target sizes in both Angular scheduling modes.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "dc0462f79ba95dd2b7463143af3ff69c30f6bbb5bad3eb3715bd8bd37bcdb9d1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public current Radio token customizes both axes of the real touch target and the default remains 48 pixels. The packed application observes both target sizes in both Angular scheduling modes.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/radio.mjs",
+          "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+          "bytes": 48274
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-touch-size"
+        }
+      }
+    },
+    {
+      "sha": "fe865b12ce52f3469e7749b81dc3fc2a3206d3dc",
+      "diff": "diff --git a/src/material/slide-toggle/_m2-slide-toggle.scss b/src/material/slide-toggle/_m2-slide-toggle.scss\nindex d7f8dc7007322dac79931a6b07a83ae05893b1f9..2d8aa565c5db73dade4738904601cd9187ba234f 100644\n--- a/src/material/slide-toggle/_m2-slide-toggle.scss\n+++ b/src/material/slide-toggle/_m2-slide-toggle.scss\n@@ -60,6 +60,7 @@\n       slide-toggle-visible-track-opacity: 1,\n       slide-toggle-visible-track-transition: transform 75ms 0ms cubic-bezier(0, 0, 0.2, 1),\n       slide-toggle-with-icon-handle-size: 20px,\n+      slide-toggle-touch-target-size: 48px,\n     ),\n     color: map.merge(private-get-color-palette-color-tokens($theme, primary), (\n       slide-toggle-disabled-label-text-color:\ndiff --git a/src/material/slide-toggle/_m3-slide-toggle.scss b/src/material/slide-toggle/_m3-slide-toggle.scss\nindex 4286dfdaf0627016981c7e605efc49f20fd22bab..82133ebc26a39c0efb98a8a5d4759a7db793e912 100644\n--- a/src/material/slide-toggle/_m3-slide-toggle.scss\n+++ b/src/material/slide-toggle/_m3-slide-toggle.scss\n@@ -60,6 +60,7 @@\n       slide-toggle-with-icon-handle-size: 24px,\n       slide-toggle-handle-width: null,\n       slide-toggle-handle-height: null,\n+      slide-toggle-touch-target-size: 48px,\n     ),\n     color: (\n       slide-toggle-disabled-label-text-color: map.get($system, on-surface),\ndiff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex dd03b18b38e2639c00804237a996accd4e8d63c0..babf986b0f8d06bc1abe74220892fe4b3052ca38 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -548,7 +548,7 @@ $fallbacks: m3-slide-toggle.get-tokens();\n   position: absolute;\n   top: 50%;\n   left: 50%;\n-  height: 48px;\n+  height: token-utils.slot(slide-toggle-touch-target-size, $fallbacks);\n   width: 100%;\n   transform: translate(-50%, -50%);\n   display: token-utils.slot(slide-toggle-touch-target-display, $fallbacks);\n",
+      "diff_sha256": "f9cb2c1730aa19aeb2ad0ee723df7cafbe13bb52d9df01165ecf17e5f6481112",
+      "original_parent": "a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed",
+      "files": [
+        "src/material/slide-toggle/_m2-slide-toggle.scss",
+        "src/material/slide-toggle/_m3-slide-toggle.scss",
+        "src/material/slide-toggle/slide-toggle.scss"
+      ],
+      "subject": "fix(material/slide-toggle): allow touch target size to be customized",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The public current Slide Toggle token adjusts the rendered touch target height from its 48 pixel default. Replacing that height with the default makes the subject fail.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "f9cb2c1730aa19aeb2ad0ee723df7cafbe13bb52d9df01165ecf17e5f6481112",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public current Slide Toggle token adjusts the rendered touch target height from its 48 pixel default. Replacing that height with the default makes the subject fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-touch-size"
+        }
+      }
+    },
+    {
+      "sha": "4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76",
+      "diff": "diff --git a/src/material/slide-toggle/_m2-slide-toggle.scss b/src/material/slide-toggle/_m2-slide-toggle.scss\nindex d7d374c60075d8194aff301ede8eeaffcc74f7eb..d7f8dc7007322dac79931a6b07a83ae05893b1f9 100644\n--- a/src/material/slide-toggle/_m2-slide-toggle.scss\n+++ b/src/material/slide-toggle/_m2-slide-toggle.scss\n@@ -99,7 +99,8 @@\n         -1: 36px,\n         -2: 32px,\n         -3: 28px,\n-      ), $density-scale)\n+      ), $density-scale),\n+      slide-toggle-touch-target-display: if($density-scale < -1, none, block)\n     ),\n   );\n }\ndiff --git a/src/material/slide-toggle/_m3-slide-toggle.scss b/src/material/slide-toggle/_m3-slide-toggle.scss\nindex 52088b6fdbfca42aef3604955c68650efbfd454e..4286dfdaf0627016981c7e605efc49f20fd22bab 100644\n--- a/src/material/slide-toggle/_m3-slide-toggle.scss\n+++ b/src/material/slide-toggle/_m3-slide-toggle.scss\n@@ -1,5 +1,7 @@\n @use 'sass:map';\n+@use 'sass:list';\n @use '../core/tokens/m3-utils';\n+@use '../core/theming/theming';\n @use '../core/tokens/m3';\n \n /// Generates custom tokens for the mat-slide-toggle.\n@@ -115,6 +117,16 @@\n       slide-toggle-label-text-tracking: map.get($system, body-medium-tracking),\n       slide-toggle-label-text-weight: map.get($system, body-medium-weight),\n     ),\n-    density: (),\n+     density: get-density-tokens(map.get($system, density-scale)),\n+  );\n+}\n+\n+// Tokens that can be configured through Angular Material's density theming API.\n+@function get-density-tokens($scale) {\n+  $scale: theming.clamp-density($scale, -3);\n+  $index: ($scale * -1) + 1;\n+\n+  @return (\n+    slide-toggle-touch-target-display: list.nth((block, block, none, none), $index),\n   );\n }\ndiff --git a/src/material/slide-toggle/slide-toggle.html b/src/material/slide-toggle/slide-toggle.html\nindex f3330fe3278d51925c12d3d2aca992fdd8cc10f7..6e1c74ce2ad4de72a194f30372c26a2814338814 100644\n--- a/src/material/slide-toggle/slide-toggle.html\n+++ b/src/material/slide-toggle/slide-toggle.html\n@@ -20,6 +20,7 @@\n     [attr.aria-disabled]=\"disabled && disabledInteractive ? 'true' : null\"\n     (click)=\"_handleClick()\"\n     #switch>\n+    <div class=\"mat-mdc-slide-toggle-touch-target\"></div>\n     <span class=\"mdc-switch__track\"></span>\n     <span class=\"mdc-switch__handle-track\">\n       <span class=\"mdc-switch__handle\">\ndiff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex addcad65d2f1e8dbb0dda9ef846236ab557ade35..dd03b18b38e2639c00804237a996accd4e8d63c0 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -542,3 +542,20 @@ $fallbacks: m3-slide-toggle.get-tokens();\n     color: token-utils.slot(slide-toggle-disabled-label-text-color, $fallbacks);\n   }\n }\n+\n+// Element used to provide a larger tap target for users on touch devices.\n+.mat-mdc-slide-toggle-touch-target {\n+  position: absolute;\n+  top: 50%;\n+  left: 50%;\n+  height: 48px;\n+  width: 100%;\n+  transform: translate(-50%, -50%);\n+  display: token-utils.slot(slide-toggle-touch-target-display, $fallbacks);\n+\n+  [dir='rtl'] & {\n+    left: auto;\n+    right: 50%;\n+    transform: translate(50%, -50%);\n+  }\n+}\n",
+      "diff_sha256": "313298892299384d9ff6cac87c360e9ba092066b1e6c96992a8621f4ad12d1b6",
+      "original_parent": "1c4d95b9d2ee84316fb2fced018f9a5233e15c91",
+      "files": [
+        "src/material/slide-toggle/_m2-slide-toggle.scss",
+        "src/material/slide-toggle/_m3-slide-toggle.scss",
+        "src/material/slide-toggle/slide-toggle.html",
+        "src/material/slide-toggle/slide-toggle.scss"
+      ],
+      "subject": "fix(material/slide-toggle): add larger touch target (#31486)",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The native switch exposes a larger target at normal density, disables that target at compact density, and accepts a trusted pointer click outside the visual button through the larger target.",
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "313298892299384d9ff6cac87c360e9ba092066b1e6c96992a8621f4ad12d1b6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native switch exposes a larger target at normal density, disables that target at compact density, and accepts a trusted pointer click outside the visual button through the larger target.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-touch-density"
+        }
+      }
+    }
+  ],
+  "g11_claim": "not-passed"
+}

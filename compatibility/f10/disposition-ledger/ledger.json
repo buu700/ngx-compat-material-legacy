@@ -143699,19 +143699,64 @@
         "src/material/slide-toggle/slide-toggle.html",
         "src/material/slide-toggle/slide-toggle.scss"
       ],
-      "diff_sha256": "040f636be6276878301cd9c14a5c2248053f62653b9219fb2091d6b0adfb5c06",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76.json",
+      "diff_sha256": "313298892299384d9ff6cac87c360e9ba092066b1e6c96992a8621f4ad12d1b6",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/slide-toggle/_m2-slide-toggle.scss changes `), $density-scale)`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The native switch exposes a larger target at normal density, disables that target at compact density, and accepts a trusted pointer click outside the visual button through the larger target.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "313298892299384d9ff6cac87c360e9ba092066b1e6c96992a8621f4ad12d1b6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native switch exposes a larger target at normal density, disables that target at compact density, and accepts a trusted pointer click outside the visual button through the larger target.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-touch-density"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/slide-toggle): add larger touch target (#31486)",
+        "files": [
+          "src/material/slide-toggle/_m2-slide-toggle.scss",
+          "src/material/slide-toggle/_m3-slide-toggle.scss",
+          "src/material/slide-toggle/slide-toggle.html",
+          "src/material/slide-toggle/slide-toggle.scss"
+        ],
+        "diff_sha256": "040f636be6276878301cd9c14a5c2248053f62653b9219fb2091d6b0adfb5c06",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/slide-toggle/_m2-slide-toggle.scss changes `), $density-scale)`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+        }
       }
     },
     {
@@ -150104,19 +150149,63 @@
         "src/material/radio/_m3-radio.scss",
         "src/material/radio/radio.scss"
       ],
-      "diff_sha256": "bdf9a5e392579aeea0cdcb93d468f0aa9a784406beec373c756c017d5014e325",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed.json",
+      "diff_sha256": "dc0462f79ba95dd2b7463143af3ff69c30f6bbb5bad3eb3715bd8bd37bcdb9d1",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/radio/_m2-radio.scss changes `radio-touch-target-size: 48px,`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The public current Radio token customizes both axes of the real touch target and the default remains 48 pixels. The packed application observes both target sizes in both Angular scheduling modes.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "dc0462f79ba95dd2b7463143af3ff69c30f6bbb5bad3eb3715bd8bd37bcdb9d1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public current Radio token customizes both axes of the real touch target and the default remains 48 pixels. The packed application observes both target sizes in both Angular scheduling modes.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/radio.mjs",
+          "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+          "bytes": 48274
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-touch-size"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/radio): allow touch target size to be customized",
+        "files": [
+          "src/material/radio/_m2-radio.scss",
+          "src/material/radio/_m3-radio.scss",
+          "src/material/radio/radio.scss"
+        ],
+        "diff_sha256": "bdf9a5e392579aeea0cdcb93d468f0aa9a784406beec373c756c017d5014e325",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/_m2-radio.scss changes `radio-touch-target-size: 48px,`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
       }
     },
     {
@@ -150128,19 +150217,63 @@
         "src/material/slide-toggle/_m3-slide-toggle.scss",
         "src/material/slide-toggle/slide-toggle.scss"
       ],
-      "diff_sha256": "ece33baf1a5845b5486a8c1c6dca9a6b35bd6abb6f3a52475d4cc5b6dbec2285",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fe865b12ce52f3469e7749b81dc3fc2a3206d3dc.json",
+      "diff_sha256": "f9cb2c1730aa19aeb2ad0ee723df7cafbe13bb52d9df01165ecf17e5f6481112",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/slide-toggle/_m2-slide-toggle.scss changes `slide-toggle-touch-target-size: 48px,`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The public current Slide Toggle token adjusts the rendered touch target height from its 48 pixel default. Replacing that height with the default makes the subject fail.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "f9cb2c1730aa19aeb2ad0ee723df7cafbe13bb52d9df01165ecf17e5f6481112",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public current Slide Toggle token adjusts the rendered touch target height from its 48 pixel default. Replacing that height with the default makes the subject fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-touch-size"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "fe865b12ce52f3469e7749b81dc3fc2a3206d3dc",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/slide-toggle): allow touch target size to be customized",
+        "files": [
+          "src/material/slide-toggle/_m2-slide-toggle.scss",
+          "src/material/slide-toggle/_m3-slide-toggle.scss",
+          "src/material/slide-toggle/slide-toggle.scss"
+        ],
+        "diff_sha256": "ece33baf1a5845b5486a8c1c6dca9a6b35bd6abb6f3a52475d4cc5b6dbec2285",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fe865b12ce52f3469e7749b81dc3fc2a3206d3dc.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/slide-toggle/_m2-slide-toggle.scss changes `slide-toggle-touch-target-size: 48px,`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+        }
       }
     },
     {
@@ -152702,19 +152835,61 @@
       "files": [
         "src/material/radio/radio.scss"
       ],
-      "diff_sha256": "1a57c29d004850db304bb66b94245f4f49e7502e481f4ea93611086dc142d0d2",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/737c69fce7c362a4e49fb7f7869ed7237f4f8a35.json",
+      "diff_sha256": "b48871d88935d5f690b1c90eabff887a491100b50d688e3cc8c72459f1384c92",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/radio/radio.scss changes `label {`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The native Radio label keeps the pointer cue and delegates activation to its linked input. The packed consumer checks the rendered label and clicks it to select the actual input.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "b48871d88935d5f690b1c90eabff887a491100b50d688e3cc8c72459f1384c92",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native Radio label keeps the pointer cue and delegates activation to its linked input. The packed consumer checks the rendered label and clicks it to select the actual input.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/radio.mjs",
+          "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+          "bytes": 48274
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-label-pointer"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "737c69fce7c362a4e49fb7f7869ed7237f4f8a35",
+        "bucket": "needs-triage",
+        "subject": "feat(material/radio): Hovering over label of a radio will show the pointer cursor (#31894)",
+        "files": [
+          "src/material/radio/radio.scss"
+        ],
+        "diff_sha256": "1a57c29d004850db304bb66b94245f4f49e7502e481f4ea93611086dc142d0d2",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/737c69fce7c362a4e49fb7f7869ed7237f4f8a35.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/radio.scss changes `label {`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
       }
     },
     {
@@ -165228,19 +165403,61 @@
       "files": [
         "src/material/form-field/_mdc-text-field-structure.scss"
       ],
-      "diff_sha256": "23d71de3231c223aa89737f8b093e175eaa4361dd7a9bf149818912cc428f38f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0669de57f2eb0b80b418545ab5a8d9725c1c8f51.json",
+      "diff_sha256": "70a8673ba096b980cfd6c7168111797fccbc6b4d629a8c8f4cb65ae468aefc24",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/form-field/_mdc-text-field-structure.scss changes `border: none;`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The native outlined field resets a broad border rule and preserves the floating-label notch. The real notch keeps its transparent spacing edge and its bottom outline. A visible extra edge makes the browser assertion fail.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "70a8673ba096b980cfd6c7168111797fccbc6b4d629a8c8f4cb65ae468aefc24",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native outlined field resets a broad border rule and preserves the floating-label notch. The real notch keeps its transparent spacing edge and its bottom outline. A visible extra edge makes the browser assertion fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/_form-field-chunk.mjs",
+          "sha256": "8796ccc010d8fa1862a78c3a799af465b989fecf19a90fb0a8859079a4777d85",
+          "bytes": 126113
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/outline-reset"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "0669de57f2eb0b80b418545ab5a8d9725c1c8f51",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/form-field): outline being thrown off by Tailwind (#32513)",
+        "files": [
+          "src/material/form-field/_mdc-text-field-structure.scss"
+        ],
+        "diff_sha256": "23d71de3231c223aa89737f8b093e175eaa4361dd7a9bf149818912cc428f38f",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0669de57f2eb0b80b418545ab5a8d9725c1c8f51.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/form-field/_mdc-text-field-structure.scss changes `border: none;`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+        }
       }
     },
     {
@@ -172223,19 +172440,63 @@
         "src/material/slide-toggle/slide-toggle.scss",
         "src/material/slide-toggle/slide-toggle.spec.ts"
       ],
-      "diff_sha256": "937d45bf5616291b290bc22e2bfcdc8fa6b8187fe90b3452c97328feaf490c25",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/204788b9458a24145cce55cc3744b0bc793fbb0f.json",
+      "diff_sha256": "80dd8ff65a33d93664f5d8f77ec0e803b48d070d9926eef8a97fec8289fd0751",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/slide-toggle/slide-toggle.scss changes `label:empty {`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The native Slide Toggle suppresses empty label space and keeps the separately named switch exposed as a switch in the browser accessibility tree. The named label stays visible and activates its switch.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "80dd8ff65a33d93664f5d8f77ec0e803b48d070d9926eef8a97fec8289fd0751",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native Slide Toggle suppresses empty label space and keeps the separately named switch exposed as a switch in the browser accessibility tree. The named label stays visible and activates its switch.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-empty-label"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "204788b9458a24145cce55cc3744b0bc793fbb0f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/slide-toggle): Fix a11y issues by hiding label when it has no content. (#32480)",
+        "files": [
+          "src/dev-app/slide-toggle/slide-toggle-demo.html",
+          "src/material/slide-toggle/slide-toggle.scss",
+          "src/material/slide-toggle/slide-toggle.spec.ts"
+        ],
+        "diff_sha256": "937d45bf5616291b290bc22e2bfcdc8fa6b8187fe90b3452c97328feaf490c25",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/204788b9458a24145cce55cc3744b0bc793fbb0f.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/slide-toggle/slide-toggle.scss changes `label:empty {`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+        }
       }
     },
     {
@@ -178128,19 +178389,61 @@
       "files": [
         "src/material/slide-toggle/slide-toggle.scss"
       ],
-      "diff_sha256": "83b6adf994e5265bb2eb322a75aa5f10e4db6d8f79b843f03ccd3737272c8331",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bee55117c674ac1ab3ec44acc624e92d1f960e14.json",
+      "diff_sha256": "0c70d2fe44f0eda83ae1aaee3d2824f9d1531a2baaf1cda271c34da394919a45",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/slide-toggle/slide-toggle.scss changes `label:empty {`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The empty label rule is scoped to the native Slide Toggle. An unrelated empty label remains displayed in the packed fixture, and the original global selector makes that assertion fail.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "0c70d2fe44f0eda83ae1aaee3d2824f9d1531a2baaf1cda271c34da394919a45",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The empty label rule is scoped to the native Slide Toggle. An unrelated empty label remains displayed in the packed fixture, and the original global selector makes that assertion fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/slide-toggle.mjs",
+          "sha256": "5dd1ec31e487fa270c49624d85b57d49c12bd96025de7a15abc0d22bc9596524",
+          "bytes": 55204
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/switch-empty-label-scope"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "bee55117c674ac1ab3ec44acc624e92d1f960e14",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/slide-toggle): overly broad selector (#32740)",
+        "files": [
+          "src/material/slide-toggle/slide-toggle.scss"
+        ],
+        "diff_sha256": "83b6adf994e5265bb2eb322a75aa5f10e4db6d8f79b843f03ccd3737272c8331",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bee55117c674ac1ab3ec44acc624e92d1f960e14.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/slide-toggle/slide-toggle.scss changes `label:empty {`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+        }
       }
     },
     {
@@ -178319,19 +178622,62 @@
         "src/material/form-field/_mdc-text-field-structure-overrides.scss",
         "src/material/radio/radio.scss"
       ],
-      "diff_sha256": "67715324f71e15e283c5f601319aa0cdfa62149ebad7ed85be0e55fd6a66e6a9",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4ff346bbb56bb8f6b117c9d03b6f80eac32bc2f8.json",
+      "diff_sha256": "1d79a46f95dc275ab10990f7d836c23b3b948cc155316406679625b5fb72dbec",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/form-field/_mdc-text-field-structure-overrides.scss changes `$_enable-form-field-will-change-reset: true;`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The native Radio hides its empty projected text while keeping its real radio control. The packed legacy radio keeps its existing wrapper. The same browser checks both Form Field will-change resets moved by this patch.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "1d79a46f95dc275ab10990f7d836c23b3b948cc155316406679625b5fb72dbec",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The native Radio hides its empty projected text while keeping its real radio control. The packed legacy radio keeps its existing wrapper. The same browser checks both Form Field will-change resets moved by this patch.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/radio.mjs",
+          "sha256": "7dd2ca758817e5fcbc3cf5f32139b2ce169ef505c0b4a549405cbd749308f899",
+          "bytes": 48274
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-hidden-label"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "4ff346bbb56bb8f6b117c9d03b6f80eac32bc2f8",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/radio): hide empty labels (#32754)",
+        "files": [
+          "src/material/form-field/_mdc-text-field-structure-overrides.scss",
+          "src/material/radio/radio.scss"
+        ],
+        "diff_sha256": "67715324f71e15e283c5f601319aa0cdfa62149ebad7ed85be0e55fd6a66e6a9",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4ff346bbb56bb8f6b117c9d03b6f80eac32bc2f8.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/form-field/_mdc-text-field-structure-overrides.scss changes `$_enable-form-field-will-change-reset: true;`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+        }
       }
     },
     {
@@ -182298,19 +182644,61 @@
       "files": [
         "src/material/radio/_radio-common.scss"
       ],
-      "diff_sha256": "5a8a3ce809c184bb60d542c080f773825f2577eb6d54d12cd4c8b86cc8f77d43",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d81320fadf92e5f865a851e6325cf94040b45197.json",
+      "diff_sha256": "005bcc5e870c9837800a0f978f39033cfc5ff1596196a358bcd568de99ba2960",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/radio/_radio-common.scss changes `cursor: pointer;`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The decorative radio inside a native single-selection list inherits the list option cursor and stays outside the keyboard tab order. The standalone interactive Radio still uses a pointer, and a direct pointer override makes the decorative observation fail.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-interactive-styles-native",
+        "diff_sha256": "005bcc5e870c9837800a0f978f39033cfc5ff1596196a358bcd568de99ba2960",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The decorative radio inside a native single-selection list inherits the list option cursor and stays outside the keyboard tab order. The standalone interactive Radio still uses a pointer, and a direct pointer override makes the decorative observation fail.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/list.mjs",
+          "sha256": "c23df7eea13830c79488657ac2d97a05ad37e051c5e24654b8a160f51c2576f9",
+          "bytes": 262188
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-interactive-styles/radio-decorative-cursor"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "d81320fadf92e5f865a851e6325cf94040b45197",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/radio): do not set cursor on non interactive radio (#33418)",
+        "files": [
+          "src/material/radio/_radio-common.scss"
+        ],
+        "diff_sha256": "5a8a3ce809c184bb60d542c080f773825f2577eb6d54d12cd4c8b86cc8f77d43",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d81320fadf92e5f865a851e6325cf94040b45197.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/_radio-common.scss changes `cursor: pointer;`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
       }
     },
     {
