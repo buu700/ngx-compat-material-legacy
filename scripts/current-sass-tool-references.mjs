@@ -450,6 +450,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'274b594cd3a8f9059ab69e46e46253755e0490683b4fa55ece091ba303a4af2a',bytes:1505};
   const currentBootstrapSourceRef={path:'compatibility/rc/main-bootstrap-current-fixture-source-history-v1.json',
    sha256:'32959f9b9c14b0a86d81252ec93d311ff3e8ae17bef23ca413487a7353e25da6',bytes:2766};
+  const currentMaterialSpecsRef={path:'compatibility/rc/main-current-material-spec-ledger-source-v1.json',
+   sha256:'79bef70310b172ea7c1ccb101e7935525d944e8dda18e42581adb30a6a27f630',bytes:1526};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1349,11 +1351,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [liveAuditOwnerRef,'main live audit Select inventory owner',[['compatibility/rc/main-current-live-audit-select-guard-v1.json','scripts/current-inventory-source-subject.mjs']]],
    [liveCdkSpecRef,'main current CDK specification source review',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentBootstrapSourceRef,'main current bootstrap fixture source reconciliation',[['compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json', 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json', 'scripts/bootstrap-stability-evidence.mjs', 'tests/bootstrap_current_source_binding_probe.mjs']]],
+   [currentMaterialSpecsRef,'main current Material test fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-material-spec-scope-v1.json',
    'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
    'tests/bootstrap_current_source_binding_probe.mjs',
    'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
