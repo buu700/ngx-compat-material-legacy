@@ -333,7 +333,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const datepickerTreeRef={path:'compatibility/rc/main-current-datepicker-tree-readers-v1.json',
    sha256:'4be3cd5b1360f68efb06b6fce812ba609dd58915beee149c85653f0c97a92e14',bytes:8509};
   const datepickerTreeOwnerRef={path:'compatibility/rc/main-current-datepicker-tree-owner-v1.json',
-   sha256:'1d7569057489ac12095142898561b2936e5f540d08129ca91ffb900e70bd6b6c',bytes:1232};
+   sha256:'bcbd9d483f22075b9e9cd1265620992b0b6437eede57144145c57d4653efaca3',bytes:1596};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -867,11 +867,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    ]],
    [datepickerTreeOwnerRef,'main current Datepicker and Tree inventory owner transition',[
     [
+     'compatibility/rc/main-current-datepicker-tree-readers-v1.json',
      'scripts/current-inventory-source-subject.mjs'
     ],
    ]],
   ];
   const additions=new Set([
+   'compatibility/rc/main-current-datepicker-tree-readers-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v5.json',
    'scripts/tree-roving-focus-native-run.mjs', 'scripts/upstream-tree-roving-focus-evidence.mjs',
