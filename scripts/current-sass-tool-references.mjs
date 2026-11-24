@@ -426,6 +426,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'54d5c5cec87d64d8134243addb55e45d3629d1ca05a0a554af42c717fd5c081a',bytes:3842};
   const selectCollectionsReaderRef={path:'compatibility/rc/main-current-select-collections-reader-v1.json',
    sha256:'0c7dfaad4baba70931376871d9dc4699781db7c8615f0c32229db06840d508f9',bytes:1098};
+  const selectGeneratedProgressRef={path:'compatibility/rc/main-current-select-generated-progress-review-v1.json',
+   sha256:'d51188fe3350448eb8943cacd3c703f0b88a4ec55c2369ca917cc4fa56a2db8a',bytes:2236};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1290,10 +1292,13 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['scripts/current-authored-tab-source-successor.mjs', 'scripts/upstream-overlay-inherited-evidence.mjs', 'tests/current_authored_tab_source_successor_probe.mjs'],
    ]],
    [selectCollectionsReaderRef,'main current Select CDK Collections evidence reader',[['scripts/upstream-peer-collections-evidence.mjs']]],
+   [selectGeneratedProgressRef,'main current Select generated identity and Progress CSP source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-collections-checker-v1-select-generated-progress-current-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-collections-progress-csp-v1-select-generated-progress-current-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-select-current-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-collections-checker-v1-select-generated-progress-current-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-collections-progress-csp-v1-select-generated-progress-current-v1.json',
    ...apiDialogInertAdditions,...selectModalAdditions,selectModalAuthoredReview,selectModalSourceReview,radioReadmeReview,
    selectModalFrozenRoster,
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-input-and-form-field-source-v1.json',
