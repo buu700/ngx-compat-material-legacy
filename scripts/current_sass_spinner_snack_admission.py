@@ -253,6 +253,21 @@ class CurrentSpinnerSnackContract:
                 steps.append(dict(parent=inert_readers['parent'], commit=inert_readers['commit'],
                                   before=before, after=after))
 
+            select_readers = json.loads(member(dict(
+                path='compatibility/rc/main-current-select-retained-source-review-v1.json',
+                sha256='64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e', bytes=11642)))
+            assert select_readers['line'] == 'main'
+            assert select_readers['role'] == 'main current Select retained source reviews'
+            assert select_readers['source_scope_only'] is True
+            assert select_readers['artifact_or_audit_admission_granted'] is False
+            select_step = select_readers['steps'][-1]
+            for path in expected_layout:
+                update = next(row for row in select_step['updates'] if row['path'] == path)
+                steps = runtime_readers[path]['steps']
+                assert update['before'] == steps[-1]['after']
+                steps.append(dict(parent=select_step['parent'], commit=select_step['commit'],
+                                  before=update['before'], after=update['after']))
+
             def current_runtime_reader(path, expected):
                 if path not in runtime_readers:
                     return expected

@@ -229,6 +229,21 @@ export function createCurrentSpinnerSnackContract(args = {}) {
     assert.deepEqual(before,previous.steps.at(-1).after);
     previous.steps.push({parent:inertReaders.parent,commit:inertReaders.commit,before,after});
    }
+   const selectReaders = JSON.parse(member({
+    path:'compatibility/rc/main-current-select-retained-source-review-v1.json',
+    sha256:'64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e',bytes:11642,
+   }));
+   assert.equal(selectReaders.line,'main');
+   assert.equal(selectReaders.role,'main current Select retained source reviews');
+   assert.equal(selectReaders.source_scope_only,true);
+   assert.equal(selectReaders.artifact_or_audit_admission_granted,false);
+   const selectStep = selectReaders.steps.at(-1);
+   for (const path of expectedLayout) {
+    const {before,after} = selectStep.updates.find(row => row.path === path);
+    const prior = runtimeReaders.get(path);
+    assert.deepEqual(before,prior.steps.at(-1).after);
+    prior.steps.push({parent:selectStep.parent,commit:selectStep.commit,before,after});
+   }
    const currentRuntimeReader = (path, initial) => {
     const history = runtimeReaders.get(path);
     if (!history) return initial;
