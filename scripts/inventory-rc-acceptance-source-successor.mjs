@@ -16,6 +16,8 @@ const PIN='0ca5086955c42abaabbf0ba2c8ed91c12c2e62ec0694a658481d7006982b947b';
 const V2='compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v2.json',V2PIN='a25921136321ab375b2f2afa71c9237e615c80bf8967562c8b544a297d461db1';
 const V3 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v3.json';
 const V3PIN = '1012b19bf8c558735a40572ee9bb66fa656a2a76ab1ff31dfe4fbcbe6c0e9e2b';
+const V4 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v4.json';
+const V4PIN = 'b0eca61ef549adb4c1ecea9aea943f61e10bf6af5d73a040e1246f7b8d8509fd';
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex'),equals=Buffer.prototype.equals;
 const equal=(a,b)=>Buffer.isBuffer(b)&&Reflect.apply(equals,a,[b]);
 function git(root,...args){const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};for(const k of Object.keys(env))if(k.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(k))delete env[k];return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});}
@@ -30,24 +32,31 @@ export function inventoryRcAcceptanceSourceSuccessor({root,read}){
  assert.deepEqual(next.previous_epoch,{path:PACKET,sha256:PIN,bytes:raw.length});assert.deepEqual(next.before,packet.after);
  assert.equal(next.old_commit,'7870ef230c0e980d8b58eab81374358142eca065');assert.equal(next.new_commit,'70fecd1e31cb0e2a881b3b3e803fae3fcbddefde');
  assert.equal(next.old_programs_executed,false);assert.equal(next.historical_packets_rewritten,false);assert.equal(next.g11_claim,'not-passed');
- const latestRaw = physical(V3);
- assert.equal(hash(latestRaw), V3PIN);
- const latest = JSON.parse(latestRaw);
- assert.equal(latest.schema_version, 3);
- assert.equal(latest.line, 'main');
- assert.equal(latest.role, packet.role);
- assert.equal(latest.old_programs_executed, false);
- assert.equal(latest.historical_packets_rewritten, false);
- assert.equal(latest.g11_claim, 'not-passed');
- assert.deepEqual(latest.previous_epoch, {path: V2, sha256: V2PIN, bytes: nextRaw.length});
- assert.equal(latest.transitions.length, 13);
-
+ const continuationRefs = [];
+ const transitions = [];
+ let prior = {path: V2, sha256: V2PIN, bytes: nextRaw.length};
+ for (const [path, sha256, version, count] of [[V3, V3PIN, 3, 13], [V4, V4PIN, 4, 1]]) {
+  const data = physical(path);
+  assert.equal(hash(data), sha256);
+  const descriptor = JSON.parse(data);
+  assert.equal(descriptor.schema_version, version);
+  assert.equal(descriptor.line, 'main');
+  assert.equal(descriptor.role, packet.role);
+  assert.equal(descriptor.old_programs_executed, false);
+  assert.equal(descriptor.historical_packets_rewritten, false);
+  assert.equal(descriptor.g11_claim, 'not-passed');
+  assert.deepEqual(descriptor.previous_epoch, prior);
+  assert.equal(descriptor.transitions.length, count);
+  transitions.push(...descriptor.transitions);
+  prior = {path, sha256, bytes: data.length};
+  continuationRefs.push(prior);
+ }
  const acceptancePath = packet.before.path;
  const history = git(root, 'log', '--first-parent', '--reverse', '--format=%H',
    next.new_commit + '..HEAD', '--', acceptancePath).toString().trim().split('\n');
- assert.deepEqual(history, latest.transitions.map(transition => transition.source_commit));
+ assert.deepEqual(history, transitions.map(transition => transition.source_commit));
  let accepted = next.after;
- for (const {source_parent: parent, source_commit: commit, after: ref} of latest.transitions) {
+ for (const {source_parent: parent, source_commit: commit, after: ref} of transitions) {
   assert.equal(git(root, 'rev-parse', commit + '^1').toString().trim(), parent);
   assert.equal(ref.path, acceptancePath);
   const predecessor = git(root, 'show', parent + ':' + acceptancePath);
@@ -59,7 +68,7 @@ export function inventoryRcAcceptanceSourceSuccessor({root,read}){
   accepted = ref;
  }
 
- const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PIN,bytes:raw.length},{path:V2,sha256:V2PIN,bytes:nextRaw.length},{path:V3,sha256:V3PIN,bytes:latestRaw.length},{...sourceRef},{...accepted},...next.receipts];
+ const bound=[{path:SELF,sha256:hash(image),bytes:image.length},{path:PACKET,sha256:PIN,bytes:raw.length},{path:V2,sha256:V2PIN,bytes:nextRaw.length},...continuationRefs,{...sourceRef},{...accepted},...next.receipts];
  const sweep=()=>{for(const ref of bound){const bytes=physical(ref.path);assert.equal(hash(bytes),ref.sha256,'changed physical inventory rc successor '+ref.path);assert.equal(bytes.length,ref.bytes);}assert.ok(equal(physical(SELF),image));};
  sweep();const source=JSON.parse(physical(sourceRef.path));assert.deepEqual(source.source_members[packet.source_member_index],packet.before);
  for(const c of [packet.old_commit,packet.new_commit])assert.match(c,/^[0-9a-f]{40}$/);
@@ -71,7 +80,7 @@ export function inventoryRcAcceptanceSourceSuccessor({root,read}){
  assert.ok(equal(nextBefore,after));assert.equal(hash(nextAfter),next.after.sha256);assert.equal(nextAfter.length,next.after.bytes);
  cursor=0;const nextParts=[];for(const edit of next.edits){assert.deepEqual(Object.keys(edit).sort(),['after','before','offset']);assert.ok(Number.isSafeInteger(edit.offset)&&edit.offset>=cursor&&edit.offset<=nextBefore.length);assert.equal(typeof edit.before,'string');assert.equal(typeof edit.after,'string');const old=Buffer.from(edit.before);assert.ok(equal(nextBefore.subarray(edit.offset,edit.offset+old.length),old));nextParts.push(nextBefore.subarray(cursor,edit.offset),Buffer.from(edit.after));cursor=edit.offset+old.length;}assert.ok(equal(Buffer.concat([...nextParts,nextBefore.subarray(cursor)]),nextAfter),'inventory rc v2 literal replay differs');
  const assertCurrent=()=>{sweep();for(const ref of bound){const bytes=current(ref.path);assert.equal(hash(bytes),ref.sha256);assert.equal(bytes.length,ref.bytes);}sweep();};
- const acceptedReferences = [packet.before, packet.after, next.after, ...latest.transitions.map(transition => transition.after)];
+ const acceptedReferences = [packet.before, packet.after, next.after, ...transitions.map(transition => transition.after)];
  const qualify = ref => {
   if (ref?.path !== acceptancePath) return null;
   const old = acceptedReferences.find(item => ref.sha256 === item.sha256);

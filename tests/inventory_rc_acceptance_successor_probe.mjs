@@ -12,16 +12,17 @@ import {readCheckerOwnerMember} from '../scripts/checker-owner-source.mjs';
 import {inventoryRcAcceptanceSourceSuccessor} from '../scripts/inventory-rc-acceptance-source-successor.mjs';
 const root = process.cwd();
 const path = 'scripts/rc_acceptance.py';
-const packetPaths = [1, 2, 3].map(version =>
+const packetPaths = [1, 2, 3, 4].map(version =>
   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v' + version + '.json');
 const read = path => readCheckerOwnerMember(root, path);
-const [original, previous, latest] = packetPaths.map(path => JSON.parse(read(path)));
-const current = latest.transitions.at(-1).after;
+const [original, previous, ...successors] = packetPaths.map(path => JSON.parse(read(path)));
+const transitions = successors.flatMap(packet => packet.transitions);
+const current = transitions.at(-1).after;
 
 let poison = false;
 const callback = input => poison && input === path ? Buffer.from('changed source') : read(input);
 const source = inventoryRcAcceptanceSourceSuccessor({root, read: callback});
-const references = [original.before, original.after, previous.after, ...latest.transitions.map(step => step.after)];
+const references = [original.before, original.after, previous.after, ...transitions.map(step => step.after)];
 for (const ref of references) {
   assert.deepEqual(source.qualify(ref), current);
 }
