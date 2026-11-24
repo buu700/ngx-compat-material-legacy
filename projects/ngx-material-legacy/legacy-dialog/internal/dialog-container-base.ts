@@ -26,8 +26,10 @@ import {MatDialogConfig} from '@angular/material/dialog';
 import type {LegacyDialogRuntimeConfig} from '../dialog-config';
 import {Subject, Subscription} from 'rxjs';
 import {take} from 'rxjs/operators';
-import {focusLegacyDialogInitially, legacyDialogActiveElement, legacyDialogContainsFocus, legacyDialogContainsComposedFocus}
-  from './dialog-initial-focus';
+import {
+  focusLegacyDialogInitially, legacyDialogActiveElement, legacyDialogContainsComposedFocus,
+  legacyDialogContainsFocus, legacyDialogFocusTrapFactory,
+} from './dialog-initial-focus';
 import {destroyLegacyDialogContainerState, legacyDialogContainerPeer, registerLegacyDialogContainerState}
   from './dialog-container-state';
 export {registerLegacyDialogContainerPeer} from './dialog-container-state';
@@ -162,7 +164,7 @@ export abstract class _MatDialogContainerBase extends BasePortalOutlet implement
       return;
     }
     if (!this._legacyFocusTrap && this._isBrowser()) {
-      this._legacyFocusTrap = this._focusTrapFactory.create(this._elementRef.nativeElement);
+      this._legacyFocusTrap = this._effectiveFocusTrapFactory().create(this._elementRef.nativeElement);
       if (this._document) {
         this._legacyPreviousFocus = legacyDialogActiveElement();
       }
@@ -245,7 +247,7 @@ export abstract class _MatDialogContainerBase extends BasePortalOutlet implement
         cleanup = focusLegacyDialogInitially({
           element: this._elementRef.nativeElement,
           config: this._config,
-          factory: this._focusTrapFactory,
+          factory: this._effectiveFocusTrapFactory(),
           checker: this._legacyFocusChecker,
           renderer: this._legacyFocusRenderer || {
             listen: (target: HTMLElement, event: string, callback: EventListener) => {
@@ -521,6 +523,13 @@ export abstract class _MatDialogContainerBase extends BasePortalOutlet implement
     if (this._portalOutlet.hasAttached()) {
       throw Error('Attempting to attach dialog content after content is already attached');
     }
+  }
+
+  private _effectiveFocusTrapFactory(): Pick<FocusTrapFactory, 'create'> {
+    return this._isBrowser() ? legacyDialogFocusTrapFactory(
+      this._focusTrapFactory, this._legacyFocusChecker, this._document, this._ngZone,
+      this._legacyRenderInjector,
+    ) : this._focusTrapFactory;
   }
 
   private _isBrowser(): boolean {

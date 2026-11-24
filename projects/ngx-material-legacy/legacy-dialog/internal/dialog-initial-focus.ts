@@ -7,15 +7,16 @@
  * found in the LICENSE file at https://angular.io/license
  */
 
-import {FocusTrapFactory, InteractivityChecker} from '@angular/cdk/a11y';
-import {NgZone, Renderer2} from '@angular/core';
+import {FocusTrap, FocusTrapFactory, InteractivityChecker} from '@angular/cdk/a11y';
+import type {IsFocusableConfig} from '@angular/cdk/a11y';
+import {Injector, NgZone, Renderer2} from '@angular/core';
 import type {LegacyDialogRuntimeConfig as MatDialogConfig} from '../dialog-config';
 
 /** Owned initial-focus selection. The owned container holds the persistent public focus trap. */
 export interface LegacyDialogInitialFocusContext {
   element: HTMLElement;
   config: Pick<MatDialogConfig, 'autoFocus'>;
-  factory: FocusTrapFactory;
+  factory: Pick<FocusTrapFactory, 'create'>;
   checker: InteractivityChecker;
   renderer: Pick<Renderer2, 'listen'>;
   ngZone: NgZone;
@@ -23,6 +24,39 @@ export interface LegacyDialogInitialFocusContext {
   isDestroyed: () => boolean;
   onFocusSettled: () => void;
   beforeFallbackFocus?: () => void;
+}
+
+/** Apply the current CDK inert rule to this dialog's traps when the peer lacks it. */
+export function legacyDialogFocusTrapFactory(
+  factory: FocusTrapFactory,
+  checker: InteractivityChecker,
+  document: Document | null,
+  ngZone: NgZone,
+  injector: Injector | null,
+): Pick<FocusTrapFactory, 'create'> {
+  if (!document || !injector ||
+      Object.getPrototypeOf(factory) !== FocusTrapFactory.prototype ||
+      factory.create !== FocusTrapFactory.prototype.create ||
+      Object.getPrototypeOf(checker) !== InteractivityChecker.prototype ||
+      checker.isFocusable !== InteractivityChecker.prototype.isFocusable) {
+    return factory;
+  }
+
+  // TODO: Remove this adapter when the minimum supported CDK includes #33846.
+  const probe = document.createElement('button');
+  probe.setAttribute('inert', '');
+  if (!checker.isFocusable(probe, {ignoreVisibility: true})) {
+    return factory;
+  }
+
+  const inertAwareChecker: InteractivityChecker = Object.create(checker);
+  inertAwareChecker.isFocusable = (element: HTMLElement, config?: IsFocusableConfig) =>
+    !element.closest('[inert]') && checker.isFocusable(element, config);
+  inertAwareChecker.isTabbable = checker.isTabbable.bind(checker);
+  return {
+    create: (element, deferAnchors) =>
+      new FocusTrap(element, inertAwareChecker, ngZone, document, deferAnchors, injector),
+  };
 }
 
 /** Resolve the active element through open shadow roots without private CDK helpers. */
