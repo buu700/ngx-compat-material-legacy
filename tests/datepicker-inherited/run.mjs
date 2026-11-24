@@ -89,9 +89,72 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  rows.navigation.keyboardPastMax=await evaluate(`(()=>{window.lab.update();return window.nav.state(window.nav.buttons().next)})()`);
  await new Promise(r=>setTimeout(r,150));
  rows.faults=await evaluate(`(async()=>{const x=window.lab,first=document.querySelector('lab-root > mat-calendar');x.setClass('wrong-class');const cell=first.querySelector('.mat-calendar-body-cell');const classes={initial:['mark-a','mark-b','mark-c'].map(c=>cell.classList.contains(c)),baseClass:cell.classList.contains('mat-calendar-body-cell')};const earlyFocus=await x.early('focus'),earlyToday=await x.early('today');x.calendar.activeDate=new Date(2024,0,15);x.update();const prev=window.nav.buttons().prev;prev.focus();prev.blur();const navigation=window.nav.state(prev);x.setFilter('function');x.inputFilter=()=>true;x.update();const filters={single:x.control.valid,rangeStart:x.rangeStart.valid,rangeEnd:x.rangeEnd.valid};return {classes,earlyFocus,earlyToday,navigation,filters}})()`);
+ rows.touchStyles=await observeTouchStyles({evaluate,send});
  rows.typeNegatives=typeNegatives;rows.cleanup=await evaluate(`(async()=>{window.lab.app.components[0].destroy();await new Promise(r=>setTimeout(r,100));return {rootPresent:!!document.querySelector('lab-root'),overlayCalendars:document.querySelectorAll('.cdk-overlay-container mat-calendar').length,errors:[...window.errors]}})()`);
  return {browser,rows};},{debugPort:0,requireAnnouncedEndpoint:true});
  for(const input of bundleInputs)assert.equal(hash(readFileSync(input.realpath)),input.sha256,'bundled input changed: '+input.realpath);
  assert.deepEqual(inventory(packageRoot),before,'source package changed');assert.deepEqual(inventory(pkg),before,'tested package changed');
  const rows=resultRows.rows;writeFileSync(join(out,'result.json'),JSON.stringify({mode,package_root:packageRoot,package_inventory:before,package_inventory_sha256:hash(JSON.stringify(before)),module_sha256:before.find(([p])=>p===filename)[1],bundleInputs,tooling,...resultRows},null,2)+'\n',{flag:'wx'});
  console.log(`datepicker observations: ${mode} collected`);
+
+async function observeTouchStyles({evaluate, send}) {
+  const popup = '.cdk-overlay-container .mat-datepicker-content-touch';
+  const waitFor = async (expression, failure) => {
+    const deadline = performance.now() + 30000;
+    do {
+      if (await evaluate(expression)) return;
+      await delay(100);
+    } while (performance.now() < deadline);
+    throw Error(failure);
+  };
+  const capture = () => evaluate(`(() => {
+    const overlay = document.querySelector('${popup}');
+    const cells = [...overlay.querySelectorAll('.mat-calendar-body-cell')];
+    const focus = overlay.querySelector('.mat-calendar-body-active .mat-focus-indicator');
+    const style = getComputedStyle(focus, '::before');
+    return {
+      viewport: [innerWidth, innerHeight],
+      cells: cells.length,
+      lastCellBottom: cells.at(-1).getBoundingClientRect().bottom,
+      popupBottom: overlay.getBoundingClientRect().bottom,
+      minHeight: getComputedStyle(overlay).minHeight,
+      focus: {
+        active: focus.closest('.mat-calendar-body-cell') === document.activeElement,
+        content: style.content,
+        display: style.display,
+        radius: style.borderRadius,
+        stroke: [style.borderTopWidth, style.borderTopStyle, style.borderTopColor],
+      },
+    };
+  })()`);
+  const mutate = css => evaluate(`window.touchStyleControl.textContent = ${JSON.stringify(css)}; true`);
+  await send('Emulation.setDeviceMetricsOverride', {width:360, height:320, deviceScaleFactor:1, mobile:false});
+  await evaluate(`const x = window.lab;
+    x.picker.touchUi = true;
+    x.picker.open();
+    x.update();
+    window.touchStyleControl = document.head.appendChild(document.createElement('style'));
+    true`);
+  await waitFor(`document.querySelectorAll('${popup} .mat-calendar-body-cell').length >= 28`,
+    'Touch Datepicker did not render its calendar');
+  await waitFor(`(() => {
+    const overlay = document.querySelector('${popup}');
+    return !!overlay && !overlay.classList.contains('mat-datepicker-content-animating') &&
+      overlay.getAnimations().every(animation => animation.playState !== 'running');
+  })()`, 'Touch Datepicker entry animation did not finish');
+  for (const type of ['keyDown','keyUp']) {
+    await send('Input.dispatchKeyEvent', {type, key:'ArrowDown', code:'ArrowDown', windowsVirtualKeyCode:40});
+  }
+  await waitFor(`document.activeElement?.matches('${popup} .mat-calendar-body-active')`,
+    'ArrowDown did not focus the active Touch Datepicker cell');
+  const baseline = await capture();
+  await mutate('.mat-datepicker-content-touch {min-height:0 !important}');
+  const minimumRemoved = await capture();
+  await mutate('.mat-calendar-body-cell-content::before {border-radius:4px !important}');
+  const radiusReplaced = await capture();
+  await evaluate('window.touchStyleControl.remove(); window.lab.picker.close(); window.lab.update(); true');
+  await waitFor(`!document.querySelector('${popup}') && !window.lab.picker.opened`,
+    'Touch Datepicker did not close after its entry animation');
+  await send('Emulation.clearDeviceMetricsOverride', {});
+  return {baseline, minimumRemoved, radiusReplaced, closed:true};
+}
