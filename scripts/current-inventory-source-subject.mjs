@@ -207,6 +207,21 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(dialogSassPrograms.length,dialogSassPaths.size);
  const dialogDensityPrograms=dialogDensity.steps.flatMap(({parent,commit,updates})=>
   updates.map(row=>({...row,source_parent:parent,source_commit:commit})));
+ const inertSassRef={path:'compatibility/rc/main-current-dialog-inert-sass-programs-v1.json',
+  sha256:'5175a7c8b479e4f65eca5e560d4aef81b024658cc75f5aca3678b92e0722b459',bytes:11468};
+ const inertSassRaw=physical(inertSassRef.path);
+ check(inertSassRaw,inertSassRef);
+ const inertSass=JSON.parse(inertSassRaw);
+ assert.equal(inertSass.schema_version,1);
+ assert.equal(inertSass.role,'main current inert Dialog Sass verifier transitions');
+ assert.equal(inertSass.line,'main');
+ assert.equal(inertSass.source_scope_only,true);
+ assert.equal(inertSass.artifact_or_audit_admission_granted,false);
+ const densityPaths=new Set(dialogDensityPrograms.map(row=>row.path));
+ const inertSassPrograms=inertSass.steps.flatMap(({parent,commit,updates})=>
+  updates.filter(row=>dialogSassPaths.has(row.path)||densityPaths.has(row.path))
+   .map(row=>({...row,source_parent:parent,source_commit:commit})));
+ assert.equal(inertSassPrograms.length,13);
  const activeProgramSteps=new Map();
  const chipProgram={...chipUpdate,source_parent:chipStep.parent,source_commit:chipStep.commit};
  const namedHistoricalRef={path:'compatibility/rc/main-current-historical-runtime-readers-v1.json',
@@ -227,7 +242,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   source_parent:namedHistoricalStep.parent,source_commit:namedHistoricalStep.commit};
  for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...dialogSassPrograms,
-  ...dialogDensityPrograms]){
+  ...dialogDensityPrograms,...inertSassPrograms]){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
   assert.equal(after.path,path);
@@ -1441,7 +1456,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
-  reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef];
+  reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
