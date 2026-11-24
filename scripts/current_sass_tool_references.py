@@ -465,8 +465,8 @@ class CurrentSassToolReferences:
             ]
             api_dialog_inert_owner_ref = dict(path='compatibility/rc/main-current-api-dialog-inert-owner-v1.json',
                 sha256='feb3a870776c88377515cd81d12c5e407b2889a2f74fc330d4f36a327f380b18', bytes=1085)
-            select_modal_source_ref = dict(path='compatibility/rc/main-current-select-modal-ownership-source-v1.json',
-                sha256='b98c4fe40f89e467df3ff81993a73154f3b883457a0cebbef2ba2629ac447c4b', bytes=11326)
+            select_modal_source_ref = dict(path='compatibility/rc/main-current-select-modal-ownership-source-v2.json',
+                sha256='24300b606f5ee9e0bb8043d649fff1a116324cf561f9d8b87de9485e0492dcb7', bytes=12021)
             select_modal_additions = [
                 *('compatibility/rc/qualification/api-select-modal-ownership-v1/prior-' + str(index) + '.gz'
                   for index in (1, 2, 3)),
@@ -1245,6 +1245,7 @@ class CurrentSassToolReferences:
                  ['scripts/api-owned-dialog-focus-context.mjs'],
                 ]),
                 (select_modal_source_ref, 'main current Select modal ownership verifier sources', [
+                 ['testing/legacy-runner/historical-inventory.json'],
                  sorted([*select_modal_additions, 'scripts/api-combined-d70-image.mjs',
                          'scripts/api-combined-token-signatures.mjs', 'scripts/api-dialog-inert-focus-image.mjs',
                          'scripts/api-dialog-service-mode-context.mjs', 'scripts/api-focus-portal-combined-image.mjs',
