@@ -517,6 +517,8 @@ class CurrentSassToolReferences:
                 sha256='70e9cd9c3faf86865d1835636b88e22e4bdd1c3138861fb73c2c58c33c9abc37', bytes=1114)
             live_audit_owner_ref = dict(path='compatibility/rc/main-current-live-audit-inventory-owner-v1.json',
                 sha256='5c3f4ca807267b47a2a126a86d8ff5d4af059a7d2ba08c5274da5ad2bda4ec56', bytes=1575)
+            live_cdk_spec_ref = dict(path='compatibility/rc/main-current-cdk-spec-ledger-source-v1.json',
+                sha256='274b594cd3a8f9059ab69e46e46253755e0490683b4fa55ece091ba303a4af2a', bytes=1505)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1423,9 +1425,11 @@ class CurrentSassToolReferences:
                 (datepicker_accessibility_owner_ref,'main Datepicker accessibility inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
                 (live_audit_guard_ref,'main live audit Select inventory guard source transition',[['scripts/inventory-reference-live-source-epoch.mjs']]),
                 (live_audit_owner_ref,'main live audit Select inventory owner',[['compatibility/rc/main-current-live-audit-select-guard-v1.json','scripts/current-inventory-source-subject.mjs']]),
+                (live_cdk_spec_ref,'main current CDK specification source review',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json',
                 'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
                 'compatibility/rc/datepicker-inherited-original-patches/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.diff',
                 'compatibility/rc/datepicker-inherited-original-patches/f15a9395a89b00b74a973f65f3c323d56462879a.diff',
