@@ -346,6 +346,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'0bcd2833ed86bef96e6050c93b63cb2b6a30713e9cef132bdd24efa27c537a3f',bytes:8581};
   const peerInteractiveStyleOwnerRef={path:'compatibility/rc/main-current-peer-interactive-style-owner-v1.json',
    sha256:'2dc0459d61a07981d9e8be7812b434def6b2c657b8ca55cf95419dbb658d4988',bytes:1246};
+  const dialogInertFocusRef={path:'compatibility/rc/main-current-dialog-inert-focus-readers-v1.json',
+   sha256:'c4271f70650447f43c1fc751fff1e9448ee3741bcd274bf8cfa786004f70dfb0',bytes:14438};
+  const dialogInertFocusOwnerRef={path:'compatibility/rc/main-current-dialog-inert-focus-owner-v1.json',
+   sha256:'22aa07c17de287bda425aadfba3184b9c60463c291e978864d256070bae3e041',bytes:1235};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -963,8 +967,26 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/current-inventory-source-subject.mjs'
     ],
    ]],
+   [dialogInertFocusRef,'main current Dialog inert focus source transition',[
+    [
+     'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts',
+     'projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts'
+    ],
+    ['scripts/focus-traps-native-run.mjs', 'testing/focus-traps/assertions.mjs', 'testing/focus-traps/consumer.mjs'],
+    ['compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v1.json', 'scripts/upstream-focus-traps-evidence.mjs'],
+    ['compatibility/f10/upstream-current-peer-review.md'],
+    [
+     'compatibility/f10/authored-dependency-current-dispositions.json', 'compatibility/f10/authored-dependency-dispositions.json',
+     'compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json', 'scripts/authored-additional-use-baseline.mjs',
+     'scripts/current-dialog-retired-use-source.mjs', 'scripts/prepare-bidi-physical-epoch.mjs'
+    ],
+   ]],
+   [dialogInertFocusOwnerRef,'main current Dialog inert focus inventory owner transition',[
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v8.json',
    'scripts/peer-interactive-style-native-run.mjs',
@@ -1143,7 +1165,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
-    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef].includes(ref)){
+    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
+    dialogInertFocusOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
