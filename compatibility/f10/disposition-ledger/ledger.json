@@ -86494,7 +86494,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(multiple): address remaining fakeAsync usages in CDK (#33721)",
       "final_disposition": "do-not-adopt",
-      "reason": "Decline this remaining CDK/ARIA fixture cleanup after individual review of all 24 hunks in six complete originals. All 150 static cases and 24 hooks pair; 138 complete callbacks retain semantics and 12 change. Three listbox type-ahead cases remove rest-argument/inner fakeAsync invocation machinery while their setup, actions and predicate expressions remain under explicit complete-source review. Other callback/global operations and predicates match after finite timing changes. All 38 fixture classes and 38 template/style properties remain raw-byte identical; three native wait helpers are added and the obsolete private-observable testing import disappears. The complete patch includes ARIA combobox, public directionality, private observable coercion, listbox, textarea autosize and tree; the research source does not authorize adding an ARIA peer or using APIs absent at the advertised minimum. Owned input exports public TextFieldModule, and existing public bidi/accessibility/table/overlay integrations remain relevant. Preserve owned removed helpers rather than importing current private symbols; infer no runtime exclusion or inherited pass from absent owned modern widgets. No new implementation, selectors, consumer CSS/SCSS or TS API change is required by these private tests. Actual public-peer/consumer/native/browser/SSR and floor checks remain required.",
+      "reason": "Decline this remaining CDK/ARIA fixture cleanup after individual review of all 24 hunks in six complete originals. All 150 static cases and 24 hooks pair; 138 complete callbacks retain semantics and 12 change. Three listbox type-ahead cases remove rest-argument/inner fakeAsync invocation machinery while their setup, actions and predicate expressions remain under explicit complete-source review. Other callback/global operations and predicates match after finite timing changes. All 38 fixture classes and 38 template/style properties remain raw-byte identical; three native wait helpers are added and the obsolete private-observable testing import disappears. The complete patch includes ARIA combobox, public directionality, private observable coercion, listbox, textarea autosize and tree; the research source does not authorize adding an ARIA peer or using APIs absent at the advertised minimum. Owned input exports public TextFieldModule, and existing public bidi/accessibility/table/overlay integrations remain relevant. Preserve owned removed helpers rather than importing current private symbols; infer no runtime exclusion or inherited pass from absent owned modern widgets. No new implementation, selectors, consumer CSS/SCSS or TS API change is required by these private tests. Actual public-peer/consumer/native/browser/SSR and floor checks remain required. The current historical runner retains its own tooltip, chip-list, autocomplete and select specs. The current wrappers still consume CDK direction, key and viewport primitives through their own APIs. None of the original ARIA combobox, CDK listbox typeahead or text autosize fixture paths is in the retained runner. The prior case-by-case verdict remains a source applicability decision for those fixture changes.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/aria/combobox/combobox.zone.spec.ts",
@@ -86504,155 +86504,196 @@
         "src/cdk/text-field/autosize.spec.ts",
         "src/cdk/tree/tree.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-5006b416b4f20e1138793b33aaedc879a4f4b931.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json",
       "batch_id": "test-only-clear-wave1-2026-10-01",
       "recorded_at_utc": "2026-10-16T22:39:18.116297+00:00",
       "g11_claim": "not-passed",
       "patch_sha256": "f9961de24a0c8897849c10af0cd241d88d808ef62faa2a57b55fb5104c908cb1",
       "source_check": {
-        "kind": "individual-complete-original-interaction-async-fixture-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "3aa6ba0045a88382b0bf5be08b4456bc3af4add4595403dd055163c3a304d72a",
-        "evidence_report_sha256": "607fd87a3f7dfd1cfcbb74b296665ad4e3b5c9667172b295975e546165acff99"
+        "evidence_report_sha256": "2bfc9aed72bb57dd41ecc0ddaa0d3e2cdc49f9d45e38adc298915cde28fbc8b2"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-5006b416b4f20e1138793b33aaedc879a4f4b931.json",
+            "bytes": 69910,
+            "sha256": "607fd87a3f7dfd1cfcbb74b296665ad4e3b5c9667172b295975e546165acff99"
+          },
+          {
+            "path": "scripts/spec-interaction-async-source-review.mjs",
+            "bytes": 24531,
+            "sha256": "c7387cbea5154b700adadc3e89c91674249641238a487bbcd6fba051acb51df9"
+          },
+          {
+            "path": "tests/spec_interaction_async_source_probe.mjs",
+            "bytes": 12265,
+            "sha256": "e445d5ed73b0af2123296d35ba89704b81f2d3eb7932ba9ecacbd40edbd210c1"
+          },
+          {
+            "path": "tests/test_spec_interaction_async_source.py",
+            "bytes": 2381,
+            "sha256": "2f04b1f2647fbaf58851106d236584ba7e2a85aadfc0c7effd1035e55d8cc116"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-qualification-inspector.py",
+            "bytes": 19424,
+            "sha256": "dfd4b6c81cd59c1ecc6b89cda4219e322e3838a7e9d2123e8317ecc93d26ac8a"
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "bytes": 28098,
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "bytes": 3190,
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "bytes": 9173,
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "bytes": 8647,
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-subjects.json.gz",
+            "bytes": 237044,
+            "sha256": "094e000cbf3b263a540451e9c1e8ea8b83c52751381f15cee6bae472f32817cf"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-acquisition.json.gz",
+            "bytes": 8716,
+            "sha256": "6c3abbf37e8154cb4f2731b8fcbcf8bad91c594c4ca7260898b388660b22b8a2"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-observation-pins.json",
+            "bytes": 42874,
+            "sha256": "84cbc29345e9f8e313084c47ddd0fd7400c00765b915b82d5af8778cd3b9951d"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-prior.json.gz",
+            "bytes": 2094,
+            "sha256": "62090cfc3afae847db983f38797153995ec22288cc0f8c9a1e93fd06358990f4"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-review.json.gz",
+            "bytes": 303335,
+            "sha256": "437bf1f9d0610be365d2637f3a80a41382e8ffa7ad9418988d572e799b58b93b"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-controls.json",
+            "bytes": 13936,
+            "sha256": "e4b45c2641ae03e173eb92f41418d55e1bc49287fbfc2aaba2ed1f4e35dafe92"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-python.log.gz",
+            "bytes": 50,
+            "sha256": "0b21f2f8dd90e25669eb1eb63bb71b4a6e2968506a2c0923c0fb11593fb1b674"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-cyph-sanity.json",
+            "bytes": 3929,
+            "sha256": "e92e6134aad4ebf0667e3f63c8204a1ccb421552d3f53817c1700a57c68bdf4c"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-checkpoint.json",
+            "bytes": 5469,
+            "sha256": "310e8e005ff9c09135a50072f130ccbdd932ad419603291444c862e6b99e5a42"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-replay-checkpoint.json",
+            "bytes": 2283,
+            "sha256": "7a54913e8390bfe620da2468f6c700ce0d27425f2af83500abdb36e360744372"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "bytes": 4056,
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "bytes": 3818,
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "bytes": 26446,
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "bytes": 62969,
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
+            "bytes": 72118,
+            "sha256": "0493c16b0d5cf24ec65916b109df2ea7823b3ab3472c2f1de4d4498fbc42108b"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "bytes": 168129,
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "bytes": 240235,
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "3aa6ba0045a88382b0bf5be08b4456bc3af4add4595403dd055163c3a304d72a",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Decline this remaining CDK/ARIA fixture cleanup after individual review of all 24 hunks in six complete originals. All 150 static cases and 24 hooks pair; 138 complete callbacks retain semantics and 12 change. Three listbox type-ahead cases remove rest-argument/inner fakeAsync invocation machinery while their setup, actions and predicate expressions remain under explicit complete-source review. Other callback/global operations and predicates match after finite timing changes. All 38 fixture classes and 38 template/style properties remain raw-byte identical; three native wait helpers are added and the obsolete private-observable testing import disappears. The complete patch includes ARIA combobox, public directionality, private observable coercion, listbox, textarea autosize and tree; the research source does not authorize adding an ARIA peer or using APIs absent at the advertised minimum. Owned input exports public TextFieldModule, and existing public bidi/accessibility/table/overlay integrations remain relevant. Preserve owned removed helpers rather than importing current private symbols; infer no runtime exclusion or inherited pass from absent owned modern widgets. No new implementation, selectors, consumer CSS/SCSS or TS API change is required by these private tests. Actual public-peer/consumer/native/browser/SSR and floor checks remain required.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/spec-interaction-async-source-review.mjs",
-            "sha256": "c7387cbea5154b700adadc3e89c91674249641238a487bbcd6fba051acb51df9"
-          },
-          {
-            "path": "tests/spec_interaction_async_source_probe.mjs",
-            "sha256": "e445d5ed73b0af2123296d35ba89704b81f2d3eb7932ba9ecacbd40edbd210c1"
-          },
-          {
-            "path": "tests/test_spec_interaction_async_source.py",
-            "sha256": "2f04b1f2647fbaf58851106d236584ba7e2a85aadfc0c7effd1035e55d8cc116"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-qualification-inspector.py",
-            "sha256": "dfd4b6c81cd59c1ecc6b89cda4219e322e3838a7e9d2123e8317ecc93d26ac8a"
-          },
-          {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-subjects.json.gz",
-            "sha256": "094e000cbf3b263a540451e9c1e8ea8b83c52751381f15cee6bae472f32817cf"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-acquisition.json.gz",
-            "sha256": "6c3abbf37e8154cb4f2731b8fcbcf8bad91c594c4ca7260898b388660b22b8a2"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-observation-pins.json",
-            "sha256": "84cbc29345e9f8e313084c47ddd0fd7400c00765b915b82d5af8778cd3b9951d"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-prior.json.gz",
-            "sha256": "62090cfc3afae847db983f38797153995ec22288cc0f8c9a1e93fd06358990f4"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-review.json.gz",
-            "sha256": "437bf1f9d0610be365d2637f3a80a41382e8ffa7ad9418988d572e799b58b93b"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-controls.json",
-            "sha256": "e4b45c2641ae03e173eb92f41418d55e1bc49287fbfc2aaba2ed1f4e35dafe92"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-python.log.gz",
-            "sha256": "0b21f2f8dd90e25669eb1eb63bb71b4a6e2968506a2c0923c0fb11593fb1b674"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-cyph-sanity.json",
-            "sha256": "e92e6134aad4ebf0667e3f63c8204a1ccb421552d3f53817c1700a57c68bdf4c"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-checkpoint.json",
-            "sha256": "310e8e005ff9c09135a50072f130ccbdd932ad419603291444c862e6b99e5a42"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-replay-checkpoint.json",
-            "sha256": "7a54913e8390bfe620da2468f6c700ce0d27425f2af83500abdb36e360744372"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
-            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
-            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
-          }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "b9a04a3724f2c31882bf46ae13baea1b360cfa228cf7e07b6d72ed0cf4e96361",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-interaction-async-5006b416b4f20e1138793b33aaedc879a4f4b931.json",
-            "sha256": "d8f96d05699a68a8d54c6edcb566d743473e59caab4249cd354715ba117acf8e",
-            "bytes": 66310
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-interaction-async-5006b416b4f20e1138793b33aaedc879a4f4b931.json",
-            "sha256": "d8f96d05699a68a8d54c6edcb566d743473e59caab4249cd354715ba117acf8e",
-            "bytes": 66310
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        "decision": "Decline this remaining CDK/ARIA fixture cleanup after individual review of all 24 hunks in six complete originals. All 150 static cases and 24 hooks pair; 138 complete callbacks retain semantics and 12 change. Three listbox type-ahead cases remove rest-argument/inner fakeAsync invocation machinery while their setup, actions and predicate expressions remain under explicit complete-source review. Other callback/global operations and predicates match after finite timing changes. All 38 fixture classes and 38 template/style properties remain raw-byte identical; three native wait helpers are added and the obsolete private-observable testing import disappears. The complete patch includes ARIA combobox, public directionality, private observable coercion, listbox, textarea autosize and tree; the research source does not authorize adding an ARIA peer or using APIs absent at the advertised minimum. Owned input exports public TextFieldModule, and existing public bidi/accessibility/table/overlay integrations remain relevant. Preserve owned removed helpers rather than importing current private symbols; infer no runtime exclusion or inherited pass from absent owned modern widgets. No new implementation, selectors, consumer CSS/SCSS or TS API change is required by these private tests. Actual public-peer/consumer/native/browser/SSR and floor checks remain required. The current historical runner retains its own tooltip, chip-list, autocomplete and select specs. The current wrappers still consume CDK direction, key and viewport primitives through their own APIs. None of the original ARIA combobox, CDK listbox typeahead or text autosize fixture paths is in the retained runner. The prior case-by-case verdict remains a source applicability decision for those fixture changes."
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "3aa6ba0045a88382b0bf5be08b4456bc3af4add4595403dd055163c3a304d72a"
     },
     {
       "sha": "0411926e7d8ae06b32236ec1048a888cfad5abf2",
@@ -87867,7 +87908,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "refactor(cdk/a11y): switch tests away from fakeAsync (#32942)",
       "final_disposition": "do-not-adopt",
-      "reason": "Decline this accessibility fixture scheduling migration after individual review of all 75 hunks in seven complete originals. All 210 static registrations and 42 hooks pair in exact identity/order; 115 complete callbacks remain semantically identical and 95 change. One focus-trap case changes the focused target from its explicit outside element to document.body while retaining the expected first-element predicate. The other complete nonboundary operations and predicates match after enumerated timing/wrapper changes. All 19 fixture classes and 14 template/style properties remain raw-byte identical; four exact native wait helpers are added and one now-empty testing import is removed. Public FocusMonitor/AriaDescriber/FocusKeyManager and related focus/announcement behavior remain relevant to owned legacy tooltip/chips/menu/input consumers used by Cyph. A private test preference proves no focus-origin, type-ahead, inert, announcement, listener or cleanup equivalence. Preserve existing stronger owned tests, distinct legacy contracts and Material 16 HTML/CSS/SCSS. No CDK fork, new component/API mirror or consumer edit. Actual native/browser/packed/public-peer and supported-floor checks remain required.",
+      "reason": "Decline this accessibility fixture scheduling migration after individual review of all 75 hunks in seven complete originals. All 210 static registrations and 42 hooks pair in exact identity/order; 115 complete callbacks remain semantically identical and 95 change. One focus-trap case changes the focused target from its explicit outside element to document.body while retaining the expected first-element predicate. The other complete nonboundary operations and predicates match after enumerated timing/wrapper changes. All 19 fixture classes and 14 template/style properties remain raw-byte identical; four exact native wait helpers are added and one now-empty testing import is removed. Public FocusMonitor/AriaDescriber/FocusKeyManager and related focus/announcement behavior remain relevant to owned legacy tooltip/chips/menu/input consumers used by Cyph. A private test preference proves no focus-origin, type-ahead, inert, announcement, listener or cleanup equivalence. Preserve existing stronger owned tests, distinct legacy contracts and Material 16 HTML/CSS/SCSS. No CDK fork, new component/API mirror or consumer edit. Actual native/browser/packed/public-peer and supported-floor checks remain required. Current retained dialog focus restoration, Tooltip and Select announcement paths retain their production callers and independent regression suites. Neither the upstream focus monitor and key manager fixtures nor the moved live-announcer timer assertions are selected historical source. Keep the earlier exact changed-focus, timing and cleanup review attached without adopting those private CDK test clocks.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/cdk/a11y/focus-monitor/focus-monitor.spec.ts",
@@ -87878,155 +87919,196 @@
         "src/cdk/a11y/key-manager/tree-key-manager.spec.ts",
         "src/cdk/a11y/live-announcer/live-announcer.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-dba28ae0ac585cede26b3846e87c0e1169a4ce73.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json",
       "batch_id": "test-only-refactor-wave2-2026-10-01",
       "recorded_at_utc": "2026-10-16T22:39:18.114500+00:00",
       "g11_claim": "not-passed",
       "patch_sha256": "b7251c55b7b034eb0ce39e69439c5c33085a70f0d07493f93b987ecc295710ee",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-dba28ae0ac585cede26b3846e87c0e1169a4ce73.json",
+            "bytes": 167068,
+            "sha256": "33416178fb7c33f4599f9486b3c1c6b11a7569d757df64fd8cc273af4cc268b7"
+          },
+          {
+            "path": "scripts/spec-interaction-async-source-review.mjs",
+            "bytes": 24531,
+            "sha256": "c7387cbea5154b700adadc3e89c91674249641238a487bbcd6fba051acb51df9"
+          },
+          {
+            "path": "tests/spec_interaction_async_source_probe.mjs",
+            "bytes": 12265,
+            "sha256": "e445d5ed73b0af2123296d35ba89704b81f2d3eb7932ba9ecacbd40edbd210c1"
+          },
+          {
+            "path": "tests/test_spec_interaction_async_source.py",
+            "bytes": 2381,
+            "sha256": "2f04b1f2647fbaf58851106d236584ba7e2a85aadfc0c7effd1035e55d8cc116"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-qualification-inspector.py",
+            "bytes": 19424,
+            "sha256": "dfd4b6c81cd59c1ecc6b89cda4219e322e3838a7e9d2123e8317ecc93d26ac8a"
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "bytes": 28098,
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "bytes": 3190,
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "bytes": 9173,
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "bytes": 8647,
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-subjects.json.gz",
+            "bytes": 237044,
+            "sha256": "094e000cbf3b263a540451e9c1e8ea8b83c52751381f15cee6bae472f32817cf"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-acquisition.json.gz",
+            "bytes": 8716,
+            "sha256": "6c3abbf37e8154cb4f2731b8fcbcf8bad91c594c4ca7260898b388660b22b8a2"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-observation-pins.json",
+            "bytes": 42874,
+            "sha256": "84cbc29345e9f8e313084c47ddd0fd7400c00765b915b82d5af8778cd3b9951d"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-prior.json.gz",
+            "bytes": 2094,
+            "sha256": "62090cfc3afae847db983f38797153995ec22288cc0f8c9a1e93fd06358990f4"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-review.json.gz",
+            "bytes": 303335,
+            "sha256": "437bf1f9d0610be365d2637f3a80a41382e8ffa7ad9418988d572e799b58b93b"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-controls.json",
+            "bytes": 13936,
+            "sha256": "e4b45c2641ae03e173eb92f41418d55e1bc49287fbfc2aaba2ed1f4e35dafe92"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-python.log.gz",
+            "bytes": 50,
+            "sha256": "0b21f2f8dd90e25669eb1eb63bb71b4a6e2968506a2c0923c0fb11593fb1b674"
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-cyph-sanity.json",
+            "bytes": 3929,
+            "sha256": "e92e6134aad4ebf0667e3f63c8204a1ccb421552d3f53817c1700a57c68bdf4c"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-checkpoint.json",
+            "bytes": 5469,
+            "sha256": "310e8e005ff9c09135a50072f130ccbdd932ad419603291444c862e6b99e5a42"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-replay-checkpoint.json",
+            "bytes": 2283,
+            "sha256": "7a54913e8390bfe620da2468f6c700ce0d27425f2af83500abdb36e360744372"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "bytes": 4056,
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "bytes": 3818,
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "bytes": 26446,
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "bytes": 100736,
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "bytes": 62969,
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "bytes": 240235,
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar.spec.ts",
+            "bytes": 49266,
+            "sha256": "92425afa5ddcb406c75b4af69ea9dd795f3b3d10ef8898b909a7bd1ad69f7230"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "38a10be76f9adeb105c16a99dff83d5439d821d3c500f951f0d7254a01ad4707",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Decline this accessibility fixture scheduling migration after individual review of all 75 hunks in seven complete originals. All 210 static registrations and 42 hooks pair in exact identity/order; 115 complete callbacks remain semantically identical and 95 change. One focus-trap case changes the focused target from its explicit outside element to document.body while retaining the expected first-element predicate. The other complete nonboundary operations and predicates match after enumerated timing/wrapper changes. All 19 fixture classes and 14 template/style properties remain raw-byte identical; four exact native wait helpers are added and one now-empty testing import is removed. Public FocusMonitor/AriaDescriber/FocusKeyManager and related focus/announcement behavior remain relevant to owned legacy tooltip/chips/menu/input consumers used by Cyph. A private test preference proves no focus-origin, type-ahead, inert, announcement, listener or cleanup equivalence. Preserve existing stronger owned tests, distinct legacy contracts and Material 16 HTML/CSS/SCSS. No CDK fork, new component/API mirror or consumer edit. Actual native/browser/packed/public-peer and supported-floor checks remain required.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/spec-interaction-async-source-review.mjs",
-            "sha256": "c7387cbea5154b700adadc3e89c91674249641238a487bbcd6fba051acb51df9"
-          },
-          {
-            "path": "tests/spec_interaction_async_source_probe.mjs",
-            "sha256": "e445d5ed73b0af2123296d35ba89704b81f2d3eb7932ba9ecacbd40edbd210c1"
-          },
-          {
-            "path": "tests/test_spec_interaction_async_source.py",
-            "sha256": "2f04b1f2647fbaf58851106d236584ba7e2a85aadfc0c7effd1035e55d8cc116"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-qualification-inspector.py",
-            "sha256": "dfd4b6c81cd59c1ecc6b89cda4219e322e3838a7e9d2123e8317ecc93d26ac8a"
-          },
-          {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-subjects.json.gz",
-            "sha256": "094e000cbf3b263a540451e9c1e8ea8b83c52751381f15cee6bae472f32817cf"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-acquisition.json.gz",
-            "sha256": "6c3abbf37e8154cb4f2731b8fcbcf8bad91c594c4ca7260898b388660b22b8a2"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-observation-pins.json",
-            "sha256": "84cbc29345e9f8e313084c47ddd0fd7400c00765b915b82d5af8778cd3b9951d"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-prior.json.gz",
-            "sha256": "62090cfc3afae847db983f38797153995ec22288cc0f8c9a1e93fd06358990f4"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-review.json.gz",
-            "sha256": "437bf1f9d0610be365d2637f3a80a41382e8ffa7ad9418988d572e799b58b93b"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-controls.json",
-            "sha256": "e4b45c2641ae03e173eb92f41418d55e1bc49287fbfc2aaba2ed1f4e35dafe92"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-python.log.gz",
-            "sha256": "0b21f2f8dd90e25669eb1eb63bb71b4a6e2968506a2c0923c0fb11593fb1b674"
-          },
-          {
-            "path": "compatibility/rc/spec-interaction-async-source-cyph-sanity.json",
-            "sha256": "e92e6134aad4ebf0667e3f63c8204a1ccb421552d3f53817c1700a57c68bdf4c"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-checkpoint.json",
-            "sha256": "310e8e005ff9c09135a50072f130ccbdd932ad419603291444c862e6b99e5a42"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-replay-checkpoint.json",
-            "sha256": "7a54913e8390bfe620da2468f6c700ce0d27425f2af83500abdb36e360744372"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
-            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
-            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
-          }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "baa50e34ff5b22f1bcf0c74d1790240faedcc1c9bceaf4def9d718c2a3aac65d",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-interaction-async-dba28ae0ac585cede26b3846e87c0e1169a4ce73.json",
-            "sha256": "242bd5257335b5e81cdd9db66153144e046de42203b38ab025e8985e8f6f865e",
-            "bytes": 163467
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-interaction-async-dba28ae0ac585cede26b3846e87c0e1169a4ce73.json",
-            "sha256": "242bd5257335b5e81cdd9db66153144e046de42203b38ab025e8985e8f6f865e",
-            "bytes": 163467
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        "decision": "Decline this accessibility fixture scheduling migration after individual review of all 75 hunks in seven complete originals. All 210 static registrations and 42 hooks pair in exact identity/order; 115 complete callbacks remain semantically identical and 95 change. One focus-trap case changes the focused target from its explicit outside element to document.body while retaining the expected first-element predicate. The other complete nonboundary operations and predicates match after enumerated timing/wrapper changes. All 19 fixture classes and 14 template/style properties remain raw-byte identical; four exact native wait helpers are added and one now-empty testing import is removed. Public FocusMonitor/AriaDescriber/FocusKeyManager and related focus/announcement behavior remain relevant to owned legacy tooltip/chips/menu/input consumers used by Cyph. A private test preference proves no focus-origin, type-ahead, inert, announcement, listener or cleanup equivalence. Preserve existing stronger owned tests, distinct legacy contracts and Material 16 HTML/CSS/SCSS. No CDK fork, new component/API mirror or consumer edit. Actual native/browser/packed/public-peer and supported-floor checks remain required. Current retained dialog focus restoration, Tooltip and Select announcement paths retain their production callers and independent regression suites. Neither the upstream focus monitor and key manager fixtures nor the moved live-announcer timer assertions are selected historical source. Keep the earlier exact changed-focus, timing and cleanup review attached without adopting those private CDK test clocks."
       },
       "source_check": {
-        "kind": "individual-complete-original-interaction-async-fixture-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "38a10be76f9adeb105c16a99dff83d5439d821d3c500f951f0d7254a01ad4707",
-        "evidence_report_sha256": "33416178fb7c33f4599f9486b3c1c6b11a7569d757df64fd8cc273af4cc268b7"
+        "evidence_report_sha256": "2bfc9aed72bb57dd41ecc0ddaa0d3e2cdc49f9d45e38adc298915cde28fbc8b2"
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "38a10be76f9adeb105c16a99dff83d5439d821d3c500f951f0d7254a01ad4707"
     },
     {
       "sha": "5ad259a25e4b6d6346ee62954fe461f4500c9cee",
@@ -89303,7 +89385,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "refactor(cdk/scrolling): switch tests away from fakeAsync (#33150)",
       "final_disposition": "do-not-adopt",
-      "reason": "Decline this private CDK scrolling scheduler migration after individual review of all 38 hunks in all four complete files. Pair all 94 static registrations with one finite RTL literal-concatenation label mapping and 13 hooks;23 complete callbacks retain semantics and 71 change. Individually pin viewport throttle 1337 ms to 10 ms with a 20 ms native observation, the buffer error observer changing to async rejection with assignments moved outside it, and the cache-disposal 50-iteration loop losing its explicit nonthrow wrapper. Eight exact initialization/scroll helper bodies account for animation-frame and 16/50 ms native waits, two removed zone-helper animationFrameScheduler.flush calls and its entire removed RxJS import. All 13 fixture classes and 21 template/style properties remain raw-byte identical. Shared comparison strips only these exact private helper statements, leaving unrelated flush operations intact; no frame/throttle/scroll/geometry/disposal equivalence is proved. ScrollDispatcher and public overlay/scroll behavior remain reachable through tooltip/autocomplete/select/table. The add-on separately owns bounded historical viewport primitives used by eight bindings; this proof does not admit them as equivalent to current ViewportRuler. A synthetic no-global-window/null-defaultView edge reproduces in both the untouched Material 16 helper and the owned helper and is explicitly retained as an open actual-SSR validation item. Preserve all owned code, selectors, CSS/SCSS and tests; no CDK fork, public API mirror or required consumer edit. Actual scrolling/SSR/native/browser/peer-floor validation remains open.",
+      "reason": "Decline this private CDK scrolling scheduler migration after individual review of all 38 hunks in all four complete files. Pair all 94 static registrations with one finite RTL literal-concatenation label mapping and 13 hooks;23 complete callbacks retain semantics and 71 change. Individually pin viewport throttle 1337 ms to 10 ms with a 20 ms native observation, the buffer error observer changing to async rejection with assignments moved outside it, and the cache-disposal 50-iteration loop losing its explicit nonthrow wrapper. Eight exact initialization/scroll helper bodies account for animation-frame and 16/50 ms native waits, two removed zone-helper animationFrameScheduler.flush calls and its entire removed RxJS import. All 13 fixture classes and 21 template/style properties remain raw-byte identical. Shared comparison strips only these exact private helper statements, leaving unrelated flush operations intact; no frame/throttle/scroll/geometry/disposal equivalence is proved. ScrollDispatcher and public overlay/scroll behavior remain reachable through tooltip/autocomplete/select/table. The add-on separately owns bounded historical viewport primitives used by eight bindings; this proof does not admit them as equivalent to current ViewportRuler. A synthetic no-global-window/null-defaultView edge reproduces in both the untouched Material 16 helper and the owned helper and is explicitly retained as an open actual-SSR validation item. Preserve all owned code, selectors, CSS/SCSS and tests; no CDK fork, public API mirror or required consumer edit. Actual scrolling/SSR/native/browser/peer-floor validation remains open. The current retained table has its own real CdkVirtualScrollViewport cases and their public range, owned definitions and teardown assertions. The four original CDK scroll dispatcher and virtual-scroll specs are outside the retained roster. Current overlay consumers retain public scroll strategy usage and do not reuse the private mock viewport tests.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/cdk/scrolling/scroll-dispatcher.spec.ts",
@@ -89311,163 +89393,206 @@
         "src/cdk/scrolling/virtual-scroll-viewport.spec.ts",
         "src/cdk/scrolling/virtual-scroll-viewport.zone.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-fccc2ef9bbe9875eaa6ca2cc137f78aa95ef4dd2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json",
       "batch_id": "test-only-refactor-wave2-2026-10-01",
       "recorded_at_utc": "2026-10-16T22:14:31.217539+00:00",
       "g11_claim": "not-passed",
       "patch_sha256": "d479a108388660bf8ab548e82c924d035b3f84809964382ef5cdb81fece08fdd",
       "source_check": {
-        "kind": "individual-complete-original-cdk-async-fixture-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "5dde1ced48907cd34bb29dd212623cbfa3c3b1079f01939c327b4b55d3cbcebd",
-        "evidence_report_sha256": "390202513bed0062ab4e3045fc1fa84b7d214bda7e0a2a291f48b21477c9f0b5"
+        "evidence_report_sha256": "2bfc9aed72bb57dd41ecc0ddaa0d3e2cdc49f9d45e38adc298915cde28fbc8b2"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-fccc2ef9bbe9875eaa6ca2cc137f78aa95ef4dd2.json",
+            "bytes": 115741,
+            "sha256": "390202513bed0062ab4e3045fc1fa84b7d214bda7e0a2a291f48b21477c9f0b5"
+          },
+          {
+            "path": "scripts/spec-cdk-async-source-review.mjs",
+            "bytes": 23426,
+            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c"
+          },
+          {
+            "path": "tests/spec_cdk_async_source_probe.mjs",
+            "bytes": 11140,
+            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9"
+          },
+          {
+            "path": "tests/test_spec_cdk_async_source.py",
+            "bytes": 2272,
+            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
+            "bytes": 19082,
+            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328"
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "bytes": 28098,
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "bytes": 3190,
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "bytes": 9173,
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "bytes": 8647,
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
+            "bytes": 110920,
+            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
+            "bytes": 4887,
+            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
+            "bytes": 28216,
+            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
+            "bytes": 1503,
+            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
+            "bytes": 122659,
+            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
+            "bytes": 12971,
+            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
+            "bytes": 51,
+            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
+            "bytes": 3901,
+            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
+            "bytes": 2672,
+            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
+            "bytes": 1323,
+            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44"
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
+            "bytes": 4506,
+            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52"
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
+            "bytes": 2051,
+            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "bytes": 4056,
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "bytes": 3818,
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "bytes": 3744,
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "bytes": 53676,
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "bytes": 1816,
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "bytes": 168129,
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "bytes": 240235,
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "5dde1ced48907cd34bb29dd212623cbfa3c3b1079f01939c327b4b55d3cbcebd",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Decline this private CDK scrolling scheduler migration after individual review of all 38 hunks in all four complete files. Pair all 94 static registrations with one finite RTL literal-concatenation label mapping and 13 hooks;23 complete callbacks retain semantics and 71 change. Individually pin viewport throttle 1337 ms to 10 ms with a 20 ms native observation, the buffer error observer changing to async rejection with assignments moved outside it, and the cache-disposal 50-iteration loop losing its explicit nonthrow wrapper. Eight exact initialization/scroll helper bodies account for animation-frame and 16/50 ms native waits, two removed zone-helper animationFrameScheduler.flush calls and its entire removed RxJS import. All 13 fixture classes and 21 template/style properties remain raw-byte identical. Shared comparison strips only these exact private helper statements, leaving unrelated flush operations intact; no frame/throttle/scroll/geometry/disposal equivalence is proved. ScrollDispatcher and public overlay/scroll behavior remain reachable through tooltip/autocomplete/select/table. The add-on separately owns bounded historical viewport primitives used by eight bindings; this proof does not admit them as equivalent to current ViewportRuler. A synthetic no-global-window/null-defaultView edge reproduces in both the untouched Material 16 helper and the owned helper and is explicitly retained as an open actual-SSR validation item. Preserve all owned code, selectors, CSS/SCSS and tests; no CDK fork, public API mirror or required consumer edit. Actual scrolling/SSR/native/browser/peer-floor validation remains open.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/spec-cdk-async-source-review.mjs",
-            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c"
-          },
-          {
-            "path": "tests/spec_cdk_async_source_probe.mjs",
-            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9"
-          },
-          {
-            "path": "tests/test_spec_cdk_async_source.py",
-            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
-            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328"
-          },
-          {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
-            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
-            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
-            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
-            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
-            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
-            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
-            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
-            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
-            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
-            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44"
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
-            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52"
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
-            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
-            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
-            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
-          }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "48c0382235bbe716dcc99e77c42d89d928e53d3179b208fc9c79d6a082e8d7c2",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-cdk-async-fccc2ef9bbe9875eaa6ca2cc137f78aa95ef4dd2.json",
-            "sha256": "8dd602ce20bd2d560cdd23c721e4c4838fbef5c385119b865c79b25cf9d3f17e",
-            "bytes": 112169
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-cdk-async-fccc2ef9bbe9875eaa6ca2cc137f78aa95ef4dd2.json",
-            "sha256": "8dd602ce20bd2d560cdd23c721e4c4838fbef5c385119b865c79b25cf9d3f17e",
-            "bytes": 112169
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        "decision": "Decline this private CDK scrolling scheduler migration after individual review of all 38 hunks in all four complete files. Pair all 94 static registrations with one finite RTL literal-concatenation label mapping and 13 hooks;23 complete callbacks retain semantics and 71 change. Individually pin viewport throttle 1337 ms to 10 ms with a 20 ms native observation, the buffer error observer changing to async rejection with assignments moved outside it, and the cache-disposal 50-iteration loop losing its explicit nonthrow wrapper. Eight exact initialization/scroll helper bodies account for animation-frame and 16/50 ms native waits, two removed zone-helper animationFrameScheduler.flush calls and its entire removed RxJS import. All 13 fixture classes and 21 template/style properties remain raw-byte identical. Shared comparison strips only these exact private helper statements, leaving unrelated flush operations intact; no frame/throttle/scroll/geometry/disposal equivalence is proved. ScrollDispatcher and public overlay/scroll behavior remain reachable through tooltip/autocomplete/select/table. The add-on separately owns bounded historical viewport primitives used by eight bindings; this proof does not admit them as equivalent to current ViewportRuler. A synthetic no-global-window/null-defaultView edge reproduces in both the untouched Material 16 helper and the owned helper and is explicitly retained as an open actual-SSR validation item. Preserve all owned code, selectors, CSS/SCSS and tests; no CDK fork, public API mirror or required consumer edit. Actual scrolling/SSR/native/browser/peer-floor validation remains open. The current retained table has its own real CdkVirtualScrollViewport cases and their public range, owned definitions and teardown assertions. The four original CDK scroll dispatcher and virtual-scroll specs are outside the retained roster. Current overlay consumers retain public scroll strategy usage and do not reuse the private mock viewport tests."
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "5dde1ced48907cd34bb29dd212623cbfa3c3b1079f01939c327b4b55d3cbcebd"
     },
     {
       "sha": "45582795cc29c3bcb1265b7f6c541b165be3ef9d",
@@ -89650,7 +89775,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "refactor(cdk/overlay): switch tests away from fakeAsync (#33192)",
       "final_disposition": "do-not-adopt",
-      "reason": "Decline this private CDK overlay scheduler migration after individual review of all 39 hunks in all five complete files. Account for 224 before/221 after static registrations:221 pair in exact retained order,207 complete callbacks retain semantics and 14 change, with 31 setup/cleanup hooks. Individually pin three deleted assertion-free fakeAsync timer-queue observations: clearing backdrop timeout on transition completion,on dispose after detach,and no pending timers on immediate disposal. Deletion is not evidence that public OverlayRef lifecycle behavior is absent or inherited correctly. All retained projected predicates/nonboundary operations remain equal and all ten fixture classes/seven template/style properties remain raw-byte identical. Enumerated native waits/stability prove no timer,positioning,focus,scroll-strategy or destruction equivalence. Public Overlay/FlexibleConnectedPositionStrategy are actually used by legacy controls which Cyph consumes. Preserve owned stronger lifecycle/focus/cleanup tests, actual public-peer obligations and Material 16 DOM/classes/CSS/SCSS; create no overlay/CDK fork and require no consumer TS/CSS/SCSS edit. Actual packed/native/browser/SSR/mixed peer and floor qualification remains required.",
+      "reason": "Decline this private CDK overlay scheduler migration after individual review of all 39 hunks in all five complete files. Account for 224 before/221 after static registrations:221 pair in exact retained order,207 complete callbacks retain semantics and 14 change, with 31 setup/cleanup hooks. Individually pin three deleted assertion-free fakeAsync timer-queue observations: clearing backdrop timeout on transition completion,on dispose after detach,and no pending timers on immediate disposal. Deletion is not evidence that public OverlayRef lifecycle behavior is absent or inherited correctly. All retained projected predicates/nonboundary operations remain equal and all ten fixture classes/seven template/style properties remain raw-byte identical. Enumerated native waits/stability prove no timer,positioning,focus,scroll-strategy or destruction equivalence. Public Overlay/FlexibleConnectedPositionStrategy are actually used by legacy controls which Cyph consumes. Preserve owned stronger lifecycle/focus/cleanup tests, actual public-peer obligations and Material 16 DOM/classes/CSS/SCSS; create no overlay/CDK fork and require no consumer TS/CSS/SCSS edit. Actual packed/native/browser/SSR/mixed peer and floor qualification remains required. Current owned overlay callers have retained real keyboard, dismissal, positioning and teardown cases. The original CDK overlay direct tests and the private close-scroll-strategy timer test are outside the retained roster. The prior distinction between removing an assertion-free queue observation and retaining the product contract still holds for this tree.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/cdk/overlay/overlay-directives.spec.ts",
@@ -89659,163 +89784,206 @@
         "src/cdk/overlay/scroll/close-scroll-strategy.spec.ts",
         "src/cdk/overlay/scroll/close-scroll-strategy.zone.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-a3479f74eedcba962c642cb297f4d37028d8c023.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json",
       "batch_id": "test-only-refactor-wave2-2026-10-01",
       "recorded_at_utc": "2026-10-16T22:14:31.218251+00:00",
       "g11_claim": "not-passed",
       "patch_sha256": "426125ea0f90231ddc8aaae544b551585d7c70b9ab1c5b1488a948c6ae0be840",
       "source_check": {
-        "kind": "individual-complete-original-cdk-async-fixture-source-review",
+        "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "2bd363d7cd5d367291ca9bb662aec9ce0843498a9a2ea69f9e853832cea54133",
-        "evidence_report_sha256": "548130f8f77f4605bfab926f0cd541596e55f95a3bd4a64226d274785a957f71"
+        "evidence_report_sha256": "2bfc9aed72bb57dd41ecc0ddaa0d3e2cdc49f9d45e38adc298915cde28fbc8b2"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-a3479f74eedcba962c642cb297f4d37028d8c023.json",
+            "bytes": 97445,
+            "sha256": "548130f8f77f4605bfab926f0cd541596e55f95a3bd4a64226d274785a957f71"
+          },
+          {
+            "path": "scripts/spec-cdk-async-source-review.mjs",
+            "bytes": 23426,
+            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c"
+          },
+          {
+            "path": "tests/spec_cdk_async_source_probe.mjs",
+            "bytes": 11140,
+            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9"
+          },
+          {
+            "path": "tests/test_spec_cdk_async_source.py",
+            "bytes": 2272,
+            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
+            "bytes": 19082,
+            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328"
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "bytes": 28098,
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "bytes": 3190,
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "bytes": 9173,
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "bytes": 8647,
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
+            "bytes": 110920,
+            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
+            "bytes": 4887,
+            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
+            "bytes": 28216,
+            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
+            "bytes": 1503,
+            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
+            "bytes": 122659,
+            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
+            "bytes": 12971,
+            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
+            "bytes": 51,
+            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
+            "bytes": 3901,
+            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
+            "bytes": 2672,
+            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
+            "bytes": 1323,
+            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44"
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
+            "bytes": 4506,
+            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52"
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
+            "bytes": 2051,
+            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "bytes": 4056,
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "bytes": 3818,
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "bytes": 3744,
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "bytes": 100736,
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "bytes": 144775,
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "bytes": 240235,
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.spec.ts",
+            "bytes": 62969,
+            "sha256": "0c527f0cd39c87f8bb01cf73d3477acd1ea7be3f3228489551909206f89ba7e4"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "2bd363d7cd5d367291ca9bb662aec9ce0843498a9a2ea69f9e853832cea54133",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Decline this private CDK overlay scheduler migration after individual review of all 39 hunks in all five complete files. Account for 224 before/221 after static registrations:221 pair in exact retained order,207 complete callbacks retain semantics and 14 change, with 31 setup/cleanup hooks. Individually pin three deleted assertion-free fakeAsync timer-queue observations: clearing backdrop timeout on transition completion,on dispose after detach,and no pending timers on immediate disposal. Deletion is not evidence that public OverlayRef lifecycle behavior is absent or inherited correctly. All retained projected predicates/nonboundary operations remain equal and all ten fixture classes/seven template/style properties remain raw-byte identical. Enumerated native waits/stability prove no timer,positioning,focus,scroll-strategy or destruction equivalence. Public Overlay/FlexibleConnectedPositionStrategy are actually used by legacy controls which Cyph consumes. Preserve owned stronger lifecycle/focus/cleanup tests, actual public-peer obligations and Material 16 DOM/classes/CSS/SCSS; create no overlay/CDK fork and require no consumer TS/CSS/SCSS edit. Actual packed/native/browser/SSR/mixed peer and floor qualification remains required.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/spec-cdk-async-source-review.mjs",
-            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c"
-          },
-          {
-            "path": "tests/spec_cdk_async_source_probe.mjs",
-            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9"
-          },
-          {
-            "path": "tests/test_spec_cdk_async_source.py",
-            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
-            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328"
-          },
-          {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
-            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
-            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
-            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
-            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
-            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
-            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
-            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
-            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
-            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3"
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
-            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44"
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
-            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52"
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
-            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
-            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
-            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
-          }
-        ],
-        "actual_upstream_test_Angular_native_packed_or_floor_qualified": false,
-        "historical_consumer_wrapper_successor": {
-          "role": "Exact historical wrapper reference metadata; inherited source fields retain their recorded original epoch.",
-          "source_parent": "35688ab4bfe88de585342f194f3463f409c03cbc",
-          "prior_entry_sha256": "aa1d3fee60ec6a739a1c1ae4e3510cac38a06c5448b02872f590f77380200110",
-          "prior_review": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-cdk-async-a3479f74eedcba962c642cb297f4d37028d8c023.json",
-            "sha256": "0cb02861cf522eae4d393fba6b68174c01a339c3c8540eecbeace52536614673",
-            "bytes": 93877
-          },
-          "wrapper_transport": {
-            "path": "compatibility/rc/historical-consumer-wrapper-successor.json",
-            "sha256": "a1f9d4e3455d6c8ffc74bbbfefa69b001c0db6a091c3edfefab57999e7c3d0b4",
-            "bytes": 111193
-          },
-          "transport_qualification": {
-            "path": "compatibility/rc/historical-consumer-wrapper-transport-qualification.json",
-            "sha256": "4fc9e314d4b1bd43dab9b2745cdcb336a9222f6bc0f618852e4cc15edccc0da2",
-            "bytes": 31567
-          },
-          "pre_transport_current_contract_qualification": {
-            "path": "compatibility/rc/current-inspector-contract-qualification.json",
-            "sha256": "3a160fce33ddc2b79a6f4a144c07baed655648d4216f8d1a4450f12457d0e79c",
-            "bytes": 16866
-          },
-          "original_hunk_review_subject": {
-            "path": "compatibility/f10/disposition-ledger/evidence/spec-cdk-async-a3479f74eedcba962c642cb297f4d37028d8c023.json",
-            "sha256": "0cb02861cf522eae4d393fba6b68174c01a339c3c8540eecbeace52536614673",
-            "bytes": 93877
-          },
-          "original_hunk_judgments_dispositions_and_native_requirements_preserved": true,
-          "actual_native_artifact_browser_floor_or_full_audit_qualified": false,
-          "g11_claim": "not-passed"
-        }
+        "decision": "Decline this private CDK overlay scheduler migration after individual review of all 39 hunks in all five complete files. Account for 224 before/221 after static registrations:221 pair in exact retained order,207 complete callbacks retain semantics and 14 change, with 31 setup/cleanup hooks. Individually pin three deleted assertion-free fakeAsync timer-queue observations: clearing backdrop timeout on transition completion,on dispose after detach,and no pending timers on immediate disposal. Deletion is not evidence that public OverlayRef lifecycle behavior is absent or inherited correctly. All retained projected predicates/nonboundary operations remain equal and all ten fixture classes/seven template/style properties remain raw-byte identical. Enumerated native waits/stability prove no timer,positioning,focus,scroll-strategy or destruction equivalence. Public Overlay/FlexibleConnectedPositionStrategy are actually used by legacy controls which Cyph consumes. Preserve owned stronger lifecycle/focus/cleanup tests, actual public-peer obligations and Material 16 DOM/classes/CSS/SCSS; create no overlay/CDK fork and require no consumer TS/CSS/SCSS edit. Actual packed/native/browser/SSR/mixed peer and floor qualification remains required. Current owned overlay callers have retained real keyboard, dismissal, positioning and teardown cases. The original CDK overlay direct tests and the private close-scroll-strategy timer test are outside the retained roster. The prior distinction between removing an assertion-free queue observation and retaining the product contract still holds for this tree."
       },
-      "source_conclusion_only": true
+      "source_conclusion_only": true,
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "diff_sha256": "2bd363d7cd5d367291ca9bb662aec9ce0843498a9a2ea69f9e853832cea54133"
     },
     {
       "sha": "2f4a2b4c003594f64f6e9b17bf38b929739fd535",
@@ -90864,12 +91032,12 @@
       "bucket": "test-only-batch-candidate",
       "subject": "refactor(cdk/table): switch tests away from fakeAsync (#33456)",
       "final_disposition": "do-not-adopt",
-      "reason": "The upstream private CDK Table suite replaces selected effect and animation-frame boundaries and observes one virtual-scroll error through an awaited rejection. Preserve the owned subclass of public CdkTable, the reviewed constructor and viewport boundary and current nested native and flex definition tests. The individual source decision does not decide virtual-scroll runtime compatibility.",
+      "reason": "The upstream private CDK Table suite replaces selected effect and animation-frame boundaries and observes one virtual-scroll error through an awaited rejection. Preserve the owned subclass of public CdkTable, the reviewed constructor and viewport boundary and current nested native and flex definition tests. The individual source decision does not decide virtual-scroll runtime compatibility. The current retained CdkTable subclass and nested native, flex and viewport cases still qualify the table\u2019s own construction boundary separately. There is a retained file named table.spec.ts, but its historical path and test setup are Material Table rather than the original CDK fixture. Preserve the prior individual judgment about effect scheduling and the awaited rejection in the original fixture.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/cdk/table/table.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json",
       "batch_id": "test-only-refactor-wave2-2026-10-01",
       "recorded_at_utc": "2026-11-23T16:25:17Z",
       "g11_claim": "not-passed",
@@ -90877,171 +91045,191 @@
       "source_check": {
         "kind": "individual-current-complete-original-source-review",
         "diff_sha256": "3a5333c81f17b4203c2c62650290cbf6b2f86b3b66bdcb66f83a39df851bc216",
-        "evidence_report_sha256": "d10ac42ea63d334083789f91c812cc44b21be16c7df13d20e8879827f7efcf98"
+        "evidence_report_sha256": "2bfc9aed72bb57dd41ecc0ddaa0d3e2cdc49f9d45e38adc298915cde28fbc8b2"
       },
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json",
+            "bytes": 66410,
+            "sha256": "d10ac42ea63d334083789f91c812cc44b21be16c7df13d20e8879827f7efcf98"
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-85a81a614992ec9a42f40d525cda8a265291fcbe.json",
+            "bytes": 76421,
+            "sha256": "28944765e1f6067d608defa2b1cf003498189216716c7978a509f2b5b6c5db7e"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-85a81a614992ec9a42f40d525cda8a265291fcbe.patch",
+            "bytes": 16480,
+            "sha256": "3a5333c81f17b4203c2c62650290cbf6b2f86b3b66bdcb66f83a39df851bc216"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "bytes": 3818,
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "bytes": 53676,
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "bytes": 1816,
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771"
+          },
+          {
+            "path": "scripts/spec-cdk-async-source-review.mjs",
+            "bytes": 23426,
+            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c"
+          },
+          {
+            "path": "tests/spec_cdk_async_source_probe.mjs",
+            "bytes": 11140,
+            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9"
+          },
+          {
+            "path": "tests/test_spec_cdk_async_source.py",
+            "bytes": 2272,
+            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
+            "bytes": 19082,
+            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328"
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "bytes": 28098,
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723"
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "bytes": 3190,
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "bytes": 9173,
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "bytes": 8647,
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
+            "bytes": 110920,
+            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
+            "bytes": 4887,
+            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
+            "bytes": 28216,
+            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
+            "bytes": 1503,
+            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
+            "bytes": 122659,
+            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
+            "bytes": 12971,
+            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
+            "bytes": 51,
+            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
+            "bytes": 3901,
+            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
+            "bytes": 2672,
+            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3"
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
+            "bytes": 1323,
+            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44"
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
+            "bytes": 4506,
+            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52"
+          },
+          {
+            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
+            "bytes": 2051,
+            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "bytes": 4056,
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "bytes": 3744,
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "3a5333c81f17b4203c2c62650290cbf6b2f86b3b66bdcb66f83a39df851bc216",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream private CDK Table suite replaces selected effect and animation-frame boundaries and observes one virtual-scroll error through an awaited rejection. Preserve the owned subclass of public CdkTable, the reviewed constructor and viewport boundary and current nested native and flex definition tests. The individual source decision does not decide virtual-scroll runtime compatibility.",
-        "source_conclusion_only": true,
-        "execution_claim": "not-claimed",
-        "source_evidence_scope": "current",
-        "source_evidence": [
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-85a81a614992ec9a42f40d525cda8a265291fcbe.json",
-            "sha256": "28944765e1f6067d608defa2b1cf003498189216716c7978a509f2b5b6c5db7e",
-            "bytes": 76421
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-85a81a614992ec9a42f40d525cda8a265291fcbe.patch",
-            "sha256": "3a5333c81f17b4203c2c62650290cbf6b2f86b3b66bdcb66f83a39df851bc216",
-            "bytes": 16480
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
-            "bytes": 3818
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
-            "bytes": 53676
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
-            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
-            "bytes": 1816
-          },
-          {
-            "path": "testing/legacy-runner/historical-inventory.json",
-            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
-            "bytes": 121630
-          },
-          {
-            "path": "scripts/spec-cdk-async-source-review.mjs",
-            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c",
-            "bytes": 23426
-          },
-          {
-            "path": "tests/spec_cdk_async_source_probe.mjs",
-            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9",
-            "bytes": 11140
-          },
-          {
-            "path": "tests/test_spec_cdk_async_source.py",
-            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642",
-            "bytes": 2272
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
-            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328",
-            "bytes": 19082
-          },
-          {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
-            "bytes": 28098
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
-            "bytes": 3190
-          },
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
-            "bytes": 9173
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
-            "bytes": 8647
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
-            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d",
-            "bytes": 110920
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
-            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b",
-            "bytes": 4887
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
-            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de",
-            "bytes": 28216
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
-            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001",
-            "bytes": 1503
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
-            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0",
-            "bytes": 122659
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
-            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949",
-            "bytes": 12971
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
-            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c",
-            "bytes": 51
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
-            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be",
-            "bytes": 3901
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
-            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3",
-            "bytes": 2672
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
-            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44",
-            "bytes": 1323
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
-            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52",
-            "bytes": 4506
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
-            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d",
-            "bytes": 2051
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
-            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
-            "bytes": 4056
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
-            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
-            "bytes": 3744
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
-            "bytes": 43286
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
-          }
-        ]
+        "decision": "The upstream private CDK Table suite replaces selected effect and animation-frame boundaries and observes one virtual-scroll error through an awaited rejection. Preserve the owned subclass of public CdkTable, the reviewed constructor and viewport boundary and current nested native and flex definition tests. The individual source decision does not decide virtual-scroll runtime compatibility. The current retained CdkTable subclass and nested native, flex and viewport cases still qualify the table\u2019s own construction boundary separately. There is a retained file named table.spec.ts, but its historical path and test setup are Material Table rather than the original CDK fixture. Preserve the prior individual judgment about effect scheduling and the awaited rejection in the original fixture."
       },
       "source_conclusion_only": true,
       "affected_branches": [
