@@ -381,6 +381,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const trackBySourceRef={path:'compatibility/rc/main-current-table-trackby-source-v1.json',
    sha256:'bd048491242543787bfc18b3ff8da3dab1ec5c7f5a8da3f5bfcc4b94eaea8ba4',bytes:1942};
   const trackByReview='compatibility/f10/disposition-ledger/evidence/main-table-trackby-revert-review.json';
+  const trackByReadmeRef={path:'compatibility/rc/main-current-table-trackby-readme-v1.json',
+   sha256:'a1f989ee99d739099d85c3b4e37e951095e3c606fcea571e32ba649356be6021',bytes:1935};
+  const trackByReadmeReview='compatibility/f10/disposition-ledger/evidence/main-table-trackby-readme-aot-review.json';
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1132,9 +1135,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [trackBySourceRef,'main current Table trackBy source decision transition',[
     ['README.md',trackByReview,'compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [trackByReadmeRef,'main current Table trackBy strict README transition',[
+    ['README.md',trackByReadmeReview,'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set([
-   trackByReview,
+   trackByReview,trackByReadmeReview,
    ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
    ...runtimeToolReviews,
