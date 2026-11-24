@@ -440,6 +440,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'53a14f37139efccf05c04644eb016c9d29980595f29adf28e3a1def911e8f960',bytes:4175};
   const datepickerAccessibilityRef={path:'compatibility/rc/main-datepicker-accessibility-source-v1.json',
    sha256:'9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85',bytes:8926};
+  const datepickerAccessibilityOwnerRef={path:'compatibility/rc/main-datepicker-accessibility-inventory-owner-v1.json',
+   sha256:'0cab70770f241e992fd5fc82016fcfd326dcc8a3053aa55afa7acffcb2ed479d',bytes:1218};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1334,6 +1336,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ],
     ['tests/test_datepicker_inherited_seal.py'],
    ]],
+   [datepickerAccessibilityOwnerRef,'main Datepicker accessibility inventory owner',[['scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
@@ -1560,7 +1563,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
-    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef].includes(ref)){
+    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};

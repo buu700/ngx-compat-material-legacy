@@ -511,6 +511,8 @@ class CurrentSassToolReferences:
                 sha256='53a14f37139efccf05c04644eb016c9d29980595f29adf28e3a1def911e8f960', bytes=4175)
             datepicker_accessibility_ref = dict(path='compatibility/rc/main-datepicker-accessibility-source-v1.json',
                 sha256='9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85', bytes=8926)
+            datepicker_accessibility_owner_ref = dict(path='compatibility/rc/main-datepicker-accessibility-inventory-owner-v1.json',
+                sha256='0cab70770f241e992fd5fc82016fcfd326dcc8a3053aa55afa7acffcb2ed479d', bytes=1218)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1414,6 +1416,7 @@ class CurrentSassToolReferences:
                     ],
                     ['tests/test_datepicker_inherited_seal.py'],
                 ]),
+                (datepicker_accessibility_owner_ref,'main Datepicker accessibility inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {
                 'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
