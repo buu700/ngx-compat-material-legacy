@@ -1097,6 +1097,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: '1efbb54d450b259ed9f7ead26232a51c112b77309c2288fe771299c561810c6d', bytes: 7499},
   {path: 'compatibility/rc/main-current-table-cell-roles-native-readers-v1.json',
    sha256: 'db53ae94fe7e03e2102f46420ffcb5463f8666f72441127bb45bab72a9d8b20b', bytes: 5197},
+  {path: 'compatibility/rc/main-current-key-manager-signals-readers-v1.json',
+   sha256: 'f3623fbda75250e9650375dd15295d79b4a48fbf8ce94f4daded8733f27e2b45', bytes: 6205},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1120,11 +1122,17 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256: 'd255804c50e1dd108a6e3ed587bc77c93280d75e041247b556541da965db3194', bytes: 1585,
  });
  const tableRolesStep = verifierRouting[3].steps[2];
+ assert.deepEqual(verifierRouting[4].previous, {
+  path: 'compatibility/rc/main-current-table-cell-role-inventory-owner-v1.json',
+  sha256: '62cca7754ef19f1af355fda92006c8c17391d6bb439593f3386d033c6b8c1072', bytes: 1236,
+ });
+ const keyManagerStep = verifierRouting[4].steps[3];
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
  assert.equal(tableRolesStep.commit, 'c5737f5b72b3a72550db906e98159eda07c57e02');
- for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep]) {
+ assert.equal(keyManagerStep.commit, 'd6ce5d95c975ad4fc1e5c102b666c93457e88cd9');
+ for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1146,8 +1154,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.ok(equal(physical(path), bytes));
   return {ref, bytes, archived};
  };
- const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep];
- const individualScopeSteps = [overlayStep, portalStep, tableRolesStep];
+ const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep];
+ const individualScopeSteps = [overlayStep, portalStep, tableRolesStep, keyManagerStep];
  const individualScopeCommits = individualScopeSteps.map(({commit}) => commit);
  const currentChecker = verifiedCurrent(checkerPath, overlayChecker.after, overlayCheckerBytes,
   checkerSteps);
