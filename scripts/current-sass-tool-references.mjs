@@ -307,6 +307,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const legacyChipStyleRef={path:'compatibility/rc/main-current-legacy-chip-style-scope-readers-v1.json',sha256:'2b39563143fbb9355901a3c7b8f671141e0ed5fe5216cf4fae183b33ba81dd3a',bytes:3560};
   const legacyMotionScopeRef={path:'compatibility/rc/main-current-legacy-motion-scope-readers-v1.json',sha256:'f32d1eb23df72d04cd7976ac9258bd4ae4651675bdc06f1c9cbfa16673ffffc5',bytes:3519};
   const legacySassTokenRef={path:'compatibility/rc/main-current-legacy-sass-token-scope-readers-v1.json',sha256:'9bea58a1dd9e73daf9e4ccf586d98474e78fd6d3f3134b92a43366d88fcb5859',bytes:6971};
+  const tabListContractsRef={path:'compatibility/rc/main-current-tab-list-public-contracts-readers-v1.json',sha256:'cffd33422e95eddb98ec6008c13c1de0505e5b9e0b10cb4c2f5b8f8c363c291b',bytes:3580};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -688,8 +689,21 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/ea76df6040bf648679d2e2d91608b29ad10deb55.json',
      'compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [tabListContractsRef,'main current Tabs and List contract inventory transition',[
+    ['compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4697d8e18046540ed7b632bc8c94c74d980d7e02.json',
+     'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4f518f9fffd1c85cddef9d573ae7bbda4981f7cb.json',
+     'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/556bcc3b0ff85bc47fe3727ae90a66b8c6f25348.json',
+     'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/8b2b944c88c59e58618c30d4722f154972debac4.json',
+     'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/a028b5d8421f1e0094381f30c37f8ec3c02e2c46.json',
+     'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set(['compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4697d8e18046540ed7b632bc8c94c74d980d7e02.json',
+   'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4f518f9fffd1c85cddef9d573ae7bbda4981f7cb.json',
+   'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/556bcc3b0ff85bc47fe3727ae90a66b8c6f25348.json',
+   'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/8b2b944c88c59e58618c30d4722f154972debac4.json',
+   'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/a028b5d8421f1e0094381f30c37f8ec3c02e2c46.json',
    'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/203c1737eb6853c2e1b92afc8ed5f2756d5484de.json',
    'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/2fabce590f1d6ab2e8773207c906e13d8fa806f1.json',
    'compatibility/f10/disposition-ledger/evidence/main-legacy-sass-token-scope-v1/3dfe50aefeb3561b1992d186302db9af380aab07.json',
