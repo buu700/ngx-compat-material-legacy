@@ -12692,12 +12692,12 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "build: some overrides not showing up in docs site (#31397)",
       "final_disposition": "not-applicable",
-      "reason": "Full hunk only adds fab_theme and icon_button_theme inputs to the upstream Bazel extract_tokens rule so docs-site overrides appear. No Sass definitions, runtime button or token API change is present. Both add-on lines build with ng-packagr and a finite owned Sass facade, and contain no such BUILD.bazel target. This docs extractor dependency is outside their source/package closure; current companion bridge semantics are a separate C02 obligation.",
+      "reason": "The complete upstream change adds FAB and icon button inputs to the Angular documentation site’s Bazel token extraction rule. It changes no Sass declaration, package export or runtime component. Main packages its library through ng-packagr and exposes its maintained Sass facade. The actual candidate archive contains no Bazel rules, and the maintained build contains no extract_tokens call. The docs-only rule is outside the main package closure.",
       "read_note_disposition": "source-rechecked-unshipped-docs-build-demo",
       "files": [
         "src/material/button/BUILD.bazel"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json",
       "batch_id": "closeout-six-individual-docs-build-demo-reviews",
       "recorded_at_utc": "2026-10-06T20:54:27.909995+00:00",
       "g11_claim": "not-passed",
@@ -12718,22 +12718,76 @@
           "recorded_at_utc": "2026-10-01T16:46:41Z",
           "g11_claim": "not-passed",
           "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+        },
+        {
+          "checkpoint": "30f360b86d6ac3d88ac062495a60be1228fb146e",
+          "final_disposition": "not-applicable",
+          "reason": "Full hunk only adds fab_theme and icon_button_theme inputs to the upstream Bazel extract_tokens rule so docs-site overrides appear. No Sass definitions, runtime button or token API change is present. Both add-on lines build with ng-packagr and a finite owned Sass facade, and contain no such BUILD.bazel target. This docs extractor dependency is outside their source/package closure; current companion bridge semantics are a separate C02 obligation.",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+          "affected_branches": [
+            "main",
+            "21.x"
+          ],
+          "review_depth": "individual-compatibility",
+          "individual_proof": {
+            "diff_sha256": "8343f7fabbc550d71ad33417e95acc5094832f1b993a835b52ec2761c90fdcc9",
+            "review_depth": "individual-compatibility",
+            "affected_branches": [
+              "main",
+              "21.x"
+            ],
+            "decision": "Full hunk only adds fab_theme and icon_button_theme inputs to the upstream Bazel extract_tokens rule so docs-site overrides appear. No Sass definitions, runtime button or token API change is present. Both add-on lines build with ng-packagr and a finite owned Sass facade, and contain no such BUILD.bazel target. This docs extractor dependency is outside their source/package closure; current companion bridge semantics are a separate C02 obligation.",
+            "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+          }
         }
       ],
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "review_depth": "individual-compatibility",
       "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "scripts/pack-library.mjs",
+            "sha256": "0b9f86b5731d90fdbea5582246d6e6601c8220d2bab8f29c5e54d68a3b88f749",
+            "bytes": 4936
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "8343f7fabbc550d71ad33417e95acc5094832f1b993a835b52ec2761c90fdcc9",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Full hunk only adds fab_theme and icon_button_theme inputs to the upstream Bazel extract_tokens rule so docs-site overrides appear. No Sass definitions, runtime button or token API change is present. Both add-on lines build with ng-packagr and a finite owned Sass facade, and contain no such BUILD.bazel target. This docs extractor dependency is outside their source/package closure; current companion bridge semantics are a separate C02 obligation.",
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure"
+        "decision": "The complete upstream change adds FAB and icon button inputs to the Angular documentation site’s Bazel token extraction rule. It changes no Sass declaration, package export or runtime component. Main packages its library through ng-packagr and exposes its maintained Sass facade. The actual candidate archive contains no Bazel rules, and the maintained build contains no extract_tokens call. The docs-only rule is outside the main package closure."
       }
     },
     {
@@ -107686,8 +107740,8 @@
       "sha": "dbc2e219c2e1ff83651bd865c3b8d3c8e5a8fa23",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/platform):  add utility for backwards-compatible event bindings",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=4dcee6d7c8be7ed70f97af703d5f84f51ec7351cdca80b260ba862174457d78a, bytes=2714). Changed paths: src/cdk/platform/features/backwards-compatibility.ts, src/cdk/platform/public-api.ts, tools/public_api_guard/cdk/platform.md. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/platform imported by projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+      "final_disposition": "not-applicable",
+      "reason": "The complete change added a docs-private event-listener option shim for Angular before 19.1. A subsequent change removed its implementation and export. Both accepted Angular 22 peers contain that removal and their released CDK platform declarations and FESM expose no shim. No main build, migration or product source references the shim. Current public Angular listener APIs and CDK overlay behavior keep their separate compatibility obligations.",
       "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
@@ -107696,7 +107750,63 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/platform imported by projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/dbc2e219c2e1ff83651bd865c3b8d3c8e5a8fa23.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4dcee6d7c8be7ed70f97af703d5f84f51ec7351cdca80b260ba862174457d78a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete change added a docs-private event-listener option shim for Angular before 19.1. A subsequent change removed its implementation and export. Both accepted Angular 22 peers contain that removal and their released CDK platform declarations and FESM expose no shim. No main build, migration or product source references the shim. Current public Angular listener APIs and CDK overlay behavior keep their separate compatibility obligations."
+      },
+      "prior_dispositions": [
+        {
+          "checkpoint": "30f360b86d6ac3d88ac062495a60be1228fb146e",
+          "final_disposition": "inherited",
+          "reason": "Inspected upstream patch content (sha256=4dcee6d7c8be7ed70f97af703d5f84f51ec7351cdca80b260ba862174457d78a, bytes=2714). Changed paths: src/cdk/platform/features/backwards-compatibility.ts, src/cdk/platform/public-api.ts, tools/public_api_guard/cdk/platform.md. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/platform imported by projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/dbc2e219c2e1ff83651bd865c3b8d3c8e5a8fa23.json"
+        }
+      ]
     },
     {
       "sha": "d721f0c2bcfb4bdfe4cc0655d61ca0537a6e4bf5",

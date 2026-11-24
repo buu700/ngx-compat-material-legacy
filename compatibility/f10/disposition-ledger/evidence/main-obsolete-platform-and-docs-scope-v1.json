@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "main-obsolete-platform-shim-and-docs-build-source-scope",
+  "current_source": "30f360b86d6ac3d88ac062495a60be1228fb146e",
+  "review_count": 2,
+  "reviews": [
+    {
+      "sha": "15e9a57a10d1d5bd2295bb62026b4621999c9e20",
+      "subject": "build: some overrides not showing up in docs site (#31397)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The complete upstream change adds FAB and icon button inputs to the Angular documentation site’s Bazel token extraction rule. It changes no Sass declaration, package export or runtime component. Main packages its library through ng-packagr and exposes its maintained Sass facade. The actual candidate archive contains no Bazel rules, and the maintained build contains no extract_tokens call. The docs-only rule is outside the main package closure.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "15e9a57a10d1d5bd2295bb62026b4621999c9e20",
+        "parent": "8c9cae0a8c61939dcab325be597ee2ee0eec72d4",
+        "paths": [
+          "src/material/button/BUILD.bazel"
+        ],
+        "patch_sha256": "8343f7fabbc550d71ad33417e95acc5094832f1b993a835b52ec2761c90fdcc9",
+        "patch_bytes": 405
+      },
+      "diff": "diff --git a/src/material/button/BUILD.bazel b/src/material/button/BUILD.bazel\nindex 036bf223f..4487e6d32 100644\n--- a/src/material/button/BUILD.bazel\n+++ b/src/material/button/BUILD.bazel\n@@ -194,7 +194,11 @@ markdown_to_html(\n \n extract_tokens(\n     name = \"tokens\",\n-    srcs = [\":theme\"],\n+    srcs = [\n+        \":fab_theme\",\n+        \":icon_button_theme\",\n+        \":theme\",\n+    ],\n )\n \n filegroup(\n",
+      "diff_sha256": "8343f7fabbc550d71ad33417e95acc5094832f1b993a835b52ec2761c90fdcc9",
+      "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "scripts/pack-library.mjs",
+            "sha256": "0b9f86b5731d90fdbea5582246d6e6601c8220d2bab8f29c5e54d68a3b88f749",
+            "bytes": 4936
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "8343f7fabbc550d71ad33417e95acc5094832f1b993a835b52ec2761c90fdcc9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete upstream change adds FAB and icon button inputs to the Angular documentation site’s Bazel token extraction rule. It changes no Sass declaration, package export or runtime component. Main packages its library through ng-packagr and exposes its maintained Sass facade. The actual candidate archive contains no Bazel rules, and the maintained build contains no extract_tokens call. The docs-only rule is outside the main package closure."
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-docs-source-review.json",
+        "sha256": "eb75692deeead0be949b4393ec0c3d374a0ec88212e1862e89eef6d320a4ea41",
+        "bytes": 71696
+      },
+      "observed_product_archive": {
+        "sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+        "entries": 550,
+        "bazel_members": 0
+      }
+    },
+    {
+      "sha": "dbc2e219c2e1ff83651bd865c3b8d3c8e5a8fa23",
+      "subject": "refactor(cdk/platform):  add utility for backwards-compatible event bindings",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The complete change added a docs-private event-listener option shim for Angular before 19.1. A subsequent change removed its implementation and export. Both accepted Angular 22 peers contain that removal and their released CDK platform declarations and FESM expose no shim. No main build, migration or product source references the shim. Current public Angular listener APIs and CDK overlay behavior keep their separate compatibility obligations.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "dbc2e219c2e1ff83651bd865c3b8d3c8e5a8fa23",
+        "parent": "06785f2db0da59530fa59c0aeb63626d3252171c",
+        "paths": [
+          "src/cdk/platform/features/backwards-compatibility.ts",
+          "src/cdk/platform/public-api.ts",
+          "tools/public_api_guard/cdk/platform.md"
+        ],
+        "patch_sha256": "4dcee6d7c8be7ed70f97af703d5f84f51ec7351cdca80b260ba862174457d78a",
+        "patch_bytes": 2714
+      },
+      "diff": "diff --git a/src/cdk/platform/features/backwards-compatibility.ts b/src/cdk/platform/features/backwards-compatibility.ts\nnew file mode 100644\nindex 000000000..717f880d7\n--- /dev/null\n+++ b/src/cdk/platform/features/backwards-compatibility.ts\n@@ -0,0 +1,39 @@\n+/**\n+ * @license\n+ * Copyright Google LLC All Rights Reserved.\n+ *\n+ * Use of this source code is governed by an MIT-style license that can be\n+ * found in the LICENSE file at https://angular.dev/license\n+ */\n+\n+import {Renderer2, VERSION, ListenerOptions} from '@angular/core';\n+\n+// TODO(crisbeto): remove this function when making breaking changes for v20.\n+/**\n+ * Binds an event listener with specific options in a backwards-compatible way.\n+ * This function is necessary, because `Renderer2.listen` only supports listener options\n+ * after 19.1 and during the v19 period we support any 19.x version.\n+ * @docs-private\n+ */\n+export function _bindEventWithOptions(\n+  renderer: Renderer2,\n+  target: EventTarget,\n+  eventName: string,\n+  callback: (event: any) => boolean | void,\n+  options: ListenerOptions,\n+): () => void {\n+  const major = parseInt(VERSION.major);\n+  const minor = parseInt(VERSION.minor);\n+\n+  // Event options in `listen` are only supported in 19.1 and beyond.\n+  // We also allow 0.0.x, because that indicates a build at HEAD.\n+  if (major > 19 || (major === 19 && minor > 0) || (major === 0 && minor === 0)) {\n+    return renderer.listen(target, eventName, callback, options);\n+  }\n+\n+  target.addEventListener(eventName, callback, options);\n+\n+  return () => {\n+    target.removeEventListener(eventName, callback, options);\n+  };\n+}\ndiff --git a/src/cdk/platform/public-api.ts b/src/cdk/platform/public-api.ts\nindex ae1990dee..9613cc5b0 100644\n--- a/src/cdk/platform/public-api.ts\n+++ b/src/cdk/platform/public-api.ts\n@@ -13,3 +13,4 @@ export * from './features/passive-listeners';\n export * from './features/scrolling';\n export * from './features/shadow-dom';\n export * from './features/test-environment';\n+export * from './features/backwards-compatibility';\ndiff --git a/tools/public_api_guard/cdk/platform.md b/tools/public_api_guard/cdk/platform.md\nindex 9259ee167..a93b2f19e 100644\n--- a/tools/public_api_guard/cdk/platform.md\n+++ b/tools/public_api_guard/cdk/platform.md\n@@ -5,6 +5,11 @@\n ```ts\n \n import * as i0 from '@angular/core';\n+import { ListenerOptions } from '@angular/core';\n+import { Renderer2 } from '@angular/core';\n+\n+// @public\n+export function _bindEventWithOptions(renderer: Renderer2, target: EventTarget, eventName: string, callback: (event: any) => boolean | void, options: ListenerOptions): () => void;\n \n // @public\n export function _getEventTarget<T extends EventTarget>(event: Event): T | null;\n",
+      "diff_sha256": "4dcee6d7c8be7ed70f97af703d5f84f51ec7351cdca80b260ba862174457d78a",
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4dcee6d7c8be7ed70f97af703d5f84f51ec7351cdca80b260ba862174457d78a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete change added a docs-private event-listener option shim for Angular before 19.1. A subsequent change removed its implementation and export. Both accepted Angular 22 peers contain that removal and their released CDK platform declarations and FESM expose no shim. No main build, migration or product source references the shim. Current public Angular listener APIs and CDK overlay behavior keep their separate compatibility obligations."
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/mechanical/dbc2e219c2e1ff83651bd865c3b8d3c8e5a8fa23.json",
+        "sha256": "689895803202bf17090a848db42a5de41a944d9318f1508c56e6b0ebda435fe4",
+        "bytes": 2660
+      },
+      "relevant_subsequent_removal": {
+        "commit": "590971359f053f93e891d84d8544c6295d6d321e",
+        "parent": "3daa360300a98e0c63db770f6812faa94eea1133",
+        "paths": [
+          "goldens/cdk/platform/index.api.md",
+          "src/cdk-experimental/popover-edit/table-directives.ts",
+          "src/cdk/a11y/input-modality/input-modality-detector.ts",
+          "src/cdk/drag-drop/drag-drop-registry.ts",
+          "src/cdk/drag-drop/drag-ref.ts",
+          "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+          "src/cdk/platform/features/backwards-compatibility.ts",
+          "src/cdk/platform/public-api.ts",
+          "src/cdk/text-field/autofill.ts",
+          "src/material/core/private/ripple-loader.ts",
+          "src/material/datepicker/calendar-body.ts",
+          "src/material/menu/menu-trigger.ts",
+          "src/material/tabs/paginated-tab-header.ts"
+        ],
+        "patch_sha256": "d92186eb4e73ba2d53219bce94b85e9ffd1860ec08ba5d8f811406cb4bcbfc04",
+        "patch_bytes": 20574
+      },
+      "current_peers": [
+        {
+          "version": "22.1.7",
+          "commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "manifest_sha256": "ec60a5803a214c9b9d8bcdc2de0b0c294ecdd420d680d0e95e686f7aa4d46933",
+          "platform_public_api_sha256": "4463b6ae115a79823ba66e1f6699ab1186eacd5a806cf11d4b5c92949ec55f75",
+          "members": {
+            "fesm2022/platform.mjs": {
+              "sha256": "ecf37f25e3c987188a4a23139b0e8859a5fa785080cc885d4cd662e751a31eb9",
+              "bytes": 2118
+            },
+            "types/platform.d.ts": {
+              "sha256": "43070746987eb03aada20e6c9999c0155e4649b7e7a317b318226d0107051496",
+              "bytes": 2988
+            }
+          }
+        },
+        {
+          "version": "22.3.0",
+          "commit": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+          "manifest_sha256": "736a72b3b96ee2c608e55c679c3c15e750e99c5833662cae24cc9ef441ad8c89",
+          "platform_public_api_sha256": "4463b6ae115a79823ba66e1f6699ab1186eacd5a806cf11d4b5c92949ec55f75",
+          "members": {
+            "fesm2022/platform.mjs": {
+              "sha256": "9e1109ab0dfe42f92004364cdfdca959ccea576f02f5e7aa354147457128eb65",
+              "bytes": 2138
+            },
+            "types/platform.d.ts": {
+              "sha256": "43070746987eb03aada20e6c9999c0155e4649b7e7a317b318226d0107051496",
+              "bytes": 2988
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "recorded_at_utc": "2026-11-24T17:06:02.961659+00:00",
+  "runtime_or_release_admission_granted": false,
+  "g11_claim": "not-passed"
+}
