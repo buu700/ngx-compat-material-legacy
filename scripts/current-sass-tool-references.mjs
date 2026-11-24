@@ -362,6 +362,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'ee71e6ed139af17a75f54bb875c3a3330c453b6b5fc6efd9c2ae67d5b90214dc',bytes:6174};
   const overlayLifecycleInventoryRef={path:'compatibility/rc/main-current-overlay-lifecycle-inventory-v1.json',
    sha256:'9d6b72423aa4a34bf0175a2d5994f82f93e1be94df915f5a3c4a5c9d7e078557',bytes:1233};
+  const retainedBuildFrameReadersRef={path:'compatibility/rc/main-current-retained-build-frame-readers-v1.json',
+   sha256:'2df47b435b5954fb4b210417e067ab56eb0fbe7b99e86a1814f33777aec8158d',bytes:5450};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -1053,6 +1055,14 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [overlayLifecycleInventoryRef,'main current Overlay lifecycle inventory source transition',[
     ['scripts/current-inventory-source-subject.mjs'],
    ]],
+   [retainedBuildFrameReadersRef,'main current retained build and consolidation reader transitions',[
+    ['scripts/retained-current-context-identity.mjs'],
+    ['scripts/retained-current-consolidation-context.mjs'],
+    ['scripts/retained-validator-program-source.mjs'],
+    ['scripts/current-inventory-source-subject.mjs','tests/retained_build_context_input_successor_probe.mjs',
+     'tests/test_retained_consolidation_source_guards.py','tests/test_upstream_main_menu_context46.py',
+     'tests/upstream_main_menu_context46_probe.mjs'],
+   ]],
   ];
   const additions=new Set([
    'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
@@ -1246,7 +1256,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
-    dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef].includes(ref)){
+    dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};

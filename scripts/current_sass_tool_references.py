@@ -432,6 +432,8 @@ class CurrentSassToolReferences:
                 sha256='ee71e6ed139af17a75f54bb875c3a3330c453b6b5fc6efd9c2ae67d5b90214dc', bytes=6174)
             overlay_lifecycle_inventory_ref = dict(path='compatibility/rc/main-current-overlay-lifecycle-inventory-v1.json',
                 sha256='9d6b72423aa4a34bf0175a2d5994f82f93e1be94df915f5a3c4a5c9d7e078557', bytes=1233)
+            retained_build_frame_readers_ref = dict(path='compatibility/rc/main-current-retained-build-frame-readers-v1.json',
+                sha256='2df47b435b5954fb4b210417e067ab56eb0fbe7b99e86a1814f33777aec8158d', bytes=5450)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -1122,6 +1124,14 @@ class CurrentSassToolReferences:
                 ]),
                 (overlay_lifecycle_inventory_ref, 'main current Overlay lifecycle inventory source transition', [
                  ['scripts/current-inventory-source-subject.mjs'],
+                ]),
+                (retained_build_frame_readers_ref, 'main current retained build and consolidation reader transitions', [
+                 ['scripts/retained-current-context-identity.mjs'],
+                 ['scripts/retained-current-consolidation-context.mjs'],
+                 ['scripts/retained-validator-program-source.mjs'],
+                 ['scripts/current-inventory-source-subject.mjs','tests/retained_build_context_input_successor_probe.mjs',
+                  'tests/test_retained_consolidation_source_guards.py','tests/test_upstream_main_menu_context46.py',
+                  'tests/upstream_main_menu_context46_probe.mjs'],
                 ]),
             )
             additions = {
