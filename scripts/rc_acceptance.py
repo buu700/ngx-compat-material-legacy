@@ -410,6 +410,91 @@ def validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding
     return [assertion_path, record["path"]]
 
 
+OVERLAY_STRUCTURE_SHAS = frozenset({
+    "560878a231373dca51ecac07f913503ee3e860aa",
+    "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
+    "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
+    "bd522451c1827e56a3f11e1c544a9e4ad85b7253",
+})
+OVERLAY_STRUCTURE_CHECKER = "scripts/upstream-overlay-structure-evidence.mjs"
+OVERLAY_STRUCTURE_REVIEW = "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json"
+
+
+def validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    prefix = assertion_directory("upstream-audit-disposition", invocation) + "/"
+    outputs = report.get("outputs")
+    require(isinstance(outputs, list), "overlay structure: missing output roster")
+    records = [row for row in outputs if isinstance(row, dict) and isinstance(row.get("path"), str)
+               and row["path"].startswith(prefix + "overlay-structure-live-")]
+    if binding.get("source_line") != "main":
+        require(not records, "overlay structure: output outside main")
+        return []
+    ledger_path = "compatibility/f10/disposition-ledger/ledger.json"
+    ledger_key = ("repository", ledger_path)
+    ledger = snapshot.json("repository", ledger_path, snapshot.roles.get(ledger_key, "overlay-structure-ledger"))
+    required = {row["sha"] for row in ledger["entries"] if row.get("sha") in OVERLAY_STRUCTURE_SHAS
+                and (row.get("individual_proof") or {}).get("proof_kind") == "main-overlay-structural-native"}
+    if not required and not records:
+        return []
+    require(required == OVERLAY_STRUCTURE_SHAS and len(records) == 1,
+            "overlay structure: incomplete subject or observation roster")
+    assertion_path = prefix + "disposition-observations.json"
+    assertions = [row for row in outputs if isinstance(row, dict) and row.get("path") == assertion_path]
+    require(len(assertions) == 1, "overlay structure: missing current disposition assertion")
+    assertion = snapshot.json("run", assertion_path, "assertion-output", assertions[0])
+    require(assertion.get("run_id") == run["run_id"] and assertion.get("invocation_id") == invocation
+            and assertion.get("binding") == binding, "overlay structure: stale disposition assertion")
+    rows = [row for row in assertion.get("inherited_execution_evidence", []) if isinstance(row, dict)
+            and row.get("execution") == "live-packed-native-overlay-structure"]
+    require(len(rows) == len(required) and {row.get("sha") for row in rows} == required,
+            "overlay structure: missing, duplicate, or unexpected subject")
+    record = records[0]
+    for row in rows:
+        nonce = row.get("nonce")
+        require(isinstance(nonce, str) and re.fullmatch(r"[a-f0-9]{32}", nonce)
+                and row.get("output") == f"overlay-structure-live-{nonce}.json"
+                and row.get("run_id") == run["run_id"] and row.get("invocation_id") == invocation
+                and row.get("library") == library and row.get("ok") is True
+                and record == {"path": prefix + row["output"], "sha256": row.get("sha256"), "bytes": row.get("bytes")},
+                "overlay structure: wrong observation identity")
+    snapshot.checked("run", record, "assertion-output")
+    for path in (OVERLAY_STRUCTURE_CHECKER, OVERLAY_STRUCTURE_REVIEW):
+        key = ("repository", path)
+        if key in snapshot.files:
+            checked_file(root, snapshot.files[key], "overlay structure existing identity")
+        else:
+            snapshot.capture("repository", path, "overlay-structure-checker")
+    review = snapshot.json("repository", OVERLAY_STRUCTURE_REVIEW, snapshot.roles[("repository", OVERLAY_STRUCTURE_REVIEW)])
+    for ref in review["reviewed_sources"]:
+        key = ("repository", ref["path"])
+        if key in snapshot.files:
+            require(snapshot.files[key] == ref, "overlay structure: conflicting source identity")
+            checked_file(root, ref, "overlay structure reviewed source")
+        else:
+            snapshot.checked("repository", ref, "overlay-structure-checker")
+
+    args = {"root": str(root), "runDir": str(run_path.parent), "record": record, "binding": binding,
+            "runId": run["run_id"], "invocation": invocation, "library": library}
+    child = subprocess.run(["node", str(root / OVERLAY_STRUCTURE_CHECKER)], input=json.dumps(args),
+                           text=True, capture_output=True, cwd=root, timeout=120)
+    require(child.returncode == 0, "overlay structure: revalidation failed: " + child.stderr.strip())
+    replay = parse_json_value(child.stdout.encode(), "overlay structure revalidation")
+    require(replay.get("ok") is True and replay.get("record") == record,
+            "overlay structure: wrong revalidated observation")
+    contracts = replay["contracts"]
+    require(len(contracts) == len(required) and {case.get("sha") for case in contracts} == required
+            and all(case.get("baseline") is True and case.get("faultAccepted") is False for case in contracts)
+            and all(row.get("contracts") == contracts for row in rows), "overlay structure: wrong revalidated contract")
+    staged = replay["validated_run_files"]
+    paths = [item["path"] for item in staged]
+    require(len(paths) == len(set(paths)) == 6
+            and all(path.startswith(prefix + "overlay-structure-") for path in paths),
+            "overlay structure: incomplete staged input set")
+    for item in staged:
+        snapshot.checked("run", item, "overlay-structure-live-input")
+    return [assertion_path, record["path"]]
+
+
 TABLE_LOADED_FILES = frozenset({
     'scripts/browser-evidence-paths.mjs',
     'scripts/packed-consumer-evidence.mjs',
@@ -837,6 +922,8 @@ def evaluate_run(
                 captured = validate_table_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_overlay_structure_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

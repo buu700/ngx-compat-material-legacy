@@ -39,6 +39,7 @@ import {requiresArtifactBehavior,validateArtifactBehavior} from './upstream-arti
 import {validateInheritedExecution} from './upstream-inherited-execution-evidence.mjs';
 import {datepickerOutputRecords} from './datepicker-inherited-live-evidence.mjs';
 import {overlayOutputRecords} from './upstream-overlay-inherited-evidence.mjs';
+import {overlayStructureOutputs} from './upstream-overlay-structure-evidence.mjs';
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {requiresRulesJsBuild,rulesJsBuildEntryEvidenceOk,rulesJsBuildOriginalPatch} from './upstream-rules-js-build-admission.mjs';
@@ -774,6 +775,7 @@ function writeAcceptance(request) {
   const liveOutputs = [
     ...datepickerOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
     ...overlayOutputRecords(overlayRows, request.runId, request.invocation),
+    ...overlayStructureOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
   ];
   for (const item of liveOutputs) {

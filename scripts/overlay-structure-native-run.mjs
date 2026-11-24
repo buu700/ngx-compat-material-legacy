@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {dirname, join, relative, resolve, sep} from 'node:path';
+import {basename, dirname, join, relative, resolve, sep} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {withChromium} from './check-companion-computed-styles.mjs';
@@ -22,6 +22,8 @@ import {structureCases, verifyOverlayStructure} from '../testing/overlay-inherit
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = 'testing/overlay-inherited/structure-consumer.mjs';
 const profileCatalog = 'compatibility/rc/inherited-native-profiles.json';
+const installedGraph = 'f92452edc52b2f000780e96898d3e99d89a1181be685dadc894a204a9c9f7b38';
+const page = '<!doctype html><html><head><script defer src="/app.js"></script></head><body></body></html>';
 const toolchainRecords = {
   'linux-x64-nix-node24.22.3-chromium151': [
     'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json',
@@ -114,7 +116,10 @@ const bundleInputs = Object.keys(build.metafile.inputs).map(name => {
 assert.ok(bundleInputs.some(row => row.path === 'package/' + manifest.exports['./legacy-select'].default.slice(2)));
 assert.ok(bundleInputs.some(row => row.path.endsWith('/@angular/cdk/fesm2022/_overlay-module-chunk.mjs') &&
   row.sha256 === peers['@angular/cdk/fesm2022/_overlay-module-chunk.mjs']));
-writeFileSync(join(dist, 'index.html'), '<!doctype html><html><head><script defer src="/app.js"></script></head><body></body></html>');
+const reportedInputs = bundleInputs.map(({path, sha256}) => ({path, sha256}));
+const installedInputs = reportedInputs.filter(row => row.path.startsWith('node_modules/'));
+assert.equal(hash(JSON.stringify(installedInputs)), installedGraph, 'unexpected installed overlay bundle graph');
+writeFileSync(join(dist, 'index.html'), page);
 
 const {browser, observations} = await withChromium(dist, async ({send, evaluate, browser, port}) => {
   assert.equal(browser, profile.browser_product);
@@ -156,10 +161,12 @@ console.log(JSON.stringify({
   artifact_sha256: expectedDigest,
   browser,
   profile: profile.id,
+  stage: basename(stage),
   toolchain_sha256: toolchainDigest,
   fixture_sha256: hash(installedFixture),
   bundle_sha256: hashFile(join(dist, 'app.js')),
-  bundle_inputs: bundleInputs.map(({path, sha256}) => ({path, sha256})),
+  html_sha256: hash(page),
+  bundle_inputs: reportedInputs,
   extracted_paths: members.length,
   peers,
   observations,
