@@ -576,6 +576,22 @@ def validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding,
     )
 
 
+TREE_ROVING_FOCUS_SHAS = frozenset({
+    "8b34fb7e8d6276de269a9c1dc2507458eaf7d594",
+    "b15b48df980b1f86885d4d25fdc8ba58b2bac62b",
+})
+
+
+def validate_tree_roving_focus_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Tree roving focus", stage="tree-roving-focus", proof_kind="main-tree-roving-focus-native",
+        subject_shas=TREE_ROVING_FOCUS_SHAS, checker="scripts/upstream-tree-roving-focus-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json",
+        staged_count=5, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
 TABLE_LOADED_FILES = frozenset({
     'scripts/browser-evidence-paths.mjs',
     'scripts/packed-consumer-evidence.mjs',
@@ -1013,6 +1029,8 @@ def evaluate_run(
                 captured = validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_tree_roving_focus_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

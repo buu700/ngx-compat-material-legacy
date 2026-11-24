@@ -41989,13 +41989,16 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/tree): capturing focus on load (#29641)",
       "final_disposition": "inherited",
-      "reason": "The patch adds makeFocusable so the CDK tree key manager can mark the initial node focusable without capturing focus. The owned package does not define the CDK tree or tree key manager. That focus change was not applied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer TreeKeyManager sets a tab stop without moving focus when a node supplies makeFocusable, while direct array callers with an older item keep the focus fallback. Both current Tree variants leave the focused packed legacy button in place when asynchronous data first becomes available.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/a11y/key-manager/tree-key-manager-strategy.ts",
         "src/cdk/a11y/key-manager/tree-key-manager.ts",
-        "src/cdk/tree/tree.ts"
+        "src/cdk/tree/tree.ts",
+        "tools/public_api_guard/cdk/a11y.md",
+        "tools/public_api_guard/cdk/tree.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/8b34fb7e8d6276de269a9c1dc2507458eaf7d594.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -42013,7 +42016,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "1fcde57314191d12921e881cfdabe4e32de22001337815c742fb0415acc39d11",
+      "individual_proof": {
+        "proof_kind": "main-tree-roving-focus-native",
+        "diff_sha256": "1fcde57314191d12921e881cfdabe4e32de22001337815c742fb0415acc39d11",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer TreeKeyManager sets a tab stop without moving focus when a node supplies makeFocusable, while direct array callers with an older item keep the focus fallback. Both current Tree variants leave the focused packed legacy button in place when asynchronous data first becomes available.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_tree-key-manager-chunk.mjs",
+          "sha256": "1b5beabef89aae841c5accc47b0b07b74717a47ce8b33cfd11d7587541aaa9c9"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "tree-roving-focus-native/initialization-keeps-external-focus"
+        }
+      }
     },
     {
       "sha": "5439460d1fe166f8ec34ab7d48f05e0dd7f6a946",
@@ -178320,19 +178343,38 @@
         "src/cdk/tree/tree.spec.ts",
         "src/material/tree/node.ts"
       ],
-      "diff_sha256": "05f2342efe13d14289a60fb1fd3505d4f400ebdfab048c5f47ebaeab9ca0e2c8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/b15b48df980b1f86885d4d25fdc8ba58b2bac62b.json",
+      "diff_sha256": "f03d42630d6f6adbc9846454bdecc9a60e3e1f37ae80cc0e53ca966b3271b135",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/key-manager/tree-key-manager.ts changes `items.changes.subscribe((newItems: QueryList<T>) => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The peer TreeKeyManager resets stale selections for QueryList and observable replacements while retaining an active item through reorder. CDK and Material Tree both support native Tab, arrow navigation and typeahead after the full replacement, and the current Material declaration preserves its explicit nullable tabindex return.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-tree-roving-focus-native",
+        "diff_sha256": "f03d42630d6f6adbc9846454bdecc9a60e3e1f37ae80cc0e53ca966b3271b135",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer TreeKeyManager resets stale selections for QueryList and observable replacements while retaining an active item through reorder. CDK and Material Tree both support native Tab, arrow navigation and typeahead after the full replacement, and the current Material declaration preserves its explicit nullable tabindex return.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_tree-key-manager-chunk.mjs",
+          "sha256": "1b5beabef89aae841c5accc47b0b07b74717a47ce8b33cfd11d7587541aaa9c9"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "tree-roving-focus-native/replacement-restores-tab-stop"
+        }
       }
     },
     {
