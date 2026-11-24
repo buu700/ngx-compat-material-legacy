@@ -120,6 +120,11 @@ export const MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION = {
   sha256: '69d0c05e49d584017bd97a26ed3037b32866f33e1b5d2bfc3c667acc4336e707',
   bytes: 2035,
 };
+export const MAIN_SLIDER_SELECT_MODAL_CONTINUATION = {
+  path: 'compatibility/rc/main-current-slider-source-continuation-v4.json',
+  sha256: 'd80f1ba9ca4567e04cc46fdf30eda85e365de688b0cad53612f36585b0d02500',
+  bytes: 1955,
+};
 
 export function assertReviewedSliderInputSource(expected, actual, read, line) {
   const before = expected.product_source_population_sha256;
@@ -128,13 +133,29 @@ export function assertReviewedSliderInputSource(expected, actual, read, line) {
   if (before === after) return;
 
   assert.equal(line, 'main');
-  const ref = MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION;
-  const raw = read(ref.path);
-  assert.equal(raw.length, ref.bytes);
-  assert.equal(hash(raw), ref.sha256);
-  const continuation = JSON.parse(raw);
-  assert.deepEqual(continuation.source_population, {before, after, members: actual.product_source_files});
-  for (const {path, after: member} of continuation.changes) {
+  let population = before;
+  let previous;
+  const current = new Map();
+  for (const ref of [MAIN_SLIDER_DIALOG_FOCUS_CONTINUATION, MAIN_SLIDER_SELECT_MODAL_CONTINUATION]) {
+    const raw = read(ref.path);
+    assert.equal(raw.length, ref.bytes);
+    assert.equal(hash(raw), ref.sha256);
+    const continuation = JSON.parse(raw);
+    assert.equal(continuation.source_population.before, population);
+    assert.equal(continuation.source_population.members, actual.product_source_files);
+    if (previous) assert.deepEqual(continuation.previous, previous);
+    for (const {path, before, after} of continuation.changes) {
+      assert.equal(before.path, path);
+      assert.equal(after.path, path);
+      if (current.has(path)) assert.deepEqual(current.get(path), before);
+      current.set(path, after);
+    }
+    population = continuation.source_population.after;
+    if (population === after) break;
+    previous = ref;
+  }
+  assert.equal(population, after);
+  for (const [path, member] of current) {
     const source = read(path);
     assert.equal(source.length, member.bytes);
     assert.equal(hash(source), member.sha256);

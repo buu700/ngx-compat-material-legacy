@@ -169,6 +169,7 @@ function verifyCurrentModernChipContext(body, entry, readMember, current, line) 
   ['compatibility/rc/main-retained-modern-chip-source-v2.json','a8831af3e2c95e6d8437cb590d9eb4e9cf9293c6621a47210bc5d7453ed32ffe'],
   ['compatibility/rc/main-retained-modern-chip-source-v3.json','c1cff4e8d713eded165118bf6a8186515e4d2167f816558385395c80613c1ca5'],
   ['compatibility/rc/main-retained-modern-chip-source-v4.json','385aea479083ecd35ee03e4db13d65b617205d1d9e6b4a60f08cff81013f05e3'],
+  ['compatibility/rc/main-retained-modern-chip-source-v5.json','22648f6a461955a992543a6c4d8b9bd13f03acd23bcda0c987477904814cf692'],
  ]) {
   if (currentContext === proof.current_context_sha256) break;
   const raw = readMember(path);
