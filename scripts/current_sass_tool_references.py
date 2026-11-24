@@ -489,6 +489,10 @@ class CurrentSassToolReferences:
                 sha256='ebc44050d5cb31b14de5ac77c79731848a1e67daf79bb4005ec5599b1954ab73', bytes=2381)
             input_fixture_source_ref = dict(path='compatibility/rc/main-current-input-fixture-source-reviews-v1.json',
                 sha256='58bb0da3d48e01a7ed220387e68fb716d8bd90c75a44a8c4a6df6021068daeb5', bytes=2376)
+            select_sass_gate_readers_ref = dict(path='compatibility/rc/main-current-select-sass-gate-readers-v1.json',
+                sha256='3b189de9aa45db91352c4427270f09f518fc728fdcd92e7dfed4ea325d1e8066', bytes=6436)
+            select_sass_gate_owner_ref = dict(path='compatibility/rc/main-current-select-sass-gate-inventory-v1.json',
+                sha256='788c46676503f800f75160ac8b54f1574ee0b07089fd38c4e506e605fb9ee4e1', bytes=1219)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1348,6 +1352,14 @@ class CurrentSassToolReferences:
                   'compatibility/f10/disposition-ledger/ledger.json',
                   'compatibility/rc/packed-upstream-source-chip-lifecycle-main-current-v4.json',
                  ],
+                ]),
+                (select_sass_gate_readers_ref,'main current Select control and card Sass gate readers',[
+                 ['scripts/sass-ordinary-control-gate.mjs', 'scripts/sass-private-card-gate.mjs', 'scripts/sass_ordinary_control_gate.py', 'scripts/sass_private_card_gate.py'],
+                 ['scripts/sass-ordinary-control-gate.mjs', 'scripts/sass-private-card-gate.mjs', 'scripts/sass_ordinary_control_gate.py', 'scripts/sass_private_card_gate.py', 'scripts/sass_spinner_snack_gate_integration.py', 'scripts/select_program_transition_source_v2.py'],
+                 ['scripts/sass_private_card_gate.py'],
+                ]),
+                (select_sass_gate_owner_ref,'main current Select Sass gate inventory owner',[
+                 ['scripts/current-inventory-source-subject.mjs'],
                 ]),
             )
             additions = {
