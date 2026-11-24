@@ -483,6 +483,8 @@ class CurrentSassToolReferences:
             select_modal_frozen_roster = 'compatibility/rc/main-current-select-modal-frozen-roster-v1.json'
             select_retained_source_ref = dict(path='compatibility/rc/main-current-select-retained-source-review-v1.json',
                 sha256='64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e', bytes=11642)
+            select_sass_integration_ref = dict(path='compatibility/rc/main-current-select-sass-integration-source-v1.json',
+                sha256='16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1', bytes=5957)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1313,6 +1315,22 @@ class CurrentSassToolReferences:
                   'scripts/inventory-reference-proposal.mjs',
                   'scripts/select-dialog-finite-source-v8.mjs',
                   'scripts/select_dialog_finite_source_successor_v8.py',
+                 ],
+                ]),
+                (select_sass_integration_ref, 'main current Select Sass integration source', [
+                 [
+                  'scripts/current-sass-spinner-snack-contract.mjs',
+                  'scripts/current_sass_spinner_snack_admission.py',
+                 ],
+                 [
+                  'scripts/main-density-native-owner-v2.mjs',
+                  'scripts/main-density-resource-owner-v2.mjs',
+                  'scripts/sass-ordinary-density-gate.mjs',
+                  'scripts/sass-spinner-snack-gate-integration.mjs',
+                  'scripts/sass_ordinary_density_gate.py',
+                  'scripts/sass_spinner_snack_gate_integration.py',
+                  'scripts/select-program-transition-source-v2.mjs',
+                  'scripts/select_program_transition_source_v2.py',
                  ],
                 ]),
             )
