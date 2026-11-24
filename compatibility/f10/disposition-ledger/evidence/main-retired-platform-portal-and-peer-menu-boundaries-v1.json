@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "main-retired-portal-and-peer-menu-source-scope",
+  "source_commit": "70609784f402551b84d79896cb9d2c82c192baac",
+  "status": "reviewed",
+  "published_boundary": {
+    "sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "members": [
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-dialog.mjs",
+        "bytes": 84311,
+        "sha256": "5758f438d77fb9c541ed2819e793e4d9d12faa09c7cd9bcae7e7c08424b63716"
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-menu-testing.mjs",
+        "bytes": 5380,
+        "sha256": "ed0416f2bb991ce74f7c799ada2017733af20fd0076c7ebfa020f1fdee07572a"
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-snack-bar.mjs",
+        "bytes": 48189,
+        "sha256": "2728fe3a80bb99b24165cf1071141a132355c6d1883396d5bf44dfe02bd667c4"
+      },
+      {
+        "path": "package/fesm2022/ngx-compat-material-legacy-legacy-tabs.mjs",
+        "bytes": 182719,
+        "sha256": "d272c01799c1cb542e95f819b90b71fb68e89ee4b713b136c59629e8de8f8ed4"
+      }
+    ]
+  },
+  "peer_declarations": [
+    {
+      "version": "22.1.7",
+      "name": "@angular/cdk",
+      "members": {
+        "portal": {
+          "member": "types/portal.d.ts",
+          "sha256": "17f59b700249a0ee761c3ac50d34415c7118eba48e26b8928e87d530fc4a4a64",
+          "bytes": 2269
+        },
+        "dialog": {
+          "member": "types/dialog.d.ts",
+          "sha256": "8dd71a94aa0b86f248133bbc5855fea745edc5531dd616758824f9914a01e3d0",
+          "bytes": 19947
+        },
+        "platform": {
+          "member": "types/platform.d.ts",
+          "sha256": "43070746987eb03aada20e6c9999c0155e4649b7e7a317b318226d0107051496",
+          "bytes": 2988
+        }
+      }
+    },
+    {
+      "version": "22.3.0",
+      "name": "@angular/cdk",
+      "members": {
+        "portal": {
+          "member": "types/portal.d.ts",
+          "sha256": "17f59b700249a0ee761c3ac50d34415c7118eba48e26b8928e87d530fc4a4a64",
+          "bytes": 2269
+        },
+        "dialog": {
+          "member": "types/dialog.d.ts",
+          "sha256": "dca7b6261c902abc5b1e5d3dd2489f51d6d9a15e83ea782479681f79bffe84a7",
+          "bytes": 19797
+        },
+        "platform": {
+          "member": "types/platform.d.ts",
+          "sha256": "43070746987eb03aada20e6c9999c0155e4649b7e7a317b318226d0107051496",
+          "bytes": 2988
+        }
+      }
+    }
+  ],
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "de40f2eec4c0eeadfa40fba040f5c9dcbb1ea8c4",
+      "subject": "fix(cdk/platform): preserve compatibility with angular versions less than 19.1 (#30401)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original replaces an Angular-core listener options type temporarily unavailable before 19.1 with a structural interface in the CDK platform shim and drag-drop call site. The event-binding body is unchanged. Both designated peers removed the shim and its private type. No packed legacy member imports that helper or CDK drag-drop. Current public listener behavior keeps its separate checks.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "de40f2eec4c0eeadfa40fba040f5c9dcbb1ea8c4",
+        "parent": "be74ffeab87b838b6086951250b37cf589c32f08",
+        "paths": [
+          "src/cdk/drag-drop/drag-drop-registry.ts",
+          "src/cdk/platform/features/backwards-compatibility.ts",
+          "tools/public_api_guard/cdk/platform.md"
+        ],
+        "patch_sha256": "85558aa8f57e34ba2c70029f828d1b853b9df64f5a826e46b91fbe164cca431a",
+        "patch_bytes": 3940
+      },
+      "diff": "diff --git a/src/cdk/drag-drop/drag-drop-registry.ts b/src/cdk/drag-drop/drag-drop-registry.ts\nindex f670439654183a43b0482b80518cc1a510757b28..f5e797ec36dd5515e0d4bb63cf767ef689a28dc8 100644\n--- a/src/cdk/drag-drop/drag-drop-registry.ts\n+++ b/src/cdk/drag-drop/drag-drop-registry.ts\n@@ -10,7 +10,6 @@ import {\n   ChangeDetectionStrategy,\n   Component,\n   Injectable,\n-  ListenerOptions,\n   NgZone,\n   OnDestroy,\n   RendererFactory2,\n@@ -20,7 +19,7 @@ import {\n   signal,\n } from '@angular/core';\n import {DOCUMENT} from '@angular/common';\n-import {_bindEventWithOptions} from '@angular/cdk/platform';\n+import {_bindEventWithOptions, _ListenerOptions} from '@angular/cdk/platform';\n import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n import {Observable, Observer, Subject, merge} from 'rxjs';\n import type {DropListRef} from './drop-list-ref';\n@@ -178,7 +177,7 @@ export class DragDropRegistry<_ = unknown, __ = unknown> implements OnDestroy {\n       const isTouchEvent = event.type.startsWith('touch');\n       const endEventHandler = (e: Event) => this.pointerUp.next(e as TouchEvent | MouseEvent);\n \n-      const toBind: [name: string, handler: (event: Event) => void, options: ListenerOptions][] = [\n+      const toBind: [name: string, handler: (event: Event) => void, options: _ListenerOptions][] = [\n         // Use capturing so that we pick up scroll changes in any scrollable nodes that aren't\n         // the document. See https://github.com/angular/components/issues/17144.\n         ['scroll', (e: Event) => this.scroll.next(e), capturingEventOptions],\ndiff --git a/src/cdk/platform/features/backwards-compatibility.ts b/src/cdk/platform/features/backwards-compatibility.ts\nindex 717f880d765423cfbd52904a70f651a793e7ba6c..8be208a78268bc09dc28429739b74179452f594b 100644\n--- a/src/cdk/platform/features/backwards-compatibility.ts\n+++ b/src/cdk/platform/features/backwards-compatibility.ts\n@@ -6,7 +6,15 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Renderer2, VERSION, ListenerOptions} from '@angular/core';\n+import {Renderer2, VERSION} from '@angular/core';\n+\n+// TODO(crisbeto): replace interface with the one from core when making breaking changes for v20.\n+/** Options when binding events manually. */\n+export interface _ListenerOptions {\n+  capture?: boolean;\n+  once?: boolean;\n+  passive?: boolean;\n+}\n \n // TODO(crisbeto): remove this function when making breaking changes for v20.\n /**\n@@ -20,7 +28,7 @@ export function _bindEventWithOptions(\n   target: EventTarget,\n   eventName: string,\n   callback: (event: any) => boolean | void,\n-  options: ListenerOptions,\n+  options: _ListenerOptions,\n ): () => void {\n   const major = parseInt(VERSION.major);\n   const minor = parseInt(VERSION.minor);\ndiff --git a/tools/public_api_guard/cdk/platform.md b/tools/public_api_guard/cdk/platform.md\nindex a93b2f19e70830e678f81e2f74bb177cc09fe672..3721a386f6c1f3d9c1083dbcdb0df0963c201ca8 100644\n--- a/tools/public_api_guard/cdk/platform.md\n+++ b/tools/public_api_guard/cdk/platform.md\n@@ -5,11 +5,10 @@\n ```ts\n \n import * as i0 from '@angular/core';\n-import { ListenerOptions } from '@angular/core';\n import { Renderer2 } from '@angular/core';\n \n // @public\n-export function _bindEventWithOptions(renderer: Renderer2, target: EventTarget, eventName: string, callback: (event: any) => boolean | void, options: ListenerOptions): () => void;\n+export function _bindEventWithOptions(renderer: Renderer2, target: EventTarget, eventName: string, callback: (event: any) => boolean | void, options: _ListenerOptions): () => void;\n \n // @public\n export function _getEventTarget<T extends EventTarget>(event: Event): T | null;\n@@ -29,6 +28,16 @@ export function getSupportedInputTypes(): Set<string>;\n // @public\n export function _isTestEnvironment(): boolean;\n \n+// @public\n+export interface _ListenerOptions {\n+    // (undocumented)\n+    capture?: boolean;\n+    // (undocumented)\n+    once?: boolean;\n+    // (undocumented)\n+    passive?: boolean;\n+}\n+\n // @public\n export function normalizePassiveListenerOptions(options: AddEventListenerOptions): AddEventListenerOptions | boolean;\n \n",
+      "diff_sha256": "4853d5cb8bdbe0d4dc1a96a04ba1d4436622dbf2cfa6af6ff069c13135cbc998",
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "4853d5cb8bdbe0d4dc1a96a04ba1d4436622dbf2cfa6af6ff069c13135cbc998",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original replaces an Angular-core listener options type temporarily unavailable before 19.1 with a structural interface in the CDK platform shim and drag-drop call site. The event-binding body is unchanged. Both designated peers removed the shim and its private type. No packed legacy member imports that helper or CDK drag-drop. Current public listener behavior keeps its separate checks."
+      },
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c04-public-lifetimes-v4/de40f2eec4c0eeadfa40fba040f5c9dcbb1ea8c4.json",
+        "sha256": "9366b703dfb492e0f5c685ecdc8ad75efed51d24fec3a1e847f345205a76cf24",
+        "bytes": 213804
+      },
+      "prior_decision": "The original change supplies a temporary private listener-options type for the CDK drag-drop registry so a CDK peer could run with Angular 19.0 before 19.1. The owned production TypeScript does not import CDK drag-drop or reference the temporary binder, type, or registry; owned Platform and passive-options callers are distinct public APIs. Current advertised 22.1.7 peer is outside that obsolete floor, and its drag-drop source uses the current Angular type. This exact older-peer bridge is not applicable to owned code; no inherited runtime or Angular 19 compatibility is asserted."
+    },
+    {
+      "sha": "11599f808f823b38e7c3eca99fb5bbf1b48ad922",
+      "subject": "fix(cdk/portal): remove deprecated symbols (#30584)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original removes four deprecated Portal APIs, including the PortalInjector implementation, and updates the public snapshot and export barrel. The packed legacy callers use the maintained public outlet classes and Portal types. The removed aliases and injector are absent from maintained emitted imports, and both reviewed peers still expose the outlet APIs those callers use.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "11599f808f823b38e7c3eca99fb5bbf1b48ad922",
+        "parent": "88fc8ec117d9719082dfc1a002e50edfa69ad9f1",
+        "paths": [
+          "src/cdk/portal/dom-portal-outlet.ts",
+          "src/cdk/portal/portal-injector.ts",
+          "src/cdk/portal/portal.ts",
+          "src/cdk/portal/public-api.ts",
+          "tools/public_api_guard/cdk/portal.md"
+        ],
+        "patch_sha256": "ce7f805196f51af7d21f41d73b05a82d638b4703b06a30b4b1a8e54ad13dead0",
+        "patch_bytes": 4317
+      },
+      "diff": "diff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex 1dd3da5d92987e63d02a76d608ea422296c7b46a..af0530c7906a06617d1014322a8bdd2103151d2c 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -166,9 +166,3 @@ export class DomPortalOutlet extends BasePortalOutlet {\n     return (componentRef.hostView as EmbeddedViewRef<any>).rootNodes[0] as HTMLElement;\n   }\n }\n-\n-/**\n- * @deprecated Use `DomPortalOutlet` instead.\n- * @breaking-change 9.0.0\n- */\n-export class DomPortalHost extends DomPortalOutlet {}\ndiff --git a/src/cdk/portal/portal-injector.ts b/src/cdk/portal/portal-injector.ts\ndeleted file mode 100644\nindex 84370a12090644d44689fb8cd7bbc4d75d83b198..0000000000000000000000000000000000000000\n--- a/src/cdk/portal/portal-injector.ts\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-import {Injector} from '@angular/core';\n-\n-/**\n- * Custom injector to be used when providing custom\n- * injection tokens to components inside a portal.\n- * @docs-private\n- * @deprecated Use `Injector.create` instead.\n- * @breaking-change 11.0.0\n- */\n-export class PortalInjector implements Injector {\n-  constructor(\n-    private _parentInjector: Injector,\n-    private _customTokens: WeakMap<any, any>,\n-  ) {}\n-\n-  get(token: any, notFoundValue?: any): any {\n-    const value = this._customTokens.get(token);\n-\n-    if (typeof value !== 'undefined') {\n-      return value;\n-    }\n-\n-    return this._parentInjector.get<any>(token, notFoundValue);\n-  }\n-}\ndiff --git a/src/cdk/portal/portal.ts b/src/cdk/portal/portal.ts\nindex 6083f27047c4b835f170f67fc19d3a33d4979114..7865c6d0781e9c293dcedc3e9ce7215fdf20879a 100644\n--- a/src/cdk/portal/portal.ts\n+++ b/src/cdk/portal/portal.ts\n@@ -180,12 +180,6 @@ export interface PortalOutlet {\n   hasAttached(): boolean;\n }\n \n-/**\n- * @deprecated Use `PortalOutlet` instead.\n- * @breaking-change 9.0.0\n- */\n-export type PortalHost = PortalOutlet;\n-\n /**\n  * Partial implementation of PortalOutlet that handles attaching\n  * ComponentPortal and TemplatePortal.\n@@ -281,9 +275,3 @@ export abstract class BasePortalOutlet implements PortalOutlet {\n     }\n   }\n }\n-\n-/**\n- * @deprecated Use `BasePortalOutlet` instead.\n- * @breaking-change 9.0.0\n- */\n-export abstract class BasePortalHost extends BasePortalOutlet {}\ndiff --git a/src/cdk/portal/public-api.ts b/src/cdk/portal/public-api.ts\nindex e33561f944e26bbb55bb972a4620c8453e3223e9..fbd8e0392b86aff05c1f2ad68f02b28041261298 100644\n--- a/src/cdk/portal/public-api.ts\n+++ b/src/cdk/portal/public-api.ts\n@@ -9,4 +9,3 @@\n export * from './portal';\n export * from './dom-portal-outlet';\n export * from './portal-directives';\n-export * from './portal-injector';\ndiff --git a/tools/public_api_guard/cdk/portal.md b/tools/public_api_guard/cdk/portal.md\nindex 15bed9e23ceb46f0f0a28fb55d2318e887486630..8bdacce629289357af3501b6a602f2af52c5998f 100644\n--- a/tools/public_api_guard/cdk/portal.md\n+++ b/tools/public_api_guard/cdk/portal.md\n@@ -16,10 +16,6 @@ import { OnInit } from '@angular/core';\n import { TemplateRef } from '@angular/core';\n import { ViewContainerRef } from '@angular/core';\n \n-// @public @deprecated (undocumented)\n-export abstract class BasePortalHost extends BasePortalOutlet {\n-}\n-\n // @public\n export abstract class BasePortalOutlet implements PortalOutlet {\n     // (undocumented)\n@@ -95,10 +91,6 @@ export class DomPortal<T = HTMLElement> extends Portal<T> {\n     readonly element: T;\n }\n \n-// @public @deprecated (undocumented)\n-export class DomPortalHost extends DomPortalOutlet {\n-}\n-\n // @public\n export class DomPortalOutlet extends BasePortalOutlet {\n     constructor(\n@@ -119,9 +111,6 @@ export abstract class Portal<T> {\n     setAttachedHost(host: PortalOutlet | null): void;\n }\n \n-// @public @deprecated (undocumented)\n-export type PortalHost = PortalOutlet;\n-\n // @public @deprecated (undocumented)\n export class PortalHostDirective extends CdkPortalOutlet {\n     // (undocumented)\n@@ -130,13 +119,6 @@ export class PortalHostDirective extends CdkPortalOutlet {\n     static ɵfac: i0.ɵɵFactoryDeclaration<PortalHostDirective, never>;\n }\n \n-// @public @deprecated\n-export class PortalInjector implements Injector {\n-    constructor(_parentInjector: Injector, _customTokens: WeakMap<any, any>);\n-    // (undocumented)\n-    get(token: any, notFoundValue?: any): any;\n-}\n-\n // @public (undocumented)\n export class PortalModule {\n     // (undocumented)\n",
+      "diff_sha256": "2d0b6562db592664d04036a31cab541bb151aab723a6a5a1c5d201e696524411",
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-body-base.ts",
+            "sha256": "15d4c2d2daa1aafce8f6b263f9e2423742c3221af56954c829eea1ed693ea926",
+            "bytes": 20364
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2d0b6562db592664d04036a31cab541bb151aab723a6a5a1c5d201e696524411",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes four deprecated Portal APIs, including the PortalInjector implementation, and updates the public snapshot and export barrel. The packed legacy callers use the maintained public outlet classes and Portal types. The removed aliases and injector are absent from maintained emitted imports, and both reviewed peers still expose the outlet APIs those callers use."
+      },
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/11599f808f823b38e7c3eca99fb5bbf1b48ad922.json",
+        "sha256": "b1266995013be08901c058922bde7308dc30bf4d91badbc136ce56a9a470fd22",
+        "bytes": 217092
+      },
+      "prior_decision": "The upstream patch removes PortalInjector, PortalHost, DomPortalHost and BasePortalHost from the peer API and updates its documentation. The owned package has no declaration, import, alias or caller for any of those names. Its Portal callers reference the current CDK API. Both installed CDK endpoints omit the retired exports and retain the current exports used by the library. The complete owned TypeScript, Sass, CSS and template population and the packed candidate contain none of the retired names. The removal therefore requires no owned adaptation."
+    },
+    {
+      "sha": "03c5d34dbd684a37a608cf9d33e20c293163919c",
+      "subject": "fix(cdk/portal): remove deprecated directives (#32117)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original removes the deprecated Portal directives, legacy hyphenated and host selectors, and generated CDK dialog aliases for those directives. The legacy dialog, snack-bar and tabs templates bind to cdkPortalOutlet through the maintained public Portal declarations. The published legacy bundle uses none of the removed aliases.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "03c5d34dbd684a37a608cf9d33e20c293163919c",
+        "parent": "fd70015f8af48858caf871f98de0c5f95a294539",
+        "paths": [
+          "goldens/cdk/portal/index.api.md",
+          "src/cdk/dialog/dialog-module.ts",
+          "src/cdk/overlay/fullscreen-overlay-container.spec.ts",
+          "src/cdk/portal/portal-directives.ts",
+          "src/dev-app/portal/portal-demo.html"
+        ],
+        "patch_sha256": "a5b5500a4a5a08c1b70459e18f36c4f084352355f7111034881bf4798045abbe",
+        "patch_bytes": 6229
+      },
+      "diff": "diff --git a/goldens/cdk/portal/index.api.md b/goldens/cdk/portal/index.api.md\nindex 3091a8b8abc0478cff509a823cf6836fde780927..4df75c360a2ce023424c6056b2b0393e4709d6a6 100644\n--- a/goldens/cdk/portal/index.api.md\n+++ b/goldens/cdk/portal/index.api.md\n@@ -111,14 +111,6 @@ export abstract class Portal<T> {\n     setAttachedHost(host: PortalOutlet | null): void;\n }\n \n-// @public @deprecated (undocumented)\n-export class PortalHostDirective extends CdkPortalOutlet {\n-    // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<PortalHostDirective, \"[cdkPortalHost], [portalHost]\", [\"cdkPortalHost\"], { \"portal\": { \"alias\": \"cdkPortalHost\"; \"required\": false; }; }, {}, never, never, true, never>;\n-    // (undocumented)\n-    static ɵfac: i0.ɵɵFactoryDeclaration<PortalHostDirective, never>;\n-}\n-\n // @public (undocumented)\n export class PortalModule {\n     // (undocumented)\n@@ -126,7 +118,7 @@ export class PortalModule {\n     // (undocumented)\n     static ɵinj: i0.ɵɵInjectorDeclaration<PortalModule>;\n     // (undocumented)\n-    static ɵmod: i0.ɵɵNgModuleDeclaration<PortalModule, never, [typeof CdkPortal, typeof CdkPortalOutlet, typeof TemplatePortalDirective, typeof PortalHostDirective], [typeof CdkPortal, typeof CdkPortalOutlet, typeof TemplatePortalDirective, typeof PortalHostDirective]>;\n+    static ɵmod: i0.ɵɵNgModuleDeclaration<PortalModule, never, [typeof CdkPortal, typeof CdkPortalOutlet], [typeof CdkPortal, typeof CdkPortalOutlet]>;\n }\n \n // @public\n@@ -155,14 +147,6 @@ export class TemplatePortal<C = any> extends Portal<EmbeddedViewRef<C>> {\n     viewContainerRef: ViewContainerRef;\n }\n \n-// @public @deprecated (undocumented)\n-export class TemplatePortalDirective extends CdkPortal {\n-    // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<TemplatePortalDirective, \"[cdk-portal], [portal]\", [\"cdkPortal\"], {}, {}, never, never, true, never>;\n-    // (undocumented)\n-    static ɵfac: i0.ɵɵFactoryDeclaration<TemplatePortalDirective, never>;\n-}\n-\n // (No @packageDocumentation comment for this package)\n \n ```\ndiff --git a/src/cdk/dialog/dialog-module.ts b/src/cdk/dialog/dialog-module.ts\nindex bda86b4c4698b2789576ab3a3761c8f69b67f923..848ec299a6a7bc4ff4d20543708f13e07ba30072 100644\n--- a/src/cdk/dialog/dialog-module.ts\n+++ b/src/cdk/dialog/dialog-module.ts\n@@ -29,9 +29,4 @@ export class DialogModule {}\n // See: https://github.com/angular/components/issues/30663.\n // Note: These exports need to be stable and shouldn't be renamed unnecessarily because\n // consuming libraries might have references to them in their own partial compilation output.\n-export {\n-  CdkPortal as ɵɵCdkPortal,\n-  CdkPortalOutlet as ɵɵCdkPortalOutlet,\n-  TemplatePortalDirective as ɵɵTemplatePortalDirective,\n-  PortalHostDirective as ɵɵPortalHostDirective,\n-} from '../portal';\n+export {CdkPortal as ɵɵCdkPortal, CdkPortalOutlet as ɵɵCdkPortalOutlet} from '../portal';\ndiff --git a/src/cdk/overlay/fullscreen-overlay-container.spec.ts b/src/cdk/overlay/fullscreen-overlay-container.spec.ts\nindex 2fd2af0fc67a32b883306b942414205c3f5e6b63..3ee762da3665c644881c9f6c62cdd636a30ef4b9 100644\n--- a/src/cdk/overlay/fullscreen-overlay-container.spec.ts\n+++ b/src/cdk/overlay/fullscreen-overlay-container.spec.ts\n@@ -2,7 +2,6 @@ import {waitForAsync, TestBed} from '@angular/core/testing';\n import {Component, ViewChild, ViewContainerRef, inject, DOCUMENT, Injector} from '@angular/core';\n import {CdkPortal} from '../portal';\n import {OverlayContainer, FullscreenOverlayContainer, createOverlayRef} from './index';\n-import {TemplatePortalDirective} from '../portal/portal-directives';\n \n describe('FullscreenOverlayContainer', () => {\n   let injector: Injector;\n@@ -106,8 +105,8 @@ describe('FullscreenOverlayContainer', () => {\n \n /** Test-bed component that contains a TempatePortal and an ElementRef. */\n @Component({\n-  template: `<ng-template cdk-portal>Cake</ng-template>`,\n-  imports: [TemplatePortalDirective],\n+  template: `<ng-template cdkPortal>Cake</ng-template>`,\n+  imports: [CdkPortal],\n })\n class TestComponentWithTemplatePortals {\n   viewContainerRef = inject(ViewContainerRef);\ndiff --git a/src/cdk/portal/portal-directives.ts b/src/cdk/portal/portal-directives.ts\nindex 3e809d9d917c01d12d494fc122c0b9383dc1bb34..e50814e91e9bd58a16f3d3e44a7e11c82f0a5c50 100644\n--- a/src/cdk/portal/portal-directives.ts\n+++ b/src/cdk/portal/portal-directives.ts\n@@ -44,22 +44,6 @@ export class CdkPortal extends TemplatePortal {\n   }\n }\n \n-/**\n- * @deprecated Use `CdkPortal` instead.\n- * @breaking-change 9.0.0\n- */\n-@Directive({\n-  selector: '[cdk-portal], [portal]',\n-  exportAs: 'cdkPortal',\n-  providers: [\n-    {\n-      provide: CdkPortal,\n-      useExisting: TemplatePortalDirective,\n-    },\n-  ],\n-})\n-export class TemplatePortalDirective extends CdkPortal {}\n-\n /**\n  * Possible attached references to the CdkPortalOutlet.\n  */\n@@ -234,25 +218,8 @@ export class CdkPortalOutlet extends BasePortalOutlet implements OnInit, OnDestr\n   }\n }\n \n-/**\n- * @deprecated Use `CdkPortalOutlet` instead.\n- * @breaking-change 9.0.0\n- */\n-@Directive({\n-  selector: '[cdkPortalHost], [portalHost]',\n-  exportAs: 'cdkPortalHost',\n-  inputs: [{name: 'portal', alias: 'cdkPortalHost'}],\n-  providers: [\n-    {\n-      provide: CdkPortalOutlet,\n-      useExisting: PortalHostDirective,\n-    },\n-  ],\n-})\n-export class PortalHostDirective extends CdkPortalOutlet {}\n-\n @NgModule({\n-  imports: [CdkPortal, CdkPortalOutlet, TemplatePortalDirective, PortalHostDirective],\n-  exports: [CdkPortal, CdkPortalOutlet, TemplatePortalDirective, PortalHostDirective],\n+  imports: [CdkPortal, CdkPortalOutlet],\n+  exports: [CdkPortal, CdkPortalOutlet],\n })\n export class PortalModule {}\ndiff --git a/src/dev-app/portal/portal-demo.html b/src/dev-app/portal/portal-demo.html\nindex e6aaefc7b2c8695ef2db0a55aed3d7d0aaa4eb6c..2c3c1d632ab9090b6190037fa3fd9d950b1b33ea 100644\n--- a/src/dev-app/portal/portal-demo.html\n+++ b/src/dev-app/portal/portal-demo.html\n@@ -24,12 +24,12 @@\n     referring to something *in* the template (such as #item in @for). As such, the component\n     has to use @ViewChild / @ViewChildren to get these references.\n     See https://github.com/angular/angular/issues/7158 -->\n-<ng-template cdk-portal>\n+<ng-template cdkPortal>\n   <p> - Why don't jokes work in octal?</p>\n   <p> - Because 7 10 11.</p>\n </ng-template>\n \n-<div *cdk-portal>\n+<div *cdkPortal>\n  <p> - Did you hear about this year's Fibonacci Conference? </p>\n  <p> - It's going to be as big as the last two put together. </p>\n </div>\n",
+      "diff_sha256": "12ed2786732b38f14b3f4b70aaef285c4e02c87d51db80a26aae5102382f7a75",
+      "individual_proof": {
+        "proof_kind": "individual-complete-mixed-cdk-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.html",
+            "sha256": "89aeb28616459a7393902fcbeca143e3ca101baeaafa59054aebc512a5022256",
+            "bytes": 44
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+            "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+            "bytes": 1364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.html",
+            "sha256": "9b92fdf9e5e74ea73f6f7cd3305dfd79dc832c25f5de1f6d2aa1f63b17ccaee2",
+            "bytes": 373
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-module.ts",
+            "sha256": "64feb37c27ccc1194b05164d7c96d38c9aaa46b3b2908cc756808e1aa79fb14d",
+            "bytes": 1369
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.html",
+            "sha256": "c2357fd60f548fb15f4a347be322b6ec36279c5bcd5729124962f7fcf03d2161",
+            "bytes": 2476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "12ed2786732b38f14b3f4b70aaef285c4e02c87d51db80a26aae5102382f7a75",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes the deprecated Portal directives, legacy hyphenated and host selectors, and generated CDK dialog aliases for those directives. The legacy dialog, snack-bar and tabs templates bind to cdkPortalOutlet through the maintained public Portal declarations. The published legacy bundle uses none of the removed aliases."
+      },
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-portal-retired-aliases-v1/03c5d34dbd684a37a608cf9d33e20c293163919c.json",
+        "sha256": "36eec5218ac4c7e1990a3f591c0f174efc42196ecdc8817c34627465d9065787",
+        "bytes": 219618
+      },
+      "prior_decision": "The upstream patch removes the deprecated PortalHostDirective and TemplatePortalDirective names and selectors, updates the native CDK Dialog re-exports, and rewrites native tests and examples to use the surviving directives. The owned package has no declaration, import, invocation or export for those aliases or selectors. The complete owned TypeScript, Sass, CSS and template population and the packed candidate contain none of them. The installed CDK endpoints expose the surviving standalone CdkPortal and CdkPortalOutlet directives. The owned Dialog module uses the public CDK Dialog module and has no dependency on the removed names or its private export spellings."
+    },
+    {
+      "sha": "c9289b5c59775ab6223c16b6c8afaa1ddcf6f54f",
+      "subject": "fix(material/menu): add filter for trigger icon name (#32188)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original adds triggerIconName to the current Material menu harness, uses MatIconHarness name matching and expands its current fixture. The packed MatLegacyMenuHarness uses its owned base and LegacyMenuHarnessFilters. It preserves the historical triggerText option and does not delegate this filter to the current Material menu harness.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "c9289b5c59775ab6223c16b6c8afaa1ddcf6f54f",
+        "parent": "0b6c31a5b5b75b2e7415af7e2211d185b5b92472",
+        "paths": [
+          "goldens/material/menu/testing/index.api.md",
+          "src/material/menu/testing/BUILD.bazel",
+          "src/material/menu/testing/menu-harness-filters.ts",
+          "src/material/menu/testing/menu-harness.spec.ts",
+          "src/material/menu/testing/menu-harness.ts"
+        ],
+        "patch_sha256": "0f383f8dd32a0fbe2ed2f16d9431a5ff063c79b13ffb86842025c1e43c164b5b",
+        "patch_bytes": 7367
+      },
+      "diff": "diff --git a/goldens/material/menu/testing/index.api.md b/goldens/material/menu/testing/index.api.md\nindex 8cc4d315be89592e8a86d27f499e70396fbc6ac1..43e5a2601eea16558bd66a36159e3f286bbfe1a7 100644\n--- a/goldens/material/menu/testing/index.api.md\n+++ b/goldens/material/menu/testing/index.api.md\n@@ -62,6 +62,7 @@ export class MatMenuItemHarness extends ContentContainerComponentHarness<string>\n \n // @public\n export interface MenuHarnessFilters extends BaseHarnessFilters {\n+    triggerIconName?: string | RegExp;\n     triggerText?: string | RegExp;\n }\n \ndiff --git a/src/material/menu/testing/BUILD.bazel b/src/material/menu/testing/BUILD.bazel\nindex 8db24891f557390b202627f333db014f55564f09..bb8065b43cb314c88609872d0334e16fcf0df39f 100644\n--- a/src/material/menu/testing/BUILD.bazel\n+++ b/src/material/menu/testing/BUILD.bazel\n@@ -11,6 +11,7 @@ ts_project(\n     deps = [\n         \"//src/cdk/coercion\",\n         \"//src/cdk/testing\",\n+        \"//src/material/icon/testing\",\n     ],\n )\n \n@@ -31,6 +32,7 @@ ng_project(\n         \"//src/cdk/testing\",\n         \"//src/cdk/testing/private\",\n         \"//src/cdk/testing/testbed\",\n+        \"//src/material/icon\",\n         \"//src/material/menu\",\n     ],\n )\ndiff --git a/src/material/menu/testing/menu-harness-filters.ts b/src/material/menu/testing/menu-harness-filters.ts\nindex b2bdccc456530c48875a6d85dfd181d025097b57..fc74bc6daa9a9b3358e15796481f0c1f0599773c 100644\n--- a/src/material/menu/testing/menu-harness-filters.ts\n+++ b/src/material/menu/testing/menu-harness-filters.ts\n@@ -12,6 +12,9 @@ import {BaseHarnessFilters} from '@angular/cdk/testing';\n export interface MenuHarnessFilters extends BaseHarnessFilters {\n   /** Only find instances whose trigger text matches the given value. */\n   triggerText?: string | RegExp;\n+\n+  /** Only find instances where the trigger contains an icon whose name matches the given value. */\n+  triggerIconName?: string | RegExp;\n }\n \n /** A set of criteria that can be used to filter a list of `MatMenuItemHarness` instances. */\ndiff --git a/src/material/menu/testing/menu-harness.spec.ts b/src/material/menu/testing/menu-harness.spec.ts\nindex 9db9280c9d47b260cd9c21fc50b077071f9b4eb2..84aa1721d16c1ec49bc77f8e7d031adc563aa1c6 100644\n--- a/src/material/menu/testing/menu-harness.spec.ts\n+++ b/src/material/menu/testing/menu-harness.spec.ts\n@@ -1,6 +1,7 @@\n import {Component} from '@angular/core';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n import {HarnessLoader} from '@angular/cdk/testing';\n+import {MatIconModule} from '@angular/material/icon';\n import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';\n import {MatMenuModule} from '../menu-module';\n import {MatMenuHarness} from './menu-harness';\n@@ -18,7 +19,7 @@ describe('MatMenuHarness', () => {\n \n     it('should load all menu harnesses', async () => {\n       const menues = await loader.getAllHarnesses(MatMenuHarness);\n-      expect(menues.length).toBe(2);\n+      expect(menues.length).toBe(3);\n     });\n \n     it('should load menu with exact text', async () => {\n@@ -33,6 +34,12 @@ describe('MatMenuHarness', () => {\n       expect(await menus[0].getTriggerText()).toBe('Settings');\n     });\n \n+    it('should load menu by icon name', async () => {\n+      const menus = await loader.getAllHarnesses(MatMenuHarness.with({triggerIconName: 'wrench'}));\n+      expect(menus.length).toBe(1);\n+      expect(await (await menus[0].host()).getAttribute('id')).toBe('with-icon');\n+    });\n+\n     it('should get disabled state', async () => {\n       const [enabledMenu, disabledMenu] = await loader.getAllHarnesses(MatMenuHarness);\n       expect(await enabledMenu.isDisabled()).toBe(false);\n@@ -146,39 +153,42 @@ describe('MatMenuHarness', () => {\n \n @Component({\n   template: `\n-      <button type=\"button\" id=\"settings\" [matMenuTriggerFor]=\"settingsMenu\">Settings</button>\n-      <button type=\"button\" disabled [matMenuTriggerFor]=\"settingsMenu\">Disabled menu</button>\n-\n-      <mat-menu #settingsMenu>\n-        <menu mat-menu-item>Profile</menu>\n-        <menu mat-menu-item>Account</menu>\n-      </mat-menu>\n+    <button type=\"button\" id=\"settings\" [matMenuTriggerFor]=\"settingsMenu\">Settings</button>\n+    <button type=\"button\" disabled [matMenuTriggerFor]=\"settingsMenu\">Disabled menu</button>\n+    <button type=\"button\" id=\"with-icon\" [matMenuTriggerFor]=\"settingsMenu\">\n+      <mat-icon>wrench</mat-icon>\n+    </button>\n+\n+    <mat-menu #settingsMenu>\n+      <menu mat-menu-item>Profile</menu>\n+      <menu mat-menu-item>Account</menu>\n+    </mat-menu>\n   `,\n-  imports: [MatMenuModule],\n+  imports: [MatMenuModule, MatIconModule],\n })\n class MenuHarnessTest {}\n \n @Component({\n   template: `\n-      <button [matMenuTriggerFor]=\"menu1\">Menu 1</button>\n+    <button [matMenuTriggerFor]=\"menu1\">Menu 1</button>\n \n-      <mat-menu #menu1>\n-        <button mat-menu-item [matMenuTriggerFor]=\"menu2\">Menu 2</button>\n-        <button mat-menu-item (click)=\"lastClickedLeaf = 1\">Leaf Item 1</button>\n-        <button mat-menu-item [matMenuTriggerFor]=\"menu3\">Menu 3</button>\n-      </mat-menu>\n+    <mat-menu #menu1>\n+      <button mat-menu-item [matMenuTriggerFor]=\"menu2\">Menu 2</button>\n+      <button mat-menu-item (click)=\"lastClickedLeaf = 1\">Leaf Item 1</button>\n+      <button mat-menu-item [matMenuTriggerFor]=\"menu3\">Menu 3</button>\n+    </mat-menu>\n \n-      <mat-menu #menu2>\n-        <button mat-menu-item (click)=\"lastClickedLeaf = 2\">Leaf Item 2</button>\n-      </mat-menu>\n+    <mat-menu #menu2>\n+      <button mat-menu-item (click)=\"lastClickedLeaf = 2\">Leaf Item 2</button>\n+    </mat-menu>\n \n-      <mat-menu #menu3>\n-        <button mat-menu-item [matMenuTriggerFor]=\"menu4\">Menu 4</button>\n-      </mat-menu>\n+    <mat-menu #menu3>\n+      <button mat-menu-item [matMenuTriggerFor]=\"menu4\">Menu 4</button>\n+    </mat-menu>\n \n-      <mat-menu #menu4>\n-        <button mat-menu-item (click)=\"lastClickedLeaf = 3\">Leaf Item 3</button>\n-      </mat-menu>\n+    <mat-menu #menu4>\n+      <button mat-menu-item (click)=\"lastClickedLeaf = 3\">Leaf Item 3</button>\n+    </mat-menu>\n   `,\n   imports: [MatMenuModule],\n })\ndiff --git a/src/material/menu/testing/menu-harness.ts b/src/material/menu/testing/menu-harness.ts\nindex 8bbe6215273fff0cda57ba92415dcffa33e5ce55..55951213b65fa55477535cb9eb6d27089c0233bb 100644\n--- a/src/material/menu/testing/menu-harness.ts\n+++ b/src/material/menu/testing/menu-harness.ts\n@@ -14,6 +14,7 @@ import {\n   TestElement,\n } from '@angular/cdk/testing';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n+import {MatIconHarness} from '@angular/material/icon/testing';\n import {MenuHarnessFilters, MenuItemHarnessFilters} from './menu-harness-filters';\n \n /** Harness for interacting with a mat-menu in tests. */\n@@ -32,11 +33,16 @@ export class MatMenuHarness extends ContentContainerComponentHarness<string> {\n     this: ComponentHarnessConstructor<T>,\n     options: MenuHarnessFilters = {},\n   ): HarnessPredicate<T> {\n-    return new HarnessPredicate(this, options).addOption(\n-      'triggerText',\n-      options.triggerText,\n-      (harness, text) => HarnessPredicate.stringMatches(harness.getTriggerText(), text),\n-    );\n+    return new HarnessPredicate(this, options)\n+      .addOption('triggerText', options.triggerText, (harness, text) =>\n+        HarnessPredicate.stringMatches(harness.getTriggerText(), text),\n+      )\n+      .addOption('triggerIconName', options.triggerIconName, async (harness, triggerIconName) => {\n+        const result = await harness.locatorForOptional(\n+          MatIconHarness.with({name: triggerIconName}),\n+        )();\n+        return result !== null;\n+      });\n   }\n \n   /** Whether the menu is disabled. */\n",
+      "diff_sha256": "d2bc12b6c81419ed48558dc6e3ff93c97b3347eddef658fd41c074abec47bb59",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "d2bc12b6c81419ed48558dc6e3ff93c97b3347eddef658fd41c074abec47bb59",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds triggerIconName to the current Material menu harness, uses MatIconHarness name matching and expands its current fixture. The packed MatLegacyMenuHarness uses its owned base and LegacyMenuHarnessFilters. It preserves the historical triggerText option and does not delegate this filter to the current Material menu harness."
+      },
+      "prior_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/c9289b5c59775ab6223c16b6c8afaa1ddcf6f54f.json",
+        "sha256": "fec57fac1c5b5914f46c0d251898d0ff863835533117aafb1b5c65749acdf54e",
+        "bytes": 55900
+      },
+      "prior_decision": "The upstream change adds a new triggerIconName option to the modern menu harness interface and predicate, plus modern icon test fixtures, API golden and build dependencies. The tagged16 legacy harness accepted triggerText and its own legacy harness retains that finite option; it does not expose or implement the new modern-only icon filter. This is not a claim that legacy triggerText filtering is delegated to the modern harness. Since the prior review, the primary barrel removed six addon aliases and the common-module re-export. The legacy module imports the same owned common class via its retained historical name; its imports, exports, providers and the behavior addressed here remain unchanged."
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}

@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "main-companion-documentation-and-package-boundaries",
+  "source_commit": "70609784f402551b84d79896cb9d2c82c192baac",
+  "status": "reviewed",
+  "artifact_boundary": {
+    "sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "legacy_select_member": {
+      "path": "package/fesm2022/ngx-compat-material-legacy-legacy-select.mjs",
+      "sha256": "d982d8e399e8676c03031bf7a10dc093a4532a9caeef56fc0e5e7f9b56e92973",
+      "bytes": 98853
+    }
+  },
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "09433fb436bc1b6b426f388b9cac740df01e8391",
+      "subject": "docs: omit repetitions (#27746)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The only original edit removes one repeated word from the CDK InteractivityChecker documentation comment. The full file before and after is otherwise byte-identical. The retained dialog supplies the public InteractivityChecker to its initial-focus helper. This comment edit changes no member the legacy dialog calls.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "09433fb436bc1b6b426f388b9cac740df01e8391",
+        "parent": "4095ab7b3cf9be5b4711d200337d43045d7f035d",
+        "paths": [
+          "src/cdk/a11y/interactivity-checker/interactivity-checker.ts"
+        ],
+        "patch_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71",
+        "patch_bytes": 614
+      },
+      "diff": "diff --git a/src/cdk/a11y/interactivity-checker/interactivity-checker.ts b/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\nindex 31b8d127c8d342a277b3fcca72ac847437a9cdda..10cee5be7deeff2b00898a7ca08d7ff8e71b9760 100644\n--- a/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\n+++ b/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\n@@ -24,7 +24,7 @@ export class IsFocusableConfig {\n // supported.\n \n /**\n- * Utility for checking the interactivity of an element, such as whether is is focusable or\n+ * Utility for checking the interactivity of an element, such as whether it is focusable or\n  * tabbable.\n  */\n @Injectable({providedIn: 'root'})\n",
+      "diff_sha256": "951cfe802fac1a99dc34098371719353eab91915fc74a58352efe0f78e7d756a",
+      "individual_proof": {
+        "proof_kind": "complete-syntax-and-documentation-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "bytes": 10390,
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "bytes": 5780,
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f"
+          },
+          {
+            "path": "package.json",
+            "bytes": 1815,
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "951cfe802fac1a99dc34098371719353eab91915fc74a58352efe0f78e7d756a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The only original edit removes one repeated word from the CDK InteractivityChecker documentation comment. The full file before and after is otherwise byte-identical. The retained dialog supplies the public InteractivityChecker to its initial-focus helper. This comment edit changes no member the legacy dialog calls."
+      },
+      "previous": {
+        "evidence": {
+          "path": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
+          "bytes": 20204,
+          "sha256": "4c2a2f5e084a742af289aeca8b14f97df10be1d6c513380847e7a94b4c4b1406"
+        },
+        "decision": "The sole upstream change fixes a repeated word in the CDK InteractivityChecker class comment. TypeScript emits identical JavaScript before and after with comments removed. The pinned CDK source contains the corrected wording and the owned dialog continues to import the public CDK class.",
+        "diff_sha256": "0fb8a2411bddcc46859732090ed3258815b047f61ff238fe73502bcad9cb5f71"
+      }
+    },
+    {
+      "sha": "7d25138f580193f3cf0e09ef2d35659466750a75",
+      "subject": "fix(material/select): remove deprecated animation definitions",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete original removes the unused current MatSelect animation metadata export and its build input. The API snapshot also regenerates the form-field type aliases. The packed legacy Select has its independent engine-free panel and supported animation recipe. Its exported peer config and trigger tokens are outside this deletion.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "7d25138f580193f3cf0e09ef2d35659466750a75",
+        "parent": "814ff1a25a5cb0bfeead32903ea8a23c70bf50da",
+        "paths": [
+          "goldens/material/select/index.api.md",
+          "src/material/select/BUILD.bazel",
+          "src/material/select/public-api.ts",
+          "src/material/select/select-animations.ts"
+        ],
+        "patch_sha256": "222fbf8fe8d098c8e538614dc47259a4591ed73e6f0e35a1bff529d3e852f8fe",
+        "patch_bytes": 5206
+      },
+      "diff": "diff --git a/goldens/material/select/index.api.md b/goldens/material/select/index.api.md\nindex f48ebd9d21e5dfae8a45a289292034e3b602a2f3..4ae879767e9011eb19c0538e514b1b17af8fa507 100644\n--- a/goldens/material/select/index.api.md\n+++ b/goldens/material/select/index.api.md\n@@ -81,8 +81,8 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     get appearance(): MatFormFieldAppearance;\n     set appearance(value: MatFormFieldAppearance);\n     color: ThemePalette;\n-    get _control(): MatFormFieldControl_2<any>;\n-    set _control(value: MatFormFieldControl_2<any>);\n+    get _control(): MatFormFieldControl<any>;\n+    set _control(value: MatFormFieldControl<any>);\n     // (undocumented)\n     _elementRef: ElementRef<any>;\n     // (undocumented)\n@@ -93,7 +93,7 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     set floatLabel(value: FloatLabelType);\n     _forceDisplayInfixLabel(): boolean | 0;\n     // (undocumented)\n-    _formFieldControl: MatFormFieldControl_2<any>;\n+    _formFieldControl: MatFormFieldControl<any>;\n     getConnectedOverlayOrigin(): ElementRef;\n     getLabelId: i0.Signal<string | null>;\n     _getSubscriptMessageType(): 'error' | 'hint';\n@@ -247,7 +247,7 @@ export class MatPrefix {\n }\n \n // @public (undocumented)\n-export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl<any> {\n+export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl_2<any> {\n     constructor(...args: unknown[]);\n     // (undocumented)\n     protected _animationsDisabled: boolean;\n@@ -387,11 +387,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatSelect, never>;\n }\n \n-// @public @deprecated\n-export const matSelectAnimations: {\n-    readonly transformPanel: any;\n-};\n-\n // @public\n export class MatSelectChange<T = any> {\n     constructor(\ndiff --git a/src/material/select/BUILD.bazel b/src/material/select/BUILD.bazel\nindex a80d881fb521ef307bbb4e34c9854915e4af08da..c415a0523576fe790e1536791f2d82b6b6abf98c 100644\n--- a/src/material/select/BUILD.bazel\n+++ b/src/material/select/BUILD.bazel\n@@ -69,7 +69,6 @@ ng_project(\n         \"index.ts\",\n         \"public-api.ts\",\n         \"select.ts\",\n-        \"select-animations.ts\",\n         \"select-errors.ts\",\n         \"select-module.ts\",\n     ],\ndiff --git a/src/material/select/public-api.ts b/src/material/select/public-api.ts\nindex 070f437ddff3906976eef60104a7e7719ff6ce40..a6fccb38fc11e29713a729ace3568e6c4bc21fd0 100644\n--- a/src/material/select/public-api.ts\n+++ b/src/material/select/public-api.ts\n@@ -8,7 +8,6 @@\n \n export * from './select-module';\n export * from './select';\n-export * from './select-animations';\n \n // Re-export these since they're required to be used together with `mat-select`.\n // Also they used to be provided implicitly with `MatSelectModule`.\ndiff --git a/src/material/select/select-animations.ts b/src/material/select/select-animations.ts\ndeleted file mode 100644\nindex a6ceb0a8c2251b5ebbab652ed8c6ddd762c7fa18..0000000000000000000000000000000000000000\n--- a/src/material/select/select-animations.ts\n+++ /dev/null\n@@ -1,84 +0,0 @@\n-/**\n- * @license\n- * Copyright Google LLC All Rights Reserved.\n- *\n- * Use of this source code is governed by an MIT-style license that can be\n- * found in the LICENSE file at https://angular.dev/license\n- */\n-\n-/**\n- * The following are all the animations for the mat-select component, with each\n- * const containing the metadata for one animation.\n- *\n- * The values below match the implementation of the AngularJS Material mat-select animation.\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const matSelectAnimations: {\n-  readonly transformPanel: any;\n-} = {\n-  // Represents\n-  // trigger('transformPanel', [\n-  //   state(\n-  //     'void',\n-  //     style({\n-  //       opacity: 0,\n-  //       transform: 'scale(1, 0.8)',\n-  //     }),\n-  //   ),\n-  //   transition(\n-  //     'void => showing',\n-  //     animate(\n-  //       '120ms cubic-bezier(0, 0, 0.2, 1)',\n-  //       style({\n-  //         opacity: 1,\n-  //         transform: 'scale(1, 1)',\n-  //       }),\n-  //     ),\n-  //   ),\n-  //   transition('* => void', animate('100ms linear', style({opacity: 0}))),\n-  // ])\n-\n-  /** This animation transforms the select's overlay panel on and off the page. */\n-  transformPanel: {\n-    type: 7,\n-    name: 'transformPanel',\n-    definitions: [\n-      {\n-        type: 0,\n-        name: 'void',\n-        styles: {\n-          type: 6,\n-          styles: {opacity: 0, transform: 'scale(1, 0.8)'},\n-          offset: null,\n-        },\n-      },\n-      {\n-        type: 1,\n-        expr: 'void => showing',\n-        animation: {\n-          type: 4,\n-          styles: {\n-            type: 6,\n-            styles: {opacity: 1, transform: 'scale(1, 1)'},\n-            offset: null,\n-          },\n-          timings: '120ms cubic-bezier(0, 0, 0.2, 1)',\n-        },\n-        options: null,\n-      },\n-      {\n-        type: 1,\n-        expr: '* => void',\n-        animation: {\n-          type: 4,\n-          styles: {type: 6, styles: {opacity: 0}, offset: null},\n-          timings: '100ms linear',\n-        },\n-        options: null,\n-      },\n-    ],\n-    options: {},\n-  },\n-};\n",
+      "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "bytes": 969,
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "bytes": 20032,
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "bytes": 1391,
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete original removes the unused current MatSelect animation metadata export and its build input. The API snapshot also regenerates the form-field type aliases. The packed legacy Select has its independent engine-free panel and supported animation recipe. Its exported peer config and trigger tokens are outside this deletion."
+      },
+      "previous": {
+        "evidence": {
+          "path": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/7d25138f580193f3cf0e09ef2d35659466750a75.json",
+          "bytes": 13389,
+          "sha256": "1fa7951fd31a38dd614f03fb057c2f933120e06a567eb559cad8d158209bc97c"
+        },
+        "decision": "The Select patch removes the deprecated transformPanel recipe. Renumbered MatFormFieldControl aliases occur only in the generated golden, with zero corresponding production interface edits. The owned native panel motion and public legacy Form Field contract have no dependency on the removed recipe.",
+        "diff_sha256": "2f40d8ec43aada43c416103235dcbb5d435a2af3020f64607c084ae707f535a3"
+      }
+    },
+    {
+      "sha": "ab21f78b122e3478970ba1c5204469a7cb95f45e",
+      "subject": "fix(material/select): wrong transform origin when opening upwards inside another overlay (#33032)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete original changes rounding and transform origin on the ordinary current MatSelect panel. Its selectors use the MDC panel namespace. The packed legacy panel computes its transform origin in the owned Select implementation and sets it through its own template. The ordinary peer style does not replace the retained panel geometry.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "ab21f78b122e3478970ba1c5204469a7cb95f45e",
+        "parent": "8d5a896b45af25c6a09b85a11e7ca3c8b00aadac",
+        "paths": [
+          "src/material/select/select.scss"
+        ],
+        "patch_sha256": "a0a1849645b7abfc88c83e9f98a6b3dcbf3c7cb6711dfeb8b9a926af0531a233",
+        "patch_bytes": 1508
+      },
+      "diff": "diff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex 960356863fc3faa4ae7983438985f4f94bb07112..62786f255c7a6ba8c6079a906ea71ef80bfe3660 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -151,35 +151,29 @@ div.mat-mdc-select-panel {\n // DOM for the Gmat versions to work. We need to bump up the specificity here\n // so that it's higher than MDC's styles.\n div.mat-mdc-select-panel {\n+  $border-radius: 4px;\n   width: 100%; // Ensures that the panel matches the overlay width.\n   max-height: $mat-select-panel-max-height;\n   outline: 0;\n   overflow: auto;\n   padding: 8px 0;\n-  border-radius: 4px;\n   box-sizing: border-box;\n+  transform-origin: top center;\n+  border-radius: 0 0 $border-radius $border-radius;\n \n   // Necessary so the `offsetParent` of the nested `mat-option` is the\n   // panel which is required for scroll calculations (see #30974).\n   position: relative;\n-\n   background-color: token-utils.slot(select-panel-background-color, $fallbacks);\n \n-  @include cdk.high-contrast {\n-    outline: solid 1px;\n-  }\n-\n-  .cdk-overlay-pane:not(.mat-mdc-select-panel-above) & {\n-    border-top-left-radius: 0;\n-    border-top-right-radius: 0;\n-    transform-origin: top center;\n-  }\n-\n   .mat-mdc-select-panel-above & {\n-    border-bottom-left-radius: 0;\n-    border-bottom-right-radius: 0;\n+    border-radius: $border-radius $border-radius 0 0;\n     transform-origin: bottom center;\n   }\n+\n+  @include cdk.high-contrast {\n+    outline: solid 1px;\n+  }\n }\n \n .mat-select-panel-animations-enabled {\n",
+      "diff_sha256": "fe6960a38f1fa4e0b114373b568d85600abffd3bebfa256a4c6bd17ae6edb46d",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "bytes": 20032,
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "bytes": 2843,
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "bytes": 240235,
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "fe6960a38f1fa4e0b114373b568d85600abffd3bebfa256a4c6bd17ae6edb46d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete original changes rounding and transform origin on the ordinary current MatSelect panel. Its selectors use the MDC panel namespace. The packed legacy panel computes its transform origin in the owned Select implementation and sets it through its own template. The ordinary peer style does not replace the retained panel geometry."
+      },
+      "previous": {
+        "evidence": {
+          "path": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/ab21f78b122e3478970ba1c5204469a7cb95f45e.json",
+          "bytes": 5371,
+          "sha256": "137d7373bdde6eaeabf71a111af567000f26a28511af6dff0530efd01bdaa7bf"
+        },
+        "decision": "The upstream fix changes a modern MDC outer-overlay CSS cascade. Owned legacy markup binds an inline geometry-derived transform origin and its above fallback sets a bottom origin; the offending MDC pane selector is absent from the reviewed owned select styles. This is a source distinction only and does not assert nested-overlay runtime equivalence.",
+        "diff_sha256": "3220acf1ab37212834ee3780254839e2b689ca873cb458c9e162de31229c1833"
+      }
+    },
+    {
+      "sha": "d3acf189e5c52cc688bf7990d4bd8ffe0dd872ab",
+      "subject": "feat(material-luxon-adapter): add option to set zone (#33579)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original adds an opt-in time zone and conflict validation to the separate Material Luxon date adapter, with tests for construction, parsing, cloning and deserialization. The general Datepicker documentation illustrates the adapter provider. Main ships Datepicker Sass and leaves adapter selection to the consumer. The packed library has no Luxon package dependency, provider, or adapter export.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "d3acf189e5c52cc688bf7990d4bd8ffe0dd872ab",
+        "parent": "cdcbd89ef341412727460a5f273ec8d898bee74b",
+        "paths": [
+          "src/material-luxon-adapter/adapter/luxon-date-adapter.spec.ts",
+          "src/material-luxon-adapter/adapter/luxon-date-adapter.ts",
+          "src/material/datepicker/datepicker.md"
+        ],
+        "patch_sha256": "6f062eb868e6234f1d82f307ddfdbe4f0f3593186448ca83959033c1128588c6",
+        "patch_bytes": 13809
+      },
+      "diff": "diff --git a/src/material-luxon-adapter/adapter/luxon-date-adapter.spec.ts b/src/material-luxon-adapter/adapter/luxon-date-adapter.spec.ts\nindex a8873f36afd238934fa73da2cfa35b6337c68af3..83f81277e1757cb5bcc92957f60eefa940e6da4c 100644\n--- a/src/material-luxon-adapter/adapter/luxon-date-adapter.spec.ts\n+++ b/src/material-luxon-adapter/adapter/luxon-date-adapter.spec.ts\n@@ -11,7 +11,7 @@ import {TestBed} from '@angular/core/testing';\n import {DateAdapter, MAT_DATE_LOCALE} from '@angular/material/core';\n import {CalendarSystem, DateTime, FixedOffsetZone, Settings} from 'luxon';\n import {LuxonDateModule} from './index';\n-import {MAT_LUXON_DATE_ADAPTER_OPTIONS} from './luxon-date-adapter';\n+import {LuxonDateAdapter, MAT_LUXON_DATE_ADAPTER_OPTIONS} from './luxon-date-adapter';\n \n const JAN = 1,\n   FEB = 2,\n@@ -418,7 +418,7 @@ describe('LuxonDateAdapter', () => {\n     expect(clone.toISO()).toEqual(date.toISO());\n   });\n \n-  it('should respect timezone on clone', () => {\n+  it('should respect timeZone on clone', () => {\n     const dateLocal = DateTime.local(2017, JAN, 1);\n     const dateInCet = dateLocal.setZone('Europe/Budapest');\n     const cloneInCet = adapter.clone(dateInCet);\n@@ -757,7 +757,7 @@ describe('LuxonDateAdapter with LOCALE_ID override', () => {\n });\n \n describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS override', () => {\n-  let adapter: DateAdapter<DateTime>;\n+  let adapter: LuxonDateAdapter;\n \n   beforeEach(() => {\n     TestBed.configureTestingModule({\n@@ -770,7 +770,7 @@ describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS override', () =>\n       ],\n     });\n \n-    adapter = TestBed.inject(DateAdapter);\n+    adapter = TestBed.inject(DateAdapter) as LuxonDateAdapter;\n   });\n \n   describe('use UTC', () => {\n@@ -789,7 +789,7 @@ describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS override', () =>\n     });\n \n     it('should parse dates to UTC', () => {\n-      const date = adapter.parse('1/2/2017', 'LL/dd/yyyy')!;\n+      const date = adapter.parse('1/2/2017', 'L/d/yyyy')!;\n       expect(date.toISO()).toBe(date.toUTC().toISO());\n     });\n \n@@ -797,6 +797,30 @@ describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS override', () =>\n       const date = adapter.deserialize('1985-04-12T23:20:50.52Z')!;\n       expect(date.toISO()).toBe(date.toUTC().toISO());\n     });\n+\n+    it('setting timeZone should throw an error when useUtc is true', () => {\n+      expect(() => adapter.setTimeZone('Europe/Budapest')).toThrowError(\n+        'Cannot set timeZone if the useUtc option is set to true.',\n+      );\n+    });\n+  });\n+});\n+\n+describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS useUtc and timeZone override same time', () => {\n+  it('setting useUtc and timeZone same time should throw an Error', () => {\n+    TestBed.configureTestingModule({\n+      imports: [LuxonDateModule],\n+      providers: [\n+        {\n+          provide: MAT_LUXON_DATE_ADAPTER_OPTIONS,\n+          useValue: {useUtc: true, firstDayOfWeek: 1, timeZone: 'Europe/Budapest'},\n+        },\n+      ],\n+    });\n+\n+    expect(() => TestBed.inject(DateAdapter)).toThrowError(\n+      'Cannot set timeZone if the useUtc option is set to true.',\n+    );\n   });\n });\n \n@@ -835,6 +859,93 @@ describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS override for defa\n   });\n });\n \n+describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS timeZone override', () => {\n+  let adapter: DateAdapter<DateTime>;\n+\n+  const timeZone = 'UTC-12';\n+\n+  beforeEach(() => {\n+    TestBed.configureTestingModule({\n+      imports: [LuxonDateModule],\n+      providers: [\n+        {\n+          provide: MAT_LUXON_DATE_ADAPTER_OPTIONS,\n+          useValue: {firstDayOfWeek: 1, timeZone},\n+        },\n+      ],\n+    });\n+\n+    adapter = TestBed.inject(DateAdapter);\n+  });\n+\n+  describe(`use ${timeZone} timeZone`, () => {\n+    it('should create Luxon date in specified timeZone', () => {\n+      const date = adapter.createDate(2017, 0, 5);\n+      expect(date.zone.name).toEqual(timeZone);\n+      expect(date.toISO()).toEqual(DateTime.local(2017, JAN, 5, {zone: timeZone}).toISO());\n+    });\n+\n+    it('should create today in specified timeZone', () => {\n+      const today = adapter.today();\n+      expect(today.zone.name).toEqual(timeZone);\n+    });\n+\n+    it('should parse dates to specified timeZone', () => {\n+      const date = adapter.parse('1/2/2017', 'L/d/yyyy')!;\n+      expect(date.zone.name).toEqual(timeZone);\n+      expect(date.toISO()).toBe(DateTime.local(2017, JAN, 2, {zone: timeZone}).toISO());\n+    });\n+\n+    it('should return date when deserializing in specified timeZone', () => {\n+      const date = adapter.deserialize('1985-04-12T23:20:50.52Z')!;\n+      expect(date.zone.name).toEqual(timeZone);\n+      expect(date.toISO()).toBe('1985-04-12T11:20:50.520-12:00');\n+    });\n+  });\n+});\n+\n+describe('LuxonDateAdapter with MAT_LUXON_DATE_ADAPTER_OPTIONS timeZone override programmatically', () => {\n+  let adapter: LuxonDateAdapter;\n+\n+  const timeZone = 'UTC-12';\n+\n+  beforeEach(() => {\n+    TestBed.configureTestingModule({\n+      imports: [LuxonDateModule],\n+      providers: [\n+        {\n+          provide: MAT_LUXON_DATE_ADAPTER_OPTIONS,\n+          useValue: {firstDayOfWeek: 1, timeZone},\n+        },\n+      ],\n+    });\n+\n+    adapter = TestBed.inject(DateAdapter) as LuxonDateAdapter;\n+  });\n+\n+  describe(`use ${timeZone} timeZone`, () => {\n+    it('should return correct timeZone after setting zone programmatically', () => {\n+      const date = adapter.createDate(2017, 0, 5);\n+      expect(date.zone.name).toEqual(timeZone);\n+\n+      const newTimeZone = 'UTC-6';\n+      adapter.setTimeZone(newTimeZone);\n+\n+      const dateAfterZoneChange = adapter.createDate(2017, 0, 5);\n+      expect(dateAfterZoneChange.zone.name).toEqual(newTimeZone);\n+\n+      const today = adapter.today();\n+      expect(today.zone.name).toEqual(newTimeZone);\n+\n+      const parsedDate = adapter.parse('1/2/2017', 'L/d/yyyy')!;\n+      expect(parsedDate.zone.name).toEqual(newTimeZone);\n+\n+      const deserializedDate = adapter.deserialize('1985-04-12T23:20:50.52Z')!;\n+      expect(deserializedDate.zone.name).toEqual(newTimeZone);\n+    });\n+  });\n+});\n+\n function assertValidDate(adapter: DateAdapter<DateTime>, d: DateTime | null, valid: boolean) {\n   expect(adapter.isDateInstance(d))\n     .not.withContext(`Expected ${d} to be a date instance`)\ndiff --git a/src/material-luxon-adapter/adapter/luxon-date-adapter.ts b/src/material-luxon-adapter/adapter/luxon-date-adapter.ts\nindex 4afd606ac727734d3ea5746a5c2a9c6cd09c08d7..4a2fc802a20e59f4d1b4b0fef850f38a44789fe4 100644\n--- a/src/material-luxon-adapter/adapter/luxon-date-adapter.ts\n+++ b/src/material-luxon-adapter/adapter/luxon-date-adapter.ts\n@@ -12,6 +12,7 @@ import {\n   DateTime as LuxonDateTime,\n   Info as LuxonInfo,\n   DateTimeOptions as LuxonDateTimeOptions,\n+  LocaleOptions as LuxonLocaleOptions,\n   CalendarSystem as LuxonCalendarSystem,\n } from 'luxon';\n \n@@ -23,6 +24,13 @@ export interface MatLuxonDateAdapterOptions {\n    */\n   useUtc: boolean;\n \n+  /**\n+   * Sets the timeZone of DateTime objects.\n+   * Changing this will change how Angular Material components like DatePicker output dates.\n+   * Throws an error if the useUtc parameter is set to true and the timeZone is also provided.\n+   */\n+  timeZone?: string;\n+\n   /**\n    * Sets the first day of week.\n    * Changing this will change how Angular Material components like DatePicker shows start of week.\n@@ -63,6 +71,7 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n   private _useUTC: boolean;\n   private _firstDayOfWeek: number | undefined;\n   private _defaultOutputCalendar: LuxonCalendarSystem;\n+  private _timeZone?: string;\n \n   constructor() {\n     super();\n@@ -75,6 +84,7 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n     this._useUTC = !!options?.useUtc;\n     this._firstDayOfWeek = options?.firstDayOfWeek;\n     this._defaultOutputCalendar = options?.defaultOutputCalendar || 'gregory';\n+    this.setTimeZone(options?.timeZone);\n     this.setLocale(dateLocale || LuxonDateTime.local().locale);\n   }\n \n@@ -122,7 +132,7 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n   }\n \n   getYearName(date: LuxonDateTime): string {\n-    return date.toFormat('yyyy', this._getOptions());\n+    return date.toFormat('yyyy', this._getLocaleOptions());\n   }\n \n   getFirstDayOfWeek(): number {\n@@ -135,14 +145,12 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n \n   clone(date: LuxonDateTime): LuxonDateTime {\n     return LuxonDateTime.fromObject(date.toObject(), {\n-      ...this._getOptions(),\n+      ...this._getLocaleOptions(),\n       zone: date.zone,\n     });\n   }\n \n   createDate(year: number, month: number, date: number): LuxonDateTime {\n-    const options = this._getOptions();\n-\n     if (month < 0 || month > 11) {\n       throw Error(`Invalid month index \"${month}\". Month index has to be between 0 and 11.`);\n     }\n@@ -153,8 +161,8 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n \n     // Luxon uses 1-indexed months so we need to add one to the month.\n     const result = this._useUTC\n-      ? LuxonDateTime.utc(year, month + 1, date, options)\n-      : LuxonDateTime.local(year, month + 1, date, options);\n+      ? LuxonDateTime.utc(year, month + 1, date, this._getLocaleOptions())\n+      : LuxonDateTime.local(year, month + 1, date, this._getDateTimeOptions());\n \n     if (!this.isValid(result)) {\n       throw Error(`Invalid date \"${date}\". Reason: \"${result.invalidReason}\".`);\n@@ -164,13 +172,13 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n   }\n \n   today(): LuxonDateTime {\n-    const options = this._getOptions();\n-\n-    return this._useUTC ? LuxonDateTime.utc(options) : LuxonDateTime.local(options);\n+    return this._useUTC\n+      ? LuxonDateTime.utc(this._getLocaleOptions())\n+      : LuxonDateTime.local(this._getDateTimeOptions());\n   }\n \n   parse(value: unknown, parseFormat: string | string[]): LuxonDateTime | null {\n-    const options: LuxonDateTimeOptions = this._getOptions();\n+    const options: LuxonDateTimeOptions = this._getDateTimeOptions();\n \n     if (typeof value == 'string' && value.length > 0) {\n       const iso8601Date = LuxonDateTime.fromISO(value, options);\n@@ -217,15 +225,15 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n   }\n \n   addCalendarYears(date: LuxonDateTime, years: number): LuxonDateTime {\n-    return date.reconfigure(this._getOptions()).plus({years});\n+    return date.reconfigure(this._getLocaleOptions()).plus({years});\n   }\n \n   addCalendarMonths(date: LuxonDateTime, months: number): LuxonDateTime {\n-    return date.reconfigure(this._getOptions()).plus({months});\n+    return date.reconfigure(this._getLocaleOptions()).plus({months});\n   }\n \n   addCalendarDays(date: LuxonDateTime, days: number): LuxonDateTime {\n-    return date.reconfigure(this._getOptions()).plus({days});\n+    return date.reconfigure(this._getLocaleOptions()).plus({days});\n   }\n \n   toIso8601(date: LuxonDateTime): string {\n@@ -238,7 +246,7 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n    * string into null. Returns an invalid date for all other values.\n    */\n   override deserialize(value: unknown): LuxonDateTime | null {\n-    const options = this._getOptions();\n+    const options = this._getDateTimeOptions();\n     let date: LuxonDateTime | undefined;\n     if (value instanceof Date) {\n       date = LuxonDateTime.fromJSDate(value, options);\n@@ -320,15 +328,34 @@ export class LuxonDateAdapter extends DateAdapter<LuxonDateTime> {\n   }\n \n   override addSeconds(date: LuxonDateTime, amount: number): LuxonDateTime {\n-    return date.reconfigure(this._getOptions()).plus({seconds: amount});\n+    return date.reconfigure(this._getLocaleOptions()).plus({seconds: amount});\n+  }\n+\n+  /**\n+   * Sets the timeZone of DateTime objects.\n+   * Changing this will change how Angular Material components like DatePicker output dates.\n+   * Throws an error if the useUtc parameter is set to true and the timeZone is also provided.\n+   */\n+  setTimeZone(timeZone?: string) {\n+    if (this._useUTC && timeZone) {\n+      throw Error(`Cannot set timeZone if the useUtc option is set to true.`);\n+    }\n+    this._timeZone = timeZone;\n   }\n \n-  /** Gets the options that should be used when constructing a new `DateTime` object. */\n-  private _getOptions(): LuxonDateTimeOptions {\n+  /** Gets the Locale options that should be used when Luxon expects a LocaleOptions parameter. */\n+  private _getLocaleOptions(): LuxonLocaleOptions {\n     return {\n-      zone: this._useUTC ? 'utc' : undefined,\n       locale: this.locale,\n       outputCalendar: this._defaultOutputCalendar,\n     };\n   }\n+\n+  /** Gets the DateTime options that should be used when Luxon expects a DateTimeOptions, e.g. when constructing/parsing a `DateTime` object. */\n+  private _getDateTimeOptions(): LuxonDateTimeOptions {\n+    return {\n+      ...this._getLocaleOptions(),\n+      zone: this._useUTC ? 'utc' : this._timeZone,\n+    };\n+  }\n }\ndiff --git a/src/material/datepicker/datepicker.md b/src/material/datepicker/datepicker.md\nindex a95f0af9852f047c95a52f8a00b989e19fcbf9b7..d44c298a0e80882c82a3feed57f6ce1de26e95fa 100644\n--- a/src/material/datepicker/datepicker.md\n+++ b/src/material/datepicker/datepicker.md\n@@ -430,6 +430,14 @@ bootstrapApplication(MyApp, {\n });\n ```\n \n+You can also change the default behaviour to parse and handle dates as any desired timeZone by passing `timeZone` into `provideLuxonDateAdapter`:\n+\n+```ts\n+bootstrapApplication(MyApp, {\n+  providers: [provideLuxonDateAdapter(undefined, {timeZone: 'UTC+2'})]\n+});\n+```\n+\n It is also possible to create your own `DateAdapter` that works with any date format your app\n requires. This is accomplished by subclassing `DateAdapter` and providing your subclass as the\n `DateAdapter` implementation. You will also want to make sure that the `MAT_DATE_FORMATS` provided\n",
+      "diff_sha256": "37b8c9ed6f4021012398c214c1a45aec01c0403cc7897f7b6ec3ffe88ef1cac0",
+      "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "bytes": 1391,
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "bytes": 14151,
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "bytes": 5472,
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948"
+          },
+          {
+            "path": "package.json",
+            "bytes": 1815,
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "bytes": 159994,
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "37b8c9ed6f4021012398c214c1a45aec01c0403cc7897f7b6ec3ffe88ef1cac0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds an opt-in time zone and conflict validation to the separate Material Luxon date adapter, with tests for construction, parsing, cloning and deserialization. The general Datepicker documentation illustrates the adapter provider. Main ships Datepicker Sass and leaves adapter selection to the consumer. The packed library has no Luxon package dependency, provider, or adapter export."
+      },
+      "previous": {
+        "evidence": {
+          "path": "compatibility/f10/disposition-ledger/evidence/closeout-tree-and-optional-luxon-source-review.json",
+          "bytes": 32076,
+          "sha256": "b9edf8b38ed32537507fe481f638aa8294b8026958c45ecb43918b5b0916cac2"
+        },
+        "decision": "Complete three-path patch read: production LuxonDateAdapter, its tests and datepicker guide add a timeZone option/setter, reject simultaneous useUtc+timeZone, separate LocaleOptions from DateTimeOptions, preserve clone input zone and apply configured zone to construction/parsing/deserialization. This is a production behavior/API change, not a docs-only patch. Neither maintained library imports, reexports, bundles or depends on material-luxon-adapter/Luxon, and no Luxon authored dependency use is enumerated. The owned LegacyNativeDateAdapter contract is a separate implementation. Do not adopt/fork this optional adapter or add its younger API/peer; source scope exclusion covers only those three unshipped adapter/guide paths. It does not certify arbitrary consumer-provided date adapters or current datepicker integration.",
+        "diff_sha256": null
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
