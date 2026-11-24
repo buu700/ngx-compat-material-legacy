@@ -360,6 +360,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'ab3da04ade666a5f6972fee81cbcdec4c8c672ced8e6c1faf2de030304898af1',bytes:1606};
   const overlayLifecycleRef={path:'compatibility/rc/main-current-overlay-lifecycle-readers-v1.json',
    sha256:'ee71e6ed139af17a75f54bb875c3a3330c453b6b5fc6efd9c2ae67d5b90214dc',bytes:6174};
+  const overlayLifecycleInventoryRef={path:'compatibility/rc/main-current-overlay-lifecycle-inventory-v1.json',
+   sha256:'9d6b72423aa4a34bf0175a2d5994f82f93e1be94df915f5a3c4a5c9d7e078557',bytes:1233};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -1048,6 +1050,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v11.json',
      'scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs'],
    ]],
+   [overlayLifecycleInventoryRef,'main current Overlay lifecycle inventory source transition',[
+    ['scripts/current-inventory-source-subject.mjs'],
+   ]],
   ];
   const additions=new Set([
    'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
@@ -1241,7 +1246,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
-    dialogInertFocusOwnerRef,inertSassInventoryRef].includes(ref)){
+    dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};

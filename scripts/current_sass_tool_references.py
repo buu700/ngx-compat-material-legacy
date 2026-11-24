@@ -430,6 +430,8 @@ class CurrentSassToolReferences:
                 sha256='ab3da04ade666a5f6972fee81cbcdec4c8c672ced8e6c1faf2de030304898af1', bytes=1606)
             overlay_lifecycle_ref = dict(path='compatibility/rc/main-current-overlay-lifecycle-readers-v1.json',
                 sha256='ee71e6ed139af17a75f54bb875c3a3330c453b6b5fc6efd9c2ae67d5b90214dc', bytes=6174)
+            overlay_lifecycle_inventory_ref = dict(path='compatibility/rc/main-current-overlay-lifecycle-inventory-v1.json',
+                sha256='9d6b72423aa4a34bf0175a2d5994f82f93e1be94df915f5a3c4a5c9d7e078557', bytes=1233)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -1117,6 +1119,9 @@ class CurrentSassToolReferences:
                   'scripts/upstream-overlay-lifecycle-evidence.mjs'],
                  ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v11.json',
                   'scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs'],
+                ]),
+                (overlay_lifecycle_inventory_ref, 'main current Overlay lifecycle inventory source transition', [
+                 ['scripts/current-inventory-source-subject.mjs'],
                 ]),
             )
             additions = {
