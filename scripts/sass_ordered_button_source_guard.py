@@ -166,6 +166,7 @@ def _successors(line,rows):
     density_continuations=(
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v1.json', '70b4e7e012972ca739ade61fa8ae2cc1ba32e430e3e55078765e941c355315c3', 1423),
         ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v2.json', '6203b0c5537a1d737ac49de04fa7cd0da30d6e889fbc63c063204e72e4415133', 1423),
+        ('fixtures/sass/main-ordered-aggregate-density-reader-continuation-v3.json', '9fc90da80e46ae63bef3b7aa284c97db5a2e9558d67409370f610a6772bdf5bd', 1423),
     )
     for path,sha256,size in density_continuations:
         location=_ROOT/path
