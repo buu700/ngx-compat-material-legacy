@@ -386,6 +386,8 @@ class CurrentSassToolReferences:
             portal_lifecycle_reader_ref = dict(path='compatibility/rc/main-current-portal-lifecycle-readers-v1.json',sha256='1efbb54d450b259ed9f7ead26232a51c112b77309c2288fe771299c561810c6d',bytes=7499)
             portal_inventory_owner_ref = dict(path='compatibility/rc/main-current-portal-inventory-owner-v1.json',sha256='348c55ebb2006f41493834ce848e9b65f522e5db7b11e60cc86e171351f3ba59',bytes=1928)
             table_cell_role_supersession_ref = dict(path='compatibility/rc/main-current-table-cell-role-supersession-readers-v1.json',sha256='d255804c50e1dd108a6e3ed587bc77c93280d75e041247b556541da965db3194',bytes=1585)
+            table_cell_roles_native_ref = dict(path='compatibility/rc/main-current-table-cell-roles-native-readers-v1.json',sha256='db53ae94fe7e03e2102f46420ffcb5463f8666f72441127bb45bab72a9d8b20b',bytes=5197)
+            table_cell_role_inventory_owner_ref = dict(path='compatibility/rc/main-current-table-cell-role-inventory-owner-v1.json',sha256='62cca7754ef19f1af355fda92006c8c17391d6bb439593f3386d033c6b8c1072',bytes=1236)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -840,8 +842,28 @@ class CurrentSassToolReferences:
                     ['compatibility/f10/disposition-ledger/evidence/main-table-cell-role-v1/1fe1f69303780c11c07ff84313f5fdc10440d55b.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (table_cell_roles_native_ref,'main current Table cell roles source inventory transition',[
+                 ['testing/table-cell-roles/assertions.mjs',
+                  'testing/table-cell-roles/consumer.mjs'],
+                 ['scripts/table-cell-roles-native-run.mjs'],
+                 ['compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json',
+                  'compatibility/f10/disposition-ledger/ledger.json',
+                  'scripts/check-upstream-audit-disposition.mjs',
+                  'scripts/rc_acceptance.py',
+                  'scripts/upstream-individual-evidence-scope.mjs',
+                  'scripts/upstream-inherited-execution-evidence.mjs',
+                  'scripts/upstream-table-cell-roles-evidence.mjs'],
+                ]),
+                (table_cell_role_inventory_owner_ref,'main current Table cell role inventory owner transition',[
+                 ['scripts/current-inventory-source-subject.mjs'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-table-cell-roles-current-v1.json',
+                'scripts/table-cell-roles-native-run.mjs',
+                'scripts/upstream-table-cell-roles-evidence.mjs',
+                'testing/table-cell-roles/assertions.mjs',
+                'testing/table-cell-roles/consumer.mjs',
                 'compatibility/f10/disposition-ledger/evidence/main-table-cell-role-v1/1fe1f69303780c11c07ff84313f5fdc10440d55b.json',
                 'compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json',
                 'scripts/portal-lifecycle-native-run.mjs',
