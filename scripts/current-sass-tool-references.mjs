@@ -384,6 +384,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
   const trackByReadmeRef={path:'compatibility/rc/main-current-table-trackby-readme-v1.json',
    sha256:'a1f989ee99d739099d85c3b4e37e951095e3c606fcea571e32ba649356be6021',bytes:1935};
   const trackByReadmeReview='compatibility/f10/disposition-ledger/evidence/main-table-trackby-readme-aot-review.json';
+  const tableDataSourceRef={path:'compatibility/rc/main-current-owned-table-data-source-v1.json',
+   sha256:'5ec8d022624e2a6f87e872dcc71c2aa2ad361ab8e642e3a9c18560e431d1645e',bytes:1528};
+  const tableDataSourceReview='compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json';
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1138,9 +1141,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [trackByReadmeRef,'main current Table trackBy strict README transition',[
     ['README.md',trackByReadmeReview,'compatibility/f10/disposition-ledger/ledger.json'],
    ]],
+   [tableDataSourceRef,'main current owned Table data source decision transition',[
+    [tableDataSourceReview,'compatibility/f10/disposition-ledger/ledger.json'],
+   ]],
   ];
   const additions=new Set([
-   trackByReview,trackByReadmeReview,
+   trackByReview,trackByReadmeReview,tableDataSourceReview,
    ...currentRuntimeReviews,
    ...peerCollectionsAdditions,peerCollectionsReadersRef.path,
    ...runtimeToolReviews,

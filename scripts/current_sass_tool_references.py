@@ -454,6 +454,9 @@ class CurrentSassToolReferences:
             trackby_readme_ref = dict(path='compatibility/rc/main-current-table-trackby-readme-v1.json',
                 sha256='a1f989ee99d739099d85c3b4e37e951095e3c606fcea571e32ba649356be6021', bytes=1935)
             trackby_readme_review = 'compatibility/f10/disposition-ledger/evidence/main-table-trackby-readme-aot-review.json'
+            table_data_source_ref = dict(path='compatibility/rc/main-current-owned-table-data-source-v1.json',
+                sha256='5ec8d022624e2a6f87e872dcc71c2aa2ad361ab8e642e3a9c18560e431d1645e', bytes=1528)
+            table_data_source_review = 'compatibility/f10/disposition-ledger/evidence/main-owned-table-data-source-current-v1.json'
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1214,9 +1217,12 @@ class CurrentSassToolReferences:
                 (trackby_readme_ref, 'main current Table trackBy strict README transition', [
                  ['README.md', trackby_readme_review, 'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (table_data_source_ref, 'main current owned Table data source decision transition', [
+                 [table_data_source_review, 'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {
-                trackby_review, trackby_readme_review,
+                trackby_review, trackby_readme_review, table_data_source_review,
                 *current_runtime_reviews,
                 *peer_collections_additions, peer_collections_readers_ref['path'],
                 *runtime_tool_reviews,
