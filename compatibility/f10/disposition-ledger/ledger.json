@@ -18250,25 +18250,55 @@
       "sha": "b9fedfe9f900111d749262b2e25cc2fff8aac01f",
       "bucket": "behavior-semantic",
       "subject": "fix(material/datepicker): Move aria-live attribute so month can also be announced when using previous and next month buttons (#29137)",
-      "final_disposition": "irrelevant",
-      "reason": "The patch moves aria-live from the calendar period button onto its visually hidden label. The package does not define the calendar header template. The attribute was not moved.",
-      "read_note_disposition": "not-owned",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/b9fedfe9f900111d749262b2e25cc2fff8aac01f.json",
+      "final_disposition": "inherited",
+      "reason": "Current Datepicker keeps a stable described-by relationship from the calendar period button to the polite live month label. The native packed fixture changes months and observes the updated label. Moving the live attribute back to the button exercises the prior DOM placement as a control.",
+      "read_note_disposition": "Current packed native Datepicker evidence is required on main.",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json",
       "files": [
         "src/material/datepicker/calendar-header.html"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
-      "recorded_at_utc": "2026-10-01T16:46:41Z",
+      "recorded_at_utc": "2026-11-24T18:33:59Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "14cffb1ca7b7eaebe7038a46b9a5ca8f9f5ce2b7f9fd631f3a70778d8b5d693f",
-        "review_depth": "individual-semantic",
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "2b86493827e8a3ca9c142153730098b214f81242e5b20b5f3cf66a3dbace577b",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch b9fedfe9f900111d749262b2e25cc2fff8aac01f (fix(material/datepicker): Move aria-live attribute so month can also be announced when using previous and next month buttons (#29137)). It touches 1 paths: src/material/datepicker/calendar-header.html. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "Current Datepicker keeps a stable described-by relationship from the calendar period button to the polite live month label. The native packed fixture changes months and observes the updated label. Moving the live attribute back to the button exercises the prior DOM placement as a control.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/b9fedfe9f900111d749262b2e25cc2fff8aac01f"
+        }
+      },
+      "diff_sha256": "2b86493827e8a3ca9c142153730098b214f81242e5b20b5f3cf66a3dbace577b",
+      "prior_disposition_record": {
+        "sha": "b9fedfe9f900111d749262b2e25cc2fff8aac01f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): Move aria-live attribute so month can also be announced when using previous and next month buttons (#29137)",
+        "final_disposition": "irrelevant",
+        "reason": "The patch moves aria-live from the calendar period button onto its visually hidden label. The package does not define the calendar header template. The attribute was not moved.",
+        "read_note_disposition": "not-owned",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/b9fedfe9f900111d749262b2e25cc2fff8aac01f.json",
+        "files": [
+          "src/material/datepicker/calendar-header.html"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "diff_sha256": "14cffb1ca7b7eaebe7038a46b9a5ca8f9f5ce2b7f9fd631f3a70778d8b5d693f",
+          "review_depth": "individual-semantic",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Read upstream patch b9fedfe9f900111d749262b2e25cc2fff8aac01f (fix(material/datepicker): Move aria-live attribute so month can also be announced when using previous and next month buttons (#29137)). It touches 1 paths: src/material/datepicker/calendar-header.html. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
+          "proof_kind": "diff-read"
+        }
       }
     },
     {
@@ -18691,27 +18721,60 @@
       "sha": "e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5",
       "bucket": "behavior-semantic",
       "subject": "fix(material/datepicker): adds comparison ids and aria-describedby spans (#30040)",
-      "final_disposition": "irrelevant",
-      "reason": "The patch adds comparison start and end date label spans and a comparisonDateLabel on the datepicker intl. This package does not define a calendar body. Those labels were not added.",
-      "read_note_disposition": "not-owned",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.json",
+      "final_disposition": "inherited",
+      "reason": "Current Datepicker gives distinct descriptions to selected date endpoints and comparison boundaries. The native packed fixture observes both labels when a comparison has one day and no description on an unrelated day. Removing the comparison description reference provides the control.",
+      "read_note_disposition": "Current packed native Datepicker evidence is required on main.",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json",
       "files": [
         "src/material/datepicker/calendar-body.html",
         "src/material/datepicker/calendar-body.ts",
-        "src/material/datepicker/datepicker-intl.ts"
+        "src/material/datepicker/datepicker-intl.ts",
+        "tools/public_api_guard/material/datepicker.md"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
-      "recorded_at_utc": "2026-10-01T16:46:41Z",
+      "recorded_at_utc": "2026-11-24T18:33:59Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "4b801aa554c1f61680d16d4e6d45de00e529fd83161e14822d22f021c0c5fbc3",
-        "review_depth": "individual-semantic",
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "b52bbd63b5aa8a293fd640b14237318191b70a3cf15a2e5188bac501d1fdc839",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5 (fix(material/datepicker): adds comparison ids and aria-describedby spans (#30040)). It touches 4 paths: src/material/datepicker/calendar-body.html, src/material/datepicker/calendar-body.ts, src/material/datepicker/datepicker-intl.ts, tools/public_api_guard/material/datepicker.md. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "Current Datepicker gives distinct descriptions to selected date endpoints and comparison boundaries. The native packed fixture observes both labels when a comparison has one day and no description on an unrelated day. Removing the comparison description reference provides the control.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5"
+        }
+      },
+      "diff_sha256": "b52bbd63b5aa8a293fd640b14237318191b70a3cf15a2e5188bac501d1fdc839",
+      "prior_disposition_record": {
+        "sha": "e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): adds comparison ids and aria-describedby spans (#30040)",
+        "final_disposition": "irrelevant",
+        "reason": "The patch adds comparison start and end date label spans and a comparisonDateLabel on the datepicker intl. This package does not define a calendar body. Those labels were not added.",
+        "read_note_disposition": "not-owned",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.json",
+        "files": [
+          "src/material/datepicker/calendar-body.html",
+          "src/material/datepicker/calendar-body.ts",
+          "src/material/datepicker/datepicker-intl.ts"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "diff_sha256": "4b801aa554c1f61680d16d4e6d45de00e529fd83161e14822d22f021c0c5fbc3",
+          "review_depth": "individual-semantic",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Read upstream patch e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5 (fix(material/datepicker): adds comparison ids and aria-describedby spans (#30040)). It touches 4 paths: src/material/datepicker/calendar-body.html, src/material/datepicker/calendar-body.ts, src/material/datepicker/datepicker-intl.ts, tools/public_api_guard/material/datepicker.md. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
+          "proof_kind": "diff-read"
+        }
       }
     },
     {
@@ -19300,25 +19363,56 @@
       "sha": "f15a9395a89b00b74a973f65f3c323d56462879a",
       "bucket": "behavior-semantic",
       "subject": "fix(material/datepicker): set aria-expanded on datepicker toggle (#30438)",
-      "final_disposition": "irrelevant",
-      "reason": "The patch sets aria-expanded on the datepicker toggle from the datepicker opened state. This package themes the datepicker and does not define the toggle. That attribute was not added.",
-      "read_note_disposition": "not-owned",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f15a9395a89b00b74a973f65f3c323d56462879a.json",
+      "final_disposition": "inherited",
+      "reason": "Current Datepicker exposes its opening and closing through the bound toggle aria-expanded attribute. The native packed fixture verifies the state after popup detachment and observes the bound toggle with its state attribute removed as a control. An unbound toggle starts without the attribute.",
+      "read_note_disposition": "Current packed native Datepicker evidence is required on main.",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json",
       "files": [
-        "src/material/datepicker/datepicker-toggle.html"
+        "src/material/datepicker/datepicker-toggle.html",
+        "src/material/datepicker/datepicker.spec.ts"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
-      "recorded_at_utc": "2026-10-01T16:46:41Z",
+      "recorded_at_utc": "2026-11-24T18:33:59Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "6acf890b0b5c54ab185c865bbed0aae3b1cae86f22491be359b34181da1a2054",
-        "review_depth": "individual-semantic",
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "3f60d400079ecb388e96716daedbef03b3de189b3878f146963afc8ec8162efa",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch f15a9395a89b00b74a973f65f3c323d56462879a (fix(material/datepicker): set aria-expanded on datepicker toggle (#30438)). It touches 2 paths: src/material/datepicker/datepicker-toggle.html, src/material/datepicker/datepicker.spec.ts. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "Current Datepicker exposes its opening and closing through the bound toggle aria-expanded attribute. The native packed fixture verifies the state after popup detachment and observes the bound toggle with its state attribute removed as a control. An unbound toggle starts without the attribute.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/f15a9395a89b00b74a973f65f3c323d56462879a"
+        }
+      },
+      "diff_sha256": "3f60d400079ecb388e96716daedbef03b3de189b3878f146963afc8ec8162efa",
+      "prior_disposition_record": {
+        "sha": "f15a9395a89b00b74a973f65f3c323d56462879a",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): set aria-expanded on datepicker toggle (#30438)",
+        "final_disposition": "irrelevant",
+        "reason": "The patch sets aria-expanded on the datepicker toggle from the datepicker opened state. This package themes the datepicker and does not define the toggle. That attribute was not added.",
+        "read_note_disposition": "not-owned",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/f15a9395a89b00b74a973f65f3c323d56462879a.json",
+        "files": [
+          "src/material/datepicker/datepicker-toggle.html"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "diff_sha256": "6acf890b0b5c54ab185c865bbed0aae3b1cae86f22491be359b34181da1a2054",
+          "review_depth": "individual-semantic",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Read upstream patch f15a9395a89b00b74a973f65f3c323d56462879a (fix(material/datepicker): set aria-expanded on datepicker toggle (#30438)). It touches 2 paths: src/material/datepicker/datepicker-toggle.html, src/material/datepicker/datepicker.spec.ts. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
+          "proof_kind": "diff-read"
+        }
       }
     },
     {
