@@ -255,9 +255,31 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  git(['merge-base','--is-ancestor',chipStep.commit,namedHistoricalStep.parent]);
  const namedHistoricalProgram={...namedHistoricalUpdate,
   source_parent:namedHistoricalStep.parent,source_commit:namedHistoricalStep.commit};
- for(const step of [...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
+ const selectReviewRef={path:'compatibility/rc/main-current-select-retained-source-review-v1.json',
+  sha256:'64246d9d51ad46174c68eaae5d5b4d1f789feabb4d963f017dcdf7fc113e718e',bytes:11642};
+ const selectSassRef={path:'compatibility/rc/main-current-select-sass-integration-source-v1.json',
+  sha256:'16306654e98872895e8ceeb1cf662ef3866daef0b50507c1084588b87dcc7fd1',bytes:5957};
+ const selectReviewPrograms=[...currentBatchPrograms.updates,...selectUpdates,chipProgram,namedHistoricalProgram,...dialogPrograms,dialogProductProgram,
   dialogConsolidationProgram,...dialogRetainedValidatorPrograms,dialogRetainedValidatorTimeout,...retainedBuildFramePrograms,...dialogSassPrograms,
-  ...dialogDensityPrograms,...inertSassPrograms]){
+  ...dialogDensityPrograms,...inertSassPrograms];
+ const ownedProgramPaths=new Set(selectReviewPrograms.map(row=>row.path));
+ for(const [ref,role] of [[selectReviewRef,'main current Select retained source reviews'],
+  [selectSassRef,'main current Select Sass integration source']]){
+  const raw=physical(ref.path);
+  check(raw,ref);
+  const packet=JSON.parse(raw);
+  assert.equal(packet.schema_version,1);
+  assert.equal(packet.role,role);
+  assert.equal(packet.line,'main');
+  assert.equal(packet.source_scope_only,true);
+  assert.equal(packet.artifact_or_audit_admission_granted,false);
+  for(const {parent,commit,updates} of packet.steps){
+   for(const row of updates.filter(row=>ownedProgramPaths.has(row.path))){
+    selectReviewPrograms.push({...row,source_parent:parent,source_commit:commit});
+   }
+  }
+ }
+ for(const step of selectReviewPrograms){
   const {path,source_parent:parent,source_commit:commit,before,after}=step;
   assert.equal(before.path,path);
   assert.equal(after.path,path);
@@ -1450,13 +1472,13 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   const layoutProposal=selectLayoutPrograms.get(proposal.path);
  assert.deepEqual(cleanRetainedRef(layoutProposal.before),proposal.after);
  proposalPrevious.intermediate={ref:{...proposal.before},bytes:Buffer.from(proposalPrevious.after)};
- const dialogProposal = activeProgramSteps.get(proposal.path).at(-1);
- assert.deepEqual(dialogProposal.before,cleanRetainedRef(layoutProposal.after));
- assert.ok(equal(dialogProposal.old,layoutProposal.bytes));
+ const proposalHistory=activeProgramSteps.get(proposal.path);
+ assert.deepEqual(proposalHistory[0].before,cleanRetainedRef(layoutProposal.after));
+ assert.ok(equal(proposalHistory[0].old,layoutProposal.bytes));
  (proposalPrevious.intermediates??=[]).push({ref:proposal.after,bytes:proposalAfter},
-  {ref:dialogProposal.before,bytes:dialogProposal.old});
- proposalPrevious.update={...proposalPrevious.update,after:dialogProposal.after};
- proposalPrevious.after=dialogProposal.current;
+  ...proposalHistory.map(step=>({ref:step.before,bytes:step.old})));
+ proposalPrevious.update={...proposalPrevious.update,after:proposalHistory.at(-1).after};
+ proposalPrevious.after=proposalHistory.at(-1).current;
  const nextRaw=physical(CONTINUATION.path);check(nextRaw,CONTINUATION);const next=JSON.parse(nextRaw);
  assert.equal(next.schema_version,1);assert.equal(next.role,'main-current-inventory-retained-source-routing');assert.equal(next.base_head,'b7ad00c881420e8621f23d77ab2feba7a3475e78');assert.equal(next.support_commit,next.base_head);assert.deepEqual(next.previous_packet,PACKET);
  for(const[key,value]of Object.entries({source_scope_only:true,historical_programs_executed:false,historical_packets_rewritten:false,original_ledger_metadata_recipe_changed:false,source_judgments_changed:0,artifact_or_audit_admission_granted:false,g11_claim:'not-passed'}))assert.equal(next[key],value);
@@ -1552,7 +1574,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  const moreRetainedCommits=path=>(retainedBuildSteps.get(path)??[]).map(step=>step.source_commit);
  const retainedBuildSupport=[RETAINED_BUILD_CONTINUATION,retainedContextRef,retainedContextUpdates.product_context,
   testLedgerRef,testLedger.proof,CURRENT_BUILD_REVIEW_PROGRAMS,currentBatchProgramsRef,packedLaunchersRef,
-  reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef];
+  reviewedProgramsRef,chipExecutionRef,namedHistoricalRef,dialogSassRef,dialogDensityRef,inertSassRef,
+  selectReviewRef,selectSassRef];
  for(const ref of currentReview.support){
   const raw=git(['show',currentReviewSteps.get(reviewBuildPath).source_commit+':'+ref.path]);
   check(raw,ref);
