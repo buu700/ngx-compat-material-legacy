@@ -9,7 +9,7 @@
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
-import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, lstatSync, realpathSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, lstatSync, realpathSync, symlinkSync} from 'node:fs';
 import {dirname, join, resolve, relative, isAbsolute, sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {scanCurrentAuthoredUses} from '../../scripts/authored-current-use-inventory.mjs';
@@ -44,9 +44,19 @@ export function focusSample() {
 // The checker has a finite owned static closure. Keep non-script inputs explicit.
 const ownedCheckerModules = new Set([
   'testing/datepicker-inherited/contracts-fixture.mjs',
+  'testing/focus-traps/assertions.mjs',
+  'testing/key-manager-inherited/assertions.mjs',
   'testing/legacy-runner/adapt-spec.mjs',
   'testing/overlay-inherited/contracts-fixture.mjs',
+  'testing/overlay-inherited/lifecycle-assertions.mjs',
+  'testing/overlay-inherited/structure-assertions.mjs',
+  'testing/peer-collections/contracts.mjs',
+  'testing/peer-interactive-styles/contracts.mjs',
+  'testing/portal-inherited/lifecycle-assertions.mjs',
+  'testing/table-cell-roles/assertions.mjs',
   'testing/table-inherited/contracts.mjs',
+  'testing/table-sticky-layout/assertions.mjs',
+  'testing/tree-roving-focus/assertions.mjs',
   'compatibility/rc/ordinary-card-c04-successor-model-v1.mjs',
   'compatibility/rc/ordinary-card-public-bridge-model-v1.mjs',
   'compatibility/rc/ordinary-card-public-bridge-model-v2.mjs',
@@ -110,6 +120,14 @@ export function createFixture(sourceRoot, individualReview = null) {
   };
   const repoPut = (path, value) => put(root, path, value), runPut = (path, value) => put(runDir, path, value);
   copyCheckerModules(sourceRoot, root);
+  // The synthetic checkout runs the checker with the installed compiler and
+  // RxJS, but keeps those dependencies outside its tracked fixture source.
+  repoPut('.gitignore', '/node_modules/\n');
+  const fixtureModules = join(root, 'node_modules');
+  mkdirSync(fixtureModules);
+  for (const name of ['typescript', 'rxjs']) {
+    symlinkSync(realpathSync(join(sourceRoot, 'node_modules', name)), join(fixtureModules, name), 'dir');
+  }
   const manifest = JSON.parse(read('projects/ngx-material-legacy/package.json'));
   const line = manifest.version.startsWith('21.') ? '21.x' : 'main';
   repoPut('projects/ngx-material-legacy/package.json', manifest);

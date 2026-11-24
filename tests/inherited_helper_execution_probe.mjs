@@ -46,9 +46,20 @@ for (const sha of ['737c7a8f1a5bc4df0e790d3ecdd227f8342499f8', 'e43c059ac313fca7
     const child = spawnSync(process.execPath, [path.join(f.root, 'scripts/check-upstream-audit-disposition.mjs'), '--admission', '--line', line,
       '--seed', path.join(f.runDir, 'seed.json'), '--ledger', path.join(f.runDir, 'ledger.json'), '--symbols', path.join(f.root, 'symbols.json'),
       '--current-symbols', path.join(f.root, 'current.json'), '--report', out], {cwd: f.root, env, encoding: 'utf8', timeout: 40000});
+    if (coordinator && line === 'main') {
+      assert.equal(child.status, 2, child.stderr + String(child.error || ''));
+      assert.match(child.stderr, /coordinated main requires the live ledger/);
+      assert.equal(fs.existsSync(out), false);
+      observations.push({sha, name, exit_code: child.status, helper_execution: null,
+        detail: 'The main coordinator requires the live ledger.',
+        synthetic_inventory_or_coordinator: true, actual_native_packed_or_floor_qualified: false});
+      return;
+    }
     assert.ok([0, 1].includes(child.status), child.stderr + String(child.error || ''));
+    assert.ok(fs.existsSync(out), name + ' missing checker report\n' + child.stderr);
     const report = JSON.parse(fs.readFileSync(out));
-    assert.equal(child.status, expected ? 0 : 1, name + child.stderr + JSON.stringify(report.inherited_execution_evidence));
+    assert.equal(child.status, 1, name + child.stderr);
+    assert.equal(report.disposition_admission, 'incomplete', name + ' synthetic source must stay unadmitted');
     const evidence = report.inherited_execution_evidence.find(row => row.sha === sha);
     if (expected || evidence) assert.equal(evidence?.ok, expected, name + JSON.stringify(evidence));
     else assert.equal(report.insufficient_inherited, 1);

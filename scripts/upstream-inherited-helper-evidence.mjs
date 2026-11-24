@@ -14,6 +14,11 @@ const common = [
   {path: 'scripts/key-manager-public-subjects.mjs', sha256: '904eb0aca144a2d0b002572a1a671ffb021f5a06b5a09ad3514f5182f81b9f18'},
   {path: 'scripts/element-ref-use-review.mjs', sha256: '93d9658d61b5345210975fbeacc99cfdc1c97be488af34c3476b93597af8fbea'},
 ];
+const selectModalSource = {
+  path: 'compatibility/rc/qualification/select-modal-ownership-source-roles-v1.json',
+  sha256: 'efdfd9a4d5a52f11c9959702bfd8448a595f01e7a6053c4d623e11ec310f1eed',
+};
+const ariaSha = 'e43c059ac313fca732443c6c73cf397f0cf446f3';
 const scopes = new Map([
   ['737c7a8f1a5bc4df0e790d3ecdd227f8342499f8', {
     kind: 'complete-public-predicate-and-exact-owned-handler-replay',
@@ -25,11 +30,11 @@ const scopes = new Map([
     member: 'package/fesm2022/_fake-event-detection-chunk.mjs',
     digests: {main: 'c0a3ee4354b15e99157782330c2fa18e026943c189b6f3c46496b4dc400e01cf', '21.x': 'c0a3ee4354b15e99157782330c2fa18e026943c189b6f3c46496b4dc400e01cf'},
   }],
-  ['e43c059ac313fca732443c6c73cf397f0cf446f3', {
+  [ariaSha, {
     kind: 'complete-reviewed-helper-hunk-and-tagged-owned-method-replay',
     patch: 'b7f43524551ae931446c984057ad09ac32b52f7fbbff7c1c2e7ab780d3760695',
     id: 'compatibility/rc/aria-reference-source-diagnostic.json',
-    producer: {path: 'scripts/aria-reference-use-review.mjs', sha256: 'c012941e4f7ae523d01e68b3a9d6ca5f54adc963358830ea6d46cf17285c3254'},
+    producer: {path: 'scripts/aria-reference-use-review.mjs', sha256: '3517ec6e3a24da7ff6b2bf59c97ed65bc25c1207a0507b27626fba592137261c'},
     fn: 'reviewAriaReferenceUses', names: ['addAriaReferencedId', 'removeAriaReferencedId'],
     files: ['legacy-autocomplete/internal/autocomplete-trigger-base.ts', 'legacy-select/internal/select-base.ts'],
     member: 'package/fesm2022/a11y.mjs',
@@ -43,8 +48,9 @@ const sameIds = (actual, expected) => Array.isArray(actual) && actual.length ===
   && new Set(actual).size === actual.length && actual.every(id => expected.includes(id));
 export function inheritedHelperRequirements(sha, line) {
   const scope = scopes.get(sha);
+  const reviewedInputs = sha === ariaSha && line === 'main' ? [...common, selectModalSource] : common;
   return scope && ['main', '21.x'].includes(line) ? structuredClone({sha, ...scope,
-    installed_member: {path: scope.member, sha256: scope.digests[line]}, source_members: [scope.producer, ...common]}) : null;
+    installed_member: {path: scope.member, sha256: scope.digests[line]}, source_members: [scope.producer, ...reviewedInputs]}) : null;
 }
 
 /** Structural admission of observations from the fixed producer below. This
@@ -72,12 +78,17 @@ export function inspectInheritedHelperObservation({root, sha, line, observation:
       && Array.isArray(o.tagged_menu_bodies) && o.tagged_menu_bodies.length === 2
       && o.tagged_menu_bodies.every(row => row.owned_body_matches_tag === true), 'insufficient fake-event predicate/handler observations');
   } else {
+    const currentSelect = file => line === 'main' && file === scope.files[1];
     demand(Array.isArray(o.behaviors) && sameIds(o.behaviors.map(row => row.line), ['main', '21.x'])
       && o.behaviors.every(row => row.primitive_string_cases === 192 && row.trim_once_checks === 2 && row.repeated_operation_idempotent === true)
       && Array.isArray(o.delegations) && sameIds(o.delegations.map(row => JSON.stringify([row.line, row.file])),
         lines.flatMap(subject => scope.files.map(file => JSON.stringify([subject, file]))))
-      && o.delegations.every(row => row.ownership_transitions === 8 && row.whole_component_or_native_DOM_executed === false)
-      && Array.isArray(o.tagged_ownership_methods) && o.tagged_ownership_methods.length === 2, 'insufficient ARIA helper/ownership observations');
+      && o.delegations.every(row => row.ownership_transitions === 8 && row.whole_component_or_native_DOM_executed === false
+        && (row.replaced_panel_id === true) === currentSelect(row.file))
+      && Array.isArray(o.tagged_ownership_methods) && o.tagged_ownership_methods.length === 2
+      && o.tagged_ownership_methods.every(row => currentSelect(row.file)
+        ? row.current_modal_source_review === selectModalSource.sha256 : row.current_modal_source_review === undefined),
+      'insufficient ARIA helper/ownership observations');
   }
 }
 
