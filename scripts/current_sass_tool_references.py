@@ -385,6 +385,7 @@ class CurrentSassToolReferences:
             overlay_inventory_owner_ref = dict(path='compatibility/rc/main-current-overlay-inventory-owner-v1.json',sha256='025fe57e4222ac9a1247b06b902144ef1096ea9f1508e5a347bb0c0086e6ec61',bytes=1228)
             portal_lifecycle_reader_ref = dict(path='compatibility/rc/main-current-portal-lifecycle-readers-v1.json',sha256='1efbb54d450b259ed9f7ead26232a51c112b77309c2288fe771299c561810c6d',bytes=7499)
             portal_inventory_owner_ref = dict(path='compatibility/rc/main-current-portal-inventory-owner-v1.json',sha256='348c55ebb2006f41493834ce848e9b65f522e5db7b11e60cc86e171351f3ba59',bytes=1928)
+            table_cell_role_supersession_ref = dict(path='compatibility/rc/main-current-table-cell-role-supersession-readers-v1.json',sha256='d255804c50e1dd108a6e3ed587bc77c93280d75e041247b556541da965db3194',bytes=1585)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -835,8 +836,13 @@ class CurrentSassToolReferences:
                  ['scripts/current-inventory-source-subject.mjs'],
                  ['scripts/upstream-portal-lifecycle-evidence.mjs'],
                 ]),
+                (table_cell_role_supersession_ref,'main current superseded Table role source inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-table-cell-role-v1/1fe1f69303780c11c07ff84313f5fdc10440d55b.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-table-cell-role-v1/1fe1f69303780c11c07ff84313f5fdc10440d55b.json',
                 'compatibility/f10/disposition-ledger/evidence/main-portal-lifecycle-current-v1.json',
                 'scripts/portal-lifecycle-native-run.mjs',
                 'scripts/upstream-portal-lifecycle-evidence.mjs',
