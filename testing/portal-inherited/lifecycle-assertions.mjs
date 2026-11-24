@@ -28,7 +28,7 @@ export function portalLifecycleContracts(row) {
       equal(row.templateDetached, detached),
     cleanInitialState: row.initialRefIsNull === true && equal(row.initial, [false, null, false, false]),
     createAndDetach: outlets.every(outletLifecycle) && equal(row.disposed, [false, true, false]),
-    environmentHierarchy: equal(outlets.map(outlet => outlet?.environment), ['application', 'child', 'application']) &&
+    environmentHierarchy: equal(outlets.map(outlet => outlet?.environment), ['application', 'child', 'child']) &&
       equal(row.applicationFallback, ['application', 'application:default']),
     componentBindings: outlets.every(displaysBindings),
     componentDirectives: outlets.every(outlet => outlet?.highlighted === true),
@@ -54,7 +54,7 @@ export function verifyPortalLifecycle(observations, nonce) {
       'no-binding': 'componentBindings',
       'no-directive': 'componentDirectives',
     }[fault];
-    assert.deepEqual(rejected, expected ? [expected] : []);
+    assert.deepEqual(rejected, expected ? [expected] : [], 'Portal contract results for ' + row.id);
     return {mode, fault, contracts};
   });
 }

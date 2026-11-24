@@ -24,6 +24,7 @@ const toolchainPath = 'compatibility/rc/overlay-inherited-toolchain-main-x64-cur
 const toolchainDigest = '9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad';
 const portalPeerFile = 'fesm2022/portal.mjs';
 const portalPeerDigest = '3a6fef548d07cebf7e4f7a86ea703016e4acc5d1e897765ad6e7b528671dfa3c';
+const graphDigest = 'df1db6cf106e022b8cb5f65816d0e02e05f08dd127e5c50c45427b5b5716b773';
 const page = '<!doctype html><html><head><script defer src="/app.js"></script></head><body></body></html>';
 const hash = data => createHash('sha256').update(data).digest('hex');
 const fileHash = file => hash(readFileSync(file));
@@ -106,6 +107,8 @@ for (const name of ['./legacy-dialog', './legacy-snack-bar']) {
 assert.ok(bundleInputs.some(row => row.path.endsWith('/@angular/cdk/' + portalPeerFile) &&
   row.sha256 === portalPeerDigest));
 const reportedInputs = bundleInputs.map(({path, sha256}) => ({path, sha256}));
+const installed = reportedInputs.filter(row => row.path.startsWith('node_modules/'));
+assert.equal(hash(JSON.stringify(installed)), graphDigest, 'installed Portal bundle graph changed');
 writeFileSync(join(dist, 'index.html'), page, {flag: 'wx'});
 
 const {browser, observations} = await withChromium(dist, async ({send, evaluate, browser, port}) => {
