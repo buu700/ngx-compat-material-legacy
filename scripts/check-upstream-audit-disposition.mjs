@@ -42,6 +42,7 @@ import {overlayOutputRecords} from './upstream-overlay-inherited-evidence.mjs';
 import {overlayStructureOutputs} from './upstream-overlay-structure-evidence.mjs';
 import {overlayLifecycleOutputs} from './upstream-overlay-lifecycle-evidence.mjs';
 import {portalLifecycleOutputs} from './upstream-portal-lifecycle-evidence.mjs';
+import {peerCollectionsOutputs} from './upstream-peer-collections-evidence.mjs';
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {tableCellRolesOutputs} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsOutputs} from './upstream-key-manager-signals-evidence.mjs';
@@ -814,6 +815,7 @@ function writeAcceptance(request) {
     ...overlayStructureOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...overlayLifecycleOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...portalLifecycleOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...peerCollectionsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableCellRolesOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...keyManagerSignalsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...focusTrapsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),

@@ -21,6 +21,7 @@ import {overlayInheritedRequirements, validateOverlayInherited} from './upstream
 import {overlayStructureRequirements, validateOverlayStructureInherited} from './upstream-overlay-structure-evidence.mjs';
 import {overlayLifecycleRequirements, validateOverlayLifecycleInherited} from './upstream-overlay-lifecycle-evidence.mjs';
 import {portalLifecycleRequirements, validatePortalLifecycleInherited} from './upstream-portal-lifecycle-evidence.mjs';
+import {peerCollectionsRequirements, validatePeerCollectionsInherited} from './upstream-peer-collections-evidence.mjs';
 import {tableInheritedRequirements, validateTableInherited} from './upstream-table-inherited-evidence.mjs';
 import {tableCellRolesRequirements, validateTableCellRolesInherited} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsRequirements, validateKeyManagerSignalsInherited} from './upstream-key-manager-signals-evidence.mjs';
@@ -59,6 +60,7 @@ export function validateInheritedExecution({root, entry, proof, request, line}) 
     if (overlayStructureRequirements(entry?.sha, line)) return validateOverlayStructureInherited({root, entry, proof, request, line});
     if (overlayLifecycleRequirements(entry?.sha, line)) return validateOverlayLifecycleInherited({root, entry, proof, request, line});
     if (portalLifecycleRequirements(entry?.sha, line)) return validatePortalLifecycleInherited({root, entry, proof, request, line});
+    if (peerCollectionsRequirements(entry?.sha, line)) return validatePeerCollectionsInherited({root, entry, proof, request, line});
     if (tableInheritedRequirements(entry?.sha, line)) return validateTableInherited({root, entry, proof, request, line});
     if (tableCellRolesRequirements(entry?.sha, line)) return validateTableCellRolesInherited({root, entry, proof, request, line});
     if (keyManagerSignalsRequirements(entry?.sha, line)) return validateKeyManagerSignalsInherited({root, entry, proof, request, line});

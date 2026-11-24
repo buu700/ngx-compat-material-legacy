@@ -82,6 +82,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "main-overlay-inherited-native",
   "main-overlay-structural-native",
   "main-portal-lifecycle-native",
+  "main-peer-collections-native",
   "main-table-inherited-native",
   "main-table-cell-roles-native",
   "main-key-manager-signals-native",

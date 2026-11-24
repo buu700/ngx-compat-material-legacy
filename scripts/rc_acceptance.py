@@ -543,6 +543,25 @@ def validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, bin
     )
 
 
+PEER_COLLECTIONS_SHAS = frozenset({
+    "58d4958384a6435e14a18237f68f8547becc4c75",
+    "1167d063882d8f85f30c682244f92804f59afc2b",
+    "29f7a4a73d7b79386da1e04e6397371450834432",
+    "3cbeaf97c29bb6461989f3bdf16e003049d5616a",
+    "864dcadeeae85295d54b080e6da1335ced4d909c",
+})
+
+
+def validate_peer_collections_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="CDK Collections", stage="peer-collections", proof_kind="main-peer-collections-native",
+        subject_shas=PEER_COLLECTIONS_SHAS, checker="scripts/upstream-peer-collections-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
+        staged_count=15, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
 TABLE_CELL_ROLE_SHAS = frozenset({
     "46eb9321cc522aaf55c9473ed5eed8af2548abb6",
     "80fdf19c5a46ee82f869ab429ef2b42d2fd34d6f",
@@ -1087,6 +1106,8 @@ def evaluate_run(
                 captured = validate_overlay_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_portal_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_peer_collections_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)

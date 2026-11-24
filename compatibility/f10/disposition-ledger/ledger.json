@@ -25949,12 +25949,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/collections): Do not deselect comparable already selected value with setSelection (#28267)",
       "final_disposition": "inherited",
-      "reason": "The patch compares a value against the incoming CDK selection set so a comparable value that is already selected stays selected. The package does not define SelectionModel. The owned select and chip list have their own _setSelectionByValue methods. That comparison was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer retains existing representative objects and avoids emitting a change for a comparator-equal replacement, while replacing a genuinely removed item. Legacy Select, List and Chips exercise the same installed model through their public control paths and use the peer without owning its setSelection implementation.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/collections/selection-model.ts"
+        "src/cdk/collections/selection-model.ts",
+        "src/cdk/collections/selection.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -25968,10 +25969,30 @@
           "collections"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
-      "recorded_at_utc": "2026-10-01T16:49:17Z",
+      "batch_id": "main-peer-collections-native-review",
+      "recorded_at_utc": "2026-11-24T11:28:23Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "8014c2fa43bd401d1f481ab6320382f9722a393731b54b161d216df4c86fb9d6",
+      "individual_proof": {
+        "proof_kind": "main-peer-collections-native",
+        "diff_sha256": "8014c2fa43bd401d1f481ab6320382f9722a393731b54b161d216df4c86fb9d6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer retains existing representative objects and avoids emitting a change for a comparator-equal replacement, while replacing a genuinely removed item. Legacy Select, List and Chips exercise the same installed model through their public control paths and use the peer without owning its setSelection implementation.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_selection-model-chunk.mjs",
+          "sha256": "50b8f7f87988cb7688ec24e672a603feefdfeeb667db63f37d1ff76c332b2c79"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-collections-native/58d4958384a6435e14a18237f68f8547becc4c75"
+        }
+      }
     },
     {
       "sha": "add3cd4a94ea9e10aef8c932fac478cbb5b08641",
@@ -58790,12 +58811,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/collections): breaking changes for v20",
       "final_disposition": "inherited",
-      "reason": "The patch makes SelectionModel select, deselect, toggle, clear, and setSelection return boolean. This package does not define SelectionModel. Those return types were not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The public peer types and actual returns are boolean for select, deselect, setSelection, toggle and clear. The legacy consumers still work with that surface and do not depend on the removed void alternative.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/collections/selection-model.ts"
+        "src/cdk/collections/selection-model.ts",
+        "tools/public_api_guard/cdk/collections.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -58809,10 +58831,30 @@
           "collections"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
-      "recorded_at_utc": "2026-10-01T16:49:17Z",
+      "batch_id": "main-peer-collections-native-review",
+      "recorded_at_utc": "2026-11-24T11:28:23Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "8a0193dbf3fbf39d7cce465bbba6584f474b8def0ac4d3eec5debad00126700d",
+      "individual_proof": {
+        "proof_kind": "main-peer-collections-native",
+        "diff_sha256": "8a0193dbf3fbf39d7cce465bbba6584f474b8def0ac4d3eec5debad00126700d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public peer types and actual returns are boolean for select, deselect, setSelection, toggle and clear. The legacy consumers still work with that surface and do not depend on the removed void alternative.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_selection-model-chunk.mjs",
+          "sha256": "50b8f7f87988cb7688ec24e672a603feefdfeeb667db63f37d1ff76c332b2c79"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-collections-native/1167d063882d8f85f30c682244f92804f59afc2b"
+        }
+      }
     },
     {
       "sha": "8078efc21403d5fc83a0cb40a17df43b64a28c67",
@@ -118994,8 +119036,8 @@
       "bucket": "needs-triage",
       "subject": "refactor(cdk/collections): switch to service decorator",
       "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=ed39e11d74331d44f3a7658a165c71098a8d2c37a358dbf5b8cc521ac6048c42, bytes=1098). Changed paths: src/cdk/collections/unique-selection-dispatcher.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/collections imported by projects/ngx-material-legacy/legacy-radio/radio.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "reason": "The dispatcher remains a root provider. Three packed radio buttons and the TestBed injector resolve the same peer instance. Same-name radios uncheck each other, a different name remains independent and deregistration prevents further listener delivery.",
+      "batch_id": "main-peer-collections-native-review",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
         "package": "@angular/cdk",
@@ -119003,7 +119045,31 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/collections imported by projects/ngx-material-legacy/legacy-radio/radio.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/29f7a4a73d7b79386da1e04e6397371450834432.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
+      "files": [
+        "src/cdk/collections/unique-selection-dispatcher.ts"
+      ],
+      "diff_sha256": "95666962201946980125bd5203fa042fc3e57b8df35995dae2cbeaeef5aa9a36",
+      "individual_proof": {
+        "proof_kind": "main-peer-collections-native",
+        "diff_sha256": "95666962201946980125bd5203fa042fc3e57b8df35995dae2cbeaeef5aa9a36",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The dispatcher remains a root provider. Three packed radio buttons and the TestBed injector resolve the same peer instance. Same-name radios uncheck each other, a different name remains independent and deregistration prevents further listener delivery.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_unique-selection-dispatcher-chunk.mjs",
+          "sha256": "257ec72a8f6840fe9a9d0e2233dc5274f5131088ec36a8d03e61a7015792be2c"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-collections-native/29f7a4a73d7b79386da1e04e6397371450834432"
+        }
+      },
+      "recorded_at_utc": "2026-11-24T11:28:23Z"
     },
     {
       "sha": "34a374bfcd0a54c57b0c08ec8d9d5e8b7e0e7691",
@@ -166140,19 +166206,38 @@
       "files": [
         "src/cdk/collections/selection-model.ts"
       ],
-      "diff_sha256": "a357a5ff7152e246abf2b7c4d3b881410b381d64bfdabbcc3115935f0f977fbf",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3cbeaf97c29bb6461989f3bdf16e003049d5616a.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "020d329e5acea71542552fb6f2ae8dfe4c7c258c586b3ea6ac422eb3ac12f10c",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
+      "batch_id": "main-peer-collections-native-review",
+      "recorded_at_utc": "2026-11-24T11:28:23Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/collections/selection-model.ts changes `private _selected: T[] | null;`. That line is not in the legacy sources. @angular/cdk/collections is exercised by projects/ngx-material-legacy/legacy-radio/radio.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The field-declaration change leaves constructor behavior intact. The installed model starts valid with zero selection or a comparator-backed initial set, emits only subsequent changes and remains usable through three packed legacy consumers.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/collections imported by projects/ngx-material-legacy/legacy-radio/radio.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-collections-native",
+        "diff_sha256": "020d329e5acea71542552fb6f2ae8dfe4c7c258c586b3ea6ac422eb3ac12f10c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The field-declaration change leaves constructor behavior intact. The installed model starts valid with zero selection or a comparator-backed initial set, emits only subsequent changes and remains usable through three packed legacy consumers.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_selection-model-chunk.mjs",
+          "sha256": "50b8f7f87988cb7688ec24e672a603feefdfeeb667db63f37d1ff76c332b2c79"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-collections-native/3cbeaf97c29bb6461989f3bdf16e003049d5616a"
+        }
       }
     },
     {
@@ -188156,19 +188241,38 @@
         "src/cdk/collections/selection-model.ts",
         "src/cdk/collections/selection.spec.ts"
       ],
-      "diff_sha256": "7c9596bd53b8e8910718fa1873d3af95423162faaa88b1a10ab7414df7815b25",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/864dcadeeae85295d54b080e6da1335ced4d909c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "bb9d68823391559ca763ad37021e0df3cbf2620faf864250f44b25cb25349c3c",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-peer-collections-current-v1.json",
+      "batch_id": "main-peer-collections-native-review",
+      "recorded_at_utc": "2026-11-24T11:28:23Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/collections/selection-model.ts changes `readonly bulk: Readonly<{`. That line is not in the legacy sources. @angular/cdk/collections is exercised by projects/ngx-material-legacy/legacy-radio/radio.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The peer declarations expose three array-taking bulk methods alongside existing variadic methods. Actual bulk operations deliver one consolidated change, suppress redundant calls, preserve comparator identity and keep the single-selection guard. Packed Select, List and Chips continue to exercise their ordinary selection operations.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/collections imported by projects/ngx-material-legacy/legacy-radio/radio.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-peer-collections-native",
+        "diff_sha256": "bb9d68823391559ca763ad37021e0df3cbf2620faf864250f44b25cb25349c3c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer declarations expose three array-taking bulk methods alongside existing variadic methods. Actual bulk operations deliver one consolidated change, suppress redundant calls, preserve comparator identity and keep the single-selection guard. Packed Select, List and Chips continue to exercise their ordinary selection operations.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_selection-model-chunk.mjs",
+          "sha256": "50b8f7f87988cb7688ec24e672a603feefdfeeb667db63f37d1ff76c332b2c79"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "peer-collections-native/864dcadeeae85295d54b080e6da1335ced4d909c"
+        }
       }
     },
     {
