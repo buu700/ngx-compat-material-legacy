@@ -181556,19 +181556,54 @@
       "files": [
         "src/material/datepicker/datepicker-content.scss"
       ],
-      "diff_sha256": "7fc629620f08e22cbcee058336ef4f465a43e51ae7466fa0393f855c7a5ad7e8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b.json",
+      "diff_sha256": "5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/datepicker-content.scss changes `min-height: fit-content;`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The current Datepicker handles small landscape touch layouts with its fit-content minimum. In the packed application at 360 by 320 CSS pixels, the last calendar cell fits inside the touch popup. Removing the minimum lets that cell overflow.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current Datepicker handles small landscape touch layouts with its fit-content minimum. In the packed application at 360 by 320 CSS pixels, the last calendar cell fits inside the touch popup. Removing the minimum lets that cell overflow.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "bc7b351a4fd9354553411f5ca1f95acb7d93ec0b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): ensure dates don't overflow on a small screen (#33281)",
+        "files": [
+          "src/material/datepicker/datepicker-content.scss"
+        ],
+        "diff_sha256": "7fc629620f08e22cbcee058336ef4f465a43e51ae7466fa0393f855c7a5ad7e8",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/datepicker-content.scss changes `min-height: fit-content;`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -187613,19 +187648,54 @@
       "files": [
         "src/material/datepicker/calendar-body.scss"
       ],
-      "diff_sha256": "8a65cada27645e336f47289521c731304021e163ec983a127b2c818ccc730c16",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9a247a8da23f2c9d5ed03c68d21659f814ae29c6.json",
+      "diff_sha256": "fee6e0132af52606e244f780b5674670c9545a5bf6c102857fb90d763239bc38",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar-body.scss changes `&::before {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "With peer strong focus enabled, trusted ArrowDown puts focus on the active calendar cell and shows a solid circular focus indicator. Replacing its radius with 4px preserves keyboard focus but causes the shape check to fail.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "fee6e0132af52606e244f780b5674670c9545a5bf6c102857fb90d763239bc38",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "With peer strong focus enabled, trusted ArrowDown puts focus on the active calendar cell and shows a solid circular focus indicator. Replacing its radius with 4px preserves keyboard focus but causes the shape check to fail.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/9a247a8da23f2c9d5ed03c68d21659f814ae29c6"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "9a247a8da23f2c9d5ed03c68d21659f814ae29c6",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): use rounded shape for calendar focus indicators (#33524)",
+        "files": [
+          "src/material/datepicker/calendar-body.scss"
+        ],
+        "diff_sha256": "8a65cada27645e336f47289521c731304021e163ec983a127b2c818ccc730c16",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9a247a8da23f2c9d5ed03c68d21659f814ae29c6.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar-body.scss changes `&::before {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {

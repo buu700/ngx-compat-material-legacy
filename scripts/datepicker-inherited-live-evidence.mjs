@@ -7,7 +7,8 @@
  */
 import {isDeepStrictEqual as eq} from 'node:util';
 import {evaluateDatepickerRows} from '../testing/datepicker-inherited/contracts-fixture.mjs';
-export const DATEPICKER_SHAS=Object.freeze(['0d36e863ba6752596b6cee5810b5d953d536a9a9','2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b','5db8dca18b5967c203a5898dfa713ff03d9e7134','e8b28fa6ba15f536e72d13c0b22765924efaf1f6']);
+import {DATEPICKER_SHAS} from './datepicker-inherited-identities.mjs';
+export {DATEPICKER_SHAS};
 const need=(v,m)=>{if(!v)throw Error(m)};
 export function datepickerCaseResults(results,nonce){return Object.fromEntries(DATEPICKER_SHAS.map(sha=>[sha,Object.fromEntries(['zoneless','zoneful'].map(mode=>[mode,evaluateDatepickerRows(sha,results?.[mode]?.rows,nonce)]))]));}
 export function verifyDatepickerLiveBody(body,{binding,runId,invocation,library,profile}){

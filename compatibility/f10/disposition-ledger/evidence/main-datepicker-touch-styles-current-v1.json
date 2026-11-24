@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "role": "individual-current-main-datepicker-touch-style-review",
+  "line": "main",
+  "peer_floor": "22.1.7",
+  "peer_source": "e950f29dcfbda93c13bff0d1a632465364488249",
+  "reviews": [
+    {
+      "sha": "bc7b351a4fd9354553411f5ca1f95acb7d93ec0b",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b.diff",
+      "diff_sha256": "5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f",
+      "original_first_parent": "73c191205544bcaa6a809f7b27a95ab30741606b",
+      "patch_bytes": 788,
+      "files": [
+        "src/material/datepicker/datepicker-content.scss"
+      ],
+      "decision": "The current Datepicker handles small landscape touch layouts with its fit-content minimum. In the packed application at 360 by 320 CSS pixels, the last calendar cell fits inside the touch popup. Removing the minimum lets that cell overflow.",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current Datepicker handles small landscape touch layouts with its fit-content minimum. In the packed application at 360 by 320 CSS pixels, the last calendar cell fits inside the touch popup. Removing the minimum lets that cell overflow.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/bc7b351a4fd9354553411f5ca1f95acb7d93ec0b"
+        }
+      }
+    },
+    {
+      "sha": "9a247a8da23f2c9d5ed03c68d21659f814ae29c6",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/9a247a8da23f2c9d5ed03c68d21659f814ae29c6.diff",
+      "diff_sha256": "fee6e0132af52606e244f780b5674670c9545a5bf6c102857fb90d763239bc38",
+      "original_first_parent": "14d896a9366bca6df253af2aade8de4c09f98ba7",
+      "patch_bytes": 491,
+      "files": [
+        "src/material/datepicker/calendar-body.scss"
+      ],
+      "decision": "With peer strong focus enabled, trusted ArrowDown puts focus on the active calendar cell and shows a solid circular focus indicator. Replacing its radius with 4px preserves keyboard focus but causes the shape check to fail.",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "fee6e0132af52606e244f780b5674670c9545a5bf6c102857fb90d763239bc38",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "With peer strong focus enabled, trusted ArrowDown puts focus on the active calendar cell and shows a solid circular focus indicator. Replacing its radius with 4px preserves keyboard focus but causes the shape check to fail.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/9a247a8da23f2c9d5ed03c68d21659f814ae29c6"
+        }
+      }
+    }
+  ],
+  "g11_claim": "not-passed"
+}

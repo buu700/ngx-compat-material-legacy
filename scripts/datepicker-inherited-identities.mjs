@@ -11,12 +11,22 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-const subjects=Object.freeze({
+export const TOUCH_LAYOUT_SHA='bc7b351a4fd9354553411f5ca1f95acb7d93ec0b';
+export const CALENDAR_FOCUS_STYLE_SHA='9a247a8da23f2c9d5ed03c68d21659f814ae29c6';
+const originalSubjects=Object.freeze({
  '0d36e863ba6752596b6cee5810b5d953d536a9a9':Object.freeze({parent:'dce147f6cac375983f1379a366dc40c46e8163e6',patch:'e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014',bytes:3694,case_id:'calendar-classes'}),
  '2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b':Object.freeze({parent:'c848d24dbb9bc468b47b107ae6a82ce32ded8502',patch:'19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4',bytes:9738,case_id:'nullable-filters'}),
  '5db8dca18b5967c203a5898dfa713ff03d9e7134':Object.freeze({parent:'efa0d4f6f18dea25e30c389a7c4cb4140de112ff',patch:'37d1bd8291c130520aef769f8251dc96c11f58f6b079db555a5ed7b31d05c2f4',bytes:2546,case_id:'early-lifecycle'}),
  'e8b28fa6ba15f536e72d13c0b22765924efaf1f6':Object.freeze({parent:'5bd42eaed46444b372f8db2f3a7d2da036cd5abf',patch:'529f210953323050d3cc4858477525b69c528dd25fcf773bfee02321fa59a712',bytes:7149,case_id:'boundary-focus'}),
 });
+const subjects=Object.freeze({
+ ...originalSubjects,
+ [TOUCH_LAYOUT_SHA]:Object.freeze({parent:'73c191205544bcaa6a809f7b27a95ab30741606b',
+  patch:'5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f',bytes:788,case_id:'touch-popup-height'}),
+ [CALENDAR_FOCUS_STYLE_SHA]:Object.freeze({parent:'14d896a9366bca6df253af2aade8de4c09f98ba7',
+  patch:'fee6e0132af52606e244f780b5674670c9545a5bf6c102857fb90d763239bc38',bytes:491,case_id:'calendar-focus-shape'}),
+});
+export const DATEPICKER_SHAS=Object.freeze(Object.keys(subjects));
 // Registry tarball SHA-512 equals the existing pnpm lockfile integrity. These
 // are tarball-member SHA-256 values independently compared with installation.
 export const material2217=Object.freeze({
@@ -56,7 +66,7 @@ export function checkSourceProposals(root,readMember){
  const bytes=readMember(root,'compatibility/rc/datepicker-inherited-source-proposals-original.json');
  if(hash(bytes)!=='897b250d9ecd6e3fb4bb4368e61a98ea3a0f35031b01bb31096baa6b993874b0')throw Error('source proposal changed');
  const doc=JSON.parse(bytes);
- for(const sha of Object.keys(subjects)){
+ for(const sha of Object.keys(originalSubjects)){
   const matches=doc.records.filter(row=>row.sha===sha);
   if(matches.length!==1||matches[0].patch_sha256!==subjects[sha].patch||matches[0].tests_run!==false)throw Error('source proposal subject changed');
  }

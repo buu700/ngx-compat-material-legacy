@@ -188,12 +188,19 @@ def assertion_directory(check_id: str, invocation_id: str) -> str:
 DATEPICKER_RANGE_FILTER_SUBJECT = '2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b'
 DATEPICKER_RANGE_END_POLICY = 'compatibility/rc/datepicker-range-end-main-rc0-exception.json'
 
+DATEPICKER_SHAS = frozenset({
+    "0d36e863ba6752596b6cee5810b5d953d536a9a9", "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
+    "5db8dca18b5967c203a5898dfa713ff03d9e7134", "e8b28fa6ba15f536e72d13c0b22765924efaf1f6",
+    "bc7b351a4fd9354553411f5ca1f95acb7d93ec0b", "9a247a8da23f2c9d5ed03c68d21659f814ae29c6",
+})
+
 DATEPICKER_LOADED_FILES = frozenset({
     "scripts/browser-evidence-paths.mjs",
     "scripts/revalidate-datepicker-inherited.mjs", "scripts/datepicker-inherited-live-evidence.mjs",
     "scripts/datepicker-inherited-identities.mjs", "scripts/datepicker-inherited-fixture-pins.mjs",
     "scripts/datepicker-inherited-native-run.mjs", "scripts/upstream-datepicker-inherited-evidence.mjs",
     "scripts/datepicker-range-end-release-exception.mjs", DATEPICKER_RANGE_END_POLICY,
+    "compatibility/f10/disposition-ledger/evidence/main-datepicker-touch-styles-current-v1.json",
     "projects/ngx-material-legacy/package.json",
     "scripts/datepicker-inherited-peers.mjs", "scripts/datepicker-inherited-sass-toolchain.mjs",
     "scripts/inherited-native-profiles.mjs", "scripts/overlay-inherited-toolchain.mjs",
@@ -206,17 +213,9 @@ DATEPICKER_LOADED_FILES = frozenset({
     "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
     "compatibility/rc/datepicker-inherited-sass-toolchain-main-x64.json",
     "compatibility/rc/datepicker-inherited-sass-toolchain-main.json", "compatibility/rc/datepicker-inherited-source-proposals-original.json",
-    *["compatibility/rc/datepicker-inherited-original-patches/" + n + ".diff" for n in (
-        "0d36e863ba6752596b6cee5810b5d953d536a9a9", "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
-        "5db8dca18b5967c203a5898dfa713ff03d9e7134", "e8b28fa6ba15f536e72d13c0b22765924efaf1f6")],
+    *["compatibility/rc/datepicker-inherited-original-patches/" + sha + ".diff" for sha in DATEPICKER_SHAS],
     *["tests/datepicker-inherited/" + n for n in ("run.mjs", "supervised.py", "main.ts", "index.html", "theme.scss", "tsconfig.json", "typecheck.ts")],
 })
-
-DATEPICKER_SHAS = frozenset({
-    "0d36e863ba6752596b6cee5810b5d953d536a9a9", "2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b",
-    "5db8dca18b5967c203a5898dfa713ff03d9e7134", "e8b28fa6ba15f536e72d13c0b22765924efaf1f6",
-})
-
 
 def validate_datepicker_live_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
     """Capture and replay live outputs even if the upstream child reported failure."""

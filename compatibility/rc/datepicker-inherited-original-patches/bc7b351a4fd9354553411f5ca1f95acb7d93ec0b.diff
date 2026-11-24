@@ -1,0 +1,15 @@
+diff --git a/src/material/datepicker/datepicker-content.scss b/src/material/datepicker/datepicker-content.scss
+index 9af13a593af4e5be7387c94990338834233b0137..c22c5d6e015203ce0e6fe6a19411bc91a4251e60 100644
+--- a/src/material/datepicker/datepicker-content.scss
++++ b/src/material/datepicker/datepicker-content.scss
+@@ -119,6 +119,10 @@ $touch-max-height: 788px;
+   // Prevents the content from jumping around on Windows while the animation is running.
+   overflow: visible;
+ 
++  // Prevent the content from shrinking to a point where it doesn't fit all the dates anymore.
++  // stylelint-disable material/no-prefixes
++  min-height: fit-content;
++
+   &.mat-datepicker-content-animations-enabled {
+     animation: _mat-datepicker-content-dialog-enter 150ms cubic-bezier(0, 0, 0.2, 1);
+   }

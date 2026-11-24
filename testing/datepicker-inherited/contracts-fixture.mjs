@@ -9,6 +9,7 @@
 // coordinator-owned producer must independently authenticate every input,
 // actual child status, fixture faults, source graph, AOT and both mode results.
 import {isDeepStrictEqual as eq} from 'node:util';
+import {CALENDAR_FOCUS_STYLE_SHA, DATEPICKER_SHAS, TOUCH_LAYOUT_SHA} from '../../scripts/datepicker-inherited-identities.mjs';
 const CLASSES='0d36e863ba6752596b6cee5810b5d953d536a9a9';
 const FILTERS='2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b';
 const EARLY='5db8dca18b5967c203a5898dfa713ff03d9e7134';
@@ -44,9 +45,36 @@ function controlRejected(sha,f){
  if(sha===FILTERS){const x=f?.filters;return x&&x.single===true&&x.rangeStart===true&&!filterCore(x);}
  return false;
 }
+function validTouchViewport(row) {
+ return eq(row?.viewport, [360, 320]) && Number.isInteger(row.cells) && row.cells >= 28 &&
+  Number.isFinite(row.lastCellBottom) && Number.isFinite(row.popupBottom);
+}
+
+function visibleFocus(row) {
+ return row?.active === true && row.content === '""' && row.display === 'block' &&
+  eq(row.stroke, ['3px', 'solid', 'rgb(63, 81, 181)']);
+}
+
+function touchStyleCase(sha, styles, common) {
+ const {baseline, minimumRemoved, radiusReplaced, closed} = styles ?? {};
+ if (sha === TOUCH_LAYOUT_SHA) {
+  return {
+   baseline: Boolean(common && closed && validTouchViewport(baseline) &&
+    baseline.minHeight === 'fit-content' && baseline.lastCellBottom <= baseline.popupBottom),
+   negative: Boolean(validTouchViewport(minimumRemoved) && minimumRemoved.minHeight === '0px' &&
+    minimumRemoved.lastCellBottom > minimumRemoved.popupBottom + 1),
+  };
+ }
+ return {
+  baseline: Boolean(common && closed && visibleFocus(baseline?.focus) && baseline.focus.radius === '50%'),
+  negative: Boolean(visibleFocus(radiusReplaced?.focus) && radiusReplaced.focus.radius === '4px'),
+ };
+}
+
 export function evaluateDatepickerRows(sha,rows,nonce){
  // These are checks of raw observations, not proof of execution or origin.
- if(![CLASSES,FILTERS,EARLY,FOCUS].includes(sha)||!rows||!/^[a-f0-9]{32,64}$/.test(nonce)||rows.nonce!==nonce)return {baseline:false,negative:false};
+ if(!DATEPICKER_SHAS.includes(sha)||!rows||!/^[a-f0-9]{32,64}$/.test(nonce)||rows.nonce!==nonce)return {baseline:false,negative:false};
  const common=rows.adapter===true&&eq(rows.errors,[])&&rows.picker?.open===true&&rows.picker?.closed===true&&rows.cleanup?.rootPresent===false&&rows.cleanup?.overlayCalendars===0&&eq(rows.cleanup?.errors,[]);
+ if (sha === TOUCH_LAYOUT_SHA || sha === CALENDAR_FOCUS_STYLE_SHA) return touchStyleCase(sha, rows.touchStyles, common);
  return {baseline:Boolean(common&&baseline(sha,rows)),negative:Boolean(controlRejected(sha,rows.faults))};
 }
