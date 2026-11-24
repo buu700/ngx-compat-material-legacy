@@ -390,6 +390,8 @@ class CurrentSassToolReferences:
             table_cell_role_inventory_owner_ref = dict(path='compatibility/rc/main-current-table-cell-role-inventory-owner-v1.json',sha256='62cca7754ef19f1af355fda92006c8c17391d6bb439593f3386d033c6b8c1072',bytes=1236)
             key_manager_signals_ref = dict(path='compatibility/rc/main-current-key-manager-signals-readers-v1.json',sha256='f3623fbda75250e9650375dd15295d79b4a48fbf8ce94f4daded8733f27e2b45',bytes=6205)
             key_manager_signals_owner_ref = dict(path='compatibility/rc/main-current-key-manager-signals-owner-v1.json',sha256='c68cf1fecb31b194a7b9cd0825bb31c625a44994da6bb1913eb614d61f5ec754',bytes=1235)
+            archive_reader_ref = dict(path='compatibility/rc/main-current-archive-reader-source-v1.json',
+                sha256='0f30151deb9394ca24fb1873b02c59d6323bf2161c0f9f4e406d709b1aef99b7',bytes=2195)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -876,8 +878,14 @@ class CurrentSassToolReferences:
                 (key_manager_signals_owner_ref,'main current key manager signal inventory owner transition',[
                  ['scripts/current-inventory-source-subject.mjs'],
                 ]),
+                (archive_reader_ref,'main current retained archive reader source transition',[
+                 ['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v3.json',
+                  'scripts/inventory-rc-acceptance-source-successor.mjs'],
+                 ['tests/inventory_rc_acceptance_successor_probe.mjs'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v3.json',
                 'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json',
                 'scripts/key-manager-native-run.mjs',
                 'scripts/upstream-key-manager-signals-evidence.mjs',
