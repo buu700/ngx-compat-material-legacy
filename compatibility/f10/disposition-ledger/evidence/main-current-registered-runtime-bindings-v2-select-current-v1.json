@@ -1,0 +1,1819 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "Current source bindings for registered packed and native behavior checks",
+  "source_commit": "d406e60070793f3f385a4a59f6001eb5f8b8bd77",
+  "source_conclusion_only": true,
+  "status": "reviewed",
+  "requires_current_same_run_observations": true,
+  "g11_claim": "not-passed",
+  "reviews": [
+    {
+      "sha": "cf456a2d43837497367662e7de22f1b2bcbf4f00",
+      "subject": "fix(material/form-field): don't toggle hover state over subscript (#27683)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Retain the independently owned Material16 ordinary form-field Sass host-hover selector and the finite three-token current state bridge. The upstream one-hunk wrapper-hover change narrows the ordinary MDC helper behavior over the hint/error area. Porting that selector changes the complete historical exported CSS and violates the legacy Sass contract. Both exact minimum public components already provide wrapper-hover structural CSS and consume the independently measured public state tokens. The owned legacy-form-field markup/style family is distinct and remains unchanged. Require the complete same-run packed browser pointer/focus/light/dark/token-mutation/restoration observations; the source/CSS decision alone never admits this SHA.",
+      "diff_sha256": "e2ca404fabad6af81c12ef841957e5d3a05a9439627b3302751baccde7ec9d69",
+      "authoritative_full_index_diff_sha256": "4bf04161f144054a6d437a54472ff3e2dfe717c909df7d7c89f107e0fba00330",
+      "individual_proof": {
+        "proof_kind": "browser-required-individual-form-field-hover",
+        "diff_sha256": "e2ca404fabad6af81c12ef841957e5d3a05a9439627b3302751baccde7ec9d69",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Retain the independently owned Material16 ordinary form-field Sass host-hover selector and the finite three-token current state bridge. The upstream one-hunk wrapper-hover change narrows the ordinary MDC helper behavior over the hint/error area. Porting that selector changes the complete historical exported CSS and violates the legacy Sass contract. Both exact minimum public components already provide wrapper-hover structural CSS and consume the independently measured public state tokens. The owned legacy-form-field markup/style family is distinct and remains unchanged. Require the complete same-run packed browser pointer/focus/light/dark/token-mutation/restoration observations; the source/CSS decision alone never admits this SHA.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "compatibility/rc/form-field-hover-followup-peer-members/8796ccc010d8fa1862a78c3a799af465b989fecf19a90fb0a8859079a4777d85.mjs.gz",
+          "sha256": "8796ccc010d8fa1862a78c3a799af465b989fecf19a90fb0a8859079a4777d85",
+          "member": "MatFormField structural styles"
+        },
+        "form_field_hover_behavior": {
+          "kind": "historical-exported-form-field-host-hover",
+          "source_members": [
+            {
+              "path": "scripts/upstream-form-field-hover-evidence.mjs",
+              "sha256": "a15fe10a8c24d55948d7bc7b246886dc49447d8ee4581b1839889556e79a4cf2",
+              "bytes": 7683
+            },
+            {
+              "path": "scripts/upstream-browser-run-evidence.mjs",
+              "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+              "bytes": 8505
+            },
+            {
+              "path": "scripts/upstream-packed-run-evidence.mjs",
+              "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+              "bytes": 9092
+            },
+            {
+              "path": "scripts/check-upstream-audit-disposition.mjs",
+              "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+              "bytes": 55425
+            },
+            {
+              "path": "scripts/rc-verify.py",
+              "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+              "bytes": 103582
+            },
+            {
+              "path": "scripts/packed-consumer-evidence.mjs",
+              "sha256": "c277cc4d4e3c3d5afb706ed9872cf0a5da453cbd470d9d7be0c2a6f02e6b28a3",
+              "bytes": 17593
+            },
+            {
+              "path": "scripts/browser-matrix-acceptance.mjs",
+              "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+              "bytes": 17018
+            },
+            {
+              "path": "scripts/browser-matrix-roster.mjs",
+              "sha256": "370350b69325c8b9a54c6c5cffa2c62c7e4b616096598d78a5c87345116b0c8c",
+              "bytes": 4502
+            },
+            {
+              "path": "scripts/browser-required-cells.mjs",
+              "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+              "bytes": 68112
+            },
+            {
+              "path": "scripts/browser-surface-families.mjs",
+              "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+              "bytes": 40717
+            },
+            {
+              "path": "scripts/form-field-state-style-observation.mjs",
+              "sha256": "745360b452f6d7c3cf7158c5dbfd6f9749e2c23213d05ae4e9cbe2180bf6a4bb",
+              "bytes": 1847
+            },
+            {
+              "path": "scripts/sass-form-field-state-contract.mjs",
+              "sha256": "a26e579b457624f67cd0d79704740730a869adf79e5bd49daa170a4105a67d65",
+              "bytes": 12313
+            },
+            {
+              "path": "compatibility/rc/matrices/full-verify.json",
+              "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+              "bytes": 636014
+            },
+            {
+              "path": "compatibility/rc/matrices/library-exports.json",
+              "sha256": "f63246c293f1bd589e7c5e2bee6e9a4ebb995d86dca11697863bccc6ec7d122f",
+              "bytes": 1592
+            },
+            {
+              "path": "testing/legacy-runner/historical-inventory.json",
+              "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+              "bytes": 122726
+            },
+            {
+              "path": "projects/ngx-material-legacy/package.json",
+              "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+              "bytes": 1391
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/form-field/_form-field-focus-overlay.scss",
+              "sha256": "f6bd446f5e7931d0349f6b59a11b3c63a4974ef0d4de10a56412936fb796be9e",
+              "bytes": 1518
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss",
+              "sha256": "5bdb28f2eeb29e4decc288cfb53d95dd6aa77dcc4bde1265f10adf2bae951bf5",
+              "bytes": 5183
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-theme.scss",
+              "sha256": "3d9f82fc2196ccff48a1e0adf21fbf718cf10db117cb9db5431e78af583bc244",
+              "bytes": 10229
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+              "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+              "bytes": 4072
+            },
+            {
+              "path": "reference/material-16.2.14/error-helper-sources/form-field-focus-overlay.scss",
+              "sha256": "29be39f281b7079368ae00750de8dbe8a7693ef7bfc640960562dd8805f4110a",
+              "bytes": 1510
+            },
+            {
+              "path": "compatibility/rc/form-field-hover-followup-peer-members/8796ccc010d8fa1862a78c3a799af465b989fecf19a90fb0a8859079a4777d85.mjs.gz",
+              "sha256": "72202b1ccb60a18c41ddfa45fb5cd6a545f56ce1b20b4b58bb9cb2e7379ffd46",
+              "bytes": 18696
+            }
+          ],
+          "runtimes": [
+            "zoneful",
+            "zoneless"
+          ],
+          "themes": [
+            "peer-form-hover",
+            "peer-form-hover-dark"
+          ]
+        },
+        "historical_roster_source_context": {
+          "path": "compatibility/rc/historical-roster-reconciliation-proof.json",
+          "sha256": "7694977ba8e20050d29e2d1c605a9b168f5232345a42f589eb70f0977c5f172b"
+        }
+      },
+      "original_source_report": {
+        "path": "compatibility/rc/chip-focus-native-requalification-cf456a2d43837497367662e7de22f1b2bcbf4f00.json",
+        "sha256": "7d6949462b23afbdce56cb309f7d11bc63580e959868efc9b0cae35c6006c884",
+        "bytes": 44871
+      },
+      "changed_contexts": [
+        {
+          "path": "scripts/upstream-browser-run-evidence.mjs",
+          "prior_revision": "a0d5b5dff1365971e172a1126c3613fdf923e901",
+          "prior_sha256": "a60c4e7bb1c61de9c5672861a04ee57df229ff695d44298b85e3a6a6a7c4a886",
+          "prior_bytes": 7310,
+          "current": {
+            "path": "scripts/upstream-browser-run-evidence.mjs",
+            "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+            "bytes": 8505
+          },
+          "change_commits": [
+            "b33d08b0441a9dced2d547580c3e18819c97d899"
+          ],
+          "full_diff_sha256": "904ce61bedb17e998135f5dbbd30f9a6f77369dfa6505155830a9d3a0b1f67b8",
+          "full_diff_bytes": 3148
+        },
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "eb7309f5a9b0108aa22a7d9de2f28d4c502dbae8",
+          "prior_sha256": "c47294c9947448ee832abfd98a44083ea0dcdae6ea9d20559c9282799c248488",
+          "prior_bytes": 45777,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "8647ee8a69167ae432313bda47e502f2416c450d",
+            "6c5d7a2ba37204074d7d212f8e839621d2a4988d",
+            "547abe83d86c4682a173a6e01d2c783b6bb1d855",
+            "d448ed17fdae5bbd2f1954d63bb66e11bbd315af",
+            "1c358b126719df5b5bfa1ddcbe44248814d7275e",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "4efde3a09297b36e126e547417a945bfd5709149",
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "930428a619ede0f8e6f544972462dcecd9e89b6a2ac2b62cb28b0d2b72e6f402",
+          "full_diff_bytes": 21218
+        },
+        {
+          "path": "scripts/rc-verify.py",
+          "prior_revision": "bb603091974e9205b98a342b719a2371b3183dee",
+          "prior_sha256": "1434d36fae6f72ec2f5460eb5fdeb158f5b14da9d722f4a5313573f49edb1ff0",
+          "prior_bytes": 94959,
+          "current": {
+            "path": "scripts/rc-verify.py",
+            "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+            "bytes": 103582
+          },
+          "change_commits": [
+            "d9dcc3a8de8172301258bae37e5694447fb6a4c1",
+            "4b80ce6354baf241bdaca49a3ef18ccbf1532826",
+            "f794a1e4e07b2f745917c839dc8901ab50288a9d",
+            "015b63fe350a6c612a0f4fcb2d171921db75caf2",
+            "d0741fbc8848217b0578eaeea7284cde1ef3e6dd",
+            "0ca6505896139dab0643f91f4179c3b351b5c068",
+            "d6f15cf92d290aae2fe699e261b45760c29cb31b",
+            "7bcc668b39b96cf4d542a6edbe7023bf7deaca68",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "5b09618cde44725b8723fe4f6c63c3a4c35ad7e5",
+            "33d7d9e31fd96cbfa6c4e1f592c0bade985c0878",
+            "19ee6343365c391deb97362caec413b113665e1b",
+            "19308f3c9b9606eeb00d1f7021b82a393e01fb06",
+            "63b4d9502d3c112d870b14dcbd9a4fe7de18edba",
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "f8813b7c6eae85ee967b030c667e68cc38ccf99c9dd22e37927d668520c9b679",
+          "full_diff_bytes": 17613
+        },
+        {
+          "path": "scripts/packed-consumer-evidence.mjs",
+          "prior_revision": "eb5abee45516a5647b81f5aa3ef9e61902e609fd",
+          "prior_sha256": "1f58b3ce058288910b0887d02692b4d0595daa0f50365216c467600102940a62",
+          "prior_bytes": 14947,
+          "current": {
+            "path": "scripts/packed-consumer-evidence.mjs",
+            "sha256": "c277cc4d4e3c3d5afb706ed9872cf0a5da453cbd470d9d7be0c2a6f02e6b28a3",
+            "bytes": 17593
+          },
+          "change_commits": [
+            "5b09618cde44725b8723fe4f6c63c3a4c35ad7e5"
+          ],
+          "full_diff_sha256": "87b99cdbba560959a1c8ab10cb3a976c2eabfdbde3a44695933ebffbec6fbfb5",
+          "full_diff_bytes": 5119
+        },
+        {
+          "path": "scripts/browser-matrix-acceptance.mjs",
+          "prior_revision": "e89d9e0cd8877036e368e431cc4ac3cc712963fa",
+          "prior_sha256": "89825af639a7d8dfae33cfec9849035b913adecd165d5cfe94ac300350178142",
+          "prior_bytes": 17157,
+          "current": {
+            "path": "scripts/browser-matrix-acceptance.mjs",
+            "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+            "bytes": 17018
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "5e5e30b98f39019168e5861acf4406f7cde333acb5b5819f32e159e4d6d42112",
+          "full_diff_bytes": 4645
+        },
+        {
+          "path": "scripts/browser-required-cells.mjs",
+          "prior_revision": "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+          "prior_sha256": "b2c05123c5b604f4548b354c75feed41b9e6589907f7320dbca2843a9ae8c919",
+          "prior_bytes": 62901,
+          "current": {
+            "path": "scripts/browser-required-cells.mjs",
+            "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+            "bytes": 68112
+          },
+          "change_commits": [
+            "e89618076c03e8385702e45cd0915b10af3f9cb1",
+            "8e9e7316806fe9266373865b0784e9917659e5e8",
+            "3962f7d302f63666b14ffab9d8c3b854eff776ce",
+            "53cb28942f608f5710fce1207a1cd874698e812c",
+            "508cdcf8beced29ffec1142412c6a5d4d3c98df5",
+            "728bc7a4650cb235be032395554cd77993222b34"
+          ],
+          "full_diff_sha256": "a973926a5d83f3767015aec18446916a0335e5a7645372e8b512d3ac5badfa2d",
+          "full_diff_bytes": 27061
+        },
+        {
+          "path": "scripts/browser-surface-families.mjs",
+          "prior_revision": "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+          "prior_sha256": "eb1174d483d0204ea7aa984d345427a331705a1e132beb9b5b1dec9a2c63827e",
+          "prior_bytes": 42762,
+          "current": {
+            "path": "scripts/browser-surface-families.mjs",
+            "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+            "bytes": 40717
+          },
+          "change_commits": [
+            "ccb11b1e47e0e03dfd94cb3dbd50954523f70164",
+            "17fc9a5ed312ce2542347225a66e9ecd864110d8",
+            "19927d5c51c24a0f550bdf5d22e86cefbc2bb739",
+            "a4148915ba6f0065f68ef7d566e0233b96be21b0"
+          ],
+          "full_diff_sha256": "ceae8de1ec23a8d8c5b139acddb72d4d75e71d8f690741c7f4ce4359443cce2e",
+          "full_diff_bytes": 11232
+        },
+        {
+          "path": "scripts/sass-form-field-state-contract.mjs",
+          "prior_revision": "5cd0d899f157be94ed9f561a6a9c15cdf7b21a6d",
+          "prior_sha256": "d1de0c7df16d21aaa4eefc54a2ea61662665f41b9134f80bf7f92b9359bf8134",
+          "prior_bytes": 10361,
+          "current": {
+            "path": "scripts/sass-form-field-state-contract.mjs",
+            "sha256": "a26e579b457624f67cd0d79704740730a869adf79e5bd49daa170a4105a67d65",
+            "bytes": 12313
+          },
+          "change_commits": [
+            "a5ddb3296c103aa2d0745348e6c7446490576b5a"
+          ],
+          "full_diff_sha256": "1e03cf00fddad639b3a20ca14b74016573b9eb33930944d7c7a2110193b4bcd3",
+          "full_diff_bytes": 3956
+        },
+        {
+          "path": "compatibility/rc/matrices/full-verify.json",
+          "prior_revision": "b6ade2e9d8b441a67ec6f7f52d7d75807db7300c",
+          "prior_sha256": "8064929cb9db7067b33c03d58b0dfb498a80ab9307a9b34ac8c013400073697b",
+          "prior_bytes": 619350,
+          "current": {
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
+          },
+          "change_commits": [
+            "015b63fe350a6c612a0f4fcb2d171921db75caf2",
+            "f249de4129bb861247641a13eec25a8097b5f3d9",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "aa34d99a64b6c02f0b267ccbcb9407f4f9139592",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "4efbac88bb9f64fed6e77878d8258e18c34e1f50"
+          ],
+          "full_diff_sha256": "73f4734ccc993154a0f5f9d806ae46360e845a088acdd1f68a7f01cee819f455",
+          "full_diff_bytes": 30047
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "3b56d4b39f08fa59ae9571864b519e09c055a023",
+          "prior_sha256": "baecc3ac539fe5ade1796c8647089588daa23d43d426358bd17038cc3933561c",
+          "prior_bytes": 101143,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "948e8290b74953c83d11268368f38952d0b51fd7",
+            "7f1d3095c5867e55fe72f9a4e2c47cdf33d47531",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "e75367e09a31883490048338bc95e5be84852b9dccce79bfb651897c641d8324",
+          "full_diff_bytes": 38782
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss",
+          "prior_revision": "31cf6d26007183c306dddb80666edc874bbfd985",
+          "prior_sha256": "c9ecd831e3a2f771b82a86626875e0f4638e832c231b672e554b994d1e0dc623",
+          "prior_bytes": 5119,
+          "current": {
+            "path": "projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss",
+            "sha256": "5bdb28f2eeb29e4decc288cfb53d95dd6aa77dcc4bde1265f10adf2bae951bf5",
+            "bytes": 5183
+          },
+          "change_commits": [
+            "a5ddb3296c103aa2d0745348e6c7446490576b5a"
+          ],
+          "full_diff_sha256": "832653ad19c1131893003fe23cbb7c414023d1443fdec3958a58d7e3216be15f",
+          "full_diff_bytes": 619
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+          "prior_revision": "3ffa8f726c5db8f317c8765485c7124d167d259f",
+          "prior_sha256": "ba085f6bf41f4fb7f189935f326c2b75d7dfd2abd0717c2688337747766b2e67",
+          "prior_bytes": 4574,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          "change_commits": [
+            "6685300af7ebdc6be93ae1e1282ffe48293f25db",
+            "fb4395c867538ab9bbe01c4b7eaf00b77008d49a"
+          ],
+          "full_diff_sha256": "e0c13efbf6a8aff0f85b56b88639f16b714db7d3da1f8a1cf7fbacc6e92b840b",
+          "full_diff_bytes": 3496
+        }
+      ],
+      "added_source_members": [],
+      "retired_source_members": [],
+      "archived_contexts": [
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "9dc82c5acd441e36d8d76f738dadd272e04dabea",
+          "prior_sha256": "db1ad9e6d7a069eaeae9ce026912bd520d3a13630678f76e37f965fc25960377",
+          "prior_bytes": 44099,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "61f8b4927ef0a899201740ffcb46e53b932d0c6a",
+            "6d59f17f9c938d06b8f5caf48d3d7f0151c1892a",
+            "eb7309f5a9b0108aa22a7d9de2f28d4c502dbae8",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "8647ee8a69167ae432313bda47e502f2416c450d",
+            "6c5d7a2ba37204074d7d212f8e839621d2a4988d",
+            "547abe83d86c4682a173a6e01d2c783b6bb1d855",
+            "d448ed17fdae5bbd2f1954d63bb66e11bbd315af",
+            "1c358b126719df5b5bfa1ddcbe44248814d7275e",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "4efde3a09297b36e126e547417a945bfd5709149",
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "d666d1d6d48d3edecb350f706ff1bf305d9a0e2be90c3313e7bbdbce8ac3b069",
+          "full_diff_bytes": 23441
+        },
+        {
+          "path": "scripts/browser-required-cells.mjs",
+          "prior_revision": "cd2b57c57dad98959c1bebd4a93ac89061b08f1d",
+          "prior_sha256": "01818e24608876f624118a94a67ddca6c0537661740f5d8d885e67d3ed6f2e2e",
+          "prior_bytes": 63886,
+          "current": {
+            "path": "scripts/browser-required-cells.mjs",
+            "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+            "bytes": 68112
+          },
+          "change_commits": [
+            "b0e07951c0ff26b7bce3dabfe657eb98c3f780ba",
+            "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+            "e89618076c03e8385702e45cd0915b10af3f9cb1",
+            "8e9e7316806fe9266373865b0784e9917659e5e8",
+            "3962f7d302f63666b14ffab9d8c3b854eff776ce",
+            "53cb28942f608f5710fce1207a1cd874698e812c",
+            "508cdcf8beced29ffec1142412c6a5d4d3c98df5",
+            "728bc7a4650cb235be032395554cd77993222b34"
+          ],
+          "full_diff_sha256": "da44facd4b6909b4588014e34d3abe1ab4dee16ba2cec2d1f3f9ec357c5f0f89",
+          "full_diff_bytes": 34301
+        },
+        {
+          "path": "scripts/browser-surface-families.mjs",
+          "prior_revision": "d7cf6c4e305bbfdbb13029a658958f7cc3eb4cfb",
+          "prior_sha256": "cd90c75dd8c5dcc5c5f0af05d3a61a4c355ec73ee380a30f652cbe2ee0001cbd",
+          "prior_bytes": 42705,
+          "current": {
+            "path": "scripts/browser-surface-families.mjs",
+            "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+            "bytes": 40717
+          },
+          "change_commits": [
+            "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+            "ccb11b1e47e0e03dfd94cb3dbd50954523f70164",
+            "17fc9a5ed312ce2542347225a66e9ecd864110d8",
+            "19927d5c51c24a0f550bdf5d22e86cefbc2bb739",
+            "a4148915ba6f0065f68ef7d566e0233b96be21b0"
+          ],
+          "full_diff_sha256": "cd5b0fcc2f6b6c08007b6e86bf24456fa4f06d69ce5d5a74e6480be06d303a14",
+          "full_diff_bytes": 14283
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "b6ade2e9d8b441a67ec6f7f52d7d75807db7300c",
+          "prior_sha256": "89e7770f51357cd8544c7df10a3ba9c538bcc66f3040e3d45434634308616832",
+          "prior_bytes": 89591,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "3b56d4b39f08fa59ae9571864b519e09c055a023",
+            "948e8290b74953c83d11268368f38952d0b51fd7",
+            "7f1d3095c5867e55fe72f9a4e2c47cdf33d47531",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "b6005c810ccaf4ff12279ce3f2060f928a2548d3ff83694fc8b69544da89c288",
+          "full_diff_bytes": 54746
+        }
+      ],
+      "execution_claim": "not-claimed",
+      "diff": "diff --git a/src/material/form-field/_form-field-focus-overlay.scss b/src/material/form-field/_form-field-focus-overlay.scss\nindex ade624aaf..9dfd64cc7 100644\n--- a/src/material/form-field/_form-field-focus-overlay.scss\n+++ b/src/material/form-field/_form-field-focus-overlay.scss\n@@ -19,7 +19,7 @@\n       tokens-mat-form-field.$prefix, tokens-mat-form-field.get-token-slots()) {\n       @include token-utils.create-token-slot(background-color, state-layer-color);\n \n-      .mat-mdc-form-field:hover & {\n+      .mat-mdc-text-field-wrapper:hover & {\n         @include token-utils.create-token-slot(opacity, hover-state-layer-opacity);\n       }\n \n",
+      "current_tool_source_transitions": [
+        {
+          "scope": "form_field_hover_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "378b9f9493e8c1b350564947504e223c5902bba0",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "after": {
+            "commit": "36de70f373f858614f7edadead9bfd3daa24fdf8",
+            "sha256": "c825b3b3a0da4e48713fadac4ef59856632e564887fbec82c576356da0f3781d",
+            "bytes": 55241
+          }
+        },
+        {
+          "scope": "form_field_hover_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "36de70f373f858614f7edadead9bfd3daa24fdf8",
+            "sha256": "c825b3b3a0da4e48713fadac4ef59856632e564887fbec82c576356da0f3781d",
+            "bytes": 55241
+          },
+          "after": {
+            "commit": "9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a",
+            "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+            "bytes": 55425
+          }
+        }
+      ],
+      "current_source_member_transition": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "source_parent": "df7fe3b9688f15b1f78ae2d62ceb70e6d2a76f4e",
+        "source_commit": "4600e516b1882807797f5dba7e28475b60fea0e2",
+        "before": {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+          "bytes": 122189
+        },
+        "after": {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+          "bytes": 122726
+        }
+      }
+    },
+    {
+      "sha": "d8a6c3edd8d406b3f1b1c26805612eac8856b745",
+      "subject": "fix(cdk/observers): don't observe content of comments (#28858)",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Individually review the full observer commit: all4 complete originals and10 hunks. The added shouldIgnoreRecord helper skips comment characterData and comment-only childList mutations; observe maps out those records and drops empty batches while preserving unsubscribe/unobserve. Four new real comment/text cases preserve positive text notifications and negative comment assertions. All63 old cases remain,59 complete callbacks are unchanged; four change fake-record inputs only. Live-announcer and tab-header fake payloads are also corrected. The same helper and filter pipeline occur in the published source maps AND shipped JS at CDK22.1.7 and21.2.14. Those minimums deliver through NgZone.run rather than the original direct subscriber, so delivery-context, renderer, focus/state/lifetime and floor equivalence are not claimed. Current owned tabs/form-field/checkbox/slide-toggle delegate through public ObserversModule; their existing fake callbacks already supply noncomment MutationRecord arrays. Preserve historical handlers, text guards, DOM/CSS/SCSS and all owned tests; do not fork the CDK. Keep inherited public-peer runtime/delegation admission open rather than label source presence executed. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates and independent audit remain separate. No publication.",
+      "diff_sha256": "00c3c8215628119ebf9f173e7379adcd4f3b311b7cccbbc9a243b36254a3eea8",
+      "authoritative_full_index_diff_sha256": "00c3c8215628119ebf9f173e7379adcd4f3b311b7cccbbc9a243b36254a3eea8",
+      "individual_proof": {
+        "proof_kind": "browser-required-individual-content-observer",
+        "diff_sha256": "00c3c8215628119ebf9f173e7379adcd4f3b311b7cccbbc9a243b36254a3eea8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Individually review the full observer commit: all4 complete originals and10 hunks. The added shouldIgnoreRecord helper skips comment characterData and comment-only childList mutations; observe maps out those records and drops empty batches while preserving unsubscribe/unobserve. Four new real comment/text cases preserve positive text notifications and negative comment assertions. All63 old cases remain,59 complete callbacks are unchanged; four change fake-record inputs only. Live-announcer and tab-header fake payloads are also corrected. The same helper and filter pipeline occur in the published source maps AND shipped JS at CDK22.1.7 and21.2.14. Those minimums deliver through NgZone.run rather than the original direct subscriber, so delivery-context, renderer, focus/state/lifetime and floor equivalence are not claimed. Current owned tabs/form-field/checkbox/slide-toggle delegate through public ObserversModule; their existing fake callbacks already supply noncomment MutationRecord arrays. Preserve historical handlers, text guards, DOM/CSS/SCSS and all owned tests; do not fork the CDK. Keep inherited public-peer runtime/delegation admission open rather than label source presence executed. Exact compiler/Node/RxJS/peer floors, consumer/SSR/browser gates and independent audit remain separate. No publication. Require both native runtime protocols, independently authenticated actual installed peer JS/types, current owned header/cache/pagination and shared unsubscribe/destroy/reobserve observations in this complete same-library clean packed/browser run. This source document alone does not qualify execution.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "compatibility/rc/material-public-source-members/8991cf56e1d55d6e784280fb658546b15999a4ea803e599a6a6c905fc7c47746.gz",
+          "sha256": "8991cf56e1d55d6e784280fb658546b15999a4ea803e599a6a6c905fc7c47746",
+          "member": "ContentObserver.observe / CdkObserveContent"
+        },
+        "public_declaration": {
+          "path": "compatibility/rc/material-public-source-members/5f0573712362469c94921044786089b44009577af1143942f6a3991d9e0eeacb.gz",
+          "sha256": "5f0573712362469c94921044786089b44009577af1143942f6a3991d9e0eeacb"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "browser-diagnostic/content-observer/legacy-header-native"
+        },
+        "content_observer_behavior": {
+          "kind": "native-public-comment-filter-and-owned-header",
+          "runtimes": [
+            "zoneful",
+            "zoneless"
+          ],
+          "case_ids": [
+            "browser-diagnostic/content-observer/legacy-header-native"
+          ],
+          "stages": [
+            "comment-add",
+            "comment-edit",
+            "comment-remove",
+            "text-add",
+            "text-edit",
+            "text-same",
+            "text-remove",
+            "mixed-add",
+            "mixed-remove",
+            "shared-after-unsubscribe",
+            "destroyed-owner",
+            "reobserve-detached",
+            "final-unsubscribe"
+          ],
+          "source_members": [
+            {
+              "path": "scripts/upstream-content-observer-evidence.mjs",
+              "sha256": "7844b71e126f96ab311efd4c5a2c83f47328f52d845af8b75a582bf07deaa8ac",
+              "bytes": 9291
+            },
+            {
+              "path": "scripts/upstream-browser-run-evidence.mjs",
+              "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+              "bytes": 8505
+            },
+            {
+              "path": "scripts/upstream-packed-run-evidence.mjs",
+              "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+              "bytes": 9092
+            },
+            {
+              "path": "scripts/check-upstream-audit-disposition.mjs",
+              "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+              "bytes": 55425
+            },
+            {
+              "path": "scripts/rc-verify.py",
+              "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+              "bytes": 103582
+            },
+            {
+              "path": "scripts/packed-consumer-evidence.mjs",
+              "sha256": "c277cc4d4e3c3d5afb706ed9872cf0a5da453cbd470d9d7be0c2a6f02e6b28a3",
+              "bytes": 17593
+            },
+            {
+              "path": "scripts/browser-matrix-acceptance.mjs",
+              "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+              "bytes": 17018
+            },
+            {
+              "path": "scripts/browser-matrix-roster.mjs",
+              "sha256": "370350b69325c8b9a54c6c5cffa2c62c7e4b616096598d78a5c87345116b0c8c",
+              "bytes": 4502
+            },
+            {
+              "path": "scripts/browser-required-cells.mjs",
+              "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+              "bytes": 68112
+            },
+            {
+              "path": "scripts/browser-surface-families.mjs",
+              "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+              "bytes": 40717
+            },
+            {
+              "path": "scripts/content-observer-native-contract.mjs",
+              "sha256": "e341dae54b737ff2ec8e619da612f5d8926379a3a4a09f02970ff094ed02d318",
+              "bytes": 15639
+            },
+            {
+              "path": "compatibility/rc/matrices/full-verify.json",
+              "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+              "bytes": 636014
+            },
+            {
+              "path": "compatibility/rc/matrices/library-exports.json",
+              "sha256": "f63246c293f1bd589e7c5e2bee6e9a4ebb995d86dca11697863bccc6ec7d122f",
+              "bytes": 1592
+            },
+            {
+              "path": "testing/legacy-runner/historical-inventory.json",
+              "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+              "bytes": 122726
+            },
+            {
+              "path": "projects/ngx-material-legacy/package.json",
+              "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+              "bytes": 1391
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+              "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+              "bytes": 1900
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+              "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+              "bytes": 2501
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+              "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+              "bytes": 2212
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+              "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+              "bytes": 2768
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+              "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+              "bytes": 1668
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.scss",
+              "sha256": "329f30618de44509eb667ee28bdb9aea24ab94fb25a047b7b118f040f901fce5",
+              "bytes": 814
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+              "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+              "bytes": 18419
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-header-base.ts",
+              "sha256": "c6c5e4da287d930bd14a86643152894c7a1d960fe617def6ad01e2a440d98e50",
+              "bytes": 1856
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+              "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+              "bytes": 27321
+            },
+            {
+              "path": "compatibility/rc/material-public-source-members/8991cf56e1d55d6e784280fb658546b15999a4ea803e599a6a6c905fc7c47746.gz",
+              "sha256": "eb5422e94b63995bebda6d680d589f431959483297091c3e77ac87f275e15d0e",
+              "bytes": 1742
+            },
+            {
+              "path": "compatibility/rc/material-public-source-members/5f0573712362469c94921044786089b44009577af1143942f6a3991d9e0eeacb.gz",
+              "sha256": "d2e0ca17e700e6fdf38b4db3dcadfc745ad7aa9dcf885561888189019465bf7f",
+              "bytes": 1145
+            }
+          ]
+        }
+      },
+      "original_source_report": {
+        "path": "compatibility/rc/chip-focus-native-requalification-d8a6c3edd8d406b3f1b1c26805612eac8856b745.json",
+        "sha256": "3068dfc9f72bf835999e6933768f1892e65a0afe54ba2de5620eef87070f3351",
+        "bytes": 47192
+      },
+      "changed_contexts": [
+        {
+          "path": "scripts/upstream-browser-run-evidence.mjs",
+          "prior_revision": "a0d5b5dff1365971e172a1126c3613fdf923e901",
+          "prior_sha256": "a60c4e7bb1c61de9c5672861a04ee57df229ff695d44298b85e3a6a6a7c4a886",
+          "prior_bytes": 7310,
+          "current": {
+            "path": "scripts/upstream-browser-run-evidence.mjs",
+            "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+            "bytes": 8505
+          },
+          "change_commits": [
+            "b33d08b0441a9dced2d547580c3e18819c97d899"
+          ],
+          "full_diff_sha256": "904ce61bedb17e998135f5dbbd30f9a6f77369dfa6505155830a9d3a0b1f67b8",
+          "full_diff_bytes": 3148
+        },
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "eb7309f5a9b0108aa22a7d9de2f28d4c502dbae8",
+          "prior_sha256": "c47294c9947448ee832abfd98a44083ea0dcdae6ea9d20559c9282799c248488",
+          "prior_bytes": 45777,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "8647ee8a69167ae432313bda47e502f2416c450d",
+            "6c5d7a2ba37204074d7d212f8e839621d2a4988d",
+            "547abe83d86c4682a173a6e01d2c783b6bb1d855",
+            "d448ed17fdae5bbd2f1954d63bb66e11bbd315af",
+            "1c358b126719df5b5bfa1ddcbe44248814d7275e",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "4efde3a09297b36e126e547417a945bfd5709149",
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "930428a619ede0f8e6f544972462dcecd9e89b6a2ac2b62cb28b0d2b72e6f402",
+          "full_diff_bytes": 21218
+        },
+        {
+          "path": "scripts/rc-verify.py",
+          "prior_revision": "bb603091974e9205b98a342b719a2371b3183dee",
+          "prior_sha256": "1434d36fae6f72ec2f5460eb5fdeb158f5b14da9d722f4a5313573f49edb1ff0",
+          "prior_bytes": 94959,
+          "current": {
+            "path": "scripts/rc-verify.py",
+            "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+            "bytes": 103582
+          },
+          "change_commits": [
+            "d9dcc3a8de8172301258bae37e5694447fb6a4c1",
+            "4b80ce6354baf241bdaca49a3ef18ccbf1532826",
+            "f794a1e4e07b2f745917c839dc8901ab50288a9d",
+            "015b63fe350a6c612a0f4fcb2d171921db75caf2",
+            "d0741fbc8848217b0578eaeea7284cde1ef3e6dd",
+            "0ca6505896139dab0643f91f4179c3b351b5c068",
+            "d6f15cf92d290aae2fe699e261b45760c29cb31b",
+            "7bcc668b39b96cf4d542a6edbe7023bf7deaca68",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "5b09618cde44725b8723fe4f6c63c3a4c35ad7e5",
+            "33d7d9e31fd96cbfa6c4e1f592c0bade985c0878",
+            "19ee6343365c391deb97362caec413b113665e1b",
+            "19308f3c9b9606eeb00d1f7021b82a393e01fb06",
+            "63b4d9502d3c112d870b14dcbd9a4fe7de18edba",
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "f8813b7c6eae85ee967b030c667e68cc38ccf99c9dd22e37927d668520c9b679",
+          "full_diff_bytes": 17613
+        },
+        {
+          "path": "scripts/packed-consumer-evidence.mjs",
+          "prior_revision": "eb5abee45516a5647b81f5aa3ef9e61902e609fd",
+          "prior_sha256": "1f58b3ce058288910b0887d02692b4d0595daa0f50365216c467600102940a62",
+          "prior_bytes": 14947,
+          "current": {
+            "path": "scripts/packed-consumer-evidence.mjs",
+            "sha256": "c277cc4d4e3c3d5afb706ed9872cf0a5da453cbd470d9d7be0c2a6f02e6b28a3",
+            "bytes": 17593
+          },
+          "change_commits": [
+            "5b09618cde44725b8723fe4f6c63c3a4c35ad7e5"
+          ],
+          "full_diff_sha256": "87b99cdbba560959a1c8ab10cb3a976c2eabfdbde3a44695933ebffbec6fbfb5",
+          "full_diff_bytes": 5119
+        },
+        {
+          "path": "scripts/browser-matrix-acceptance.mjs",
+          "prior_revision": "e89d9e0cd8877036e368e431cc4ac3cc712963fa",
+          "prior_sha256": "89825af639a7d8dfae33cfec9849035b913adecd165d5cfe94ac300350178142",
+          "prior_bytes": 17157,
+          "current": {
+            "path": "scripts/browser-matrix-acceptance.mjs",
+            "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+            "bytes": 17018
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "5e5e30b98f39019168e5861acf4406f7cde333acb5b5819f32e159e4d6d42112",
+          "full_diff_bytes": 4645
+        },
+        {
+          "path": "scripts/browser-required-cells.mjs",
+          "prior_revision": "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+          "prior_sha256": "b2c05123c5b604f4548b354c75feed41b9e6589907f7320dbca2843a9ae8c919",
+          "prior_bytes": 62901,
+          "current": {
+            "path": "scripts/browser-required-cells.mjs",
+            "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+            "bytes": 68112
+          },
+          "change_commits": [
+            "e89618076c03e8385702e45cd0915b10af3f9cb1",
+            "8e9e7316806fe9266373865b0784e9917659e5e8",
+            "3962f7d302f63666b14ffab9d8c3b854eff776ce",
+            "53cb28942f608f5710fce1207a1cd874698e812c",
+            "508cdcf8beced29ffec1142412c6a5d4d3c98df5",
+            "728bc7a4650cb235be032395554cd77993222b34"
+          ],
+          "full_diff_sha256": "a973926a5d83f3767015aec18446916a0335e5a7645372e8b512d3ac5badfa2d",
+          "full_diff_bytes": 27061
+        },
+        {
+          "path": "scripts/browser-surface-families.mjs",
+          "prior_revision": "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+          "prior_sha256": "eb1174d483d0204ea7aa984d345427a331705a1e132beb9b5b1dec9a2c63827e",
+          "prior_bytes": 42762,
+          "current": {
+            "path": "scripts/browser-surface-families.mjs",
+            "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+            "bytes": 40717
+          },
+          "change_commits": [
+            "ccb11b1e47e0e03dfd94cb3dbd50954523f70164",
+            "17fc9a5ed312ce2542347225a66e9ecd864110d8",
+            "19927d5c51c24a0f550bdf5d22e86cefbc2bb739",
+            "a4148915ba6f0065f68ef7d566e0233b96be21b0"
+          ],
+          "full_diff_sha256": "ceae8de1ec23a8d8c5b139acddb72d4d75e71d8f690741c7f4ce4359443cce2e",
+          "full_diff_bytes": 11232
+        },
+        {
+          "path": "compatibility/rc/matrices/full-verify.json",
+          "prior_revision": "b6ade2e9d8b441a67ec6f7f52d7d75807db7300c",
+          "prior_sha256": "8064929cb9db7067b33c03d58b0dfb498a80ab9307a9b34ac8c013400073697b",
+          "prior_bytes": 619350,
+          "current": {
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
+          },
+          "change_commits": [
+            "015b63fe350a6c612a0f4fcb2d171921db75caf2",
+            "f249de4129bb861247641a13eec25a8097b5f3d9",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "aa34d99a64b6c02f0b267ccbcb9407f4f9139592",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "4efbac88bb9f64fed6e77878d8258e18c34e1f50"
+          ],
+          "full_diff_sha256": "73f4734ccc993154a0f5f9d806ae46360e845a088acdd1f68a7f01cee819f455",
+          "full_diff_bytes": 30047
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "3b56d4b39f08fa59ae9571864b519e09c055a023",
+          "prior_sha256": "baecc3ac539fe5ade1796c8647089588daa23d43d426358bd17038cc3933561c",
+          "prior_bytes": 101143,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "948e8290b74953c83d11268368f38952d0b51fd7",
+            "7f1d3095c5867e55fe72f9a4e2c47cdf33d47531",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "e75367e09a31883490048338bc95e5be84852b9dccce79bfb651897c641d8324",
+          "full_diff_bytes": 38782
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+          "prior_revision": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844",
+          "prior_sha256": "2f3043630da700af5933e64e481d1d0b88803d847d2c1451d5e8508ccab45673",
+          "prior_bytes": 1860,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          },
+          "change_commits": [
+            "cd716775d7a61d434413b4b7671b27237ceff38c",
+            "fdcdadee28c4552e3500b5099de9f42e456adb5c"
+          ],
+          "full_diff_sha256": "69cc382ee9e48ee46122713a2fa0b33dd1cb1299d102afe71a96387dbd11d283",
+          "full_diff_bytes": 869
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+          "prior_revision": "2bbbf759fe63ece62c348ed428720fd9bcf254aa",
+          "prior_sha256": "c858153f373aa44ddb7e238b63702cb0119b3bae4be57dfd73afd85378dc6203",
+          "prior_bytes": 2559,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/public-api.ts",
+            "sha256": "6ed79724ae52eb970bbd081180257b7b1e31b442a1ed27bfb2bef48f78b20edd",
+            "bytes": 2501
+          },
+          "change_commits": [
+            "cd716775d7a61d434413b4b7671b27237ceff38c",
+            "fdcdadee28c4552e3500b5099de9f42e456adb5c"
+          ],
+          "full_diff_sha256": "9328626ed3d41284def531c9b116a04aebdc83014075cd4d01031ad7319b1822",
+          "full_diff_bytes": 671
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+          "prior_revision": "6145f010441ca001be29a9a6b58ccb7423edcf8c",
+          "prior_sha256": "f4bf197d8dd5f7048e75b8c91655423fe6ed6b6d180866b152100cfb5a04da69",
+          "prior_bytes": 2157,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+            "bytes": 2212
+          },
+          "change_commits": [
+            "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+          ],
+          "full_diff_sha256": "80fde62c44c67ad52653ca16a72f14da28dca5680d46268655787ddaa112df2e",
+          "full_diff_bytes": 1054
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+          "prior_revision": "6145f010441ca001be29a9a6b58ccb7423edcf8c",
+          "prior_sha256": "650d50f3007c67c0c4aa9fa6e63b0fe6f246d7443fcb9967d5943c1fd7e90f9a",
+          "prior_bytes": 2713,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+            "bytes": 2768
+          },
+          "change_commits": [
+            "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+          ],
+          "full_diff_sha256": "6eb5c67c4a2cdd3d731e0fe483e956490b92fc18a3f5d34ebfc556c00379cb5c",
+          "full_diff_bytes": 1166
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+          "prior_revision": "7e6f754ceaccfc4d71b3c57e693ff52efe11b709",
+          "prior_sha256": "c053b92f4cb5cc3ee9316190e99ba636dc645d984a57b6d572da17114f71182b",
+          "prior_bytes": 18122,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+            "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+            "bytes": 18419
+          },
+          "change_commits": [
+            "1566f7d792d1e4e091a5c3b14ac883fbf92f0fa2",
+            "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+          ],
+          "full_diff_sha256": "f4fc39b7b3af3b006e89090159dcc9ad8c79ca7c3d1bbe0ba45e724daecd5925",
+          "full_diff_bytes": 2132
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-header-base.ts",
+          "prior_revision": "7e6f754ceaccfc4d71b3c57e693ff52efe11b709",
+          "prior_sha256": "eb75b2bf760e70744c3c85fee76dd2164cbb6b3242cb47f023300ebad0ce2b7e",
+          "prior_bytes": 1800,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-header-base.ts",
+            "sha256": "c6c5e4da287d930bd14a86643152894c7a1d960fe617def6ad01e2a440d98e50",
+            "bytes": 1856
+          },
+          "change_commits": [
+            "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+          ],
+          "full_diff_sha256": "94cdcb367734347e226246a3d95e187bdfa136d91cc26281791517ae792df79f",
+          "full_diff_bytes": 1095
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+          "prior_revision": "7935519cfaf50f42166764a284f33a3c0fd11c49",
+          "prior_sha256": "a738ff2ac3d901f5c2e9614130dddbcb19ce306376a662279a6df7d385148225",
+          "prior_bytes": 27084,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          "change_commits": [
+            "7e1b3f7d463c6d0955540c770009383735834507",
+            "c72d0ed6b9bbb918eb08b4c4efb37bcf89894707",
+            "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+          ],
+          "full_diff_sha256": "00528be53ffc856bd7eb754a3040f1ed8871b38578dd1771f1897fddf7b7a60c",
+          "full_diff_bytes": 2809
+        }
+      ],
+      "added_source_members": [],
+      "retired_source_members": [],
+      "archived_contexts": [
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "9dc82c5acd441e36d8d76f738dadd272e04dabea",
+          "prior_sha256": "db1ad9e6d7a069eaeae9ce026912bd520d3a13630678f76e37f965fc25960377",
+          "prior_bytes": 44099,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "61f8b4927ef0a899201740ffcb46e53b932d0c6a",
+            "6d59f17f9c938d06b8f5caf48d3d7f0151c1892a",
+            "eb7309f5a9b0108aa22a7d9de2f28d4c502dbae8",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "8647ee8a69167ae432313bda47e502f2416c450d",
+            "6c5d7a2ba37204074d7d212f8e839621d2a4988d",
+            "547abe83d86c4682a173a6e01d2c783b6bb1d855",
+            "d448ed17fdae5bbd2f1954d63bb66e11bbd315af",
+            "1c358b126719df5b5bfa1ddcbe44248814d7275e",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "4efde3a09297b36e126e547417a945bfd5709149",
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "d666d1d6d48d3edecb350f706ff1bf305d9a0e2be90c3313e7bbdbce8ac3b069",
+          "full_diff_bytes": 23441
+        },
+        {
+          "path": "scripts/browser-required-cells.mjs",
+          "prior_revision": "cd2b57c57dad98959c1bebd4a93ac89061b08f1d",
+          "prior_sha256": "01818e24608876f624118a94a67ddca6c0537661740f5d8d885e67d3ed6f2e2e",
+          "prior_bytes": 63886,
+          "current": {
+            "path": "scripts/browser-required-cells.mjs",
+            "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+            "bytes": 68112
+          },
+          "change_commits": [
+            "b0e07951c0ff26b7bce3dabfe657eb98c3f780ba",
+            "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+            "e89618076c03e8385702e45cd0915b10af3f9cb1",
+            "8e9e7316806fe9266373865b0784e9917659e5e8",
+            "3962f7d302f63666b14ffab9d8c3b854eff776ce",
+            "53cb28942f608f5710fce1207a1cd874698e812c",
+            "508cdcf8beced29ffec1142412c6a5d4d3c98df5",
+            "728bc7a4650cb235be032395554cd77993222b34"
+          ],
+          "full_diff_sha256": "da44facd4b6909b4588014e34d3abe1ab4dee16ba2cec2d1f3f9ec357c5f0f89",
+          "full_diff_bytes": 34301
+        },
+        {
+          "path": "scripts/browser-surface-families.mjs",
+          "prior_revision": "d7cf6c4e305bbfdbb13029a658958f7cc3eb4cfb",
+          "prior_sha256": "cd90c75dd8c5dcc5c5f0af05d3a61a4c355ec73ee380a30f652cbe2ee0001cbd",
+          "prior_bytes": 42705,
+          "current": {
+            "path": "scripts/browser-surface-families.mjs",
+            "sha256": "76db00ba5d0e3f0b045c7375014d4e3c14ecf39ab573f7aea9e0e20747a0ad9c",
+            "bytes": 40717
+          },
+          "change_commits": [
+            "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+            "ccb11b1e47e0e03dfd94cb3dbd50954523f70164",
+            "17fc9a5ed312ce2542347225a66e9ecd864110d8",
+            "19927d5c51c24a0f550bdf5d22e86cefbc2bb739",
+            "a4148915ba6f0065f68ef7d566e0233b96be21b0"
+          ],
+          "full_diff_sha256": "cd5b0fcc2f6b6c08007b6e86bf24456fa4f06d69ce5d5a74e6480be06d303a14",
+          "full_diff_bytes": 14283
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "b6ade2e9d8b441a67ec6f7f52d7d75807db7300c",
+          "prior_sha256": "89e7770f51357cd8544c7df10a3ba9c538bcc66f3040e3d45434634308616832",
+          "prior_bytes": 89591,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "3b56d4b39f08fa59ae9571864b519e09c055a023",
+            "948e8290b74953c83d11268368f38952d0b51fd7",
+            "7f1d3095c5867e55fe72f9a4e2c47cdf33d47531",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "b6005c810ccaf4ff12279ce3f2060f928a2548d3ff83694fc8b69544da89c288",
+          "full_diff_bytes": 54746
+        }
+      ],
+      "execution_claim": "not-claimed",
+      "patch_file": "compatibility/rc/mixed-cdk-behavior-source-d8a6c3edd8d406b3f1b1c26805612eac8856b745.original.patch",
+      "current_tool_source_transitions": [
+        {
+          "scope": "content_observer_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "378b9f9493e8c1b350564947504e223c5902bba0",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "after": {
+            "commit": "36de70f373f858614f7edadead9bfd3daa24fdf8",
+            "sha256": "c825b3b3a0da4e48713fadac4ef59856632e564887fbec82c576356da0f3781d",
+            "bytes": 55241
+          }
+        },
+        {
+          "scope": "content_observer_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "36de70f373f858614f7edadead9bfd3daa24fdf8",
+            "sha256": "c825b3b3a0da4e48713fadac4ef59856632e564887fbec82c576356da0f3781d",
+            "bytes": 55241
+          },
+          "after": {
+            "commit": "9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a",
+            "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+            "bytes": 55425
+          }
+        }
+      ],
+      "current_source_member_transition": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "source_parent": "df7fe3b9688f15b1f78ae2d62ceb70e6d2a76f4e",
+        "source_commit": "4600e516b1882807797f5dba7e28475b60fea0e2",
+        "before": {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+          "bytes": 122189
+        },
+        "after": {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+          "bytes": 122726
+        }
+      }
+    },
+    {
+      "sha": "10db3e30f94c8cfd160679da7ba22e4c6c0dd8bb",
+      "subject": "fix(cdk/platform): account for composedPath error during event replay (#33409)",
+      "status": "reviewed",
+      "final_disposition": "adapt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Adapt the complete throwing-composedPath fallback in the independently owned event-target helper and retain its existing empty/missing-path fallback. Every owned ripple manager event delegates through that helper and preserves historical registration order and cleanup. The public MatRipple alias is a separate peer route:22.1.7 contains the private catch,21.2.14 does not and must never be described as inherited-fixed. Complete exact-floor Angular replay sources patch composedPath to throw and invoke stashed Angular handlers directly without DOM redispatch; the public directive has no Angular host listener and registers document capture instead. Public launch receives coordinates/config, not the replay event. The diagnostic Angular replay handler never launches or forwards. This establishes the expected default route without patching or invoking private peer/framework symbols. Require genuine packed Angular replay/native observations, actual no-launch replay plus live native creation, owned fallback and cleanup on both runtime modes. Preserve the explicit21 controlled native fault as a diagnostic, not a fix or risk exception; native/source-floor qualification remains independently mandatory.",
+      "diff_sha256": "c5a3cab8777ece5990a5e00eaa506a871971176c33e8ade45277d7a2a169b037",
+      "authoritative_full_index_diff_sha256": "c5a3cab8777ece5990a5e00eaa506a871971176c33e8ade45277d7a2a169b037",
+      "individual_proof": {
+        "proof_kind": "browser-required-individual-ripple-replay",
+        "diff_sha256": "c5a3cab8777ece5990a5e00eaa506a871971176c33e8ade45277d7a2a169b037",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Adapt the complete throwing-composedPath fallback in the independently owned event-target helper and retain its existing empty/missing-path fallback. Every owned ripple manager event delegates through that helper and preserves historical registration order and cleanup. The public MatRipple alias is a separate peer route:22.1.7 contains the private catch,21.2.14 does not and must never be described as inherited-fixed. Complete exact-floor Angular replay sources patch composedPath to throw and invoke stashed Angular handlers directly without DOM redispatch; the public directive has no Angular host listener and registers document capture instead. Public launch receives coordinates/config, not the replay event. The diagnostic Angular replay handler never launches or forwards. This establishes the expected default route without patching or invoking private peer/framework symbols. Require genuine packed Angular replay/native observations, actual no-launch replay plus live native creation, owned fallback and cleanup on both runtime modes. Preserve the explicit21 controlled native fault as a diagnostic, not a fix or risk exception; native/source-floor qualification remains independently mandatory.",
+        "peer_reference": {
+          "public_route": "@angular/material/core#MatRipple",
+          "core_version": "22.1.7",
+          "cdk_version": "22.1.7",
+          "material_version": "22.1.7",
+          "helper_has_replay_catch": true,
+          "helper": {
+            "path": "compatibility/rc/material-public-source-members/ba6a8afdd5fde4736ff8fe14ed7c2caaf06041a247ab20d083b7fc7bc4309f8a.gz",
+            "sha256": "ba6a8afdd5fde4736ff8fe14ed7c2caaf06041a247ab20d083b7fc7bc4309f8a"
+          },
+          "caller": {
+            "path": "compatibility/rc/material-public-source-members/a5da707a2f05673bccfe9fe92f4384ddff0d4d5d7c77bd7cf65ad62eeaa339ae.gz",
+            "sha256": "a5da707a2f05673bccfe9fe92f4384ddff0d4d5d7c77bd7cf65ad62eeaa339ae"
+          }
+        },
+        "ripple_replay_behavior": {
+          "kind": "owned-replay-fallback-and-distinct-public-native-route",
+          "source_members": [
+            {
+              "path": "scripts/upstream-ripple-replay-evidence.mjs",
+              "sha256": "5e726337f025668551cd6413a183a76227d6da5a9d21d12819dfbf4abc650a99",
+              "bytes": 8993
+            },
+            {
+              "path": "scripts/upstream-browser-run-evidence.mjs",
+              "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+              "bytes": 8505
+            },
+            {
+              "path": "scripts/upstream-packed-run-evidence.mjs",
+              "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+              "bytes": 9092
+            },
+            {
+              "path": "scripts/check-upstream-audit-disposition.mjs",
+              "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+              "bytes": 55425
+            },
+            {
+              "path": "scripts/rc-verify.py",
+              "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+              "bytes": 103582
+            },
+            {
+              "path": "scripts/browser-matrix-acceptance.mjs",
+              "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+              "bytes": 17018
+            },
+            {
+              "path": "scripts/browser-matrix-roster.mjs",
+              "sha256": "370350b69325c8b9a54c6c5cffa2c62c7e4b616096598d78a5c87345116b0c8c",
+              "bytes": 4502
+            },
+            {
+              "path": "scripts/browser-required-cells.mjs",
+              "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+              "bytes": 68112
+            },
+            {
+              "path": "scripts/ripple-hydration-replay.mjs",
+              "sha256": "0e3f7262be5a7d337520799a3e35b25ae8e3028f9e48717bf5aeb53d1fd15b25",
+              "bytes": 12100
+            },
+            {
+              "path": "scripts/ripple-hydration-application.mjs",
+              "sha256": "bb535b98b1aa50e3a8b67ab26934f0173638ccc0959aa8caac0384294f32f1d6",
+              "bytes": 8418
+            },
+            {
+              "path": "scripts/ripple-hydration-component-fixture.mjs",
+              "sha256": "a3e4375a59cfe8946f4707163a845cdec45dc738de370eeb1960b30a0af24b7d",
+              "bytes": 4215
+            },
+            {
+              "path": "scripts/ripple-native-event-probe.mjs",
+              "sha256": "e4dcc033d6bd29c2a80fa16246330486ad0c5f9b487f21915ea1d54edb6616de",
+              "bytes": 4455
+            },
+            {
+              "path": "scripts/ripple-public-replay-probe.mjs",
+              "sha256": "0540f4b149ffa1080e162110bd1fd4451e9cae4ab00ca286f0bcef31c0003544",
+              "bytes": 5513
+            },
+            {
+              "path": "compatibility/rc/matrices/full-verify.json",
+              "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+              "bytes": 636014
+            },
+            {
+              "path": "compatibility/rc/matrices/library-exports.json",
+              "sha256": "f63246c293f1bd589e7c5e2bee6e9a4ebb995d86dca11697863bccc6ec7d122f",
+              "bytes": 1592
+            },
+            {
+              "path": "testing/legacy-runner/historical-inventory.json",
+              "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+              "bytes": 122726
+            },
+            {
+              "path": "projects/ngx-material-legacy/package.json",
+              "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+              "bytes": 1391
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+              "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+              "bytes": 3497
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-core/ripple/index.ts",
+              "sha256": "bb1177a1a13bc75224e27d6f41cecb9f82b80db8bcf05c3577eecf9458641e0c",
+              "bytes": 449
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+              "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+              "bytes": 12100
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-event-manager.ts",
+              "sha256": "2cb38621b0481e8745d306422dca5eba1ad4dce31f3e86931680feaf4f2fe0be",
+              "bytes": 2270
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-ref.ts",
+              "sha256": "4821492afe8b8f13782032fee0e16886fe002d8c79f33bc1332fd4813d91edd2",
+              "bytes": 1391
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-core/internal/dom/shadow-dom.ts",
+              "sha256": "39a8a95c574620b4aa4ef50a30b86eba359c793d69d504b53fb98d4962c4119e",
+              "bytes": 2182
+            },
+            {
+              "path": "compatibility/rc/material-public-subjects.json",
+              "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3",
+              "bytes": 481700
+            },
+            {
+              "path": "compatibility/rc/material-public-source-members/ba6a8afdd5fde4736ff8fe14ed7c2caaf06041a247ab20d083b7fc7bc4309f8a.gz",
+              "sha256": "fb8545fc80413f2a08f4afdda812d778ad9e67f61500a64ef4e51e1249bca2ed",
+              "bytes": 470
+            },
+            {
+              "path": "compatibility/rc/material-public-source-members/a5da707a2f05673bccfe9fe92f4384ddff0d4d5d7c77bd7cf65ad62eeaa339ae.gz",
+              "sha256": "98d7a2786877fd21d8e516877bdebd251c43e60094b7dd672f34ebac68d36a07",
+              "bytes": 4513
+            }
+          ],
+          "runtimes": [
+            "zoneful",
+            "zoneless"
+          ]
+        },
+        "historical_roster_source_context": {
+          "path": "compatibility/rc/historical-roster-reconciliation-proof.json",
+          "sha256": "7694977ba8e20050d29e2d1c605a9b168f5232345a42f589eb70f0977c5f172b"
+        }
+      },
+      "original_source_report": {
+        "path": "compatibility/rc/chip-focus-native-requalification-10db3e30f94c8cfd160679da7ba22e4c6c0dd8bb.json",
+        "sha256": "c39202a597a653c16a8e7cc1d7a33bd809530c8c1ee087d64b75e652c57deee5",
+        "bytes": 51835
+      },
+      "changed_contexts": [
+        {
+          "path": "scripts/upstream-browser-run-evidence.mjs",
+          "prior_revision": "a0d5b5dff1365971e172a1126c3613fdf923e901",
+          "prior_sha256": "a60c4e7bb1c61de9c5672861a04ee57df229ff695d44298b85e3a6a6a7c4a886",
+          "prior_bytes": 7310,
+          "current": {
+            "path": "scripts/upstream-browser-run-evidence.mjs",
+            "sha256": "6f1c26d0229bb5013ca0fbc59226756490883ee23459dfbfddbd9727e23add80",
+            "bytes": 8505
+          },
+          "change_commits": [
+            "b33d08b0441a9dced2d547580c3e18819c97d899"
+          ],
+          "full_diff_sha256": "904ce61bedb17e998135f5dbbd30f9a6f77369dfa6505155830a9d3a0b1f67b8",
+          "full_diff_bytes": 3148
+        },
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "eb7309f5a9b0108aa22a7d9de2f28d4c502dbae8",
+          "prior_sha256": "c47294c9947448ee832abfd98a44083ea0dcdae6ea9d20559c9282799c248488",
+          "prior_bytes": 45777,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "8647ee8a69167ae432313bda47e502f2416c450d",
+            "6c5d7a2ba37204074d7d212f8e839621d2a4988d",
+            "547abe83d86c4682a173a6e01d2c783b6bb1d855",
+            "d448ed17fdae5bbd2f1954d63bb66e11bbd315af",
+            "1c358b126719df5b5bfa1ddcbe44248814d7275e",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "4efde3a09297b36e126e547417a945bfd5709149",
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "930428a619ede0f8e6f544972462dcecd9e89b6a2ac2b62cb28b0d2b72e6f402",
+          "full_diff_bytes": 21218
+        },
+        {
+          "path": "scripts/rc-verify.py",
+          "prior_revision": "bb603091974e9205b98a342b719a2371b3183dee",
+          "prior_sha256": "1434d36fae6f72ec2f5460eb5fdeb158f5b14da9d722f4a5313573f49edb1ff0",
+          "prior_bytes": 94959,
+          "current": {
+            "path": "scripts/rc-verify.py",
+            "sha256": "48dce1c51f2fc5700e1510457ecb0a4c5f5928eab0bdaeed22f422c555e86abc",
+            "bytes": 103582
+          },
+          "change_commits": [
+            "d9dcc3a8de8172301258bae37e5694447fb6a4c1",
+            "4b80ce6354baf241bdaca49a3ef18ccbf1532826",
+            "f794a1e4e07b2f745917c839dc8901ab50288a9d",
+            "015b63fe350a6c612a0f4fcb2d171921db75caf2",
+            "d0741fbc8848217b0578eaeea7284cde1ef3e6dd",
+            "0ca6505896139dab0643f91f4179c3b351b5c068",
+            "d6f15cf92d290aae2fe699e261b45760c29cb31b",
+            "7bcc668b39b96cf4d542a6edbe7023bf7deaca68",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "5b09618cde44725b8723fe4f6c63c3a4c35ad7e5",
+            "33d7d9e31fd96cbfa6c4e1f592c0bade985c0878",
+            "19ee6343365c391deb97362caec413b113665e1b",
+            "19308f3c9b9606eeb00d1f7021b82a393e01fb06",
+            "63b4d9502d3c112d870b14dcbd9a4fe7de18edba",
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "f8813b7c6eae85ee967b030c667e68cc38ccf99c9dd22e37927d668520c9b679",
+          "full_diff_bytes": 17613
+        },
+        {
+          "path": "scripts/browser-matrix-acceptance.mjs",
+          "prior_revision": "e89d9e0cd8877036e368e431cc4ac3cc712963fa",
+          "prior_sha256": "89825af639a7d8dfae33cfec9849035b913adecd165d5cfe94ac300350178142",
+          "prior_bytes": 17157,
+          "current": {
+            "path": "scripts/browser-matrix-acceptance.mjs",
+            "sha256": "8e1fb36b58a76e1558d42f5fe3ff34fd39d40bbe1254d3165e4b9435498748e6",
+            "bytes": 17018
+          },
+          "change_commits": [
+            "ef2525263a4fb0750d2754f23acdf7aa3254ed89"
+          ],
+          "full_diff_sha256": "5e5e30b98f39019168e5861acf4406f7cde333acb5b5819f32e159e4d6d42112",
+          "full_diff_bytes": 4645
+        },
+        {
+          "path": "scripts/browser-required-cells.mjs",
+          "prior_revision": "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+          "prior_sha256": "b2c05123c5b604f4548b354c75feed41b9e6589907f7320dbca2843a9ae8c919",
+          "prior_bytes": 62901,
+          "current": {
+            "path": "scripts/browser-required-cells.mjs",
+            "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+            "bytes": 68112
+          },
+          "change_commits": [
+            "e89618076c03e8385702e45cd0915b10af3f9cb1",
+            "8e9e7316806fe9266373865b0784e9917659e5e8",
+            "3962f7d302f63666b14ffab9d8c3b854eff776ce",
+            "53cb28942f608f5710fce1207a1cd874698e812c",
+            "508cdcf8beced29ffec1142412c6a5d4d3c98df5",
+            "728bc7a4650cb235be032395554cd77993222b34"
+          ],
+          "full_diff_sha256": "a973926a5d83f3767015aec18446916a0335e5a7645372e8b512d3ac5badfa2d",
+          "full_diff_bytes": 27061
+        },
+        {
+          "path": "scripts/ripple-hydration-replay.mjs",
+          "prior_revision": "acd9bb063b325a7161a12c55f04d839a4fcb96cc",
+          "prior_sha256": "59d499fa66c018456eca5b67e97dc3417854426d0733e01ba660a886bd77c605",
+          "prior_bytes": 12086,
+          "current": {
+            "path": "scripts/ripple-hydration-replay.mjs",
+            "sha256": "0e3f7262be5a7d337520799a3e35b25ae8e3028f9e48717bf5aeb53d1fd15b25",
+            "bytes": 12100
+          },
+          "change_commits": [
+            "50b8521e1db784af5cd0cb49f63b38e5e0e6e5f4"
+          ],
+          "full_diff_sha256": "e4c53b67f06ebc74e03da7e4d59dd24f8e1c89bd635313ade788cf338d2a2d16",
+          "full_diff_bytes": 1036
+        },
+        {
+          "path": "scripts/ripple-hydration-application.mjs",
+          "prior_revision": "acd9bb063b325a7161a12c55f04d839a4fcb96cc",
+          "prior_sha256": "432231a645e5bc0ce8e375e9da9745177f7f1b577ac1ee0758913cdd5989a59f",
+          "prior_bytes": 8230,
+          "current": {
+            "path": "scripts/ripple-hydration-application.mjs",
+            "sha256": "bb535b98b1aa50e3a8b67ab26934f0173638ccc0959aa8caac0384294f32f1d6",
+            "bytes": 8418
+          },
+          "change_commits": [
+            "50b8521e1db784af5cd0cb49f63b38e5e0e6e5f4"
+          ],
+          "full_diff_sha256": "bf5d75761ca97b6b093f7f88eb0bd01dc79e05b8623787bb1dd5536b6bbdc54d",
+          "full_diff_bytes": 1043
+        },
+        {
+          "path": "scripts/ripple-hydration-component-fixture.mjs",
+          "prior_revision": "acd9bb063b325a7161a12c55f04d839a4fcb96cc",
+          "prior_sha256": "2518dfb938446f31a1ba614f4e5c89cae973fbb8d8f6742207665ad3a94a3169",
+          "prior_bytes": 4146,
+          "current": {
+            "path": "scripts/ripple-hydration-component-fixture.mjs",
+            "sha256": "a3e4375a59cfe8946f4707163a845cdec45dc738de370eeb1960b30a0af24b7d",
+            "bytes": 4215
+          },
+          "change_commits": [
+            "50b8521e1db784af5cd0cb49f63b38e5e0e6e5f4"
+          ],
+          "full_diff_sha256": "81a3a165a4b4f5bfdb873e4a5b50c2c9256a2a882972a217a753de3fcfd6a30e",
+          "full_diff_bytes": 1063
+        },
+        {
+          "path": "compatibility/rc/matrices/full-verify.json",
+          "prior_revision": "b6ade2e9d8b441a67ec6f7f52d7d75807db7300c",
+          "prior_sha256": "8064929cb9db7067b33c03d58b0dfb498a80ab9307a9b34ac8c013400073697b",
+          "prior_bytes": 619350,
+          "current": {
+            "path": "compatibility/rc/matrices/full-verify.json",
+            "sha256": "b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277",
+            "bytes": 636014
+          },
+          "change_commits": [
+            "015b63fe350a6c612a0f4fcb2d171921db75caf2",
+            "f249de4129bb861247641a13eec25a8097b5f3d9",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "aa34d99a64b6c02f0b267ccbcb9407f4f9139592",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "4efbac88bb9f64fed6e77878d8258e18c34e1f50"
+          ],
+          "full_diff_sha256": "73f4734ccc993154a0f5f9d806ae46360e845a088acdd1f68a7f01cee819f455",
+          "full_diff_bytes": 30047
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "3b56d4b39f08fa59ae9571864b519e09c055a023",
+          "prior_sha256": "baecc3ac539fe5ade1796c8647089588daa23d43d426358bd17038cc3933561c",
+          "prior_bytes": 101143,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "948e8290b74953c83d11268368f38952d0b51fd7",
+            "7f1d3095c5867e55fe72f9a4e2c47cdf33d47531",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "e75367e09a31883490048338bc95e5be84852b9dccce79bfb651897c641d8324",
+          "full_diff_bytes": 38782
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "prior_revision": "6188b09caa2f8120ff4394eb38dfe317eb61cf55",
+          "prior_sha256": "6a3f48147d777f9147d72cb2ed2fcf3a887819093a3886549188706c57acbd1d",
+          "prior_bytes": 3459,
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          "change_commits": [
+            "fdcdadee28c4552e3500b5099de9f42e456adb5c",
+            "ceb5ab6ff0b910436768384a622299f4b01d2da3"
+          ],
+          "full_diff_sha256": "ef4217d837cfa3068623e9945255098d23ffe41d981a398177fe877a91e6cefa",
+          "full_diff_bytes": 777
+        }
+      ],
+      "added_source_members": [],
+      "retired_source_members": [],
+      "archived_contexts": [
+        {
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "prior_revision": "9dc82c5acd441e36d8d76f738dadd272e04dabea",
+          "prior_sha256": "db1ad9e6d7a069eaeae9ce026912bd520d3a13630678f76e37f965fc25960377",
+          "prior_bytes": 44099,
+          "current": {
+            "path": "scripts/check-upstream-audit-disposition.mjs",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "change_commits": [
+            "61f8b4927ef0a899201740ffcb46e53b932d0c6a",
+            "6d59f17f9c938d06b8f5caf48d3d7f0151c1892a",
+            "eb7309f5a9b0108aa22a7d9de2f28d4c502dbae8",
+            "70fecd1e31cb0e2a881b3b3e803fae3fcbddefde",
+            "8647ee8a69167ae432313bda47e502f2416c450d",
+            "6c5d7a2ba37204074d7d212f8e839621d2a4988d",
+            "547abe83d86c4682a173a6e01d2c783b6bb1d855",
+            "d448ed17fdae5bbd2f1954d63bb66e11bbd315af",
+            "1c358b126719df5b5bfa1ddcbe44248814d7275e",
+            "4b2dde5cdbfc4e79e97d661d0eddfffbfde4ab26",
+            "4efde3a09297b36e126e547417a945bfd5709149",
+            "d482c58c3fc2e342d736dfeaf091bbac844ec252",
+            "9f9933924eb381d2bc003e44b57dbf87cc890030",
+            "378b9f9493e8c1b350564947504e223c5902bba0"
+          ],
+          "full_diff_sha256": "d666d1d6d48d3edecb350f706ff1bf305d9a0e2be90c3313e7bbdbce8ac3b069",
+          "full_diff_bytes": 23441
+        },
+        {
+          "path": "scripts/browser-required-cells.mjs",
+          "prior_revision": "cd2b57c57dad98959c1bebd4a93ac89061b08f1d",
+          "prior_sha256": "01818e24608876f624118a94a67ddca6c0537661740f5d8d885e67d3ed6f2e2e",
+          "prior_bytes": 63886,
+          "current": {
+            "path": "scripts/browser-required-cells.mjs",
+            "sha256": "6d23f00d9b8913c6b40a95cf7e5f792b6fcedbd37b2510f7c22d7c9098b136ac",
+            "bytes": 68112
+          },
+          "change_commits": [
+            "b0e07951c0ff26b7bce3dabfe657eb98c3f780ba",
+            "feaa956a5d593aa73d41fc4160772fa82cdf8972",
+            "e89618076c03e8385702e45cd0915b10af3f9cb1",
+            "8e9e7316806fe9266373865b0784e9917659e5e8",
+            "3962f7d302f63666b14ffab9d8c3b854eff776ce",
+            "53cb28942f608f5710fce1207a1cd874698e812c",
+            "508cdcf8beced29ffec1142412c6a5d4d3c98df5",
+            "728bc7a4650cb235be032395554cd77993222b34"
+          ],
+          "full_diff_sha256": "da44facd4b6909b4588014e34d3abe1ab4dee16ba2cec2d1f3f9ec357c5f0f89",
+          "full_diff_bytes": 34301
+        },
+        {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "prior_revision": "b6ade2e9d8b441a67ec6f7f52d7d75807db7300c",
+          "prior_sha256": "89e7770f51357cd8544c7df10a3ba9c538bcc66f3040e3d45434634308616832",
+          "prior_bytes": 89591,
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "change_commits": [
+            "3b56d4b39f08fa59ae9571864b519e09c055a023",
+            "948e8290b74953c83d11268368f38952d0b51fd7",
+            "7f1d3095c5867e55fe72f9a4e2c47cdf33d47531",
+            "1e26eefba6fa380b520ae05cb6f9ff3ea734545a",
+            "c5291e184fa524327366a5abb9d8ec612a24c186",
+            "1cb122d2d4ee39949d0be4203aedea0131c20f75",
+            "ce9cd3d0b76e240ad0ffc03e2a05ff41f8f363ab",
+            "2e85a9c7c74102b7307cfcc5dfaec5d6d5c1331c",
+            "105e605b5af64f1226202b6e0c9c08d3757cfe5b",
+            "e154e553ad35f1e8604d8cba0f6e870a50c43384",
+            "9e6737eaae71496f88fb1f9b8f8067ff6c826b7a",
+            "5c463f947662d438a70eddb67537b808bfdf6c29"
+          ],
+          "full_diff_sha256": "b6005c810ccaf4ff12279ce3f2060f928a2548d3ff83694fc8b69544da89c288",
+          "full_diff_bytes": 54746
+        }
+      ],
+      "execution_claim": "not-claimed",
+      "diff": "diff --git a/src/cdk/platform/features/shadow-dom.ts b/src/cdk/platform/features/shadow-dom.ts\nindex 6c0720f6d69f8dab27d6b72e95b40ce4ee2d5ac6..f65450f556810cd21ba34be3f0536820a5d5fad1 100644\n--- a/src/cdk/platform/features/shadow-dom.ts\n+++ b/src/cdk/platform/features/shadow-dom.ts\n@@ -57,7 +57,14 @@ export function _getFocusedElementPierceShadowDom(): HTMLElement | null {\n \n /** Gets the target of an event while accounting for Shadow DOM. */\n export function _getEventTarget<T extends EventTarget>(event: Event): T | null {\n-  // If an event is bound outside the Shadow DOM, the `event.target` will\n-  // point to the shadow root so we have to use `composedPath` instead.\n-  return (event.composedPath ? event.composedPath()[0] : event.target) as T | null;\n+  // If an event is bound outside the Shadow DOM, the `event.target` will point to the shadow root\n+  // so we have to use `composedPath` instead. Note that `composedPath` can throw if it's called\n+  // during event replay (see #33386).\n+  // TODO(crisbeto): it seems like `preventDefault` throws during replay as well.\n+  if (event.composedPath) {\n+    try {\n+      return event.composedPath()[0] as T | null;\n+    } catch {}\n+  }\n+  return event.target as T | null;\n }\n",
+      "current_tool_source_transitions": [
+        {
+          "scope": "ripple_replay_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "378b9f9493e8c1b350564947504e223c5902bba0",
+            "sha256": "e5d7a2864421112eed1dd2950b266622db3ace9ab471f43d5b5e8d8543db0f2a",
+            "bytes": 52360
+          },
+          "after": {
+            "commit": "36de70f373f858614f7edadead9bfd3daa24fdf8",
+            "sha256": "c825b3b3a0da4e48713fadac4ef59856632e564887fbec82c576356da0f3781d",
+            "bytes": 55241
+          }
+        },
+        {
+          "scope": "ripple_replay_behavior",
+          "path": "scripts/check-upstream-audit-disposition.mjs",
+          "before": {
+            "commit": "36de70f373f858614f7edadead9bfd3daa24fdf8",
+            "sha256": "c825b3b3a0da4e48713fadac4ef59856632e564887fbec82c576356da0f3781d",
+            "bytes": 55241
+          },
+          "after": {
+            "commit": "9cff980a6ebf7bdb4cd2c31e0531442c54c09a6a",
+            "sha256": "0ac302defba5defd65743cee157ecbafcd6e8ad1d7d1d56074faccc68991a89f",
+            "bytes": 55425
+          }
+        }
+      ],
+      "current_source_member_transition": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "source_parent": "df7fe3b9688f15b1f78ae2d62ceb70e6d2a76f4e",
+        "source_commit": "4600e516b1882807797f5dba7e28475b60fea0e2",
+        "before": {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+          "bytes": 122189
+        },
+        "after": {
+          "path": "testing/legacy-runner/historical-inventory.json",
+          "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+          "bytes": 122726
+        }
+      }
+    }
+  ],
+  "previous_report": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1.json",
+    "sha256": "fdc3dc21bae442cb24fb2c7054729687971ef0fd3f5f369fca385e761993f9bf",
+    "bytes": 303291
+  },
+  "current_historical_inventory": {
+    "previous": {
+      "commit": "5c463f947662d438a70eddb67537b808bfdf6c29",
+      "ref": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+        "bytes": 121630
+      }
+    },
+    "current": {
+      "commit": "e7b6696e8dc79df68561699e942cd045ff2d701f",
+      "ref": {
+        "path": "testing/legacy-runner/historical-inventory.json",
+        "sha256": "9fdba3fce059dee93afe655c14f43c2d21add9965777adf2186f897c3bb6b802",
+        "bytes": 122189
+      }
+    },
+    "helper": {
+      "path": "scripts/current-historical-spec-inventory.mjs",
+      "sha256": "cd2f71d1a509f6557be24ad695a6d57efba733891a7482aad1f6ad302026735d",
+      "bytes": 11051
+    },
+    "affected_spec": {
+      "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+      "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+      "bytes": 100736
+    },
+    "unchanged_inventory_rows": 56,
+    "execution_claim": "not-claimed"
+  },
+  "source_review_predecessor": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v2-collections-checker-v1.json",
+    "sha256": "53d3745f502b381ced1f82e8d58dc1109407c2b2a5194868605ee49cb4d549e1",
+    "bytes": 90449
+  },
+  "tool_source_scope_only": true,
+  "current_execution_admission_granted": false
+}
