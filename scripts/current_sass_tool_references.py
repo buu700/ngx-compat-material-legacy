@@ -507,6 +507,8 @@ class CurrentSassToolReferences:
                 sha256='67145e5f46b08a31dfc322a8c6d5821ccd4fc07c64b82ec072b30c878e393cda', bytes=1528)
             companion_spec_select_ref = dict(path='compatibility/rc/main-companion-spec-and-select-boundary-ledger-source-v1.json',
                 sha256='2391eadec6e22b9ffebd82216a4898346a75d8ff14f25f34b259bcd99335648b', bytes=1969)
+            retired_platform_portal_companion_ref = dict(path='compatibility/rc/main-retired-platform-portal-companion-ledger-source-v1.json',
+                sha256='53a14f37139efccf05c04644eb016c9d29980595f29adf28e3a1def911e8f960', bytes=4175)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1385,8 +1387,11 @@ class CurrentSassToolReferences:
                 (obsolete_platform_docs_ref,'main obsolete platform and documentation build source reviews',[['compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
                 (nonretained_peer_spec_ref,'main nonretained peer specification source reviews',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
                 (companion_spec_select_ref,'main companion specs and current Select package source review',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
+                (retired_platform_portal_companion_ref,'main retired platform and Portal and companion ownership source reviews',[['compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'], ['compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
+                'compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json',
