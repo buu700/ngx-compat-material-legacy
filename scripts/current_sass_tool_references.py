@@ -378,6 +378,7 @@ class CurrentSassToolReferences:
             legacy_motion_scope_ref = dict(path='compatibility/rc/main-current-legacy-motion-scope-readers-v1.json',sha256='f32d1eb23df72d04cd7976ac9258bd4ae4651675bdc06f1c9cbfa16673ffffc5',bytes=3519)
             legacy_sass_token_ref = dict(path='compatibility/rc/main-current-legacy-sass-token-scope-readers-v1.json',sha256='9bea58a1dd9e73daf9e4ccf586d98474e78fd6d3f3134b92a43366d88fcb5859',bytes=6971)
             tab_list_contracts_ref = dict(path='compatibility/rc/main-current-tab-list-public-contracts-readers-v1.json',sha256='cffd33422e95eddb98ec6008c13c1de0505e5b9e0b10cb4c2f5b8f8c363c291b',bytes=3580)
+            paginator_contracts_ref = dict(path='compatibility/rc/main-current-paginator-public-contracts-readers-v1.json',sha256='742bdb3788bd7929fccb4afda0ec6711adea80d9ac1bff250d8fdc7126c06b72',bytes=2599)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -770,8 +771,17 @@ class CurrentSassToolReferences:
                      'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/a028b5d8421f1e0094381f30c37f8ec3c02e2c46.json',
                      'compatibility/f10/disposition-ledger/ledger.json'],
                 ]),
+                (paginator_contracts_ref,'main current Paginator contract inventory transition',[
+                    ['compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/4d0719a6a0d0472ee1729750100167d9941b1641.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/99b33120e774768467120b77703ee4fb9d98d411.json',
+                     'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/f2cf22987220ac087c665524708fd95f5da15119.json',
+                     'compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {'compatibility/rc/main-current-dialog-historical-sass-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/4d0719a6a0d0472ee1729750100167d9941b1641.json',
+                'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/99b33120e774768467120b77703ee4fb9d98d411.json',
+                'compatibility/f10/disposition-ledger/evidence/main-paginator-public-contracts-v1/f2cf22987220ac087c665524708fd95f5da15119.json',
                 'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4697d8e18046540ed7b632bc8c94c74d980d7e02.json',
                 'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/4f518f9fffd1c85cddef9d573ae7bbda4981f7cb.json',
                 'compatibility/f10/disposition-ledger/evidence/main-tab-list-public-contracts-v1/556bcc3b0ff85bc47fe3727ae90a66b8c6f25348.json',
