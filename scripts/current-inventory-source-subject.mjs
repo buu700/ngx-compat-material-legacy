@@ -1101,6 +1101,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: 'f3623fbda75250e9650375dd15295d79b4a48fbf8ce94f4daded8733f27e2b45', bytes: 6205},
   {path: 'compatibility/rc/main-current-focus-traps-readers-v1.json',
    sha256: '6625460a20c4b68d09b66ae305bec8bf205ba8f7d4e71b980c56c74b8a5d522d', bytes: 5126},
+  {path: 'compatibility/rc/main-current-datepicker-tree-readers-v1.json',
+   sha256: '4be3cd5b1360f68efb06b6fce812ba609dd58915beee149c85653f0c97a92e14', bytes: 8509},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1134,6 +1136,12 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256: '0f30151deb9394ca24fb1873b02c59d6323bf2161c0f9f4e406d709b1aef99b7', bytes: 2195,
  });
  const focusTrapsStep = verifierRouting[5].steps[2];
+ assert.deepEqual(verifierRouting[6].previous, {
+  path: 'compatibility/rc/main-current-source-metadata-budget-readers-v1.json',
+  sha256: 'e59f5ea6b4066afdc541f456547a244987a00ee654bd5bdca9c8c163944f96f6', bytes: 1582,
+ });
+ const treeFocusStep = verifierRouting[6].steps[3];
+ assert.equal(treeFocusStep.commit, '4254f2689cf77d156e392823e28d8162073eaa1c');
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
@@ -1141,7 +1149,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(keyManagerStep.commit, 'd6ce5d95c975ad4fc1e5c102b666c93457e88cd9');
  assert.equal(focusTrapsStep.commit, 'cdba086129c656734043536b51ceb0a458fb1d0e');
  for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
-  focusTrapsStep]) {
+  focusTrapsStep, treeFocusStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1163,8 +1171,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.ok(equal(physical(path), bytes));
   return {ref, bytes, archived};
  };
- const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep, focusTrapsStep];
- const individualScopeSteps = [overlayStep, portalStep, tableRolesStep, keyManagerStep, focusTrapsStep];
+ const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep, focusTrapsStep, treeFocusStep];
+ const individualScopeSteps = [overlayStep, portalStep, tableRolesStep, keyManagerStep, focusTrapsStep, treeFocusStep];
  const individualScopeCommits = individualScopeSteps.map(({commit}) => commit);
  const currentChecker = verifiedCurrent(checkerPath, overlayChecker.after, overlayCheckerBytes,
   checkerSteps);
