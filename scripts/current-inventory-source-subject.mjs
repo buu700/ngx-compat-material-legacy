@@ -467,6 +467,20 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(git(['rev-list','--parents','-n','1',dialogStep.commit]).toString().trim(),
   dialogStep.commit+' '+dialogStep.parent);
  const dialogProgramCommit=path=>path===dialogBidiProgram.path?dialogStep.commit:undefined;
+ const dialogInertRef={path:'compatibility/rc/main-current-dialog-inert-focus-readers-v1.json',
+  sha256:'c4271f70650447f43c1fc751fff1e9448ee3741bcd274bf8cfa786004f70dfb0',bytes:14438};
+ const dialogInertRaw=physical(dialogInertRef.path);
+ check(dialogInertRaw,dialogInertRef);
+ const dialogInert=JSON.parse(dialogInertRaw);
+ assert.equal(dialogInert.role,'main current Dialog inert focus source transition');
+ assert.equal(dialogInert.line,'main');
+ assert.equal(dialogInert.source_scope_only,true);
+ assert.equal(dialogInert.artifact_or_audit_admission_granted,false);
+ const inertStep=dialogInert.steps.at(-1);
+ const inertBidiProgram=inertStep.updates.find(row=>row.path===dialogBidiProgram.path);
+ assert.equal(git(['rev-list','--parents','-n','1',inertStep.commit]).toString().trim(),
+  inertStep.commit+' '+inertStep.parent);
+ const inertProgramCommit=path=>path===inertBidiProgram.path?inertStep.commit:undefined;
  assert.deepEqual(currentFrozenPeer.transitions.map(step=>step.rows.length),[62,33,24]);
  const frozenSupport = git(['show',authoredReviewCommits.at(-1)+':'+FROZEN_REVIEW_SUPPORT.path]);
  check(frozenSupport,FROZEN_REVIEW_SUPPORT);
@@ -484,7 +498,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   const liveProgram=frozenPrograms.get(path);
   const history = [commit,...(authoredReview?authoredReviewCommits:[]),liveProgram?.source_commit,
-   dialogProgramCommit(path)].filter(Boolean);
+   dialogProgramCommit(path),inertProgramCommit(path)].filter(Boolean);
   assert.equal(git(['log', '--format=%H', '--reverse', parent + '..HEAD', '--', path]).toString().trim(),
    history.join('\n'));
   assert.equal(before.path, path);
@@ -522,6 +536,14 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    check(next,dialogBidiProgram.after);
    archived.push(current);
    current={ref:dialogBidiProgram.after,bytes:next};
+  }
+  if(inertProgramCommit(path)){
+   assert.deepEqual(inertBidiProgram.before,current.ref);
+   assert.ok(equal(git(['show',inertStep.parent+':'+path]),current.bytes));
+   const next=git(['show',inertStep.commit+':'+path]);
+   check(next,inertBidiProgram.after);
+   archived.push(current);
+   current={ref:inertBidiProgram.after,bytes:next};
   }
   assert.ok(equal(physical(path), current.bytes));
   tooltipProgramImages.set(path, {...step, oldBytes, bytes, current, archived});
@@ -575,7 +597,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
      assert.equal(git(['log', '--format=%H', '--reverse', commit + '..HEAD', '--', path]).toString().trim(),
       [successor && previousCommit, continued?.source_commit,
        ...(path === AUTHORED_REVIEW_HELPER ? authoredReviewCommits : []),
-       frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path)].filter(Boolean).join('\n'));
+       frozenPrograms.get(path)?.source_commit,dialogProgramCommit(path),inertProgramCommit(path)].filter(Boolean).join('\n'));
      if (continued) {
       assert.deepEqual(continued.before, previousRef);
       assert.ok(equal(continued.oldBytes, previousBytes));
@@ -759,6 +781,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   authoredTransition.source_commit]).toString().trim().split('\n'),[authoredTransition.before.path,authoredReview.path]);
  peerEvidence.push(authoredRosterRef,authoredReview);
  peerRoleTransitions.push(authoredTransition);
+ const inertRoster=dialogInert.frozen_roster_transition;
+ assert.equal(inertRoster.source_commit,inertStep.commit);
+ assert.equal(inertRoster.source_parent,inertStep.parent);
+ assert.deepEqual(inertRoster.before,authoredTransition.after);
+ assert.equal(inertRoster.rows.length,4);
+ assert.deepEqual(inertRoster.evidence,inertRoster.support);
+ assert.deepEqual(inertRoster.support,[inertStep.updates.find(row=>
+  row.path==='compatibility/f10/authored-use-reviews/dialog-inert-focus-current-v1.json').after]);
+ peerEvidence.push(dialogInertRef,...inertRoster.support);
+ peerRoleTransitions.push(inertRoster);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
