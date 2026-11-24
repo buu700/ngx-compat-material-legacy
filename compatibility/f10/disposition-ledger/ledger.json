@@ -47696,12 +47696,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): run differ for all columns (#30012)",
       "final_disposition": "inherited",
-      "reason": "The patch always runs each CDK table row's column differ, even after an earlier row already has a diff. This package does not define CdkTable. That differ was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The legacy CDK-backed tables inherit the current reducer that reads every row definition before combining results. The packed application changes both header definitions in each rendered table and confirms every differ returns a change on the first check. Body and footer sections render their own new column lists.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -47718,7 +47718,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "02f2c01d383f2b3c01c218b21b88a2a95ec3a3fff8d29ba075d16984c3b6af2a",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "02f2c01d383f2b3c01c218b21b88a2a95ec3a3fff8d29ba075d16984c3b6af2a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy CDK-backed tables inherit the current reducer that reads every row definition before combining results. The packed application changes both header definitions in each rendered table and confirms every differ returns a change on the first check. Body and footer sections render their own new column lists.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/check-every-column-definition"
+        }
+      }
     },
     {
       "sha": "5c75bbecb24f49779baf86203a7e626d34e39f8c",
@@ -53178,12 +53198,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): memory leak when no rows are sticky (#30461)",
       "final_disposition": "inherited",
-      "reason": "The patch skips the sticky-column replay queue when no columns are sticky and disconnects the resize observer on destroy. This package does not define the CDK sticky styler. That cleanup was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The peer StickyStyler returns from the inactive column path before enqueueing a replay, and disconnects the observer on destroy. The packed and raw tables register zero resize targets in their initially inactive state. Each active table observes size changes and disconnects its own observer once after the host removes it.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -53200,7 +53220,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "ec7d999cfe57beaa14d195e613e027d18a978d7bd037268808e860cb30431bdc",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "ec7d999cfe57beaa14d195e613e027d18a978d7bd037268808e860cb30431bdc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer StickyStyler returns from the inactive column path before enqueueing a replay, and disconnects the observer on destroy. The packed and raw tables register zero resize targets in their initially inactive state. Each active table observes size changes and disconnects its own observer once after the host removes it.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/skip-unneeded-observers-and-disconnect"
+        }
+      }
     },
     {
       "sha": "643484111146cdbc5dec10605e944d189300281e",

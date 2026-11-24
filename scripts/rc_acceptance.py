@@ -592,6 +592,22 @@ def validate_tree_roving_focus_outputs(snapshot, root, run_path, run, report, bi
     )
 
 
+TABLE_STICKY_LAYOUT_SHAS = frozenset({
+    "f1c417353964c6bb7f22cee4376595931615de5d",
+    "bf94082f818eae53a75d5aaa319a03e7e55d5d4a",
+})
+
+
+def validate_table_sticky_layout_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Table sticky layout", stage="table-sticky-layout", proof_kind="main-table-sticky-layout-native",
+        subject_shas=TABLE_STICKY_LAYOUT_SHAS, checker="scripts/upstream-table-sticky-layout-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json",
+        staged_count=5, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
 TABLE_LOADED_FILES = frozenset({
     'scripts/browser-evidence-paths.mjs',
     'scripts/packed-consumer-evidence.mjs',
@@ -1031,6 +1047,8 @@ def evaluate_run(
                 captured = validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_tree_roving_focus_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_table_sticky_layout_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
             require(type(actual_exit) is int and actual_exit == 0, f"{cid}: child failed or was not invoked (exit={actual_exit})")
             report_path = run_path.parent / report_rel

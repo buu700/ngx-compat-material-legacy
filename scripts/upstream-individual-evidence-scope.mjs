@@ -87,6 +87,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "main-key-manager-signals-native",
   "main-focus-traps-native",
   "main-tree-roving-focus-native",
+  "main-table-sticky-layout-native",
   "main-window-table-ssr-inherited",
   "native-required-individual-tab-completion",
   "owned-source-and-executed-lifecycle-protocol",

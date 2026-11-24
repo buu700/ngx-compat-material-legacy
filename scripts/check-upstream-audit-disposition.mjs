@@ -46,6 +46,7 @@ import {tableCellRolesOutputs} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsOutputs} from './upstream-key-manager-signals-evidence.mjs';
 import {focusTrapsOutputs} from './upstream-focus-traps-evidence.mjs';
 import {treeFocusOutputs} from './upstream-tree-roving-focus-evidence.mjs';
+import {tableStickyOutputs} from './upstream-table-sticky-layout-evidence.mjs';
 import {readEvidenceMember} from './upstream-packed-run-evidence.mjs';
 import {requiresRulesJsBuild,rulesJsBuildEntryEvidenceOk,rulesJsBuildOriginalPatch} from './upstream-rules-js-build-admission.mjs';
 import {
@@ -814,6 +815,7 @@ function writeAcceptance(request) {
     ...keyManagerSignalsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...focusTrapsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...treeFocusOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...tableStickyOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
   ];
   for (const item of liveOutputs) {
