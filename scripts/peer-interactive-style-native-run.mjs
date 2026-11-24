@@ -118,6 +118,11 @@ try {
     keep(mode + '/index.html',`<!doctype html><html data-mode="${mode}"><head>
   <meta charset="utf-8"><style>*{border:0 solid} #current-option{cursor:crosshair}</style>
   <link rel="stylesheet" href="/peer.css"><link rel="stylesheet" href="/legacy.css">
+  <script>
+    window.fixturePageErrors = [];
+    addEventListener('error', event => window.fixturePageErrors.push(event.message || 'Resource failed: ' + event.target.src), true);
+    addEventListener('unhandledrejection', event => window.fixturePageErrors.push(String(event.reason)));
+  </script>
   </head><body><style-probes></style-probes><script src="/app.js"></script></body></html>`);
     const observation = await withChromium(join(stage,mode), cdp=>{
       assert.equal(cdp.browser,profile.browser_product);

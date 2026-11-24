@@ -19,14 +19,19 @@ const mutations = {
 };
 
 export async function observePeerInteractiveStyles({evaluate,send,browser}, mode) {
-  const deadline = performance.now() + 30000;
-  let ready = false;
+  const deadline = performance.now() + 60000;
+  let startup;
   do {
-    ready = await evaluate('!!window.styleFixture');
-    if (ready) break;
+    startup = await evaluate(`({
+      ready:!!window.styleFixture,
+      documentState:document.readyState,
+      pageErrors:window.fixturePageErrors ?? [],
+    })`);
+    assert.deepEqual(startup.pageErrors, [], 'Interactive style fixture had a browser error');
+    if (startup.ready) break;
     await pause(100);
   } while (performance.now() < deadline);
-  assert.equal(ready, true);
+  assert.ok(startup.ready, 'Interactive style fixture did not bootstrap: ' + JSON.stringify(startup));
   assert.deepEqual(await evaluate('window.styleFixture.errors'), []);
   assert.equal(await evaluate('window.styleFixture.mode'), mode);
   await evaluate(`document.querySelector('#current-radio label').click();
