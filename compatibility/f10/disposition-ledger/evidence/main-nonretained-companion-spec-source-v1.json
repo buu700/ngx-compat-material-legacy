@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "main-nonretained-companion-spec-source-scope",
+  "current_source": "e3554b217a43666fe6a8124c1f4e825b7ee9e361",
+  "status": "reviewed",
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "58a30cfa4627a9e4875304aa2116654c08382a0b",
+      "subject": "test(material/bottom-sheet): fix broken tests (#29213)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete bottom-sheet spec changes how focus and restoration cases wait for work, replacing microtask flushing with timer flushing and adding fixture renders. Material supplies current bottom-sheet runtime. The add-on exports historical bottom-sheet Sass and retains separate legacy dialog focus tests. The historical roster contains no bottom-sheet fixture to update.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "58a30cfa4627a9e4875304aa2116654c08382a0b",
+        "parent": "e7312037f75dad5482b06868542ec2a715c116fc",
+        "paths": [
+          "src/material/bottom-sheet/bottom-sheet.spec.ts"
+        ],
+        "patch_sha256": "00b818711d361d7b4208659627c0b0bf921e12026753c5cea61696c857d492f6",
+        "patch_bytes": 3222
+      },
+      "diff": "diff --git a/src/material/bottom-sheet/bottom-sheet.spec.ts b/src/material/bottom-sheet/bottom-sheet.spec.ts\nindex 7fdabe91fe22ec89bf4dc1bf22b40ffa3ea8295c..5fe16b33781b7032aa98ed1465237071102a0f08 100644\n--- a/src/material/bottom-sheet/bottom-sheet.spec.ts\n+++ b/src/material/bottom-sheet/bottom-sheet.spec.ts\n@@ -609,7 +609,8 @@ describe('MatBottomSheet', () => {\n       });\n \n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n \n       expect(document.activeElement!.tagName)\n         .withContext('Expected bottom sheet container to be focused.')\n@@ -658,7 +659,8 @@ describe('MatBottomSheet', () => {\n         });\n \n         viewContainerFixture.detectChanges();\n-        flushMicrotasks();\n+        flush();\n+        viewContainerFixture.detectChanges();\n \n         let container = overlayContainerElement.querySelector(\n           '.mat-bottom-sheet-container',\n@@ -679,7 +681,8 @@ describe('MatBottomSheet', () => {\n         });\n \n         viewContainerFixture.detectChanges();\n-        flushMicrotasks();\n+        flush();\n+        viewContainerFixture.detectChanges();\n \n         let firstHeader = overlayContainerElement.querySelector(\n           'h1[tabindex=\"-1\"]',\n@@ -701,7 +704,8 @@ describe('MatBottomSheet', () => {\n         });\n \n         viewContainerFixture.detectChanges();\n-        flushMicrotasks();\n+        flush();\n+        viewContainerFixture.detectChanges();\n \n         let firstParagraph = overlayContainerElement.querySelector(\n           'p[tabindex=\"-1\"]',\n@@ -721,9 +725,10 @@ describe('MatBottomSheet', () => {\n \n       const bottomSheetRef = bottomSheet.open(PizzaMsg, {viewContainerRef: testViewContainerRef});\n \n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n+      flush();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n \n       expect(document.activeElement!.id).not.toBe(\n         'bottom-sheet-trigger',\n@@ -736,7 +741,7 @@ describe('MatBottomSheet', () => {\n         'Expcted the focus not to have changed before the animation finishes.',\n       );\n \n-      flushMicrotasks();\n+      flush();\n       viewContainerFixture.detectChanges();\n       tick(500);\n \n@@ -758,9 +763,10 @@ describe('MatBottomSheet', () => {\n         restoreFocus: false,\n       });\n \n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n+      flush();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n \n       expect(document.activeElement!.id).not.toBe(\n         'bottom-sheet-trigger',\n@@ -773,7 +779,7 @@ describe('MatBottomSheet', () => {\n         'Expcted the focus not to have changed before the animation finishes.',\n       );\n \n-      flushMicrotasks();\n+      flush();\n       viewContainerFixture.detectChanges();\n       tick(500);\n \n@@ -798,9 +804,10 @@ describe('MatBottomSheet', () => {\n \n       const bottomSheetRef = bottomSheet.open(PizzaMsg, {viewContainerRef: testViewContainerRef});\n \n-      flushMicrotasks();\n+      flush();\n+      viewContainerFixture.detectChanges();\n+      flush();\n       viewContainerFixture.detectChanges();\n-      flushMicrotasks();\n \n       expect(document.activeElement!.id).not.toBe(\n         'bottom-sheet-trigger',\n",
+      "diff_sha256": "1a89ce5a1530eb5da589ca0244c5a3a0c42827b0255ed89c902abd210ecfd5a4",
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "bytes": 14151,
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bottom-sheet/_bottom-sheet-theme.scss",
+            "bytes": 2662,
+            "sha256": "aeb42e3336cc18305160180a602c5ce50e92135d42d08444fc133b9c4647255b"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "bytes": 100736,
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "1a89ce5a1530eb5da589ca0244c5a3a0c42827b0255ed89c902abd210ecfd5a4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete bottom-sheet spec changes how focus and restoration cases wait for work, replacing microtask flushing with timer flushing and adding fixture renders. Material supplies current bottom-sheet runtime. The add-on exports historical bottom-sheet Sass and retains separate legacy dialog focus tests. The historical roster contains no bottom-sheet fixture to update."
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-stability-chip-context-58a30cfa4627a9e4875304aa2116654c08382a0b.json",
+        "bytes": 25546,
+        "sha256": "8ca31d5010a2fdc81c0b78639f11750f3f1977672a0efbe8373accc8add47b4b"
+      },
+      "previous_decision": "The complete nine-hunk bottom-sheet patch changes only focus-test synchronization: twelve flushMicrotasks calls become timer flush calls, with seven added render passes. All55 case names and88 assertion statements remain exact. These are executable timing changes in open/default focus, heading/selector focus and close/restoration cases, not type-only cleanup. The complete owned source population defines no MatBottomSheet or MatLegacyBottomSheet runtime class; ordinary bottom-sheet behavior belongs to the stable public current peer, while the add-on owns historical bottom-sheet Sass. Do not copy upstream private tests into owned dialog or fork the ordinary component. This excludes the private test patch only and does not qualify public peer focus restoration, delegated behavior or bottom-sheet Sass coexistence.",
+      "exact_original_paths_in_retained_roster": [],
+      "candidate_same_basename_matches": [],
+      "private_fixture_markers": [
+        "bottom-sheet-trigger",
+        "class MatLegacyBottomSheet",
+        "class MatBottomSheet"
+      ],
+      "candidate_sources_with_private_fixture_markers": []
+    },
+    {
+      "sha": "da8b1f9aacd826060372d46e528658cc789122c6",
+      "subject": "test(material/slider): Ensure tick marks are rendered correctly (#30317)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete current slider spec adds three cases for individual MDC tick nodes, including counts after changing min, max and step and their spacing in a 300 px track. The retained slider uses tickInterval and a styled historical tick track, with existing tests for that geometry and configuration. Keep those assertions on the legacy track.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "da8b1f9aacd826060372d46e528658cc789122c6",
+        "parent": "0eb901277742e23a0528342252051b8e007a7615",
+        "paths": [
+          "src/material/slider/slider.spec.ts"
+        ],
+        "patch_sha256": "0d52a83ff14bfddcbded7893200618dfc3d538ecefce5774914b40b58224c1c9",
+        "patch_bytes": 3413
+      },
+      "diff": "diff --git a/src/material/slider/slider.spec.ts b/src/material/slider/slider.spec.ts\nindex 83ca57e1e00e7644a1c279da21e08556b3cdcffd..fcaf3ff235bb9200b9178fe904f7abc9d87e350b 100644\n--- a/src/material/slider/slider.spec.ts\n+++ b/src/material/slider/slider.spec.ts\n@@ -1544,6 +1544,75 @@ describe('MatSlider', () => {\n       expect(endInput.value).toBe(80);\n     }));\n   });\n+\n+  describe('slider with tick marks', () => {\n+    let fixture: ComponentFixture<SliderWithTickMarks>;\n+    let slider: MatSlider;\n+    let sliderEl: HTMLElement;\n+\n+    function getTickMarkEls() {\n+      const activeClass = '.mdc-slider__tick-mark--active';\n+      const inactiveClass = '.mdc-slider__tick-mark--inactive';\n+      const active = sliderEl.querySelectorAll(activeClass);\n+      const inactive = sliderEl.querySelectorAll(inactiveClass);\n+      const ticks = sliderEl.querySelectorAll(`${activeClass},${inactiveClass}`);\n+      return {ticks, active, inactive};\n+    }\n+\n+    beforeEach(waitForAsync(() => {\n+      fixture = createComponent(SliderWithTickMarks);\n+      fixture.detectChanges();\n+      const sliderDebugElement = fixture.debugElement.query(By.directive(MatSlider));\n+      slider = sliderDebugElement.componentInstance;\n+      sliderEl = sliderDebugElement.nativeElement;\n+    }));\n+\n+    it('should have tick marks', () => {\n+      expect(slider._tickMarks.length).toBeTruthy();\n+    });\n+\n+    it('should have the correct number of ticks', () => {\n+      expect(slider._tickMarks.length).toBe(101);\n+\n+      slider.max = 10;\n+      expect(slider._tickMarks.length).toBe(11);\n+\n+      slider.step = 2;\n+      expect(slider._tickMarks.length).toBe(6);\n+\n+      slider.min = 8;\n+      expect(slider._tickMarks.length).toBe(2);\n+    });\n+\n+    it('should position the tick marks correctly', () => {\n+      const {ticks} = getTickMarkEls();\n+\n+      // 2.94 because the slider is 300px, there is 3px padding\n+      // on each side of the tick mark track, and there are 100\n+      // spaces between the 101 ticks. So the math is:\n+      // (300 - 6) / 100 = 2.94\n+      const spacing = 2.94;\n+      const delta = 0.1; // Floating point imprecision\n+\n+      let x = 18; // Where the first tick happens to start at.\n+\n+      for (let i = 0; i < ticks.length; i++) {\n+        const tickX = ticks[i].getBoundingClientRect().x;\n+        expect(tickX).toBeGreaterThan(x - delta);\n+        expect(tickX).toBeLessThan(x + delta);\n+        x = tickX + spacing;\n+      }\n+    });\n+\n+    // TODO(wagnermaciel): Add this test once this is fixed.\n+    // it('should render the correct number of active & inactive ticks', () => {});\n+\n+    // TODO(wagnermaciel): Add this test once this is fixed.\n+    // it('should position the tick marks correctly with a misaligned step', () => {});\n+\n+    // TODO(wagnermaciel): Add this test once this is fixed.\n+    // it('should position the tick marks correctly with a misaligned step (rtl)', () => {});\n+  });\n });\n \n const SLIDER_STYLES = ['.mat-mdc-slider { width: 300px; }'];\n@@ -1835,6 +1904,19 @@ class RangeSliderWithTwoWayBinding {\n   endValue = 100;\n }\n \n+@Component({\n+  template: `\n+  <mat-slider [showTickMarks]=\"true\">\n+    <input matSliderThumb>\n+  </mat-slider>\n+  `,\n+  styles: SLIDER_STYLES,\n+  standalone: false,\n+})\n+class SliderWithTickMarks {\n+  @ViewChild(MatSlider) slider: MatSlider;\n+}\n+\n /** Clicks on the MatSlider at the coordinates corresponding to the given value. */\n function setValueByClick(\n   slider: MatSlider,\n",
+      "diff_sha256": "81496893823fd0473c51ae4f1da377bb96ef2f26229313aee6c31bcd184370cd",
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.html",
+            "bytes": 741,
+            "sha256": "0fd4bd35f3365e7c3eb57802e1841bd78025629d49d9725bc6bf3aa79455a5c3"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "bytes": 36289,
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.spec.ts",
+            "bytes": 64223,
+            "sha256": "034c2e3ec36a20574137ddc379bb22a8318739b1474c6ccc581d11473bf02407"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "81496893823fd0473c51ae4f1da377bb96ef2f26229313aee6c31bcd184370cd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete current slider spec adds three cases for individual MDC tick nodes, including counts after changing min, max and step and their spacing in a 300 px track. The retained slider uses tickInterval and a styled historical tick track, with existing tests for that geometry and configuration. Keep those assertions on the legacy track."
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-stability-chip-context-da8b1f9aacd826060372d46e528658cc789122c6.json",
+        "bytes": 22890,
+        "sha256": "f7e32951e9e3a0595bca34bdf30b9f568e13b48f8aa11382da5f7669a75270d9"
+      },
+      "previous_decision": "The complete modern slider patch adds three live tick cases and one SliderWithTickMarks fixture, with no production changes. The tests inspect private _tickMarks counts, active/inactive MDC tick elements and the modern300px track with3px padding; three commented TODOs are not tests. The owned legacy slider exposes tickInterval and renders a historical gradient through .mat-slider-ticks, not one DOM element per tick or an input matSliderThumb. Its auto/set/reset interval cases and three complete tick style/calculation methods remain identical to the authenticated tagged methods. Keep the historical API, DOM and CSS/SCSS; the modern101-element geometry is not its oracle. Actual legacy rendering and supported peer/browser execution remain required.",
+      "exact_original_paths_in_retained_roster": [],
+      "candidate_same_basename_matches": [
+        "projects/ngx-material-legacy/legacy-slider/slider.spec.ts"
+      ],
+      "private_fixture_markers": [
+        "SliderWithTickMarks",
+        "mdc-slider__tick-mark--active"
+      ],
+      "candidate_sources_with_private_fixture_markers": []
+    },
+    {
+      "sha": "b382b60f58db8357bf93f3f45e78cdfa3c5f28d9",
+      "subject": "test(material/icon): account for API changes",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete icon spec moves its private HTTP mock setup to provideHttpClientTesting and removes one missing-provider error case. The retained chip harness fixtures consume the public icon module and icon harness. There is no retained icon registry spec or associated fixture to change. Runtime icon and HTTP error behavior remain peer responsibilities.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "b382b60f58db8357bf93f3f45e78cdfa3c5f28d9",
+        "parent": "0efe87f9ade6a84e5d00532eca9634de5b1ca002",
+        "paths": [
+          "src/material/icon/icon.spec.ts"
+        ],
+        "patch_sha256": "cc94b9fdb71ef2297966f80697abe1fac812bd1e8c064e3c672ed18d03424ad8",
+        "patch_bytes": 5576
+      },
+      "diff": "diff --git a/src/material/icon/icon.spec.ts b/src/material/icon/icon.spec.ts\nindex 9f2ac51ea8e8b72c3cf294d39d321aed2799dbff..c90c6dfdf25c6f9492dfef985db3f3082702e245 100644\n--- a/src/material/icon/icon.spec.ts\n+++ b/src/material/icon/icon.spec.ts\n@@ -1,6 +1,5 @@\n-import {wrappedErrorMessage} from '@angular/cdk/testing/private';\n import {\n-  HttpClientTestingModule,\n+  provideHttpClientTesting,\n   HttpTestingController,\n   TestRequest,\n } from '@angular/common/http/testing';\n@@ -9,7 +8,7 @@ import {TestBed, fakeAsync, tick, waitForAsync} from '@angular/core/testing';\n import {DomSanitizer, SafeHtml, SafeResourceUrl} from '@angular/platform-browser';\n import {FAKE_SVGS} from './fake-svgs';\n import {MatIcon} from './icon';\n-import {MatIconRegistry, getMatIconNoHttpProviderError} from './icon-registry';\n+import {MatIconRegistry} from './icon-registry';\n import {MAT_ICON_DEFAULT_OPTIONS, MAT_ICON_LOCATION, MatIconModule} from './index';\n \n /** Returns the CSS classes assigned to an element as a sorted array. */\n@@ -65,7 +64,6 @@ describe('MatIcon', () => {\n \n     TestBed.configureTestingModule({\n       imports: [\n-        HttpClientTestingModule,\n         MatIconModule,\n         IconWithColor,\n         IconWithLigature,\n@@ -80,6 +78,7 @@ describe('MatIcon', () => {\n         BlankIcon,\n       ],\n       providers: [\n+        provideHttpClientTesting(),\n         {\n           provide: MAT_ICON_LOCATION,\n           useValue: {getPathname: () => fakePath},\n@@ -1358,38 +1357,6 @@ describe('MatIcon', () => {\n   }\n });\n \n-describe('MatIcon without HttpClientModule', () => {\n-  let iconRegistry: MatIconRegistry;\n-  let sanitizer: DomSanitizer;\n-\n-  @Component({\n-    template: `<mat-icon [svgIcon]=\"iconName\"></mat-icon>`,\n-    imports: [MatIcon],\n-  })\n-  class IconFromSvgName {\n-    iconName: string | undefined = '';\n-  }\n-\n-  beforeEach(waitForAsync(() => {\n-    iconRegistry = TestBed.inject(MatIconRegistry);\n-    sanitizer = TestBed.inject(DomSanitizer);\n-  }));\n-\n-  it('should throw an error when trying to load a remote icon', () => {\n-    const expectedError = wrappedErrorMessage(getMatIconNoHttpProviderError());\n-\n-    expect(() => {\n-      iconRegistry.addSvgIcon('fido', sanitizer.bypassSecurityTrustResourceUrl('dog.svg'));\n-\n-      const fixture = TestBed.createComponent(IconFromSvgName);\n-\n-      fixture.componentInstance.iconName = 'fido';\n-      fixture.changeDetectorRef.markForCheck();\n-      fixture.detectChanges();\n-    }).toThrowError(expectedError);\n-  });\n-});\n-\n describe('MatIcon with default options', () => {\n   it('should be able to configure color globally', fakeAsync(() => {\n     const fixture = createComponent(IconWithLigature, [\n@@ -1457,7 +1424,7 @@ describe('MatIcon with default options', () => {\n \n @Component({\n   template: `<mat-icon>{{iconName}}</mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithLigature {\n   iconName = '';\n@@ -1465,7 +1432,7 @@ class IconWithLigature {\n \n @Component({\n   template: `<mat-icon [fontIcon]=\"iconName\"></mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithLigatureByAttribute {\n   iconName = '';\n@@ -1473,7 +1440,7 @@ class IconWithLigatureByAttribute {\n \n @Component({\n   template: `<mat-icon [color]=\"iconColor\">{{iconName}}</mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithColor {\n   iconName = '';\n@@ -1482,7 +1449,7 @@ class IconWithColor {\n \n @Component({\n   template: `<mat-icon [fontSet]=\"fontSet\" [fontIcon]=\"fontIcon\"></mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithCustomFontCss {\n   fontSet = '';\n@@ -1491,7 +1458,7 @@ class IconWithCustomFontCss {\n \n @Component({\n   template: `<mat-icon [svgIcon]=\"iconName\"></mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconFromSvgName {\n   iconName: string | undefined = '';\n@@ -1499,13 +1466,13 @@ class IconFromSvgName {\n \n @Component({\n   template: '<mat-icon aria-hidden=\"false\">face</mat-icon>',\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithAriaHiddenFalse {}\n \n @Component({\n   template: `@if (showIcon) {<mat-icon [svgIcon]=\"iconName\">{{iconName}}</mat-icon>}`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithBindingAndNgIf {\n   iconName = 'fluffy';\n@@ -1514,7 +1481,7 @@ class IconWithBindingAndNgIf {\n \n @Component({\n   template: `<mat-icon [inline]=\"inline\">{{iconName}}</mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class InlineIcon {\n   inline = false;\n@@ -1522,7 +1489,7 @@ class InlineIcon {\n \n @Component({\n   template: `<mat-icon [svgIcon]=\"iconName\"><div>Hello</div></mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class SvgIconWithUserContent {\n   iconName: string | undefined = '';\n@@ -1530,7 +1497,7 @@ class SvgIconWithUserContent {\n \n @Component({\n   template: '<mat-icon [svgIcon]=\"iconName\">house</mat-icon>',\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class IconWithLigatureAndSvgBinding {\n   iconName: string | undefined;\n@@ -1538,7 +1505,7 @@ class IconWithLigatureAndSvgBinding {\n \n @Component({\n   template: `<mat-icon></mat-icon>`,\n-  imports: [HttpClientTestingModule, MatIconModule],\n+  imports: [MatIconModule],\n })\n class BlankIcon {\n   @ViewChild(MatIcon) icon: MatIcon;\n",
+      "diff_sha256": "2b797f2bdc1267361d19dfa3cd07fb996e7a42858b1aedb4887ef1c9e743a372",
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-list-harness.spec.ts",
+            "bytes": 956,
+            "sha256": "167fc9336006c449744495f8b63214da56ae0bd64d269cdbb6c7dc0cc4ed3bf3"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts",
+            "bytes": 12897,
+            "sha256": "79f91af902e493a4a3e1e1bbe8b77663fcab60995fe867d2bab1e810273db27d"
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/icon/_icon-theme.scss",
+            "bytes": 1922,
+            "sha256": "300eeb984267971f75889443333e5907bccdd9e715c99ab530d2617991c34bc7"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "2b797f2bdc1267361d19dfa3cd07fb996e7a42858b1aedb4887ef1c9e743a372",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete icon spec moves its private HTTP mock setup to provideHttpClientTesting and removes one missing-provider error case. The retained chip harness fixtures consume the public icon module and icon harness. There is no retained icon registry spec or associated fixture to change. Runtime icon and HTTP error behavior remain peer responsibilities."
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/spec-peer-test-b382b60f58db8357bf93f3f45e78cdfa3c5f28d9.json",
+        "bytes": 22690,
+        "sha256": "30ca59ca023f2f16c246daf041f6cbc7ebd527f84a727e73f25aa137e00582b2"
+      },
+      "previous_decision": "The complete fifteen-hunk icon patch migrates private HTTP test setup from HttpClientTestingModule imports to provideHttpClientTesting and deletes the missing-HTTP-provider error regression plus its nested SVG fixture. It also removes private error helper imports; it is not just an API spelling cleanup or an icon implementation fix. The add-on uses public MatIconModule/MatIconHarness in its retained chip/button harness fixtures and owns icon Sass, but defines no MatIcon or MatIconRegistry fork and does not import this upstream private spec. Keep those public dependencies and Sass/native obligations. Do not transplant the removed error assertion, modern HTTP fixture/provider assumptions or private helper. No HTTP/provider error-contract, constructor, SVG trust behavior or inherited peer fix is approved by this source exclusion.",
+      "exact_original_paths_in_retained_roster": [],
+      "candidate_same_basename_matches": [],
+      "private_fixture_markers": [
+        "IconFromSvgName",
+        "IconWithLigature",
+        "getMatIconNoHttpProviderError"
+      ],
+      "candidate_sources_with_private_fixture_markers": []
+    },
+    {
+      "sha": "72fb9d2d47d52a570a1d81c287244a52e53a5b93",
+      "subject": "refactor(cdk/layout): switch tests away from fakeAsync (#33446)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete CDK breakpoint spec replaces fake timers with a 20 ms wait where observable delivery is asynchronous and removes unnecessary flushing from synchronous cases. Owned autocomplete, Tooltip and snack-bar code use the public BreakpointObserver. The retained autocomplete tests inject their own observer for overlay behavior. Current selection contains no private breakpoint suite whose scheduling would change.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "original": {
+        "commit": "72fb9d2d47d52a570a1d81c287244a52e53a5b93",
+        "parent": "bc14d8eeb2826f04b0fdbaf16fb0ca2b97e5e787",
+        "paths": [
+          "src/cdk/layout/breakpoints-observer.spec.ts"
+        ],
+        "patch_sha256": "664e4db55a9a3296ecc9372df1f580d68f7a90293bf28457fb50adb7cf71bbbb",
+        "patch_bytes": 7432
+      },
+      "diff": "diff --git a/src/cdk/layout/breakpoints-observer.spec.ts b/src/cdk/layout/breakpoints-observer.spec.ts\nindex 04d33a71df12abfb0c0136177cf04d0058191336..152dcbf043122d400d744e3ef1083926423c2e65 100644\n--- a/src/cdk/layout/breakpoints-observer.spec.ts\n+++ b/src/cdk/layout/breakpoints-observer.spec.ts\n@@ -8,33 +8,38 @@\n \n import {BreakpointObserver, BreakpointState} from './breakpoints-observer';\n import {MediaMatcher} from './media-matcher';\n-import {fakeAsync, TestBed, flush, tick} from '@angular/core/testing';\n+import {TestBed} from '@angular/core/testing';\n import {Service} from '@angular/core';\n import {Subscription} from 'rxjs';\n import {skip, take} from 'rxjs/operators';\n \n describe('BreakpointObserver', () => {\n+  const debounceTime = 20;\n   let breakpointObserver: BreakpointObserver;\n   let mediaMatcher: FakeMediaMatcher;\n \n-  beforeEach(fakeAsync(() => {\n+  beforeEach(() => {\n     TestBed.configureTestingModule({\n       providers: [{provide: MediaMatcher, useClass: FakeMediaMatcher}],\n     });\n     breakpointObserver = TestBed.inject(BreakpointObserver);\n     mediaMatcher = TestBed.inject(MediaMatcher) as unknown as FakeMediaMatcher;\n-  }));\n+  });\n \n   afterEach(() => {\n     mediaMatcher.clear();\n   });\n \n-  it('retrieves the whether a query is currently matched', fakeAsync(() => {\n+  function wait(milliseconds: number) {\n+    return new Promise(resolve => setTimeout(resolve, milliseconds));\n+  }\n+\n+  it('retrieves the whether a query is currently matched', () => {\n     const query = 'everything starts as true in the FakeMediaMatcher';\n     expect(breakpointObserver.isMatched(query)).toBeTruthy();\n-  }));\n+  });\n \n-  it('reuses the same MediaQueryList for matching queries', fakeAsync(() => {\n+  it('reuses the same MediaQueryList for matching queries', () => {\n     expect(mediaMatcher.queryCount).toBe(0);\n     breakpointObserver.observe('query1');\n     expect(mediaMatcher.queryCount).toBe(1);\n@@ -44,9 +49,9 @@ describe('BreakpointObserver', () => {\n     expect(mediaMatcher.queryCount).toBe(2);\n     breakpointObserver.observe('query1');\n     expect(mediaMatcher.queryCount).toBe(2);\n-  }));\n+  });\n \n-  it('splits combined query strings into individual matchMedia listeners', fakeAsync(() => {\n+  it('splits combined query strings into individual matchMedia listeners', () => {\n     expect(mediaMatcher.queryCount).toBe(0);\n     breakpointObserver.observe('query1, query2');\n     expect(mediaMatcher.queryCount).toBe(2);\n@@ -54,46 +59,44 @@ describe('BreakpointObserver', () => {\n     expect(mediaMatcher.queryCount).toBe(2);\n     breakpointObserver.observe('query2, query3');\n     expect(mediaMatcher.queryCount).toBe(3);\n-  }));\n+  });\n \n-  it('accepts an array of queries', fakeAsync(() => {\n+  it('accepts an array of queries', () => {\n     const queries = ['1 query', '2 query', 'red query', 'blue query'];\n     breakpointObserver.observe(queries);\n     expect(mediaMatcher.queryCount).toBe(queries.length);\n-  }));\n+  });\n \n-  it('completes all events when the breakpoint manager is destroyed', fakeAsync(() => {\n+  it('completes all events when the breakpoint manager is destroyed', () => {\n     const firstTest = jasmine.createSpy('test1');\n     breakpointObserver.observe('test1').subscribe({complete: firstTest});\n     const secondTest = jasmine.createSpy('test2');\n     breakpointObserver.observe('test2').subscribe({complete: secondTest});\n \n-    flush();\n     expect(firstTest).not.toHaveBeenCalled();\n     expect(secondTest).not.toHaveBeenCalled();\n \n     breakpointObserver.ngOnDestroy();\n-    flush();\n \n     expect(firstTest).toHaveBeenCalled();\n     expect(secondTest).toHaveBeenCalled();\n-  }));\n+  });\n \n-  it('emits an event on the observable when values change', fakeAsync(() => {\n+  it('emits an event on the observable when values change', async () => {\n     const query = '(width: 999px)';\n     let queryMatchState = false;\n     breakpointObserver.observe(query).subscribe((state: BreakpointState) => {\n       queryMatchState = state.matches;\n     });\n \n-    tick();\n+    await wait(debounceTime);\n     expect(queryMatchState).toBeTruthy();\n     mediaMatcher.setMatchesQuery(query, false);\n-    tick();\n+    await wait(debounceTime);\n     expect(queryMatchState).toBeFalsy();\n-  }));\n+  });\n \n-  it('emits an event on the observable with the matching state of all queries provided', fakeAsync(() => {\n+  it('emits an event on the observable with the matching state of all queries provided', async () => {\n     const queryOne = '(width: 999px)';\n     const queryTwo = '(width: 700px)';\n     let state: BreakpointState = {matches: false, breakpoints: {}};\n@@ -104,32 +107,31 @@ describe('BreakpointObserver', () => {\n \n     mediaMatcher.setMatchesQuery(queryOne, false);\n     mediaMatcher.setMatchesQuery(queryTwo, false);\n-    tick();\n+    await wait(debounceTime);\n     expect(state.breakpoints).toEqual({[queryOne]: false, [queryTwo]: false});\n \n     mediaMatcher.setMatchesQuery(queryOne, true);\n     mediaMatcher.setMatchesQuery(queryTwo, false);\n-    tick();\n+    await wait(debounceTime);\n     expect(state.breakpoints).toEqual({[queryOne]: true, [queryTwo]: false});\n-  }));\n+  });\n \n-  it('emits a true matches state when the query is matched', fakeAsync(() => {\n+  it('emits a true matches state when the query is matched', () => {\n     const query = '(width: 999px)';\n     breakpointObserver.observe(query).subscribe();\n     mediaMatcher.setMatchesQuery(query, true);\n-    tick();\n     expect(breakpointObserver.isMatched(query)).toBeTruthy();\n-  }));\n+  });\n \n-  it('emits a false matches state when the query is not matched', fakeAsync(() => {\n+  it('emits a false matches state when the query is not matched', async () => {\n     const query = '(width: 999px)';\n     breakpointObserver.observe(query).subscribe();\n     mediaMatcher.setMatchesQuery(query, false);\n-    tick();\n+    await wait(debounceTime);\n     expect(breakpointObserver.isMatched(query)).toBeFalsy();\n-  }));\n+  });\n \n-  it('emits one event when multiple queries change', fakeAsync(() => {\n+  it('emits one event when multiple queries change', async () => {\n     const observer = jasmine.createSpy('observer');\n     const queryOne = '(width: 700px)';\n     const queryTwo = '(width: 999px)';\n@@ -138,11 +140,11 @@ describe('BreakpointObserver', () => {\n     mediaMatcher.setMatchesQuery(queryOne, false);\n     mediaMatcher.setMatchesQuery(queryTwo, false);\n \n-    tick();\n+    await wait(debounceTime);\n     expect(observer).toHaveBeenCalledTimes(1);\n-  }));\n+  });\n \n-  it('should not complete other subscribers when preceding subscriber completes', fakeAsync(() => {\n+  it('should not complete other subscribers when preceding subscriber completes', async () => {\n     const queryOne = '(width: 700px)';\n     const queryTwo = '(width: 999px)';\n     const breakpoint = breakpointObserver.observe([queryOne, queryTwo]).pipe(skip(1));\n@@ -156,19 +158,19 @@ describe('BreakpointObserver', () => {\n \n     mediaMatcher.setMatchesQuery(queryOne, true);\n     mediaMatcher.setMatchesQuery(queryTwo, false);\n-    tick();\n+    await wait(debounceTime);\n \n     expect(emittedValues).toEqual([1, 2, 3, 4]);\n     emittedValues = [];\n \n     mediaMatcher.setMatchesQuery(queryOne, false);\n     mediaMatcher.setMatchesQuery(queryTwo, true);\n-    tick();\n+    await wait(debounceTime);\n \n     expect(emittedValues).toEqual([1, 3, 4]);\n \n     subscriptions.forEach(subscription => subscription.unsubscribe());\n-  }));\n+  });\n });\n \n export class FakeMediaQueryList {\n",
+      "diff_sha256": "a28be9ab796b1f4457fb99df3df9cf93b951f40c16150c99e42339919c524f3d",
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "bytes": 168129,
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "bytes": 35876,
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "bytes": 11168,
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "a28be9ab796b1f4457fb99df3df9cf93b951f40c16150c99e42339919c524f3d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete CDK breakpoint spec replaces fake timers with a 20 ms wait where observable delivery is asynchronous and removes unnecessary flushing from synchronous cases. Owned autocomplete, Tooltip and snack-bar code use the public BreakpointObserver. The retained autocomplete tests inject their own observer for overlay behavior. Current selection contains no private breakpoint suite whose scheduling would change."
+      },
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json",
+        "bytes": 66410,
+        "sha256": "d10ac42ea63d334083789f91c812cc44b21be16c7df13d20e8879827f7efcf98"
+      },
+      "previous_decision": "The upstream private BreakpointObserver tests replace timer simulation with an exact real delay and retain the paired observable assertions, query identities and fake media fixtures. The current Tooltip, Autocomplete and SnackBar continue to use public BreakpointObserver with their original handset queries. The private scheduling changes do not port into the owned runner.",
+      "exact_original_paths_in_retained_roster": [],
+      "candidate_same_basename_matches": [],
+      "private_fixture_markers": [
+        "class FakeMediaMatcher",
+        "retrieves the whether a query is currently matched"
+      ],
+      "candidate_sources_with_private_fixture_markers": []
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}

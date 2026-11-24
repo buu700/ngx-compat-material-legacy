@@ -77343,13 +77343,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(material/bottom-sheet): fix broken tests (#29213)",
       "final_disposition": "not-applicable",
-      "reason": "The complete nine-hunk bottom-sheet patch changes only focus-test synchronization: twelve flushMicrotasks calls become timer flush calls, with seven added render passes. All55 case names and88 assertion statements remain exact. These are executable timing changes in open/default focus, heading/selector focus and close/restoration cases, not type-only cleanup. The complete owned source population defines no MatBottomSheet or MatLegacyBottomSheet runtime class; ordinary bottom-sheet behavior belongs to the stable public current peer, while the add-on owns historical bottom-sheet Sass. Do not copy upstream private tests into owned dialog or fork the ordinary component. This excludes the private test patch only and does not qualify public peer focus restoration, delegated behavior or bottom-sheet Sass coexistence.",
-      "read_note_disposition": "individual complete-original source conclusion only; actual runtime and release gates separate",
+      "reason": "The complete bottom-sheet spec changes how focus and restoration cases wait for work, replacing microtask flushing with timer flushing and adding fixture renders. Material supplies current bottom-sheet runtime. The add-on exports historical bottom-sheet Sass and retains separate legacy dialog focus tests. The historical roster contains no bottom-sheet fixture to update.",
+      "read_note_disposition": "Individual original patch and current main source boundary review.",
       "files": [
         "src/material/bottom-sheet/bottom-sheet.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-stability-chip-context-58a30cfa4627a9e4875304aa2116654c08382a0b.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:53:57Z",
       "g11_claim": "not-passed",
       "patch_sha256": "00b818711d361d7b4208659627c0b0bf921e12026753c5cea61696c857d492f6",
       "affected_branches": [
@@ -77359,84 +77359,52 @@
       "review_depth": "individual-compatibility",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "bytes": 14151,
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bottom-sheet/_bottom-sheet-theme.scss",
+            "bytes": 2662,
+            "sha256": "aeb42e3336cc18305160180a602c5ce50e92135d42d08444fc133b9c4647255b"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "bytes": 100736,
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "1a89ce5a1530eb5da589ca0244c5a3a0c42827b0255ed89c902abd210ecfd5a4",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete nine-hunk bottom-sheet patch changes only focus-test synchronization: twelve flushMicrotasks calls become timer flush calls, with seven added render passes. All55 case names and88 assertion statements remain exact. These are executable timing changes in open/default focus, heading/selector focus and close/restoration cases, not type-only cleanup. The complete owned source population defines no MatBottomSheet or MatLegacyBottomSheet runtime class; ordinary bottom-sheet behavior belongs to the stable public current peer, while the add-on owns historical bottom-sheet Sass. Do not copy upstream private tests into owned dialog or fork the ordinary component. This excludes the private test patch only and does not qualify public peer focus restoration, delegated behavior or bottom-sheet Sass coexistence.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-spec-followup-originals.py",
-            "sha256": "7f42c8b7a42389f5379df617f7992cf065189c6348809239d82e916bf4320abf"
-          },
-          {
-            "path": "scripts/spec-followup-source-review.mjs",
-            "sha256": "026f9ff25b9495d95bef110ef0964f23b6df92d72fdcdfad29da099bc9f17ee6"
-          },
-          {
-            "path": "tests/spec_followup_source_probe.mjs",
-            "sha256": "ac3ea5d7a696da6d3b167ddf5a32c228a10aa8e5f325b3e2746724969e1783c0"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-subjects.json.gz",
-            "sha256": "8b3c61b0a41b00743aa7783f83d071f462b6bba248d14f5f72a18e0b0cdbf1f5"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-acquisition.json.gz",
-            "sha256": "2e3b3d4d1868e0bcceb2420458087014cd7ccec7f2a8bb326390433ca082de08"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-controls.json",
-            "sha256": "3c3135fdaa30ec7f8bdd53406303f92c488f532260a735df936339c400f4b0b5"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-review.json",
-            "sha256": "6e532951510efbaf8e38bfaf35a1850a4dd944cd1b356fcf16cc12ada71dee68"
-          },
-          {
-            "path": "reference/material-16.2.14/chips-keyboard-sources/chip-list.spec.ts",
-            "sha256": "a64a9468dd842c9a944c381b466d135497baa7d25f1d7503b5a1aefd0e363053"
-          },
-          {
-            "path": "reference/material-16.2.14/value-accessor-token-sources/legacy-slider/slider.ts",
-            "sha256": "e923bb96cd3ca35f8bd0697e3ab797f934103cfb6d8b4cae022f4183d45fd1c9"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "9fa9e54e3f7cc9ee9a7a7b236e3b14e28ee1b824312b026361c51fbcb912e1d9"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
-            "sha256": "20ecc8bb27b6d305f8d51b1b8c7f2f18ddea6c93147c4b1f90c00fbb3e524fc0"
-          },
-          {
-            "path": "projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts",
-            "sha256": "dc86cb38212f75fc5e8915d7b39b757da69068b75c8829f91d840a8d89fc0500"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
-            "sha256": "2dd6d9756260ae23ce7fc1dd55fee8d001a678996f80af0bb04eeee766cb274d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-slider/slider.html",
-            "sha256": "0fd4bd35f3365e7c3eb57802e1841bd78025629d49d9725bc6bf3aa79455a5c3"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-slider/slider.spec.ts",
-            "sha256": "034c2e3ec36a20574137ddc379bb22a8318739b1474c6ccc581d11473bf02407"
-          },
-          {
-            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
-            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863"
-          }
-        ],
-        "actual_Angular_browser_native_packed_or_floor_qualified": false,
-        "current_source_context": {
-          "path": "compatibility/rc/spec-stability-context-proof.json",
-          "sha256": "801e41c8f24f71a98f5cfb10a8c9f27a315573197856a5d4ab0c03eb42a5e450"
-        }
+        "decision": "The complete bottom-sheet spec changes how focus and restoration cases wait for work, replacing microtask flushing with timer flushing and adding fixture renders. Material supplies current bottom-sheet runtime. The add-on exports historical bottom-sheet Sass and retains separate legacy dialog focus tests. The historical roster contains no bottom-sheet fixture to update."
       },
       "source_check": "The default container-focus test drains timers and renders again before checking the active element. The expectation is unchanged. This is a private current-component test synchronization change, not an owned dialog implementation repair. The autoFocus dialog-container branch drains timers and renders before comparing the same container node. No API or expected focus target changes. The first-heading branch adds the same timer/render synchronization and retains its h1 tabindex selector and active-element assertion. Do not infer a production accessibility fix. The CSS-selector autoFocus branch keeps the p target and all assertions, adding timer/render synchronization only. The historical Sass facade does not execute this private test. The restoration-on-close case replaces two pre-dismiss microtask flushes with timer flushes and adds one rendering round. It still verifies that open moves focus away from the trigger. The same case drains timers after dismiss, still renders/ticks500 and still requires the trigger to regain focus. No production lifecycle code is touched. The restoreFocus:false case receives the analogous pre-dismiss timer/render sequence and retains the initial focus movement assertion. Its post-dismiss microtask flush becomes a timer flush while the assertion that the trigger stays unfocused remains intact. The configuration contract is unchanged by this patch. The moving-focus-outside-while-closing case gains pre-dismiss timer/render synchronization. Its later alternate-button focus and final preservation checks remain exact. Public peer focus behavior remains a separate real runtime obligation.",
       "source_conclusion_only": true,
@@ -78990,13 +78958,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(material/slider): Ensure tick marks are rendered correctly (#30317)",
       "final_disposition": "do-not-adopt",
-      "reason": "The complete modern slider patch adds three live tick cases and one SliderWithTickMarks fixture, with no production changes. The tests inspect private _tickMarks counts, active/inactive MDC tick elements and the modern300px track with3px padding; three commented TODOs are not tests. The owned legacy slider exposes tickInterval and renders a historical gradient through .mat-slider-ticks, not one DOM element per tick or an input matSliderThumb. Its auto/set/reset interval cases and three complete tick style/calculation methods remain identical to the authenticated tagged methods. Keep the historical API, DOM and CSS/SCSS; the modern101-element geometry is not its oracle. Actual legacy rendering and supported peer/browser execution remain required.",
-      "read_note_disposition": "individual complete-original source conclusion only; actual runtime and release gates separate",
+      "reason": "The complete current slider spec adds three cases for individual MDC tick nodes, including counts after changing min, max and step and their spacing in a 300 px track. The retained slider uses tickInterval and a styled historical tick track, with existing tests for that geometry and configuration. Keep those assertions on the legacy track.",
+      "read_note_disposition": "Individual original patch and current main source boundary review.",
       "files": [
         "src/material/slider/slider.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-stability-chip-context-da8b1f9aacd826060372d46e528658cc789122c6.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:53:57Z",
       "g11_claim": "not-passed",
       "patch_sha256": "0d52a83ff14bfddcbded7893200618dfc3d538ecefce5774914b40b58224c1c9",
       "affected_branches": [
@@ -79006,84 +78974,52 @@
       "review_depth": "individual-compatibility",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.html",
+            "bytes": 741,
+            "sha256": "0fd4bd35f3365e7c3eb57802e1841bd78025629d49d9725bc6bf3aa79455a5c3"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "bytes": 36289,
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.spec.ts",
+            "bytes": 64223,
+            "sha256": "034c2e3ec36a20574137ddc379bb22a8318739b1474c6ccc581d11473bf02407"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "81496893823fd0473c51ae4f1da377bb96ef2f26229313aee6c31bcd184370cd",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete modern slider patch adds three live tick cases and one SliderWithTickMarks fixture, with no production changes. The tests inspect private _tickMarks counts, active/inactive MDC tick elements and the modern300px track with3px padding; three commented TODOs are not tests. The owned legacy slider exposes tickInterval and renders a historical gradient through .mat-slider-ticks, not one DOM element per tick or an input matSliderThumb. Its auto/set/reset interval cases and three complete tick style/calculation methods remain identical to the authenticated tagged methods. Keep the historical API, DOM and CSS/SCSS; the modern101-element geometry is not its oracle. Actual legacy rendering and supported peer/browser execution remain required.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-spec-followup-originals.py",
-            "sha256": "7f42c8b7a42389f5379df617f7992cf065189c6348809239d82e916bf4320abf"
-          },
-          {
-            "path": "scripts/spec-followup-source-review.mjs",
-            "sha256": "026f9ff25b9495d95bef110ef0964f23b6df92d72fdcdfad29da099bc9f17ee6"
-          },
-          {
-            "path": "tests/spec_followup_source_probe.mjs",
-            "sha256": "ac3ea5d7a696da6d3b167ddf5a32c228a10aa8e5f325b3e2746724969e1783c0"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-subjects.json.gz",
-            "sha256": "8b3c61b0a41b00743aa7783f83d071f462b6bba248d14f5f72a18e0b0cdbf1f5"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-acquisition.json.gz",
-            "sha256": "2e3b3d4d1868e0bcceb2420458087014cd7ccec7f2a8bb326390433ca082de08"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-controls.json",
-            "sha256": "3c3135fdaa30ec7f8bdd53406303f92c488f532260a735df936339c400f4b0b5"
-          },
-          {
-            "path": "compatibility/rc/spec-followup-source-review.json",
-            "sha256": "6e532951510efbaf8e38bfaf35a1850a4dd944cd1b356fcf16cc12ada71dee68"
-          },
-          {
-            "path": "reference/material-16.2.14/chips-keyboard-sources/chip-list.spec.ts",
-            "sha256": "a64a9468dd842c9a944c381b466d135497baa7d25f1d7503b5a1aefd0e363053"
-          },
-          {
-            "path": "reference/material-16.2.14/value-accessor-token-sources/legacy-slider/slider.ts",
-            "sha256": "e923bb96cd3ca35f8bd0697e3ab797f934103cfb6d8b4cae022f4183d45fd1c9"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "9fa9e54e3f7cc9ee9a7a7b236e3b14e28ee1b824312b026361c51fbcb912e1d9"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
-            "sha256": "20ecc8bb27b6d305f8d51b1b8c7f2f18ddea6c93147c4b1f90c00fbb3e524fc0"
-          },
-          {
-            "path": "projects/ngx-material-legacy/internal/testing/owned-animation-modules.ts",
-            "sha256": "dc86cb38212f75fc5e8915d7b39b757da69068b75c8829f91d840a8d89fc0500"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
-            "sha256": "2dd6d9756260ae23ce7fc1dd55fee8d001a678996f80af0bb04eeee766cb274d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-slider/slider.html",
-            "sha256": "0fd4bd35f3365e7c3eb57802e1841bd78025629d49d9725bc6bf3aa79455a5c3"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-slider/slider.spec.ts",
-            "sha256": "034c2e3ec36a20574137ddc379bb22a8318739b1474c6ccc581d11473bf02407"
-          },
-          {
-            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
-            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863"
-          }
-        ],
-        "actual_Angular_browser_native_packed_or_floor_qualified": false,
-        "current_source_context": {
-          "path": "compatibility/rc/spec-stability-context-proof.json",
-          "sha256": "801e41c8f24f71a98f5cfb10a8c9f27a315573197856a5d4ab0c03eb42a5e450"
-        }
+        "decision": "The complete current slider spec adds three cases for individual MDC tick nodes, including counts after changing min, max and step and their spacing in a 300 px track. The retained slider uses tickInterval and a styled historical tick track, with existing tests for that geometry and configuration. Keep those assertions on the legacy track."
       },
       "source_check": "The first hunk adds three tests: a private-array existence check, count updates101/11/6/2 and modern tick-element spacing with0.1 tolerance. The300px-minus6px arithmetic and initial x18 belong to the modern MDC fixture. No evidence authorizes changing legacy padding, creating modern tick nodes or substituting these expectations for the historical interval/transform assertions. The three TODO comments are explicitly unexecuted. The second hunk adds SliderWithTickMarks with showTickMarks:true and an input matSliderThumb under SLIDER_STYLES. The retained historical slider has no thumb-input directive and continues to use tickInterval with gradient transforms. Do not add a modern component/API mirror or alter the existing legacy fixture template.",
       "source_conclusion_only": true,
@@ -83042,13 +82978,13 @@
       "bucket": "test-only-batch-candidate",
       "subject": "test(material/icon): account for API changes",
       "final_disposition": "not-applicable",
-      "reason": "The complete fifteen-hunk icon patch migrates private HTTP test setup from HttpClientTestingModule imports to provideHttpClientTesting and deletes the missing-HTTP-provider error regression plus its nested SVG fixture. It also removes private error helper imports; it is not just an API spelling cleanup or an icon implementation fix. The add-on uses public MatIconModule/MatIconHarness in its retained chip/button harness fixtures and owns icon Sass, but defines no MatIcon or MatIconRegistry fork and does not import this upstream private spec. Keep those public dependencies and Sass/native obligations. Do not transplant the removed error assertion, modern HTTP fixture/provider assumptions or private helper. No HTTP/provider error-contract, constructor, SVG trust behavior or inherited peer fix is approved by this source exclusion.",
-      "read_note_disposition": "individual complete-original source conclusion; no public peer behavior/floor or full-G11 admission",
+      "reason": "The complete icon spec moves its private HTTP mock setup to provideHttpClientTesting and removes one missing-provider error case. The retained chip harness fixtures consume the public icon module and icon harness. There is no retained icon registry spec or associated fixture to change. Runtime icon and HTTP error behavior remain peer responsibilities.",
+      "read_note_disposition": "Individual original patch and current main source boundary review.",
       "files": [
         "src/material/icon/icon.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/spec-peer-test-b382b60f58db8357bf93f3f45e78cdfa3c5f28d9.json",
-      "recorded_at_utc": "2026-10-01T18:25:29Z",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json",
+      "recorded_at_utc": "2026-11-24T17:53:57Z",
       "g11_claim": "not-passed",
       "patch_sha256": "cc94b9fdb71ef2297966f80697abe1fac812bd1e8c064e3c672ed18d03424ad8",
       "affected_branches": [
@@ -83058,72 +82994,52 @@
       "review_depth": "individual-compatibility",
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-list-harness.spec.ts",
+            "bytes": 956,
+            "sha256": "167fc9336006c449744495f8b63214da56ae0bd64d269cdbb6c7dc0cc4ed3bf3"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts",
+            "bytes": 12897,
+            "sha256": "79f91af902e493a4a3e1e1bbe8b77663fcab60995fe867d2bab1e810273db27d"
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/icon/_icon-theme.scss",
+            "bytes": 1922,
+            "sha256": "300eeb984267971f75889443333e5907bccdd9e715c99ab530d2617991c34bc7"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "2b797f2bdc1267361d19dfa3cd07fb996e7a42858b1aedb4887ef1c9e743a372",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete fifteen-hunk icon patch migrates private HTTP test setup from HttpClientTestingModule imports to provideHttpClientTesting and deletes the missing-HTTP-provider error regression plus its nested SVG fixture. It also removes private error helper imports; it is not just an API spelling cleanup or an icon implementation fix. The add-on uses public MatIconModule/MatIconHarness in its retained chip/button harness fixtures and owns icon Sass, but defines no MatIcon or MatIconRegistry fork and does not import this upstream private spec. Keep those public dependencies and Sass/native obligations. Do not transplant the removed error assertion, modern HTTP fixture/provider assumptions or private helper. No HTTP/provider error-contract, constructor, SVG trust behavior or inherited peer fix is approved by this source exclusion.",
-        "source_conclusion_only": true,
-        "source_evidence": [
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4"
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c"
-          },
-          {
-            "path": "scripts/spec-peer-test-source-review.mjs",
-            "sha256": "3e71112f2dc68f77880715fe5ceac2bd1bb134093a347e8632086155d95450d1"
-          },
-          {
-            "path": "tests/spec_peer_test_source_probe.mjs",
-            "sha256": "362179f5138e299c5c38a819ace034ac2155c94e0d581d1c20812e2c0b3441ce"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-subjects.json.gz",
-            "sha256": "23ca9d18b86e2d40c4c0fd953ff55b26383de028ab17023eac5b07e1ad8ba71f"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-acquisition.json.gz",
-            "sha256": "e69744b2ab59336779d5189bc865bc19d63641a0fa71d5d0da9d9def85bbaeae"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-controls.json",
-            "sha256": "4f0735fbdcb2568310ae32ac318d4de7080e4c613a7cf678ec864330ce981be3"
-          },
-          {
-            "path": "compatibility/rc/spec-peer-test-source-review.json",
-            "sha256": "360eca8ee166009b69483f1e476686bcb34bb16037b10f26fd94bbcb99d73044"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
-            "sha256": "948fd1d57f52e617eca301b693261127e42b3e4d23d0db8b2a3e2f012db0a85d"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-form-field/internal/after-form-field-render.ts",
-            "sha256": "3edca3208021bf71f1b9f8e6c7cdc9832b057b60c10fdd676b69d34d2e3f825a"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "f61e8eab5779d3e745b075308331394f56b6b75d6cb73a43d14acf0c836dbdad"
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-list-harness.spec.ts",
-            "sha256": "167fc9336006c449744495f8b63214da56ae0bd64d269cdbb6c7dc0cc4ed3bf3"
-          },
-          {
-            "path": "projects/ngx-material-legacy/package.json",
-            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c"
-          }
-        ],
-        "actual_Angular_browser_native_packed_or_floor_qualified": false
+        "decision": "The complete icon spec moves its private HTTP mock setup to provideHttpClientTesting and removes one missing-provider error case. The retained chip harness fixtures consume the public icon module and icon harness. There is no retained icon registry spec or associated fixture to change. Runtime icon and HTTP error behavior remain peer responsibilities."
       },
       "source_check": "The first hunk removes the private wrappedErrorMessage import and replaces HttpClientTestingModule with the public provideHttpClientTesting test-provider import. No product service, HTTP request or sanitization implementation changes. The second hunk removes the private getMatIconNoHttpProviderError import while retaining MatIconRegistry. Its old use belongs to the later deleted negative test; no locally owned error helper is deleted. The third hunk removes HttpClientTestingModule from the root test imports array. All other imported icon fixtures and MatIconModule remain. This alone does not prove HTTP providers are available in every consumer. The fourth hunk adds one provideHttpClientTesting call in the root providers array and preserves the location/default setup. This is an upstream private fixture setup change, not an add-on peer-minimum update. The fifth hunk removes the complete MatIcon without HttpClientModule describe block, its scoped IconFromSvgName component, setup and one throw assertion. It previously registered a trusted resource URL, instantiated the SVG fixture and expected the named missing-provider error. The retained remaining before/after case population differs by exactly this one case. No actual provider/error or SVG behavior equivalence is inferred. The sixth hunk removes HttpClientTestingModule from IconWithLigature imports while retaining MatIconModule, its interpolation template and field. The seventh hunk makes the same import-array change for IconWithLigatureByAttribute, preserving its fontIcon binding and fixture data. The eighth hunk removes only that testing module from IconWithColor; the color input template and field remain unchanged. The ninth hunk removes it from IconWithCustomFontCss while preserving both fontSet/fontIcon bindings and fields. The tenth hunk removes it from the global IconFromSvgName fixture imports; its svgIcon template and value remain. This surviving global class is distinct from the deleted nested class in the missing-provider describe block. The eleventh hunk covers two adjacent fixtures: IconWithAriaHiddenFalse and IconWithBindingAndNgIf both retain MatIconModule and their exact templates while dropping HttpClientTestingModule. Neither aria semantics nor modern @if behavior is imported into an owned legacy component. The twelfth hunk removes the testing module from InlineIcon only; its inline template input and false default remain. The thirteenth hunk removes it from SvgIconWithUserContent imports, retaining the SVG binding and projected div content unchanged. No source claim about SVG trust/rendering execution follows. The fourteenth hunk removes it from IconWithLigatureAndSvgBinding imports while preserving the mixed SVG/ligature template and iconName declaration. The fifteenth hunk removes it from BlankIcon imports and retains MatIconModule plus the MatIcon ViewChild. Across the patch twelve import arrays change (root plus eleven fixtures), one provider call is added and one negative test/assertion is removed; no production icon code changes.",
       "source_conclusion_only": true,
@@ -90722,14 +90638,14 @@
       "bucket": "test-only-batch-candidate",
       "subject": "refactor(cdk/layout): switch tests away from fakeAsync (#33446)",
       "final_disposition": "do-not-adopt",
-      "reason": "The upstream private BreakpointObserver tests replace timer simulation with an exact real delay and retain the paired observable assertions, query identities and fake media fixtures. The current Tooltip, Autocomplete and SnackBar continue to use public BreakpointObserver with their original handset queries. The private scheduling changes do not port into the owned runner.",
-      "read_note_disposition": "individual-source-judgment-only",
+      "reason": "The complete CDK breakpoint spec replaces fake timers with a 20 ms wait where observable delivery is asynchronous and removes unnecessary flushing from synchronous cases. Owned autocomplete, Tooltip and snack-bar code use the public BreakpointObserver. The retained autocomplete tests inject their own observer for overlay behavior. Current selection contains no private breakpoint suite whose scheduling would change.",
+      "read_note_disposition": "Individual original patch and current main source boundary review.",
       "files": [
         "src/cdk/layout/breakpoints-observer.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-fixture-contexts-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json",
       "batch_id": "test-only-refactor-wave2-2026-10-01",
-      "recorded_at_utc": "2026-11-23T16:25:17Z",
+      "recorded_at_utc": "2026-11-24T17:53:57Z",
       "g11_claim": "not-passed",
       "patch_sha256": "664e4db55a9a3296ecc9372df1f580d68f7a90293bf28457fb50adb7cf71bbbb",
       "source_check": {
@@ -90739,157 +90655,57 @@
       },
       "individual_proof": {
         "proof_kind": "individual-complete-spec-source-applicability",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "bytes": 122726,
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39"
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "bytes": 15304,
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d"
+          },
+          {
+            "path": "scripts/historical-case-roster.mjs",
+            "bytes": 20145,
+            "sha256": "a20e6f09c20ee9d8eb0f90a01623be445974a5471179c9693dc94075ee89442e"
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "bytes": 12819,
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "bytes": 168129,
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "bytes": 43286,
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "bytes": 35876,
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "bytes": 11168,
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b"
+          }
+        ],
+        "source_evidence_scope": "current",
         "diff_sha256": "a28be9ab796b1f4457fb99df3df9cf93b951f40c16150c99e42339919c524f3d",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream private BreakpointObserver tests replace timer simulation with an exact real delay and retain the paired observable assertions, query identities and fake media fixtures. The current Tooltip, Autocomplete and SnackBar continue to use public BreakpointObserver with their original handset queries. The private scheduling changes do not port into the owned runner.",
-        "source_conclusion_only": true,
-        "execution_claim": "not-claimed",
-        "source_evidence_scope": "current",
-        "source_evidence": [
-          {
-            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-72fb9d2d47d52a570a1d81c287244a52e53a5b93.json",
-            "sha256": "1f18654e85e261919cff060d28a827324830caa3b7caabc11561b95e30cb9884",
-            "bytes": 27541
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-72fb9d2d47d52a570a1d81c287244a52e53a5b93.patch",
-            "sha256": "a28be9ab796b1f4457fb99df3df9cf93b951f40c16150c99e42339919c524f3d",
-            "bytes": 7494
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
-            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
-            "bytes": 4056
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
-            "bytes": 43286
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
-            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
-            "bytes": 11168
-          },
-          {
-            "path": "scripts/spec-cdk-async-source-review.mjs",
-            "sha256": "982719c6e0b660c03dbf682dbcd213821401846ef0353a5bc1bd801462ebd13c",
-            "bytes": 23426
-          },
-          {
-            "path": "tests/spec_cdk_async_source_probe.mjs",
-            "sha256": "cd47052a80ef9ca9422625f5c8e30292c2b4531819c1f33b085612e32eb03ba9",
-            "bytes": 11140
-          },
-          {
-            "path": "tests/test_spec_cdk_async_source.py",
-            "sha256": "de8ee5c55766edeea84f529ce790ef51bc81fe149aef80d5084141750c32b642",
-            "bytes": 2272
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-qualification-inspector.py",
-            "sha256": "ca63e1d8fbeb973a805e3822dd623e6a13b3c423d2ed33d8af2dbf8cda1c0328",
-            "bytes": 19082
-          },
-          {
-            "path": "scripts/spec-overlay-async-source-review.mjs",
-            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
-            "bytes": 28098
-          },
-          {
-            "path": "scripts/authenticated-single-spec-review.mjs",
-            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
-            "bytes": 3190
-          },
-          {
-            "path": "scripts/acquire-upstream-spec-originals.py",
-            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
-            "bytes": 9173
-          },
-          {
-            "path": "scripts/spec-stability-chip-repair.mjs",
-            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
-            "bytes": 8647
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-subjects.json.gz",
-            "sha256": "ef515f777d07954c79743aac97363eee5066dd73cd9258dd7a141c345738d72d",
-            "bytes": 110920
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-acquisition.json.gz",
-            "sha256": "66273c1785f6149e4ef73743ea58262751ca59b94070c9c3d8cc5ba8765e008b",
-            "bytes": 4887
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-observation-pins.json",
-            "sha256": "90d5226c7425d697d525b923dc66d5f9aa1e8b79341f97c5b2e2534d8fe390de",
-            "bytes": 28216
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-prior.json.gz",
-            "sha256": "d266bfdc06bb5c290007521513d5b2e551a278a5457f9d2131dccac488c7f001",
-            "bytes": 1503
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-review.json.gz",
-            "sha256": "bac1c2bbf8986c45cbedd75b015880139e24c73092cd2140be2030813d6412d0",
-            "bytes": 122659
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-controls.json",
-            "sha256": "77b519f445caa2e870d1271ff05aa4808d0bd77f047a9cd732fd3941528cc949",
-            "bytes": 12971
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-python.log.gz",
-            "sha256": "d9cc9df950599c8a19643dd26224dbf82b4cdab715cd544ed8b6d24bc2be842c",
-            "bytes": 51
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-cyph-sanity.json",
-            "sha256": "4a2143dea859b118422041e79e57c858069ad9000fa5ab9b0aa85a873b9883be",
-            "bytes": 3901
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-probe.mjs",
-            "sha256": "f7ebe44564f0d6da673e5e3023ae97b2944a36e646cd253d4fb32f52f4907ee3",
-            "bytes": 2672
-          },
-          {
-            "path": "compatibility/rc/spec-cdk-async-source-viewport-nonbrowser-observation.json",
-            "sha256": "f9c0a6c9717d731ab263d4c8d39ad2d1292b7b479f666fad00dd7a4abdfcfc44",
-            "bytes": 1323
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-checkpoint.json",
-            "sha256": "878f0d5a276091ffe256dfa0220486fc1007192483ccf82df8bd12dec7715c52",
-            "bytes": 4506
-          },
-          {
-            "path": "compatibility/rc/spec-navigation-async-source-replay-checkpoint.json",
-            "sha256": "ff42a8648cb6433f742117d1e3e2eb3329542c642a81bba9013166732f0db95d",
-            "bytes": 2051
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
-            "bytes": 3818
-          },
-          {
-            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
-            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
-            "bytes": 3744
-          }
-        ]
+        "decision": "The complete CDK breakpoint spec replaces fake timers with a 20 ms wait where observable delivery is asynchronous and removes unnecessary flushing from synchronous cases. Owned autocomplete, Tooltip and snack-bar code use the public BreakpointObserver. The retained autocomplete tests inject their own observer for overlay behavior. Current selection contains no private breakpoint suite whose scheduling would change."
       },
       "source_conclusion_only": true,
       "affected_branches": [
@@ -164308,19 +164124,66 @@
         "goldens/material/select/index.api.md",
         "src/material/select/select.ts"
       ],
-      "diff_sha256": "c20168288a1f087aa5179cb4131e9b7f5ba4450f428a9e7414e3cb480d36c260",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3a2a1bcb292edf76a0481b82353aca8ca9cd3fe6.json",
+      "diff_sha256": "5641ac5a7d5aa448c0109c6710e4cbe8ebed4ff545fd01268cc167c5a93ae033",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-24T17:53:57Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/select.ts changes `const element = this._elementRef.nativeElement;`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "Individual original patch and current main source boundary review.",
+      "reason": "The complete change updates current MatSelect container-click routing for inline popovers and factors its description update through a local DOM reference. Packed legacy Select owns its click and description methods and connects to the peer entry point through the config and trigger tokens. The original changes to current Select methods have no owned implementation dependency on main.",
+      "prior_dispositions": [
+        {
+          "final_disposition": "inherited",
+          "reason": "The diff in src/material/select/select.ts changes `const element = this._elementRef.nativeElement;`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3a2a1bcb292edf76a0481b82353aca8ca9cd3fe6.json",
+          "diff_sha256": "c20168288a1f087aa5179cb4131e9b7f5ba4450f428a9e7414e3cb480d36c260",
+          "peer_floor": {
+            "package": "@angular/material",
+            "installed": "22.1.7",
+            "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+            "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+          }
+        }
+      ],
+      "patch_sha256": "c481511d90683618687de89ade133adfc2c778d0777de7b7f3543234f0c7c13a",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "bytes": 969,
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "bytes": 20032,
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "bytes": 2843,
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "5641ac5a7d5aa448c0109c6710e4cbe8ebed4ff545fd01268cc167c5a93ae033",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete change updates current MatSelect container-click routing for inline popovers and factors its description update through a local DOM reference. Packed legacy Select owns its click and description methods and connects to the peer entry point through the config and trigger tokens. The original changes to current Select methods have no owned implementation dependency on main."
       }
     },
     {
@@ -172706,19 +172569,76 @@
         "src/material/select/select.html",
         "src/material/select/select.ts"
       ],
-      "diff_sha256": "4ddbde41dc21354daf553c0772b0f64887369ea0ee1ff10c169553ff1d950d08",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2c4f4bf043953d5c612aa5ba15448c052c9e58fa.json",
+      "diff_sha256": "7a784346fe75f3e80bde5e8d2c5d6707d0730a2789a2db46743515d1d797f374",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "recorded_at_utc": "2026-11-24T17:53:57Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/select.ts changes `FlexibleOverlayPopoverLocation,`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "Individual original patch and current main source boundary review.",
+      "reason": "The complete change derives the current MatSelect template popover input from its root overlay defaults. Main uses its own historical Select template, which delegates overlay behavior directly to CDK without that explicit inline input. The change leaves the shared Select config and trigger tokens intact. The paginator golden adds one type import and leaves the Intl and event sources used by the legacy paginator intact.",
+      "prior_dispositions": [
+        {
+          "final_disposition": "inherited",
+          "reason": "The diff in src/material/select/select.ts changes `FlexibleOverlayPopoverLocation,`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2c4f4bf043953d5c612aa5ba15448c052c9e58fa.json",
+          "diff_sha256": "4ddbde41dc21354daf553c0772b0f64887369ea0ee1ff10c169553ff1d950d08",
+          "peer_floor": {
+            "package": "@angular/material",
+            "installed": "22.1.7",
+            "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+            "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+          }
+        }
+      ],
+      "patch_sha256": "3528221e85872fb112d6b61c45d3e2311e960e750851e41c529c9d5dc2575e98",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "bytes": 969,
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "bytes": 20032,
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "bytes": 2843,
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "bytes": 47440,
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/public-api.ts",
+            "bytes": 867,
+            "sha256": "de4896e1ea794f2b0a9e4928e52343b13abb3ace1525e55b7ded779a94a0ce87"
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/internal/paginator-base.ts",
+            "bytes": 9453,
+            "sha256": "e4d141cb81e6133ce23446afb3a74f13a3f827684517b224e1426796ed5a97e7"
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "7a784346fe75f3e80bde5e8d2c5d6707d0730a2789a2db46743515d1d797f374",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete change derives the current MatSelect template popover input from its root overlay defaults. Main uses its own historical Select template, which delegates overlay behavior directly to CDK without that explicit inline input. The change leaves the shared Select config and trigger tokens intact. The paginator golden adds one type import and leaves the Intl and event sources used by the legacy paginator intact."
       }
     },
     {
