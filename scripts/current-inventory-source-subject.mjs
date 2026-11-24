@@ -1095,6 +1095,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: '268628f4b008ebdabd0bcbaa4421c0d4ae15d2ec2a9834abc2237941eda1e0cc', bytes: 2336},
   {path: 'compatibility/rc/main-current-portal-lifecycle-readers-v1.json',
    sha256: '1efbb54d450b259ed9f7ead26232a51c112b77309c2288fe771299c561810c6d', bytes: 7499},
+  {path: 'compatibility/rc/main-current-table-cell-roles-native-readers-v1.json',
+   sha256: 'db53ae94fe7e03e2102f46420ffcb5463f8666f72441127bb45bab72a9d8b20b', bytes: 5197},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1113,10 +1115,16 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   sha256: '025fe57e4222ac9a1247b06b902144ef1096ea9f1508e5a347bb0c0086e6ec61', bytes: 1228,
  });
  const portalStep = verifierRouting[2].steps[3];
+ assert.deepEqual(verifierRouting[3].previous, {
+  path: 'compatibility/rc/main-current-table-cell-role-supersession-readers-v1.json',
+  sha256: 'd255804c50e1dd108a6e3ed587bc77c93280d75e041247b556541da965db3194', bytes: 1585,
+ });
+ const tableRolesStep = verifierRouting[3].steps[2];
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
- for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep]) {
+ assert.equal(tableRolesStep.commit, 'c5737f5b72b3a72550db906e98159eda07c57e02');
+ for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1138,8 +1146,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   assert.ok(equal(physical(path), bytes));
   return {ref, bytes, archived};
  };
- const checkerSteps = [overlayStep, sassBatchStep, portalStep];
- const individualScopeSteps = [overlayStep, portalStep];
+ const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep];
+ const individualScopeSteps = [overlayStep, portalStep, tableRolesStep];
  const individualScopeCommits = individualScopeSteps.map(({commit}) => commit);
  const currentChecker = verifiedCurrent(checkerPath, overlayChecker.after, overlayCheckerBytes,
   checkerSteps);
