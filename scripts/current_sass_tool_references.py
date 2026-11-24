@@ -436,6 +436,8 @@ class CurrentSassToolReferences:
                 sha256='2df47b435b5954fb4b210417e067ab56eb0fbe7b99e86a1814f33777aec8158d', bytes=5450)
             portal_slider_readers_ref = dict(path='compatibility/rc/main-current-portal-slider-readers-v1.json',
                 sha256='6e69094a57f55aa78e09169bfa6951f1c834ecea35e1ab2e850a05e33a143f0e', bytes=3908)
+            chip_lifecycle_readers_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-readers-v1.json',
+                sha256='659061faea00e0c06e86906160267b47cb9fedb9f86c354d2013f85fbc6e23d5', bytes=2992)
             reader_paths = ['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
                 'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py']
             verifier_packets = (
@@ -1141,8 +1143,14 @@ class CurrentSassToolReferences:
                   'scripts/upstream-slider-range-followups.mjs','scripts/upstream-slider-thumb-destroy-scope.mjs'],
                  ['tests/retained_build_context_input_successor_probe.mjs'],
                 ]),
+                (chip_lifecycle_readers_ref, 'main current Chip exclusion and lifecycle reader transitions', [
+                 ['compatibility/rc/main-retained-chip-exclusion-reports-v4.json','compatibility/rc/main-retained-modern-chip-source-v4.json',
+                  'scripts/chip-focus-source-epoch.mjs','scripts/upstream-modern-chip-scope.mjs'],
+                 ['compatibility/f10/disposition-ledger/ledger.json'],
+                ]),
             )
             additions = {
+                'compatibility/rc/main-retained-chip-exclusion-reports-v4.json','compatibility/rc/main-retained-modern-chip-source-v4.json',
                 'compatibility/rc/main-current-slider-source-continuation-v3.json',
                 'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v11.json',
