@@ -22,6 +22,8 @@ const V5 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v5.
 const V5PIN = '03161cc76b607d3f1ee23abaf4b5a300e9828819c5bfee14a2288acaf95eac9a';
 const V6 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v6.json';
 const V6PIN = '7ad7cd63178b3c7d7bbb805dde89eacab01914fc7549445068935b0d96e1ce3d';
+const V7 = 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v7.json';
+const V7PIN = '174d0b3210c0ae00564750d0870699f0098f34ff3865e5a10f000a43af99b520';
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex'),equals=Buffer.prototype.equals;
 const equal=(a,b)=>Buffer.isBuffer(b)&&Reflect.apply(equals,a,[b]);
 function git(root,...args){const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};for(const k of Object.keys(env))if(k.startsWith('GIT_')&&!['GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_TERMINAL_PROMPT'].includes(k))delete env[k];return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0',...args],{cwd:root,env,maxBuffer:2*1024*1024});}
@@ -39,7 +41,7 @@ export function inventoryRcAcceptanceSourceSuccessor({root,read}){
  const continuationRefs = [];
  const transitions = [];
  let prior = {path: V2, sha256: V2PIN, bytes: nextRaw.length};
- for (const [path, sha256, version, count] of [[V3, V3PIN, 3, 13], [V4, V4PIN, 4, 1], [V5, V5PIN, 5, 1], [V6, V6PIN, 6, 1]]) {
+ for (const [path, sha256, version, count] of [[V3, V3PIN, 3, 13], [V4, V4PIN, 4, 1], [V5, V5PIN, 5, 1], [V6, V6PIN, 6, 1], [V7, V7PIN, 7, 1]]) {
   const data = physical(path);
   assert.equal(hash(data), sha256);
   const descriptor = JSON.parse(data);
