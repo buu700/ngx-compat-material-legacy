@@ -334,6 +334,10 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'4be3cd5b1360f68efb06b6fce812ba609dd58915beee149c85653f0c97a92e14',bytes:8509};
   const datepickerTreeOwnerRef={path:'compatibility/rc/main-current-datepicker-tree-owner-v1.json',
    sha256:'bcbd9d483f22075b9e9cd1265620992b0b6437eede57144145c57d4653efaca3',bytes:1596};
+  const tableStickyLayoutRef={path:'compatibility/rc/main-current-table-sticky-layout-readers-v1.json',
+   sha256:'674c21963fba539323b6e884c95d2a13fcc0765357fffcd16cb08164cb860a59',bytes:6670};
+  const tableStickyLayoutOwnerRef={path:'compatibility/rc/main-current-table-sticky-layout-owner-v1.json',
+   sha256:'812998cd0f56636fa957e6f1ccd83d81478e994a7c0bd9e0832d4bb0a54b51a8',bytes:1229};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -871,8 +875,35 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'scripts/current-inventory-source-subject.mjs'
     ],
    ]],
+   [tableStickyLayoutRef,'main current sticky Table verifier transition',[
+    [
+     'scripts/table-sticky-layout-native-run.mjs', 'testing/table-sticky-layout/assertions.mjs',
+     'testing/table-sticky-layout/consumer.mjs'
+    ],
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json', 'scripts/check-upstream-audit-disposition.mjs',
+     'scripts/rc_acceptance.py', 'scripts/upstream-individual-evidence-scope.mjs',
+     'scripts/upstream-inherited-execution-evidence.mjs',
+     'scripts/upstream-table-sticky-layout-evidence.mjs'
+    ],
+    [
+     'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v6.json',
+     'scripts/inventory-rc-acceptance-source-successor.mjs',
+     'tests/inventory_rc_acceptance_successor_probe.mjs'
+    ],
+   ]],
+   [tableStickyLayoutOwnerRef,'main current sticky Table inventory owner transition',[
+    [
+     'scripts/current-inventory-source-subject.mjs'
+    ],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v1.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v6.json',
+   'scripts/table-sticky-layout-native-run.mjs', 'scripts/upstream-table-sticky-layout-evidence.mjs',
+   'testing/table-sticky-layout/assertions.mjs', 'testing/table-sticky-layout/consumer.mjs',
    'compatibility/rc/main-current-datepicker-tree-readers-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-tree-roving-focus-current-v1.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v5.json',
@@ -1037,7 +1068,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    if([retainedCurrentToolsRef,packedSassInventoryRef,rulesInventoryRef,chipMatrixReadersRef,
     dialogBidiInventoryRef,authoredInventoryRef,dialogHistoricalRef,dialogDensityRef,retainedProductRef,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
-    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef].includes(ref)){
+    tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
