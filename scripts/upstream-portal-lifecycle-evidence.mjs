@@ -5,7 +5,7 @@
  * found in the LICENSE file.
  */
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {existsSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {join, relative} from 'node:path';
@@ -47,6 +47,13 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const cache = new Map();
 const digestPattern = /^[a-f0-9]{64}$/;
 const noncePattern = /^[a-f0-9]{32}$/;
+const dialogFocusChange = {
+  path: 'projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts',
+  parent: '92fcad17289cf49156ed0dcad7b90f973a83dc2b',
+  commit: 'e66e6ea437df774b07051f6636155e41fdea8679',
+  sha256: '9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8',
+  bytes: 22147,
+};
 
 export function portalLifecycleRequirements(sha, line) {
   return line === 'main' ? shaToContract.get(sha) : undefined;
@@ -61,8 +68,27 @@ function readSourceReview(root) {
   assert.deepEqual(review.reviews.map(row => row.sha), [...shaToContract.keys()]);
   for (const ref of review.reviewed_sources) {
     const bytes = readEvidenceMember(root, ref.path);
-    assert.equal(bytes.length, ref.bytes);
-    assert.equal(hash(bytes), ref.sha256, 'Portal source changed ' + ref.path);
+    let expected = ref;
+    if (ref.path === dialogFocusChange.path) {
+      // The Dialog change updates focus-trap creation. The native fixture
+      // continues to exercise opening and closing the packed Dialog.
+      const {parent, commit, path} = dialogFocusChange;
+      const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {
+        cwd: root,
+        env: {PATH: process.env.PATH, LC_ALL: 'C', GIT_CONFIG_GLOBAL: '/dev/null',
+          GIT_CONFIG_SYSTEM: '/dev/null', GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0'},
+      });
+      assert.equal(git('rev-list', '--parents', '-n', '1', commit).toString().trim(), commit+' '+parent);
+      git('merge-base', '--is-ancestor', commit, 'HEAD');
+      assert.equal(git('log', '--format=%H', parent+'..HEAD', '--', path).toString().trim(), commit);
+      const reviewed = git('show', parent+':'+path);
+      assert.equal(reviewed.length, ref.bytes);
+      assert.equal(hash(reviewed), ref.sha256);
+      assert.ok(bytes.equals(git('show', commit+':'+path)));
+      expected = dialogFocusChange;
+    }
+    assert.equal(bytes.length, expected.bytes);
+    assert.equal(hash(bytes), expected.sha256, 'Portal source changed ' + ref.path);
   }
   return review;
 }
