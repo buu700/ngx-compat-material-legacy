@@ -509,6 +509,8 @@ class CurrentSassToolReferences:
                 sha256='2391eadec6e22b9ffebd82216a4898346a75d8ff14f25f34b259bcd99335648b', bytes=1969)
             retired_platform_portal_companion_ref = dict(path='compatibility/rc/main-retired-platform-portal-companion-ledger-source-v1.json',
                 sha256='53a14f37139efccf05c04644eb016c9d29980595f29adf28e3a1def911e8f960', bytes=4175)
+            datepicker_accessibility_ref = dict(path='compatibility/rc/main-datepicker-accessibility-source-v1.json',
+                sha256='9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85', bytes=8926)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1388,8 +1390,37 @@ class CurrentSassToolReferences:
                 (nonretained_peer_spec_ref,'main nonretained peer specification source reviews',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
                 (companion_spec_select_ref,'main companion specs and current Select package source review',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
                 (retired_platform_portal_companion_ref,'main retired platform and Portal and companion ownership source reviews',[['compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'], ['compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]),
+                (datepicker_accessibility_ref,'main Datepicker accessibility fixture and inventory source transitions',[
+                    [
+                     'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
+                     'compatibility/rc/datepicker-inherited-original-patches/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.diff',
+                     'compatibility/rc/datepicker-inherited-original-patches/f15a9395a89b00b74a973f65f3c323d56462879a.diff',
+                     'scripts/datepicker-inherited-fixture-pins.mjs',
+                     'scripts/datepicker-inherited-identities.mjs',
+                     'testing/datepicker-inherited/contracts-fixture.mjs',
+                     'tests/datepicker-inherited/main.ts',
+                     'tests/datepicker-inherited/run.mjs',
+                    ],
+                    [
+                     'compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json',
+                     'compatibility/f10/disposition-ledger/ledger.json',
+                     'scripts/rc_acceptance.py',
+                     'scripts/upstream-datepicker-inherited-evidence.mjs',
+                    ],
+                    [
+                     'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v13.json',
+                     'scripts/inventory-rc-acceptance-source-successor.mjs',
+                     'tests/inventory_rc_acceptance_successor_probe.mjs',
+                    ],
+                    ['tests/test_datepicker_inherited_seal.py'],
+                ]),
             )
             additions = {
+                'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
+                'compatibility/rc/datepicker-inherited-original-patches/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.diff',
+                'compatibility/rc/datepicker-inherited-original-patches/f15a9395a89b00b74a973f65f3c323d56462879a.diff',
+                'compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v13.json',
                 'compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json',

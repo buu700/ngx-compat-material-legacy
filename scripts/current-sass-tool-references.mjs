@@ -438,6 +438,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'2391eadec6e22b9ffebd82216a4898346a75d8ff14f25f34b259bcd99335648b',bytes:1969};
   const retiredPlatformPortalCompanionRef={path:'compatibility/rc/main-retired-platform-portal-companion-ledger-source-v1.json',
    sha256:'53a14f37139efccf05c04644eb016c9d29980595f29adf28e3a1def911e8f960',bytes:4175};
+  const datepickerAccessibilityRef={path:'compatibility/rc/main-datepicker-accessibility-source-v1.json',
+   sha256:'9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85',bytes:8926};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1308,8 +1310,37 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [nonretainedPeerSpecRef,'main nonretained peer specification source reviews',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
    [companionSpecSelectRef,'main companion specs and current Select package source review',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
    [retiredPlatformPortalCompanionRef,'main retired platform and Portal and companion ownership source reviews',[['compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json', 'compatibility/f10/disposition-ledger/ledger.json'], ['compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
+   [datepickerAccessibilityRef,'main Datepicker accessibility fixture and inventory source transitions',[
+    [
+     'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
+     'compatibility/rc/datepicker-inherited-original-patches/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.diff',
+     'compatibility/rc/datepicker-inherited-original-patches/f15a9395a89b00b74a973f65f3c323d56462879a.diff',
+     'scripts/datepicker-inherited-fixture-pins.mjs',
+     'scripts/datepicker-inherited-identities.mjs',
+     'testing/datepicker-inherited/contracts-fixture.mjs',
+     'tests/datepicker-inherited/main.ts',
+     'tests/datepicker-inherited/run.mjs',
+    ],
+    [
+     'compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json',
+     'compatibility/f10/disposition-ledger/ledger.json',
+     'scripts/rc_acceptance.py',
+     'scripts/upstream-datepicker-inherited-evidence.mjs',
+    ],
+    [
+     'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v13.json',
+     'scripts/inventory-rc-acceptance-source-successor.mjs',
+     'tests/inventory_rc_acceptance_successor_probe.mjs',
+    ],
+    ['tests/test_datepicker_inherited_seal.py'],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
+   'compatibility/rc/datepicker-inherited-original-patches/e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5.diff',
+   'compatibility/rc/datepicker-inherited-original-patches/f15a9395a89b00b74a973f65f3c323d56462879a.diff',
+   'compatibility/f10/disposition-ledger/evidence/main-datepicker-accessibility-current-v1.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v13.json',
    'compatibility/f10/disposition-ledger/evidence/main-companion-documentation-and-package-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-retired-platform-portal-and-peer-menu-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json',
