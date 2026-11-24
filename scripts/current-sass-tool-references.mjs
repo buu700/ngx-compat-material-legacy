@@ -434,6 +434,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'20228755abf3aa9c040eb532ffef6ec8d234a1efe0b45faf08556e3e09b6b1ee',bytes:1540};
   const nonretainedPeerSpecRef={path:'compatibility/rc/main-nonretained-peer-spec-ledger-source-v1.json',
    sha256:'67145e5f46b08a31dfc322a8c6d5821ccd4fc07c64b82ec072b30c878e393cda',bytes:1528};
+  const companionSpecSelectRef={path:'compatibility/rc/main-companion-spec-and-select-boundary-ledger-source-v1.json',
+   sha256:'2391eadec6e22b9ffebd82216a4898346a75d8ff14f25f34b259bcd99335648b',bytes:1969};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1302,8 +1304,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [selectAriaHelperRef,'main current Select ARIA helper and bounded fixture source transitions',[['scripts/aria-reference-use-review.mjs', 'scripts/upstream-inherited-helper-evidence.mjs', 'tests/inherited_helper_execution_probe.mjs', 'tests/upstream/artifact-behavior-fixture.mjs']]],
    [obsoletePlatformDocsRef,'main obsolete platform and documentation build source reviews',[['compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
    [nonretainedPeerSpecRef,'main nonretained peer specification source reviews',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
+   [companionSpecSelectRef,'main companion specs and current Select package source review',[['compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json', 'compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json', 'compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
+   'compatibility/f10/disposition-ledger/evidence/main-nonretained-companion-spec-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-ordinary-select-package-boundary-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-nonretained-peer-spec-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-obsolete-platform-and-docs-scope-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-registered-runtime-bindings-v1-select-current-v1.json',
