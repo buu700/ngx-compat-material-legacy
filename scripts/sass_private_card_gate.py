@@ -158,6 +158,12 @@ def _verify_private_js_owner(root):
     assert command('rev-list', '--parents', '-n', '1', dialog_card).decode().split() == [
         dialog_card, '4fc823072f5e62e548090c9b4b1441ade6c6cd95']
     dialog_loader_pins = dict(zip(supports[:2], (
+        'd8dff222eadf8a1ae0857ec3aff59d3272bd4c0c9a00394ec0146342a577a5ed',
+        '64923cfb115ef3599fe7e14d55f595d7b9025228d845bdf54139d3544a6fefaa')))
+    inert_loaders = 'af535444c85ae763b22d7d4ed1110c5df843f91e'
+    inert_card = '3d8e51f64d73be61bf2f4cbcda6540511e2fcde7'
+    assert command('rev-list', '--parents', '-n', '1', inert_card).decode().split() == [inert_card, inert_loaders]
+    inert_loader_pins = dict(zip(supports[:2], (
         'a373dba914279419b478543cd6f52fd4ecc967537c22b0e554723167a1c5a9c3',
         '2483c40f187a6c815ec8175c32e10322bb52372e9a332b0de368c10940df0582')))
     for item in successor['support']:
@@ -168,7 +174,7 @@ def _verify_private_js_owner(root):
             assert command('show', select_parent + ':' + member) == data
             history = command('log', '--format=%H', successor['commit'] + '..HEAD', '--', member).decode().split()
             current_commits, current_hash = current_select[member]
-            assert history == [dialog_loaders, label_loaders,
+            assert history == [inert_loaders, dialog_loaders, label_loaders,
                 *(['564d3ae6954bd3ce23057c1f4cc3d83e2837eaca'] if member.endswith('.py') else []),
                 *current_commits, select_commit]
             historical = command('show', select_commit + ':' + member)
@@ -180,6 +186,9 @@ def _verify_private_js_owner(root):
             assert command('show', dialog_loaders + '^:' + member) == data
             data = command('show', dialog_loaders + ':' + member)
             assert _hash(data) == dialog_loader_pins[member]
+            assert command('show', inert_loaders + '^:' + member) == data
+            data = command('show', inert_loaders + ':' + member)
+            assert _hash(data) == inert_loader_pins[member]
         assert _read(root,member)==data
     update=successor['update'];assert update['path']==name and update['before']==r['after'] and git(successor['parent'])==result;at=0;parts=[]
     for e in update['edits']:
@@ -192,7 +201,7 @@ def _verify_private_js_owner(root):
     runtime_commit = 'd88ed5e9a8fed9a7d6aaa9711ff2673227ea7ea8'
     runtime_parent = '54a94ac4fb64602641a1e2bb941b051d0806c1a2'
     assert command('rev-list', '--parents', '-n', '1', runtime_commit).decode().split() == [runtime_commit, runtime_parent]
-    assert history == [dialog_card, label_card, runtime_commit, *current_gate_commits, gate_commit]
+    assert history == [inert_card, dialog_card, label_card, runtime_commit, *current_gate_commits, gate_commit]
     assert git(select_commit) == current
     assert _hash(git(gate_commit)) == '98264b4903ee6f542192263b19ae639bd33eb9d09541480ed48cccd34cb2a5a1'
     current = git(current_gate_commits[0])
@@ -209,6 +218,11 @@ def _verify_private_js_owner(root):
         assert current.count(prior_pin.encode()) == 1
         current = current.replace(prior_pin.encode(), dialog_loader_pins[member].encode())
     assert git(dialog_card) == current
+    assert git(inert_card + '^') == current
+    for member, prior_pin in dialog_loader_pins.items():
+        assert current.count(prior_pin.encode()) == 1
+        current = current.replace(prior_pin.encode(), inert_loader_pins[member].encode())
+    assert git(inert_card) == current
     assert _read(root,name)==current
     assert _read(root,successor_path)==successor_raw
     return _hash(current)
