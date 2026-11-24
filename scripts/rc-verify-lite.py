@@ -8,12 +8,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-if str(Path(__file__).resolve().parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRIPT_ROOT = Path(__file__).resolve().parent
+if str(SCRIPT_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_ROOT))
 from rc_acceptance import EvidenceError, checked_file, contained_file, read_json, validate_matrix
 from historical_inventory_source import check_inventory_source_bindings
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SCRIPT_ROOT.parent
 OMITTED = (
     "G01-G13",
     "fresh artifact pack and consumer",
@@ -119,6 +120,10 @@ CHECKS = (
     ["node", "--check", "scripts/api-di-observe.mjs"],
     ["node", "--check", "scripts/api-completeness-regressions.mjs"],
     ["node", "--check", "scripts/check-upstream-audit-disposition.mjs"],
+    ["node", "--check", "scripts/overlay-lifecycle-native-run.mjs"],
+    ["node", "--check", "scripts/upstream-overlay-lifecycle-evidence.mjs"],
+    ["node", "--check", str(SCRIPT_ROOT / "../testing/overlay-inherited/lifecycle-consumer.mjs")],
+    ["node", "--check", str(SCRIPT_ROOT / "../testing/overlay-inherited/lifecycle-assertions.mjs")],
     ["node", "scripts/check-select-panel-width.mjs"],
     ["node", "--check", "scripts/aot-same-selector.mjs"],
     ["node", "--check", "scripts/aot-historical-scenario.mjs"],
