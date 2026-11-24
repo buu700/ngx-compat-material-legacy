@@ -72,6 +72,15 @@ export function revalidateDatepicker({root,runDir,record,binding,runId,invocatio
    need(ownedInputs.has(`package/fesm2022/ngx-compat-material-legacy-legacy-${name}.mjs`),'missing packed legacy input');
   }
   need(rows.some(x=>x.owner==='@angular/material'&&x.path.endsWith('/fesm2022/datepicker.mjs')),'missing Material datepicker input');
+  const browser = body.results[mode].tooling?.browserInputs;
+  const browserFiles=['index.html','app.js','legacy-theme.css','peer-theme.css'];
+  need(Array.isArray(browser)&&browser.length===browserFiles.length&&browser.every((item,index)=>
+    item?.file===browserFiles[index]&&/^[a-f0-9]{64}$/.test(item.sha256)),'wrong browser input roster');
+  for(const item of browser){
+   const path=modeDir+'/dist/'+item.file;
+   need(!stageInputs.has(path)&&hash(readEvidenceMember(runDir,path))===item.sha256,'changed browser input '+item.file);
+   stageInputs.set(path,item.sha256);
+  }
   verifyArchive(selected.python,archive,join(runDir,modeDir));
  }
  verifyArchive(selected.python,archive,join(runDir,stage));

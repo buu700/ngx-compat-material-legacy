@@ -53,6 +53,10 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  let linked=0;const result=await esbuild.build({absWorkingDir:root,entryPoints:['out/main.js'],bundle:true,format:'iife',outfile:'dist/app.js',platform:'browser',metafile:true,plugins:[{name:'linker',setup(build){build.onLoad({filter:/\.m?js$/},args=>{const source=readFileSync(args.path,'utf8');if(!source.includes('ɵɵngDeclare')||!needsLinking(args.path,source))return null;linked++;return {contents:transformSync(source,{filename:args.path,configFile:false,babelrc:false,plugins:[[linker,{linkerJitMode:false}]]}).code,loader:'js'};});}}]});assert.ok(linked);assert.ok(Object.keys(result.metafile.inputs).some(p=>p.includes('legacy-core.mjs')));
  const bundleInputs=Object.keys(result.metafile.inputs).sort().map(p=>{const absolute=realpathSync(resolve(root,p));return {input:p,realpath:absolute,sha256:hash(readFileSync(absolute))};});
  const tooling={node:{path:realpathSync(process.execPath),sha256:hash(readFileSync(realpathSync(process.execPath)))},ngc:{path:realpathSync(join(nodeModules,'@angular/compiler-cli/bundles/src/bin/ngc.js')),sha256:hash(readFileSync(realpathSync(join(nodeModules,'@angular/compiler-cli/bundles/src/bin/ngc.js'))))},esbuild:{path:realpathSync(require.resolve('esbuild')),sha256:hash(readFileSync(realpathSync(require.resolve('esbuild'))))},sass:{path:realpathSync(require.resolve('sass')),sha256:hash(readFileSync(realpathSync(require.resolve('sass'))))},linked,ngcStatus:ngc.status,ngcSignal:ngc.signal,peerThemeSha256:hash(readFileSync(join(root,'dist/peer-theme.css'))),legacyThemeSha256:hash(readFileSync(join(root,'dist/legacy-theme.css')))};
+ const browserFiles = ['index.html','app.js','legacy-theme.css','peer-theme.css'];
+ const browserInputs = () => browserFiles.map(file =>
+   ({file, sha256:hash(readFileSync(join(root,'dist',file)))}));
+ tooling.browserInputs = browserInputs();
  const resultRows=await withChromium(join(root,'dist'),async({evaluate,send,browser})=>{
  const bootstrapDeadline = performance.now() + 30_000;
  let bootstrap;
@@ -92,6 +96,7 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  rows.touchStyles=await observeTouchStyles({evaluate,send});
  rows.typeNegatives=typeNegatives;rows.cleanup=await evaluate(`(async()=>{window.lab.app.components[0].destroy();await new Promise(r=>setTimeout(r,100));return {rootPresent:!!document.querySelector('lab-root'),overlayCalendars:document.querySelectorAll('.cdk-overlay-container mat-calendar').length,errors:[...window.errors]}})()`);
  return {browser,rows};},{debugPort:0,requireAnnouncedEndpoint:true});
+ assert.deepEqual(browserInputs(), tooling.browserInputs, 'browser inputs changed');
  for(const input of bundleInputs)assert.equal(hash(readFileSync(input.realpath)),input.sha256,'bundled input changed: '+input.realpath);
  assert.deepEqual(inventory(packageRoot),before,'source package changed');assert.deepEqual(inventory(pkg),before,'tested package changed');
  const rows=resultRows.rows;writeFileSync(join(out,'result.json'),JSON.stringify({mode,package_root:packageRoot,package_inventory:before,package_inventory_sha256:hash(JSON.stringify(before)),module_sha256:before.find(([p])=>p===filename)[1],bundleInputs,tooling,...resultRows},null,2)+'\n',{flag:'wx'});
