@@ -3,8 +3,9 @@
 import {qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {API_DIALOG_CLOSE_ARIA_SHA,DIALOG_CLOSE_ARIA_IMAGE} from './api-dialog-close-aria-image.mjs';
 import {
- API_DIALOG_INERT_FOCUS_SHA, DIALOG_INERT_FOCUS_IMAGE, DIALOG_INERT_FOCUS_SOURCES,
+ DIALOG_INERT_FOCUS_IMAGE, DIALOG_INERT_FOCUS_SOURCES,
 } from './api-dialog-inert-focus-image.mjs';
+import {hasDialogInertFocusImage} from './api-select-modal-ownership-image.mjs';
 import {readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -20,7 +21,7 @@ export function qualifyFocusPortalCombinedImage(context,family,observedBundle){t
  if(!subject)return false;
  const bytes=readFileSync(snapshot);if(sha(bytes)!=='da5457ef151100cc03f7b383bf32c034f995c07bab72fd667b2ebed5cfd65a57')return false;
  const data=JSON.parse(gunzipSync(bytes))[family],path=join(root,'fesm2022/ngx-compat-material-legacy-legacy-'+family+'.mjs'),bundle=readFileSync(path),mapBytes=readFileSync(path+'.map'),map=JSON.parse(mapBytes);
- const dialogInert=family==='dialog'&&subject.artifact_sha256===API_DIALOG_INERT_FOCUS_SHA;
+ const dialogInert=family==='dialog'&&hasDialogInertFocusImage(subject.artifact_sha256);
  const dialogClose=family==='dialog'&&(dialogInert||subject.artifact_sha256===API_DIALOG_CLOSE_ARIA_SHA);
  const image=dialogInert?DIALOG_INERT_FOCUS_IMAGE:dialogClose?DIALOG_CLOSE_ARIA_IMAGE:null;
  const expectedBundle=image?.bundle??bundles[family];

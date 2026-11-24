@@ -18,6 +18,7 @@ import {inputHarnessClosureFingerprint} from './api-input-harness-contract.mjs';
 import {compilerConstructorContract} from './api-compiler-constructor-contract.mjs';
 import {isAutocompleteControlApiArtifact, qualifyCombinedArtifactSubject} from './api-combined-d70-image.mjs';
 import {qualifyCombinedSpinnerViewport} from './api-spinner-combined-viewport-successor.mjs';
+import {selectModalBundleForArtifact} from './api-select-modal-ownership-image.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),sha=x=>createHash('sha256').update(x).digest('hex');
 const dir=join(root,'compatibility/rc/qualification/api-full-viewport-combined-v1');
 const profiles={
@@ -63,7 +64,8 @@ const formFieldPeerStateClosures = {
 function expectedBundle(profile, subject) {
  return profile.family === 'legacy-autocomplete' &&
   isAutocompleteControlApiArtifact(subject.artifact_sha256)
-  ? AUTOCOMPLETE_CONTROL_BUNDLE_SHA : profile.bundle;
+  ? AUTOCOMPLETE_CONTROL_BUNDLE_SHA
+  : selectModalBundleForArtifact(profile.family, subject.artifact_sha256, profile.bundle);
 }
 function expectedClosure(family, subject) {
  if (isFormFieldPeerStateArtifact(subject.artifact_sha256)) {

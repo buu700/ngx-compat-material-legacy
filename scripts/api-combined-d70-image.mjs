@@ -19,6 +19,8 @@ import {API_FORM_FIELD_LABEL_LIFETIME_SHA, qualifyFormFieldLabelLifetimeArchive}
  './api-form-field-label-lifetime-image.mjs';
 import {API_DIALOG_CLOSE_ARIA_SHA, qualifyDialogCloseAriaArchive} from './api-dialog-close-aria-image.mjs';
 import {API_DIALOG_INERT_FOCUS_SHA, qualifyDialogInertFocusArchive} from './api-dialog-inert-focus-image.mjs';
+import {API_SELECT_MODAL_OWNERSHIP_SHA, hasDialogInertFocusImage, qualifySelectModalOwnershipArchive}
+ from './api-select-modal-ownership-image.mjs';
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync,readdirSync,lstatSync,realpathSync} from 'node:fs';import {join,dirname} from 'node:path';import {fileURLToPath} from 'node:url';import {gunzipSync} from 'node:zlib';import {qualifyApiNodeCombinedArchive,API_NODE_COMBINED_SHA,verifyNodeCombinedSources} from './api-node-combined-artifact-successor.mjs';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),dir=join(root,'compatibility/rc/qualification/api-combined-d70-v1'),sha=x=>createHash('sha256').update(x).digest('hex');
 export const API_COMBINED_D70_SHA='d70b977c254d8f06823527def187769dbaf408060b02ec8c0e0bcb68ff01c895';
@@ -96,7 +98,7 @@ export function qualifyCombinedD70Archive(archive,packageRoot){try{assert.ok(Buf
 export function isAutocompleteControlApiArtifact(sha256) {
   return sha256 === API_COMBINED_AUTOCOMPLETE_CONTROL_SHA ||
     sha256 === API_PACKAGE_DOCUMENTATION_SHA || sha256 === API_FORM_FIELD_LABEL_LIFETIME_SHA ||
-    sha256 === API_DIALOG_CLOSE_ARIA_SHA || sha256 === API_DIALOG_INERT_FOCUS_SHA;
+    sha256 === API_DIALOG_CLOSE_ARIA_SHA || hasDialogInertFocusImage(sha256);
 }
 
 export function qualifyCombinedArtifactSubject(archive, packageRoot) {
@@ -133,11 +135,13 @@ export function qualifyCombinedArtifactSubject(archive, packageRoot) {
       qualifyPackageDocumentationArchive(archive, packageRoot) ||
       qualifyFormFieldLabelLifetimeArchive(archive, packageRoot) ||
       qualifyDialogCloseAriaArchive(archive, packageRoot) ||
-      qualifyDialogInertFocusArchive(archive, packageRoot)) {
+      qualifyDialogInertFocusArchive(archive, packageRoot) ||
+      qualifySelectModalOwnershipArchive(archive, packageRoot)) {
     return {profile: 'combined-pseudo-disabled', artifact_sha256: sha(archive),
       predecessor_sha256: API_COMBINED_INPUT_FIRSTCHECK_SHA,
       member_count: [API_PACKAGE_DOCUMENTATION_SHA, API_FORM_FIELD_LABEL_LIFETIME_SHA,
-        API_DIALOG_CLOSE_ARIA_SHA, API_DIALOG_INERT_FOCUS_SHA].includes(sha(archive)) ? 550 : 512,
+        API_DIALOG_CLOSE_ARIA_SHA, API_DIALOG_INERT_FOCUS_SHA, API_SELECT_MODAL_OWNERSHIP_SHA]
+        .includes(sha(archive)) ? 550 : 512,
       tooltip_routing_predecessor_sha256: API_COMBINED_PSEUDO_DISABLED_SHA,
       form_field_peer_state_predecessor_sha256: API_COMBINED_TOOLTIP_ROUTING_SHA,
       autocomplete_control_predecessor_sha256: API_COMBINED_FORM_FIELD_PEER_STATE_SHA};

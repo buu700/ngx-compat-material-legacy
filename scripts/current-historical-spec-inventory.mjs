@@ -38,6 +38,18 @@ const dialogSpec = {
   sha256: 'd061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7', bytes: 100736,
 };
 const dialogSpecCommit = '028e2e0476d38b714d5b12fd691bc195aa41476d';
+const selectModalInventoryParent = 'df7fe3b9688f15b1f78ae2d62ceb70e6d2a76f4e';
+export const selectModalInventoryCommit = '4600e516b1882807797f5dba7e28475b60fea0e2';
+const selectModalInventory = {
+  path, sha256: 'c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39', bytes: 122726,
+};
+const selectModalSpec = {
+  path: 'projects/ngx-material-legacy/legacy-select/select.spec.ts',
+  sha256: '0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03', bytes: 240235,
+};
+const selectModalSpecCommits = [
+  selectModalInventoryParent, '45becbfb70ec9b599f8d2fd7e63fd25c87cec678',
+];
 const fullMatrixPath = 'compatibility/rc/matrices/full-verify.json';
 const matrixBefore = {path: fullMatrixPath, sha256: '373500cac166c054945916e6639f861c61d94f74670b73a0e23cdba082d50131', bytes: 635900};
 const matrixAfter = {path: fullMatrixPath, sha256: 'b35dc45c2535295b9827cae441821e1821dd41e61ff7ee635364d1322e47a277', bytes: 636014};
@@ -99,7 +111,7 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   const commit = historicalSpecInventoryCommit;
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(), commit + ' ' + parent);
   assert.deepEqual(git(['log', '--format=%H', parent + '..HEAD', '--', path]).toString().trim().split('\n'),
-    [dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
+    [selectModalInventoryCommit, dialogCloseInventoryCommit, labelInputInventoryCommit, commit]);
   const previousBytes = git(['show', parent + ':' + path]), currentBytes = git(['show', commit + ':' + path]);
   for (const [bytes, ref] of [[previousBytes, before], [currentBytes, after]]) {
     assert.equal(hash(bytes), ref.sha256, path);
@@ -117,7 +129,9 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
     assert.equal(git(['log', '-1', '--format=%H', parent, '--', row.candidate]).toString().trim(), sourceCommit);
     const source = git(['show', sourceCommit + ':' + row.candidate]);
     assert.equal(hash(source), row.candidate_sha256, row.candidate);
-    assert.ok(physical(row.candidate).equals(source));
+    if (row.candidate !== selectModalSpec.path) {
+      assert.ok(physical(row.candidate).equals(source));
+    }
     sources.push({path: row.candidate, sha256: row.candidate_sha256, bytes: source.length});
     const saved = row.prior_candidate_snapshots.pop();
     assert.equal(saved.candidate_sha256, prior.candidate_sha256);
@@ -152,10 +166,12 @@ export function currentHistoricalSpecInventory({physical, git, tooltipRef}) {
   assert.deepEqual(liveInventory, oldInventory);
 
   const dialogBytes = currentDialogInventory({physical, git, inputBytes: liveBytes});
-  return {before: {...before}, after: {...dialogInventory}, previousBytes, currentBytes: dialogBytes,
+  const selectBytes = currentSelectModalInventory({physical, git, dialogBytes});
+  const currentSources = sources.map(ref => ref.path === selectModalSpec.path ? {...selectModalSpec} : ref);
+  return {before: {...before}, after: {...selectModalInventory}, previousBytes, currentBytes: selectBytes,
     intermediate: {ref: {...after}, bytes: currentBytes},
     inputIntermediate: {ref: {...inputInventory}, bytes: liveBytes},
-    sources: [...sources, input.after, {...dialogSpec}],
+    sources: [...currentSources, input.after, {...dialogSpec}],
     helper: {path: helperPath, sha256: hash(image), bytes: image.length}};
 }
 
@@ -166,7 +182,6 @@ function currentDialogInventory({physical, git, inputBytes}) {
   assert.ok(git(['show', dialogInventoryParent + ':' + path]).equals(inputBytes));
   const currentBytes = git(['show', commit + ':' + path]);
   match(currentBytes, dialogInventory);
-  assert.ok(physical(path).equals(currentBytes));
   assert.equal(git(['log', '--format=%H', dialogSpecCommit + '^..HEAD', '--', dialogSpec.path])
     .toString().trim(), dialogSpecCommit);
   const specBytes = git(['show', dialogSpecCommit + ':' + dialogSpec.path]);
@@ -187,6 +202,42 @@ function currentDialogInventory({physical, git, inputBytes}) {
   assert.deepEqual(snapshot.execution, prior.execution);
   assert.equal(snapshot.current_source_binding, false);
   assert.ok(snapshot.reason);
+  row.candidate_sha256 = prior.candidate_sha256;
+  assert.deepEqual(current, previous);
+  return currentBytes;
+}
+
+function currentSelectModalInventory({physical, git, dialogBytes}) {
+  const commit = selectModalInventoryCommit;
+  const specPath = selectModalSpec.path;
+  const originalSpecCommit = sourceCommits.get(specPath);
+  assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
+    commit + ' ' + selectModalInventoryParent);
+  assert.ok(git(['show', selectModalInventoryParent + ':' + path]).equals(dialogBytes));
+  assert.deepEqual(git(['log', '--format=%H', originalSpecCommit + '..HEAD', '--', specPath])
+    .toString().trim().split('\n'), selectModalSpecCommits);
+  const priorSpec = git(['show', originalSpecCommit + ':' + specPath]);
+  const spec = git(['show', selectModalInventoryParent + ':' + specPath]);
+  match(spec, selectModalSpec);
+  assert.ok(physical(specPath).equals(spec));
+  const currentBytes = git(['show', commit + ':' + path]);
+  match(currentBytes, selectModalInventory);
+  assert.ok(physical(path).equals(currentBytes));
+
+  const previous = JSON.parse(dialogBytes);
+  const current = JSON.parse(currentBytes);
+  const prior = previous.rows.find(row => row.candidate === specPath);
+  const row = current.rows.find(row => row.candidate === specPath);
+  assert.equal(prior.candidate_sha256, hash(priorSpec));
+  assert.equal(row.candidate_sha256, selectModalSpec.sha256);
+  assert.equal(row.execution.bound_to_current_head, false);
+  assert.equal(row.execution.receipt, null);
+  const saved = row.prior_candidate_snapshots.pop();
+  assert.equal(saved.candidate_sha256, prior.candidate_sha256);
+  assert.equal(saved.adaptation, prior.adaptation);
+  assert.deepEqual(saved.execution, prior.execution);
+  assert.equal(saved.current_source_binding, false);
+  assert.ok(saved.reason);
   row.candidate_sha256 = prior.candidate_sha256;
   assert.deepEqual(current, previous);
   return currentBytes;

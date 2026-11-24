@@ -89,12 +89,9 @@ function verifySourceMaps(before, after, sources) {
   assert.notEqual(newTypes, oldTypes);
 }
 
-/** Verify the entire archive and its finite transition from the qualified close-control image. */
-export function qualifyDialogInertFocusArchive(archive, packageRoot) {
+/** Verify a complete member set and its transition from the qualified close-control image. */
+export function verifyDialogInertFocusMembers(files) {
   try {
-    assert.ok(Buffer.isBuffer(archive));
-    assert.equal(hash(archive), API_DIALOG_INERT_FOCUS_SHA);
-    assert.equal(archive.length, 1168654);
     const raw = readEvidenceMember(root, directory + '/transition.json');
     assert.equal(hash(raw), '9b4af26811095c4ec5e64965da019785f7b640e019274e4b5ca85d0fcdf1868b');
     const packet = JSON.parse(raw);
@@ -116,8 +113,7 @@ export function qualifyDialogInertFocusArchive(archive, packageRoot) {
       assert.deepEqual(reference(path, readEvidenceMember(root, path)), after);
     }
 
-    const files = combinedTarMembers(archive, packet.current.members);
-    if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+    assert.equal(files.size, packet.current.members);
     const prior = new Map(files);
     for (const [index, row] of packet.changed.entries()) {
       const path = directory + '/prior-' + (index + 1) + '.gz';
@@ -132,6 +128,19 @@ export function qualifyDialogInertFocusArchive(archive, packageRoot) {
     verifyBundle(prior, files);
     verifySourceMaps(prior, files, packet.sources);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export function qualifyDialogInertFocusArchive(archive, packageRoot) {
+  try {
+    assert.ok(Buffer.isBuffer(archive));
+    assert.equal(hash(archive), API_DIALOG_INERT_FOCUS_SHA);
+    assert.equal(archive.length, 1168654);
+    const files = combinedTarMembers(archive, 550);
+    if (packageRoot) verifyExtractedCombinedMembers(files, packageRoot);
+    return verifyDialogInertFocusMembers(files);
   } catch {
     return false;
   }
