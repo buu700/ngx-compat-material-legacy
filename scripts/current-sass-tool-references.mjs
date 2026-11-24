@@ -364,6 +364,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'9d6b72423aa4a34bf0175a2d5994f82f93e1be94df915f5a3c4a5c9d7e078557',bytes:1233};
   const retainedBuildFrameReadersRef={path:'compatibility/rc/main-current-retained-build-frame-readers-v1.json',
    sha256:'2df47b435b5954fb4b210417e067ab56eb0fbe7b99e86a1814f33777aec8158d',bytes:5450};
+  const portalSliderReadersRef={path:'compatibility/rc/main-current-portal-slider-readers-v1.json',
+   sha256:'6e69094a57f55aa78e09169bfa6951f1c834ecea35e1ab2e850a05e33a143f0e',bytes:3908};
   const readerPaths=['scripts/browser-reference-source.mjs','scripts/browser-zone-source-successor.mjs',
    'tests/browser_reference_independent_support.py','tests/test_browser_reference_independent_metadata.py'];
   const packets=[
@@ -1063,8 +1065,15 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
      'tests/test_retained_consolidation_source_guards.py','tests/test_upstream_main_menu_context46.py',
      'tests/upstream_main_menu_context46_probe.mjs'],
    ]],
+   [portalSliderReadersRef,'main current Portal and Slider source reader transitions',[
+    ['scripts/upstream-portal-lifecycle-evidence.mjs'],
+    ['compatibility/rc/main-current-slider-source-continuation-v3.json','scripts/upstream-slider-input-scope.mjs',
+     'scripts/upstream-slider-range-followups.mjs','scripts/upstream-slider-thumb-destroy-scope.mjs'],
+    ['tests/retained_build_context_input_successor_probe.mjs'],
+   ]],
   ];
   const additions=new Set([
+   'compatibility/rc/main-current-slider-source-continuation-v3.json',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v11.json',
    'scripts/overlay-lifecycle-native-run.mjs','scripts/upstream-overlay-lifecycle-evidence.mjs',
