@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy Table virtual-scroll source scope",
+  "status": "reviewed",
+  "source_checkpoint": "3cf96dc8c6aa8b153a65be488416f9953b81419f",
+  "review_count": 1,
+  "reviews": [
+    {
+      "sha": "0803402d95036c1ef18a1457e0d6b24fd2ed2765",
+      "subject": "refactor(cdk/table): resolve virtual scroll rendering issue",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The complete patch changes the scheduling of rendered-range emissions in the current CDK Table virtual-scroll adapter, selecting an animation-frame scheduler in a browser and the asap scheduler when requestAnimationFrame is unavailable. Legacy Table retains complete-row rendering inside a consumer viewport. Its constructor masks only the viewport token for its public CDK parent and leaves that token visible to embedded cell templates. The retained native and flex viewport fixture exercises all rows and cell injection.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c12fd0cfcc9e0058f2f3e542429a54772415ef3ed09b39fa2ba99ee906ef9809",
+      "diff": "diff --git a/src/cdk/table/table-virtual-scroll.ts b/src/cdk/table/table-virtual-scroll.ts\nindex b994f8bbb5339ccd755508bba7732ca0557865ed..3680abafe5a99ed0aa86ebe14ac21c85182b8b63 100644\n--- a/src/cdk/table/table-virtual-scroll.ts\n+++ b/src/cdk/table/table-virtual-scroll.ts\n@@ -7,8 +7,16 @@\n  */\n import {Directive, inject, Input, OnDestroy} from '@angular/core';\n import {_RecycleViewRepeaterStrategy, _VIEW_REPEATER_STRATEGY, ListRange} from '../collections';\n-import {BehaviorSubject, combineLatest, Observable, ReplaySubject, Subject} from 'rxjs';\n-import {shareReplay, takeUntil} from 'rxjs/operators';\n+import {\n+  animationFrameScheduler,\n+  asapScheduler,\n+  BehaviorSubject,\n+  combineLatest,\n+  Observable,\n+  ReplaySubject,\n+  Subject,\n+} from 'rxjs';\n+import {auditTime, shareReplay, takeUntil} from 'rxjs/operators';\n import {CdkVirtualScrollRepeater, CdkVirtualScrollViewport} from '../scrolling';\n import {\n   StickyPositioningListener,\n@@ -61,6 +69,16 @@ export class _PositioningListenerProxy implements StickyPositioningListener {\n export const _TABLE_VIRTUAL_SCROLL_COLLECTION_VIEWER_FACTORY = () =>\n   new BehaviorSubject<ListRange>({start: 0, end: 0});\n \n+/**\n+ * Scheduler to be used for scroll events. Needs to fall back to\n+ * something that doesn't rely on requestAnimationFrame on environments\n+ * that don't support it (e.g. server-side rendering).\n+ *\n+ * This is identical to the scheduler used by the virtual scroll module.\n+ */\n+const SCROLL_SCHEDULER =\n+  typeof requestAnimationFrame !== 'undefined' ? animationFrameScheduler : asapScheduler;\n+\n /**\n  * A directive that enables virtual scroll for a {@link CdkTable}.\n  */\n@@ -148,7 +166,12 @@ export class CdkTableVirtualScroll<T>\n       });\n \n     // Forward the rendered range computed by the virtual scroll viewport to the table.\n-    this._viewport.renderedRangeStream.pipe(takeUntil(this._destroyed)).subscribe(this._viewChange);\n+    this._viewport.renderedRangeStream\n+      // We need the scheduler here, because the virtual scrolling module uses an identical\n+      // one for scroll listeners. Without it the two go out of sync and the list starts\n+      // jumping back to the beginning whenever it needs to re-render.\n+      .pipe(auditTime(0, SCROLL_SCHEDULER), takeUntil(this._destroyed))\n+      .subscribe(this._viewChange);\n     this._viewport.attach(this);\n   }\n \n",
+      "complete_original_paths": [
+        "src/cdk/table/table-virtual-scroll.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "testing/table-inherited/supplemental.ts",
+            "sha256": "b217165e8ac3584b0b1726f232439ed9e44a7f75780d8232ec8053687417b0cf",
+            "bytes": 6032
+          }
+        ],
+        "diff_sha256": "c12fd0cfcc9e0058f2f3e542429a54772415ef3ed09b39fa2ba99ee906ef9809",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete patch changes the scheduling of rendered-range emissions in the current CDK Table virtual-scroll adapter, selecting an animation-frame scheduler in a browser and the asap scheduler when requestAnimationFrame is unavailable. Legacy Table retains complete-row rendering inside a consumer viewport. Its constructor masks only the viewport token for its public CDK parent and leaves that token visible to embedded cell templates. The retained native and flex viewport fixture exercises all rows and cell injection."
+      },
+      "previous_ledger_entry": {
+        "sha": "0803402d95036c1ef18a1457e0d6b24fd2ed2765",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/table): resolve virtual scroll rendering issue",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=8b448dbb49b746edbbf0a73f0518147c565818c0cd13ca4afc20c4bdc4727de0, bytes=2304). Changed paths: src/cdk/table/table-virtual-scroll.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0803402d95036c1ef18a1457e0d6b24fd2ed2765.json"
+      },
+      "focused_candidate_observation": {
+        "library_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+        "report": {
+          "path": "main-native-guest-96g/output/main-table-historical-376ca870f.json",
+          "sha256": "c488c07bd12c93e35296d484974d9e8c4bda0a56093552855eceb0764e7f6fb9",
+          "bytes": 12111
+        },
+        "passed": 53,
+        "named_case": "legacy tables within a consumer viewport > renders all flex and native rows, preserves layout inputs and cell injection",
+        "same_run_release_qualification": false
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
