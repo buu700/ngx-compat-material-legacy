@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current peer service decorators and legacy providers",
+  "status": "reviewed",
+  "independent_provider_metadata": {
+    "path": "c04-main-current-peer-services-root-providers.json",
+    "sha256": "8892c6d140c3c2f8b1a93f1b517c419ef7804ab53f7ba1666634f5590229d3b4",
+    "bytes": 2848,
+    "peer": "22.1.7",
+    "examined_provider_metadata": 21
+  },
+  "source_checkpoint": "42ad26dfa77e21deb49a116e9981e61af02407d1",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "36755bccceed96f34355d12907e4083adcedeb63",
+      "subject": "refactor(cdk/bidi): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The peer changes the Directionality decorator syntax and its public class remains root-provided. Legacy Menu uses the public Directionality token and retains injection from caller scopes. Legacy Core imports the public BidiModule without declaring a replacement peer service.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c34d9084b7523d927fbc69bc7eda099367a758887c16bc0df2e295f58c00b408",
+      "diff": "diff --git a/src/cdk/bidi/directionality.ts b/src/cdk/bidi/directionality.ts\nindex 3185fdb9080e39c4cd0c7ab1f8debb2817b00c5c..372ee976a85bac6ade9a0848fdb4968dee74f9df 100644\n--- a/src/cdk/bidi/directionality.ts\n+++ b/src/cdk/bidi/directionality.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {EventEmitter, Injectable, OnDestroy, inject, signal} from '@angular/core';\n+import {EventEmitter, Service, OnDestroy, inject, signal} from '@angular/core';\n import {DIR_DOCUMENT} from './dir-document-token';\n \n export type Direction = 'ltr' | 'rtl';\n@@ -30,7 +30,7 @@ export function _resolveDirectionality(rawValue: string): Direction {\n  * The directionality (LTR / RTL) context for the application (or a subtree of it).\n  * Exposes the current direction and a stream of direction changes.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class Directionality implements OnDestroy {\n   /** The current 'ltr' or 'rtl' value. */\n   get value() {\n",
+      "complete_original_paths": [
+        "src/cdk/bidi/directionality.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          }
+        ],
+        "diff_sha256": "c34d9084b7523d927fbc69bc7eda099367a758887c16bc0df2e295f58c00b408",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer changes the Directionality decorator syntax and its public class remains root-provided. Legacy Menu uses the public Directionality token and retains injection from caller scopes. Legacy Core imports the public BidiModule without declaring a replacement peer service."
+      },
+      "previous_ledger_entry": {
+        "sha": "36755bccceed96f34355d12907e4083adcedeb63",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/bidi): switch to service decorator",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=a106afd18c09d11f71e0416bd8aabfa6eb895bce9634baa3af80b360b4439179, bytes=935). Changed paths: src/cdk/bidi/directionality.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/bidi imported by projects/ngx-material-legacy/legacy-tabs/tab-header.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/bidi imported by projects/ngx-material-legacy/legacy-tabs/tab-header.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/36755bccceed96f34355d12907e4083adcedeb63.json"
+      }
+    },
+    {
+      "sha": "9c6f6799b37b50b752e7164247352774295de65b",
+      "subject": "refactor(cdk/platform): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "Platform retains root provision under the new peer decorator. Legacy Tooltip consumes its public platform dependency and LegacyNativeDateAdapter retains the historical optional constructor parameter. Neither compatibility component owns the CDK Platform provider.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c95ef211551ccbe52442f92a01e6d6c1a7e7478c806af213a2e51e307d3ec342",
+      "diff": "diff --git a/src/cdk/platform/platform.ts b/src/cdk/platform/platform.ts\nindex e47359e4e9d68d9dc467b64575da03dcd7b9a676..85d0cf9c48ceb51e5dfd10518c2f73cf67111e5a 100755\n--- a/src/cdk/platform/platform.ts\n+++ b/src/cdk/platform/platform.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {inject, Injectable, PLATFORM_ID} from '@angular/core';\n+import {inject, Service, PLATFORM_ID} from '@angular/core';\n import {isPlatformBrowser} from '@angular/common';\n \n // Whether the current platform supports the V8 Break Iterator. The V8 check\n@@ -28,7 +28,7 @@ try {\n  * Service to detect the current platform by comparing the userAgent strings and\n  * checking browser-specific global properties.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class Platform {\n   private _platformId = inject(PLATFORM_ID);\n \n",
+      "complete_original_paths": [
+        "src/cdk/platform/platform.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          }
+        ],
+        "diff_sha256": "c95ef211551ccbe52442f92a01e6d6c1a7e7478c806af213a2e51e307d3ec342",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Platform retains root provision under the new peer decorator. Legacy Tooltip consumes its public platform dependency and LegacyNativeDateAdapter retains the historical optional constructor parameter. Neither compatibility component owns the CDK Platform provider."
+      },
+      "previous_ledger_entry": {
+        "sha": "9c6f6799b37b50b752e7164247352774295de65b",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/platform): switch to service decorator",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=71b0eb1b067114d6ed34f0545f0ac9d7509519e9da45b99c5cea6c249e3fd3a1, bytes=798). Changed paths: src/cdk/platform/platform.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/platform imported by projects/ngx-material-legacy/legacy-form-field/form-field.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/platform imported by projects/ngx-material-legacy/legacy-form-field/form-field.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9c6f6799b37b50b752e7164247352774295de65b.json"
+      }
+    },
+    {
+      "sha": "ab02cc1b713c760085a8b4877f994dd4920836d4",
+      "subject": "refactor(cdk/a11y): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The peer switches its root accessibility services to Service. Installed public announcer, focus, modality and accessibility providers keep root provision. The package consumes those public services and owns its separate focus and class adapters, without replacing the peer decorator or private FocusTrapManager.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "afecee3313f02d820bbf07cece0ce3aef954fabeac47d2b496ce5f1a28e0b0c3",
+      "diff": "diff --git a/src/cdk/a11y/aria-describer/aria-describer.ts b/src/cdk/a11y/aria-describer/aria-describer.ts\nindex 4826ac83a372f2042e3ed9ff5bb84492468e7334..fa34bcff3315365feeca3702a19be01776ca78fb 100644\n--- a/src/cdk/a11y/aria-describer/aria-describer.ts\n+++ b/src/cdk/a11y/aria-describer/aria-describer.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, OnDestroy, APP_ID, inject, DOCUMENT} from '@angular/core';\n+import {Service, OnDestroy, APP_ID, inject, DOCUMENT} from '@angular/core';\n import {Platform} from '../../platform';\n import {addAriaReferencedId, getAriaReferenceIds, removeAriaReferencedId} from './aria-reference';\n import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader} from '../../private';\n@@ -52,7 +52,7 @@ let nextId = 0;\n  * want to use aria-describedby to further describe themselves without adding additional visual\n  * content.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class AriaDescriber implements OnDestroy {\n   private _platform = inject(Platform);\n   private _document = inject(DOCUMENT);\ndiff --git a/src/cdk/a11y/focus-monitor/focus-monitor.ts b/src/cdk/a11y/focus-monitor/focus-monitor.ts\nindex 8a0b9258f5883fbf15699c148850366eab3db3d5..3a91121ca1919a5aa287427f2614b333613f9224 100644\n--- a/src/cdk/a11y/focus-monitor/focus-monitor.ts\n+++ b/src/cdk/a11y/focus-monitor/focus-monitor.ts\n@@ -16,7 +16,7 @@ import {\n   Directive,\n   ElementRef,\n   EventEmitter,\n-  Injectable,\n+  Service,\n   InjectionToken,\n   NgZone,\n   OnDestroy,\n@@ -83,7 +83,7 @@ const captureEventListenerOptions = normalizePassiveListenerOptions({\n });\n \n /** Monitors mouse and keyboard events to determine the cause of focus events. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class FocusMonitor implements OnDestroy {\n   private _ngZone = inject(NgZone);\n   private _platform = inject(Platform);\ndiff --git a/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts b/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\nindex fb02187d0258de7ae76e4de44530c6cb8003a5f0..c23a7582236ffef811d4f7730a9c0a26d6905731 100644\n--- a/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\n+++ b/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, Injector, NgZone, inject, DOCUMENT} from '@angular/core';\n+import {Service, Injector, NgZone, inject, DOCUMENT} from '@angular/core';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n import {ConfigurableFocusTrap} from './configurable-focus-trap';\n import {ConfigurableFocusTrapConfig} from './configurable-focus-trap-config';\n@@ -15,7 +15,7 @@ import {FOCUS_TRAP_INERT_STRATEGY, FocusTrapInertStrategy} from './focus-trap-in\n import {FocusTrapManager} from './focus-trap-manager';\n \n /** Factory that allows easy instantiation of configurable focus traps. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class ConfigurableFocusTrapFactory {\n   private _checker = inject(InteractivityChecker);\n   private _ngZone = inject(NgZone);\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap-manager.ts b/src/cdk/a11y/focus-trap/focus-trap-manager.ts\nindex 61360f6af4763993ab477ac249ab5e540d186df9..916101e6167024bef82fc40fc33f4d35194dd557 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap-manager.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap-manager.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable} from '@angular/core';\n+import {Service} from '@angular/core';\n \n /**\n  * A FocusTrap managed by FocusTrapManager.\n@@ -19,7 +19,7 @@ export interface ManagedFocusTrap {\n }\n \n /** Injectable that ensures only the most recently enabled FocusTrap is active. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class FocusTrapManager {\n   // A stack of the FocusTraps on the page. Only the FocusTrap at the\n   // top of the stack is active.\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 679a69d0d4a7d2eb7065ae155f0310fc5d4c11b1..abe0dae50c02e6a7f108f3bdb8f980afeaf2528b 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -13,7 +13,7 @@ import {\n   Directive,\n   DoCheck,\n   ElementRef,\n-  Injectable,\n+  Service,\n   Injector,\n   Input,\n   NgZone,\n@@ -371,7 +371,7 @@ export class FocusTrap {\n /**\n  * Factory that allows easy instantiation of focus traps.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class FocusTrapFactory {\n   private _checker = inject(InteractivityChecker);\n   private _ngZone = inject(NgZone);\ndiff --git a/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts b/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts\nindex d729f12e0d6c2e6af61dce1d2190db3d603a3389..623c312c46e7ef30381f5aaa8688e85564ad040d 100644\n--- a/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts\n+++ b/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {inject, Injectable, OnDestroy, DOCUMENT} from '@angular/core';\n+import {inject, Service, OnDestroy, DOCUMENT} from '@angular/core';\n import {BreakpointObserver} from '../../layout';\n import {Platform} from '../../platform';\n \n@@ -39,7 +39,7 @@ export const HIGH_CONTRAST_MODE_ACTIVE_CSS_CLASS = 'cdk-high-contrast-active';\n  * Mode. This service does not detect high-contrast mode as added by the Chrome \"High Contrast\"\n  * browser extension.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class HighContrastModeDetector implements OnDestroy {\n   private _platform = inject(Platform);\n \ndiff --git a/src/cdk/a11y/id-generator.ts b/src/cdk/a11y/id-generator.ts\nindex 843940cf0b858816d1c1879dbdc0cfd170dc5c6e..8d75a7d0f50cd91beade939b1c2526d673a3f57c 100644\n--- a/src/cdk/a11y/id-generator.ts\n+++ b/src/cdk/a11y/id-generator.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {APP_ID, inject, Injectable} from '@angular/core';\n+import {APP_ID, inject, Service} from '@angular/core';\n \n /**\n  * Keeps track of the ID count per prefix. This helps us make the IDs a bit more deterministic\n@@ -16,7 +16,7 @@ import {APP_ID, inject, Injectable} from '@angular/core';\n const counters: Record<string, number> = {};\n \n /** Service that generates unique IDs for DOM nodes. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class _IdGenerator {\n   private _appId = inject(APP_ID);\n   private static _infix = `a${Math.floor(Math.random() * 100000).toString()}`;\ndiff --git a/src/cdk/a11y/input-modality/input-modality-detector.ts b/src/cdk/a11y/input-modality/input-modality-detector.ts\nindex 88e1e3b80715b92f3dde5c1cb9543e380dbfa422..7d3a6434cd798c204e4f257d73b57278dceae3b6 100644\n--- a/src/cdk/a11y/input-modality/input-modality-detector.ts\n+++ b/src/cdk/a11y/input-modality/input-modality-detector.ts\n@@ -8,7 +8,7 @@\n \n import {ALT, CONTROL, MAC_META, META, SHIFT} from '../../keycodes';\n import {\n-  Injectable,\n+  Service,\n   InjectionToken,\n   OnDestroy,\n   NgZone,\n@@ -96,7 +96,7 @@ const modalityEventListenerOptions = {\n  * update the input modality to keyboard, but in general this service's behavior is largely\n  * undefined.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class InputModalityDetector implements OnDestroy {\n   private readonly _platform = inject(Platform);\n   private readonly _listenerCleanups: (() => void)[] | undefined;\ndiff --git a/src/cdk/a11y/interactivity-checker/interactivity-checker.ts b/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\nindex 0c245a370b3d0edc41d1c563be0a92bfc6403abf..a4314354131058b108d1f9e63ac4e42b13936e37 100644\n--- a/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\n+++ b/src/cdk/a11y/interactivity-checker/interactivity-checker.ts\n@@ -7,7 +7,7 @@\n  */\n \n import {Platform} from '../../platform';\n-import {Injectable, inject} from '@angular/core';\n+import {Service, inject} from '@angular/core';\n \n /**\n  * Configuration for the isFocusable method.\n@@ -27,7 +27,7 @@ export class IsFocusableConfig {\n  * Utility for checking the interactivity of an element, such as whether it is focusable or\n  * tabbable.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class InteractivityChecker {\n   private _platform = inject(Platform);\n \ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex ba0f5db72edd91ecc5d392f2faf57d98a019a271..55437de36ebc9f72c23753882f0f7495d179b91a 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -11,7 +11,7 @@ import {ContentObserver} from '../../observers';\n import {\n   Directive,\n   ElementRef,\n-  Injectable,\n+  Service,\n   Input,\n   NgZone,\n   OnDestroy,\n@@ -33,7 +33,7 @@ let uniqueIds = 0;\n /** Possible types for a message that can be announced by the `LiveAnnouncer`. */\n export type LiveAnnouncerMessage = string | SafeHtml;\n \n-@Injectable({providedIn: 'root'})\n+@Service()\n export class LiveAnnouncer implements OnDestroy {\n   private _ngZone = inject(NgZone);\n   private _defaultOptions = inject<LiveAnnouncerDefaultOptions>(LIVE_ANNOUNCER_DEFAULT_OPTIONS, {\n",
+      "complete_original_paths": [
+        "src/cdk/a11y/aria-describer/aria-describer.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+        "src/cdk/a11y/focus-trap/focus-trap-manager.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts",
+        "src/cdk/a11y/id-generator.ts",
+        "src/cdk/a11y/input-modality/input-modality-detector.ts",
+        "src/cdk/a11y/interactivity-checker/interactivity-checker.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          }
+        ],
+        "diff_sha256": "afecee3313f02d820bbf07cece0ce3aef954fabeac47d2b496ce5f1a28e0b0c3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer switches its root accessibility services to Service. Installed public announcer, focus, modality and accessibility providers keep root provision. The package consumes those public services and owns its separate focus and class adapters, without replacing the peer decorator or private FocusTrapManager."
+      },
+      "previous_ledger_entry": {
+        "sha": "ab02cc1b713c760085a8b4877f994dd4920836d4",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): switch to service decorator",
+        "files": [
+          "src/cdk/a11y/aria-describer/aria-describer.ts",
+          "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+          "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+          "src/cdk/a11y/focus-trap/focus-trap-manager.ts",
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts",
+          "src/cdk/a11y/id-generator.ts",
+          "src/cdk/a11y/input-modality/input-modality-detector.ts",
+          "src/cdk/a11y/interactivity-checker/interactivity-checker.ts",
+          "src/cdk/a11y/live-announcer/live-announcer.ts"
+        ],
+        "diff_sha256": "0e8016086796f305f8ded3cd5cb7b448dff283276a787146fcf5eef35983c2ff",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/ab02cc1b713c760085a8b4877f994dd4920836d4.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/aria-describer/aria-describer.ts changes `@Injectable({providedIn: 'root'})`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "8f029299b4c6ecc76f444c817378f09cfa0cc5a1",
+      "subject": "refactor(cdk/overlay): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The peer switches the container, factory, dispatcher and strategy services to Service, and the installed public services remain root-provided. Legacy Tooltip, Autocomplete and Dialog use the peer Overlay and their existing instance-scoped state, without declaring those root providers.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "82de7731714226f083a5626d870e0e75050e168f38501af7e2898e34c6866351",
+      "diff": "diff --git a/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts b/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts\nindex c9e3276a13d8d7b7baab332bc6fca9648fd64aaa..531f2f34cc35bd853197ff8ad6693e5578e83f68 100644\n--- a/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts\n+++ b/src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, OnDestroy, inject, DOCUMENT} from '@angular/core';\n+import {Service, OnDestroy, inject, DOCUMENT} from '@angular/core';\n import type {OverlayRef} from '../overlay-ref';\n import {Subject} from 'rxjs';\n \n@@ -15,7 +15,7 @@ import {Subject} from 'rxjs';\n  * if any. It maintains a list of attached overlays to determine best suited overlay based\n  * on event target and order of overlay opens.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export abstract class BaseOverlayDispatcher implements OnDestroy {\n   /** Currently attached overlays in the order they were attached. */\n   _attachedOverlays: OverlayRef[] = [];\ndiff --git a/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts b/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts\nindex b3b0e6aff9d693403a0f672cd7fbdb0bd71e5a4c..2c767668582b4aa66843f4a9b08d4dc14cec0a0f 100644\n--- a/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts\n+++ b/src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, NgZone, RendererFactory2, inject} from '@angular/core';\n+import {Service, NgZone, RendererFactory2, inject} from '@angular/core';\n import {BaseOverlayDispatcher} from './base-overlay-dispatcher';\n import type {OverlayRef} from '../overlay-ref';\n \n@@ -15,7 +15,7 @@ import type {OverlayRef} from '../overlay-ref';\n  * if any. It maintains a list of attached overlays to determine best suited overlay based\n  * on event target and order of overlay opens.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class OverlayKeyboardDispatcher extends BaseOverlayDispatcher {\n   private _ngZone = inject(NgZone);\n   private _renderer = inject(RendererFactory2).createRenderer(null, null);\ndiff --git a/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts b/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts\nindex 710a33438212be9cfa77162d6063c27f6f45b48e..89ecdcaac9d2af88a27c6bd565540c3985726515 100644\n--- a/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts\n+++ b/src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, NgZone, RendererFactory2, inject} from '@angular/core';\n+import {Service, NgZone, RendererFactory2, inject} from '@angular/core';\n import {Platform, _getEventTarget} from '../../platform';\n import {BaseOverlayDispatcher} from './base-overlay-dispatcher';\n import type {OverlayRef} from '../overlay-ref';\n@@ -16,7 +16,7 @@ import type {OverlayRef} from '../overlay-ref';\n  * if any. It maintains a list of attached overlays to determine best suited overlay based\n  * on event target and order of overlay opens.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class OverlayOutsideClickDispatcher extends BaseOverlayDispatcher {\n   private _platform = inject(Platform);\n   private _ngZone = inject(NgZone);\ndiff --git a/src/cdk/overlay/fullscreen-overlay-container.ts b/src/cdk/overlay/fullscreen-overlay-container.ts\nindex 4985383fb319d9a2dce09ee385323a92d829d31f..87a73ddb1cdc5c5c82789d47a103bb76bc014866 100644\n--- a/src/cdk/overlay/fullscreen-overlay-container.ts\n+++ b/src/cdk/overlay/fullscreen-overlay-container.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {inject, Injectable, OnDestroy, RendererFactory2} from '@angular/core';\n+import {inject, Service, OnDestroy, RendererFactory2} from '@angular/core';\n import {OverlayContainer} from './overlay-container';\n \n /**\n@@ -16,7 +16,7 @@ import {OverlayContainer} from './overlay-container';\n  *\n  * Should be provided in the root component.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class FullscreenOverlayContainer extends OverlayContainer implements OnDestroy {\n   private _renderer = inject(RendererFactory2).createRenderer(null, null);\n   private _fullScreenEventName: string | undefined;\ndiff --git a/src/cdk/overlay/overlay-container.ts b/src/cdk/overlay/overlay-container.ts\nindex 48964676783381e6b5e76a06cad1db5b33fcdfe1..29c26a84f8d4e73dd611165c7279277913a67617 100644\n--- a/src/cdk/overlay/overlay-container.ts\n+++ b/src/cdk/overlay/overlay-container.ts\n@@ -7,7 +7,7 @@\n  */\n \n import {\n-  Injectable,\n+  Service,\n   OnDestroy,\n   Component,\n   ChangeDetectionStrategy,\n@@ -28,7 +28,7 @@ import {Platform, _isTestEnvironment} from '../platform';\n export class _CdkOverlayStyleLoader {}\n \n /** Container inside which all overlays will render. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class OverlayContainer implements OnDestroy {\n   protected _platform = inject(Platform);\n \ndiff --git a/src/cdk/overlay/overlay.spec.ts b/src/cdk/overlay/overlay.spec.ts\nindex bb9f024803e77069188c4dae0e17c79a839013a3..94ade030a3ed8502049f57d73a1d86eb34d8e8a4 100644\n--- a/src/cdk/overlay/overlay.spec.ts\n+++ b/src/cdk/overlay/overlay.spec.ts\n@@ -5,7 +5,7 @@ import {\n   Component,\n   ErrorHandler,\n   EventEmitter,\n-  Injectable,\n+  Service,\n   Injector,\n   Provider,\n   ViewChild,\n@@ -350,7 +350,7 @@ describe('Overlay', () => {\n \n   it('should be able to use the `Overlay` provider during app initialization', () => {\n     /** Dummy provider that depends on `Overlay`. */\n-    @Injectable()\n+    @Service({autoProvided: false})\n     class CustomErrorHandler extends ErrorHandler {\n       private _overlay = inject(Overlay);\n \ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex e81919c8a78ae4151bedbca290ee66aa86e088b3..6584da5817634f6072ae0c7fbd8be752e618ecc4 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -11,7 +11,7 @@ import {DomPortalOutlet} from '../portal';\n import {Location} from '@angular/common';\n import {\n   ApplicationRef,\n-  Injectable,\n+  Service,\n   Injector,\n   NgZone,\n   ANIMATION_MODULE_TYPE,\n@@ -122,7 +122,7 @@ export function createOverlayRef(injector: Injector, config?: OverlayConfig): Ov\n  *\n  * An overlay *is* a PortalOutlet, so any kind of Portal can be loaded into one.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class Overlay {\n   scrollStrategies = inject(ScrollStrategyOptions);\n   private _positionBuilder = inject(OverlayPositionBuilder);\ndiff --git a/src/cdk/overlay/position/overlay-position-builder.ts b/src/cdk/overlay/position/overlay-position-builder.ts\nindex 3987c4eb9ac8324eb7bd571c8bae3bc24b8e2867..a4c35a4293cb674101a8d44f93717cf9547c664f 100644\n--- a/src/cdk/overlay/position/overlay-position-builder.ts\n+++ b/src/cdk/overlay/position/overlay-position-builder.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, Injector, inject} from '@angular/core';\n+import {Service, Injector, inject} from '@angular/core';\n import {\n   createFlexibleConnectedPositionStrategy,\n   FlexibleConnectedPositionStrategy,\n@@ -15,7 +15,7 @@ import {\n import {createGlobalPositionStrategy, GlobalPositionStrategy} from './global-position-strategy';\n \n /** Builder for overlay position strategy. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class OverlayPositionBuilder {\n   private _injector = inject(Injector);\n \ndiff --git a/src/cdk/overlay/scroll/scroll-strategy-options.ts b/src/cdk/overlay/scroll/scroll-strategy-options.ts\nindex f0125991a9c7c57fa90846c42bb268d6f8ddf977..7ba84e48845b6f0a654205c0210dbf1bce59cc60 100644\n--- a/src/cdk/overlay/scroll/scroll-strategy-options.ts\n+++ b/src/cdk/overlay/scroll/scroll-strategy-options.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, Injector, inject} from '@angular/core';\n+import {Service, Injector, inject} from '@angular/core';\n import {createBlockScrollStrategy} from './block-scroll-strategy';\n import {CloseScrollStrategyConfig, createCloseScrollStrategy} from './close-scroll-strategy';\n import {NoopScrollStrategy} from './noop-scroll-strategy';\n@@ -21,7 +21,7 @@ import {\n  * Users can provide a custom value for `ScrollStrategyOptions` to replace the default\n  * behaviors. This class primarily acts as a factory for ScrollStrategy instances.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class ScrollStrategyOptions {\n   private _injector = inject(Injector);\n \n",
+      "complete_original_paths": [
+        "src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+        "src/cdk/overlay/fullscreen-overlay-container.ts",
+        "src/cdk/overlay/overlay-container.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/overlay/position/overlay-position-builder.ts",
+        "src/cdk/overlay/scroll/scroll-strategy-options.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "82de7731714226f083a5626d870e0e75050e168f38501af7e2898e34c6866351",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer switches the container, factory, dispatcher and strategy services to Service, and the installed public services remain root-provided. Legacy Tooltip, Autocomplete and Dialog use the peer Overlay and their existing instance-scoped state, without declaring those root providers."
+      },
+      "previous_ledger_entry": {
+        "sha": "8f029299b4c6ecc76f444c817378f09cfa0cc5a1",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): switch to service decorator",
+        "files": [
+          "src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts",
+          "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts",
+          "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+          "src/cdk/overlay/fullscreen-overlay-container.ts",
+          "src/cdk/overlay/overlay-container.ts",
+          "src/cdk/overlay/overlay.spec.ts",
+          "src/cdk/overlay/overlay.ts",
+          "src/cdk/overlay/position/overlay-position-builder.ts",
+          "src/cdk/overlay/scroll/scroll-strategy-options.ts"
+        ],
+        "diff_sha256": "4497f8ba01a0202cedf3b83a4ea29a820a421f430d5eb5594327baf06e92406d",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8f029299b4c6ecc76f444c817378f09cfa0cc5a1.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts changes `@Injectable({providedIn: 'root'})`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "fc9c864511db08a43861fb1d5faa0c66d2f18e44",
+      "subject": "refactor(material/core): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "Core moves its peer service annotations to Service and preserves explicit provision for the modern native adapter and dirty matcher. Legacy Core retains its independent injectable adapter and publishes the public peer error matcher aliases. Ripple styles and renderer stay under the historical owners without adopting the private peer loaders.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "55f8e15653e6a2d6fefa23411b8907e8bf5532e86b83ab559f3e738cea1d9b02",
+      "diff": "diff --git a/src/cdk/private/style-loader.ts b/src/cdk/private/style-loader.ts\nindex 2377de1c1e42ecfae20808d377a6f5a73fbdf5a9..d67d3c639ff84a2e78d5cfe10862bde828690cad 100644\n--- a/src/cdk/private/style-loader.ts\n+++ b/src/cdk/private/style-loader.ts\n@@ -12,7 +12,7 @@ import {\n   createComponent,\n   EnvironmentInjector,\n   inject,\n-  Injectable,\n+  Service,\n   Injector,\n   Type,\n } from '@angular/core';\n@@ -33,7 +33,7 @@ const appsWithLoaders = new WeakMap<\n  * Service that loads structural styles dynamically\n  * and ensures that they're only loaded once per app.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class _CdkPrivateStyleLoader {\n   private _appRef: ApplicationRef | undefined;\n   private _injector = inject(Injector);\ndiff --git a/src/material/core/datetime/native-date-adapter.ts b/src/material/core/datetime/native-date-adapter.ts\nindex d6a2207488315b9a0ac7df041d7be4eacbb77678..80d69d7e8f1075f320703523f1f21003c2ffe4d2 100644\n--- a/src/material/core/datetime/native-date-adapter.ts\n+++ b/src/material/core/datetime/native-date-adapter.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {inject, Injectable} from '@angular/core';\n+import {inject, Service} from '@angular/core';\n import {DateAdapter, MAT_DATE_LOCALE} from './date-adapter';\n \n /**\n@@ -40,7 +40,7 @@ function range<T>(length: number, valueFunction: (index: number) => T): T[] {\n }\n \n /** Adapts the native JS Date for use with cdk-based components that work with dates. */\n-@Injectable()\n+@Service({autoProvided: false})\n export class NativeDateAdapter extends DateAdapter<Date> {\n   /** The injected locale. */\n   private readonly _matDateLocale = inject(MAT_DATE_LOCALE, {optional: true});\ndiff --git a/src/material/core/error/error-options.ts b/src/material/core/error/error-options.ts\nindex 7eb0edbc070821c976d8d210b5ffef60f7cb415b..d30a3e8f963da1ec539cee5f6c462d98599d83e3 100644\n--- a/src/material/core/error/error-options.ts\n+++ b/src/material/core/error/error-options.ts\n@@ -6,11 +6,11 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable} from '@angular/core';\n+import {Service} from '@angular/core';\n import {FormGroupDirective, NgForm, AbstractControl} from '@angular/forms';\n \n /** Error state matcher that matches when a control is invalid and dirty. */\n-@Injectable()\n+@Service({autoProvided: false})\n export class ShowOnDirtyErrorStateMatcher implements ErrorStateMatcher {\n   isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {\n     return !!(control && control.invalid && (control.dirty || (form && form.submitted)));\n@@ -18,7 +18,7 @@ export class ShowOnDirtyErrorStateMatcher implements ErrorStateMatcher {\n }\n \n /** Provider that defines how form controls behave with regards to displaying error messages. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class ErrorStateMatcher {\n   isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {\n     return !!(control && control.invalid && (control.touched || (form && form.submitted)));\ndiff --git a/src/material/core/private/ripple-loader.ts b/src/material/core/private/ripple-loader.ts\nindex 8725d58cb2e8ee30d08c31e9ec20bf9c0d9a91d2..abed2766bf03be174f3171b98411b2981c2f474a 100644\n--- a/src/material/core/private/ripple-loader.ts\n+++ b/src/material/core/private/ripple-loader.ts\n@@ -7,7 +7,7 @@\n  */\n \n import {\n-  Injectable,\n+  Service,\n   Injector,\n   NgZone,\n   OnDestroy,\n@@ -55,7 +55,7 @@ const matRippleDisabled = 'mat-ripple-loader-disabled';\n  *\n  * @docs-private\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class MatRippleLoader implements OnDestroy {\n   private _document = inject(DOCUMENT);\n   private _animationsDisabled = _animationsDisabled();\ndiff --git a/src/material/core/ripple/ripple.md b/src/material/core/ripple/ripple.md\nindex 54ab1baa5d363d79cfd847a77e379418a23c3523..8e3e7d90e54cb53933656c5852920137f31e5150 100644\n--- a/src/material/core/ripple/ripple.md\n+++ b/src/material/core/ripple/ripple.md\n@@ -150,7 +150,7 @@ inject and update options at runtime, it's recommended to create a service that\n the `RippleGlobalOptions` interface.\n \n ```ts\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class AppGlobalRippleOptions implements RippleGlobalOptions {\n   /** Whether ripples should be disabled globally. */\n   disabled: boolean = false;\n",
+      "complete_original_paths": [
+        "src/cdk/private/style-loader.ts",
+        "src/material/core/datetime/native-date-adapter.ts",
+        "src/material/core/error/error-options.ts",
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/core/ripple/ripple.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          }
+        ],
+        "diff_sha256": "55f8e15653e6a2d6fefa23411b8907e8bf5532e86b83ab559f3e738cea1d9b02",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Core moves its peer service annotations to Service and preserves explicit provision for the modern native adapter and dirty matcher. Legacy Core retains its independent injectable adapter and publishes the public peer error matcher aliases. Ripple styles and renderer stay under the historical owners without adopting the private peer loaders."
+      },
+      "previous_ledger_entry": {
+        "sha": "fc9c864511db08a43861fb1d5faa0c66d2f18e44",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/core): switch to service decorator",
+        "files": [
+          "src/cdk/private/style-loader.ts",
+          "src/material/core/datetime/native-date-adapter.ts",
+          "src/material/core/error/error-options.ts",
+          "src/material/core/private/ripple-loader.ts",
+          "src/material/core/ripple/ripple.md"
+        ],
+        "diff_sha256": "de4fce9c109d50cfb862ef1eadbfb5f5de6bccb07593757a624cc7f13446f78e",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fc9c864511db08a43861fb1d5faa0c66d2f18e44.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/private/style-loader.ts changes `Injectable,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

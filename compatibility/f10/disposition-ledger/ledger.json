@@ -119124,17 +119124,44 @@
       "sha": "36755bccceed96f34355d12907e4083adcedeb63",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/bidi): switch to service decorator",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=a106afd18c09d11f71e0416bd8aabfa6eb895bce9634baa3af80b360b4439179, bytes=935). Changed paths: src/cdk/bidi/directionality.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/bidi imported by projects/ngx-material-legacy/legacy-tabs/tab-header.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "not-applicable",
+      "reason": "The peer changes the Directionality decorator syntax and its public class remains root-provided. Legacy Menu uses the public Directionality token and retains injection from caller scopes. Legacy Core imports the public BidiModule without declaring a replacement peer service.",
+      "batch_id": "main-current-peer-service-provider-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/bidi imported by projects/ngx-material-legacy/legacy-tabs/tab-header.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json",
+      "files": [
+        "src/cdk/bidi/directionality.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          }
+        ],
+        "diff_sha256": "c34d9084b7523d927fbc69bc7eda099367a758887c16bc0df2e295f58c00b408",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer changes the Directionality decorator syntax and its public class remains root-provided. Legacy Menu uses the public Directionality token and retains injection from caller scopes. Legacy Core imports the public BidiModule without declaring a replacement peer service."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/36755bccceed96f34355d12907e4083adcedeb63.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "29f7a4a73d7b79386da1e04e6397371450834432",
@@ -119196,17 +119223,44 @@
       "sha": "9c6f6799b37b50b752e7164247352774295de65b",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/platform): switch to service decorator",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=71b0eb1b067114d6ed34f0545f0ac9d7509519e9da45b99c5cea6c249e3fd3a1, bytes=798). Changed paths: src/cdk/platform/platform.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/platform imported by projects/ngx-material-legacy/legacy-form-field/form-field.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "not-applicable",
+      "reason": "Platform retains root provision under the new peer decorator. Legacy Tooltip consumes its public platform dependency and LegacyNativeDateAdapter retains the historical optional constructor parameter. Neither compatibility component owns the CDK Platform provider.",
+      "batch_id": "main-current-peer-service-provider-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/platform imported by projects/ngx-material-legacy/legacy-form-field/form-field.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json",
+      "files": [
+        "src/cdk/platform/platform.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          }
+        ],
+        "diff_sha256": "c95ef211551ccbe52442f92a01e6d6c1a7e7478c806af213a2e51e307d3ec342",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Platform retains root provision under the new peer decorator. Legacy Tooltip consumes its public platform dependency and LegacyNativeDateAdapter retains the historical optional constructor parameter. Neither compatibility component owns the CDK Platform provider."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9c6f6799b37b50b752e7164247352774295de65b.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "9d43accc912fb9f7bf9e4932038b546c96c047f0",
@@ -190237,18 +190291,51 @@
         "src/material/core/ripple/ripple.md"
       ],
       "diff_sha256": "de4fce9c109d50cfb862ef1eadbfb5f5de6bccb07593757a624cc7f13446f78e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fc9c864511db08a43861fb1d5faa0c66d2f18e44.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json",
+      "batch_id": "main-current-peer-service-provider-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/private/style-loader.ts changes `Injectable,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Core moves its peer service annotations to Service and preserves explicit provision for the modern native adapter and dirty matcher. Legacy Core retains its independent injectable adapter and publishes the public peer error matcher aliases. Ripple styles and renderer stay under the historical owners without adopting the private peer loaders.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          }
+        ],
+        "diff_sha256": "55f8e15653e6a2d6fefa23411b8907e8bf5532e86b83ab559f3e738cea1d9b02",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Core moves its peer service annotations to Service and preserves explicit provision for the modern native adapter and dirty matcher. Legacy Core retains its independent injectable adapter and publishes the public peer error matcher aliases. Ripple styles and renderer stay under the historical owners without adopting the private peer loaders."
       }
     },
     {
@@ -190504,18 +190591,46 @@
         "src/cdk/a11y/live-announcer/live-announcer.ts"
       ],
       "diff_sha256": "0e8016086796f305f8ded3cd5cb7b448dff283276a787146fcf5eef35983c2ff",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/ab02cc1b713c760085a8b4877f994dd4920836d4.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json",
+      "batch_id": "main-current-peer-service-provider-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/aria-describer/aria-describer.ts changes `@Injectable({providedIn: 'root'})`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The peer switches its root accessibility services to Service. Installed public announcer, focus, modality and accessibility providers keep root provision. The package consumes those public services and owns its separate focus and class adapters, without replacing the peer decorator or private FocusTrapManager.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          }
+        ],
+        "diff_sha256": "afecee3313f02d820bbf07cece0ce3aef954fabeac47d2b496ce5f1a28e0b0c3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer switches its root accessibility services to Service. Installed public announcer, focus, modality and accessibility providers keep root provision. The package consumes those public services and owns its separate focus and class adapters, without replacing the peer decorator or private FocusTrapManager."
       }
     },
     {
@@ -190534,18 +190649,46 @@
         "src/cdk/overlay/scroll/scroll-strategy-options.ts"
       ],
       "diff_sha256": "4497f8ba01a0202cedf3b83a4ea29a820a421f430d5eb5594327baf06e92406d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8f029299b4c6ecc76f444c817378f09cfa0cc5a1.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json",
+      "batch_id": "main-current-peer-service-provider-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts changes `@Injectable({providedIn: 'root'})`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The peer switches the container, factory, dispatcher and strategy services to Service, and the installed public services remain root-provided. Legacy Tooltip, Autocomplete and Dialog use the peer Overlay and their existing instance-scoped state, without declaring those root providers.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          }
+        ],
+        "diff_sha256": "82de7731714226f083a5626d870e0e75050e168f38501af7e2898e34c6866351",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer switches the container, factory, dispatcher and strategy services to Service, and the installed public services remain root-provided. Legacy Tooltip, Autocomplete and Dialog use the peer Overlay and their existing instance-scoped state, without declaring those root providers."
       }
     },
     {
