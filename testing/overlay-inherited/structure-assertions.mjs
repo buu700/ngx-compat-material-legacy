@@ -40,7 +40,38 @@ function wasInsertedAsSibling(observation) {
     value.afterOrigin && value.inOriginDocument && value.popoverOpen && !value.inContainer);
 }
 
+function atMargin(rect, x, y) {
+  return Math.abs(rect.x-x) <= 0.1 && Math.abs(rect.y-y) <= 0.1 &&
+    rect.width === 100 && rect.height === 80;
+}
+
+function rightAligns(row, inset, offset) {
+  const {rightEdge,rightAnchorRect} = row.placement.margins;
+  const expectedX = rightAnchorRect.x + rightAnchorRect.width - 100 + offset;
+  return ['ltr','rtl'].every(direction =>
+    rightEdge[direction].hostRight === inset &&
+    atMargin(rightEdge[direction].rect, expectedX, rightAnchorRect.y - 80));
+}
+
 const contracts = {
+  '8f60b62c9482c1e0044a0da57edf31bf29609e6c': {
+    fault: 'margin-double-counted-right',
+    baseline: row => rightAligns(row, '20px', 0),
+    changed: row => rightAligns(row, '15px', 5),
+  },
+  '82cd076bfb3084e258f8e20af6cac570349822ce': {
+    fault: 'margin-scalar-only',
+    baseline: ({placement:{margins,viewport}}) => {
+      const {offsets, opposite, directive} = margins;
+      return atMargin(offsets.both,10,15) && atMargin(offsets.start,30,0) &&
+        atMargin(offsets.scalar,20,20) &&
+        atMargin(opposite,viewport.width-117,viewport.height-91) &&
+        atMargin(directive.first,10,15) && atMargin(directive.reopened,30,0);
+    },
+    changed: ({placement:{margins}}) =>
+      [margins.offsets.both,margins.offsets.start,margins.offsets.scalar,
+        margins.directive.first,margins.directive.reopened].every(rect=>atMargin(rect,20,20)),
+  },
   'c63d7353b0cc4d328fabd358e1f2568fc7c34486': {
     fault: 'placement-cross-realm-element',
     baseline: ({placement:{insertion}}) => insertion.distinctRealm &&

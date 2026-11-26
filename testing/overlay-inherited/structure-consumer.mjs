@@ -23,6 +23,10 @@ Component({selector: 'overlay-content', template: 'CDK Overlay'})(OverlayContent
 class Host {
   overlay = inject(Overlay);
   showPlacement = signal(false);
+  showMargins = signal(false);
+  margins = signal({top:15, start:10});
+  marginOrigin = {x:-35, y:-25};
+  marginPositions = [{originX:'start', originY:'bottom', overlayX:'start', overlayY:'top'}];
   useGlobalPlacement = fault === 'placement-parent';
   disableDeclarativePopover = fault === 'placement-directive-opt-out';
 }
@@ -38,6 +42,14 @@ Component({
       [cdkConnectedOverlayOpen]="showPlacement()"
       [cdkConnectedOverlayUsePopover]="disableDeclarativePopover ? null : useGlobalPlacement ? 'global' : {type:'parent', element:parent}">
       <span id="declarative-placement">Declarative placement</span>
+    </ng-template>
+    <div id="right-margin-anchor" style="position:fixed;right:20px;top:200px;width:25px;height:25px"></div>
+    <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="marginOrigin"
+      [cdkConnectedOverlayPositions]="marginPositions" [cdkConnectedOverlayOpen]="showMargins()"
+      [cdkConnectedOverlayWidth]="100" [cdkConnectedOverlayHeight]="80"
+      [cdkConnectedOverlayViewportMargin]="margins()" [cdkConnectedOverlayUsePopover]="null"
+      [cdkConnectedOverlayFlexibleDimensions]="false" [cdkConnectedOverlayPush]="true">
+      <span id="declarative-margin-panel">Viewport margin</span>
     </ng-template>
   `,
 })(Host);
@@ -151,6 +163,67 @@ async function observeDirectInsertion(fixture, origin) {
   }
 }
 
+async function observeViewportMargins(fixture) {
+  const host = fixture.componentInstance;
+  const rightAnchor = fixture.nativeElement.querySelector('#right-margin-anchor');
+  const builder = host.overlay.position();
+  const sample = async (positionStrategy, direction, observe) => {
+    const overlay = host.overlay.create({
+      positionStrategy, direction, usePopover:false, width:100, height:80,
+    });
+    try {
+      overlay.attach(new ComponentPortal(OverlayContent));
+      await paint();
+      return observe(overlay);
+    } finally {
+      overlay.dispose();
+    }
+  };
+  const rightEdge = {};
+  for (const direction of ['ltr', 'rtl']) {
+    const edge = direction === 'ltr' ? 'end' : 'start';
+    const strategy = builder.flexibleConnectedTo(rightAnchor).withFlexibleDimensions()
+      .withPush(false).withViewportMargin(5)
+      .withPositions([{originX:edge, originY:'top', overlayX:edge, overlayY:'bottom'}]);
+    rightEdge[direction] = await sample(strategy, direction, ({hostElement,overlayElement}) => {
+      if (fault === 'margin-double-counted-right') hostElement.style.right = '15px';
+      return {hostRight:hostElement.style.right, rect:measureRect(overlayElement)};
+    });
+  }
+  const rightAnchorRect = measureRect(rightAnchor);
+  const marginInput = margin => fault === 'margin-scalar-only' ? 20 : margin;
+  const position = (origin, margin, positions) => builder.flexibleConnectedTo(origin)
+    .withFlexibleDimensions(false).withPush(true).withViewportMargin(marginInput(margin))
+    .withPositions(positions);
+  const offsets = {};
+  for (const [name, margin] of Object.entries({both:{top:15,start:10}, start:{start:30}, scalar:20})) {
+    offsets[name] = await sample(position(host.marginOrigin,margin,host.marginPositions), 'ltr',
+      ({overlayElement}) => measureRect(overlayElement));
+  }
+  const opposite = await sample(position({x:innerWidth+45,y:innerHeight+35}, {bottom:11,end:17},
+    [{originX:'end', originY:'top', overlayX:'end', overlayY:'bottom'}]), 'ltr',
+    ({overlayElement}) => measureRect(overlayElement));
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await paint();
+  };
+  const read = () => measureRect(document.getElementById('declarative-margin-panel').closest('.cdk-overlay-pane'));
+  host.margins.set(marginInput({top:15,start:10}));
+  host.showMargins.set(true);
+  await settle();
+  const first = read();
+  host.showMargins.set(false);
+  await settle();
+  host.margins.set(marginInput({start:30}));
+  host.showMargins.set(true);
+  await settle();
+  const reopened = read();
+  host.showMargins.set(false);
+  await settle();
+  return {rightEdge,rightAnchorRect,offsets,opposite,directive:{first,reopened}};
+}
+
 async function observePlacement(fixture) {
   const host = fixture.componentInstance;
   const origin = fixture.nativeElement.querySelector('#placement-anchor');
@@ -235,6 +308,7 @@ async function observePlacement(fixture) {
   return {
     observed, declarative, point, origin: measureRect(origin),
     insertion: await observeDirectInsertion(fixture, origin),
+    margins: await observeViewportMargins(fixture),
     viewport:{width:innerWidth,height:innerHeight},
   };
 }
