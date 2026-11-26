@@ -675,6 +675,8 @@ class CurrentSassToolReferences:
                 sha256='0a3d31e60423c8f58cfe116ac210eea2e258fa3630a73768ea0f001bb3faf0fa', bytes=1574)
             current_table_scheduler_and_icon_ref = dict(path='compatibility/rc/main-current-table-scheduler-and-icon-ledger-source-v1.json',
                 sha256='9f1317e4193f31822c81c4b4f75a5023c1c6cf30ae0ebee3922a0e9a4cc0e965', bytes=1566)
+            current_legacy_interaction_boundaries_ref = dict(path='compatibility/rc/main-current-legacy-interaction-boundaries-ledger-source-v1.json',
+                sha256='e8a7c7f0287b96ee1a1179c5dac6a9d5ff87d425015b6790261701655af12dcb', bytes=1575)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1660,6 +1662,7 @@ class CurrentSassToolReferences:
                 (current_theme_system_boundaries_ref,'main-current-theme-system-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_form_initialization_and_focus_ref,'main-current-form-initialization-and-focus-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_table_scheduler_and_icon_ref,'main-current-table-scheduler-and-icon-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_legacy_interaction_boundaries_ref,'main-current-legacy-interaction-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-legacy-interaction-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1671,6 +1674,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-legacy-interaction-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json',
