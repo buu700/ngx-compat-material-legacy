@@ -594,6 +594,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'87bda8a08a4a058a608eaa053bdc733ff2029d61e598b0dde3a6bbcdc0a464bd',bytes:1581};
   const currentNativeDateAndDocumentRef={path:'compatibility/rc/main-current-native-date-and-document-ledger-source-v1.json',
    sha256:'7d5974c5146061312cbd00dd0d0fcc239f3152f977cbd3a8e007005f52e65f11',bytes:1569};
+  const currentOverlayModuleAndNativeScrollRef={path:'compatibility/rc/main-current-overlay-module-and-native-scroll-ledger-source-v1.json',
+   sha256:'fa4aa01ff9d9e4baf678d4142405c6567c1673e3a4f65a82a764b8e45c8b6a88',bytes:1585};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1565,6 +1567,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentPeerServiceProviderRef,'main-current-peer-service-provider-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTypedHarnessAndTabBoundariesRef,'main-current-typed-harness-and-tab-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentNativeDateAndDocumentRef,'main-current-native-date-and-document-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentOverlayModuleAndNativeScrollRef,'main-current-overlay-module-and-native-scroll-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1576,6 +1579,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json',
