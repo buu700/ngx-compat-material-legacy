@@ -544,6 +544,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'aa9375cd9e64916ae46adba065b645d5e2c336274cae22b71957a4a9553c9e7f',bytes:1569};
   const currentInitializationAndDialogRef={path:'compatibility/rc/main-current-initialization-and-dialog-ledger-source-v1.json',
    sha256:'fe6b1044c87a51cf6e78c1b77d253bbf3585de5566c5f7bd4536f785eb2871b5',bytes:1568};
+  const currentCompanionAndOwnedThemeRef={path:'compatibility/rc/main-current-companion-and-owned-theme-ledger-source-v1.json',
+   sha256:'e6be210a0fe76b8259128e0d05fc931428fcb162b3906c823834deff5b1563a0',bytes:1564};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1490,6 +1492,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentIdAndConstructorRef,'main-current-id-and-constructor-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-id-and-constructor-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOverlayMotionAndCoreStyleRef,'main-current-overlay-motion-and-core-style-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentInitializationAndDialogRef,'main-current-initialization-and-dialog-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentCompanionAndOwnedThemeRef,'main-current-companion-and-owned-theme-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1501,6 +1504,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-id-and-constructor-boundaries-source-v1.json',

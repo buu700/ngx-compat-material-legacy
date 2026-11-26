@@ -615,6 +615,8 @@ class CurrentSassToolReferences:
                 sha256='aa9375cd9e64916ae46adba065b645d5e2c336274cae22b71957a4a9553c9e7f', bytes=1569)
             current_initialization_and_dialog_ref = dict(path='compatibility/rc/main-current-initialization-and-dialog-ledger-source-v1.json',
                 sha256='fe6b1044c87a51cf6e78c1b77d253bbf3585de5566c5f7bd4536f785eb2871b5', bytes=1568)
+            current_companion_and_owned_theme_ref = dict(path='compatibility/rc/main-current-companion-and-owned-theme-ledger-source-v1.json',
+                sha256='e6be210a0fe76b8259128e0d05fc931428fcb162b3906c823834deff5b1563a0', bytes=1564)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1570,6 +1572,7 @@ class CurrentSassToolReferences:
                 (current_id_and_constructor_ref,'main-current-id-and-constructor-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-id-and-constructor-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_overlay_motion_and_core_style_ref,'main-current-overlay-motion-and-core-style-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_initialization_and_dialog_ref,'main-current-initialization-and-dialog-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_companion_and_owned_theme_ref,'main-current-companion-and-owned-theme-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1581,6 +1584,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-id-and-constructor-boundaries-source-v1.json',
