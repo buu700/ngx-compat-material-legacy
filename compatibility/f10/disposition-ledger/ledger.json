@@ -27310,33 +27310,49 @@
       "sha": "452cde2ad9a34165689811dcba2a08288c2f24cc",
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): set nonce using setAttribute (#28800)",
-      "final_disposition": "inherited",
-      "reason": "The patch sets style and script nonces with setAttribute instead of the nonce property. The package does not define those style or script loaders. The nonce assignment was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The original sets the configured nonce explicitly on peer-managed dynamic style and script nodes. The experimental table helpers and player are outside the published compatibility entry points, and the CDK manages its peer style. The owned spinner still applies its injected nonce through the DOM property before insertion, with its literal style nonce checked by the packed CSP verifier.",
+      "read_note_disposition": "owned-retained",
       "files": [
         "src/cdk-experimental/column-resize/resize-strategy.ts",
         "src/cdk-experimental/table-scroll-container/table-scroll-container.ts",
         "src/cdk/layout/media-matcher.ts",
         "src/youtube-player/youtube-player.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "layout"
-        ],
-        "owned_import_intersection": [
-          "layout"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "scripts/csp-ssr-acceptance.mjs",
+            "sha256": "4f4a270ed910e7ff8e5d215321e6053822624bb8cf16f85a45dcd46c905be886",
+            "bytes": 9408
+          }
+        ],
+        "diff_sha256": "c0795494164e20a43a99a3b9ebcd6c0a5381383545d0dadbbf42f5eb110bdfeb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original sets the configured nonce explicitly on peer-managed dynamic style and script nodes. The experimental table helpers and player are outside the published compatibility entry points, and the CDK manages its peer style. The owned spinner still applies its injected nonce through the DOM property before insertion, with its literal style nonce checked by the packed CSP verifier."
+      }
     },
     {
       "sha": "d91d0d424b043c4da7b69d296967e62a751eac23",
@@ -48231,34 +48247,153 @@
       "sha": "b8ec0a6f1cdcadeb2911ddcd0cb08e5c03b3b61c",
       "bucket": "behavior-semantic",
       "subject": "refactor(multiple): switch the CDK to the inject function (#29718)",
-      "final_disposition": "inherited",
-      "reason": "The patch moves CDK constructor parameters onto inject() calls and assigns the expansion panel unique-selection dispatcher from its constructor parameter. The owned package does not define those CDK classes or MatExpansionPanel. The inject migration was not applied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "do-not-adopt",
+      "reason": "The complete original migrates CDK node and service creation to inject, updates runtime code and tests, and preserves many constructor overloads temporarily. The package consumes the compiled public CDK, and its owned wrappers explicitly preserve historical manual constructors or require Angular node or environment injection where the peer cannot be constructed manually. A blanket migration would change those retained call sites.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/a11y",
-        "src/cdk/overlay",
-        "src/material/expansion/expansion-panel.ts"
+        "src/cdk/a11y/a11y-module.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts",
+        "src/cdk/a11y/input-modality/input-modality-detector.ts",
+        "src/cdk/a11y/interactivity-checker/interactivity-checker.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts",
+        "src/cdk/accordion/accordion-item.ts",
+        "src/cdk/bidi/directionality.spec.ts",
+        "src/cdk/bidi/directionality.ts",
+        "src/cdk/clipboard/clipboard.ts",
+        "src/cdk/clipboard/copy-to-clipboard.ts",
+        "src/cdk/dialog/dialog-container.ts",
+        "src/cdk/dialog/dialog.spec.ts",
+        "src/cdk/dialog/dialog.ts",
+        "src/cdk/drag-drop/directives/drag-handle.ts",
+        "src/cdk/drag-drop/directives/drag-placeholder.ts",
+        "src/cdk/drag-drop/directives/drag-preview.ts",
+        "src/cdk/drag-drop/directives/drag.ts",
+        "src/cdk/drag-drop/directives/drop-list-shared.spec.ts",
+        "src/cdk/drag-drop/directives/drop-list.ts",
+        "src/cdk/drag-drop/drag-drop-registry.ts",
+        "src/cdk/drag-drop/drag-drop.spec.ts",
+        "src/cdk/drag-drop/drag-drop.ts",
+        "src/cdk/layout/breakpoints-observer.ts",
+        "src/cdk/layout/media-matcher.ts",
+        "src/cdk/menu/pointer-focus-tracker.spec.ts",
+        "src/cdk/observers/observe-content.ts",
+        "src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+        "src/cdk/overlay/fullscreen-overlay-container.spec.ts",
+        "src/cdk/overlay/fullscreen-overlay-container.ts",
+        "src/cdk/overlay/overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-container.ts",
+        "src/cdk/overlay/overlay-directives.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/overlay-position-builder.ts",
+        "src/cdk/overlay/scroll/scroll-strategy-options.ts",
+        "src/cdk/portal/portal-directives.ts",
+        "src/cdk/portal/portal.spec.ts",
+        "src/cdk/scrolling/scroll-dispatcher.ts",
+        "src/cdk/scrolling/scrollable.ts",
+        "src/cdk/scrolling/viewport-ruler.ts",
+        "src/cdk/scrolling/virtual-for-of.ts",
+        "src/cdk/scrolling/virtual-scroll-viewport.spec.ts",
+        "src/cdk/scrolling/virtual-scroll-viewport.ts",
+        "src/cdk/scrolling/virtual-scrollable-element.ts",
+        "src/cdk/scrolling/virtual-scrollable-window.ts",
+        "src/cdk/scrolling/virtual-scrollable.ts",
+        "src/cdk/stepper/step-header.ts",
+        "src/cdk/stepper/step-label.ts",
+        "src/cdk/stepper/stepper-button.ts",
+        "src/cdk/stepper/stepper.ts",
+        "src/cdk/table/cell.ts",
+        "src/cdk/table/coalesced-style-scheduler.ts",
+        "src/cdk/table/row.ts",
+        "src/cdk/table/table.ts",
+        "src/cdk/table/text-column.ts",
+        "src/cdk/testing/tests/test-main-component.ts",
+        "src/cdk/text-field/autofill.ts",
+        "src/cdk/text-field/autosize.ts",
+        "src/cdk/tree/nested-node.ts",
+        "src/cdk/tree/node.ts",
+        "src/cdk/tree/outlet.ts",
+        "src/cdk/tree/padding.ts",
+        "src/cdk/tree/toggle.ts",
+        "src/cdk/tree/tree.ts",
+        "src/material/expansion/expansion-panel.ts",
+        "tools/public_api_guard/cdk/a11y.md",
+        "tools/public_api_guard/cdk/accordion.md",
+        "tools/public_api_guard/cdk/bidi.md",
+        "tools/public_api_guard/cdk/clipboard.md",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/cdk/drag-drop.md",
+        "tools/public_api_guard/cdk/layout.md",
+        "tools/public_api_guard/cdk/observers.md",
+        "tools/public_api_guard/cdk/overlay.md",
+        "tools/public_api_guard/cdk/portal.md",
+        "tools/public_api_guard/cdk/scrolling.md",
+        "tools/public_api_guard/cdk/stepper.md",
+        "tools/public_api_guard/cdk/table.md",
+        "tools/public_api_guard/cdk/text-field.md",
+        "tools/public_api_guard/cdk/tree.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/b8ec0a6f1cdcadeb2911ddcd0cb08e5c03b3b61c.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "a11y",
-          "overlay"
-        ],
-        "owned_import_intersection": [
-          "a11y",
-          "overlay"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "scripts/check-source-policy.py",
+            "sha256": "c844bb0079431963e1402f02e6c9f93364545f4df498b45ad129b70ff2493e49",
+            "bytes": 25810
+          }
+        ],
+        "diff_sha256": "bfc0f6fee456224e596fd78947798458d8258b7f2d9633ca78d51fa8a41e5967",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete original migrates CDK node and service creation to inject, updates runtime code and tests, and preserves many constructor overloads temporarily. The package consumes the compiled public CDK, and its owned wrappers explicitly preserve historical manual constructors or require Angular node or environment injection where the peer cannot be constructed manually. A blanket migration would change those retained call sites."
+      }
     },
     {
       "sha": "560878a231373dca51ecac07f913503ee3e860aa",
@@ -140375,18 +140510,51 @@
         "src/material/stepper/step-header.ts"
       ],
       "diff_sha256": "e53463b28082fb20eea3ab744fb380b3cf3634a14ea222bbe8848096b3a3bdcb",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1ddb9cf0569f52042c59ec535e21d885245b532a.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/badge/badge.ts changes `inject(_CdkPrivateStyleLoader).load(_MatBadgeStyleLoader);`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The four peer constructors reuse one injected style loader to register the same structural and visually hidden styles. Badge and Stepper are composed through current Material and the public companion theme bridge. Legacy Chips and Option own their shipped historical structure and styles without the private peer loader.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.ts",
+            "sha256": "fc4bb9db4bbfb5ede0680b572cab060ad23b6f91d84791f69c09706dfd57db31",
+            "bytes": 1783
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-chips/_chips-theme.scss",
+            "sha256": "3f9674a4e16a1871b9d9e63ea6a698201b3d48a4a61a3881343b6c210d6db142",
+            "bytes": 3886
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "scripts/check-companion-computed-styles.mjs",
+            "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+            "bytes": 61815
+          }
+        ],
+        "diff_sha256": "5dd9595fc9788d02cf649bf278999484b7652a5796018b2da4d51dc636814b49",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The four peer constructors reuse one injected style loader to register the same structural and visually hidden styles. Badge and Stepper are composed through current Material and the public companion theme bridge. Legacy Chips and Option own their shipped historical structure and styles without the private peer loader."
       }
     },
     {
@@ -142279,18 +142447,51 @@
         "src/material/tree/tree.scss"
       ],
       "diff_sha256": "d57673b67185ea8c28e41962e36a8e0f5a7ce9b69d15fe7de4389250ad76a9cd",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5db4fcf95b0cf835720003cfd73b2c154bb38aa1.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/_autocomplete-theme.scss changes `@use '../core/theming/validation';`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "This peer theme refactor removes the Material 3 per-component maps from its theme object and derives the component tokens from the system values. The historical compatibility API keeps its Material 2 palette, typography and density maps. The companion bridge uses public peer mixins and its owned M2 system mapping. A packed inclusion-order gate still exercises coexistence with a peer Material 3 theme.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "scripts/check-m3-inclusion-order.mjs",
+            "sha256": "877f0127b63e8783527c2c203a6dc6701b3d7e6210750ca31605f354980843d8",
+            "bytes": 38814
+          }
+        ],
+        "diff_sha256": "b73114ea80f983df7bbf346d6d8c9ff5199775b0f4fbf6364d2c58040233316c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This peer theme refactor removes the Material 3 per-component maps from its theme object and derives the component tokens from the system values. The historical compatibility API keeps its Material 2 palette, typography and density maps. The companion bridge uses public peer mixins and its owned M2 system mapping. A packed inclusion-order gate still exercises coexistence with a peer Material 3 theme."
       }
     },
     {
@@ -182150,18 +182351,51 @@
         "src/material/datepicker/year-view.ts"
       ],
       "diff_sha256": "c2901ce0db426868a2452014b905f4c34571cbe4952101cedbcd4d46811b366d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4382f742dcd37132a3e452952920bc75be8656f5.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar-body.spec.ts changes `startValue: number;`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The Datepicker implementation and its inputs, calendar body and navigation classes belong to the installed Material peer. The original marks template-assigned fields and service members as definitely initialized, and makes optional values and listener state explicit. The compatibility package supplies its Date adapter and module through the public DateAdapter contract, and retains its own initialization policy.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          },
+          {
+            "path": "scripts/datepicker-inherited-identities.mjs",
+            "sha256": "b3a3dc3f0410a4406bd5f6b0c668444b61c6178a61ba779d1f652bc4bf0a7926",
+            "bytes": 6641
+          },
+          {
+            "path": "tests/datepicker-inherited/typecheck.ts",
+            "sha256": "1a166422512e07fdc83521e80844cd2d494c937eae255741f696ede6ea2d8f38",
+            "bytes": 1044
+          }
+        ],
+        "diff_sha256": "cc83ec41c809e9dda2052c710b19c8181ffb894eac77f2e6d90b174537ccef46",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Datepicker implementation and its inputs, calendar body and navigation classes belong to the installed Material peer. The original marks template-assigned fields and service members as definitely initialized, and makes optional values and listener state explicit. The compatibility package supplies its Date adapter and module through the public DateAdapter contract, and retains its own initialization policy."
       }
     },
     {
@@ -189497,18 +189731,56 @@
         "tools/extract-tokens/extract-tokens.mts"
       ],
       "diff_sha256": "352425876cc304bf855ae7dc9165cc4abdb45fcf28154cc8aa201e2221411d84",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f3357c1dff6e68de75f1c35ff8dde3b4f3874345.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/_index.scss changes `@media (forced-colors: #{if($target == none, none, active)}) {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream patch migrates Sass expression syntax, pins a compiler and updates Stylelint for the peer source tree. The compatibility library keeps the frozen Material 2 declarations and its separate Dart Sass lock. Public companion mixins consume installed peer modules. The candidate Sass verifier compares the emitted package and its theme outputs.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "scripts/sass-seal.mjs",
+            "sha256": "dc60b3b8932f26ad0d113ce7177134bdcf96c426d6ae5855d078245ba464f947",
+            "bytes": 50631
+          }
+        ],
+        "diff_sha256": "ff33987eaf56b0ccdc6e0a79bd2d104257ea7a62f9feed03f21308752fb61a48",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch migrates Sass expression syntax, pins a compiler and updates Stylelint for the peer source tree. The compatibility library keeps the frozen Material 2 declarations and its separate Dart Sass lock. Public companion mixins consume installed peer modules. The candidate Sass verifier compares the emitted package and its theme outputs."
       }
     },
     {
@@ -191748,18 +192020,56 @@
         "src/youtube-player/youtube-player.ts"
       ],
       "diff_sha256": "fd3dfffb295001e3084f537238ff8f51a9b59469c6a5e0199dd2feb775def659",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/ce4c2c0a119e44bbeee0f4e4664a4a5e40820863.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk-experimental/column-resize/coalesced-style-scheduler.ts changes `constructor(...args: unknown[]);`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original removes empty transitional constructors and their broad compatibility overloads across peer components, CDK services, upstream examples and tests. Candidate constructors in the historical API retain their established manual or Angular DI behavior and perform their owned setup. The compiled peer can change redundant constructor declarations independently of these package contracts.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad",
+            "bytes": 36289
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "scripts/check-source-policy.py",
+            "sha256": "c844bb0079431963e1402f02e6c9f93364545f4df498b45ad129b70ff2493e49",
+            "bytes": 25810
+          }
+        ],
+        "diff_sha256": "19317ee0289c3e1ec18805efe26aac785e1f6bf702edb52308f90d0edfd59c58",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes empty transitional constructors and their broad compatibility overloads across peer components, CDK services, upstream examples and tests. Candidate constructors in the historical API retain their established manual or Angular DI behavior and perform their owned setup. The compiled peer can change redundant constructor declarations independently of these package contracts."
       }
     },
     {
