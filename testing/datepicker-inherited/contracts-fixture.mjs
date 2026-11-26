@@ -10,9 +10,11 @@
 // actual child status, fixture faults, source graph, AOT and both mode results.
 import {isDeepStrictEqual as eq} from 'node:util';
 import {
+  CALENDAR_CACHED_LABELS_SHA,
   CALENDAR_COMPARISON_LABELS_SHA,
   CALENDAR_FOCUS_STYLE_SHA,
   CALENDAR_HEADER_LIVE_SHA,
+  CALENDAR_VISIBLE_LABELS_SHA,
   DATEPICKER_SHAS,
   DATEPICKER_TOGGLE_EXPANDED_SHA,
   TOUCH_LAYOUT_SHA,
@@ -123,6 +125,45 @@ function accessibilityCase(sha, accessibility, common) {
   };
 }
 
+function stableHeaderAndInputCase(labels, range, common) {
+  const month = {previous:'Previous month', next:'Next month', period:'FEB 2024'};
+  const nextMonth = {...month, period:'MAR 2024'};
+  const year = {previous:'Previous year', next:'Next year', period:'2024'};
+  const multipleYears = {previous:'Previous 24 years', next:'Next 24 years', period:'2001 – 2024'};
+  const cleared = {
+    empty:true, native:['',''], mirrors:['Start date','End date'],
+    parsed:[null,null], parseErrors:[false,false],
+  };
+  const invalid = ['invalid start','invalid end'];
+  const unparsed = {
+    empty:false, native:invalid, mirrors:invalid, parsed:[null,null], parseErrors:[true,true],
+  };
+  const initial = range?.initial;
+  const initialValues = initial?.empty === false && initial.native?.length === 2 &&
+    initial.native.every(value => typeof value === 'string' && value.length > 0) &&
+    eq(initial.mirrors, initial.native) && initial.parsed?.length === 2 &&
+    initial.parsed.every(Number.isFinite) && eq(initial.parseErrors, [false,false]);
+  return {
+    baseline: Boolean(common && eq(labels?.month, month) && eq(labels?.nextMonth, nextMonth) &&
+      eq(labels?.year, year) && eq(labels?.multipleYears, multipleYears) &&
+      eq(labels?.changedLocale, {...nextMonth, next:'Updated next month'}) &&
+      initialValues && eq(range?.cleared, cleared) && eq(range?.unparsed, unparsed) &&
+      eq(range?.restored, initial)),
+    negative: Boolean(eq(labels?.controls?.staleYear, {...year, previous:month.previous}) &&
+      initialValues && eq(range?.staleMirror, {...initial, mirrors:[initial.native[0], invalid[1]]})),
+  };
+}
+
+function visibleNavigationLabelCase(labels, common) {
+  const tooltip = text => ({text, label:text, message:text});
+  return {
+    baseline: Boolean(common && eq(labels?.tooltips, {
+      previous:tooltip('Previous month'), next:tooltip('Next month'),
+    })),
+    negative: Boolean(eq(labels?.controls?.disabledTooltip, {label:'Previous month', visible:false})),
+  };
+}
+
 export function evaluateDatepickerRows(sha,rows,nonce){
  // These are checks of raw observations, not proof of execution or origin.
  if(!DATEPICKER_SHAS.includes(sha)||!rows||!/^[a-f0-9]{32,64}$/.test(nonce)||rows.nonce!==nonce)return {baseline:false,negative:false};
@@ -130,5 +171,7 @@ export function evaluateDatepickerRows(sha,rows,nonce){
  if (sha === TOUCH_LAYOUT_SHA || sha === CALENDAR_FOCUS_STYLE_SHA) return touchStyleCase(sha, rows.touchStyles, common);
  if (sha === CALENDAR_HEADER_LIVE_SHA || sha === CALENDAR_COMPARISON_LABELS_SHA ||
      sha === DATEPICKER_TOGGLE_EXPANDED_SHA) return accessibilityCase(sha, rows.accessibility, common);
+ if (sha === CALENDAR_CACHED_LABELS_SHA) return stableHeaderAndInputCase(rows.headerLabels, rows.rangeInputPresentation, common);
+ if (sha === CALENDAR_VISIBLE_LABELS_SHA) return visibleNavigationLabelCase(rows.headerLabels, common);
  return {baseline:Boolean(common&&baseline(sha,rows)),negative:Boolean(controlRejected(sha,rows.faults))};
 }

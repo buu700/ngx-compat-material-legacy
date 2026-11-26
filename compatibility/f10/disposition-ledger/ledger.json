@@ -148131,19 +148131,57 @@
         "src/material/datepicker/date-range-input-parts.ts",
         "src/material/datepicker/date-range-input.spec.ts"
       ],
-      "diff_sha256": "d9b20458c05321f5fdcf5874f098ba9b7dbbf2a3972123b9fd9a4b15af485b17",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926.json",
+      "diff_sha256": "bd1311fdb069822b17cfea2c30cd3c7b869db3a19106fd64cf9b727abc9a5f70",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar.spec.ts changes `providers: [`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The Material peer refreshes cached header labels on calendar state changes and tracks the native range input text in a signal. The packed fixture verifies the initial and updated month, year, multi-year and localized labels. It observes form-driven clears, placeholder mirrors, rejected raw input text, and restored values with Angular development checks enabled. Stale year labels and input mirrors exercise the controls.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "bd1311fdb069822b17cfea2c30cd3c7b869db3a19106fd64cf9b727abc9a5f70",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Material peer refreshes cached header labels on calendar state changes and tracks the native range input text in a signal. The packed fixture verifies the initial and updated month, year, multi-year and localized labels. It observes form-driven clears, placeholder mirrors, rejected raw input text, and restored values with Angular development checks enabled. Stale year labels and input mirrors exercise the controls.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): resolve change after checked errors",
+        "files": [
+          "src/material/datepicker/calendar.spec.ts",
+          "src/material/datepicker/calendar.ts",
+          "src/material/datepicker/date-range-input-parts.ts",
+          "src/material/datepicker/date-range-input.spec.ts"
+        ],
+        "diff_sha256": "d9b20458c05321f5fdcf5874f098ba9b7dbbf2a3972123b9fd9a4b15af485b17",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar.spec.ts changes `providers: [`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {
@@ -159470,19 +159508,56 @@
         "src/material/datepicker/calendar-header.html",
         "src/material/datepicker/calendar.ts"
       ],
-      "diff_sha256": "488d62454fce50a2cfddb6efbd23859c7e157cee24cfafd13f4518a13ab5d7e4",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8010c7cde8e05661a978023dfd3c8c01a2861f97.json",
+      "diff_sha256": "8daee72ffa7518805262d5c41cb87cc421de192b481239e7dbb6db6fa892e64b",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar.ts changes `imports: [MatButton, MatIconButton],`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The Material peer puts visible tooltips on both calendar navigation buttons. The packed fixture opens each through its Tooltip directive and measures the visible surface against the aria-label. Disabling the previous tooltip as a control retains the button label and suppresses the visible surface.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "8daee72ffa7518805262d5c41cb87cc421de192b481239e7dbb6db6fa892e64b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Material peer puts visible tooltips on both calendar navigation buttons. The packed fixture opens each through its Tooltip directive and measures the visible surface against the aria-label. Disabling the previous tooltip as a control retains the button label and suppresses the visible surface.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/8010c7cde8e05661a978023dfd3c8c01a2861f97"
+        }
+      },
+      "prior_disposition_record": {
+        "sha": "8010c7cde8e05661a978023dfd3c8c01a2861f97",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): add visible labels to calendar buttons (#31777)",
+        "files": [
+          "src/material/datepicker/BUILD.bazel",
+          "src/material/datepicker/calendar-header.html",
+          "src/material/datepicker/calendar.ts"
+        ],
+        "diff_sha256": "488d62454fce50a2cfddb6efbd23859c7e157cee24cfafd13f4518a13ab5d7e4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8010c7cde8e05661a978023dfd3c8c01a2861f97.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/calendar.ts changes `imports: [MatButton, MatIconButton],`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
       }
     },
     {

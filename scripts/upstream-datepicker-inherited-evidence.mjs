@@ -19,6 +19,8 @@ import {datepickerCaseResults} from './datepicker-inherited-live-evidence.mjs';
 import {datepickerRangeEndReleaseException} from './datepicker-range-end-release-exception.mjs';
 const image=readFileSync(fileURLToPath(import.meta.url));
 const prior=Object.freeze({
+ '8010c7cde8e05661a978023dfd3c8c01a2861f97':'265d25a7e9189ed2cbc4714dff67b36b1f42e0fc7f02e6cf39e1f8e02dc7d7cb',
+ '9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926':'721c96f6f7eb03a6a7a87838e70753609b5d3be68c8be47998fd99a3eafecf73',
  'b9fedfe9f900111d749262b2e25cc2fff8aac01f':'b3d89290c9ec1042c0a54601173f4aa4b155545b7650f601a6ad5cf19c52d389',
  'e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5':'4c39aacb5ef0b8251ed1ac2aeace8ae458bdbd96d72928b41da0b951c35667ac',
  'f15a9395a89b00b74a973f65f3c323d56462879a':'829f33f30e3f743faeab6b51a2a2c302882d6dec538ecb37e9f6ad5a88d347ea',

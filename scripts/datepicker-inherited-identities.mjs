@@ -16,6 +16,8 @@ export const CALENDAR_FOCUS_STYLE_SHA='9a247a8da23f2c9d5ed03c68d21659f814ae29c6'
 export const CALENDAR_HEADER_LIVE_SHA='b9fedfe9f900111d749262b2e25cc2fff8aac01f';
 export const CALENDAR_COMPARISON_LABELS_SHA='e8d009fe9a888ec6c1a61cc3dae69b2eaa239cd5';
 export const DATEPICKER_TOGGLE_EXPANDED_SHA='f15a9395a89b00b74a973f65f3c323d56462879a';
+export const CALENDAR_VISIBLE_LABELS_SHA='8010c7cde8e05661a978023dfd3c8c01a2861f97';
+export const CALENDAR_CACHED_LABELS_SHA='9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926';
 const originalSubjects=Object.freeze({
  '0d36e863ba6752596b6cee5810b5d953d536a9a9':Object.freeze({parent:'dce147f6cac375983f1379a366dc40c46e8163e6',patch:'e6a3decc41ff05a82756a006dad0898f9668de62e87120099508a98259fee014',bytes:3694,case_id:'calendar-classes'}),
  '2d5942cb0fe86f9c3d26b1925b1d4390cfc6613b':Object.freeze({parent:'c848d24dbb9bc468b47b107ae6a82ce32ded8502',patch:'19592e303e6741c720bcefef6ec12c3e1e989d3624ffb5dee2a213b1eb84b4f4',bytes:9738,case_id:'nullable-filters'}),
@@ -24,6 +26,10 @@ const originalSubjects=Object.freeze({
 });
 const subjects=Object.freeze({
  ...originalSubjects,
+ [CALENDAR_VISIBLE_LABELS_SHA]:Object.freeze({parent:'46e189569ed30b63ae8817ff4390bb1274a5a8b9',
+  patch:'8daee72ffa7518805262d5c41cb87cc421de192b481239e7dbb6db6fa892e64b',bytes:2577,case_id:'calendar-visible-navigation-labels'}),
+ [CALENDAR_CACHED_LABELS_SHA]:Object.freeze({parent:'baa519109cf33575540d6136b8517020dda1e81a',
+  patch:'bd1311fdb069822b17cfea2c30cd3c7b869db3a19106fd64cf9b727abc9a5f70',bytes:9798,case_id:'calendar-stable-labels-and-range-input-text'}),
  [TOUCH_LAYOUT_SHA]:Object.freeze({parent:'73c191205544bcaa6a809f7b27a95ab30741606b',
   patch:'5cf249b700fd4761aaf17415f7888bbc82cd3089bee543152cd02f4fcf9f154f',bytes:788,case_id:'touch-popup-height'}),
  [CALENDAR_FOCUS_STYLE_SHA]:Object.freeze({parent:'14d896a9366bca6df253af2aade8de4c09f98ba7',

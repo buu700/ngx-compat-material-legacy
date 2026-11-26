@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current Datepicker stable labels, range mirror, and visible tooltip contracts",
+  "status": "reviewed",
+  "scope": "Exact minimum peer exercised with the packed compatibility library in both render schedulers.",
+  "admission_requires_current_native_run": true,
+  "reviews": [
+    {
+      "sha": "9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926",
+      "subject": "fix(material/datepicker): resolve change after checked errors",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The Material peer refreshes cached header labels on calendar state changes and tracks the native range input text in a signal. The packed fixture verifies the initial and updated month, year, multi-year and localized labels. It observes form-driven clears, placeholder mirrors, rejected raw input text, and restored values with Angular development checks enabled. Stale year labels and input mirrors exercise the controls.",
+      "diff_sha256": "bd1311fdb069822b17cfea2c30cd3c7b869db3a19106fd64cf9b727abc9a5f70",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926.diff",
+      "original_parent": "baa519109cf33575540d6136b8517020dda1e81a",
+      "complete_original_paths": [
+        "src/material/datepicker/calendar.spec.ts",
+        "src/material/datepicker/calendar.ts",
+        "src/material/datepicker/date-range-input-parts.ts",
+        "src/material/datepicker/date-range-input.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "bd1311fdb069822b17cfea2c30cd3c7b869db3a19106fd64cf9b727abc9a5f70",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Material peer refreshes cached header labels on calendar state changes and tracks the native range input text in a signal. The packed fixture verifies the initial and updated month, year, multi-year and localized labels. It observes form-driven clears, placeholder mirrors, rejected raw input text, and restored values with Angular development checks enabled. Stale year labels and input mirrors exercise the controls.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926"
+        }
+      },
+      "contract": "calendar-stable-labels-and-range-input-text",
+      "previous_disposition_sha256": "721c96f6f7eb03a6a7a87838e70753609b5d3be68c8be47998fd99a3eafecf73",
+      "admission_requires_current_native_run": true
+    },
+    {
+      "sha": "8010c7cde8e05661a978023dfd3c8c01a2861f97",
+      "subject": "fix(material/datepicker): add visible labels to calendar buttons (#31777)",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "review_depth": "individual-compatibility",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The Material peer puts visible tooltips on both calendar navigation buttons. The packed fixture opens each through its Tooltip directive and measures the visible surface against the aria-label. Disabling the previous tooltip as a control retains the button label and suppresses the visible surface.",
+      "diff_sha256": "8daee72ffa7518805262d5c41cb87cc421de192b481239e7dbb6db6fa892e64b",
+      "patch_file": "compatibility/rc/datepicker-inherited-original-patches/8010c7cde8e05661a978023dfd3c8c01a2861f97.diff",
+      "original_parent": "46e189569ed30b63ae8817ff4390bb1274a5a8b9",
+      "complete_original_paths": [
+        "src/material/datepicker/BUILD.bazel",
+        "src/material/datepicker/calendar-header.html",
+        "src/material/datepicker/calendar.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-datepicker-inherited-native",
+        "diff_sha256": "8daee72ffa7518805262d5c41cb87cc421de192b481239e7dbb6db6fa892e64b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Material peer puts visible tooltips on both calendar navigation buttons. The packed fixture opens each through its Tooltip directive and measures the visible surface against the aria-label. Disabling the previous tooltip as a control retains the button label and suppresses the visible surface.",
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "datepicker-inherited-native/8010c7cde8e05661a978023dfd3c8c01a2861f97"
+        }
+      },
+      "contract": "calendar-visible-navigation-labels",
+      "previous_disposition_sha256": "265d25a7e9189ed2cbc4714dff67b36b1f42e0fc7f02e6cf39e1f8e02dc7d7cb",
+      "admission_requires_current_native_run": true
+    }
+  ],
+  "g11_claim": "not-passed"
+}
