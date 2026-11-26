@@ -149167,18 +149167,56 @@
         "src/material/select/_m2-select.scss"
       ],
       "diff_sha256": "9cfae20324e6b4b3db37eee288cfaf30452f3febb8dee84d06427b75958483f6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ecc53d6e5ab62703a3adc1d466f514f3a0efcb91.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json",
+      "batch_id": "main-current-theme-system-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/checkbox/_m2-checkbox.scss changes `$border-color: inspection.get-theme-color($theme, foreground, base, 0.54);`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern change reads on-surface-variant for secondary icons and text in seven component style modules. The legacy controls retain their historical foreground-map palette bands and selectors. The companion Datepicker theme stays connected to the supported peer Sass interfaces. The removed modern test does not remove legacy caller control of palette foreground values.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "f50e3f7ec838c204e1ef92c4ceed4b6b4f4aae38602fc3a69b58e5e5c796d3f1",
+            "bytes": 4496
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-select/_select-theme.scss",
+            "sha256": "42f5d0d0aa21b2034cee66aa1b022ffd7b6d7f17ad7f636bc2490cd4ccbdccc8",
+            "bytes": 3365
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-radio/_radio-theme.scss",
+            "sha256": "30ba737c4ff96a975884ed4ea574577d45de8a887c79e7c4319cdd11eed50387",
+            "bytes": 3393
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-paginator/_paginator-theme.scss",
+            "sha256": "d329ffcca1d67bb450224fd3a79cb7569f3dc2eef28e8c941a9e34609e6fb6b2",
+            "bytes": 3152
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "fff7649f8e8f3894b93bbd03dc3ed2f2df3a467f6b19d0c8c4fa17866d253e93",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change reads on-surface-variant for secondary icons and text in seven component style modules. The legacy controls retain their historical foreground-map palette bands and selectors. The companion Datepicker theme stays connected to the supported peer Sass interfaces. The removed modern test does not remove legacy caller control of palette foreground values."
       }
     },
     {
@@ -157785,18 +157823,46 @@
         "src/material/core/tokens/m2/_md-sys-color.scss"
       ],
       "diff_sha256": "66baa27511ec15298887c96859d42217a69e36530deffc4804115d35d8e29f0a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/839aa3e37521e7b8739a47ea7a4b54845cf62731.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json",
+      "batch_id": "main-current-theme-system-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/dev-app/dev-app-layout.ts changes `{name: 'System', route: '/system'},`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original changes the modern Material 2 theme system map accent contrast and surface slots, plus a peer demo. The compatibility facade keeps its historical palette and foreground maps. Where companion styles use a modern theme, the bridge constructs it through the public peer Sass API and keeps the peer system map.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          }
+        ],
+        "diff_sha256": "e8aa343a8cf28d77363372f188b0e60ffd5e0227f8772dd65eb6f6019099f9b2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original changes the modern Material 2 theme system map accent contrast and surface slots, plus a peer demo. The compatibility facade keeps its historical palette and foreground maps. Where companion styles use a modern theme, the bridge constructs it through the public peer Sass API and keeps the peer system map."
       }
     },
     {
@@ -189888,18 +189954,46 @@
         "src/material/core/tokens/_classes.scss"
       ],
       "diff_sha256": "b5d893313a4cad5ac2650523c75fc843bbba9b0ddf3e20b4ab85400488c2d9b0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a46b0a1d4200bf74b036c25ee477d22025f444c8.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json",
+      "batch_id": "main-current-theme-system-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/_index.scss changes `@forward './core/theming/typography' as typography-*;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original introduces companions that apply Material 3 CSS typography variables via public prefixed mixins. The compatibility facade exposes the historical Material 2 typography config, levels and hierarchy. Its companion theme branches continue to call the peer public Sass API; modern typography utilities remain part of Material.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/typography/_typography.scss",
+            "sha256": "27cca06a97883c92871f2b9d7197b21800078fdc1b2d19b860a80f47f713c2d9",
+            "bytes": 23718
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/typography/_all-typography.scss",
+            "sha256": "4cb6d4e118a03dc9f0b0487f3a7aa53413475dcdd020cf5b64d944db31c83f06",
+            "bytes": 4714
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "c4b915ff220513036daac4f09321c8a1c4621fc5b2e9ac37aa31b6d058b5da91",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original introduces companions that apply Material 3 CSS typography variables via public prefixed mixins. The compatibility facade exposes the historical Material 2 typography config, levels and hierarchy. Its companion theme branches continue to call the peer public Sass API; modern typography utilities remain part of Material."
       }
     },
     {
@@ -190292,18 +190386,51 @@
         "src/material/core/tokens/_system.scss"
       ],
       "diff_sha256": "977842ef47665ad98707988ba4fc821d14f98875ff76c5cd6819fb240c2b7b86",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/07c2d002de52de1691410543a83ffffd7a0b373b.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json",
+      "batch_id": "main-current-theme-system-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/_system.scss changes `--mat-#{$token-name}: #{$token-value};`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original moves modern system custom-property names through a Sass string-emission helper and updates its compiler version. The legacy Sass facade does not own the peer system-property emitter. It keeps its historical Sass declarations and the repository uses its independently locked compiler for the same-packet Sass checks.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          }
+        ],
+        "diff_sha256": "a50d02ac14de4484d19f2e0f99fbf3a1a8f0da75b2a541f346504065a06632c3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original moves modern system custom-property names through a Sass string-emission helper and updates its compiler version. The legacy Sass facade does not own the peer system-property emitter. It keeps its historical Sass declarations and the repository uses its independently locked compiler for the same-packet Sass checks."
       }
     },
     {

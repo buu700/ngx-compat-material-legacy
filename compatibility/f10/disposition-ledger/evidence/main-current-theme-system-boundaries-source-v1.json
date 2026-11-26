@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current peer system tokens and historical Sass output boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "550a2fe4d18f09690f96a31f5aab6b07e5a33ca8",
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "839aa3e37521e7b8739a47ea7a4b54845cf62731",
+      "subject": "fix(material/core): fix m2 system color values (#31632)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original changes the modern Material 2 theme system map accent contrast and surface slots, plus a peer demo. The compatibility facade keeps its historical palette and foreground maps. Where companion styles use a modern theme, the bridge constructs it through the public peer Sass API and keeps the peer system map.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "e8aa343a8cf28d77363372f188b0e60ffd5e0227f8772dd65eb6f6019099f9b2",
+      "diff": "diff --git a/src/dev-app/BUILD.bazel b/src/dev-app/BUILD.bazel\nindex bfff3ac9479a909c2d9d636c6c66d8240165e3f1..187cabcd0107efd23010aaf2bae3d5cd5bc91abe 100644\n--- a/src/dev-app/BUILD.bazel\n+++ b/src/dev-app/BUILD.bazel\n@@ -83,6 +83,7 @@ ng_project(\n         \"//src/dev-app/slider\",\n         \"//src/dev-app/snack-bar\",\n         \"//src/dev-app/stepper\",\n+        \"//src/dev-app/system\",\n         \"//src/dev-app/table\",\n         \"//src/dev-app/table-scroll-container\",\n         \"//src/dev-app/tabs\",\ndiff --git a/src/dev-app/dev-app/dev-app-layout.ts b/src/dev-app/dev-app/dev-app-layout.ts\nindex 87243e6b4985cd95cc906ffde42c528b5bcca420..378922ef62f4fc84205df5b5e637c14b9119ff28 100644\n--- a/src/dev-app/dev-app/dev-app-layout.ts\n+++ b/src/dev-app/dev-app/dev-app-layout.ts\n@@ -111,6 +111,7 @@ export class DevAppLayout {\n     {name: 'Slider', route: '/slider'},\n     {name: 'Snack Bar', route: '/snack-bar'},\n     {name: 'Stepper', route: '/stepper'},\n+    {name: 'System', route: '/system'},\n     {name: 'Table Scroll Container', route: '/table-scroll-container'},\n     {name: 'Table', route: '/table'},\n     {name: 'Tabs', route: '/tabs'},\ndiff --git a/src/dev-app/routes.ts b/src/dev-app/routes.ts\nindex 51026dea820526bf4e24d884d9157081c00c7547..b17cfc1e32542d4a862ed616f46f7bc5ed45ab8c 100644\n--- a/src/dev-app/routes.ts\n+++ b/src/dev-app/routes.ts\n@@ -235,6 +235,10 @@ export const DEV_APP_ROUTES: Routes = [\n     path: 'stepper',\n     loadComponent: () => import('./stepper/stepper-demo').then(m => m.StepperDemo),\n   },\n+  {\n+    path: 'system',\n+    loadComponent: () => import('./system/system-demo').then(m => m.SystemDemo),\n+  },\n   {\n     path: 'table',\n     loadComponent: () => import('./table/table-demo').then(m => m.TableDemo),\ndiff --git a/src/dev-app/system/BUILD.bazel b/src/dev-app/system/BUILD.bazel\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..521cff42886ff2a974c6f87ec22d38c43244a55b\n--- /dev/null\n+++ b/src/dev-app/system/BUILD.bazel\n@@ -0,0 +1,22 @@\n+load(\"//tools:defaults.bzl\", \"ng_project\", \"sass_binary\")\n+\n+package(default_visibility = [\"//visibility:public\"])\n+\n+ng_project(\n+    name = \"system\",\n+    srcs = glob([\"**/*.ts\"]),\n+    assets = [\n+        \"system-demo.html\",\n+        \"system_demo_scss\",\n+    ],\n+    deps = [\n+        \"//:node_modules/@angular/common\",\n+        \"//:node_modules/@angular/core\",\n+        \"//src/material/card\",\n+    ],\n+)\n+\n+sass_binary(\n+    name = \"system_demo_scss\",\n+    src = \"system-demo.scss\",\n+)\ndiff --git a/src/dev-app/system/system-demo.html b/src/dev-app/system/system-demo.html\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..0dbc3eba9f91caff6c2d39a19023f612b6b15945\n--- /dev/null\n+++ b/src/dev-app/system/system-demo.html\n@@ -0,0 +1,21 @@\n+@for (group of colorGroups; track $index) {\n+  <h2>{{group.name}}</h2>\n+\n+  @for (role of group.roles; track $index) {\n+    @let titleColorRole = role.titleColorRole || role.foregroundColors[0];\n+    <mat-card>\n+      @for (backgroundColor of role.backgroundColors; track $index) {\n+        <div class=\"example-background\" style.backgroundColor=\"var(--mat-sys-{{backgroundColor}})\">\n+          <div class=\"example-foreground example-role-title\" style.color=\"var(--mat-sys-{{titleColorRole}})\">\n+            {{backgroundColor}}\n+          </div>\n+          @for (foregroundColor of role.foregroundColors; track $index) {\n+            <div class=\"example-foreground\" style.color=\"var(--mat-sys-{{foregroundColor}})\">\n+              {{foregroundColor}}\n+            </div>\n+          }\n+        </div>\n+      }\n+    </mat-card>\n+  }\n+}\ndiff --git a/src/dev-app/system/system-demo.scss b/src/dev-app/system/system-demo.scss\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..62395b2b064fa92a1c52fc288d268440c34467ae\n--- /dev/null\n+++ b/src/dev-app/system/system-demo.scss\n@@ -0,0 +1,29 @@\n+mat-card {\n+  font: var(--mat-sys-body-medium);\n+  display: inline-flex;\n+  flex-direction: column;\n+  margin: 1rem;\n+  overflow: hidden;\n+  min-height: 16rem;\n+}\n+\n+.example-background {\n+  width: 16rem;\n+  flex-grow: 1;\n+  padding: 1rem 0.5rem 1rem 0;\n+}\n+\n+.example-foreground {\n+  padding-inline-start: 2rem;\n+}\n+\n+.example-role-title {\n+  font: var(--mat-sys-title-small);\n+  padding-inline-start: 1rem;\n+  margin-bottom: 1rem;\n+}\n+\n+section {\n+  margin-inline: 3rem;\n+  max-width: 75px;\n+}\ndiff --git a/src/dev-app/system/system-demo.ts b/src/dev-app/system/system-demo.ts\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..ba611cda5fbd5a7e28e2cfde0fb8cbe792ef4a41\n--- /dev/null\n+++ b/src/dev-app/system/system-demo.ts\n@@ -0,0 +1,119 @@\n+import {CommonModule} from '@angular/common';\n+import {ChangeDetectionStrategy, Component} from '@angular/core';\n+import {MatCardModule} from '@angular/material/card';\n+\n+interface RoleCategory {\n+  /** Display name of a category for grouping related roles. */\n+  name: string;\n+  roles: ColorGroup[];\n+}\n+\n+interface ColorGroup {\n+  /** List of role names used for background colors in this group. */\n+  backgroundColors: string[];\n+\n+  /** List of role names used for foreground colors in this group. */\n+  foregroundColors: string[];\n+\n+  /**\n+   * Optional color role name to use for displaying titles. If not specified,\n+   * the first foreground color is used.\n+   */\n+  titleColorRole?: string;\n+}\n+\n+/**\n+ * Demo showing color swatches for Material Color Roles in the default GM3 and\n+ * Angular Material color palettes.\n+ */\n+@Component({\n+  selector: 'system-demo',\n+  templateUrl: 'system-demo.html',\n+  styleUrls: ['system-demo.css'],\n+  imports: [CommonModule, MatCardModule],\n+  changeDetection: ChangeDetectionStrategy.OnPush,\n+})\n+export class SystemDemo {\n+  /**\n+   * Color roles grouped into categories for display. Each role group is\n+   * rendered into a card showing the background colors for that role, with text\n+   * labels written in the foreground colors for that role.\n+   */\n+  protected readonly colorGroups: RoleCategory[] = [\n+    {\n+      name: 'Primary',\n+      roles: [\n+        {\n+          backgroundColors: ['primary'],\n+          foregroundColors: ['on-primary'],\n+        },\n+        {\n+          backgroundColors: ['primary-container'],\n+          foregroundColors: ['on-primary-container'],\n+        },\n+        {\n+          backgroundColors: ['primary-fixed', 'primary-fixed-dim'],\n+          foregroundColors: ['on-primary-fixed', 'on-primary-fixed-variant'],\n+        },\n+      ],\n+    },\n+    {\n+      name: 'Secondary',\n+      roles: [\n+        {\n+          backgroundColors: ['secondary'],\n+          foregroundColors: ['on-secondary'],\n+        },\n+        {\n+          backgroundColors: ['secondary-container'],\n+          foregroundColors: ['on-secondary-container'],\n+        },\n+        {\n+          backgroundColors: ['secondary-fixed', 'secondary-fixed-dim'],\n+          foregroundColors: ['on-secondary-fixed', 'on-secondary-fixed-variant'],\n+        },\n+      ],\n+    },\n+    {\n+      name: 'Surface',\n+      roles: [\n+        {\n+          backgroundColors: ['surface-bright', 'surface', 'surface-dim'],\n+          foregroundColors: ['on-surface', 'on-surface-variant'],\n+        },\n+        {\n+          backgroundColors: [\n+            'surface-container-lowest',\n+            'surface-container-low',\n+            'surface-container',\n+            'surface-container-high',\n+            'surface-container-highest',\n+          ],\n+          foregroundColors: ['on-surface', 'on-surface-variant'],\n+        },\n+        {\n+          backgroundColors: ['inverse-surface'],\n+          foregroundColors: ['inverse-on-surface', 'inverse-primary'],\n+        },\n+      ],\n+    },\n+    {\n+      name: 'Utility',\n+      roles: [\n+        {\n+          backgroundColors: ['error'],\n+          foregroundColors: ['on-error'],\n+        },\n+        {\n+          backgroundColors: ['error-container'],\n+          foregroundColors: ['on-error-container'],\n+        },\n+        {\n+          backgroundColors: ['outline', 'outline-variant', 'scrim', 'shadow'],\n+          foregroundColors: [],\n+          titleColorRole: 'on-primary',\n+        },\n+      ],\n+    },\n+  ];\n+}\ndiff --git a/src/material/core/tokens/m2/_md-sys-color.scss b/src/material/core/tokens/m2/_md-sys-color.scss\nindex a4c37db77bc5ed69d43a490b8fdfca2d4ff481af..c6b6f61505ec9580511aa0d0b927fba2354cfd07 100644\n--- a/src/material/core/tokens/m2/_md-sys-color.scss\n+++ b/src/material/core/tokens/m2/_md-sys-color.scss\n@@ -28,9 +28,9 @@\n     on-primary-container: map.get($palettes, primary, default-contrast),\n     on-primary-fixed: map.get($palettes, primary, default-contrast),\n     on-primary-fixed-variant: map.get($palettes, primary, default-contrast),\n-    on-secondary-container: map.get($palettes, accent, default),\n-    on-secondary-fixed: map.get($palettes, accent, default),\n-    on-secondary-fixed-variant: map.get($palettes, accent, default),\n+    on-secondary-container: map.get($palettes, accent, default-contrast),\n+    on-secondary-fixed: map.get($palettes, accent, default-contrast),\n+    on-secondary-fixed-variant: map.get($palettes, accent, default-contrast),\n     on-tertiary: map.get($palettes, accent, default-contrast),\n     on-tertiary-container: map.get($palettes, accent, default-contrast),\n     on-tertiary-fixed: map.get($palettes, accent, default-contrast),\n@@ -39,9 +39,9 @@\n     primary-fixed: map.get($palettes, primary, default),\n     primary-fixed-dim: map.get($palettes, primary, default),\n     scrim: black,\n-    secondary-container: map.get($palettes, accent, default-contrast),\n-    secondary-fixed: map.get($palettes, accent, default-contrast),\n-    secondary-fixed-dim: map.get($palettes, accent, default-contrast),\n+    secondary-container: map.get($palettes, accent, default),\n+    secondary-fixed: map.get($palettes, accent, default),\n+    secondary-fixed-dim: map.get($palettes, accent, default),\n     surface-bright: map.get(palette.$grey-palette, 800),\n     surface-container: map.get(palette.$grey-palette, 800),\n     surface-container-high: map.get(palette.$grey-palette, 800),\n@@ -84,9 +84,9 @@\n     on-primary-container: map.get($palettes, primary, default-contrast),\n     on-primary-fixed: map.get($palettes, primary, default-contrast),\n     on-primary-fixed-variant: map.get($palettes, primary, default-contrast),\n-    on-secondary-container: map.get($palettes, accent, default),\n-    on-secondary-fixed: map.get($palettes, accent, default),\n-    on-secondary-fixed-variant: map.get($palettes, accent, default),\n+    on-secondary-container: map.get($palettes, accent, default-contrast),\n+    on-secondary-fixed: map.get($palettes, accent, default-contrast),\n+    on-secondary-fixed-variant: map.get($palettes, accent, default-contrast),\n     on-tertiary: map.get($palettes, accent, default-contrast),\n     on-tertiary-container: map.get($palettes, accent, default-contrast),\n     on-tertiary-fixed: map.get($palettes, accent, default-contrast),\n@@ -95,17 +95,17 @@\n     primary-fixed: map.get($palettes, primary, default),\n     primary-fixed-dim: map.get($palettes, primary, default),\n     scrim: black,\n-    secondary-container: map.get($palettes, accent, default-contrast),\n-    secondary-fixed: map.get($palettes, accent, default-contrast),\n-    secondary-fixed-dim: map.get($palettes, accent, default-contrast),\n-    surface-bright: map.get(palette.$grey-palette, 800),\n-    surface-container: map.get(palette.$grey-palette, 800),\n-    surface-container-high: map.get(palette.$grey-palette, 800),\n-    surface-container-highest: map.get(palette.$grey-palette, 800),\n-    surface-container-low: map.get(palette.$grey-palette, 800),\n-    surface-container-lowest: map.get(palette.$grey-palette, 800),\n-    surface-dim: map.get(palette.$grey-palette, 800),\n-    surface-tint: map.get(palette.$grey-palette, 800),\n+    secondary-container: map.get($palettes, accent, default),\n+    secondary-fixed: map.get($palettes, accent, default),\n+    secondary-fixed-dim: map.get($palettes, accent, default),\n+    surface-bright: white,\n+    surface-container: white,\n+    surface-container-high: white,\n+    surface-container-highest: white,\n+    surface-container-low: white,\n+    surface-container-lowest: white,\n+    surface-dim: white,\n+    surface-tint: white,\n     tertiary: map.get($palettes, accent, default),\n     tertiary-container: map.get($palettes, accent, default),\n     tertiary-fixed: map.get($palettes, accent, default),\n",
+      "complete_original_paths": [
+        "src/dev-app/BUILD.bazel",
+        "src/dev-app/dev-app/dev-app-layout.ts",
+        "src/dev-app/routes.ts",
+        "src/dev-app/system/BUILD.bazel",
+        "src/dev-app/system/system-demo.html",
+        "src/dev-app/system/system-demo.scss",
+        "src/dev-app/system/system-demo.ts",
+        "src/material/core/tokens/m2/_md-sys-color.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          }
+        ],
+        "diff_sha256": "e8aa343a8cf28d77363372f188b0e60ffd5e0227f8772dd65eb6f6019099f9b2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original changes the modern Material 2 theme system map accent contrast and surface slots, plus a peer demo. The compatibility facade keeps its historical palette and foreground maps. Where companion styles use a modern theme, the bridge constructs it through the public peer Sass API and keeps the peer system map."
+      },
+      "previous_ledger_entry": {
+        "sha": "839aa3e37521e7b8739a47ea7a4b54845cf62731",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): fix m2 system color values (#31632)",
+        "files": [
+          "src/dev-app/BUILD.bazel",
+          "src/dev-app/dev-app/dev-app-layout.ts",
+          "src/dev-app/routes.ts",
+          "src/dev-app/system/BUILD.bazel",
+          "src/dev-app/system/system-demo.html",
+          "src/dev-app/system/system-demo.scss",
+          "src/dev-app/system/system-demo.ts",
+          "src/material/core/tokens/m2/_md-sys-color.scss"
+        ],
+        "diff_sha256": "66baa27511ec15298887c96859d42217a69e36530deffc4804115d35d8e29f0a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/839aa3e37521e7b8739a47ea7a4b54845cf62731.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/dev-app/dev-app/dev-app-layout.ts changes `{name: 'System', route: '/system'},`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "a46b0a1d4200bf74b036c25ee477d22025f444c8",
+      "subject": "feat(material/core): add mixins for Material Design typography (#32959)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original introduces companions that apply Material 3 CSS typography variables via public prefixed mixins. The compatibility facade exposes the historical Material 2 typography config, levels and hierarchy. Its companion theme branches continue to call the peer public Sass API; modern typography utilities remain part of Material.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c4b915ff220513036daac4f09321c8a1c4621fc5b2e9ac37aa31b6d058b5da91",
+      "diff": "diff --git a/src/material/_index.scss b/src/material/_index.scss\nindex 31089de57f34523551d362187b56c16e1f1abfa1..dfdf3738c5943a5efe68f6d25549bc51642158d9 100644\n--- a/src/material/_index.scss\n+++ b/src/material/_index.scss\n@@ -17,6 +17,7 @@\n @forward './core/theming/theming' as private-* show private-clamp-density;\n @forward './core/typography/typography' show typography-hierarchy;\n @forward './core/typography/typography-utils' show font-shorthand;\n+@forward './core/theming/typography' as typography-*;\n @forward 'core/tokens/system' show system-level-colors,\n     system-level-typography, system-level-elevation, system-level-shape,\n     system-level-motion, system-level-state, theme, theme-overrides, m2-theme;\ndiff --git a/src/material/core/theming/BUILD.bazel b/src/material/core/theming/BUILD.bazel\nindex 21da8428367ef40b9f748927622409255503ddf5..d17d68dd44de10297863a4c90f0b52bf522c3ac1 100644\n--- a/src/material/core/theming/BUILD.bazel\n+++ b/src/material/core/theming/BUILD.bazel\n@@ -59,6 +59,11 @@ sass_library(\n     ],\n )\n \n+sass_library(\n+    name = \"typography\",\n+    srcs = [\"_typography.scss\"],\n+)\n+\n sass_library(\n     name = \"_inspection\",\n     srcs = [\"_inspection.scss\"],\ndiff --git a/src/material/core/theming/_typography.scss b/src/material/core/theming/_typography.scss\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..88487e1e48ee8b10d65ee6e22fa4d70b153b4f79\n--- /dev/null\n+++ b/src/material/core/theming/_typography.scss\n@@ -0,0 +1,78 @@\n+// Mixins that apply typography styles including font and letter-spacing for each of\n+// Material Design's typography levels.\n+// See https://m3.material.io/styles/typography/applying-type for guidance.\n+\n+@mixin body-small {\n+  font: var(--mat-sys-body-small);\n+  letter-spacing: var(--mat-sys-body-small-tracking);\n+}\n+\n+@mixin body-medium {\n+  font: var(--mat-sys-body-medium);\n+  letter-spacing: var(--mat-sys-body-medium-tracking);\n+}\n+\n+@mixin body-large {\n+  font: var(--mat-sys-body-large);\n+  letter-spacing: var(--mat-sys-body-large-tracking);\n+}\n+\n+@mixin display-small {\n+  font: var(--mat-sys-display-small);\n+  letter-spacing: var(--mat-sys-display-small-tracking);\n+}\n+\n+@mixin display-medium {\n+  font: var(--mat-sys-display-medium);\n+  letter-spacing: var(--mat-sys-display-medium-tracking);\n+}\n+\n+@mixin display-large {\n+  font: var(--mat-sys-display-large);\n+  letter-spacing: var(--mat-sys-display-large-tracking);\n+}\n+\n+@mixin headline-small {\n+  font: var(--mat-sys-headline-small);\n+  letter-spacing: var(--mat-sys-headline-small-tracking);\n+}\n+\n+@mixin headline-medium {\n+  font: var(--mat-sys-headline-medium);\n+  letter-spacing: var(--mat-sys-headline-medium-tracking);\n+}\n+\n+@mixin headline-large {\n+  font: var(--mat-sys-headline-large);\n+  letter-spacing: var(--mat-sys-headline-large-tracking);\n+}\n+\n+@mixin label-small {\n+  font: var(--mat-sys-label-small);\n+  letter-spacing: var(--mat-sys-label-small-tracking);\n+}\n+\n+@mixin label-medium {\n+  font: var(--mat-sys-label-medium);\n+  letter-spacing: var(--mat-sys-label-medium-tracking);\n+}\n+\n+@mixin label-large {\n+  font: var(--mat-sys-label-large);\n+  letter-spacing: var(--mat-sys-label-large-tracking);\n+}\n+\n+@mixin title-small {\n+  font: var(--mat-sys-title-small);\n+  letter-spacing: var(--mat-sys-title-small-tracking);\n+}\n+\n+@mixin title-medium {\n+  font: var(--mat-sys-title-medium);\n+  letter-spacing: var(--mat-sys-title-medium-tracking);\n+}\n+\n+@mixin title-large {\n+  font: var(--mat-sys-title-large);\n+  letter-spacing: var(--mat-sys-title-large-tracking);\n+}\ndiff --git a/src/material/core/tokens/BUILD.bazel b/src/material/core/tokens/BUILD.bazel\nindex a9ef6c3392351e4f1b65cebd7a5082f1b3efa25f..9c454a93e3a9b902ded07e0e3c9d62206b015ac7 100644\n--- a/src/material/core/tokens/BUILD.bazel\n+++ b/src/material/core/tokens/BUILD.bazel\n@@ -90,4 +90,5 @@ sass_library(\n sass_library(\n     name = \"classes\",\n     srcs = [\"_classes.scss\"],\n+    deps = [\"//src/material/core/theming:typography\"],\n )\ndiff --git a/src/material/core/tokens/_classes.scss b/src/material/core/tokens/_classes.scss\nindex 128cb41f03f56eb1b113b1ad9deeb76482145709..d827c0f3aae42d19bc62323bc1a4211daa6c3914 100644\n--- a/src/material/core/tokens/_classes.scss\n+++ b/src/material/core/tokens/_classes.scss\n@@ -1,3 +1,5 @@\n+@use '../theming/typography';\n+\n // Utility classes that can be used to style elements with the most commonly used system tokens in\n // Material Design. Includes color, typography, elevation, state, and shape.\n @mixin system-classes() {\n@@ -195,107 +197,92 @@\n   // Sets the font to the body small typeface. Use for small body text, such as captions. In Angular\n   // Material, this is used for the subscript text in a form field and the text in a paginator.\n   .mat-font-body-sm {\n-    font: var(--mat-sys-body-small);\n-    letter-spacing: var(--mat-sys-body-small-tracking);\n+    @include typography.body-small();\n   }\n \n   // Sets the font to the body medium typeface. Use for medium body text, this is the default\n   // body font. In Angular Material, this is used for the text in a table row and the supporting\n   // text in a dialog.\n   .mat-font-body-md {\n-    font: var(--mat-sys-body-medium);\n-    letter-spacing: var(--mat-sys-body-medium-tracking);\n+    @include typography.body-medium();\n   }\n \n   // Sets the font to the body large typeface. Use for large body text, such as an introductory\n   // paragraph. In Angular Material, this is used for the text in a list item and the text in a\n   // select trigger.\n   .mat-font-body-lg {\n-    font: var(--mat-sys-body-large);\n-    letter-spacing: var(--mat-sys-body-large-tracking);\n+    @include typography.body-large();\n   }\n \n   // Sets the font to the display small typeface. Use for small display text, such as a date.\n   .mat-font-display-sm {\n-    font: var(--mat-sys-display-small);\n-    letter-spacing: var(--mat-sys-display-small-tracking);\n+    @include typography.display-small();\n   }\n \n   // Sets the font to the display medium typeface. Use for medium display text, such as a hero\n   // title.\n   .mat-font-display-md {\n-    font: var(--mat-sys-display-medium);\n-    letter-spacing: var(--mat-sys-display-medium-tracking);\n+    @include typography.display-medium();\n   }\n \n   // Sets the font to the display large typeface. Use for large display text, such as a hero title.\n   .mat-font-display-lg {\n-    font: var(--mat-sys-display-large);\n-    letter-spacing: var(--mat-sys-display-large-tracking);\n+    @include typography.display-large();\n   }\n \n   // Sets the font to the headline small typeface. Use for small headlines, such as a page title. In\n   // Angular Material, this is used for the headline in a dialog.\n   .mat-font-headline-sm {\n-    font: var(--mat-sys-headline-small);\n-    letter-spacing: var(--mat-sys-headline-small-tracking);\n+    @include typography.headline-small();\n   }\n \n   // Sets the font to the headline medium typeface. Use for medium headlines, such as a section\n   // title.\n   .mat-font-headline-md {\n-    font: var(--mat-sys-headline-medium);\n-    letter-spacing: var(--mat-sys-headline-medium-tracking);\n+    @include typography.headline-medium();\n   }\n \n   // Sets the font to the headline large typeface. Use for large headlines, such as a page title on\n   // a large screen.\n   .mat-font-headline-lg {\n-    font: var(--mat-sys-headline-large);\n-    letter-spacing: var(--mat-sys-headline-large-tracking);\n+    @include typography.headline-large();\n   }\n \n   // Sets the font to the label small typeface. Use for small labels, such as text in a badge.\n   .mat-font-label-sm {\n-    font: var(--mat-sys-label-small);\n-    letter-spacing: var(--mat-sys-label-small-tracking);\n+    @include typography.label-small();\n   }\n \n   // Sets the font to the label medium typeface. Use for medium labels. In Angular Material, this\n   // is used for the slider label.\n   .mat-font-label-md {\n-    font: var(--mat-sys-label-medium);\n-    letter-spacing: var(--mat-sys-label-medium-tracking);\n+    @include typography.label-medium();\n   }\n \n   // Sets the font to the label large typeface. Use for large labels. In Angular Material, this is\n   // used for buttons, chips, and menu labels.\n   .mat-font-label-lg {\n-    font: var(--mat-sys-label-large);\n-    letter-spacing: var(--mat-sys-label-large-tracking);\n+    @include typography.label-large();\n   }\n \n   // Sets the font to the title small typeface. Use for small titles, such as a card title. In\n   // Angular Material, this is used for the header of a table and the label of an option group.\n   .mat-font-title-sm {\n-    font: var(--mat-sys-title-small);\n-    letter-spacing: var(--mat-sys-title-small-tracking);\n+    @include typography.title-small();\n   }\n \n   // Sets the font to the title medium typeface. Use for medium titles, such as a dialog title\n   // or the primary text in a list item. In Angular Material, this is used for the subtitle\n   // of a card and the header of an expansion panel.\n   .mat-font-title-md {\n-    font: var(--mat-sys-title-medium);\n-    letter-spacing: var(--mat-sys-title-medium-tracking);\n+    @include typography.title-medium();\n   }\n \n   // Sets the font to the title large typeface. Use for large titles, such as a page title on a\n   // small screen. In Angular Material, this is used for the title of a card and the title of a\n   // toolbar.\n   .mat-font-title-lg {\n-    font: var(--mat-sys-title-large);\n-    letter-spacing: var(--mat-sys-title-large-tracking);\n+    @include typography.title-large();\n   }\n \n \n",
+      "complete_original_paths": [
+        "src/material/_index.scss",
+        "src/material/core/theming/BUILD.bazel",
+        "src/material/core/theming/_typography.scss",
+        "src/material/core/tokens/BUILD.bazel",
+        "src/material/core/tokens/_classes.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/typography/_typography.scss",
+            "sha256": "27cca06a97883c92871f2b9d7197b21800078fdc1b2d19b860a80f47f713c2d9",
+            "bytes": 23718
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/typography/_all-typography.scss",
+            "sha256": "4cb6d4e118a03dc9f0b0487f3a7aa53413475dcdd020cf5b64d944db31c83f06",
+            "bytes": 4714
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "c4b915ff220513036daac4f09321c8a1c4621fc5b2e9ac37aa31b6d058b5da91",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original introduces companions that apply Material 3 CSS typography variables via public prefixed mixins. The compatibility facade exposes the historical Material 2 typography config, levels and hierarchy. Its companion theme branches continue to call the peer public Sass API; modern typography utilities remain part of Material."
+      },
+      "previous_ledger_entry": {
+        "sha": "a46b0a1d4200bf74b036c25ee477d22025f444c8",
+        "bucket": "needs-triage",
+        "subject": "feat(material/core): add mixins for Material Design typography (#32959)",
+        "files": [
+          "src/material/_index.scss",
+          "src/material/core/theming/BUILD.bazel",
+          "src/material/core/theming/_typography.scss",
+          "src/material/core/tokens/BUILD.bazel",
+          "src/material/core/tokens/_classes.scss"
+        ],
+        "diff_sha256": "b5d893313a4cad5ac2650523c75fc843bbba9b0ddf3e20b4ab85400488c2d9b0",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a46b0a1d4200bf74b036c25ee477d22025f444c8.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/_index.scss changes `@forward './core/theming/typography' as typography-*;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "07c2d002de52de1691410543a83ffffd7a0b373b",
+      "subject": "fix(material/core): address sass compiler warnings (#33040)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original moves modern system custom-property names through a Sass string-emission helper and updates its compiler version. The legacy Sass facade does not own the peer system-property emitter. It keeps its historical Sass declarations and the repository uses its independently locked compiler for the same-packet Sass checks.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "a50d02ac14de4484d19f2e0f99fbf3a1a8f0da75b2a541f346504065a06632c3",
+      "diff": "diff --git a/package.json b/package.json\nindex 6a6e57e3d23b8351e1ba5459020b0ba1605d6a77..9ade77083219a8ce3198671f86a038f2c84bcefd 100644\n--- a/package.json\n+++ b/package.json\n@@ -132,7 +132,7 @@\n     \"rollup\": \"^4.52.3\",\n     \"rollup-plugin-dts\": \"6.4.1\",\n     \"rollup-plugin-sourcemaps2\": \"0.5.6\",\n-    \"sass\": \"^1.97.2\",\n+    \"sass\": \"^1.99.0\",\n     \"selenium-webdriver\": \"^3.6.0\",\n     \"semver\": \"^7.3.5\",\n     \"shelljs\": \"^0.10.0\",\ndiff --git a/pnpm-lock.yaml b/pnpm-lock.yaml\nindex 9a519b69a62abc790a1215d6d606d245cfe35747..e03c6f21caa2ea3817f0fba2b993f820f683d89d 100644\n--- a/pnpm-lock.yaml\n+++ b/pnpm-lock.yaml\n@@ -294,8 +294,8 @@ importers:\n         specifier: 0.5.6\n         version: 0.5.6(@types/node@22.19.15)(rollup@4.60.1)\n       sass:\n-        specifier: ^1.97.2\n-        version: 1.98.0\n+        specifier: ^1.99.0\n+        version: 1.99.0\n       selenium-webdriver:\n         specifier: ^3.6.0\n         version: 3.6.0\n@@ -8565,6 +8565,11 @@ packages:\n     engines: {node: '>=14.0.0'}\n     hasBin: true\n \n+  sass@1.99.0:\n+    resolution: {integrity: sha512-kgW13M54DUB7IsIRM5LvJkNlpH+WhMpooUcaWGFARkF1Tc82v9mIWkCbCYf+MBvpIUBSeSOTilpZjEPr2VYE6Q==}\n+    engines: {node: '>=14.0.0'}\n+    hasBin: true\n+\n   saucelabs@1.5.0:\n     resolution: {integrity: sha512-jlX3FGdWvYf4Q3LFfFWS1QvPg3IGCGWxIc8QBFdPTbpTJnt/v17FHXYVAn7C8sHf1yUXo2c7yIM0isDryfYtHQ==}\n \n@@ -19116,6 +19121,14 @@ snapshots:\n     optionalDependencies:\n       '@parcel/watcher': 2.5.6\n \n+  sass@1.99.0:\n+    dependencies:\n+      chokidar: 4.0.3\n+      immutable: 5.1.5\n+      source-map-js: 1.2.1\n+    optionalDependencies:\n+      '@parcel/watcher': 2.5.6\n+\n   saucelabs@1.5.0:\n     dependencies:\n       https-proxy-agent: 2.2.4\ndiff --git a/src/material/core/tokens/_system.scss b/src/material/core/tokens/_system.scss\nindex 7cc7cd463dc416b137812aeec1f9aa4d38bc7a1e..35b44751476358500751cf6734e453c59ed37193 100644\n--- a/src/material/core/tokens/_system.scss\n+++ b/src/material/core/tokens/_system.scss\n@@ -152,7 +152,7 @@\n       $density-tokens: get-density-tokens($scale);\n       @each $tokens in $density-tokens {\n         @each $token-name, $token-value in $tokens {\n-          --mat-#{$token-name}: #{$token-value};\n+          @include _output-token('mat', $token-name, $token-value);\n         }\n       }\n     }\n@@ -204,7 +204,7 @@\n   @include sass-utils.current-selector-or-root {\n     @each $name, $value in $overrides {\n       @if (map.has-key($sys-names, $name)) {\n-        --#{$prefix}-#{$name}: #{map.get($overrides, $name)};\n+        @include _output-token($prefix, $name, map.get($overrides, $name));\n       }\n     }\n   }\n@@ -229,7 +229,7 @@\n \n   @include sass-utils.current-selector-or-root {\n     @each $name, $value in $sys-colors {\n-      --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n+      @include _output-token($prefix, $name, map.get($overrides, $name) or $value);\n     }\n   }\n }\n@@ -268,7 +268,7 @@\n \n   @include sass-utils.current-selector-or-root {\n     @each $name, $value in m3.md-sys-typescale-values($font-definition) {\n-      --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n+      @include _output-token($prefix, $name, map.get($overrides, $name) or $value);\n     }\n   }\n }\n@@ -281,7 +281,7 @@\n     @each $name, $value in m3.md-sys-elevation-values() {\n       $level: map.get($overrides, $name) or $value;\n       $value: elevation.get-box-shadow($level, $shadow-color);\n-      --#{$prefix}-#{$name}: #{$value};\n+      @include _output-token($prefix, $name, $value);\n     }\n   }\n }\n@@ -289,7 +289,7 @@\n @mixin system-level-shape($theme: (), $overrides: (), $prefix: definition.$system-level-prefix) {\n   @include sass-utils.current-selector-or-root {\n     @each $name, $value in m3.md-sys-shape-values() {\n-      --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n+      @include _output-token($prefix, $name, map.get($overrides, $name) or $value);\n     }\n   }\n }\n@@ -297,7 +297,7 @@\n @mixin system-level-state($theme: (), $overrides: (), $prefix: definition.$system-level-prefix) {\n   @include sass-utils.current-selector-or-root {\n     @each $name, $value in m3.md-sys-state-values() {\n-      --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n+      @include _output-token($prefix, $name, map.get($overrides, $name) or $value);\n     }\n   }\n }\n@@ -389,10 +389,16 @@\n   }\n }\n \n+@mixin _output-token($prefix, $name, $value) {\n+  // The strings silence some Sass compiler warnings.\n+  --#{'' + $prefix}-#{'' + $name}: #{$value};\n+}\n+\n @mixin _define-m2-system-vars($vars, $overrides) {\n   @include sass-utils.current-selector-or-root {\n     @each $name, $value in $vars {\n-      --#{definition.$system-fallback-prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n+      @include _output-token(\n+        definition.$system-fallback-prefix, $name, map.get($overrides, $name) or $value);\n     }\n   }\n }\n",
+      "complete_original_paths": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "src/material/core/tokens/_system.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          }
+        ],
+        "diff_sha256": "a50d02ac14de4484d19f2e0f99fbf3a1a8f0da75b2a541f346504065a06632c3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original moves modern system custom-property names through a Sass string-emission helper and updates its compiler version. The legacy Sass facade does not own the peer system-property emitter. It keeps its historical Sass declarations and the repository uses its independently locked compiler for the same-packet Sass checks."
+      },
+      "previous_ledger_entry": {
+        "sha": "07c2d002de52de1691410543a83ffffd7a0b373b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): address sass compiler warnings (#33040)",
+        "files": [
+          "package.json",
+          "pnpm-lock.yaml",
+          "src/material/core/tokens/_system.scss"
+        ],
+        "diff_sha256": "977842ef47665ad98707988ba4fc821d14f98875ff76c5cd6819fb240c2b7b86",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/07c2d002de52de1691410543a83ffffd7a0b373b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/tokens/_system.scss changes `--mat-#{$token-name}: #{$token-value};`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "ecc53d6e5ab62703a3adc1d466f514f3a0efcb91",
+      "subject": "refactor: converge remaining secondary text to on-surface-variant (#31268)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern change reads on-surface-variant for secondary icons and text in seven component style modules. The legacy controls retain their historical foreground-map palette bands and selectors. The companion Datepicker theme stays connected to the supported peer Sass interfaces. The removed modern test does not remove legacy caller control of palette foreground values.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "fff7649f8e8f3894b93bbd03dc3ed2f2df3a467f6b19d0c8c4fa17866d253e93",
+      "diff": "diff --git a/src/material/checkbox/_m2-checkbox.scss b/src/material/checkbox/_m2-checkbox.scss\nindex 89f8e62dc93c1cbe1834256d1651b3a69917af62..849746ec728c192e11b179f7d890b3fc5a61d806 100644\n--- a/src/material/checkbox/_m2-checkbox.scss\n+++ b/src/material/checkbox/_m2-checkbox.scss\n@@ -29,7 +29,6 @@\n   $palette-default: inspection.get-theme-color($theme, $palette-name, default);\n   $disabled: m3-utils.color-with-opacity(map.get($system, on-surface), 38%);\n   $palette-selected: inspection.get-theme-color($theme, $palette-name);\n-  $border-color: inspection.get-theme-color($theme, foreground, base, 0.54);\n   $selected-checkmark-color:\n     inspection.get-theme-color($theme, $palette-name, default-contrast);\n \n@@ -45,7 +44,7 @@\n     checkbox-selected-pressed-icon-color: $palette-selected,\n     checkbox-unselected-focus-icon-color: map.get($system, on-surface),\n     checkbox-unselected-hover-icon-color: map.get($system, on-surface),\n-    checkbox-unselected-icon-color: $border-color,\n+    checkbox-unselected-icon-color: map.get($system, on-surface-variant),\n     checkbox-selected-focus-state-layer-color: $palette-default,\n     checkbox-selected-hover-state-layer-color: $palette-default,\n     checkbox-selected-pressed-state-layer-color: $palette-default,\ndiff --git a/src/material/core/theming/tests/theming-mixin-api.spec.ts b/src/material/core/theming/tests/theming-mixin-api.spec.ts\nindex 2ddcef4204507972c4f551b813d5c4e796327416..197587ccdbf8b5a6f0b599b6a06260645ded5145 100644\n--- a/src/material/core/theming/tests/theming-mixin-api.spec.ts\n+++ b/src/material/core/theming/tests/theming-mixin-api.spec.ts\n@@ -79,26 +79,6 @@ describe('theming api', () => {\n     expectNoWarning(/The same color styles are generated multiple times/);\n   });\n \n-  it('should be possible to modify color configuration directly', () => {\n-    const result = transpile(`\n-      $theme: mat.m2-define-light-theme((\n-        color: (\n-          primary: mat.m2-define-palette(mat.$m2-red-palette),\n-          accent: mat.m2-define-palette(mat.$m2-blue-palette),\n-        )\n-      ));\n-\n-      // Updates the \"icon\" foreground color to hotpink.\n-      $color: map-get($theme, color);\n-      $theme: map-merge($color,\n-        (foreground: map-merge(map-get($color, foreground), (icon: hotpink))));\n-\n-      @include mat.all-component-themes($theme);\n-    `);\n-\n-    expect(result).toContain(': hotpink');\n-  });\n-\n   it('should warn if default density styles are duplicated', () => {\n     spyOn(process.stderr, 'write');\n \ndiff --git a/src/material/datepicker/_m2-datepicker.scss b/src/material/datepicker/_m2-datepicker.scss\nindex f6135d526f290348ca73f3a7080698b01a62e071..37d934a2a1849ff8cd09328934446f5e60a36cb7 100644\n--- a/src/material/datepicker/_m2-datepicker.scss\n+++ b/src/material/datepicker/_m2-datepicker.scss\n@@ -70,12 +70,12 @@ $private-default-overlap-color: #a8dab5;\n   }\n \n   @return sass-utils.merge-all($calendar-tokens, $toggle-tokens, $range-tokens, (\n-    datepicker-toggle-icon-color: $inactive-icon-color,\n+    datepicker-toggle-icon-color: map.get($system, on-surface-variant),\n     datepicker-calendar-body-label-text-color: map.get($system, on-surface-variant),\n     datepicker-calendar-period-button-text-color:\n         inspection.get-theme-color($theme, foreground, base),\n-    datepicker-calendar-period-button-icon-color: $inactive-icon-color,\n-    datepicker-calendar-navigation-button-icon-color: $inactive-icon-color,\n+    datepicker-calendar-period-button-icon-color: map.get($system, on-surface-variant),\n+    datepicker-calendar-navigation-button-icon-color: map.get($system, on-surface-variant),\n     datepicker-calendar-header-divider-color: map.get($system, outline),\n     datepicker-calendar-header-text-color: map.get($system, on-surface-variant),\n \ndiff --git a/src/material/dialog/_m2-dialog.scss b/src/material/dialog/_m2-dialog.scss\nindex ab4b104e133559b125620352e4e3d470b0bbbfda..73e4a07752a92e823c63b4363bfa91959b56e0be 100644\n--- a/src/material/dialog/_m2-dialog.scss\n+++ b/src/material/dialog/_m2-dialog.scss\n@@ -27,7 +27,7 @@\n   @return (\n     dialog-container-color: inspection.get-theme-color($theme, system, surface),\n     dialog-subhead-color: inspection.get-theme-color($theme, system, on-surface),\n-    dialog-supporting-text-color: inspection.get-theme-color($theme, foreground, base, 0.6),\n+    dialog-supporting-text-color: inspection.get-theme-color($theme, system, on-surface-variant),\n   );\n }\n \ndiff --git a/src/material/list/_m2-list.scss b/src/material/list/_m2-list.scss\nindex d6c28664b4a5258fa1993470f9d564748e75d4c9..dd9c860118ba60eeb248dba23f11083efa64076a 100644\n--- a/src/material/list/_m2-list.scss\n+++ b/src/material/list/_m2-list.scss\n@@ -36,8 +36,7 @@\n     list-list-item-label-text-color: map.get($system, on-surface),\n     list-list-item-supporting-text-color: map.get($system, on-surface-variant),\n     list-list-item-leading-icon-color: $text-icon-on-background,\n-    list-list-item-trailing-supporting-text-color:\n-        inspection.get-theme-color($theme, foreground, hint-text),\n+    list-list-item-trailing-supporting-text-color: map.get($system, on-surface-variant),\n     list-list-item-trailing-icon-color: $text-icon-on-background,\n     list-list-item-selected-trailing-icon-color: $text-icon-on-background,\n     list-list-item-disabled-label-text-color: map.get($system, on-surface),\ndiff --git a/src/material/paginator/_m2-paginator.scss b/src/material/paginator/_m2-paginator.scss\nindex dc37f4cfc40377a2bc2425ae8f4a7e362c265f39..92ef577b52f1f6cc40032351176db86f7a93533f 100644\n--- a/src/material/paginator/_m2-paginator.scss\n+++ b/src/material/paginator/_m2-paginator.scss\n@@ -2,6 +2,7 @@\n @use 'sass:map';\n @use '../core/theming/theming';\n @use '../core/theming/inspection';\n+@use '../core/tokens/m2-utils';\n \n // Tokens that can't be configured through Angular Material's current theming API,\n // but may be in a future version of the theming API.\n@@ -11,10 +12,12 @@\n \n // Tokens that can be configured through Angular Material's color theming API.\n @function get-color-tokens($theme) {\n+  $system: m2-utils.get-system($theme);\n+\n   @return (\n-    paginator-container-text-color: inspection.get-theme-color($theme, system, on-surface),\n-    paginator-container-background-color: inspection.get-theme-color($theme, system, surface),\n-    paginator-enabled-icon-color: inspection.get-theme-color($theme, foreground, base, 0.54),\n+    paginator-container-text-color: map.get($system, on-surface),\n+    paginator-container-background-color: map.get($system, surface),\n+    paginator-enabled-icon-color: map.get($system, on-surface-variant),\n     paginator-disabled-icon-color: inspection.get-theme-color($theme, foreground, base, 0.12),\n   );\n }\ndiff --git a/src/material/radio/_m2-radio.scss b/src/material/radio/_m2-radio.scss\nindex dafe8b7304eb52f3f4d2fb3d803f082e8b10e9c8..ac59a6ae56526b370efbbe23bf6a0ed48028a828 100644\n--- a/src/material/radio/_m2-radio.scss\n+++ b/src/material/radio/_m2-radio.scss\n@@ -37,7 +37,7 @@\n     radio-selected-pressed-icon-color: $palette-color,\n     radio-unselected-focus-icon-color: map.get($system, on-surface),\n     radio-unselected-hover-icon-color: map.get($system, on-surface),\n-    radio-unselected-icon-color: inspection.get-theme-color($theme, foreground, base, 0.54),\n+    radio-unselected-icon-color: map.get($system, on-surface-variant),\n     radio-unselected-pressed-icon-color: map.get($system, on-surface),\n   );\n }\ndiff --git a/src/material/select/_m2-select.scss b/src/material/select/_m2-select.scss\nindex a54b629cd403af7a3a2542f6095ac03d88ff88d5..9bf5de548e55e78b2be52fa3e5858b57b5323213 100644\n--- a/src/material/select/_m2-select.scss\n+++ b/src/material/select/_m2-select.scss\n@@ -19,11 +19,11 @@\n   $disabled: m3-utils.color-with-opacity(map.get($system, on-surface), 38%);\n \n   @return (\n-    select-panel-background-color: inspection.get-theme-color($theme, system, surface),\n-    select-enabled-trigger-text-color: inspection.get-theme-color($theme, system, on-surface),\n+    select-panel-background-color: map.get($system, surface),\n+    select-enabled-trigger-text-color: map.get($system, on-surface),\n     select-disabled-trigger-text-color: $disabled,\n-    select-placeholder-text-color: inspection.get-theme-color($theme, foreground, base, 0.6),\n-    select-enabled-arrow-color: inspection.get-theme-color($theme, foreground, base, 0.54),\n+    select-placeholder-text-color: map.get($system, on-surface-variant),\n+    select-enabled-arrow-color: map.get($system, on-surface-variant),\n     select-disabled-arrow-color: $disabled,\n     select-focused-arrow-color: inspection.get-theme-color($theme, $palette-name, default, 0.87),\n     select-invalid-arrow-color: inspection.get-theme-color($theme, warn, default, 0.87),\n",
+      "complete_original_paths": [
+        "src/material/checkbox/_m2-checkbox.scss",
+        "src/material/core/theming/tests/theming-mixin-api.spec.ts",
+        "src/material/datepicker/_m2-datepicker.scss",
+        "src/material/dialog/_m2-dialog.scss",
+        "src/material/list/_m2-list.scss",
+        "src/material/paginator/_m2-paginator.scss",
+        "src/material/radio/_m2-radio.scss",
+        "src/material/select/_m2-select.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "f50e3f7ec838c204e1ef92c4ceed4b6b4f4aae38602fc3a69b58e5e5c796d3f1",
+            "bytes": 4496
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-select/_select-theme.scss",
+            "sha256": "42f5d0d0aa21b2034cee66aa1b022ffd7b6d7f17ad7f636bc2490cd4ccbdccc8",
+            "bytes": 3365
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-radio/_radio-theme.scss",
+            "sha256": "30ba737c4ff96a975884ed4ea574577d45de8a887c79e7c4319cdd11eed50387",
+            "bytes": 3393
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-paginator/_paginator-theme.scss",
+            "sha256": "d329ffcca1d67bb450224fd3a79cb7569f3dc2eef28e8c941a9e34609e6fb6b2",
+            "bytes": 3152
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "fff7649f8e8f3894b93bbd03dc3ed2f2df3a467f6b19d0c8c4fa17866d253e93",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change reads on-surface-variant for secondary icons and text in seven component style modules. The legacy controls retain their historical foreground-map palette bands and selectors. The companion Datepicker theme stays connected to the supported peer Sass interfaces. The removed modern test does not remove legacy caller control of palette foreground values."
+      },
+      "previous_ledger_entry": {
+        "sha": "ecc53d6e5ab62703a3adc1d466f514f3a0efcb91",
+        "bucket": "behavior-semantic",
+        "subject": "refactor: converge remaining secondary text to on-surface-variant (#31268)",
+        "files": [
+          "src/material/checkbox/_m2-checkbox.scss",
+          "src/material/core/theming/tests/theming-mixin-api.spec.ts",
+          "src/material/datepicker/_m2-datepicker.scss",
+          "src/material/dialog/_m2-dialog.scss",
+          "src/material/list/_m2-list.scss",
+          "src/material/paginator/_m2-paginator.scss",
+          "src/material/radio/_m2-radio.scss",
+          "src/material/select/_m2-select.scss"
+        ],
+        "diff_sha256": "9cfae20324e6b4b3db37eee288cfaf30452f3febb8dee84d06427b75958483f6",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ecc53d6e5ab62703a3adc1d466f514f3a0efcb91.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/checkbox/_m2-checkbox.scss changes `$border-color: inspection.get-theme-color($theme, foreground, base, 0.54);`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
