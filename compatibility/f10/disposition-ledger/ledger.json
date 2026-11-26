@@ -146281,18 +146281,52 @@
         "src/material/tree/_m2-tree.scss"
       ],
       "diff_sha256": "ef2dbf43f2d9ec972aa77a8ed45be2204c9dcdda6a260cad6625b89c23f20b93",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8f6ab615ba4cd8494cf60cefcbae60dc92fe7c4f.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/_m2-autocomplete.scss changes `@use '../core/tokens/m2-utils';`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original removes modern M2 get-token-slots helpers and remaining unused code. The historical Sass graph still supplies token slots to its own use-tokens context, including the Option path. Keep the helper roster that the retained styles invoke.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/_token-utils.scss",
+            "sha256": "2124875c3090b4c4d0670011b83312e4ac3d9f71b833641fcfa41e7c549d8baf",
+            "bytes": 4763
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_option.scss",
+            "sha256": "d08c5bb2effb8bb18ba46cae376c4264b54870d6d3d19b39ba4af6e9cb5f0a8a",
+            "bytes": 2966
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/option/_option-theme.scss",
+            "sha256": "71ab8312c8d7fbe374a722efa5d68b6a7f91a6970a484501abbb8795e87c7fe5",
+            "bytes": 1929
+          }
+        ],
+        "diff_sha256": "2d31439e5a8d539a34a8173fcb92c7f7f317c4eb5f2dce449455303fb39b96be",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes modern M2 get-token-slots helpers and remaining unused code. The historical Sass graph still supplies token slots to its own use-tokens context, including the Option path. Keep the helper roster that the retained styles invoke."
       }
     },
     {
@@ -146565,18 +146599,52 @@
         "src/material/tree/_m2-tree.scss"
       ],
       "diff_sha256": "baf3ab80be8ebe899a329686027eecfef31292e4863d76eab687e0a2c60e4c2c",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/04d8e0250425b80faf28b19866726323535b6f2c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material-experimental/popover-edit/_popover-edit-theme.scss changes `$background-color: mat.get-theme-color($theme, background, 'card');`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original changes modern components and examples to read system surface and on-surface colors. The historical facade continues to use the theme foreground and background maps in its structural and component selectors. The finite companion map separately derives system surface roles and feeds the supported peer override tokens.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "821319725ee488e5976747ef3a9c8786519c6ef4d4bace577358d2d55790f822",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original changes modern components and examples to read system surface and on-surface colors. The historical facade continues to use the theme foreground and background maps in its structural and component selectors. The finite companion map separately derives system surface roles and feeds the supported peer override tokens."
       }
     },
     {
@@ -146599,18 +146667,52 @@
         "src/material/table/_m2-table.scss"
       ],
       "diff_sha256": "cae0c2197ce37a29f8aa3cc85c193d10f86421c4a8f14e13dcd90a8ebe43650d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ec66685d0aca176b30317cdca51fc664a746584d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material-experimental/column-resize/_column-resize-theme.scss changes `$non-resizable-hover-divider: mat.get-theme-color($theme, foreground, divider);`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The modern patch replaces foreground divider palette reads with the system outline role for its borders and previews. The current companion map supplies outline-derived divider and stepper values through public overrides. The owned legacy table still uses its historical palette divider and legacy selector.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/_table-theme.scss",
+            "sha256": "aedf3dd8efef2e070a12d1feb78b4cd9559a496a0a536b70f64d859cf0113160",
+            "bytes": 2560
+          }
+        ],
+        "diff_sha256": "a51aaec8150df6af4de6b719759915a9b9e5e35706bd7e9c8c8c255592f9cf67",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch replaces foreground divider palette reads with the system outline role for its borders and previews. The current companion map supplies outline-derived divider and stepper values through public overrides. The owned legacy table still uses its historical palette divider and legacy selector."
       }
     },
     {
@@ -147146,18 +147248,57 @@
         "src/material/tabs/_m2-tabs.scss"
       ],
       "diff_sha256": "e057f6bdd0cd684ba55eca22f14104f7299c52514e6da7813811b2c5ad696590",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4932b47950532bd51a28a8ff42659258b4ba658d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/button-toggle/_m2-button-toggle.scss changes `@use '../core/style/sass-utils';`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream patch removes the modern safe-color-change helper and changes multiple state colors to apply opacity to palette base colors. Legacy component Sass keeps its historical palette inputs and alpha calculations. The companion bridge uses its own narrow opacity calculation for the selected peer roles, including CSS-color values where applicable.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+            "bytes": 4517
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/_radio-theme.scss",
+            "sha256": "63c5ba554e0e4c07ba47da69554e9898e4ada8bb2c32b070955531bc963fe969",
+            "bytes": 3414
+          }
+        ],
+        "diff_sha256": "24ab34037731c4444bf504f23993be3d53468d385e8f9b7891835c41a27bb5bd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch removes the modern safe-color-change helper and changes multiple state colors to apply opacity to palette base colors. Legacy component Sass keeps its historical palette inputs and alpha calculations. The companion bridge uses its own narrow opacity calculation for the selected peer roles, including CSS-color values where applicable."
       }
     },
     {
@@ -147214,18 +147355,62 @@
         "src/material/tree/_m2-tree.scss"
       ],
       "diff_sha256": "021e14d867e38fd89f1f515bdf997c59bb5634da6c81a4eb7dbddc8e258868e7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5546d10992cd0a822854ae29a3d80029217d3680.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/button-toggle/_m2-button-toggle.scss changes `button-toggle-state-layer-color: inspection.get-theme-color($theme, background, base),`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern patch reads system on-surface for control text and state layers. The historical Form Field, Checkbox, List and Menu still use their own foreground and interaction colors. The explicit companion map and Form Field override adapter scope their emitted peer tokens, preserving the authored legacy palette rules.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_form-field-state-overrides.scss",
+            "sha256": "da629f9de4d104f8645a5e55f4afbdb5b22697d68541c1a8e3e1f579f82c5042",
+            "bytes": 2505
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+            "bytes": 4517
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/_list-theme.scss",
+            "sha256": "a690b04f13e970b9b2da3a151f3f948ea2a68c25a589476f82bded6d2a9817fc",
+            "bytes": 3820
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          }
+        ],
+        "diff_sha256": "1d0cbf963cedeac0758b4516bf396bd370146b3f67a658115807fbc3609e7ad9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch reads system on-surface for control text and state layers. The historical Form Field, Checkbox, List and Menu still use their own foreground and interaction colors. The explicit companion map and Form Field override adapter scope their emitted peer tokens, preserving the authored legacy palette rules."
       }
     },
     {
@@ -148587,18 +148772,52 @@
         "src/material/tree/_m2-tree.scss"
       ],
       "diff_sha256": "69c121f995eee78e3f93ded0fcbad5ea4df221952ea6d8a25187f8b6084ddb92",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8d1860ea380f7bfe8c91c7f6728ae3c5bb178108.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material-experimental/column-resize/_column-resize-theme.scss changes `@use 'sass:map';`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream moves modern M2 roles to a system map consumed through m2-utils, updating both theme construction and private callers. The legacy theme maps retain their historical shape. Only the finite companion helper derives its own flat M2 role map for public overrides, so callers keep the original Sass data contract.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "44c96af06b908c38a126c0db9212f45aa45db0671b01f4580a8533d553bc43e2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream moves modern M2 roles to a system map consumed through m2-utils, updating both theme construction and private callers. The legacy theme maps retain their historical shape. Only the finite companion helper derives its own flat M2 role map for public overrides, so callers keep the original Sass data contract."
       }
     },
     {
@@ -148797,18 +149016,52 @@
         "src/material/tree/_m2-tree.scss"
       ],
       "diff_sha256": "48cbe4fecb33529abb14cf1b0d51ba109a4c2260d569a225d1482b2431178c36",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e0bc1650ad47e42967812c1bbeddbc908c92c479.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/badge/_m2-badge.scss changes `@use '../core/theming/inspection';`. That line is not in the legacy sources. @angular/material/card is exercised by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The patch moves modern component typography to system typescale role lookups and updates how those role maps are constructed. The owned legacy typography facade preserves its historical 2014 and 2018 configuration and converter functions. Companion typography uses the peer roles only for its finite public override targets.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/card imported by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/typography/_typography.scss",
+            "sha256": "27cca06a97883c92871f2b9d7197b21800078fdc1b2d19b860a80f47f713c2d9",
+            "bytes": 23718
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "40c789474f375603042b605224da7a53c9c89160eaf0cb7833a8ad8ae78c5890",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch moves modern component typography to system typescale role lookups and updates how those role maps are constructed. The owned legacy typography facade preserves its historical 2014 and 2018 configuration and converter functions. Companion typography uses the peer roles only for its finite public override targets."
       }
     },
     {
@@ -149086,18 +149339,52 @@
         "src/material/tree/_tree-theme.scss"
       ],
       "diff_sha256": "76aebd1695a76b5f8c41804cb00b2840f80f3c80615d6a0ded0725b9d2eb94fa",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/e462301f8f6c53f9b54deff0f4684e21ef4ec183.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/_autocomplete-theme.scss changes `@use '../core/style/sass-utils';`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original inlines modern M2 Sass values by component, color variant, typography and density and updates modern fallback maps. The legacy facade retains the static historical namespace and source ordering. The current bridge sends explicit peer override values without substituting its internal selectors for the owned legacy declarations.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/_token-utils.scss",
+            "sha256": "2124875c3090b4c4d0670011b83312e4ac3d9f71b833641fcfa41e7c549d8baf",
+            "bytes": 4763
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/_index.scss",
+            "sha256": "a28e7498f3e8ee4c7f6644c2bcb3dce3f99710d11764e12a53a98b7a776f41d4",
+            "bytes": 4183
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "f72f428ca25f61808764f147dccb898475c8cdea37aba76f590aadc682831c2f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original inlines modern M2 Sass values by component, color variant, typography and density and updates modern fallback maps. The legacy facade retains the static historical namespace and source ordering. The current bridge sends explicit peer override values without substituting its internal selectors for the owned legacy declarations."
       }
     },
     {
@@ -149390,18 +149677,47 @@
         "src/material/stepper/_stepper-theme.scss"
       ],
       "diff_sha256": "caa30b0f12148e1a34c2957367c34bb240e4b1e26fa85360d0616d972b283f47",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b20b46c2751d60ddaf8f3922c01365956e00eff5.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/button/_icon-button-theme.scss changes `@mixin _m2-icon-button-variant($theme, $palette) {`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern migration uses its values API for component token emission and removes the older create-token-values wrappers. The retained Sass model uses its own scoped token context and emission helpers. Modern public overrides remain the boundary for companion styles.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/_token-utils.scss",
+            "sha256": "2124875c3090b4c4d0670011b83312e4ac3d9f71b833641fcfa41e7c549d8baf",
+            "bytes": 4763
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/option/_option-theme.scss",
+            "sha256": "71ab8312c8d7fbe374a722efa5d68b6a7f91a6970a484501abbb8795e87c7fe5",
+            "bytes": 1929
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "206511ea9883236644973db7a90549505f81a7c9d1c88d53f338f11bfc44300c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern migration uses its values API for component token emission and removes the older create-token-values wrappers. The retained Sass model uses its own scoped token context and emission helpers. Modern public overrides remain the boundary for companion styles."
       }
     },
     {
@@ -149687,18 +150003,52 @@
         "src/material/tree/_tree-theme.scss"
       ],
       "diff_sha256": "373bdf1fc5ffc62c3d46832c7398f984401c115e817742d220b2c210328c2541",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3db4f237e60da5482ad12207ecf9a3db0315d06e.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/_autocomplete-theme.scss changes `$tokens: m2-autocomplete.get-unthemable-tokens();`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original unifies modern M2 base, color, typography and density maps under get-tokens and changes its theme emitters and variant functions. The independent historical facade retains its existing palette, token slot and theme functions and their call sites. Companion bridging continues through the fixed public override roster.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/_token-utils.scss",
+            "sha256": "2124875c3090b4c4d0670011b83312e4ac3d9f71b833641fcfa41e7c549d8baf",
+            "bytes": 4763
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/_index.scss",
+            "sha256": "a28e7498f3e8ee4c7f6644c2bcb3dce3f99710d11764e12a53a98b7a776f41d4",
+            "bytes": 4183
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "66c882496985350afcbbe52bcca4e8800ab7f30447f5d3f043731a45a4d92b10",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original unifies modern M2 base, color, typography and density maps under get-tokens and changes its theme emitters and variant functions. The independent historical facade retains its existing palette, token slot and theme functions and their call sites. Companion bridging continues through the fixed public override roster."
       }
     },
     {
@@ -172544,18 +172894,62 @@
         "src/material/stepper/step-header.scss"
       ],
       "diff_sha256": "04b7a9957b99c93ce955c3052f34eb66f43ae8fbb396b4005a63975d05520833",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d4e104ab7fba5b3ff9762d937bffae56a0c5b437.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json",
+      "batch_id": "main-current-sass-token-migration-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/button/_button-base.scss changes `&:focus > .mat-focus-indicator::before {`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern patch changes seven focus indicator pseudo-element selectors to focus-visible. The owned focus-indicator base retains its historical focus selector. Owned Button, Checkbox, Chip and List have their original component focus and high-contrast rules, while the current Datepicker and Stepper styles come from the peer. Keep the legacy programmatic and keyboard focus presentation.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.scss",
+            "sha256": "c3c4e1ee2d36547d323c661dd2737e65d5150d414223e75a620a389a7a0b8168",
+            "bytes": 8834
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "04a85f7260be481802e9fd15257aa558f28bdd7bc41858ad4d91da4dd22c572a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch changes seven focus indicator pseudo-element selectors to focus-visible. The owned focus-indicator base retains its historical focus selector. Owned Button, Checkbox, Chip and List have their original component focus and high-contrast rules, while the current Datepicker and Stepper styles come from the peer. Keep the legacy programmatic and keyboard focus presentation."
       }
     },
     {
