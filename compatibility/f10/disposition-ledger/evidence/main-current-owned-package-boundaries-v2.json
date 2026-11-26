@@ -1,0 +1,998 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current owned Checkbox Radio Spinner and Table package boundary decisions",
+  "status": "reviewed",
+  "source_checkpoint": "4924fa36b67d68363bfca6ab6f686341dec6afbb",
+  "review_count": 7,
+  "reviews": [
+    {
+      "sha": "8417601015e7c3a96a8a6801213e764058ee8aba",
+      "subject": "feat(material/checkbox): add the ability to interact with disabled checkboxes (#29474)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream addition makes disabled interaction a modern checkbox opt-in and changes related styling and tests. The legacy package retains its native disabled input and the tagged public contract. The current Checkbox wrapper resolves the owned animation token before calling its own base and leaves disabled handling in that base. Keep the existing native disabled behavior and legacy API.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "e161215c614c6cbc37e1c4af013738b14b8ce485eeba534b33e2d2ce97a026d2",
+      "diff": "diff --git a/src/dev-app/checkbox/BUILD.bazel b/src/dev-app/checkbox/BUILD.bazel\nindex 190471f72..8535517d8 100644\n--- a/src/dev-app/checkbox/BUILD.bazel\n+++ b/src/dev-app/checkbox/BUILD.bazel\n@@ -16,6 +16,7 @@ ng_module(\n         \"//src/material/form-field\",\n         \"//src/material/input\",\n         \"//src/material/select\",\n+        \"//src/material/tooltip\",\n         \"@npm//@angular/forms\",\n     ],\n )\ndiff --git a/src/dev-app/checkbox/checkbox-demo.html b/src/dev-app/checkbox/checkbox-demo.html\nindex 8bd338ef7..1c65e6746 100644\n--- a/src/dev-app/checkbox/checkbox-demo.html\n+++ b/src/dev-app/checkbox/checkbox-demo.html\n@@ -26,19 +26,20 @@\n                 (change)=\"isIndeterminate = false\"\n                 [indeterminate]=\"isIndeterminate\"\n                 [disabled]=\"isDisabled\"\n-                [labelPosition]=\"labelPosition\">\n+                [disabledInteractive]=\"isDisabledInteractive\"\n+                [labelPosition]=\"labelPosition\"\n+                [matTooltip]=\"isDisabled ? 'Tooltip that only shows up when disabled' : null\">\n     Do you want to <em>foobar</em> the <em>bazquux</em>?\n \n   </mat-checkbox> - <strong>{{printResult()}}</strong>\n </form>\n <div class=\"demo-checkbox\">\n-  <input id=\"indeterminate-toggle\"\n-         type=\"checkbox\"\n-         [(ngModel)]=\"isIndeterminate\"\n-         [disabled]=\"isDisabled\">\n+  <input id=\"indeterminate-toggle\" type=\"checkbox\" [(ngModel)]=\"isIndeterminate\">\n   <label for=\"indeterminate-toggle\">Toggle Indeterminate</label>\n   <input id=\"disabled-toggle\" type=\"checkbox\" [(ngModel)]=\"isDisabled\">\n   <label for=\"disabled-toggle\">Toggle Disabled</label>\n+  <input id=\"disabled-interactive-toggle\" type=\"checkbox\" [(ngModel)]=\"isDisabledInteractive\">\n+  <label for=\"disabled-interactive-toggle\">Toggle Disabled Interactive</label>\n   <input id=\"color-toggle\" type=\"checkbox\" [(ngModel)]=\"useAlternativeColor\">\n   <label for=\"color-toggle\">Toggle Color</label>\n </div>\ndiff --git a/src/dev-app/checkbox/checkbox-demo.ts b/src/dev-app/checkbox/checkbox-demo.ts\nindex 6d26783d4..873cb2720 100644\n--- a/src/dev-app/checkbox/checkbox-demo.ts\n+++ b/src/dev-app/checkbox/checkbox-demo.ts\n@@ -13,6 +13,7 @@ import {MAT_CHECKBOX_DEFAULT_OPTIONS, MatCheckboxModule} from '@angular/material\n import {MatPseudoCheckboxModule, ThemePalette} from '@angular/material/core';\n import {MatInputModule} from '@angular/material/input';\n import {MatSelectModule} from '@angular/material/select';\n+import {MatTooltip} from '@angular/material/tooltip';\n \n export interface Task {\n   name: string;\n@@ -114,15 +115,17 @@ export class MatCheckboxDemoNestedChecklist {\n     ClickActionNoop,\n     ClickActionCheck,\n     AnimationsNoop,\n+    MatTooltip,\n   ],\n   changeDetection: ChangeDetectionStrategy.OnPush,\n })\n export class CheckboxDemo {\n-  isIndeterminate: boolean = false;\n-  isChecked: boolean = false;\n-  isDisabled: boolean = false;\n+  isIndeterminate = false;\n+  isChecked = false;\n+  isDisabled = false;\n+  isDisabledInteractive = false;\n   labelPosition: 'before' | 'after' = 'after';\n-  useAlternativeColor: boolean = false;\n+  useAlternativeColor = false;\n \n   demoRequired = false;\n   demoLabelAfter = false;\ndiff --git a/src/material/checkbox/_checkbox-common.scss b/src/material/checkbox/_checkbox-common.scss\nindex 0a713417a..e17a06009 100644\n--- a/src/material/checkbox/_checkbox-common.scss\n+++ b/src/material/checkbox/_checkbox-common.scss\n@@ -138,6 +138,21 @@ $_fallback-size: 40px;\n       @include token-utils.create-token-slot(border-color, selected-focus-icon-color);\n       @include token-utils.create-token-slot(background-color, selected-focus-icon-color);\n     }\n+\n+    // Needs extra specificity to override the focus, hover, active states.\n+    .mdc-checkbox--disabled.mat-mdc-checkbox-disabled-interactive {\n+      .mdc-checkbox:hover .mdc-checkbox__native-control ~ .mdc-checkbox__background,\n+      .mdc-checkbox .mdc-checkbox__native-control:focus ~ .mdc-checkbox__background,\n+      .mdc-checkbox__background {\n+        @include token-utils.create-token-slot(border-color, disabled-unselected-icon-color);\n+      }\n+\n+      .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background,\n+      .mdc-checkbox__native-control:indeterminate ~ .mdc-checkbox__background {\n+        @include token-utils.create-token-slot(background-color, disabled-selected-icon-color);\n+        border-color: transparent;\n+      }\n+    }\n   }\n \n   .mdc-checkbox__checkmark {\n@@ -158,8 +173,12 @@ $_fallback-size: 40px;\n   }\n \n   @include token-utils.use-tokens($prefix, $slots) {\n-    .mdc-checkbox--disabled .mdc-checkbox__checkmark {\n-      @include token-utils.create-token-slot(color, disabled-selected-checkmark-color);\n+    .mdc-checkbox--disabled {\n+      &, &.mat-mdc-checkbox-disabled-interactive {\n+        .mdc-checkbox__checkmark {\n+          @include token-utils.create-token-slot(color, disabled-selected-checkmark-color);\n+        }\n+      }\n     }\n   }\n \n@@ -193,8 +212,12 @@ $_fallback-size: 40px;\n   }\n \n   @include token-utils.use-tokens($prefix, $slots) {\n-    .mdc-checkbox--disabled .mdc-checkbox__mixedmark {\n-      @include token-utils.create-token-slot(border-color, disabled-selected-checkmark-color);\n+    .mdc-checkbox--disabled {\n+      &, &.mat-mdc-checkbox-disabled-interactive {\n+        .mdc-checkbox__mixedmark {\n+          @include token-utils.create-token-slot(border-color, disabled-selected-checkmark-color);\n+        }\n+      }\n     }\n   }\n \n@@ -520,4 +543,15 @@ $_fallback-size: 40px;\n       );\n     }\n   }\n+\n+  // Needs extra specificity to override the focus, hover, active states.\n+  .mdc-checkbox--disabled.mat-mdc-checkbox-disabled-interactive & {\n+    .mdc-checkbox__native-control ~ .mat-mdc-checkbox-ripple .mat-ripple-element,\n+    .mdc-checkbox__native-control ~ .mdc-checkbox__ripple {\n+      @include token-utils.create-token-slot(\n+        background-color,\n+        unselected-hover-state-layer-color\n+      );\n+    }\n+  }\n }\ndiff --git a/src/material/checkbox/checkbox-config.ts b/src/material/checkbox/checkbox-config.ts\nindex bef49ab58..be9715448 100644\n--- a/src/material/checkbox/checkbox-config.ts\n+++ b/src/material/checkbox/checkbox-config.ts\n@@ -18,8 +18,12 @@ export interface MatCheckboxDefaultOptions {\n    * https://material.angular.io/guide/theming#using-component-color-variants\n    */\n   color?: ThemePalette;\n+\n   /** Default checkbox click action for checkboxes. */\n   clickAction?: MatCheckboxClickAction;\n+\n+  /** Whether disabled checkboxes should be interactive. */\n+  disabledInteractive?: boolean;\n }\n \n /** Injection token to be used to override the default options for `mat-checkbox`. */\n@@ -36,6 +40,7 @@ export function MAT_CHECKBOX_DEFAULT_OPTIONS_FACTORY(): MatCheckboxDefaultOption\n   return {\n     color: 'accent',\n     clickAction: 'check-indeterminate',\n+    disabledInteractive: false,\n   };\n }\n \ndiff --git a/src/material/checkbox/checkbox.html b/src/material/checkbox/checkbox.html\nindex 8378598df..045ee998e 100644\n--- a/src/material/checkbox/checkbox.html\n+++ b/src/material/checkbox/checkbox.html\n@@ -10,14 +10,15 @@\n            [attr.aria-labelledby]=\"ariaLabelledby\"\n            [attr.aria-describedby]=\"ariaDescribedby\"\n            [attr.aria-checked]=\"indeterminate ? 'mixed' : null\"\n+           [attr.aria-disabled]=\"disabled && disabledInteractive ? true : null\"\n            [attr.name]=\"name\"\n            [attr.value]=\"value\"\n            [checked]=\"checked\"\n            [indeterminate]=\"indeterminate\"\n-           [disabled]=\"disabled\"\n+           [disabled]=\"disabled && !disabledInteractive\"\n            [id]=\"inputId\"\n            [required]=\"required\"\n-           [tabIndex]=\"disabled ? -1 : tabIndex\"\n+           [tabIndex]=\"disabled && !disabledInteractive ? -1 : tabIndex\"\n            (blur)=\"_onBlur()\"\n            (click)=\"_onInputClick()\"\n            (change)=\"_onInteractionEvent($event)\"/>\n@@ -43,9 +44,7 @@\n     (#14385). Putting a click handler on the <label/> caused this bug because the browser produced\n     an unnecessary accessibility tree node.\n   -->\n-  <label class=\"mdc-label\"\n-         #label\n-         [for]=\"inputId\">\n+  <label class=\"mdc-label\" #label [for]=\"inputId\">\n     <ng-content></ng-content>\n   </label>\n </div>\ndiff --git a/src/material/checkbox/checkbox.scss b/src/material/checkbox/checkbox.scss\nindex e63f95417..e21fcfc69 100644\n--- a/src/material/checkbox/checkbox.scss\n+++ b/src/material/checkbox/checkbox.scss\n@@ -42,14 +42,24 @@\n     }\n   }\n \n-  &.mat-mdc-checkbox-disabled label {\n-    cursor: default;\n+  &.mat-mdc-checkbox-disabled {\n+    &.mat-mdc-checkbox-disabled-interactive {\n+      pointer-events: auto;\n \n-    @include token-utils.use-tokens(\n-      tokens-mat-checkbox.$prefix,\n-      tokens-mat-checkbox.get-token-slots()\n-    ) {\n-      @include token-utils.create-token-slot(color, disabled-label-color);\n+      input {\n+        cursor: default;\n+      }\n+    }\n+\n+    label {\n+      cursor: default;\n+\n+      @include token-utils.use-tokens(\n+        tokens-mat-checkbox.$prefix,\n+        tokens-mat-checkbox.get-token-slots()\n+      ) {\n+        @include token-utils.create-token-slot(color, disabled-label-color);\n+      }\n     }\n   }\n \ndiff --git a/src/material/checkbox/checkbox.spec.ts b/src/material/checkbox/checkbox.spec.ts\nindex d7efa1223..7d858e856 100644\n--- a/src/material/checkbox/checkbox.spec.ts\n+++ b/src/material/checkbox/checkbox.spec.ts\n@@ -444,6 +444,28 @@ describe('MDC-based MatCheckbox', () => {\n       expect(checkboxNativeElement.querySelector('svg')!.getAttribute('focusable')).toBe('false');\n     }));\n \n+    it('should be able to mark a checkbox as disabled while keeping it interactive', fakeAsync(() => {\n+      testComponent.isDisabled = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(checkboxNativeElement.classList).not.toContain(\n+        'mat-mdc-checkbox-disabled-interactive',\n+      );\n+      expect(inputElement.hasAttribute('aria-disabled')).toBe(false);\n+      expect(inputElement.tabIndex).toBe(-1);\n+      expect(inputElement.disabled).toBe(true);\n+\n+      testComponent.disabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(checkboxNativeElement.classList).toContain('mat-mdc-checkbox-disabled-interactive');\n+      expect(inputElement.getAttribute('aria-disabled')).toBe('true');\n+      expect(inputElement.tabIndex).toBe(0);\n+      expect(inputElement.disabled).toBe(false);\n+    }));\n+\n     describe('ripple elements', () => {\n       it('should show ripples on label mousedown', fakeAsync(() => {\n         const rippleSelector = '.mat-ripple-element:not(.mat-checkbox-persistent-ripple)';\n@@ -1111,6 +1133,7 @@ describe('MatCheckboxDefaultOptions', () => {\n         [color]=\"checkboxColor\"\n         [disableRipple]=\"disableRipple\"\n         [value]=\"checkboxValue\"\n+        [disabledInteractive]=\"disabledInteractive\"\n         (change)=\"onCheckboxChange($event)\">\n       Simple checkbox\n     </mat-checkbox>\n@@ -1120,13 +1143,14 @@ describe('MatCheckboxDefaultOptions', () => {\n })\n class SingleCheckbox {\n   labelPos: 'before' | 'after' = 'after';\n-  isChecked: boolean = false;\n-  isRequired: boolean = false;\n-  isIndeterminate: boolean = false;\n-  isDisabled: boolean = false;\n-  disableRipple: boolean = false;\n-  parentElementClicked: boolean = false;\n-  parentElementKeyedUp: boolean = false;\n+  isChecked = false;\n+  isRequired = false;\n+  isIndeterminate = false;\n+  isDisabled = false;\n+  disableRipple = false;\n+  parentElementClicked = false;\n+  parentElementKeyedUp = false;\n+  disabledInteractive = false;\n   checkboxId: string | null = 'simple-check';\n   checkboxColor: ThemePalette = 'primary';\n   checkboxValue: string = 'single_checkbox';\n@@ -1143,9 +1167,9 @@ class SingleCheckbox {\n   imports: [MatCheckbox, FormsModule],\n })\n class CheckboxWithNgModel {\n-  isGood: boolean = false;\n-  isRequired: boolean = true;\n-  isDisabled: boolean = false;\n+  isGood = false;\n+  isRequired = true;\n+  isDisabled = false;\n }\n \n @Component({\ndiff --git a/src/material/checkbox/checkbox.ts b/src/material/checkbox/checkbox.ts\nindex 58a588772..aee9aaac1 100644\n--- a/src/material/checkbox/checkbox.ts\n+++ b/src/material/checkbox/checkbox.ts\n@@ -98,6 +98,7 @@ const defaults = MAT_CHECKBOX_DEFAULT_OPTIONS_FACTORY();\n     // Add classes that users can use to more easily target disabled or checked checkboxes.\n     '[class.mat-mdc-checkbox-disabled]': 'disabled',\n     '[class.mat-mdc-checkbox-checked]': 'checked',\n+    '[class.mat-mdc-checkbox-disabled-interactive]': 'disabledInteractive',\n     '[class]': 'color ? \"mat-\" + color : \"mat-accent\"',\n   },\n   providers: [\n@@ -211,6 +212,10 @@ export class MatCheckbox\n    */\n   @Input() color: string | undefined;\n \n+  /** Whether the checkbox should remain interactive when it is disabled. */\n+  @Input({transform: booleanAttribute})\n+  disabledInteractive: boolean;\n+\n   /**\n    * Reference to the MatRipple instance of the checkbox.\n    * @deprecated Considered an implementation detail. To be removed.\n@@ -241,6 +246,7 @@ export class MatCheckbox\n     this.color = this._options.color || defaults.color;\n     this.tabIndex = parseInt(tabIndex) || 0;\n     this.id = this._uniqueId = `mat-mdc-checkbox-${++nextUniqueId}`;\n+    this.disabledInteractive = _options?.disabledInteractive ?? false;\n   }\n \n   ngOnChanges(changes: SimpleChanges) {\n@@ -422,7 +428,10 @@ export class MatCheckbox\n       // It is important to only emit it, if the native input triggered one, because\n       // we don't want to trigger a change event, when the `checked` variable changes for example.\n       this._emitChangeEvent();\n-    } else if (!this.disabled && clickAction === 'noop') {\n+    } else if (\n+      (this.disabled && this.disabledInteractive) ||\n+      (!this.disabled && clickAction === 'noop')\n+    ) {\n       // Reset native input when clicked with noop. The native checkbox becomes checked after\n       // click, reset it to be align with `checked` value of `mat-checkbox`.\n       this._inputElement.nativeElement.checked = this.checked;\ndiff --git a/tools/public_api_guard/material/checkbox.md b/tools/public_api_guard/material/checkbox.md\nindex a5978a62d..51621165f 100644\n--- a/tools/public_api_guard/material/checkbox.md\n+++ b/tools/public_api_guard/material/checkbox.md\n@@ -59,6 +59,7 @@ export class MatCheckbox implements AfterViewInit, OnChanges, ControlValueAccess\n     protected _createChangeEvent(isChecked: boolean): MatCheckboxChange;\n     get disabled(): boolean;\n     set disabled(value: boolean);\n+    disabledInteractive: boolean;\n     disableRipple: boolean;\n     // (undocumented)\n     _elementRef: ElementRef<HTMLElement>;\n@@ -82,6 +83,8 @@ export class MatCheckbox implements AfterViewInit, OnChanges, ControlValueAccess\n     // (undocumented)\n     static ngAcceptInputType_disabled: unknown;\n     // (undocumented)\n+    static ngAcceptInputType_disabledInteractive: unknown;\n+    // (undocumented)\n     static ngAcceptInputType_disableRipple: unknown;\n     // (undocumented)\n     static ngAcceptInputType_indeterminate: unknown;\n@@ -123,7 +126,7 @@ export class MatCheckbox implements AfterViewInit, OnChanges, ControlValueAccess\n     // (undocumented)\n     writeValue(value: any): void;\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatCheckbox, \"mat-checkbox\", [\"matCheckbox\"], { \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"id\": { \"alias\": \"id\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"indeterminate\": { \"alias\": \"indeterminate\"; \"required\": false; }; }, { \"change\": \"change\"; \"indeterminateChange\": \"indeterminateChange\"; }, never, [\"*\"], true, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatCheckbox, \"mat-checkbox\", [\"matCheckbox\"], { \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"id\": { \"alias\": \"id\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"disabledInteractive\": { \"alias\": \"disabledInteractive\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"indeterminate\": { \"alias\": \"indeterminate\"; \"required\": false; }; }, { \"change\": \"change\"; \"indeterminateChange\": \"indeterminateChange\"; }, never, [\"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatCheckbox, [null, null, null, { attribute: \"tabindex\"; }, { optional: true; }, { optional: true; }]>;\n }\n@@ -141,6 +144,7 @@ export type MatCheckboxClickAction = 'noop' | 'check' | 'check-indeterminate' |\n export interface MatCheckboxDefaultOptions {\n     clickAction?: MatCheckboxClickAction;\n     color?: ThemePalette;\n+    disabledInteractive?: boolean;\n }\n \n // @public (undocumented)\n",
+      "complete_original_paths": [
+        "src/dev-app/checkbox/BUILD.bazel",
+        "src/dev-app/checkbox/checkbox-demo.html",
+        "src/dev-app/checkbox/checkbox-demo.ts",
+        "src/material/checkbox/_checkbox-common.scss",
+        "src/material/checkbox/checkbox-config.ts",
+        "src/material/checkbox/checkbox.html",
+        "src/material/checkbox/checkbox.scss",
+        "src/material/checkbox/checkbox.spec.ts",
+        "src/material/checkbox/checkbox.ts",
+        "tools/public_api_guard/material/checkbox.md"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/8417601015e7c3a96a8a6801213e764058ee8aba.review.json",
+        "sha256": "d05c25532d5c8693025b6103ac2167b669cf27ec9d1ef5bc80e7b612735f0532",
+        "bytes": 28132
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "reviewed_sha256": "774db12b55590d631d0a69c68a9aa7289adf600ac3fe62e288dd22fcf3c86766",
+          "current_sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "current_bytes": 5636
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+          "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+          "bytes": 16642
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "bytes": 5636
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+          "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+          "bytes": 2202
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+          "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+          "bytes": 13687
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+          "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+          "bytes": 54168
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss",
+          "sha256": "97d4de28beacfa9229c148463b16436f5fdbf5e8905d9dc6c463c5e534da17a9",
+          "bytes": 7155
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+          "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+          "bytes": 5700
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+            "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+            "bytes": 16642
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+            "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+            "bytes": 54168
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss",
+            "sha256": "97d4de28beacfa9229c148463b16436f5fdbf5e8905d9dc6c463c5e534da17a9",
+            "bytes": 7155
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+            "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+            "bytes": 5700
+          }
+        ],
+        "diff_sha256": "e161215c614c6cbc37e1c4af013738b14b8ce485eeba534b33e2d2ce97a026d2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream addition makes disabled interaction a modern checkbox opt-in and changes related styling and tests. The legacy package retains its native disabled input and the tagged public contract. The current Checkbox wrapper resolves the owned animation token before calling its own base and leaves disabled handling in that base. Keep the existing native disabled behavior and legacy API."
+      }
+    },
+    {
+      "sha": "0af3b617505d5f39f2492ba4b7e3e7fd4b74f990",
+      "subject": "feat(material/radio): add the ability to interact with disabled radio buttons (#29490)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Radio addition introduces disabledInteractive, defaults and a native listener for the modern template path. The legacy group and button retain their native disabled state and the template-bound propagation handler. The current wrapper resolves the owned animation mode while keeping listener ownership with the legacy template. Preserve the legacy disabled handling and public contract.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "98173b112dcdb7d91f658091f1a98d4c3753c3c152a4bf9f91720a457f33cb1d",
+      "diff": "diff --git a/src/dev-app/radio/BUILD.bazel b/src/dev-app/radio/BUILD.bazel\nindex 426623bca..e820d2022 100644\n--- a/src/dev-app/radio/BUILD.bazel\n+++ b/src/dev-app/radio/BUILD.bazel\n@@ -13,6 +13,7 @@ ng_module(\n         \"//src/material/button\",\n         \"//src/material/checkbox\",\n         \"//src/material/radio\",\n+        \"//src/material/tooltip\",\n         \"@npm//@angular/forms\",\n     ],\n )\ndiff --git a/src/dev-app/radio/radio-demo.html b/src/dev-app/radio/radio-demo.html\nindex 35a4def52..fb0078229 100644\n--- a/src/dev-app/radio/radio-demo.html\n+++ b/src/dev-app/radio/radio-demo.html\n@@ -63,3 +63,21 @@\n   </mat-radio-group>\n   <p>Your favorite season is: {{favoriteSeason}}</p>\n </section>\n+\n+<h1>Disabled interactive group</h1>\n+<section class=\"demo-section\">\n+  <mat-radio-group\n+    disabled\n+    [disabledInteractive]=\"disabledInteractive\"\n+    [(ngModel)]=\"favoriteSeason\">\n+    @for (season of seasonOptions; track season) {\n+      <mat-radio-button [value]=\"season\" matTooltip=\"This is a tooltip\" matTooltipPosition=\"above\">\n+        {{season}}\n+      </mat-radio-button>\n+    }\n+  </mat-radio-group>\n+\n+  <div>\n+    <mat-checkbox [(ngModel)]=\"disabledInteractive\">Disabled interactive</mat-checkbox>\n+  </div>\n+</section>\ndiff --git a/src/dev-app/radio/radio-demo.ts b/src/dev-app/radio/radio-demo.ts\nindex ed450d3af..b907aeebd 100644\n--- a/src/dev-app/radio/radio-demo.ts\n+++ b/src/dev-app/radio/radio-demo.ts\n@@ -6,25 +6,34 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {CommonModule} from '@angular/common';\n import {ChangeDetectionStrategy, Component} from '@angular/core';\n+import {CommonModule} from '@angular/common';\n import {FormsModule} from '@angular/forms';\n import {MatButtonModule} from '@angular/material/button';\n import {MatCheckboxModule} from '@angular/material/checkbox';\n import {MatRadioModule} from '@angular/material/radio';\n+import {MatTooltip} from '@angular/material/tooltip';\n \n @Component({\n   selector: 'radio-demo',\n   templateUrl: 'radio-demo.html',\n   styleUrl: 'radio-demo.css',\n   standalone: true,\n-  imports: [CommonModule, MatRadioModule, FormsModule, MatButtonModule, MatCheckboxModule],\n+  imports: [\n+    CommonModule,\n+    MatRadioModule,\n+    FormsModule,\n+    MatButtonModule,\n+    MatCheckboxModule,\n+    MatTooltip,\n+  ],\n   changeDetection: ChangeDetectionStrategy.OnPush,\n })\n export class RadioDemo {\n-  isAlignEnd: boolean = false;\n-  isDisabled: boolean = false;\n-  isRequired: boolean = false;\n-  favoriteSeason: string = 'Autumn';\n+  isAlignEnd = false;\n+  isDisabled = false;\n+  isRequired = false;\n+  disabledInteractive = true;\n+  favoriteSeason = 'Autumn';\n   seasonOptions = ['Winter', 'Spring', 'Summer', 'Autumn'];\n }\ndiff --git a/src/material/checkbox/checkbox.spec.ts b/src/material/checkbox/checkbox.spec.ts\nindex 7d858e856..dc751b271 100644\n--- a/src/material/checkbox/checkbox.spec.ts\n+++ b/src/material/checkbox/checkbox.spec.ts\n@@ -466,6 +466,19 @@ describe('MDC-based MatCheckbox', () => {\n       expect(inputElement.disabled).toBe(false);\n     }));\n \n+    it('should not change the checked state if disabled and interactive', fakeAsync(() => {\n+      testComponent.isDisabled = testComponent.disabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(inputElement.checked).toBe(false);\n+\n+      inputElement.click();\n+      fixture.detectChanges();\n+\n+      expect(inputElement.checked).toBe(false);\n+    }));\n+\n     describe('ripple elements', () => {\n       it('should show ripples on label mousedown', fakeAsync(() => {\n         const rippleSelector = '.mat-ripple-element:not(.mat-checkbox-persistent-ripple)';\ndiff --git a/src/material/radio/_radio-common.scss b/src/material/radio/_radio-common.scss\nindex eeacd0a81..3367577e2 100644\n--- a/src/material/radio/_radio-common.scss\n+++ b/src/material/radio/_radio-common.scss\n@@ -219,9 +219,27 @@ $_icon-size: 20px;\n     }\n   }\n \n-  .mdc-radio--disabled {\n-    cursor: default;\n-    pointer-events: none;\n+  @if ($is-interactive) {\n+    &.mat-mdc-radio-disabled-interactive .mdc-radio--disabled {\n+      pointer-events: auto;\n+\n+      @include token-utils.use-tokens($tokens...) {\n+        .mdc-radio__native-control:not(:checked) + .mdc-radio__background .mdc-radio__outer-circle {\n+          @include token-utils.create-token-slot(border-color, disabled-unselected-icon-color);\n+          @include token-utils.create-token-slot(opacity, disabled-unselected-icon-opacity);\n+        }\n+\n+        &:hover .mdc-radio__native-control:checked + .mdc-radio__background,\n+        .mdc-radio__native-control:checked:focus + .mdc-radio__background,\n+        .mdc-radio__native-control + .mdc-radio__background {\n+          .mdc-radio__inner-circle,\n+          .mdc-radio__outer-circle {\n+            @include token-utils.create-token-slot(border-color, disabled-selected-icon-color);\n+            @include token-utils.create-token-slot(opacity, disabled-selected-icon-opacity);\n+          }\n+        }\n+      }\n+    }\n   }\n }\n \ndiff --git a/src/material/radio/radio.html b/src/material/radio/radio.html\nindex d86ba521e..b369b5bf6 100644\n--- a/src/material/radio/radio.html\n+++ b/src/material/radio/radio.html\n@@ -5,13 +5,14 @@\n     <input #input class=\"mdc-radio__native-control\" type=\"radio\"\n            [id]=\"inputId\"\n            [checked]=\"checked\"\n-           [disabled]=\"disabled\"\n+           [disabled]=\"disabled && !disabledInteractive\"\n            [attr.name]=\"name\"\n            [attr.value]=\"value\"\n            [required]=\"required\"\n            [attr.aria-label]=\"ariaLabel\"\n            [attr.aria-labelledby]=\"ariaLabelledby\"\n            [attr.aria-describedby]=\"ariaDescribedby\"\n+           [attr.aria-disabled]=\"disabled && disabledInteractive ? 'true' : null\"\n            (change)=\"_onInputInteraction($event)\">\n     <div class=\"mdc-radio__background\">\n       <div class=\"mdc-radio__outer-circle\"></div>\ndiff --git a/src/material/radio/radio.scss b/src/material/radio/radio.scss\nindex 1880b6677..f2ce51c31 100644\n--- a/src/material/radio/radio.scss\n+++ b/src/material/radio/radio.scss\n@@ -12,28 +12,22 @@\n     .mdc-radio__background::before {\n       @include token-utils.create-token-slot(background-color, ripple-color);\n     }\n-  }\n \n-  &.mat-mdc-radio-checked {\n-    @include token-utils.use-tokens(\n-      tokens-mat-radio.$prefix,\n-      tokens-mat-radio.get-token-slots()\n-    ) {\n+    &.mat-mdc-radio-checked {\n+      .mat-ripple-element,\n       .mdc-radio__background::before {\n         @include token-utils.create-token-slot(background-color, checked-ripple-color);\n       }\n+    }\n \n-      .mat-ripple-element {\n-        @include token-utils.create-token-slot(background-color, checked-ripple-color);\n+    &.mat-mdc-radio-disabled-interactive .mdc-radio--disabled {\n+      .mat-ripple-element,\n+      .mdc-radio__background::before {\n+        @include token-utils.create-token-slot(background-color, ripple-color);\n       }\n     }\n-  }\n \n-  .mat-internal-form-field {\n-    @include token-utils.use-tokens(\n-      tokens-mat-radio.$prefix,\n-      tokens-mat-radio.get-token-slots()\n-    ) {\n+    .mat-internal-form-field {\n       @include token-utils.create-token-slot(color, label-text-color);\n       @include token-utils.create-token-slot(font-family, label-text-font);\n       @include token-utils.create-token-slot(line-height, label-text-line-height);\n@@ -41,14 +35,8 @@\n       @include token-utils.create-token-slot(letter-spacing, label-text-tracking);\n       @include token-utils.create-token-slot(font-weight, label-text-weight);\n     }\n-  }\n \n-  // MDC should set the disabled color on the label, but doesn't, so we do it here instead.\n-  .mdc-radio--disabled + label {\n-    @include token-utils.use-tokens(\n-      tokens-mat-radio.$prefix,\n-      tokens-mat-radio.get-token-slots()\n-    ) {\n+    .mdc-radio--disabled + label {\n       @include token-utils.create-token-slot(color, disabled-label-color);\n     }\n   }\n@@ -84,6 +72,15 @@\n   }\n }\n \n+.mat-mdc-radio-disabled {\n+  cursor: default;\n+  pointer-events: none;\n+\n+  &.mat-mdc-radio-disabled-interactive {\n+    pointer-events: auto;\n+  }\n+}\n+\n // Element used to provide a larger tap target for users on touch devices.\n .mat-mdc-radio-touch-target {\n   position: absolute;\ndiff --git a/src/material/radio/radio.spec.ts b/src/material/radio/radio.spec.ts\nindex ff7b8ec89..55db22baf 100644\n--- a/src/material/radio/radio.spec.ts\n+++ b/src/material/radio/radio.spec.ts\n@@ -132,6 +132,29 @@ describe('MDC-based MatRadio', () => {\n       }\n     });\n \n+    it('should make all disabled buttons interactive if the group is marked as disabledInteractive', () => {\n+      testComponent.isGroupDisabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+      expect(radioInstances.every(radio => radio.disabledInteractive)).toBe(true);\n+    });\n+\n+    it('should prevent the click action when disabledInteractive and disabled', () => {\n+      testComponent.isGroupDisabled = true;\n+      testComponent.isGroupDisabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      // We can't monitor the `defaultPrevented` state on the\n+      // native `click` so we dispatch an extra one.\n+      const fakeEvent = dispatchFakeEvent(radioInputElements[0], 'click');\n+      radioInputElements[0].click();\n+      fixture.detectChanges();\n+\n+      expect(fakeEvent.defaultPrevented).toBe(true);\n+      expect(radioInstances[0].checked).toBe(false);\n+    });\n+\n     it('should set required to each radio button when the group is required', () => {\n       testComponent.isGroupRequired = true;\n       fixture.changeDetectorRef.markForCheck();\n@@ -675,6 +698,7 @@ describe('MDC-based MatRadio', () => {\n     let fixture: ComponentFixture<DisableableRadioButton>;\n     let radioInstance: MatRadioButton;\n     let radioNativeElement: HTMLInputElement;\n+    let radioHost: HTMLElement;\n     let testComponent: DisableableRadioButton;\n \n     beforeEach(() => {\n@@ -683,8 +707,9 @@ describe('MDC-based MatRadio', () => {\n \n       testComponent = fixture.debugElement.componentInstance;\n       const radioDebugElement = fixture.debugElement.query(By.directive(MatRadioButton))!;\n+      radioHost = radioDebugElement.nativeElement;\n       radioInstance = radioDebugElement.injector.get<MatRadioButton>(MatRadioButton);\n-      radioNativeElement = radioDebugElement.nativeElement.querySelector('input');\n+      radioNativeElement = radioHost.querySelector('input')!;\n     });\n \n     it('should toggle the disabled state', () => {\n@@ -703,6 +728,24 @@ describe('MDC-based MatRadio', () => {\n       expect(radioInstance.disabled).toBeFalsy();\n       expect(radioNativeElement.disabled).toBeFalsy();\n     });\n+\n+    it('should keep the button interactive if disabledInteractive is enabled', () => {\n+      testComponent.disabled = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(radioNativeElement.disabled).toBe(true);\n+      expect(radioNativeElement.hasAttribute('aria-disabled')).toBe(false);\n+      expect(radioHost.classList).not.toContain('mat-mdc-radio-disabled-interactive');\n+\n+      testComponent.disabledInteractive = true;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+\n+      expect(radioNativeElement.disabled).toBe(false);\n+      expect(radioNativeElement.getAttribute('aria-disabled')).toBe('true');\n+      expect(radioHost.classList).toContain('mat-mdc-radio-disabled-interactive');\n+    });\n   });\n \n   describe('as standalone', () => {\n@@ -1031,11 +1074,13 @@ describe('MatRadioDefaultOverrides', () => {\n \n @Component({\n   template: `\n-  <mat-radio-group [disabled]=\"isGroupDisabled\"\n-                  [labelPosition]=\"labelPos\"\n-                  [required]=\"isGroupRequired\"\n-                  [value]=\"groupValue\"\n-                  name=\"test-name\">\n+  <mat-radio-group\n+    [disabled]=\"isGroupDisabled\"\n+    [labelPosition]=\"labelPos\"\n+    [required]=\"isGroupRequired\"\n+    [value]=\"groupValue\"\n+    [disabledInteractive]=\"isGroupDisabledInteractive\"\n+    name=\"test-name\">\n     @if (isFirstShown) {\n       <mat-radio-button value=\"fire\" [disableRipple]=\"disableRipple\" [disabled]=\"isFirstDisabled\"\n                       [color]=\"color\">\n@@ -1058,6 +1103,7 @@ class RadiosInsideRadioGroup {\n   isFirstDisabled = false;\n   isGroupDisabled = false;\n   isGroupRequired = false;\n+  isGroupDisabledInteractive = false;\n   groupValue: string | null = null;\n   disableRipple = false;\n   color: string | null;\n@@ -1130,16 +1176,18 @@ class RadioGroupWithNgModel {\n }\n \n @Component({\n-  template: `<mat-radio-button>One</mat-radio-button>`,\n+  template: `\n+    <mat-radio-button\n+      [disabled]=\"disabled\"\n+      [disabledInteractive]=\"disabledInteractive\">One</mat-radio-button>`,\n   standalone: true,\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule, CommonModule],\n })\n class DisableableRadioButton {\n-  @ViewChild(MatRadioButton) matRadioButton: MatRadioButton;\n+  disabled = false;\n+  disabledInteractive = false;\n \n-  set disabled(value: boolean) {\n-    this.matRadioButton.disabled = value;\n-  }\n+  @ViewChild(MatRadioButton) matRadioButton: MatRadioButton;\n }\n \n @Component({\ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 7a178900b..a913374f8 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -25,6 +25,7 @@ import {\n   InjectionToken,\n   Injector,\n   Input,\n+  NgZone,\n   OnDestroy,\n   OnInit,\n   Optional,\n@@ -82,6 +83,9 @@ export interface MatRadioDefaultOptions {\n    * https://material.angular.io/guide/theming#using-component-color-variants.\n    */\n   color: ThemePalette;\n+\n+  /** Whether disabled radio buttons should be interactive. */\n+  disabledInteractive?: boolean;\n }\n \n export const MAT_RADIO_DEFAULT_OPTIONS = new InjectionToken<MatRadioDefaultOptions>(\n@@ -95,6 +99,7 @@ export const MAT_RADIO_DEFAULT_OPTIONS = new InjectionToken<MatRadioDefaultOptio\n export function MAT_RADIO_DEFAULT_OPTIONS_FACTORY(): MatRadioDefaultOptions {\n   return {\n     color: 'accent',\n+    disabledInteractive: false,\n   };\n }\n \n@@ -248,6 +253,17 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n     this._markRadiosForCheck();\n   }\n \n+  /** Whether buttons in the group should be interactive while they're disabled. */\n+  @Input({transform: booleanAttribute})\n+  get disabledInteractive(): boolean {\n+    return this._disabledInteractive;\n+  }\n+  set disabledInteractive(value: boolean) {\n+    this._disabledInteractive = value;\n+    this._markRadiosForCheck();\n+  }\n+  private _disabledInteractive = false;\n+\n   constructor(private _changeDetector: ChangeDetectorRef) {}\n \n   /**\n@@ -371,6 +387,8 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n     '[class.mat-accent]': 'color === \"accent\"',\n     '[class.mat-warn]': 'color === \"warn\"',\n     '[class.mat-mdc-radio-checked]': 'checked',\n+    '[class.mat-mdc-radio-disabled]': 'disabled',\n+    '[class.mat-mdc-radio-disabled-interactive]': 'disabledInteractive',\n     '[class._mat-animation-noopable]': '_noopAnimations',\n     // Needs to be removed since it causes some a11y issues (see #21266).\n     '[attr.tabindex]': 'null',\n@@ -389,6 +407,7 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n   imports: [MatRipple, _MatInternalFormField],\n })\n export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy {\n+  private _ngZone = inject(NgZone);\n   private _uniqueId: string = `mat-radio-${++nextUniqueId}`;\n \n   /** The unique ID for the radio button. */\n@@ -502,7 +521,7 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     return (\n       this._color ||\n       (this.radioGroup && this.radioGroup.color) ||\n-      (this._providerOverride && this._providerOverride.color) ||\n+      (this._defaultOptions && this._defaultOptions.color) ||\n       'accent'\n     );\n   }\n@@ -511,6 +530,18 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   }\n   private _color: ThemePalette;\n \n+  /** Whether the radio button should remain interactive when it is disabled. */\n+  @Input({transform: booleanAttribute})\n+  get disabledInteractive(): boolean {\n+    return (\n+      this._disabledInteractive || (this.radioGroup !== null && this.radioGroup.disabledInteractive)\n+    );\n+  }\n+  set disabledInteractive(value: boolean) {\n+    this._disabledInteractive = value;\n+  }\n+  private _disabledInteractive: boolean;\n+\n   /**\n    * Event emitted when the checked state of this radio button changes.\n    * Change events are only emitted when the value changes due to user interaction with\n@@ -565,13 +596,14 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     @Optional() @Inject(ANIMATION_MODULE_TYPE) animationMode?: string,\n     @Optional()\n     @Inject(MAT_RADIO_DEFAULT_OPTIONS)\n-    private _providerOverride?: MatRadioDefaultOptions,\n+    private _defaultOptions?: MatRadioDefaultOptions,\n     @Attribute('tabindex') tabIndex?: string,\n   ) {\n     // Assertions. Ideally these should be stripped out by the compiler.\n     // TODO(jelbourn): Assert that there's no name binding AND a parent radio group.\n     this.radioGroup = radioGroup;\n     this._noopAnimations = animationMode === 'NoopAnimations';\n+    this._disabledInteractive = _defaultOptions?.disabledInteractive ?? false;\n \n     if (tabIndex) {\n       this.tabIndex = numberAttribute(tabIndex, 0);\n@@ -629,9 +661,17 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n         this.radioGroup._touch();\n       }\n     });\n+\n+    // We bind this outside of the zone, because:\n+    // 1. Its logic is completely DOM-related so we can avoid some change detections.\n+    // 2. There appear to be some internal tests that break when this triggers a change detection.\n+    this._ngZone.runOutsideAngular(() => {\n+      this._inputElement.nativeElement.addEventListener('click', this._onInputClick);\n+    });\n   }\n \n   ngOnDestroy() {\n+    this._inputElement.nativeElement.removeEventListener('click', this._onInputClick);\n     this._focusMonitor.stopMonitoring(this._elementRef);\n     this._removeUniqueSelectionListener();\n   }\n@@ -645,17 +685,6 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     return this.disableRipple || this.disabled;\n   }\n \n-  _onInputClick(event: Event) {\n-    // We have to stop propagation for click events on the visual hidden input element.\n-    // By default, when a user clicks on a label element, a generated click event will be\n-    // dispatched on the associated input element. Since we are using a label element as our\n-    // root container, the click event on the `radio-button` will be executed twice.\n-    // The real click event will bubble up, and the generated click event also tries to bubble up.\n-    // This will lead to multiple click events.\n-    // Preventing bubbling for the second event will solve that issue.\n-    event.stopPropagation();\n-  }\n-\n   /** Triggered when the radio button receives an interaction from the user. */\n   _onInputInteraction(event: Event) {\n     // We always have to stop propagation on the change event.\n@@ -681,7 +710,7 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   _onTouchTargetClick(event: Event) {\n     this._onInputInteraction(event);\n \n-    if (!this.disabled) {\n+    if (!this.disabled || this.disabledInteractive) {\n       // Normally the input should be focused already, but if the click\n       // comes from the touch target, then we might have to focus it ourselves.\n       this._inputElement.nativeElement.focus();\n@@ -696,6 +725,20 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     }\n   }\n \n+  /** Called when the input is clicked. */\n+  private _onInputClick = (event: Event) => {\n+    // If the input is disabled while interactive, we need to prevent the\n+    // selection from happening in this event handler. Note that even though\n+    // this happens on `click` events, the logic applies when the user is\n+    // navigating with the keyboard as well. An alternative way of doing\n+    // this is by resetting the `checked` state in the `change` callback but\n+    // it isn't optimal, because it can allow a pre-checked disabled button\n+    // to be un-checked. This approach seems to cover everything.\n+    if (this.disabled && this.disabledInteractive) {\n+      event.preventDefault();\n+    }\n+  };\n+\n   /** Gets the tabindex for the underlying input element. */\n   private _updateTabIndex() {\n     const group = this.radioGroup;\ndiff --git a/tools/public_api_guard/material/radio.md b/tools/public_api_guard/material/radio.md\nindex f7083a615..3abddd720 100644\n--- a/tools/public_api_guard/material/radio.md\n+++ b/tools/public_api_guard/material/radio.md\n@@ -37,7 +37,7 @@ export const MAT_RADIO_GROUP_CONTROL_VALUE_ACCESSOR: any;\n \n // @public (undocumented)\n export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy {\n-    constructor(radioGroup: MatRadioGroup, _elementRef: ElementRef, _changeDetector: ChangeDetectorRef, _focusMonitor: FocusMonitor, _radioDispatcher: UniqueSelectionDispatcher, animationMode?: string, _providerOverride?: MatRadioDefaultOptions | undefined, tabIndex?: string);\n+    constructor(radioGroup: MatRadioGroup, _elementRef: ElementRef, _changeDetector: ChangeDetectorRef, _focusMonitor: FocusMonitor, _radioDispatcher: UniqueSelectionDispatcher, animationMode?: string, _defaultOptions?: MatRadioDefaultOptions | undefined, tabIndex?: string);\n     ariaDescribedby: string;\n     ariaLabel: string;\n     ariaLabelledby: string;\n@@ -48,6 +48,8 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     set color(newValue: ThemePalette);\n     get disabled(): boolean;\n     set disabled(value: boolean);\n+    get disabledInteractive(): boolean;\n+    set disabledInteractive(value: boolean);\n     disableRipple: boolean;\n     // (undocumented)\n     protected _elementRef: ElementRef;\n@@ -66,6 +68,8 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     // (undocumented)\n     static ngAcceptInputType_disabled: unknown;\n     // (undocumented)\n+    static ngAcceptInputType_disabledInteractive: unknown;\n+    // (undocumented)\n     static ngAcceptInputType_disableRipple: unknown;\n     // (undocumented)\n     static ngAcceptInputType_required: unknown;\n@@ -80,8 +84,6 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     // (undocumented)\n     ngOnInit(): void;\n     _noopAnimations: boolean;\n-    // (undocumented)\n-    _onInputClick(event: Event): void;\n     _onInputInteraction(event: Event): void;\n     _onTouchTargetClick(event: Event): void;\n     radioGroup: MatRadioGroup;\n@@ -93,7 +95,7 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     get value(): any;\n     set value(value: any);\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<MatRadioButton, \"mat-radio-button\", [\"matRadioButton\"], { \"id\": { \"alias\": \"id\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; }, { \"change\": \"change\"; }, never, [\"*\"], true, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<MatRadioButton, \"mat-radio-button\", [\"matRadioButton\"], { \"id\": { \"alias\": \"id\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"ariaLabel\": { \"alias\": \"aria-label\"; \"required\": false; }; \"ariaLabelledby\": { \"alias\": \"aria-labelledby\"; \"required\": false; }; \"ariaDescribedby\": { \"alias\": \"aria-describedby\"; \"required\": false; }; \"disableRipple\": { \"alias\": \"disableRipple\"; \"required\": false; }; \"tabIndex\": { \"alias\": \"tabIndex\"; \"required\": false; }; \"checked\": { \"alias\": \"checked\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"disabledInteractive\": { \"alias\": \"disabledInteractive\"; \"required\": false; }; }, { \"change\": \"change\"; }, never, [\"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatRadioButton, [{ optional: true; }, null, null, null, null, { optional: true; }, { optional: true; }, { attribute: \"tabindex\"; }]>;\n }\n@@ -110,6 +112,7 @@ export class MatRadioChange {\n // @public (undocumented)\n export interface MatRadioDefaultOptions {\n     color: ThemePalette;\n+    disabledInteractive?: boolean;\n }\n \n // @public\n@@ -122,6 +125,8 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n     _controlValueAccessorChangeFn: (value: any) => void;\n     get disabled(): boolean;\n     set disabled(value: boolean);\n+    get disabledInteractive(): boolean;\n+    set disabledInteractive(value: boolean);\n     _emitChangeEvent(): void;\n     get labelPosition(): 'before' | 'after';\n     set labelPosition(v: 'before' | 'after');\n@@ -132,6 +137,8 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n     // (undocumented)\n     static ngAcceptInputType_disabled: unknown;\n     // (undocumented)\n+    static ngAcceptInputType_disabledInteractive: unknown;\n+    // (undocumented)\n     static ngAcceptInputType_required: unknown;\n     ngAfterContentInit(): void;\n     // (undocumented)\n@@ -150,7 +157,7 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n     set value(newValue: any);\n     writeValue(value: any): void;\n     // (undocumented)\n-    static ɵdir: i0.ɵɵDirectiveDeclaration<MatRadioGroup, \"mat-radio-group\", [\"matRadioGroup\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"selected\": { \"alias\": \"selected\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; }, { \"change\": \"change\"; }, [\"_radios\"], never, true, never>;\n+    static ɵdir: i0.ɵɵDirectiveDeclaration<MatRadioGroup, \"mat-radio-group\", [\"matRadioGroup\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"name\": { \"alias\": \"name\"; \"required\": false; }; \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"selected\": { \"alias\": \"selected\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"required\": { \"alias\": \"required\"; \"required\": false; }; \"disabledInteractive\": { \"alias\": \"disabledInteractive\"; \"required\": false; }; }, { \"change\": \"change\"; }, [\"_radios\"], never, true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatRadioGroup, never>;\n }\n",
+      "complete_original_paths": [
+        "src/dev-app/radio/BUILD.bazel",
+        "src/dev-app/radio/radio-demo.html",
+        "src/dev-app/radio/radio-demo.ts",
+        "src/material/checkbox/checkbox.spec.ts",
+        "src/material/radio/_radio-common.scss",
+        "src/material/radio/radio.html",
+        "src/material/radio/radio.scss",
+        "src/material/radio/radio.spec.ts",
+        "src/material/radio/radio.ts",
+        "tools/public_api_guard/material/radio.md"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/0af3b617505d5f39f2492ba4b7e3e7fd4b74f990.review.json",
+        "sha256": "b5c530bea4c7d693c503b7cfeb19a2a375f7ef9d94c7627f2955e814850f21ca",
+        "bytes": 40933
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "reviewed_sha256": "dffd3e4daf0d50d915303b2e3d13d26e8c97fb77756ccf8c618e34022f548f1e",
+          "current_sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "current_bytes": 3873
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+          "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+          "bytes": 21822
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "bytes": 3873
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+          "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+          "bytes": 1697
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+          "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+          "bytes": 6022
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+          "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+          "bytes": 54742
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+          "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+          "bytes": 3104
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+          "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+          "bytes": 5700
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/tag16-radio.mjs.gz",
+          "sha256": "81e7c57dc7c6dff4e43bc5efde34171065ed8723b9fbf5c911d8362264747cf5",
+          "bytes": 9147
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-review.md",
+          "sha256": "389799bae3722311882ef6746e9d295ca8e196f7ce66e85e6ded22c4b2d0efc7",
+          "bytes": 4085
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-observations.json",
+          "sha256": "a0a0414b94649637ca39fdefa965d7b0d76d50f819da59f74376a700cf009bbd",
+          "bytes": 101829
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-assertions.json",
+          "sha256": "31d3da9644e109aaa9ac712a4ac92fafdeba3218c823ad205adf733d19f6e451",
+          "bytes": 611
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+            "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+            "bytes": 6022
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+            "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+            "bytes": 54742
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+            "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+            "bytes": 3104
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+            "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+            "bytes": 5700
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/tag16-radio.mjs.gz",
+            "sha256": "81e7c57dc7c6dff4e43bc5efde34171065ed8723b9fbf5c911d8362264747cf5",
+            "bytes": 9147
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-review.md",
+            "sha256": "389799bae3722311882ef6746e9d295ca8e196f7ce66e85e6ded22c4b2d0efc7",
+            "bytes": 4085
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-observations.json",
+            "sha256": "a0a0414b94649637ca39fdefa965d7b0d76d50f819da59f74376a700cf009bbd",
+            "bytes": 101829
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-assertions.json",
+            "sha256": "31d3da9644e109aaa9ac712a4ac92fafdeba3218c823ad205adf733d19f6e451",
+            "bytes": 611
+          }
+        ],
+        "diff_sha256": "98173b112dcdb7d91f658091f1a98d4c3753c3c152a4bf9f91720a457f33cb1d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Radio addition introduces disabledInteractive, defaults and a native listener for the modern template path. The legacy group and button retain their native disabled state and the template-bound propagation handler. The current wrapper resolves the owned animation mode while keeping listener ownership with the legacy template. Preserve the legacy disabled handling and public contract."
+      }
+    },
+    {
+      "sha": "ff9059d8d14b82a465481e51f01582caf6d83b6c",
+      "subject": "fix(material/checkbox): use GrayText for disabled colors in high contrast mode (#32066)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream forced-colors rules change GrayText and opacity on MDC checkbox selectors. The owned checkbox retains its historical markup and forced-colors stylesheet. Its current constructor selects legacy motion, which is separate from those selector and color decisions. Preserve the historical styling and keep rendered forced-colors qualification bound to actual browser observations.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "f92f220f3a57569423920b2ccd544e74b237d628982d286c618a2771a69a0980",
+      "diff": "diff --git a/src/material/checkbox/BUILD.bazel b/src/material/checkbox/BUILD.bazel\nindex 3e7309b54..5eb1f4c0f 100644\n--- a/src/material/checkbox/BUILD.bazel\n+++ b/src/material/checkbox/BUILD.bazel\n@@ -67,6 +67,7 @@ sass_binary(\n     deps = [\n         \":checkbox_common\",\n         \":m2\",\n+        \"//src/cdk:sass_lib\",\n         \"//src/material/core/style:layout_common\",\n         \"//src/material/core/tokens:token_utils\",\n     ],\ndiff --git a/src/material/checkbox/_checkbox-common.scss b/src/material/checkbox/_checkbox-common.scss\nindex 1c9a87d47..ccf505216 100644\n--- a/src/material/checkbox/_checkbox-common.scss\n+++ b/src/material/checkbox/_checkbox-common.scss\n@@ -63,10 +63,6 @@ $_fallback-size: 40px;\n   .mdc-checkbox--disabled {\n     cursor: default;\n     pointer-events: none;\n-\n-    @include cdk.high-contrast {\n-      opacity: 0.5;\n-    }\n   }\n \n   .mdc-checkbox__background {\n@@ -107,12 +103,20 @@ $_fallback-size: 40px;\n \n   .mdc-checkbox--disabled .mdc-checkbox__background {\n     border-color: token-utils.slot(checkbox-disabled-unselected-icon-color, $fallbacks);\n+\n+    @include cdk.high-contrast {\n+      border-color: GrayText;\n+    }\n   }\n \n   .mdc-checkbox__native-control:disabled:checked ~ .mdc-checkbox__background,\n   .mdc-checkbox__native-control:disabled:indeterminate ~ .mdc-checkbox__background {\n     background-color: token-utils.slot(checkbox-disabled-selected-icon-color, $fallbacks);\n     border-color: transparent;\n+\n+    @include cdk.high-contrast {\n+      border-color: GrayText;\n+    }\n   }\n \n   // stylelint-disable selector-combinator-space-before\n@@ -149,6 +153,10 @@ $_fallback-size: 40px;\n     .mdc-checkbox .mdc-checkbox__native-control:focus ~ .mdc-checkbox__background,\n     .mdc-checkbox__background {\n       border-color: token-utils.slot(checkbox-disabled-unselected-icon-color, $fallbacks);\n+\n+      @include cdk.high-contrast {\n+        border-color: GrayText;\n+      }\n     }\n \n     .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background,\n@@ -183,7 +191,7 @@ $_fallback-size: 40px;\n         color: token-utils.slot(checkbox-disabled-selected-checkmark-color, $fallbacks);\n \n         @include cdk.high-contrast {\n-          color: CanvasText;\n+          color: GrayText;\n         }\n       }\n     }\n@@ -220,6 +228,10 @@ $_fallback-size: 40px;\n     &, &.mat-mdc-checkbox-disabled-interactive {\n       .mdc-checkbox__mixedmark {\n         border-color: token-utils.slot(checkbox-disabled-selected-checkmark-color, $fallbacks);\n+\n+        @include cdk.high-contrast {\n+          border-color: GrayText;\n+        }\n       }\n     }\n   }\ndiff --git a/src/material/checkbox/checkbox.scss b/src/material/checkbox/checkbox.scss\nindex a8f7a7105..651656e8f 100644\n--- a/src/material/checkbox/checkbox.scss\n+++ b/src/material/checkbox/checkbox.scss\n@@ -1,3 +1,4 @@\n+@use '@angular/cdk';\n @use '../core/style/layout-common';\n @use './m3-checkbox';\n @use '../core/tokens/token-utils';\n@@ -44,6 +45,10 @@ $fallbacks: m3-checkbox.get-tokens();\n     label {\n       cursor: default;\n       color: token-utils.slot(checkbox-disabled-label-color, $fallbacks);\n+\n+      @include cdk.high-contrast {\n+        color: GrayText;\n+      }\n     }\n   }\n \n",
+      "complete_original_paths": [
+        "src/material/checkbox/BUILD.bazel",
+        "src/material/checkbox/_checkbox-common.scss",
+        "src/material/checkbox/checkbox.scss"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/ff9059d8d14b82a465481e51f01582caf6d83b6c.review.json",
+        "sha256": "f6b1b49a4f8aab2074f2483f229a42545cf593e67c49b20a781acb67fd0fafdb",
+        "bytes": 10049
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "reviewed_sha256": "774db12b55590d631d0a69c68a9aa7289adf600ac3fe62e288dd22fcf3c86766",
+          "current_sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "current_bytes": 5636
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+          "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+          "bytes": 16642
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+          "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+          "bytes": 5636
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+          "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+          "bytes": 2202
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+          "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+          "bytes": 13687
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+          "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+          "bytes": 54168
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss",
+          "sha256": "97d4de28beacfa9229c148463b16436f5fdbf5e8905d9dc6c463c5e534da17a9",
+          "bytes": 7155
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+          "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+          "bytes": 5700
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-review.md",
+          "sha256": "389799bae3722311882ef6746e9d295ca8e196f7ce66e85e6ded22c4b2d0efc7",
+          "bytes": 4085
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-observations.json",
+          "sha256": "a0a0414b94649637ca39fdefa965d7b0d76d50f819da59f74376a700cf009bbd",
+          "bytes": 101829
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-assertions.json",
+          "sha256": "31d3da9644e109aaa9ac712a4ac92fafdeba3218c823ad205adf733d19f6e451",
+          "bytes": 611
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+            "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+            "bytes": 16642
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+            "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+            "bytes": 54168
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/checkbox/_checkbox-theme.scss",
+            "sha256": "97d4de28beacfa9229c148463b16436f5fdbf5e8905d9dc6c463c5e534da17a9",
+            "bytes": 7155
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+            "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+            "bytes": 5700
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-review.md",
+            "sha256": "389799bae3722311882ef6746e9d295ca8e196f7ce66e85e6ded22c4b2d0efc7",
+            "bytes": 4085
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-observations.json",
+            "sha256": "a0a0414b94649637ca39fdefa965d7b0d76d50f819da59f74376a700cf009bbd",
+            "bytes": 101829
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/comparison-assertions.json",
+            "sha256": "31d3da9644e109aaa9ac712a4ac92fafdeba3218c823ad205adf733d19f6e451",
+            "bytes": 611
+          }
+        ],
+        "diff_sha256": "f92f220f3a57569423920b2ccd544e74b237d628982d286c618a2771a69a0980",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream forced-colors rules change GrayText and opacity on MDC checkbox selectors. The owned checkbox retains its historical markup and forced-colors stylesheet. Its current constructor selects legacy motion, which is separate from those selector and color decisions. Preserve the historical styling and keep rendered forced-colors qualification bound to actual browser observations."
+      }
+    },
+    {
+      "sha": "4c8928eb40b73e9d435a9c7a1fc91867d8831513",
+      "subject": "refactor(material/progress-spinner): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream spinner change adds definite-assignment markers to modern fields and fixtures. Main owns its historical SVG spinner and _strokeWidth, and its library tsconfig leaves strictPropertyInitialization disabled. The current owned animation mode controls the no-op flag and leaves that width declaration and rendering path in place. Keep the legacy source and compiler boundary.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "9b57031d348bca3b81531396aba8b09b4c27c73efc99ce85acb400729e238170",
+      "diff": "diff --git a/src/material/progress-spinner/progress-spinner.spec.ts b/src/material/progress-spinner/progress-spinner.spec.ts\nindex 26d010ac16a889eeed3a2e071b6739f4bcf40a0e..71b995aa057c8d5a710a1e644e3828ac852a29f7 100644\n--- a/src/material/progress-spinner/progress-spinner.spec.ts\n+++ b/src/material/progress-spinner/progress-spinner.spec.ts\n@@ -389,7 +389,7 @@ class BasicProgressSpinner {}\n   imports: [MatProgressSpinnerModule],\n })\n class ProgressSpinnerCustomStrokeWidth {\n-  strokeWidth: number;\n+  strokeWidth!: number;\n }\n \n @Component({\n@@ -397,7 +397,7 @@ class ProgressSpinnerCustomStrokeWidth {\n   imports: [MatProgressSpinnerModule],\n })\n class ProgressSpinnerCustomDiameter {\n-  diameter: number;\n+  diameter!: number;\n }\n \n @Component({\ndiff --git a/src/material/progress-spinner/progress-spinner.ts b/src/material/progress-spinner/progress-spinner.ts\nindex bd34cdb03811fb76ad28719ebce7fa49f588813d..d8c48f828a914d844b8fc3108173662ec1afe2c5 100644\n--- a/src/material/progress-spinner/progress-spinner.ts\n+++ b/src/material/progress-spinner/progress-spinner.ts\n@@ -113,7 +113,7 @@ export class MatProgressSpinner {\n   private _defaultColor: ThemePalette = 'primary';\n \n   /** The element of the determinate spinner. */\n-  @ViewChild('determinateSpinner') _determinateCircle: ElementRef<HTMLElement>;\n+  @ViewChild('determinateSpinner') _determinateCircle!: ElementRef<HTMLElement>;\n \n   constructor(...args: unknown[]);\n \n@@ -182,7 +182,7 @@ export class MatProgressSpinner {\n   set strokeWidth(value: number) {\n     this._strokeWidth = value || 0;\n   }\n-  private _strokeWidth: number;\n+  private _strokeWidth!: number;\n \n   /** The radius of the spinner, adjusted for stroke width. */\n   _circleRadius(): number {\n",
+      "complete_original_paths": [
+        "src/material/progress-spinner/progress-spinner.spec.ts",
+        "src/material/progress-spinner/progress-spinner.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/c04-type-only-four/4c8928eb40b73e9d435a9c7a1fc91867d8831513.json",
+        "sha256": "aa1108a2adaa2781aba7f15b195fa3ba32b04fd42b693dcda56b929c128d2ecd",
+        "bytes": 9591
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+          "reviewed_sha256": "85936bc7161a1dcbbc377fbf19c3de46b09f13a32adaa3d503d7dc09204c736c",
+          "current_sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+          "current_bytes": 12896
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "compatibility/rc/c04-type-only-four/upstream-objects.json",
+          "sha256": "e40f9871cd201447cc392c748aebe172831af7403166c51a9278f7d582179f70",
+          "bytes": 480686
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+          "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+          "bytes": 12896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.html",
+          "sha256": "df4e7c34e3434e3f99ea651f3aa4b46bcf3f09acebe73e281b24012f8b4c544e",
+          "bytes": 1932
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.scss",
+          "sha256": "c49e724b39ca30c472b418b644cd4c9da6893c74a0b0fa45518555b4672142f3",
+          "bytes": 3867
+        },
+        {
+          "path": "projects/ngx-material-legacy/_index.scss",
+          "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+          "bytes": 14151
+        },
+        {
+          "path": "projects/ngx-material-legacy/package.json",
+          "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+          "bytes": 1391
+        },
+        {
+          "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+          "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+          "bytes": 1585
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "diff_sha256": "9b57031d348bca3b81531396aba8b09b4c27c73efc99ce85acb400729e238170",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream spinner change adds definite-assignment markers to modern fields and fixtures. Main owns its historical SVG spinner and _strokeWidth, and its library tsconfig leaves strictPropertyInitialization disabled. The current owned animation mode controls the no-op flag and leaves that width declaration and rendering path in place. Keep the legacy source and compiler boundary.",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/rc/c04-type-only-four/upstream-objects.json",
+            "sha256": "e40f9871cd201447cc392c748aebe172831af7403166c51a9278f7d582179f70",
+            "bytes": 480686
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.html",
+            "sha256": "df4e7c34e3434e3f99ea651f3aa4b46bcf3f09acebe73e281b24012f8b4c544e",
+            "bytes": 1932
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.scss",
+            "sha256": "c49e724b39ca30c472b418b644cd4c9da6893c74a0b0fa45518555b4672142f3",
+            "bytes": 3867
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          }
+        ]
+      }
+    },
+    {
+      "sha": "dabbf3e97b65f06832995b217f3c680d89675515",
+      "subject": "refactor(material/table): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Table patch adds definite-assignment markers to filteredData and modern fixture fields. The legacy entry point exports the owned data-source base, which declares filteredData and assigns it during filtering. Its library tsconfig leaves strictPropertyInitialization disabled. The later legacy changes remove an extra common-module export and add nested native and flex table fixtures. Preserve the owned data-source declaration and those independent ownership tests.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "6ea94991e1d0eab0b018ad13d88faf61764e11decf75b9b070dd07b03ae0339b",
+      "diff": "diff --git a/src/material/table/table-data-source.spec.ts b/src/material/table/table-data-source.spec.ts\nindex 91bd90eb87687ca71f2296827f58d775a16848f5..b46c14d2ad08d108feb582e346fe4cf8a91d75ca 100644\n--- a/src/material/table/table-data-source.spec.ts\n+++ b/src/material/table/table-data-source.spec.ts\n@@ -88,5 +88,5 @@ describe('MatTableDataSource', () => {\n   imports: [MatSortModule],\n })\n class MatSortApp {\n-  @ViewChild(MatSort, {static: true}) sort: MatSort;\n+  @ViewChild(MatSort, {static: true}) sort!: MatSort;\n }\ndiff --git a/src/material/table/table-data-source.ts b/src/material/table/table-data-source.ts\nindex 72cb5c1729b0badc6f9cc6bc69864fef1a933a56..984b4d9fef3d1b0e5d08c805f14c1804e38306a3 100644\n--- a/src/material/table/table-data-source.ts\n+++ b/src/material/table/table-data-source.ts\n@@ -69,7 +69,7 @@ export class MatTableDataSource<\n    * For example, a 'selectAll()' function would likely want to select the set of filtered data\n    * shown to the user rather than all the data.\n    */\n-  filteredData: T[];\n+  filteredData!: T[];\n \n   /** Array of data that should be rendered by the table, where each object represents one row. */\n   get data() {\ndiff --git a/src/material/table/table.spec.ts b/src/material/table/table.spec.ts\nindex 6b03b81bfe38c39be83fe6b166850fa899f0943d..d8a7ef19d7bd9289c95110d5ec0ad9aa3d52b32e 100644\n--- a/src/material/table/table.spec.ts\n+++ b/src/material/table/table.spec.ts\n@@ -698,7 +698,7 @@ class MatTableApp {\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n   isFourthRow = (i: number, _rowData: TestData) => i == 3;\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n }\n \n @Component({\n@@ -732,7 +732,7 @@ class NativeHtmlTableApp {\n   dataSource = new FakeDataSource();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n }\n \n @Component({\n@@ -805,7 +805,7 @@ class StickyTableApp {\n   dataSource = new FakeDataSource();\n   columnsToRender = ['column_a'];\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n }\n \n @Component({\n@@ -834,7 +834,7 @@ class MatTableWithWhenRowApp {\n   dataSource = new FakeDataSource();\n   isFourthRow = (i: number, _rowData: TestData) => i == 3;\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n }\n \n @Component({\n@@ -872,10 +872,10 @@ class ArrayDataSourceMatTableApp implements AfterViewInit {\n   dataSource = new MatTableDataSource<TestData>();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n-  @ViewChild(MatPaginator) paginator: MatPaginator;\n-  @ViewChild(MatSort) sort: MatSort;\n-  @ViewChild(MatSortHeader) sortHeader: MatSortHeader;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n+  @ViewChild(MatPaginator) paginator!: MatPaginator;\n+  @ViewChild(MatSort) sort!: MatSort;\n+  @ViewChild(MatSortHeader) sortHeader!: MatSortHeader;\n \n   constructor() {\n     this.underlyingDataSource.data = [];\n@@ -925,8 +925,8 @@ class MatTableWithSortApp implements OnInit {\n   dataSource = new MatTableDataSource<TestData>();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n-  @ViewChild(MatSort) sort: MatSort;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n+  @ViewChild(MatSort) sort!: MatSort;\n \n   constructor() {\n     this.underlyingDataSource.data = [];\n@@ -977,8 +977,8 @@ class MatTableWithPaginatorApp implements OnInit {\n   dataSource = new MatTableDataSource<TestData>();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n \n-  @ViewChild(MatTable) table: MatTable<TestData>;\n-  @ViewChild(MatPaginator) paginator: MatPaginator;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n+  @ViewChild(MatPaginator) paginator!: MatPaginator;\n \n   constructor() {\n     this.underlyingDataSource.data = [];\n@@ -1055,7 +1055,7 @@ class TableWithNgContainerRow {\n class MatFlexTableApp {\n   dataSource = new FakeDataSource();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n-  @ViewChild(MatTable) table: MatTable<TestData>;\n+  @ViewChild(MatTable) table!: MatTable<TestData>;\n }\n \n function getElements(element: Element, query: string): Element[] {\n",
+      "complete_original_paths": [
+        "src/material/table/table-data-source.spec.ts",
+        "src/material/table/table-data-source.ts",
+        "src/material/table/table.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/c04-table-type-erasure/review.json",
+        "sha256": "2adbec012fc20674800f248b5d27aad8a02c34c2d263c5783fd9279a320e76b4",
+        "bytes": 11526
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+          "reviewed_sha256": "005de0b1fc6edec1d34bf322eb029aa2b127bd59bb5fef03ed20602c291676e2",
+          "current_sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+          "current_bytes": 1328
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+          "reviewed_sha256": "6987ae268b614e3d445852fe9eb99e05d1f7c6c5669505079ed142586ab47d1e",
+          "current_sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+          "current_bytes": 53676
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "compatibility/rc/c04-table-type-erasure/upstream-objects.json",
+          "sha256": "afd459c6b4e6d90324ae03df9cc5d93dc3e6404b6483aa1fe9bb8a902e8aaad3",
+          "bytes": 171515
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+          "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+          "bytes": 16475
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+          "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+          "bytes": 1231
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+          "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+          "bytes": 1328
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table-data-source.spec.ts",
+          "sha256": "69cf9ee2662c3c7ef95d07dbf4fe1ac4db574ae48ae9297c3668e2db64a55bd5",
+          "bytes": 3464
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+          "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+          "bytes": 53676
+        },
+        {
+          "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+          "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+          "bytes": 1585
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/rc/c04-table-type-erasure/upstream-objects.json",
+            "sha256": "afd459c6b4e6d90324ae03df9cc5d93dc3e6404b6483aa1fe9bb8a902e8aaad3",
+            "bytes": 171515
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+            "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.spec.ts",
+            "sha256": "69cf9ee2662c3c7ef95d07dbf4fe1ac4db574ae48ae9297c3668e2db64a55bd5",
+            "bytes": 3464
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          }
+        ],
+        "diff_sha256": "6ea94991e1d0eab0b018ad13d88faf61764e11decf75b9b070dd07b03ae0339b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Table patch adds definite-assignment markers to filteredData and modern fixture fields. The legacy entry point exports the owned data-source base, which declares filteredData and assigns it during filtering. Its library tsconfig leaves strictPropertyInitialization disabled. The later legacy changes remove an extra common-module export and add nested native and flex table fixtures. Preserve the owned data-source declaration and those independent ownership tests."
+      }
+    },
+    {
+      "sha": "eba6ee844b8e8e6044e1675b5e41ff13224ead75",
+      "subject": "fix(material/radio): allow aria attributes to be reset (#32613)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Radio change accepts null to reset the ARIA inputs. The owned legacy radio already accepts string or null on all three existing aliases and binds those values directly to the native input attributes. The current radio wrapper changes animation-mode resolution and keeps those input declarations and bindings. Retain the reviewed nullable-input adaptation.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "356f52b02a7ba7207edd2fec6b7e1fd32e786d11025645850b1cea7505f97363",
+      "diff": "diff --git a/goldens/material/radio/index.api.md b/goldens/material/radio/index.api.md\nindex 77d240a65..2b741095c 100644\n--- a/goldens/material/radio/index.api.md\n+++ b/goldens/material/radio/index.api.md\n@@ -30,9 +30,9 @@ export const MAT_RADIO_GROUP_CONTROL_VALUE_ACCESSOR: any;\n // @public (undocumented)\n export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy {\n     constructor(...args: unknown[]);\n-    ariaDescribedby: string;\n-    ariaLabel: string;\n-    ariaLabelledby: string;\n+    ariaDescribedby: string | null;\n+    ariaLabel: string | null;\n+    ariaLabelledby: string | null;\n     readonly change: EventEmitter<MatRadioChange>;\n     get checked(): boolean;\n     set checked(value: boolean);\ndiff --git a/src/material/radio/radio.spec.ts b/src/material/radio/radio.spec.ts\nindex 8c03a5e50..63e346109 100644\n--- a/src/material/radio/radio.spec.ts\n+++ b/src/material/radio/radio.spec.ts\n@@ -816,8 +816,12 @@ describe('MatRadio', () => {\n       testComponent.ariaLabel = 'Pineapple';\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n-\n       expect(fruitRadioNativeInputs[0].getAttribute('aria-label')).toBe('Pineapple');\n+\n+      testComponent.ariaLabel = null;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+      expect(fruitRadioNativeInputs[0].hasAttribute('aria-label')).toBe(false);\n     });\n \n     it('should add aria-labelledby attribute to the underlying input element if defined', () => {\n@@ -834,8 +838,12 @@ describe('MatRadio', () => {\n       testComponent.ariaLabelledby = 'uvw';\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n-\n       expect(fruitRadioNativeInputs[0].getAttribute('aria-labelledby')).toBe('uvw');\n+\n+      testComponent.ariaLabelledby = null;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+      expect(fruitRadioNativeInputs[0].hasAttribute('aria-labelledby')).toBe(false);\n     });\n \n     it('should add aria-describedby attribute to the underlying input element if defined', () => {\n@@ -852,8 +860,12 @@ describe('MatRadio', () => {\n       testComponent.ariaDescribedby = 'uvw';\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n-\n       expect(fruitRadioNativeInputs[0].getAttribute('aria-describedby')).toBe('uvw');\n+\n+      testComponent.ariaDescribedby = null;\n+      fixture.changeDetectorRef.markForCheck();\n+      fixture.detectChanges();\n+      expect(fruitRadioNativeInputs[0].hasAttribute('aria-describedby')).toBe(false);\n     });\n \n     it('should focus on underlying input element when focus() is called', () => {\n@@ -1117,9 +1129,9 @@ class RadiosInsidePreCheckedRadioGroup {}\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule],\n })\n class StandaloneRadioButtons {\n-  ariaLabel: string = 'Banana';\n-  ariaLabelledby: string = 'xyz';\n-  ariaDescribedby: string = 'abc';\n+  ariaLabel: string | null = 'Banana';\n+  ariaLabelledby: string | null = 'xyz';\n+  ariaDescribedby: string | null = 'abc';\n }\n \n @Component({\ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex b44a647c1..0e142fc33 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -427,13 +427,13 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   @Input() name!: string;\n \n   /** Used to set the 'aria-label' attribute on the underlying input element. */\n-  @Input('aria-label') ariaLabel!: string;\n+  @Input('aria-label') ariaLabel!: string | null;\n \n   /** The 'aria-labelledby' attribute takes precedence as the element's text alternative. */\n-  @Input('aria-labelledby') ariaLabelledby!: string;\n+  @Input('aria-labelledby') ariaLabelledby!: string | null;\n \n   /** The 'aria-describedby' attribute is read after the element's label and field type. */\n-  @Input('aria-describedby') ariaDescribedby!: string;\n+  @Input('aria-describedby') ariaDescribedby!: string | null;\n \n   /** Whether ripples are disabled inside the radio button */\n   @Input({transform: booleanAttribute})\n",
+      "complete_original_paths": [
+        "goldens/material/radio/index.api.md",
+        "src/material/radio/radio.spec.ts",
+        "src/material/radio/radio.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/eba6ee844b8e8e6044e1675b5e41ff13224ead75.review.json",
+        "sha256": "1f1d50f944ac869cf5078195344e842a9bcd7e85f530cbaf95fc89513f9e7a07",
+        "bytes": 11636
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "reviewed_sha256": "dffd3e4daf0d50d915303b2e3d13d26e8c97fb77756ccf8c618e34022f548f1e",
+          "current_sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "current_bytes": 3873
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+          "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+          "bytes": 21822
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "bytes": 3873
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+          "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+          "bytes": 1697
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+          "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+          "bytes": 6022
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+          "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+          "bytes": 54742
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+          "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+          "bytes": 3104
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+          "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+          "bytes": 5700
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-strict-baseline.json",
+          "sha256": "fd252c870bd236a88e5e623830598983b96752894db39f036a46ec966f70f8b0",
+          "bytes": 2944
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-strict-number-negative.json",
+          "sha256": "327760d6721c33c70df7b84a062bb6a4a812aec1c929495948c406e3d1ba38df",
+          "bytes": 959
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-candidate-report.json",
+          "sha256": "05685b9d0ff1a14c74b088f9a8bdcee86bcf500906909f481fcbfcb28266d66e",
+          "bytes": 21110
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-baseline-report.json",
+          "sha256": "542c318ed445fcef5fd685bebb15ef7fbb794ba4ea7efd476c502fd0de9f38a8",
+          "bytes": 20912
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-manifest.json",
+          "sha256": "97f1444a2c192e0b55beba2aae479023463ebe9321855cadd7ea075e4d57588c",
+          "bytes": 2250
+        },
+        {
+          "path": "compatibility/rc/parent-main-radio-nullable-aria-review-v1.json",
+          "sha256": "73b7be8e180f65b30b5219876a9b747b0ffc96f93a3dcfb9e09012979b639132",
+          "bytes": 7785
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+            "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+            "bytes": 6022
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+            "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+            "bytes": 54742
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+            "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+            "bytes": 3104
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+            "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+            "bytes": 5700
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-strict-baseline.json",
+            "sha256": "fd252c870bd236a88e5e623830598983b96752894db39f036a46ec966f70f8b0",
+            "bytes": 2944
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-strict-number-negative.json",
+            "sha256": "327760d6721c33c70df7b84a062bb6a4a812aec1c929495948c406e3d1ba38df",
+            "bytes": 959
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-candidate-report.json",
+            "sha256": "05685b9d0ff1a14c74b088f9a8bdcee86bcf500906909f481fcbfcb28266d66e",
+            "bytes": 21110
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-baseline-report.json",
+            "sha256": "542c318ed445fcef5fd685bebb15ef7fbb794ba4ea7efd476c502fd0de9f38a8",
+            "bytes": 20912
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/aria-manifest.json",
+            "sha256": "97f1444a2c192e0b55beba2aae479023463ebe9321855cadd7ea075e4d57588c",
+            "bytes": 2250
+          },
+          {
+            "path": "compatibility/rc/parent-main-radio-nullable-aria-review-v1.json",
+            "sha256": "73b7be8e180f65b30b5219876a9b747b0ffc96f93a3dcfb9e09012979b639132",
+            "bytes": 7785
+          }
+        ],
+        "diff_sha256": "356f52b02a7ba7207edd2fec6b7e1fd32e786d11025645850b1cea7505f97363",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Radio change accepts null to reset the ARIA inputs. The owned legacy radio already accepts string or null on all three existing aliases and binds those values directly to the native input attributes. The current radio wrapper changes animation-mode resolution and keeps those input declarations and bindings. Retain the reviewed nullable-input adaptation."
+      }
+    },
+    {
+      "sha": "a62e65971a379715b8bae2e437e67b62c113a263",
+      "subject": "fix(material/radio): avoid making the touch target a focus stop (#33558)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream modern Radio removes a separate touch target from focus handling. The owned legacy markup instead wraps the native radio input in its label and has no matching focusable touch-target element or bound handler. The current radio wrapper resolves its animation mode without changing the focus markup. Keep the tagged native input and label structure.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "9abf7bbf3bff1541a177dfcb1ea85f72c598668125ca1d4f19ab47fd16e0d347",
+      "diff": "diff --git a/goldens/material/core/index.api.md b/goldens/material/core/index.api.md\nindex 6a1b9cd40..a5bd1221c 100644\n--- a/goldens/material/core/index.api.md\n+++ b/goldens/material/core/index.api.md\n@@ -162,7 +162,7 @@ export const MATERIAL_ANIMATIONS: InjectionToken<AnimationsConfig>;\n export class _MatInternalFormField {\n     labelPosition: 'before' | 'after';\n     // (undocumented)\n-    static ɵcmp: i0.ɵɵComponentDeclaration<_MatInternalFormField, \"div[mat-internal-form-field]\", never, { \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": true; }; }, {}, never, [\"*\"], true, never>;\n+    static ɵcmp: i0.ɵɵComponentDeclaration<_MatInternalFormField, \"[mat-internal-form-field]\", never, { \"labelPosition\": { \"alias\": \"labelPosition\"; \"required\": true; }; }, {}, never, [\"*\"], true, never>;\n     // (undocumented)\n     static ɵfac: i0.ɵɵFactoryDeclaration<_MatInternalFormField, never>;\n }\ndiff --git a/goldens/material/radio/index.api.md b/goldens/material/radio/index.api.md\nindex c3f04b0c9..8e9933b6f 100644\n--- a/goldens/material/radio/index.api.md\n+++ b/goldens/material/radio/index.api.md\n@@ -77,7 +77,6 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     ngOnInit(): void;\n     _noopAnimations: boolean;\n     _onInputInteraction(event: Event): void;\n-    _onTouchTargetClick(event: Event): void;\n     radioGroup: MatRadioGroup;\n     get required(): boolean;\n     set required(value: boolean);\ndiff --git a/src/material/core/internal-form-field/internal-form-field.scss b/src/material/core/internal-form-field/internal-form-field.scss\nindex fb2191d05..d46f1d1b1 100644\n--- a/src/material/core/internal-form-field/internal-form-field.scss\n+++ b/src/material/core/internal-form-field/internal-form-field.scss\n@@ -6,7 +6,8 @@\n   align-items: center;\n   vertical-align: middle;\n \n-  & > label {\n+  & > label,\n+  & > .mat-internal-form-field-label {\n     margin-left: 0;\n     margin-right: auto;\n     padding-left: 4px;\n@@ -14,7 +15,8 @@\n     order: 0;\n   }\n \n-  [dir='rtl'] & > label {\n+  [dir='rtl'] & > label,\n+  [dir='rtl'] & > .mat-internal-form-field-label {\n     margin-left: auto;\n     margin-right: 0;\n     padding-left: 0;\n@@ -23,7 +25,8 @@\n }\n \n .mdc-form-field--align-end {\n-  & > label {\n+  & > label,\n+  & > .mat-internal-form-field-label {\n     margin-left: auto;\n     margin-right: 0;\n     padding-left: 0;\n@@ -31,7 +34,8 @@\n     order: -1;\n   }\n \n-  [dir='rtl'] .mdc-form-field--align-end & label {\n+  [dir='rtl'] .mdc-form-field--align-end & label,\n+  [dir='rtl'] .mdc-form-field--align-end & .mat-internal-form-field-label {\n     margin-left: 0;\n     margin-right: auto;\n     padding-left: 4px;\ndiff --git a/src/material/core/internal-form-field/internal-form-field.ts b/src/material/core/internal-form-field/internal-form-field.ts\nindex 5442c4f80..db494457d 100644\n--- a/src/material/core/internal-form-field/internal-form-field.ts\n+++ b/src/material/core/internal-form-field/internal-form-field.ts\n@@ -14,8 +14,7 @@ import {Component, Input, ViewEncapsulation} from '@angular/core';\n  * @docs-private\n  */\n @Component({\n-  // Use a `div` selector to match the old markup closer.\n-  selector: 'div[mat-internal-form-field]',\n+  selector: '[mat-internal-form-field]',\n   template: '<ng-content></ng-content>',\n   styleUrl: 'internal-form-field.css',\n   encapsulation: ViewEncapsulation.None,\ndiff --git a/src/material/radio/radio.html b/src/material/radio/radio.html\nindex 6067b2022..f7546b17e 100644\n--- a/src/material/radio/radio.html\n+++ b/src/material/radio/radio.html\n@@ -1,10 +1,7 @@\n-<div mat-internal-form-field [labelPosition]=\"labelPosition\" #formField>\n-  <div class=\"mdc-radio\" [class.mdc-radio--disabled]=\"disabled\">\n+<label mat-internal-form-field [labelPosition]=\"labelPosition\" [for]=\"inputId\" #formField>\n+  <span class=\"mdc-radio\" [class.mdc-radio--disabled]=\"disabled\">\n     <!-- Render this element first so the input is on top. -->\n-    <div\n-      class=\"mat-mdc-radio-touch-target\"\n-      (click)=\"_onTouchTargetClick($event)\"\n-      aria-hidden=\"true\"></div>\n+    <span class=\"mat-mdc-radio-touch-target\"></span>\n     <!--\n       Note that we set `aria-invalid=\"false\"` on the input, because otherwise some screen readers\n       will read out \"required, invalid data\" for each radio button that hasn't been checked.\n@@ -25,19 +22,19 @@\n            [attr.aria-describedby]=\"ariaDescribedby\"\n            [attr.aria-disabled]=\"disabled && disabledInteractive ? 'true' : null\"\n            (change)=\"_onInputInteraction($event)\">\n-    <div class=\"mdc-radio__background\" aria-hidden=\"true\">\n-      <div class=\"mdc-radio__outer-circle\"></div>\n-      <div class=\"mdc-radio__inner-circle\"></div>\n-    </div>\n-    <div mat-ripple class=\"mat-radio-ripple mat-focus-indicator\"\n+    <span class=\"mdc-radio__background\" aria-hidden=\"true\">\n+      <span class=\"mdc-radio__outer-circle\"></span>\n+      <span class=\"mdc-radio__inner-circle\"></span>\n+    </span>\n+    <span mat-ripple class=\"mat-radio-ripple mat-focus-indicator\"\n          [matRippleTrigger]=\"_rippleTrigger.nativeElement\"\n          [matRippleDisabled]=\"_isRippleDisabled()\"\n          [matRippleCentered]=\"true\"\n          aria-hidden=\"true\">\n-      <div class=\"mat-ripple-element mat-radio-persistent-ripple\"></div>\n-    </div>\n-  </div>\n-  <label class=\"mdc-label\" [for]=\"inputId\">\n+      <span class=\"mat-ripple-element mat-radio-persistent-ripple\"></span>\n+    </span>\n+  </span>\n+  <span class=\"mat-internal-form-field-label mdc-label\">\n     <ng-content></ng-content>\n-  </label>\n-</div>\n+  </span>\n+</label>\ndiff --git a/src/material/radio/radio.scss b/src/material/radio/radio.scss\nindex e5440a137..9aac73119 100644\n--- a/src/material/radio/radio.scss\n+++ b/src/material/radio/radio.scss\n@@ -12,14 +12,10 @@ $_is-external-build: true;\n   @include radio-common.radio-structure(true);\n   @include radio-common.radio-noop-animations();\n \n-  // Clicking the label toggles the radio, but MDC does not include any styles that inform the\n-  // user of this. Therefore we add the pointer cursor on top of MDC's styles.\n-  label {\n-    cursor: pointer;\n-\n-    // TODO(crisbeto): disable internally due to a large amount of breakages.\n-    // Prevent the label from taking up space when it's empty.\n-    @if ($_is-external-build) {\n+  // TODO(crisbeto): disable internally due to a large amount of breakages.\n+  // Prevent the label from taking up space when it's empty.\n+  @if ($_is-external-build) {\n+    .mat-internal-form-field-label {\n       &:empty {\n         display: none;\n       }\n@@ -51,9 +47,10 @@ $_is-external-build: true;\n     font-size: token-utils.slot(radio-label-text-size, $fallbacks);\n     letter-spacing: token-utils.slot(radio-label-text-tracking, $fallbacks);\n     font-weight: token-utils.slot(radio-label-text-weight, $fallbacks);\n+    cursor: pointer;\n   }\n \n-  .mdc-radio--disabled + label {\n+  .mdc-radio--disabled + .mat-internal-form-field-label {\n     color: token-utils.slot(radio-disabled-label-color, $fallbacks);\n   }\n \ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 911800951..b5cc58cb2 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -709,17 +709,6 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     }\n   }\n \n-  /** Triggered when the user clicks on the touch target. */\n-  _onTouchTargetClick(event: Event) {\n-    this._onInputInteraction(event);\n-\n-    if (!this.disabled || this.disabledInteractive) {\n-      // Normally the input should be focused already, but if the click\n-      // comes from the touch target, then we might have to focus it ourselves.\n-      this._inputElement?.nativeElement.focus();\n-    }\n-  }\n-\n   /** Sets the disabled state and marks for check if a change occurred. */\n   protected _setDisabled(value: boolean) {\n     if (this._disabled !== value) {\n",
+      "complete_original_paths": [
+        "goldens/material/core/index.api.md",
+        "goldens/material/radio/index.api.md",
+        "src/material/core/internal-form-field/internal-form-field.scss",
+        "src/material/core/internal-form-field/internal-form-field.ts",
+        "src/material/radio/radio.html",
+        "src/material/radio/radio.scss",
+        "src/material/radio/radio.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/a62e65971a379715b8bae2e437e67b62c113a263.review.json",
+        "sha256": "4f5b09237d299654f500013c6eca7fb8e6047a4a2e45bee3e3953f575f28c0ce",
+        "bytes": 15855
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "reviewed_sha256": "dffd3e4daf0d50d915303b2e3d13d26e8c97fb77756ccf8c618e34022f548f1e",
+          "current_sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "current_bytes": 3873
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+          "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+          "bytes": 21822
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+          "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+          "bytes": 3873
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+          "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+          "bytes": 1697
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+          "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+          "bytes": 6022
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+          "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+          "bytes": 54742
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+          "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+          "bytes": 3104
+        },
+        {
+          "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+          "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+          "bytes": 5700
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+            "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+            "bytes": 6022
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+            "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+            "bytes": 54742
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/radio/_radio-theme.scss",
+            "sha256": "2d51f1d4eefc08228b284aea6f19f153772317434911cf79350924358eb21833",
+            "bytes": 3104
+          },
+          {
+            "path": "compatibility/rc/qualification/radio-checkbox-individual-v1/independent-source-review.md",
+            "sha256": "cb9477cbae9cfb781764c2704732e699ca58e5c2cac988f3641edd6e83b27131",
+            "bytes": 5700
+          }
+        ],
+        "diff_sha256": "9abf7bbf3bff1541a177dfcb1ea85f72c598668125ca1d4f19ab47fd16e0d347",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Radio removes a separate touch target from focus handling. The owned legacy markup instead wraps the native radio input in its label and has no matching focusable touch-target element or bound handler. The current radio wrapper resolves its animation mode without changing the focus markup. Keep the tagged native input and label structure."
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
