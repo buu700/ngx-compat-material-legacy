@@ -33,11 +33,18 @@ const renderHelperPath = 'projects/ngx-material-legacy/legacy-tabs/internal/afte
 const renderHelper = readFileSync(resolve(root, renderHelperPath), 'utf8');
 const renderHelperUrl = data(emit(renderHelper));
 const viewportPath = 'projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts';
-const viewportUrl = data(emit(readFileSync(resolve(root, viewportPath), 'utf8')));
+const viewport = readFileSync(resolve(root, viewportPath), 'utf8');
+const animationPath = 'projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts';
+const animation = readFileSync(resolve(root, animationPath), 'utf8');
+const legacyCoreUrl = data(
+  'export {_LegacyViewport} from ' + JSON.stringify(data(emit(viewport))) + ';' +
+  'export {LEGACY_ANIMATION_MODE, resolveLegacyAnimationMode} from ' +
+    JSON.stringify(data(emit(animation))) + ';',
+);
 async function load(text = source) {
   return (await import(data(emit(text).replaceAll("'./owned-header-resize'", JSON.stringify(helperUrl))
     .replaceAll("'./after-tab-header-render'", JSON.stringify(renderHelperUrl))
-    .replaceAll("'@ngx-compat/material-legacy/legacy-core'", JSON.stringify(viewportUrl)))))
+    .replaceAll("'@ngx-compat/material-legacy/legacy-core'", JSON.stringify(legacyCoreUrl)))))
     .MatPaginatedTabHeader;
 }
 function clock() {
@@ -282,7 +289,8 @@ const report = {schema_version: 1, role: 'Owned tab-header source lifecycle/stat
   line: JSON.parse(readFileSync(resolve(root, 'projects/ngx-material-legacy/package.json'))).version.startsWith('21.') ? '21.x' : 'main',
   node: process.version, compiler: ts.version, runtime_peer: core.VERSION.full,
   sources: [{path: sourcePath, sha256: sha(source)}, {path: helperPath, sha256: sha(helper)},
-    {path: renderHelperPath, sha256: sha(renderHelper)}], cases,
+    {path: renderHelperPath, sha256: sha(renderHelper)}, {path: viewportPath, sha256: sha(viewport)},
+    {path: animationPath, sha256: sha(animation)}], cases,
   limits: ['Actual owned class/helper and public current22 FocusKeyManager execute; geometry/events/clock are synthetic.',
     'No native browser rendering, actual21 runtime, AOT, packed, canonical or minimum runtime/compiler qualification.',
     'Viewport private-source boundary, table/menu constructors and every other plan requirement remain separate.']};
