@@ -669,6 +669,8 @@ class CurrentSassToolReferences:
                 sha256='fa4aa01ff9d9e4baf678d4142405c6567c1673e3a4f65a82a764b8e45c8b6a88', bytes=1585)
             current_overlay_viewport_margins_ref = dict(path='compatibility/rc/main-current-overlay-viewport-margins-source-v1.json',
                 sha256='9adef30b373ac17525269b9fe17bb612f8b0c8fb79e28791962c8231973acc2d', bytes=5406)
+            current_theme_system_boundaries_ref = dict(path='compatibility/rc/main-current-theme-system-boundaries-ledger-source-v1.json',
+                sha256='5708fe14657a6839c805ed290c1092b087b4ea90ec55847baa79f21ff8138665', bytes=1550)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1651,6 +1653,7 @@ class CurrentSassToolReferences:
                 (current_native_date_and_document_ref,'main-current-native-date-and-document-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_overlay_module_and_native_scroll_ref,'main-current-overlay-module-and-native-scroll-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_overlay_viewport_margins_ref,'main Overlay viewport margin source and evidence',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v25.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
+                (current_theme_system_boundaries_ref,'main-current-theme-system-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1662,6 +1665,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v25.json',

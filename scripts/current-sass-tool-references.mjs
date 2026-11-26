@@ -598,6 +598,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'fa4aa01ff9d9e4baf678d4142405c6567c1673e3a4f65a82a764b8e45c8b6a88',bytes:1585};
   const currentOverlayViewportMarginsRef={path:'compatibility/rc/main-current-overlay-viewport-margins-source-v1.json',
    sha256:'9adef30b373ac17525269b9fe17bb612f8b0c8fb79e28791962c8231973acc2d',bytes:5406};
+  const currentThemeSystemBoundariesRef={path:'compatibility/rc/main-current-theme-system-boundaries-ledger-source-v1.json',
+   sha256:'5708fe14657a6839c805ed290c1092b087b4ea90ec55847baa79f21ff8138665',bytes:1550};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1571,6 +1573,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentNativeDateAndDocumentRef,'main-current-native-date-and-document-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOverlayModuleAndNativeScrollRef,'main-current-overlay-module-and-native-scroll-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOverlayViewportMarginsRef,'main Overlay viewport margin source and evidence',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v25.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
+   [currentThemeSystemBoundariesRef,'main-current-theme-system-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1582,6 +1585,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v25.json',
