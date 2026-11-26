@@ -66963,17 +66963,67 @@
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): ensure mat-option parents are the offsetParent (#30977)",
       "final_disposition": "already-adapted",
-      "reason": "The patch changes MDC autocomplete/select panels from position static to relative so nested options use the panel as offsetParent. Owned autocomplete panel already sets position: relative (legacy-autocomplete/autocomplete.scss). Owned select panel uses menu-common.base(), which sets position: absolute \u2014 also a non-static containing block for offsetParent. Neither owned panel uses the pre-fix static positioning the patch addressed. Already adapted for offsetParent purposes.",
+      "reason": "The original positioning changes make modern option offsets relative to the panel and remove a modern Select option background override. Owned legacy Autocomplete already positions its panel and uses each option native offset and height for scrolling. Legacy Select computes the scroll coordinate from the option index, preceding group labels and item height. Timepicker behavior comes from the peer.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/select/select.scss"
+        "src/material/autocomplete/autocomplete.scss",
+        "src/material/select/select.scss",
+        "src/material/timepicker/timepicker.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "autocomplete.scss position:relative; menu-common.scss position:absolute (select panel)",
-      "batch_id": "sensitive-owned-retain-2026-10-01-h",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json",
+      "batch_id": "main-current-panel-offset-and-input-search-source-v1",
       "recorded_at_utc": "2026-10-01T17:05:21Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.scss",
+            "sha256": "9fbb5eb60784e41f97296c9fd958871dfa4cee3975f0c4bcd3cfe54f6ec6aae4",
+            "bytes": 1171
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+            "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+            "bytes": 6064
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          }
+        ],
+        "diff_sha256": "3d5132f0ddb770563688ab24577598140785e9be660dec2bad1303c346779bd0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original positioning changes make modern option offsets relative to the panel and remove a modern Select option background override. Owned legacy Autocomplete already positions its panel and uses each option native offset and height for scrolling. Legacy Select computes the scroll coordinate from the option index, preceding group labels and item height. Timepicker behavior comes from the peer."
+      }
     },
     {
       "sha": "9e438901555eaedc6617dd241ffabe391cba3b64",
@@ -148095,19 +148145,42 @@
       "files": [
         "src/material/form-field/_mdc-text-field-structure.scss"
       ],
-      "diff_sha256": "c56947115559398f470aac6f46e99b406917c3dab154029887d378bf35ce2454",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0bdf5127542572e41160a8d8e3e1784000ea5e9a.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "diff_sha256": "103685a11dd952baab0cdaacdb820b3e19fe0b94415ef4aafbc2e8bef7fd2fb2",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json",
+      "batch_id": "main-current-panel-offset-and-input-search-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/form-field/_mdc-text-field-structure.scss changes `&::-webkit-calendar-picker-indicator {`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+      "final_disposition": "already-adapted",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original modern structure suppresses the WebKit search cancel affordance through its input pseudo-element rule. The owned Form Field input Sass already suppresses the browser search decoration and cancel control using appearance. Legacy Input supplies the classic input class consumed by that Form Field stylesheet.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-input.scss",
+            "sha256": "8dc187ec61b21252220ef168712485166447e1f09f44120151a01da85dfe28fa",
+            "bytes": 7432
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          }
+        ],
+        "diff_sha256": "103685a11dd952baab0cdaacdb820b3e19fe0b94415ef4aafbc2e8bef7fd2fb2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original modern structure suppresses the WebKit search cancel affordance through its input pseudo-element rule. The owned Form Field input Sass already suppresses the browser search decoration and cancel control using appearance. Legacy Input supplies the classic input class consumed by that Form Field stylesheet."
       }
     },
     {
