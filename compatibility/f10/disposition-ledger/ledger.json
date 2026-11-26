@@ -26653,7 +26653,7 @@
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26754,7 +26754,7 @@
         "src/cdk/table/table.ts",
         "tools/public_api_guard/cdk/table.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48630,7 +48630,7 @@
       "files": [
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -49024,7 +49024,7 @@
         "src/cdk-experimental/column-resize/resize-strategy.ts",
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -54227,7 +54227,7 @@
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60020,7 +60020,7 @@
         "src/cdk/table/table.spec.ts",
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -107893,8 +107893,8 @@
       "bucket": "needs-triage",
       "subject": "refactor(material/table): Remove use of zone onStable in scheduling sticky column updates (#28651)",
       "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=81dd5ce1b54e3d1b41636d9786371aef46c81707bd39c9f24a0ac5c90d865a60, bytes=3527). Changed paths: src/cdk/table/table.ts, tools/public_api_guard/cdk/table.md. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "reason": "The original removes the NgZone stable callback from the Table data path and schedules sticky positioning after rendering. The current CDK owns that scheduling used by Legacy Table. Native and flex tables observe their existing sticky offset in contentChanged and the newly measured width after the render completes, in both scheduling modes and with or without ResizeObserver.",
+      "batch_id": "main-table-sticky-layout-current-v5",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
         "package": "@angular/cdk",
@@ -107902,7 +107902,31 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c1739192e30172da5201b324a91b212aec1ac345.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
+      "files": [
+        "src/cdk/table/table.ts",
+        "tools/public_api_guard/cdk/table.md"
+      ],
+      "diff_sha256": "9c689356bd4a68b5ccb87fec2fa8765cca7c285fbaa84c4cd8f6bf7e5c2b025b",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "9c689356bd4a68b5ccb87fec2fa8765cca7c285fbaa84c4cd8f6bf7e5c2b025b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes the NgZone stable callback from the Table data path and schedules sticky positioning after rendering. The current CDK owns that scheduling used by Legacy Table. Native and flex tables observe their existing sticky offset in contentChanged and the newly measured width after the render completes, in both scheduling modes and with or without ResizeObserver.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/publish-content-before-sticky-column-write"
+        }
+      }
     },
     {
       "sha": "94c630cfeba1c8c7d80a29072fcda9ea00804377",
@@ -108018,7 +108042,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "files": [
         "src/cdk/table/sticky-styler.ts",
         "tools/public_api_guard/cdk/table.md"
@@ -108141,8 +108165,8 @@
       "bucket": "needs-triage",
       "subject": "perf(cdk/table): Use afterNextRender for sticky styling. Fixes a performance regression dating back to #28393 and removes need for coalesced sticky styler. (#30242)",
       "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=4854c1bee0525c6e88cfeb3c6f873236565142dfa451faf949be62b3fa9a0172, bytes=16524). Changed paths: src/cdk/table/sticky-styler.ts, src/cdk/table/table.ts, tools/public_api_guard/cdk/table.md. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "reason": "The original moves measurement and writes into the sticky styler render phases and cancels scheduled work during destruction. The packed fixture first applies a real sticky offset, then queues another update while removing the styled node through normal Angular destruction. The discarded node never receives the scheduled sticky class or offset. Existing geometry observations also check measurement after scheduling and the early content fixture checks missing row paths.",
+      "batch_id": "main-table-sticky-layout-current-v5",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
         "package": "@angular/cdk",
@@ -108150,7 +108174,32 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d721f0c2bcfb4bdfe4cc0655d61ca0537a6e4bf5.json"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
+      "files": [
+        "src/cdk/table/sticky-styler.ts",
+        "src/cdk/table/table.ts",
+        "tools/public_api_guard/cdk/table.md"
+      ],
+      "diff_sha256": "ce6e5fc4dac7e977ea5e132d11bfc04448318abb689db4f28181467dc093781a",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "ce6e5fc4dac7e977ea5e132d11bfc04448318abb689db4f28181467dc093781a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original moves measurement and writes into the sticky styler render phases and cancels scheduled work during destruction. The packed fixture first applies a real sticky offset, then queues another update while removing the styled node through normal Angular destruction. The discarded node never receives the scheduled sticky class or offset. Existing geometry observations also check measurement after scheduling and the early content fixture checks missing row paths.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/cancel-queued-sticky-writes-on-destroy"
+        }
+      }
     },
     {
       "sha": "7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5",
@@ -108166,7 +108215,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],

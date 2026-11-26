@@ -23,8 +23,8 @@ const fixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
   fileURLToPath(new URL('../testing/table-sticky-layout/consumer.mjs', import.meta.url)),
 );
-const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json';
-const reviewDigest = '03df9536f85503e82fe8e0c0a934aa2fef36398c8ab29e31a0409ca08738ce4f';
+const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json';
+const reviewDigest = '303b15bd32c13a945c298e2a22f67e4a86f65e8bac07ffee161be136746fbb22';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
 const profileId = 'linux-x64-nix-node24.22.3-chromium151';
 const prefix = 'table-sticky-layout-live-';
@@ -39,6 +39,8 @@ const shaToContract = new Map([
   ['d3e8a28389dd77b865feaef0160911fd2c41f496', 'measure-sticky-geometry-after-update-is-queued'],
   ['add3cd4a94ea9e10aef8c932fac478cbb5b08641', 'wait-for-table-content-and-handle-missing-footer'],
   ['b1cc0501e969362d8c051568eee98767442cc3fd', 'render-rows-before-data-assignment'],
+  ['c1739192e30172da5201b324a91b212aec1ac345', 'publish-content-before-sticky-column-write'],
+  ['d721f0c2bcfb4bdfe4cc0655d61ca0537a6e4bf5', 'cancel-queued-sticky-writes-on-destroy'],
 ]);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const cache = new Map();
