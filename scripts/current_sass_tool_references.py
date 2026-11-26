@@ -695,6 +695,8 @@ class CurrentSassToolReferences:
                 sha256='8afd62c96fef7e3ad952c730d52a3dd1935267a2152a4532521ba6e1ccafa814', bytes=5424)
             current_tree_and_typeahead_ref = dict(path='compatibility/rc/main-current-tree-and-typeahead-ledger-source-v1.json',
                 sha256='183f74dd7696b5614c0dd854d28a9b87bf452fae7fd024fc41f37a49749fa1c1', bytes=1532)
+            current_listbox_tab_index_ref = dict(path='compatibility/rc/main-current-listbox-tabindex-source-v1.json',
+                sha256='97302c2e2d53a49c33c8e30771b5bd48473374f94d8e2c3e18c4227552b6c6a0', bytes=6506)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1690,6 +1692,7 @@ class CurrentSassToolReferences:
                 (current_overlay_initialization_boundaries_ref,'main-current-overlay-initialization-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_overlay_measurements_ref,'main Overlay inline positioning and zoom scroll blocking evidence',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v29.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_tree_and_typeahead_ref,'main-current-tree-and-typeahead-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-tree-and-typeahead-review-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_listbox_tab_index_ref,'main Listbox and key-manager native evidence',[['scripts/key-manager-native-run.mjs','testing/key-manager-inherited/assertions.mjs','testing/key-manager-inherited/consumer.mjs'],['scripts/key-manager-native-run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-key-manager-signals-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v30.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1702,6 +1705,8 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-tree-and-typeahead-review-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v30.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v29.json',
