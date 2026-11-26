@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "sha": "46e189569ed30b63ae8817ff4390bb1274a5a8b9",
+  "status": "reviewed",
+  "final_disposition": "inherited",
+  "decision": "Material supplies the original deferred Sort header signal write. With the tested Material 22.1.7 and 22.3.0 peers in Zone.js, disabling the focused header still reports NG0600 in both the packed legacy table and the plain Material control. The zoneless, focus-transfer, disable, re-enable and cleanup controls passed. The maintainer-approved main RC0 exception is limited to those two Zone.js observations.",
+  "upstream_parent": "63e40d097bf379b7fab853ad0d78c1dcbdb96568",
+  "diff_sha256": "d39a7f575fe4b7bd5a6d59278dc372751c32b047699b3e66becdce81088ead62",
+  "diff": "diff --git a/src/material/sort/sort-header.ts b/src/material/sort/sort-header.ts\nindex f6b8961f245f37ad1308ba2a74130234080efd29..0ca8f6b13d1bf8ef86c1df060885a4d179ecc12f 100644\n--- a/src/material/sort/sort-header.ts\n+++ b/src/material/sort/sort-header.ts\n@@ -188,9 +188,11 @@ export class MatSortHeader implements MatSortable, OnDestroy, OnInit, AfterViewI\n   ngAfterViewInit() {\n     // We use the focus monitor because we also want to style\n     // things differently based on the focus origin.\n-    this._focusMonitor\n-      .monitor(this._elementRef, true)\n-      .subscribe(() => this._recentlyCleared.set(null));\n+    this._focusMonitor.monitor(this._elementRef, true).subscribe(() => {\n+      // We need the delay here, because we can trigger a signal write error if the header\n+      // has a signal bound to `disabled` which causes it to be blurred (see #31723.)\n+      Promise.resolve().then(() => this._recentlyCleared.set(null));\n+    });\n   }\n \n   ngOnDestroy() {\n",
+  "previous_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/mechanical/46e189569ed30b63ae8817ff4390bb1274a5a8b9.json",
+    "bytes": 2413,
+    "sha256": "426049468e66f0dfff46784009bade4112b5c28f9b1661e122d3cae425915277"
+  },
+  "prior_ledger_diff_sha256": "6bd37913b9947d80ca0f406f62eba10c3dcc6a4bc41cd94a9489eb625939cea2",
+  "current_source_members": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+      "bytes": 16475,
+      "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374"
+    },
+    {
+      "path": "scripts/sort-focused-disable-release-exception.mjs",
+      "bytes": 4754,
+      "sha256": "eb3e1f4a4509cca63d4a391786ad5d61132c2ab447dedd2f51bc06232f014c47"
+    },
+    {
+      "path": "tests/sort-focused-disable-release-exception.test.mjs",
+      "bytes": 4976,
+      "sha256": "6e01f170aaf7c51f77f33ca525b03018b2a694ace9a57fee2e3844db8c4ae7b5"
+    }
+  ],
+  "release_exception": {
+    "path": "compatibility/rc/sort-focused-disable-main-rc0-exception.json",
+    "bytes": 1339,
+    "sha256": "b7bda448408e57283a93f808817df8c6016527ff5e82c7e854587025bc25f7c3"
+  },
+  "packed_observation": {
+    "artifact_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "fixture_sha256": "626ae885c417d66ebdac7177f9960cc64fe508cd8a344868ab4908ee6239d218",
+    "driver_sha256": "a3ad445b92b551665742187412bc18d9a4339ed82d55b3405837b9ee5dcfa037",
+    "replay_record_sha256": "2bd4847460143316058b2ef03728887d379d91d82caefc7b9b7f2f5286b688fa",
+    "peers": [
+      {
+        "version": "22.1.7",
+        "original_diagnostic": {
+          "filename": "main-sort-companion-floor-v12.json",
+          "sha256": "8f5e8e1445fd483d00d579f2e1c048f753824eea0ec3cfad364452e4fd7f4671",
+          "bytes": 19148
+        },
+        "observed": [
+          {
+            "mode": "zoneful",
+            "errors": [
+              "disable:legacy",
+              "disable:peer"
+            ],
+            "transfer_destinations": [
+              "legacy",
+              "peer"
+            ],
+            "sort_state": [
+              "ascending",
+              "descending",
+              "none"
+            ],
+            "root_destroyed": true
+          },
+          {
+            "mode": "zoneless",
+            "errors": [],
+            "transfer_destinations": [
+              "legacy",
+              "peer"
+            ],
+            "sort_state": [
+              "ascending",
+              "descending",
+              "none"
+            ],
+            "root_destroyed": true
+          }
+        ],
+        "original_focused_disable": {
+          "zoneful": false,
+          "zoneless": true
+        },
+        "focus_transfer_workaround": {
+          "zoneful": true,
+          "zoneless": true
+        }
+      },
+      {
+        "version": "22.3.0",
+        "original_diagnostic": {
+          "filename": "main-sort-companion-latest-v12.json",
+          "sha256": "c4a3441718d96df47dc644664463262730ca35c34eb70c1493030dd84a965c72",
+          "bytes": 19402
+        },
+        "observed": [
+          {
+            "mode": "zoneful",
+            "errors": [
+              "disable:legacy",
+              "disable:peer"
+            ],
+            "transfer_destinations": [
+              "legacy",
+              "peer"
+            ],
+            "sort_state": [
+              "ascending",
+              "descending",
+              "none"
+            ],
+            "root_destroyed": true
+          },
+          {
+            "mode": "zoneless",
+            "errors": [],
+            "transfer_destinations": [
+              "legacy",
+              "peer"
+            ],
+            "sort_state": [
+              "ascending",
+              "descending",
+              "none"
+            ],
+            "root_destroyed": true
+          }
+        ],
+        "original_focused_disable": {
+          "zoneful": false,
+          "zoneless": true
+        },
+        "focus_transfer_workaround": {
+          "zoneful": true,
+          "zoneless": true
+        }
+      }
+    ]
+  },
+  "coordinator_admitted": false,
+  "g11_claim": "not-passed"
+}

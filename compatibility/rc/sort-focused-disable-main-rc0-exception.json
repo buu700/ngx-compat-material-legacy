@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "main-rc0-sort-focused-disable",
+  "status": "maintainer-authorized",
+  "authorized_on_utc": "2026-11-26",
+  "line": "main",
+  "package": "@ngx-compat/material-legacy",
+  "release": "22.0.0-rc.0",
+  "subject": "46e189569ed30b63ae8817ff4390bb1274a5a8b9",
+  "browser": "Chrome/151.0.7922.108",
+  "material_sort_member_sha256": {
+    "22.1.7": "cef8aaf02ad5d2d8320f9e15378675fd77b8690efbfa10dbb79435b33e855f30",
+    "22.3.0": "065b2f44d5b564a5cfbbe7ac2a2024ccd56046d04b1d25a03a23716b8031f88f"
+  },
+  "allowed_failure": {
+    "runtime": "zoneful",
+    "phase_ids": ["disable:legacy", "disable:peer"],
+    "error_code": "NG0600"
+  },
+  "scope": "Disabling a signal-bound header while it holds focus can cause the inherited Material Sort callback to report NG0600. Keep the original assertion visibly failed. Require the zoneless check, sorting, focus transfer, disabling, re-enabling and cleanup controls to pass.",
+  "workaround": "Move focus to a meaningful, enabled control before setting the disabled input.",
+  "removal_condition": "Remove this exception and the documented workaround once the minimum supported Angular Material peer passes the original focused-disable contract in both Zone.js and zoneless packed-browser tests.",
+  "consumer_documentation": "README.md#disabling-a-focused-sort-header"
+}

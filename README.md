@@ -64,6 +64,19 @@ if (endDate != null) {
 }
 ```
 
+### Disabling a focused Sort header
+
+In Zone.js applications, Angular Material 22.1.7 and 22.3.0 can report `NG0600` if a signal-bound `mat-sort-header` is disabled while it has focus. This can happen when sorting starts a refresh that temporarily disables the header. Move focus to a meaningful, enabled control before changing the disabled state. See [the related Angular Material issue](https://github.com/angular/components/issues/31723).
+
+```ts
+// TODO: Remove this workaround when the minimum supported Material peer passes
+// the focused-disable regression in both Zone.js and zoneless browser tests.
+if (sortHeaderElement.contains(document.activeElement)) {
+  nextEnabledControl.focus();
+}
+sortDisabled.set(true);
+```
+
 ### Observable data in an OnPush table
 
 With an `OnPush` host, a legacy table that receives an observable directly as its data source can show stale cells when `trackBy` reuses a row for a replacement record. Import Angular's `AsyncPipe`, bind `[dataSource]="(rows$ | async) ?? []"`, and emit a new array when row values change. The pipe marks the host for change detection, and the fallback supplies an empty array before the first emission. See [Angular's table issue](https://github.com/angular/components/issues/24483) and [the upstream revert](https://github.com/angular/components/pull/31716).
