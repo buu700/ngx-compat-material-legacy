@@ -15878,18 +15878,62 @@
       "bucket": "behavior-semantic",
       "subject": "Revert \"refactor(multiple): use renderer for manually-bound events with options\"",
       "final_disposition": "already-adapted",
-      "reason": "The patch restores native addEventListener bindings after the optioned renderer change. Owned menu still binds touchstart with addEventListener and owned tooltip still stores passive listeners (legacy-menu/internal/menu-trigger-base.ts, legacy-tooltip/internal/tooltip-base.ts). That restore was already the owned shape.",
+      "reason": "The revert restores paired DOM listener registration and removal with explicit options. The corresponding owned Menu touch handler and Tooltip pointer lifecycle retain normalized passive registrations and remove the original callback identities. CDK focus, modality, overlay dispatch and autofill remain peer behavior, as do Material calendar listeners and modern RippleLoader. Drag/drop and experimental popover edit have no owned components. The two dispatcher specs cover peer code.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "Owned menu still binds touchstart with addEventListener and owned tooltip still stores passive listeners (legacy-menu/internal/menu-trigger-base",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
       "files": [
+        "src/cdk-experimental/popover-edit/table-directives.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/input-modality/input-modality-detector.ts",
+        "src/cdk/drag-drop/drag-drop-registry.ts",
+        "src/cdk/drag-drop/drag-ref.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.ts",
+        "src/cdk/text-field/autofill.ts",
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/datepicker/calendar-body.ts",
         "src/material/menu/menu-trigger.ts",
         "src/material/tooltip/tooltip.ts"
       ],
-      "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          }
+        ],
+        "diff_sha256": "11c918e53fcdd97218c51b22696d95eea7d13a8a72a112bae0f611c056d1827e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The revert restores paired DOM listener registration and removal with explicit options. The corresponding owned Menu touch handler and Tooltip pointer lifecycle retain normalized passive registrations and remove the original callback identities. CDK focus, modality, overlay dispatch and autofill remain peer behavior, as do Material calendar listeners and modern RippleLoader. Drag/drop and experimental popover edit have no owned components. The two dispatcher specs cover peer code."
+      }
     },
     {
       "sha": "86a96c9290e3896485c6b6c0d039873652f543df",
@@ -140626,13 +140670,47 @@
         "tools/extract-tokens/extract-tokens.ts"
       ],
       "diff_sha256": "8b33c42604a26c2a094810afe1a2cfbf1ac6f0b793dfcefe9a2aabb2860d829a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7b5d88b5c9c98ba0752c7a9b20e130992d6999c2.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/dev-app/theme/theme-demo.scss changes `'container-text-font': var(--mat-sys-body-medium-font),`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "owned-retained",
+      "reason": "The port would replace the historical token mixin context with prefixed CSS variable fallback maps throughout modern Material. The upstream extraction tool now reads explicit base, color, typography and density maps, and its Bazel roster adds the M3 theme source. The add-on retains its historical Sass token context, finite M2 facade and explicit current companion bridge rules. Keep that authored source graph and package boundary.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/_token-utils.scss",
+            "sha256": "2124875c3090b4c4d0670011b83312e4ac3d9f71b833641fcfa41e7c549d8baf",
+            "bytes": 4763
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/_index.scss",
+            "sha256": "a28e7498f3e8ee4c7f6644c2bcb3dce3f99710d11764e12a53a98b7a776f41d4",
+            "bytes": 4183
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "83a90e9ca0ce22a1142206d9d28300355422963c4e80d25ed4172ed19bffd9df",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The port would replace the historical token mixin context with prefixed CSS variable fallback maps throughout modern Material. The upstream extraction tool now reads explicit base, color, typography and density maps, and its Bazel roster adds the M3 theme source. The add-on retains its historical Sass token context, finite M2 facade and explicit current companion bridge rules. Keep that authored source graph and package boundary."
+      }
     },
     {
       "sha": "fc36e668fb72aa4f4798ea5fb09acdbce9c906c4",
@@ -148562,13 +148640,47 @@
         "src/material/tree/_tree-theme.scss"
       ],
       "diff_sha256": "f27154373e88d18c4dbb459bad70b4572676eec15236f0102230546189e4b31f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ca83d31065c8b7cef0f8f0b69321d59839f4ad74.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material-experimental/column-resize/_column-resize-theme.scss changes `@include mat.private-check-duplicate-theme-styles($theme, 'mat-column-resize') {`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "owned-retained",
+      "reason": "The original patch removes modern duplicate-theme diagnostics and their wrappers and reorganizes theme calls and tests. The historical Sass facade exports the duplication-warning option. Its owned theme helper diagnoses repeated color and typography and treats repeated default legacy density separately. Keep the historical option, state and aggregate use.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+            "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+            "bytes": 3938
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/theming/_all-theme.scss",
+            "sha256": "bcc15a0593fe733501d6d1c002dc706c79fe1ba66d7d26dd072d69681ebfe63f",
+            "bytes": 4265
+          }
+        ],
+        "diff_sha256": "e3a69305aa558b9dd1908b01d495003bfb28b97662c70f4f4e6249d778dadf8d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch removes modern duplicate-theme diagnostics and their wrappers and reorganizes theme calls and tests. The historical Sass facade exports the duplication-warning option. Its owned theme helper diagnoses repeated color and typography and treats repeated default legacy density separately. Keep the historical option, state and aggregate use."
+      }
     },
     {
       "sha": "c10f376a5fce0e88f41364e1507da13441eff754",
@@ -158054,13 +158166,52 @@
         "src/universal-app/prerender.ts"
       ],
       "diff_sha256": "7f8020b584de2419ba7693ad06e79093974a158eec3ca6bee23ac478d788e769",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c832533062738e91142d0222f99b1e6859e89cce.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material-experimental/column-resize/column-resize-module.ts changes `const IMPORTS = [MatCommonModule, OverlayModule, MatColumnResizeCommonModule];`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern removal deletes the common module and three sanity-check exports and removes their references from module, build and API files. The legacy package still owns the module and public aliases. It imports the public Bidi and A11y modules and retains historical development checks, enabled by default, for doctype, theme and CDK/Material version compatibility. Preserve its module-level initialization and public configuration.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/sanity-checks.ts",
+            "sha256": "8756b0495ab4f02518887dff55ab844ff433a267c5e899a9b6abfe005863e9d7",
+            "bytes": 960
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox-module.ts",
+            "sha256": "a1dfbaa86342a3876d3d22dcd4380d8379e85a4e046a8b2be156b6a7b48ce6d5",
+            "bytes": 907
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          }
+        ],
+        "diff_sha256": "331b8b5efed640d181794acd38ca96ea21eaaead0aed90fd7eab8d93f1f10706",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern removal deletes the common module and three sanity-check exports and removes their references from module, build and API files. The legacy package still owns the module and public aliases. It imports the public Bidi and A11y modules and retains historical development checks, enabled by default, for doctype, theme and CDK/Material version compatibility. Preserve its module-level initialization and public configuration."
+      }
     },
     {
       "sha": "931ac3c1c7f8468acaae1e9b266bdd5f52cd35fd",
@@ -185036,13 +185187,77 @@
         "src/material/tree/tree.ts"
       ],
       "diff_sha256": "91289f1aced0dd8a1cd149df3829ec4c875312a972ba426207867540bb9bf264",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/936f1148b3d6951bcfa1ce5e05538e8b746b677c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "do-not-adopt",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/cdk/dialog/dialog-container.ts changes `changeDetection: ChangeDetectionStrategy.Default,`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "reason": "All 21 changed source statements replace the Default spelling with Eager. Both names have value 1 in the supported Angular 22 floor. Main already spells eager metadata explicitly on owned Dialog, Snack Bar, Table, row, text column and Tabs declarations. Bottom Sheet, Tree and the upstream CDK implementations keep their peer lifecycle.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+            "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510",
+            "bytes": 4960
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/text-column.ts",
+            "sha256": "157c01cc18f67ff7e499442e6f16a7a23ec08284d069b2318a5d8bae11dc4431",
+            "bytes": 2578
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+            "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+            "bytes": 3207
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+            "bytes": 2212
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+            "bytes": 2768
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab.ts",
+            "sha256": "e58220c6f0e19f4f6395bd13756926d6cd140ad9c1bcc38877c011a353b61fae",
+            "bytes": 1699
+          }
+        ],
+        "diff_sha256": "49d58ef5afea61dd2c3c2d94967c024636607db8f74521be826a2f8fb547a20e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "All 21 changed source statements replace the Default spelling with Eager. Both names have value 1 in the supported Angular 22 floor. Main already spells eager metadata explicitly on owned Dialog, Snack Bar, Table, row, text column and Tabs declarations. Bottom Sheet, Tree and the upstream CDK implementations keep their peer lifecycle."
+      }
     },
     {
       "sha": "b4a89d5996864e591cfac762db420ec591d931e2",
@@ -193986,13 +194201,57 @@
         "src/material/stepper/stepper.ts"
       ],
       "diff_sha256": "13808c2393a6725b615f8e5955b280aa2bf8f824c7da3ba01b126759c7578269",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c5aa5486ac78c95d83f4de61c0efbc43071b6d4c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/core/common-behaviors/error-state.ts changes `ngControl: NgControl | null;`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "owned-retained",
+      "reason": "The patch adds a signal-form matcher method and changes the modern tracker constructor and Stepper dispatch, along with declarations and build externals. The owned legacy mixins use the original NgControl, parent form and isErrorState contract. The publicly re-exported matchers retain whatever the exact Material peer provides, and MatLegacyInput and companion Stepper keep the peer behavior through their public base and module.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "4c0710dc4af7932577566dd811c2dea26770bf02e2c62245ebe6ad0db8fdf107",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch adds a signal-form matcher method and changes the modern tracker constructor and Stepper dispatch, along with declarations and build externals. The owned legacy mixins use the original NgControl, parent form and isErrorState contract. The publicly re-exported matchers retain whatever the exact Material peer provides, and MatLegacyInput and companion Stepper keep the peer behavior through their public base and module."
+      }
     },
     {
       "sha": "67a5031db78e1e6e6e683b864a49e47c38ab81bd",
@@ -194047,13 +194306,57 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "fcbde250b8f7ae9fd1e76326f2ae269e0b354b7e02b2a5e310de2eb3eada5a5a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ebd64a1bf8409feede16bef532acf8ffe903d6f0.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json",
+      "batch_id": "main-current-components-and-theme-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/material/chips/chip-grid.ts changes `const formField = inject(FORM_FIELD, {optional: true, self: true});`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
+      "read_note_disposition": "owned-retained",
+      "reason": "The patch passes the self FormField token to modern ChipGrid, Input, Select and range Datepicker, and changes tracker fallback to use the original matcher if the signal matcher is absent. Legacy ChipList and Select retain their NgControl-based mixins. The public Material Input base and peer Datepicker own the modern tracker and token behavior. The modern ChipGrid formatting changes have no legacy counterpart.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "7d97cd8e2227f42c498a3f6f5d82225c0d80b6f86fccdd7bf8a0e11309f1495b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch passes the self FormField token to modern ChipGrid, Input, Select and range Datepicker, and changes tracker fallback to use the original matcher if the signal matcher is absent. Legacy ChipList and Select retain their NgControl-based mixins. The public Material Input base and peer Datepicker own the modern tracker and token behavior. The modern ChipGrid formatting changes have no legacy counterpart."
+      }
     },
     {
       "sha": "14d896a9366bca6df253af2aade8de4c09f98ba7",
