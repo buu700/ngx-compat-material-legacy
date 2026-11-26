@@ -67072,19 +67072,43 @@
       "sha": "a3b28df38c393d47de6dd88b50a3a587869241fa",
       "bucket": "behavior-semantic",
       "subject": "fix(material/menu): prevent icon from collapsing when text is long (#28541)",
-      "final_disposition": "already-adapted",
-      "reason": "Adapted menu-common item icon rule with flex-shrink: 0 so long labels do not collapse the icon.",
+      "final_disposition": "not-applicable",
+      "reason": "The original patch keeps an icon from shrinking inside a modern flex item. The legacy Menu item is a block with a single-line ellipsis and an inline icon with fixed spacing in both directions. Retain its existing block layout.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/menu/menu.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json",
       "source_check": "styles/core/style/_menu-common.scss .mat-icon flex-shrink: 0",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "batch_id": "main-current-owned-style-boundaries-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_menu-common.scss",
+            "sha256": "656f7685cad1e990c4035ee1605acc005b15986a397003169d5424426de8d470",
+            "bytes": 2376
+          }
+        ],
+        "diff_sha256": "d0bdb46745b68350c5ab1e1045994e53f55a69b155cbcd977acc5e29c999b00e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch keeps an icon from shrinking inside a modern flex item. The legacy Menu item is a block with a single-line ellipsis and an inline icon with fixed spacing in both directions. Retain its existing block layout."
+      }
     },
     {
       "sha": "4d0719a6a0d0472ee1729750100167d9941b1641",
@@ -70455,18 +70479,42 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/slide-toggle): rendering issue in Safari 18.3 (#30490)",
       "final_disposition": "already-adapted",
-      "reason": "Legacy thumb-container already uses transform: translate3d(0,0,0), the Safari compositing analog of upstream translateZ(0).",
+      "reason": "The modern Safari workaround promotes the affected element with translateZ(0). The legacy thumb container already uses translate3d for its composited layer and animates its own transform. Keep the transform on the owned moving container to preserve the checked and RTL travel rules.",
       "read_note_disposition": "not-applied",
       "files": [
         "src/material/slide-toggle/slide-toggle.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json",
       "source_check": "legacy-slide-toggle/slide-toggle.scss thumb-container translate3d",
-      "batch_id": "product-adapt-priority-2026-10-01-j",
+      "batch_id": "main-current-owned-style-boundaries-v1",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+            "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+            "bytes": 6572
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          }
+        ],
+        "diff_sha256": "3ce12393e67d9a0c458259ffea27b351c2a5f6821785d3ead2187fcc69279138",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Safari workaround promotes the affected element with translateZ(0). The legacy thumb container already uses translate3d for its composited layer and animates its own transform. Keep the transform on the owned moving container to preserve the checked and RTL travel rules."
+      }
     },
     {
       "sha": "556bcc3b0ff85bc47fe3727ae90a66b8c6f25348",
@@ -71905,19 +71953,48 @@
       "sha": "48b2680f6b41be5dc9bda7f261279cc4c9ad7d64",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): account in `cols` attribute on textarea (#29836)",
-      "final_disposition": "already-adapted",
-      "reason": "Form-field infix width auto when containing textarea[cols].",
+      "final_disposition": "do-not-adopt",
+      "reason": "The modern infix rule lets a textarea with cols select the infix width. The retained Form Field applies the historical configurable 180px default to the infix, and its outlines and label placement share that box sizing. Keep the legacy width contract, including for a textarea carrying cols.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/form-field/form-field.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json",
       "source_check": "legacy-form-field/form-field.scss :has(textarea[cols])",
-      "batch_id": "product-adapt-residual-2026-10-01-k",
+      "batch_id": "main-current-owned-style-boundaries-v1",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+            "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+            "bytes": 8224
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-input.scss",
+            "sha256": "8dc187ec61b21252220ef168712485166447e1f09f44120151a01da85dfe28fa",
+            "bytes": 7432
+          }
+        ],
+        "diff_sha256": "e8d61c85957cbe48a0dd0d6e69b71950f5f64cb0ad4f3afd43094bb00c5f26dd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern infix rule lets a textarea with cols select the infix width. The retained Form Field applies the historical configurable 180px default to the infix, and its outlines and label placement share that box sizing. Keep the legacy width contract, including for a textarea carrying cols."
+      }
     },
     {
       "sha": "ec35e99c48b78aaef001c4aeff52f2fa34804675",
@@ -73780,20 +73857,44 @@
       "sha": "11f02eecc18939a1c8a2ac4c4cc9b74b2f5ca07a",
       "bucket": "behavior-semantic",
       "subject": "fix(material/select): fixed text color for selected options in multiple select (#30367)",
-      "final_disposition": "already-adapted",
-      "reason": "Selected label text color token applies only in single selection; multiple options keep default text and rely on the checkbox.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The modern Option rule limits selected text and background styling to single selection. The retained M2 Option theme also limits its selected background to single selection and continues to set the selected text color from the configured primary, accent or warn palette in both modes. Preserve that historical color behavior.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/core/option/option.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json",
       "source_check": "styles/core/option/option.scss :not(.mat-mdc-option-multiple) primary-text color",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "batch_id": "main-current-owned-style-boundaries-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "option-multiple-text-color",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/option/_option-theme.scss",
+            "sha256": "5936d345e3c7004fce80de9f1ce3787edd892cebfc7464a1b3ae567cafc09d31",
+            "bytes": 2945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.scss",
+            "sha256": "04b18cbb5bc0113ff8983ba97b37d35e10a3e47000cb59e940718345efd75680",
+            "bytes": 2917
+          }
+        ],
+        "diff_sha256": "78e3de3e522cb78cbd8afaea7ae33395bce5397e5ac0475440bff5f0cfb912af",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Option rule limits selected text and background styling to single selection. The retained M2 Option theme also limits its selected background to single selection and continues to set the selected text color from the configured primary, accent or warn palette in both modes. Preserve that historical color behavior."
+      }
     },
     {
       "sha": "f2cf22987220ac087c665524708fd95f5da15119",
@@ -73944,20 +74045,49 @@
       "sha": "28aa37ae5e1945be87ddde473cbe107f16f63b61",
       "bucket": "behavior-semantic",
       "subject": "fix(material/checkbox): ensure focus indicator has the correct shape (#30332)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy checkbox ripple focus indicator uses a higher-specificity circle border-radius so later ripple styles cannot square it.",
-      "read_note_disposition": "not-applied",
+      "final_disposition": "not-applicable",
+      "reason": "The modern patch increases the specificity of the component selector that rounds the focus pseudo-element for its clipped MDC ripple. Legacy Checkbox positions its own ripple in the label and activates a shared focus-indicator pseudo-element from the native input focus. Keep the owned selector and shared focus indicator cascade.",
+      "read_note_disposition": "owned-retained",
       "files": [
         "src/material/checkbox/checkbox.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json",
       "source_check": "legacy-checkbox/checkbox.scss .mat-checkbox .mat-checkbox-ripple::before",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "batch_id": "main-current-owned-style-boundaries-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "checkbox-focus-shape",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/ripple/_ripple.scss",
+            "sha256": "1c48a3a25770755f2e600d18058b184ab406131833d9009e1f9d972c7d9679d3",
+            "bytes": 1591
+          }
+        ],
+        "diff_sha256": "cc238d68d12acdf6baeafe8f25dc40d6cee4fb17935478b8c8b82268053d853b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch increases the specificity of the component selector that rounds the focus pseudo-element for its clipped MDC ripple. Legacy Checkbox positions its own ripple in the label and activates a shared focus-indicator pseudo-element from the native input focus. Keep the owned selector and shared focus indicator cascade."
+      }
     },
     {
       "sha": "eab085a2d80124c201405530d51df148db44d8b9",
