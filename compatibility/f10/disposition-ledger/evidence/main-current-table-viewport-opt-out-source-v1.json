@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy Table viewport opt-out source scope",
+  "status": "reviewed",
+  "source_checkpoint": "7020d812e4f56269f4ddb81c9a1b13ec69a48c3e",
+  "review_count": 1,
+  "reviews": [
+    {
+      "sha": "eccaecd7a79bcbd4353b1edadaad4c21d740c4b6",
+      "subject": "refactor(cdk/table): add internal opt out for virtual scrolling",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The complete patch limits the peer viewport lookup to the host, adds an internal opt-out, and initializes the view range before choosing virtual rendering. It also preserves normal array iteration while bounding virtual indices and handling invalid data. Legacy Table preserves complete rendering by masking the viewport token for the CDK parent constructor. Its normal array range starts at zero, and the offset iteration produces the original row order for supported data. Its cell templates still receive the actual viewport, as the retained native and flex case verifies.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "b041c365e2ee6ed8edef7ed39db5522a5fd015e28dfb67506cfb5104cfb62688",
+      "diff": "diff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex 142e3e2cb466238bf8d226ecb3b8634746979031..a50673835f02a5339e5f381e8ee00b75cbad8907 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -300,7 +300,12 @@ export class CdkTable<T>\n   protected _viewRepeater: _ViewRepeater<T, RenderRow<T>, RowContext<T>>;\n   private readonly _viewportRuler = inject(ViewportRuler);\n   private _injector = inject(Injector);\n-  private _virtualScrollViewport = inject(CDK_VIRTUAL_SCROLL_VIEWPORT, {optional: true});\n+  private _virtualScrollViewport = inject(CDK_VIRTUAL_SCROLL_VIEWPORT, {\n+    optional: true,\n+    // Virtual scrolling can only be enabled by a viewport in\n+    // the same host, don't try to resolve in parent components.\n+    host: true,\n+  });\n   private _positionListener =\n     inject(STICKY_POSITIONING_LISTENER, {optional: true}) ||\n     inject(STICKY_POSITIONING_LISTENER, {optional: true, skipSelf: true});\n@@ -466,6 +471,14 @@ export class CdkTable<T>\n   /** Emits when the footer rows sticky state changes. */\n   private readonly _footerRowStickyUpdates = new Subject<StickyUpdate>();\n \n+  /**\n+   * Whether to explicitly disable virtual scrolling even if there is a virtual scroll viewport\n+   * parent. This can't be changed externally, whereas internally it is turned into an input that\n+   * we use to opt out existing apps that were implementing virtual scroll before we added support\n+   * for it.\n+   */\n+  private readonly _disableVirtualScrolling = false;\n+\n   /** Aria role to apply to the table's cells based on the table's own role. */\n   _getCellRole(): string | null {\n     // Perform this lazily in case the table's role was updated by a directive after construction.\n@@ -564,7 +577,7 @@ export class CdkTable<T>\n   get fixedLayout(): boolean {\n     // Require a fixed layout when virtual scrolling is enabled, otherwise\n     // the element the header can jump around as the user is scrolling.\n-    return this._virtualScrollViewport ? true : this._fixedLayout;\n+    return this._virtualScrollEnabled() ? true : this._fixedLayout;\n   }\n   set fixedLayout(value: boolean) {\n     this._fixedLayout = value;\n@@ -594,7 +607,10 @@ export class CdkTable<T>\n    *\n    * @docs-private\n    */\n-  readonly viewChange: BehaviorSubject<ListRange>;\n+  readonly viewChange: BehaviorSubject<ListRange> = new BehaviorSubject({\n+    start: 0,\n+    end: Number.MAX_VALUE,\n+  });\n \n   // Outlets in the table's template where the header, data rows, and footer will be inserted.\n   _rowOutlet: DataRowOutlet;\n@@ -637,10 +653,6 @@ export class CdkTable<T>\n \n     this._isServer = !this._platform.isBrowser;\n     this._isNativeHtmlTable = this._elementRef.nativeElement.nodeName === 'TABLE';\n-    this.viewChange = new BehaviorSubject<ListRange>({\n-      start: 0,\n-      end: this._virtualScrollViewport ? 0 : Number.MAX_VALUE,\n-    });\n \n     // Set up the trackBy function so that it uses the `RenderRow` as its identity by default. If\n     // the user has provided a custom trackBy, return the result of that function as evaluated\n@@ -648,10 +660,6 @@ export class CdkTable<T>\n     this._dataDiffer = this._differs.find([]).create((_i: number, dataRow: RenderRow<T>) => {\n       return this.trackBy ? this.trackBy(dataRow.dataIndex, dataRow.data) : dataRow;\n     });\n-\n-    if (this._virtualScrollViewport) {\n-      this._setupVirtualScrolling(this._virtualScrollViewport);\n-    }\n   }\n \n   ngOnInit() {\n@@ -667,9 +675,14 @@ export class CdkTable<T>\n \n   ngAfterContentInit() {\n     this._viewRepeater =\n-      this.recycleRows || this._virtualScrollViewport\n+      this.recycleRows || this._virtualScrollEnabled()\n         ? new _RecycleViewRepeaterStrategy()\n         : new _DisposeViewRepeaterStrategy();\n+\n+    if (this._virtualScrollEnabled()) {\n+      this._setupVirtualScrolling(this._virtualScrollViewport!);\n+    }\n+\n     this._hasInitialized = true;\n   }\n \n@@ -1038,24 +1051,23 @@ export class CdkTable<T>\n    * so that the differ equates their references.\n    */\n   private _getAllRenderRows(): RenderRow<T>[] {\n-    const dataWithinRange = this._renderedRange\n-      ? (this._data || []).slice(this._renderedRange.start, this._renderedRange.end)\n-      : [];\n+    // Note: the `_data` is typed as an array, but some internal apps end up passing diffrent types.\n+    if (!Array.isArray(this._data) || !this._renderedRange) {\n+      return [];\n+    }\n+\n     const renderRows: RenderRow<T>[] = [];\n+    const end = Math.min(this._data.length, this._renderedRange.end);\n \n     // Store the cache and create a new one. Any re-used RenderRow objects will be moved into the\n     // new cache while unused ones can be picked up by garbage collection.\n     const prevCachedRenderRows = this._cachedRenderRowsMap;\n     this._cachedRenderRowsMap = new Map();\n \n-    if (!this._data) {\n-      return renderRows;\n-    }\n-\n     // For each data object, get the list of rows that should be rendered, represented by the\n     // respective `RenderRow` object which is the pair of `data` and `CdkRowDef`.\n-    for (let i = 0; i < dataWithinRange.length; i++) {\n-      let data = dataWithinRange[i];\n+    for (let i = this._renderedRange.start; i < end; i++) {\n+      const data = this._data[i];\n       const renderRowsForData = this._getRenderRowsForData(data, i, prevCachedRenderRows.get(data));\n \n       if (!this._cachedRenderRowsMap.has(data)) {\n@@ -1479,6 +1491,9 @@ export class CdkTable<T>\n     const virtualScrollScheduler =\n       typeof requestAnimationFrame !== 'undefined' ? animationFrameScheduler : asapScheduler;\n \n+    // Render nothing since the virtual scroll viewport will take over.\n+    this.viewChange.next({start: 0, end: 0});\n+\n     // Forward the rendered range computed by the virtual scroll viewport to the table.\n     viewport.renderedRangeStream\n       // We need the scheduler here, because the virtual scrolling module uses an identical\n@@ -1628,6 +1643,10 @@ export class CdkTable<T>\n     const endRect = lastNode?.getBoundingClientRect?.();\n     return startRect && endRect ? endRect.bottom - startRect.top : 0;\n   }\n+\n+  private _virtualScrollEnabled(): boolean {\n+    return !this._disableVirtualScrolling && this._virtualScrollViewport != null;\n+  }\n }\n \n /** Utility function that gets a merged list of the entries in an array and values of a Set. */\n",
+      "complete_original_paths": [
+        "src/cdk/table/table.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "testing/table-inherited/supplemental.ts",
+            "sha256": "b217165e8ac3584b0b1726f232439ed9e44a7f75780d8232ec8053687417b0cf",
+            "bytes": 6032
+          }
+        ],
+        "diff_sha256": "b041c365e2ee6ed8edef7ed39db5522a5fd015e28dfb67506cfb5104cfb62688",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete patch limits the peer viewport lookup to the host, adds an internal opt-out, and initializes the view range before choosing virtual rendering. It also preserves normal array iteration while bounding virtual indices and handling invalid data. Legacy Table preserves complete rendering by masking the viewport token for the CDK parent constructor. Its normal array range starts at zero, and the offset iteration produces the original row order for supported data. Its cell templates still receive the actual viewport, as the retained native and flex case verifies."
+      },
+      "previous_ledger_entry": {
+        "sha": "eccaecd7a79bcbd4353b1edadaad4c21d740c4b6",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/table): add internal opt out for virtual scrolling",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=6a7514230ac24b941bfb653531e1f6d100faf22de9e02bb750155e52ba6ffdd8, bytes=6259). Changed paths: src/cdk/table/table.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/eccaecd7a79bcbd4353b1edadaad4c21d740c4b6.json"
+      },
+      "focused_candidate_observation": {
+        "library_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+        "report": {
+          "path": "main-native-guest-96g/output/main-table-historical-376ca870f.json",
+          "sha256": "c488c07bd12c93e35296d484974d9e8c4bda0a56093552855eceb0764e7f6fb9",
+          "bytes": 12111
+        },
+        "passed": 53,
+        "named_case": "legacy tables within a consumer viewport > renders all flex and native rows, preserves layout inputs and cell injection",
+        "same_run_release_qualification": false
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
