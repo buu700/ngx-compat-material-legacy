@@ -102956,8 +102956,8 @@
       "bucket": "needs-triage",
       "subject": "build: migrate all cross-package targets to use first-party links",
       "final_disposition": "irrelevant",
-      "reason": "Inspected upstream patch content (sha256=af97b46032f941a448ad58c78d14b96b24dcf81a817c9f24959e1af5703e6cb6, bytes=204718). Changed paths: .aspect/rules/external_repository_action_cache/npm_translate_lock_MzA5NzUwNzMx, pnpm-lock.yaml, src/cdk-experimental/BUILD.bazel, src/cdk-experimental/column-resize/BUILD.bazel, src/cdk-experimental/combobox/BUILD.bazel, src/cdk-experimental/listbox/BUILD.bazel, src/cdk-experimental/package.json, src/cdk-experimental/popover-edit/BUILD.bazel, src/cdk-experimental/scrolling/BUILD.bazel, src/cdk-experimental/selection/BUILD.bazel, src/cdk-experimental/table-scroll-container/BUILD.bazel, src/cdk-experimental/ui-patterns/listbox/BUILD.bazel, src/cdk/config.bzl, src/cdk/schematics/BUILD.bazel, ... (+229 more). repository build/toolchain/test-infrastructure change; not a retained legacy product adaptation. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-experimental-m3-build-docs-harness-input-transform-2026-10-01",
+      "reason": "The patch migrates upstream Bazel and pnpm workspace links, relocates compiler and localize loading for the development, e2e and universal applications, and updates four upstream fixture imports. This library builds and packages through its own tools, with installed Angular peers. Its historical Menu test uses the retained runner and does not consume the upstream Bazel private testing link.",
+      "batch_id": "main-current-build-and-modern-chip-boundaries-v1",
       "files": [
         ".aspect/rules/external_repository_action_cache/npm_translate_lock_MzA5NzUwNzMx",
         "pnpm-lock.yaml",
@@ -103058,6 +103058,7 @@
         "src/dev-app/dialog/BUILD.bazel",
         "src/dev-app/drag-drop/BUILD.bazel",
         "src/dev-app/drawer/BUILD.bazel",
+        "src/dev-app/esbuild.config.mjs",
         "src/dev-app/example/BUILD.bazel",
         "src/dev-app/examples-page/BUILD.bazel",
         "src/dev-app/expansion/BUILD.bazel",
@@ -103204,18 +103205,63 @@
         "tools/defaults.bzl"
       ],
       "patch_sha256": "af97b46032f941a448ad58c78d14b96b24dcf81a817c9f24959e1af5703e6cb6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/bca1ac9b4bbc482dbbc88acf98ef3eb4979538f3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json",
       "read_note_disposition": "irrelevant",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "scripts/pack-library.mjs",
+            "sha256": "0b9f86b5731d90fdbea5582246d6e6601c8220d2bab8f29c5e54d68a3b88f749",
+            "bytes": 4936
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          },
+          {
+            "path": "pnpm-workspace.yaml",
+            "sha256": "980480e5759c2c4d59d51b1bde211e02350d04de4dfd68014059ebd68f22e90a",
+            "bytes": 1623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          }
+        ],
         "diff_sha256": "c4ff77d2053d4eaca6e698df8851fda2c81ba2cb21bfd2e7620bfbeefb6fdc23",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch bca1ac9b4bbc482dbbc88acf98ef3eb4979538f3 (build: migrate all cross-package targets to use first-party links). It touches 243 paths: .aspect/rules/external_repository_action_cache/npm_translate_lock_MzA5NzUwNzMx, pnpm-lock.yaml, src/cdk-experimental/BUILD.bazel, src/cdk-experimental/column-resize/BUILD.bazel, src/cdk-experimental/combobox/BUILD.bazel, src/cdk-experimental/listbox/BUILD.bazel and 237 more. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The patch migrates upstream Bazel and pnpm workspace links, relocates compiler and localize loading for the development, e2e and universal applications, and updates four upstream fixture imports. This library builds and packages through its own tools, with installed Angular peers. Its historical Menu test uses the retained runner and does not consume the upstream Bazel private testing link."
       }
     },
     {
@@ -103263,8 +103309,8 @@
       "bucket": "needs-triage",
       "subject": "build: enable AoT compilation for all tests (#31930)",
       "final_disposition": "irrelevant",
-      "reason": "Inspected upstream patch content (sha256=7713daa973fd4f45cd55fb9fb2ea35cb2c5981ab51b3bb63ad8d52dd5ef0ec4a, bytes=187663). Changed paths: src/cdk-experimental/accordion/BUILD.bazel, src/cdk-experimental/combobox/BUILD.bazel, src/cdk-experimental/deferred-content/BUILD.bazel, src/cdk-experimental/listbox/BUILD.bazel, src/cdk-experimental/popover-edit/BUILD.bazel, src/cdk-experimental/popover-edit/popover-edit.spec.ts, src/cdk-experimental/radio-group/BUILD.bazel, src/cdk-experimental/scrolling/BUILD.bazel, src/cdk-experimental/scrolling/virtual-scroll-viewport.spec.ts, src/cdk-experimental/selection/BUILD.bazel, src/cdk-experimental/table-scroll-container/BUILD.bazel, src/cdk-experimental/tabs/BUILD.bazel, src/cdk-experimental/tree/BUILD.bazel, src/cdk-experimental/tree/tree.spec.ts, ... (+214 more). repository build/toolchain/test-infrastructure change; not a retained legacy product adaptation. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-experimental-m3-build-docs-harness-input-transform-2026-10-01",
+      "reason": "The patch changes 161 upstream Bazel targets and 67 specs to support upstream test AoT. All TypeScript edits are in specs, including fixture imports, template bindings and test-only types. This package builds with ng-packagr and keeps a separate historical fixture bundler for its release tests. The original upstream test build and its source trees are outside those package and runner entry points.",
+      "batch_id": "main-current-build-and-modern-chip-boundaries-v1",
       "files": [
         "src/cdk-experimental/accordion/BUILD.bazel",
         "src/cdk-experimental/combobox/BUILD.bazel",
@@ -103496,18 +103542,58 @@
         "src/youtube-player/BUILD.bazel"
       ],
       "patch_sha256": "7713daa973fd4f45cd55fb9fb2ea35cb2c5981ab51b3bb63ad8d52dd5ef0ec4a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/a2383cf2a73aa85be605713dd8b0e8c9ee0d7c4e.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json",
       "read_note_disposition": "irrelevant",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "scripts/pack-library.mjs",
+            "sha256": "0b9f86b5731d90fdbea5582246d6e6601c8220d2bab8f29c5e54d68a3b88f749",
+            "bytes": 4936
+          },
+          {
+            "path": "projects/ngx-material-legacy/tsconfig.lib.json",
+            "sha256": "1033fedc94585b927c0a8d6f4c10516cea1c9b3de6c4083d952829043020b863",
+            "bytes": 1585
+          },
+          {
+            "path": "projects/ngx-material-legacy/ng-package.json",
+            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+            "bytes": 613
+          },
+          {
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
+          },
+          {
+            "path": "scripts/rc-test-legacy-family.mjs",
+            "sha256": "9b74c408227c3c24307342fb2e4729f09cd685830d58ccc29b4bf1711a2e9642",
+            "bytes": 12819
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          }
+        ],
         "diff_sha256": "1d5405e2d86d5d8f1ecef99fb1a75db6b97b8b814816e6888094de2b3d319c8f",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch a2383cf2a73aa85be605713dd8b0e8c9ee0d7c4e (build: enable AoT compilation for all tests (#31930)). It touches 228 paths: src/cdk-experimental/accordion/BUILD.bazel, src/cdk-experimental/combobox/BUILD.bazel, src/cdk-experimental/deferred-content/BUILD.bazel, src/cdk-experimental/listbox/BUILD.bazel, src/cdk-experimental/popover-edit/BUILD.bazel, src/cdk-experimental/popover-edit/popover-edit.spec.ts and 222 more. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The patch changes 161 upstream Bazel targets and 67 specs to support upstream test AoT. All TypeScript edits are in specs, including fixture imports, template bindings and test-only types. This package builds with ng-packagr and keeps a separate historical fixture bundler for its release tests. The original upstream test build and its source trees are outside those package and runner entry points."
       }
     },
     {
@@ -154427,21 +154513,41 @@
         "src/material/chips/chip.ts"
       ],
       "diff_sha256": "5faf2258383fd72377d73e7c8a5fc0effd9f601a0b5e6c6ed2348f281b8c7934",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/8da079d34bd3e112a1c46beb435b8592ba4f9e6d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json",
+      "batch_id": "main-current-build-and-modern-chip-boundaries-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "not-applicable",
       "read_note_disposition": "not-owned",
-      "reason": "The diff in src/material/chips/chip-option.spec.ts changes `const optionElementDescribedBy = optionElement!.getAttribute('aria-describedby');`. The changed paths are absent from projects/ngx-material-legacy, and no legacy source imports that entry point. Docs, examples, dev-app, goldens, and tooling-only hunks do not change the shipped legacy contract.",
+      "reason": "The full patch moves the modern option and row Chip descriptions from a visually hidden span onto their internal action element and updates their associated tests and type golden. The retained owned Chip and ChipList have the Material 16 list model, with a separate public form-field description relationship on ChipList. Those modern action and row templates are supplied by Material.",
       "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/public-api.ts",
+            "sha256": "9ed13412d8e2ce8a22f79060c108c14da683e4a49cf01a8aa43aed7bf77f65e2",
+            "bytes": 769
+          }
+        ],
         "diff_sha256": "f74aba6cefc0fedce847829dcde50755ca2d3b0f72554965273503b2f3141a29",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch 8da079d34bd3e112a1c46beb435b8592ba4f9e6d (fix(material/chips): remove extra span for aria-description (#31609)). It touches 6 paths: goldens/material/chips/index.api.md, src/material/chips/chip-option.html, src/material/chips/chip-option.spec.ts, src/material/chips/chip-row.html, src/material/chips/chip-row.spec.ts, src/material/chips/chip.ts. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays not-applicable. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The full patch moves the modern option and row Chip descriptions from a visually hidden span onto their internal action element and updates their associated tests and type golden. The retained owned Chip and ChipList have the Material 16 list model, with a separate public form-field description relationship on ChipList. Those modern action and row templates are supplied by Material."
       }
     },
     {
@@ -184309,21 +184415,56 @@
         "src/youtube-player/youtube-player.ts"
       ],
       "diff_sha256": "66a51054da79aaede6cb4cced195809ae1c77b14fb93f5b594a2f77df4961965",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f24fb4e4aad0ba21fa694a4596bf9cb5ab0f5463.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json",
+      "batch_id": "main-current-build-and-modern-chip-boundaries-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The diff in src/cdk/a11y/focus-trap/focus-trap.ts changes `ngOnChanges(changes: SimpleChanges) {`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers.",
+      "reason": "The original patch changes lifecycle declarations and call sites to typed SimpleChanges, adds type casts around peer Datepicker comparisons, and removes a secondary modern Dialog close input lookup. Keep the retained legacy lifecycle signatures and the two Dialog result lookup keys. The current Material and CDK peers supply the changed modern signatures and Datepicker implementation.",
       "individual_proof": {
+        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-base.ts",
+            "sha256": "880575b7a0c3a6b30bfb363c68e3a574fcb585e11e4b10d362eeea5731785639",
+            "bytes": 4870
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          }
+        ],
         "diff_sha256": "e6347a7c216398bd0524057c21a6562b6867ca026c3acc0006c0556caf2d7a6f",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch f24fb4e4aad0ba21fa694a4596bf9cb5ab0f5463 (refactor(multiple): strongly type SimpleChanges (#32871)). It touches 46 paths: goldens/cdk/a11y/index.api.md, goldens/cdk/accordion/index.api.md, goldens/cdk/drag-drop/index.api.md, goldens/cdk/menu/index.api.md, goldens/cdk/overlay/index.api.md, goldens/cdk/table/index.api.md and 40 more. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays do-not-adopt. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The original patch changes lifecycle declarations and call sites to typed SimpleChanges, adds type casts around peer Datepicker comparisons, and removes a secondary modern Dialog close input lookup. Keep the retained legacy lifecycle signatures and the two Dialog result lookup keys. The current Material and CDK peers supply the changed modern signatures and Datepicker implementation."
       }
     },
     {
