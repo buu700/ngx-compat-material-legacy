@@ -689,6 +689,8 @@ class CurrentSassToolReferences:
                 sha256='de8e321268ae32b7e8cff0d00cbaa348c001f49d440b5923a2eac6c1bc0a4110', bytes=12298)
             current_peer_implementation_boundaries_ref = dict(path='compatibility/rc/main-current-peer-implementation-boundaries-ledger-source-v1.json',
                 sha256='8ebd8e7c3ab31cf71aac3d61dc048bbb9162b120fd9e0c31a6863226e626c55d', bytes=1581)
+            current_overlay_initialization_boundaries_ref = dict(path='compatibility/rc/main-current-overlay-initialization-boundaries-ledger-source-v1.json',
+                sha256='893f389f84db633ce90f317214b57127bb1bd5437acbb625d6382ebf1a22b2cb', bytes=1593)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1681,6 +1683,7 @@ class CurrentSassToolReferences:
                 (current_overlay_configuration_boundaries_ref,'main-current-overlay-configuration-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_datepicker_navigation_and_forms_ref,'main Datepicker navigation timing and forms update evidence',[['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/datepicker-inherited-original-patches/29a8a2fddcc67ac82fbc9c6d744959945f5ae139.diff','compatibility/rc/datepicker-inherited-original-patches/3665b433ea3c30c0ad612ee717cde67d5b73e103.diff','compatibility/rc/datepicker-inherited-original-patches/4cc5880d42eacf4d0793e2f84d925f4b7cabd29e.diff','scripts/datepicker-inherited-identities.mjs','scripts/rc_acceptance.py','scripts/upstream-datepicker-inherited-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v28.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_peer_implementation_boundaries_ref,'main-current-peer-implementation-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_overlay_initialization_boundaries_ref,'main-current-overlay-initialization-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1692,6 +1695,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-datepicker-navigation-and-forms-current-v1.json',
