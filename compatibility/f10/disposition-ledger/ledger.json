@@ -26563,12 +26563,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): measuring sticky row too early (#28393)",
       "final_disposition": "inherited",
-      "reason": "The patch measures CDK sticky columns and rows inside the coalesced style scheduler instead of before it. The package does not define StickyStyler. That measurement was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The minimum CDK peer schedules sticky row and column geometry reads in the render phase. The packed native and flex Legacy Tables delegate to that implementation. In the no-ResizeObserver path, queue public sticky updates, change row height and column width in the same turn, and verify the rendered offsets against that new geometry in Zone.js and zoneless mode. Existing observer-based measurement, refresh and cleanup controls stay in the same fixture.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26582,10 +26582,30 @@
           "table"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-table-sticky-layout-current-v3",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "fc5ea40bdc64f3ae3f680c3527069e06498bbf6071a410ba223795ed320fc5b6",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "fc5ea40bdc64f3ae3f680c3527069e06498bbf6071a410ba223795ed320fc5b6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The minimum CDK peer schedules sticky row and column geometry reads in the render phase. The packed native and flex Legacy Tables delegate to that implementation. In the no-ResizeObserver path, queue public sticky updates, change row height and column width in the same turn, and verify the rendered offsets against that new geometry in Zone.js and zoneless mode. Existing observer-based measurement, refresh and cleanup controls stay in the same fixture.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/measure-sticky-geometry-after-update-is-queued"
+        }
+      }
     },
     {
       "sha": "58d4958384a6435e14a18237f68f8547becc4c75",
@@ -48503,7 +48523,7 @@
       "files": [
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48897,7 +48917,7 @@
         "src/cdk-experimental/column-resize/resize-strategy.ts",
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -54065,7 +54085,7 @@
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -107329,7 +107349,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
       "files": [
         "src/cdk/table/sticky-styler.ts",
         "tools/public_api_guard/cdk/table.md"
@@ -107477,7 +107497,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],

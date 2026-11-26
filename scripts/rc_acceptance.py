@@ -656,6 +656,7 @@ TABLE_STICKY_LAYOUT_SHAS = frozenset({
     "8c52b6d8f14516db3873b6626902ffdf348c006a",
     "7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5",
     "8950ec3720e4220b830a591261f4579e7fea42c2",
+    "d3e8a28389dd77b865feaef0160911fd2c41f496",
 })
 
 
@@ -664,7 +665,7 @@ def validate_table_sticky_layout_outputs(snapshot, root, run_path, run, report, 
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Table sticky layout", stage="table-sticky-layout", proof_kind="main-table-sticky-layout-native",
         subject_shas=TABLE_STICKY_LAYOUT_SHAS, checker="scripts/upstream-table-sticky-layout-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v2.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
         staged_count=5, case_passed=lambda case: case.get("passed") is True,
     )
 

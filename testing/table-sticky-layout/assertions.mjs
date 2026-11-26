@@ -80,6 +80,14 @@ export function verifyTableStickyLayout(observations, nonce) {
       assert.ok(Math.abs(pixels(resized.second.cells[1].left) - observedWidth) < 0.15);
       const [first, second] = row.explicitlyResized[name].second.cells;
       assert.ok(Math.abs(pixels(second.left) - first.width) < 0.15);
+      if (observer === 'unavailable') {
+        const scheduled = row.afterScheduledMeasurement[name];
+        assert.equal(scheduled.first.rect.height, 94);
+        assert.ok(Math.abs(headerOffset(scheduled) - scheduled.first.rect.height) < 0.1);
+        const [scheduledFirst, scheduledSecond] = scheduled.second.cells;
+        assert.ok(scheduledFirst.width > first.width);
+        assert.ok(Math.abs(pixels(scheduledSecond.left) - scheduledFirst.width) < 0.15);
+      }
       const {left, right, sticky} = row.untouched[name];
       assert.deepEqual({left, right, sticky}, {left: '11px', right: '13px', sticky: false});
       assert.deepEqual(row.positioning.hidden[name], {widths: [0, 0, 0, 0], start: [], end: []});
@@ -100,6 +108,7 @@ export function verifyTableStickyLayout(observations, nonce) {
     allColumnDefinitionsChecked: true,
     resizeObservationCleanup: true,
     stickyColumnsTrackWidth: true,
+    measuresAfterTheStickyUpdateIsQueued: true,
     domMeasurementWithoutObserver: true,
     ordinaryOffsetsPreserved: true,
     hiddenSizesNotPublished: true,
@@ -128,5 +137,23 @@ export function verifyTableStickyControls(observations, nonce) {
   const changed = structuredClone(observations);
   changed[1].explicitlyResized.native.second.cells[1].left = changed[1].initial.native.second.cells[1].left;
   assert.throws(() => verifyTableStickyLayout(changed, nonce), {name: 'AssertionError'}, 'missing-fallback-refresh');
+  const scheduledReadMutations = {
+    'early-sticky-column-measurement': row => {
+      row.afterScheduledMeasurement.native.second.cells[1].left = row.explicitlyResized.native.second.cells[1].left;
+    },
+    'early-sticky-row-measurement': row => {
+      const scheduled = row.afterScheduledMeasurement.native;
+      scheduled.second.rect.top = row.explicitlyResized.native.second.rect.top;
+      for (const cell of scheduled.second.cells) {
+        cell.top = row.explicitlyResized.native.second.cells[0].top;
+      }
+    },
+  };
+  for (const [id, mutate] of Object.entries(scheduledReadMutations)) {
+    const measured = structuredClone(observations);
+    mutate(measured[1]);
+    assert.throws(() => verifyTableStickyLayout(measured, nonce), {name: 'AssertionError'}, id);
+    controls.push(id);
+  }
   return [...controls, 'missing-fallback-refresh'];
 }

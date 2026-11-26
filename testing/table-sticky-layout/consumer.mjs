@@ -184,6 +184,32 @@ async function run() {
   for (const table of tableInstances) table.updateStickyColumnStyles();
   await settle();
   const explicitlyResized=both();
+
+  let afterScheduledMeasurement = null;
+  if (observer === 'unavailable') {
+    // Queue the public sticky update before changing geometry in the same turn.
+    // In the no-observer runs, a synchronous measurement would keep the old offsets.
+    for (const table of tableInstances) {
+      table.updateStickyHeaderRowStyles();
+      table.updateStickyColumnStyles();
+    }
+    const stickyWrappers = [...document.querySelectorAll('.scroll')];
+    for (const wrapper of stickyWrappers) {
+      wrapper.style.setProperty('--a-width', '202px');
+      wrapper.style.setProperty('--first-height', '94px');
+    }
+    await settle();
+    afterScheduledMeasurement = both();
+    for (const wrapper of stickyWrappers) {
+      wrapper.style.setProperty('--a-width', host.aWidth() + 'px');
+      wrapper.style.setProperty('--first-height', host.height() + 'px');
+    }
+    for (const table of tableInstances) {
+      table.updateStickyHeaderRowStyles();
+      table.updateStickyColumnStyles();
+    }
+    await settle();
+  }
   for (const root of document.querySelectorAll('.scroll')) {
     root.scrollLeft=170;
     root.scrollTop=190;
@@ -249,7 +275,8 @@ async function run() {
   fixture.destroy();
   return {id,mode,observer,activeZone:TestBed.inject(NgZone).run(()=>NgZone.isInAngularZone()),
     plain,plainObservers,untouched,initial,initialObservers,resized,resizedObservers,explicitlyResized,
-    scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed,positioning};
+    scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed,positioning,
+    afterScheduledMeasurement};
 }
 run().then(value=>window.tableStickyObservation=value,
   error=>window.tableStickyObservation={id,mode,error:String(error.stack||error)});
