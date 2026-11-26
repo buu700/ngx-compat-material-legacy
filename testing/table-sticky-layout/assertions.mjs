@@ -105,6 +105,14 @@ export function verifyTableStickyLayout(observations, nonce) {
         assert.ok(scheduledFirst.width > first.width);
         assert.ok(Math.abs(pixels(scheduledSecond.left) - scheduledFirst.width) < 0.15);
       }
+      const phase = row.contentPhase[name];
+      assert.ok(phase.atContent.length > 0);
+      assert.equal(phase.atContent[0], phase.before);
+      assert.notEqual(phase.after, phase.before);
+      assert.ok(Math.abs(pixels(phase.after) - phase.width) < 0.15);
+      const {before:queued, ...released} = row.released[name];
+      assert.ok(queued.sticky && pixels(queued.left) > 0);
+      assert.deepEqual(released, {connected:false, left:'', sticky:false});
       const {left, right, sticky} = row.untouched[name];
       assert.deepEqual({left, right, sticky}, {left: '11px', right: '13px', sticky: false});
       assert.deepEqual(row.positioning.hidden[name], {widths: [0, 0, 0, 0], start: [], end: []});
@@ -131,6 +139,8 @@ export function verifyTableStickyLayout(observations, nonce) {
     hiddenSizesNotPublished: true,
     renderBeforeDataAssigned: true,
     waitsForContentInitializationAndSkipsMissingFooter: true,
+    publishesContentBeforeWritingStickyColumns: true,
+    cancelsQueuedStickyWritesAtDestroy: true,
   };
 }
 
@@ -150,6 +160,16 @@ export function verifyTableStickyControls(observations, nonce) {
     'rows-rendered-before-data': row => {row.initialization.flex.earlyRenderRows = 1;},
     'missing-footer-write-skipped-by-fixture': row => {row.initialization['peer-native'].missingFooterReads = 0;},
     'lost-rows-after-content-init': row => {row.initialization['peer-flex'].initialRows = [];},
+    'synchronous-sticky-write-before-content': row => {
+      row.contentPhase.native.atContent[0] = row.contentPhase.native.after;
+    },
+    'stale-sticky-offset-after-content': row => {
+      row.contentPhase.flex.after = row.contentPhase.flex.before;
+    },
+    'sticky-write-after-destroy': row => {
+      row.released['peer-native'].left = '0px';
+      row.released['peer-native'].sticky = true;
+    },
   };
   const controls = Object.entries(mutations).map(([id, mutate]) => {
     const changed = structuredClone(observations);

@@ -319,6 +319,29 @@ async function run() {
     }
     await settle();
   }
+  const queuedLayout = tables.map((table, index) => {
+    const node = table.nativeElement;
+    const indexCss = () => node.querySelector('.second [data-column="b"]').style.left;
+    return {node, instance:tableInstances[index], indexCss};
+  });
+  const beforeContent = Object.fromEntries(queuedLayout.map(({node,indexCss}) => [node.dataset.tableLayout,indexCss()]));
+  const atContent = {};
+  const contentSubscriptions = queuedLayout.map(({node,instance,indexCss}) =>
+    instance.contentChanged.subscribe(() => {
+      const current = atContent[node.dataset.tableLayout] ??= [];
+      current.push(indexCss());
+    }));
+  host.aWidth.set(180);
+  host.rows.set([...host.rows(), 'appended']);
+  await settle();
+  await tick();
+  for (const subscription of contentSubscriptions) subscription.unsubscribe();
+  const contentPhase = Object.fromEntries(queuedLayout.map(({node,indexCss}) => [
+    node.dataset.tableLayout, {
+      before:beforeContent[node.dataset.tableLayout], atContent:atContent[node.dataset.tableLayout],
+      after:indexCss(), width:node.querySelector('.second [data-column="a"]').getBoundingClientRect().width,
+    },
+  ]));
   for (const root of document.querySelectorAll('.scroll')) {
     root.scrollLeft=170;
     root.scrollTop=190;
@@ -348,9 +371,21 @@ async function run() {
   host.sticky.set(false);
   await settle();
   const unstuck=both();
+  host.sticky.set(true);
+  await settle();
+  const detachedCells = queuedLayout.map(({node,instance}) => {
+    const cell = node.querySelector('.last [data-column="b"]');
+    const before = {left:cell.style.left, sticky:rect(cell).sticky};
+    instance.updateStickyColumnStyles();
+    cell.style.removeProperty('left');
+    cell.classList.remove('mat-table-sticky', 'cdk-table-sticky');
+    return {node, cell, before};
+  });
   host.live.set(false);
   await settle();
   const destroyed={tableCount:document.querySelectorAll('[data-table-layout]').length,observers:observers()};
+  const released = Object.fromEntries(detachedCells.map(({node,cell,before}) =>
+    [node.dataset.tableLayout,{before, connected:cell.isConnected, left:cell.style.left, sticky:rect(cell).sticky}]));
 
   positioningUpdates.clear();
   fixture.nativeElement.style.display = 'none';
@@ -386,7 +421,7 @@ async function run() {
   return {id,mode,observer,activeZone:TestBed.inject(NgZone).run(()=>NgZone.isInAngularZone()),
     plain,plainObservers,untouched,initial,initialObservers,resized,resizedObservers,explicitlyResized,
     scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed,positioning,
-    afterScheduledMeasurement, initialization};
+    afterScheduledMeasurement, initialization, contentPhase, released};
 }
 run().then(value=>window.tableStickyObservation=value,
   error=>window.tableStickyObservation={id,mode,error:String(error.stack||error)});
