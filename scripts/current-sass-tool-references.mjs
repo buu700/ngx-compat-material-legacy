@@ -626,6 +626,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'183f74dd7696b5614c0dd854d28a9b87bf452fae7fd024fc41f37a49749fa1c1',bytes:1532};
   const currentListboxTabIndexRef={path:'compatibility/rc/main-current-listbox-tabindex-source-v1.json',
    sha256:'97302c2e2d53a49c33c8e30771b5bd48473374f94d8e2c3e18c4227552b6c6a0',bytes:6506};
+  const currentInputInheritedRef={path:'compatibility/rc/main-current-input-inherited-source-v1.json',
+   sha256:'0931c393718d2dcc1f5685cf0f550420a266186e674fe3feac2718e116e68069',bytes:6627};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1613,6 +1615,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentOverlayMeasurementsRef,'main Overlay inline positioning and zoom scroll blocking evidence',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v29.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentTreeAndTypeaheadRef,'main-current-tree-and-typeahead-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-tree-and-typeahead-review-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentListboxTabIndexRef,'main Listbox and key-manager native evidence',[['scripts/key-manager-native-run.mjs','testing/key-manager-inherited/assertions.mjs','testing/key-manager-inherited/consumer.mjs'],['scripts/key-manager-native-run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-key-manager-signals-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v30.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
+   [currentInputInheritedRef,'main inherited Input native evidence',[['scripts/input-inherited-native-run.mjs','testing/input-inherited/assertions.mjs','testing/input-inherited/consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-input-inherited-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py','scripts/upstream-individual-evidence-scope.mjs','scripts/upstream-inherited-execution-evidence.mjs','scripts/upstream-input-inherited-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v31.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1626,6 +1629,12 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-tree-and-typeahead-review-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json',
+   'scripts/input-inherited-native-run.mjs',
+   'testing/input-inherited/assertions.mjs',
+   'testing/input-inherited/consumer.mjs',
+   'compatibility/f10/disposition-ledger/evidence/main-input-inherited-current-v1.json',
+   'scripts/upstream-input-inherited-evidence.mjs',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v31.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v30.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json',
