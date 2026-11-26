@@ -649,6 +649,8 @@ class CurrentSassToolReferences:
                 sha256='a234d141e21e070d9008a9f5edb1a23d09bb233c79f0d62ae3d3ad7d2c38735d', bytes=1558)
             current_standalone_and_outline_boundaries_ref = dict(path='compatibility/rc/main-current-standalone-and-outline-boundaries-ledger-source-v1.json',
                 sha256='5a4c06dc12053b507e6184c4f0cc4e6b79e335146f0ddcaf816abb16be49ef61', bytes=1586)
+            current_table_fixed_layout_ref = dict(path='compatibility/rc/main-current-table-fixed-layout-ledger-source-v1.json',
+                sha256='1decc8563b6bd5d4566ec20340742a5726f990b0f6c4ed3c4d4dad41da367d19', bytes=1550)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1621,6 +1623,7 @@ class CurrentSassToolReferences:
                 (current_overlay_popover_direct_insertion_ref,'main cross-document overlay nodes and direct popover insertion',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v23.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_peer_factory_boundaries_ref,'main-current-peer-factory-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-factory-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_standalone_and_outline_boundaries_ref,'main-current-standalone-and-outline-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_table_fixed_layout_ref,'main-current-table-fixed-layout-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1632,6 +1635,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-peer-factory-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json',
