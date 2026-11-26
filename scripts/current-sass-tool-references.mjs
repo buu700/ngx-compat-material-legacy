@@ -630,6 +630,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'0931c393718d2dcc1f5685cf0f550420a266186e674fe3feac2718e116e68069',bytes:6627};
   const currentAuditProofBindingsRef={path:'compatibility/rc/main-current-audit-proof-bindings-source-v1.json',
    sha256:'5ad492c4ee66638898cc7abc6fe74824e008b016a521d253e39dd6783a06f3dc',bytes:2928};
+  const currentInheritedFixtureInventoryRef={path:'compatibility/rc/main-current-inherited-fixture-inventory-owner-v1.json',
+   sha256:'b89fe1810c91c936a972f2dce223a2056ffcab7d95c3d032f1d15753b16004ea',bytes:1239};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1619,6 +1621,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentListboxTabIndexRef,'main Listbox and key-manager native evidence',[['scripts/key-manager-native-run.mjs','testing/key-manager-inherited/assertions.mjs','testing/key-manager-inherited/consumer.mjs'],['scripts/key-manager-native-run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-key-manager-signals-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v30.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentInputInheritedRef,'main inherited Input native evidence',[['scripts/input-inherited-native-run.mjs','testing/input-inherited/assertions.mjs','testing/input-inherited/consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-input-inherited-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','scripts/check-upstream-audit-disposition.mjs','scripts/rc_acceptance.py','scripts/upstream-individual-evidence-scope.mjs','scripts/upstream-inherited-execution-evidence.mjs','scripts/upstream-input-inherited-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v31.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentAuditProofBindingsRef,'main exact audit proof registry and source bindings',[['compatibility/f10/disposition-ledger/evidence/main-current-audit-proof-bindings-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/window-table-ssr-inherited-scope-main-v2.json','scripts/upstream-individual-evidence-scope.mjs','scripts/upstream-window-ssr-evidence.mjs']]],
+   [currentInheritedFixtureInventoryRef,'main inventory owner for current Input and Datepicker fixtures',
+    [['scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1973,7 +1977,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
     dialogConsolidationRef,historicalInventoryRef,overlayInventoryOwnerRef,portalInventoryOwnerRef,
     tableCellRoleInventoryOwnerRef,keyManagerSignalsOwnerRef,focusTrapsOwnerRef,datepickerTreeOwnerRef,tableStickyLayoutOwnerRef,datepickerTouchStylesOwnerRef,peerInteractiveStyleOwnerRef,
     dialogInertFocusOwnerRef,inertSassInventoryRef,overlayLifecycleInventoryRef,retainedBuildFrameReadersRef,
-    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef,liveAuditOwnerRef,currentSortInventoryRef].includes(ref)){
+    sassDialogAuthoredReadersRef,peerCollectionsInventoryRef,selectModalSourceRef,selectModalRosterOwnerRef,retainedRosterOwnerRef,selectSassGateOwnerRef,datepickerAccessibilityOwnerRef,liveAuditOwnerRef,currentSortInventoryRef,
+    currentInheritedFixtureInventoryRef].includes(ref)){
     assert.match(packet.inventory_js_entrypoint_sha256,/^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(packet.inventory_bound_inputs));
     formInventoryOwner={sha256:packet.inventory_js_entrypoint_sha256,bound:packet.inventory_bound_inputs};
