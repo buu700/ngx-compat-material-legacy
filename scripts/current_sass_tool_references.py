@@ -555,6 +555,8 @@ class CurrentSassToolReferences:
                 sha256='f2215c9d487c625f6dbba9c6f3b209b3a2976b960d65a21b4500bb6eb7969a68', bytes=1605)
             current_content_observer_audit_reader_ref = dict(path='compatibility/rc/main-current-content-observer-audit-reader-ledger-source-v1.json',
                 sha256='263634dc84d1559c9e766a1bb312b2e6388aaf55e2b26c65f79e33d14e9e4631', bytes=1562)
+            current_runtime_audit_reader_ref = dict(path='compatibility/rc/main-current-runtime-audit-reader-ledger-source-v1.json',
+                sha256='dc2a1ccbff7fb09b023b2ba2d9461022cc0e7a35859cfe7fc03dcefc3c935f0e', bytes=1567)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1480,6 +1482,7 @@ class CurrentSassToolReferences:
                 (current_autocomplete_select_fixture_ref,'main current Autocomplete and Select fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-and-select-fixture-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_input_chip_tooltip_accordion_ref,'main current retained input, chip, tooltip, slider and Accordion source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-input-chip-tooltip-and-accordion-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_content_observer_audit_reader_ref,'main current Content Observer audit reader source review',[['compatibility/f10/disposition-ledger/evidence/main-current-content-observer-sort-checker-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_runtime_audit_reader_ref,'main current registered runtime proof reader references',[['compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1491,6 +1494,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-content-observer-sort-checker-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-input-chip-tooltip-and-accordion-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-and-select-fixture-boundaries-v1.json',
