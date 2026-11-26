@@ -478,6 +478,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'e6d3399b5dbc3d334b0fb91e670a2c411ff0fcef57940fea676f2f4e7af5fd3e',bytes:1568};
   const currentHistoricalFixtureV2Ref={path:'compatibility/rc/main-current-historical-fixture-v2-ledger-source.json',
    sha256:'ca3c6040c58f981e4ce936f2fad2fdc65427696eaa151b0c85954a65d129c7f7',bytes:1563};
+  const currentAutocompleteSelectFixtureRef={path:'compatibility/rc/main-current-autocomplete-select-fixture-source-v1.json',
+   sha256:'15d1018c7a56e6ac1cc277c9c41f7621b13b11ae4402c300540bab37c5a4eeb0',bytes:1581};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1391,6 +1393,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentPeerAsyncBoundaryRef,'main current mixed peer fixture and overlay boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-async-and-overlay-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentMixedFixtureBoundaryRef,'main current retained mixed component fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-mixed-fixture-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentHistoricalFixtureV2Ref,'main current historical fixture semantics and case roster reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-decisions-v2.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentAutocompleteSelectFixtureRef,'main current Autocomplete and Select fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-and-select-fixture-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1402,6 +1405,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-and-select-fixture-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-decisions-v2.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-retained-mixed-fixture-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-peer-async-and-overlay-boundaries-v1.json',
