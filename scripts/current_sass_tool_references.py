@@ -659,6 +659,8 @@ class CurrentSassToolReferences:
                 sha256='700f6b60f02ec503dc4d45bcb19d258f73ab69d63e60687b5aa9b2cc8af75de1', bytes=5355)
             current_datepicker_and_motion_boundaries_ref = dict(path='compatibility/rc/main-current-datepicker-and-motion-boundaries-ledger-source-v1.json',
                 sha256='563df0a4c2d108b08ecf5dfafa404592d9b98d98200d98befd5978bc4ddbef83', bytes=1579)
+            current_peer_service_provider_ref = dict(path='compatibility/rc/main-current-peer-service-provider-ledger-source-v1.json',
+                sha256='7797f59a794fc7e6e685b8c6965034af308e4d3a3282e4fc5688888168b7a638', bytes=1559)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1636,6 +1638,7 @@ class CurrentSassToolReferences:
                 (current_table_virtual_assembly_ref,'main-current-table-virtual-assembly-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_table_sticky_render_phase_ref,'main Table sticky render ordering and teardown',[['testing/table-sticky-layout/assertions.mjs','testing/table-sticky-layout/consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-table-sticky-layout-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v24.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_datepicker_and_motion_boundaries_ref,'main-current-datepicker-and-motion-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_peer_service_provider_ref,'main-current-peer-service-provider-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1647,6 +1650,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json',
