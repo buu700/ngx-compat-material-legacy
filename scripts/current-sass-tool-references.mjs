@@ -512,6 +512,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'cd859d8d285cff673434e8b23fbcb24652d63869f63585e66617ef3626d44d86',bytes:1572};
   const currentEmptyFocusRootRef={path:'compatibility/rc/main-empty-focus-root-coordinator-source-v1.json',
    sha256:'a0d23c15c1eaf235f3826df59da97406cef2766c691d7e3cccd4859d31c442dd',bytes:5129};
+  const currentBuildAndModernChipRef={path:'compatibility/rc/main-current-build-and-modern-chip-ledger-source-v1.json',
+   sha256:'b049107a0bd8ad9b2d1a7d153bcdee9d12e6a937aa1aafce70772e8289db5ffb',bytes:1563};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1442,6 +1444,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentSmallTypedAndStyleRef,'main current enum tab slider and hidden style source review',[['compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentFormDescriptionsAndModalRef,'main current external form descriptions and modal source review',[['compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentEmptyFocusRootRef,'main empty focus-trap root browser and acceptance source review',[['compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-focus-traps-evidence.mjs','testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v15.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
+   [currentBuildAndModernChipRef,'main current build modern Chips and typed lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1453,6 +1456,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v15.json',
