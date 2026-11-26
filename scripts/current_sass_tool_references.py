@@ -597,6 +597,8 @@ class CurrentSassToolReferences:
                 sha256='897d78050b3a6e7b9e89c8d78865e3beb3db754f49dae6d01aab99ed6e54ad08', bytes=1554)
             current_owned_lifecycle_and_attributes_ref = dict(path='compatibility/rc/main-current-owned-lifecycle-and-attributes-ledger-source-v1.json',
                 sha256='1804cc1505c04123306b192de127cf0effc7d8fd938261d49d8f49f5a5934ced', bytes=1586)
+            current_tab_and_menu_lifecycle_ref = dict(path='compatibility/rc/main-current-tab-and-menu-lifecycle-ledger-source-v1.json',
+                sha256='36bf63ad164a960cd579948afae51c9896fd68bf93b6626296db288836e0d05e', bytes=1567)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1543,6 +1545,7 @@ class CurrentSassToolReferences:
                 (current_table_virtual_scroll_ref,'main current legacy Table virtual-scroll source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-scroll-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_table_viewport_opt_out_ref,'main current legacy Table viewport opt-out source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_owned_lifecycle_and_attributes_ref,'main current retained component lifecycle and attributes source review',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_tab_and_menu_lifecycle_ref,'main current retained Tabs and Menu lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1554,6 +1557,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-scroll-scope-v1.json',

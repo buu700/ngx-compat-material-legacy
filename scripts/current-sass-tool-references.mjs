@@ -526,6 +526,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'897d78050b3a6e7b9e89c8d78865e3beb3db754f49dae6d01aab99ed6e54ad08',bytes:1554};
   const currentOwnedLifecycleAndAttributesRef={path:'compatibility/rc/main-current-owned-lifecycle-and-attributes-ledger-source-v1.json',
    sha256:'1804cc1505c04123306b192de127cf0effc7d8fd938261d49d8f49f5a5934ced',bytes:1586};
+  const currentTabAndMenuLifecycleRef={path:'compatibility/rc/main-current-tab-and-menu-lifecycle-ledger-source-v1.json',
+   sha256:'36bf63ad164a960cd579948afae51c9896fd68bf93b6626296db288836e0d05e',bytes:1567};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1463,6 +1465,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentTableVirtualScrollRef,'main current legacy Table virtual-scroll source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-scroll-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTableViewportOptOutRef,'main current legacy Table viewport opt-out source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOwnedLifecycleAndAttributesRef,'main current retained component lifecycle and attributes source review',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentTabAndMenuLifecycleRef,'main current retained Tabs and Menu lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1474,6 +1477,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-scroll-scope-v1.json',
