@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current owned forms, portal and Select boundary decisions",
+  "status": "reviewed",
+  "source_checkpoint": "2138eed1ee555c7eb0a4e205597f6d63a1dec42d",
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "aa17c2d128c6a2e6a9a5b4b0f943b7b792ac5bea",
+      "subject": "fix(multiple): remove workarounds for formControl directive (#29296)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The Autocomplete ControlValueAccessor already updates the native disabled property directly, and the legacy Chips list owns selection setup and checks form state without subscribing to control events. Keep the owned Radio notification after its touch callback because it refreshes a consuming OnPush view, as covered by the retained Radio regression. The modern MatChipGrid declaration is supplied by the peer.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+          "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+          "bytes": 43286
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+          "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+          "bytes": 26446
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+          "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+          "bytes": 21822
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+          "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+          "bytes": 54742
+        }
+      ],
+      "diff_sha256": "e42998cacfd885c61464c8d254d6467c2b50d766fb9d90649914fdbae29014a7",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete-trigger.ts b/src/material/autocomplete/autocomplete-trigger.ts\nindex 45211bb28e19dfc29bf0223794a46116781f6842..2652fb99a3db4abf2fe6c8bb1dd69a14e2f58995 100644\n--- a/src/material/autocomplete/autocomplete-trigger.ts\n+++ b/src/material/autocomplete/autocomplete-trigger.ts\n@@ -462,7 +462,6 @@ export class MatAutocompleteTrigger\n   // Implemented as part of ControlValueAccessor.\n   setDisabledState(isDisabled: boolean) {\n     this._element.nativeElement.disabled = isDisabled;\n-    this._changeDetectorRef.markForCheck();\n   }\n \n   _handleKeydown(event: KeyboardEvent): void {\ndiff --git a/src/material/chips/chip-grid.ts b/src/material/chips/chip-grid.ts\nindex 32e9cb47d8e8553b2f3302cfa914d2ae12e62144..d28ea15f5b662053b970e610e4ddd742d0642f84 100644\n--- a/src/material/chips/chip-grid.ts\n+++ b/src/material/chips/chip-grid.ts\n@@ -21,7 +21,6 @@ import {\n   EventEmitter,\n   Input,\n   OnDestroy,\n-  OnInit,\n   Optional,\n   Output,\n   QueryList,\n@@ -91,8 +90,7 @@ export class MatChipGrid\n     ControlValueAccessor,\n     DoCheck,\n     MatFormFieldControl<any>,\n-    OnDestroy,\n-    OnInit\n+    OnDestroy\n {\n   /**\n    * Implemented as part of MatFormFieldControl.\n@@ -280,14 +278,6 @@ export class MatChipGrid\n     );\n   }\n \n-  ngOnInit() {\n-    if (this.ngControl) {\n-      this.ngControl.control?.events.pipe(takeUntil(this._destroyed)).subscribe(() => {\n-        this._changeDetectorRef.markForCheck();\n-      });\n-    }\n-  }\n-\n   ngAfterContentInit() {\n     this.chipBlurChanges.pipe(takeUntil(this._destroyed)).subscribe(() => {\n       this._blur();\ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex e163988bfdbf51eaf6848919794f7dbbc09941f3..7108df39715825b9446e4d2a4216ed76a6d1718f 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -275,7 +275,6 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n   _touch() {\n     if (this.onTouched) {\n       this.onTouched();\n-      this._changeDetector.markForCheck();\n     }\n   }\n \ndiff --git a/tools/public_api_guard/material/chips.md b/tools/public_api_guard/material/chips.md\nindex 2df6784c6b247f7ce45365c19a6ed7ee68c89b3e..3eb9bba7f2cb5a8ab2a40166423e5aa2bf5e3e7c 100644\n--- a/tools/public_api_guard/material/chips.md\n+++ b/tools/public_api_guard/material/chips.md\n@@ -172,7 +172,7 @@ export interface MatChipEvent {\n }\n \n // @public\n-export class MatChipGrid extends MatChipSet implements AfterContentInit, AfterViewInit, ControlValueAccessor, DoCheck, MatFormFieldControl<any>, OnDestroy, OnInit {\n+export class MatChipGrid extends MatChipSet implements AfterContentInit, AfterViewInit, ControlValueAccessor, DoCheck, MatFormFieldControl<any>, OnDestroy {\n     constructor(elementRef: ElementRef, changeDetectorRef: ChangeDetectorRef, dir: Directionality, parentForm: NgForm, parentFormGroup: FormGroupDirective, defaultErrorStateMatcher: ErrorStateMatcher, ngControl: NgControl);\n     protected _allowFocusEscape(): void;\n     _blur(): void;\n@@ -211,8 +211,6 @@ export class MatChipGrid extends MatChipSet implements AfterContentInit, AfterVi\n     ngDoCheck(): void;\n     // (undocumented)\n     ngOnDestroy(): void;\n-    // (undocumented)\n-    ngOnInit(): void;\n     _onChange: (value: any) => void;\n     onContainerClick(event: MouseEvent): void;\n     _onTouched: () => void;\n",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete-trigger.ts",
+        "src/material/chips/chip-grid.ts",
+        "src/material/radio/radio.ts",
+        "tools/public_api_guard/material/chips.md"
+      ],
+      "previous_ledger_entry": {
+        "sha": "aa17c2d128c6a2e6a9a5b4b0f943b7b792ac5bea",
+        "bucket": "behavior-semantic",
+        "subject": "fix(multiple): remove workarounds for formControl directive (#29296)",
+        "final_disposition": "already-adapted",
+        "reason": "The patch removes the form-control change-detection workarounds from autocomplete, radio, and chip grid. The owned controls already omit those marks and the control-events subscription. Nothing was changed.",
+        "read_note_disposition": "already-present",
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "The owned controls already omit those marks and the control-events subscription",
+        "files": [
+          "src/material/autocomplete/autocomplete-trigger.ts",
+          "src/material/chips/chip-grid.ts",
+          "src/material/radio/radio.ts"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "tagged_radio": {
+        "tag": "80789dcc95e82e515f1e290f84ec3357db87fe17",
+        "path": "src/material/radio/radio.ts",
+        "sha256": "2edede20c57b9fdb044a5105850383664907f648c41f8120fe8f15ce6b9210fd",
+        "bytes": 23603
+      }
+    },
+    {
+      "sha": "be342289c2cc720af31edf1ce98eee08e2bf9235",
+      "subject": "fix(multiple): remove final references to ComponentFactoryResolver (#29832)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The public CDK Overlay, Dialog, and portal types supply the peer constructors and declarations. Owned Dialog supplies the container and injector through public CDK Dialog, and its config extends the public Material config. Owned Menu uses the resolver-free DomPortalOutlet, and the legacy Tabs portal constructs the public CdkPortalOutlet in the caller dependency context. These call sites already meet the resolver-free boundary.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+          "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+          "bytes": 1780
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+          "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+          "bytes": 8226
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+          "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+          "bytes": 3207
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-portal-construction-context.ts",
+          "sha256": "6e2047cb3efe6a8a26db692928c0f9f97d4cbc5fb701ae275ee23ad3850221d2",
+          "bytes": 1468
+        }
+      ],
+      "diff_sha256": "c47340f950a8a6c96f1a0bcc0143cbf23a138a1b9b117daeff1a5cab89f2dd41",
+      "diff": "diff --git a/src/cdk/dialog/dialog-config.ts b/src/cdk/dialog/dialog-config.ts\nindex 990e61fe2a01c68161c2cf538cd71c8ae14bdbfe..ff63a19068a4d9ab34039ebeb6e3febc8f3822c8 100644\n--- a/src/cdk/dialog/dialog-config.ts\n+++ b/src/cdk/dialog/dialog-config.ts\n@@ -6,13 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {\n-  ViewContainerRef,\n-  ComponentFactoryResolver,\n-  Injector,\n-  StaticProvider,\n-  Type,\n-} from '@angular/core';\n+import {ViewContainerRef, Injector, StaticProvider, Type} from '@angular/core';\n import {Direction} from '@angular/cdk/bidi';\n import {PositionStrategy, ScrollStrategy} from '@angular/cdk/overlay';\n import {BasePortalOutlet} from '@angular/cdk/portal';\n@@ -140,8 +134,12 @@ export class DialogConfig<D = unknown, R = unknown, C extends BasePortalOutlet =\n    */\n   closeOnOverlayDetachments?: boolean = true;\n \n-  /** Alternate `ComponentFactoryResolver` to use when resolving the associated component. */\n-  componentFactoryResolver?: ComponentFactoryResolver;\n+  /**\n+   * Alternate `ComponentFactoryResolver` to use when resolving the associated component.\n+   * @deprecated No longer used. Will be removed.\n+   * @breaking-change 20.0.0\n+   */\n+  componentFactoryResolver?: unknown;\n \n   /**\n    * Providers that will be exposed to the contents of the dialog. Can also\ndiff --git a/src/cdk/dialog/dialog.ts b/src/cdk/dialog/dialog.ts\nindex 79eab95a58d2f8d79cbd610a423cc8f9056dec15..468e0f81a76ffe21a81ae0c556f2d58961280a04 100644\n--- a/src/cdk/dialog/dialog.ts\n+++ b/src/cdk/dialog/dialog.ts\n@@ -240,7 +240,6 @@ export class Dialog implements OnDestroy {\n       containerType,\n       config.viewContainerRef,\n       Injector.create({parent: userInjector || this._injector, providers}),\n-      config.componentFactoryResolver,\n     );\n     const containerRef = overlay.attach(containerPortal);\n \n@@ -280,12 +279,7 @@ export class Dialog implements OnDestroy {\n     } else {\n       const injector = this._createInjector(config, dialogRef, dialogContainer, this._injector);\n       const contentRef = dialogContainer.attachComponentPortal<C>(\n-        new ComponentPortal(\n-          componentOrTemplateRef,\n-          config.viewContainerRef,\n-          injector,\n-          config.componentFactoryResolver,\n-        ),\n+        new ComponentPortal(componentOrTemplateRef, config.viewContainerRef, injector),\n       );\n       (dialogRef as {componentRef: ComponentRef<C>}).componentRef = contentRef;\n       (dialogRef as {componentInstance: C}).componentInstance = contentRef.instance;\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex d6a97652a888e4e4861586008de9f8b0647b1db4..35cf6c7b18fd5205d328b5f7e56eaa993e17860a 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -11,7 +11,6 @@ import {DomPortalOutlet} from '@angular/cdk/portal';\n import {DOCUMENT, Location} from '@angular/common';\n import {\n   ApplicationRef,\n-  ComponentFactoryResolver,\n   Injectable,\n   Injector,\n   NgZone,\n@@ -31,9 +30,6 @@ import {ScrollStrategyOptions} from './scroll/index';\n /** Next overlay unique ID. */\n let nextUniqueId = 0;\n \n-// Note that Overlay is *not* scoped to the app root because of the ComponentFactoryResolver\n-// which needs to be different depending on where OverlayModule is imported.\n-\n /**\n  * Service to create Overlays. Overlays are dynamically added pieces of floating UI, meant to be\n  * used as a low-level building block for other components. Dialogs, tooltips, menus,\n@@ -46,7 +42,6 @@ let nextUniqueId = 0;\n export class Overlay {\n   scrollStrategies = inject(ScrollStrategyOptions);\n   private _overlayContainer = inject(OverlayContainer);\n-  private _componentFactoryResolver = inject(ComponentFactoryResolver);\n   private _positionBuilder = inject(OverlayPositionBuilder);\n   private _keyboardDispatcher = inject(OverlayKeyboardDispatcher);\n   private _injector = inject(Injector);\n@@ -141,12 +136,6 @@ export class Overlay {\n       this._appRef = this._injector.get<ApplicationRef>(ApplicationRef);\n     }\n \n-    return new DomPortalOutlet(\n-      pane,\n-      this._componentFactoryResolver,\n-      this._appRef,\n-      this._injector,\n-      this._document,\n-    );\n+    return new DomPortalOutlet(pane, null, this._appRef, this._injector, this._document);\n   }\n }\ndiff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex 66526c915ee48ac8287fa3d47cbd3b27573afb10..17b19580bbeea4e72bc641e761b90fc3fecd1549 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -25,7 +25,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n \n   /**\n    * @param outletElement Element into which the content is projected.\n-   * @param _componentFactoryResolver Used to resolve the component factory.\n+   * @param _unusedComponentFactoryResolver Used to resolve the component factory.\n    *   Only required when attaching component portals.\n    * @param _appRef Reference to the application. Only used in component portals when there\n    *   is no `ViewContainerRef` available.\n@@ -41,7 +41,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n      * @deprecated No longer in use. To be removed.\n      * @breaking-change 18.0.0\n      */\n-    _componentFactoryResolver?: any,\n+    _unusedComponentFactoryResolver?: any,\n     private _appRef?: ApplicationRef,\n     private _defaultInjector?: Injector,\n \ndiff --git a/src/material/dialog/dialog-config.ts b/src/material/dialog/dialog-config.ts\nindex f1040cf7a51d58755fc5b1b77a8b53982a09ea30..3f50db03278ed8d8ac8fe81bd44f00b8d69c4d30 100644\n--- a/src/material/dialog/dialog-config.ts\n+++ b/src/material/dialog/dialog-config.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {ViewContainerRef, ComponentFactoryResolver, Injector} from '@angular/core';\n+import {ViewContainerRef, Injector} from '@angular/core';\n import {Direction} from '@angular/cdk/bidi';\n import {ScrollStrategy} from '@angular/cdk/overlay';\n import {_defaultParams} from './dialog-animations';\n@@ -133,8 +133,12 @@ export class MatDialogConfig<D = any> {\n    */\n   closeOnNavigation?: boolean = true;\n \n-  /** Alternate `ComponentFactoryResolver` to use when resolving the associated component. */\n-  componentFactoryResolver?: ComponentFactoryResolver;\n+  /**\n+   * Alternate `ComponentFactoryResolver` to use when resolving the associated component.\n+   * @deprecated No longer used. Will be removed.\n+   * @breaking-change 20.0.0\n+   */\n+  componentFactoryResolver?: unknown;\n \n   /**\n    * Duration of the enter animation in ms.\ndiff --git a/src/material/menu/menu-content.ts b/src/material/menu/menu-content.ts\nindex 68cd34e7ef6438253a95327860a63555564a3507..3ab18e5e3eeea062af23febadcd053eb2fbf45e1 100644\n--- a/src/material/menu/menu-content.ts\n+++ b/src/material/menu/menu-content.ts\n@@ -11,7 +11,6 @@ import {DOCUMENT} from '@angular/common';\n import {\n   ApplicationRef,\n   ChangeDetectorRef,\n-  ComponentFactoryResolver,\n   Directive,\n   InjectionToken,\n   Injector,\n@@ -37,7 +36,6 @@ export const MAT_MENU_CONTENT = new InjectionToken<MatMenuContent>('MatMenuConte\n })\n export class MatMenuContent implements OnDestroy {\n   private _template = inject<TemplateRef<any>>(TemplateRef);\n-  private _componentFactoryResolver = inject(ComponentFactoryResolver);\n   private _appRef = inject(ApplicationRef);\n   private _injector = inject(Injector);\n   private _viewContainerRef = inject(ViewContainerRef);\n@@ -68,7 +66,7 @@ export class MatMenuContent implements OnDestroy {\n     if (!this._outlet) {\n       this._outlet = new DomPortalOutlet(\n         this._document.createElement('div'),\n-        this._componentFactoryResolver,\n+        null,\n         this._appRef,\n         this._injector,\n       );\ndiff --git a/src/material/tabs/tab-body.ts b/src/material/tabs/tab-body.ts\nindex bff74ed699c234dece5203006666c56e06a140c0..74e21143f0d8c17b6ccb91433fa15b9c118b1fed 100644\n--- a/src/material/tabs/tab-body.ts\n+++ b/src/material/tabs/tab-body.ts\n@@ -10,12 +10,10 @@ import {AnimationEvent} from '@angular/animations';\n import {Direction, Directionality} from '@angular/cdk/bidi';\n import {CdkPortalOutlet, TemplatePortal} from '@angular/cdk/portal';\n import {CdkScrollable} from '@angular/cdk/scrolling';\n-import {DOCUMENT} from '@angular/common';\n import {\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n   Component,\n-  ComponentFactoryResolver,\n   Directive,\n   ElementRef,\n   EventEmitter,\n@@ -24,7 +22,6 @@ import {\n   OnInit,\n   Output,\n   ViewChild,\n-  ViewContainerRef,\n   ViewEncapsulation,\n   inject,\n } from '@angular/core';\n@@ -51,11 +48,7 @@ export class MatTabBodyPortal extends CdkPortalOutlet implements OnInit, OnDestr\n   constructor(...args: unknown[]);\n \n   constructor() {\n-    const componentFactoryResolver = inject(ComponentFactoryResolver);\n-    const viewContainerRef = inject(ViewContainerRef);\n-    const _document = inject(DOCUMENT);\n-\n-    super(componentFactoryResolver, viewContainerRef, _document);\n+    super();\n   }\n \n   /** Set initial visibility or set up subscription for changing visibility. */\ndiff --git a/tools/public_api_guard/cdk/dialog.md b/tools/public_api_guard/cdk/dialog.md\nindex f978cf8aba8e9c35e681e9b8b2707b11b62fefe7..1362279e8751b784f73c622dd4ef9e09d37bc607 100644\n--- a/tools/public_api_guard/cdk/dialog.md\n+++ b/tools/public_api_guard/cdk/dialog.md\n@@ -7,7 +7,6 @@\n import { BasePortalOutlet } from '@angular/cdk/portal';\n import { CdkPortalOutlet } from '@angular/cdk/portal';\n import { ChangeDetectorRef } from '@angular/core';\n-import { ComponentFactoryResolver } from '@angular/core';\n import { ComponentPortal } from '@angular/cdk/portal';\n import { ComponentRef } from '@angular/core';\n import { ComponentType } from '@angular/cdk/overlay';\n@@ -134,7 +133,8 @@ export class DialogConfig<D = unknown, R = unknown, C extends BasePortalOutlet =\n     closeOnDestroy?: boolean;\n     closeOnNavigation?: boolean;\n     closeOnOverlayDetachments?: boolean;\n-    componentFactoryResolver?: ComponentFactoryResolver;\n+    // @deprecated\n+    componentFactoryResolver?: unknown;\n     container?: Type<C> | {\n         type: Type<C>;\n         providers: (config: DialogConfig<D, R, C>) => StaticProvider[];\ndiff --git a/tools/public_api_guard/cdk/portal.md b/tools/public_api_guard/cdk/portal.md\nindex 6430a782d8345e423c3b50a1c7863bdd208d6cd6..11ed1ded0d1d7fb3f901803c7e722d05cb83f5d3 100644\n--- a/tools/public_api_guard/cdk/portal.md\n+++ b/tools/public_api_guard/cdk/portal.md\n@@ -106,7 +106,7 @@ export class DomPortalHost extends DomPortalOutlet {\n export class DomPortalOutlet extends BasePortalOutlet {\n     constructor(\n     outletElement: Element,\n-    _componentFactoryResolver?: any, _appRef?: ApplicationRef | undefined, _defaultInjector?: Injector | undefined,\n+    _unusedComponentFactoryResolver?: any, _appRef?: ApplicationRef | undefined, _defaultInjector?: Injector | undefined,\n     _document?: any);\n     attachComponentPortal<T>(portal: ComponentPortal<T>): ComponentRef<T>;\n     // @deprecated\ndiff --git a/tools/public_api_guard/material/dialog.md b/tools/public_api_guard/material/dialog.md\nindex 4fa7693bb0e7dd75302c87a866e9aaea55154be1..5fd4061cfdb6c41d7c4af9f051117cf5810c3961 100644\n--- a/tools/public_api_guard/material/dialog.md\n+++ b/tools/public_api_guard/material/dialog.md\n@@ -6,7 +6,6 @@\n \n import { AnimationTriggerMetadata } from '@angular/animations';\n import { CdkDialogContainer } from '@angular/cdk/dialog';\n-import { ComponentFactoryResolver } from '@angular/core';\n import { ComponentPortal } from '@angular/cdk/portal';\n import { ComponentRef } from '@angular/core';\n import { ComponentType } from '@angular/cdk/overlay';\n@@ -151,7 +150,8 @@ export class MatDialogConfig<D = any> {\n     autoFocus?: AutoFocusTarget | string | boolean;\n     backdropClass?: string | string[];\n     closeOnNavigation?: boolean;\n-    componentFactoryResolver?: ComponentFactoryResolver;\n+    // @deprecated\n+    componentFactoryResolver?: unknown;\n     data?: D | null;\n     delayFocusTrap?: boolean;\n     direction?: Direction;\n",
+      "complete_original_paths": [
+        "src/cdk/dialog/dialog-config.ts",
+        "src/cdk/dialog/dialog.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/portal/dom-portal-outlet.ts",
+        "src/material/dialog/dialog-config.ts",
+        "src/material/menu/menu-content.ts",
+        "src/material/tabs/tab-body.ts",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/cdk/portal.md",
+        "tools/public_api_guard/material/dialog.md"
+      ],
+      "previous_ledger_entry": {
+        "sha": "be342289c2cc720af31edf1ce98eee08e2bf9235",
+        "bucket": "behavior-semantic",
+        "subject": "fix(multiple): remove final references to ComponentFactoryResolver (#29832)",
+        "final_disposition": "already-adapted",
+        "reason": "The patch stops passing ComponentFactoryResolver into dialog, overlay, and menu portals and deprecates the config field. The owned dialog and menu already construct those outlets without that resolver. The removal is already present.",
+        "read_note_disposition": "already-present",
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "The owned dialog and menu already construct those outlets without that resolver",
+        "files": [
+          "src/cdk/dialog/dialog.ts",
+          "src/material/dialog/dialog-config.ts",
+          "src/material/menu/menu-content.ts"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "inspected_peer_declarations": [
+        {
+          "path": "cdk/types/dialog.d.ts",
+          "sha256": "8dd71a94aa0b86f248133bbc5855fea745edc5531dd616758824f9914a01e3d0",
+          "bytes": 19947
+        },
+        {
+          "path": "cdk/types/portal.d.ts",
+          "sha256": "17f59b700249a0ee761c3ac50d34415c7118eba48e26b8928e87d530fc4a4a64",
+          "bytes": 2269
+        },
+        {
+          "path": "cdk/types/_portal-directives-chunk.d.ts",
+          "sha256": "f8b81020a222fc8f1d47c7e1497595e534e4d4a98d28e46e9cfe19aeb84b9b88",
+          "bytes": 9150
+        },
+        {
+          "path": "material/types/_dialog-chunk.d.ts",
+          "sha256": "68ff25264ce881a59cc9e3de12b094e355c20e11da7385641eb69fbb52311c0e",
+          "bytes": 14630
+        }
+      ],
+      "peer_version": "22.1.7"
+    },
+    {
+      "sha": "cda5c8e686b0c4394b382db08c2d0b4b793ac7d6",
+      "subject": "fix(multiple): remove remaining references to ComponentFactoryResolver (#30569)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The owned Dialog config extends the resolver-free public Material config and the owned dialog opens through public CDK Dialog. Owned lazy Menu passes an outlet element, ApplicationRef, and an injector to DomPortalOutlet. The peer owns the portal DOM anchor ownerDocument lookup, the revised ComponentPortal projectable-node parameter, and the companion declarations. The add-on does not ship a separate public Portal implementation.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+          "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+          "bytes": 1780
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+          "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+          "bytes": 8226
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        }
+      ],
+      "diff_sha256": "1ed8b489f0e8228b94fa01b60a6d7af7fc52dd25ba7ae14dfdffed6f6be3a59e",
+      "diff": "diff --git a/src/cdk/dialog/dialog-config.ts b/src/cdk/dialog/dialog-config.ts\nindex 584f3762991f1251775665366b593e2b5bf90eab..82c07662fc24454c5487300b6f76cadf6a7cbf91 100644\n--- a/src/cdk/dialog/dialog-config.ts\n+++ b/src/cdk/dialog/dialog-config.ts\n@@ -138,13 +138,6 @@ export class DialogConfig<D = unknown, R = unknown, C extends BasePortalOutlet =\n    */\n   closeOnOverlayDetachments?: boolean = true;\n \n-  /**\n-   * Alternate `ComponentFactoryResolver` to use when resolving the associated component.\n-   * @deprecated No longer used. Will be removed.\n-   * @breaking-change 20.0.0\n-   */\n-  componentFactoryResolver?: unknown;\n-\n   /**\n    * Providers that will be exposed to the contents of the dialog. Can also\n    * be provided as a function in order to generate the providers lazily.\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 5598d296d0d2c5ff5bc9990b24064f6d959bbcd3..047b89417bfbb2fdd422abed64d81087688929f5 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -138,6 +138,6 @@ export class Overlay {\n       this._appRef = this._injector.get<ApplicationRef>(ApplicationRef);\n     }\n \n-    return new DomPortalOutlet(pane, null, this._appRef, this._injector, this._document);\n+    return new DomPortalOutlet(pane, this._appRef, this._injector);\n   }\n }\ndiff --git a/src/cdk/portal/dom-portal-outlet.ts b/src/cdk/portal/dom-portal-outlet.ts\nindex 17b19580bbeea4e72bc641e761b90fc3fecd1549..1dd3da5d92987e63d02a76d608ea422296c7b46a 100644\n--- a/src/cdk/portal/dom-portal-outlet.ts\n+++ b/src/cdk/portal/dom-portal-outlet.ts\n@@ -21,38 +21,20 @@ import {BasePortalOutlet, ComponentPortal, DomPortal, TemplatePortal} from './po\n  * application context.\n  */\n export class DomPortalOutlet extends BasePortalOutlet {\n-  private _document: Document;\n-\n   /**\n    * @param outletElement Element into which the content is projected.\n-   * @param _unusedComponentFactoryResolver Used to resolve the component factory.\n-   *   Only required when attaching component portals.\n    * @param _appRef Reference to the application. Only used in component portals when there\n    *   is no `ViewContainerRef` available.\n    * @param _defaultInjector Injector to use as a fallback when the portal being attached doesn't\n    *   have one. Only used for component portals.\n-   * @param _document Reference to the document. Used when attaching a DOM portal. Will eventually\n-   *   become a required parameter.\n    */\n   constructor(\n     /** Element into which the content is projected. */\n     public outletElement: Element,\n-    /**\n-     * @deprecated No longer in use. To be removed.\n-     * @breaking-change 18.0.0\n-     */\n-    _unusedComponentFactoryResolver?: any,\n     private _appRef?: ApplicationRef,\n     private _defaultInjector?: Injector,\n-\n-    /**\n-     * @deprecated `_document` Parameter to be made required.\n-     * @breaking-change 10.0.0\n-     */\n-    _document?: any,\n   ) {\n     super();\n-    this._document = _document;\n   }\n \n   /**\n@@ -157,7 +139,7 @@ export class DomPortalOutlet extends BasePortalOutlet {\n \n     // Anchor used to save the element's previous position so\n     // that we can restore it when the portal is detached.\n-    const anchorNode = this._document.createComment('dom-portal');\n+    const anchorNode = this.outletElement.ownerDocument.createComment('dom-portal');\n \n     element.parentNode!.insertBefore(anchorNode, element);\n     this.outletElement.appendChild(element);\ndiff --git a/src/cdk/portal/portal.spec.ts b/src/cdk/portal/portal.spec.ts\nindex 913801ff3d4b12fb258f688d7123c2cf663a3d68..24b5f89da7115a6c458ee3c5095adb8dcc941516 100644\n--- a/src/cdk/portal/portal.spec.ts\n+++ b/src/cdk/portal/portal.spec.ts\n@@ -459,7 +459,7 @@ describe('Portals', () => {\n     it('should be able to pass projectable nodes to portal', () => {\n       // Set the selectedHost to be a ComponentPortal.\n       const testAppComponent = fixture.componentInstance;\n-      const componentPortal = new ComponentPortal(PizzaMsg, undefined, undefined, undefined, [\n+      const componentPortal = new ComponentPortal(PizzaMsg, undefined, undefined, [\n         [document.createTextNode('Projectable node')],\n       ]);\n \n@@ -484,7 +484,7 @@ describe('Portals', () => {\n       injector = TestBed.inject(Injector);\n       appRef = TestBed.inject(ApplicationRef);\n       someDomElement = document.createElement('div');\n-      host = new DomPortalOutlet(someDomElement, null, appRef, injector, document);\n+      host = new DomPortalOutlet(someDomElement, appRef, injector);\n       someFixture = TestBed.createComponent(ArbitraryViewContainerRefComponent);\n       someViewContainerRef = someFixture.componentInstance.viewContainerRef;\n       someInjector = someFixture.componentInstance.injector;\ndiff --git a/src/cdk/portal/portal.ts b/src/cdk/portal/portal.ts\nindex 6a3896c433956ff71c05eec908734512c2a7bcbe..6083f27047c4b835f170f67fc19d3a33d4979114 100644\n--- a/src/cdk/portal/portal.ts\n+++ b/src/cdk/portal/portal.ts\n@@ -94,12 +94,6 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n   /** Injector used for the instantiation of the component. */\n   injector?: Injector | null;\n \n-  /**\n-   * @deprecated No longer in use. To be removed.\n-   * @breaking-change 18.0.0\n-   */\n-  componentFactoryResolver?: any;\n-\n   /**\n    * List of DOM nodes that should be projected through `<ng-content>` of the attached component.\n    */\n@@ -109,11 +103,6 @@ export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n     component: ComponentType<T>,\n     viewContainerRef?: ViewContainerRef | null,\n     injector?: Injector | null,\n-    /**\n-     * @deprecated No longer in use. To be removed.\n-     * @breaking-change 18.0.0\n-     */\n-    _componentFactoryResolver?: any,\n     projectableNodes?: Node[][] | null,\n   ) {\n     super();\ndiff --git a/src/material/dialog/dialog-config.ts b/src/material/dialog/dialog-config.ts\nindex 66c106f154728a61437161c7c08020edc990bbb0..6edb8d706cbfc237b41423ecac81821da1f0893b 100644\n--- a/src/material/dialog/dialog-config.ts\n+++ b/src/material/dialog/dialog-config.ts\n@@ -137,13 +137,6 @@ export class MatDialogConfig<D = any> {\n    */\n   closeOnNavigation?: boolean = true;\n \n-  /**\n-   * Alternate `ComponentFactoryResolver` to use when resolving the associated component.\n-   * @deprecated No longer used. Will be removed.\n-   * @breaking-change 20.0.0\n-   */\n-  componentFactoryResolver?: unknown;\n-\n   /**\n    * Duration of the enter animation in ms.\n    * Should be a number, string type is deprecated.\ndiff --git a/src/material/menu/menu-content.ts b/src/material/menu/menu-content.ts\nindex cabacfe4b5a8c5008941ab7d86bf01492e469200..cc9d1c1394edb0581d806b8566d29295616f0ebb 100644\n--- a/src/material/menu/menu-content.ts\n+++ b/src/material/menu/menu-content.ts\n@@ -65,7 +65,6 @@ export class MatMenuContent implements OnDestroy {\n     if (!this._outlet) {\n       this._outlet = new DomPortalOutlet(\n         this._document.createElement('div'),\n-        null,\n         this._appRef,\n         this._injector,\n       );\ndiff --git a/tools/public_api_guard/cdk/dialog.md b/tools/public_api_guard/cdk/dialog.md\nindex 1362279e8751b784f73c622dd4ef9e09d37bc607..a26513b53b442237d0ee10387d502fa4055e4331 100644\n--- a/tools/public_api_guard/cdk/dialog.md\n+++ b/tools/public_api_guard/cdk/dialog.md\n@@ -133,8 +133,6 @@ export class DialogConfig<D = unknown, R = unknown, C extends BasePortalOutlet =\n     closeOnDestroy?: boolean;\n     closeOnNavigation?: boolean;\n     closeOnOverlayDetachments?: boolean;\n-    // @deprecated\n-    componentFactoryResolver?: unknown;\n     container?: Type<C> | {\n         type: Type<C>;\n         providers: (config: DialogConfig<D, R, C>) => StaticProvider[];\ndiff --git a/tools/public_api_guard/cdk/portal.md b/tools/public_api_guard/cdk/portal.md\nindex 11ed1ded0d1d7fb3f901803c7e722d05cb83f5d3..15bed9e23ceb46f0f0a28fb55d2318e887486630 100644\n--- a/tools/public_api_guard/cdk/portal.md\n+++ b/tools/public_api_guard/cdk/portal.md\n@@ -76,11 +76,8 @@ export type CdkPortalOutletAttachedRef = ComponentRef<any> | EmbeddedViewRef<any\n \n // @public\n export class ComponentPortal<T> extends Portal<ComponentRef<T>> {\n-    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null,\n-    _componentFactoryResolver?: any, projectableNodes?: Node[][] | null);\n+    constructor(component: ComponentType<T>, viewContainerRef?: ViewContainerRef | null, injector?: Injector | null, projectableNodes?: Node[][] | null);\n     component: ComponentType<T>;\n-    // @deprecated (undocumented)\n-    componentFactoryResolver?: any;\n     injector?: Injector | null;\n     projectableNodes?: Node[][] | null;\n     viewContainerRef?: ViewContainerRef | null;\n@@ -105,9 +102,7 @@ export class DomPortalHost extends DomPortalOutlet {\n // @public\n export class DomPortalOutlet extends BasePortalOutlet {\n     constructor(\n-    outletElement: Element,\n-    _unusedComponentFactoryResolver?: any, _appRef?: ApplicationRef | undefined, _defaultInjector?: Injector | undefined,\n-    _document?: any);\n+    outletElement: Element, _appRef?: ApplicationRef | undefined, _defaultInjector?: Injector | undefined);\n     attachComponentPortal<T>(portal: ComponentPortal<T>): ComponentRef<T>;\n     // @deprecated\n     attachDomPortal: (portal: DomPortal) => void;\ndiff --git a/tools/public_api_guard/material/dialog.md b/tools/public_api_guard/material/dialog.md\nindex efc760cb567fd0878b32777e25614d45738d88c3..f7b9615ccfefcab1cc6713fa8048973d44cbf017 100644\n--- a/tools/public_api_guard/material/dialog.md\n+++ b/tools/public_api_guard/material/dialog.md\n@@ -149,8 +149,6 @@ export class MatDialogConfig<D = any> {\n     autoFocus?: AutoFocusTarget | string | boolean;\n     backdropClass?: string | string[];\n     closeOnNavigation?: boolean;\n-    // @deprecated\n-    componentFactoryResolver?: unknown;\n     data?: D | null;\n     delayFocusTrap?: boolean;\n     direction?: Direction;\n",
+      "complete_original_paths": [
+        "src/cdk/dialog/dialog-config.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/portal/dom-portal-outlet.ts",
+        "src/cdk/portal/portal.spec.ts",
+        "src/cdk/portal/portal.ts",
+        "src/material/dialog/dialog-config.ts",
+        "src/material/menu/menu-content.ts",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/cdk/portal.md",
+        "tools/public_api_guard/material/dialog.md"
+      ],
+      "previous_ledger_entry": {
+        "sha": "cda5c8e686b0c4394b382db08c2d0b4b793ac7d6",
+        "bucket": "behavior-semantic",
+        "subject": "fix(multiple): remove remaining references to ComponentFactoryResolver (#30569)",
+        "final_disposition": "already-adapted",
+        "reason": "The patch removes the unused ComponentFactoryResolver parameters from dialog config, portal outlets, and menu content. Owned dialog config and menu content already omit that resolver. That resolver was not reintroduced.",
+        "read_note_disposition": "already-present",
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "Owned dialog config and menu content already omit that resolver",
+        "files": [
+          "src/material/dialog/dialog-config.ts"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "inspected_peer_declarations": [
+        {
+          "path": "cdk/types/dialog.d.ts",
+          "sha256": "8dd71a94aa0b86f248133bbc5855fea745edc5531dd616758824f9914a01e3d0",
+          "bytes": 19947
+        },
+        {
+          "path": "cdk/types/portal.d.ts",
+          "sha256": "17f59b700249a0ee761c3ac50d34415c7118eba48e26b8928e87d530fc4a4a64",
+          "bytes": 2269
+        },
+        {
+          "path": "cdk/types/_portal-directives-chunk.d.ts",
+          "sha256": "f8b81020a222fc8f1d47c7e1497595e534e4d4a98d28e46e9cfe19aeb84b9b88",
+          "bytes": 9150
+        },
+        {
+          "path": "material/types/_dialog-chunk.d.ts",
+          "sha256": "68ff25264ce881a59cc9e3de12b094e355c20e11da7385641eb69fbb52311c0e",
+          "bytes": 14630
+        }
+      ],
+      "peer_version": "22.1.7"
+    },
+    {
+      "sha": "24c25672b4eeb8d5599243bd50dec9fe4125de9b",
+      "subject": "fix(material/select): overlay not detached on time after exit animation in some cases (#30456)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The modern Select fix marks the view for check after every exit and removes the outside-Angular wrapper. Owned legacy Select clears the connected-overlay binding and its modal ownership in the common completion path and marks the view for check. No-motion, host animation completion, and the 200 ms fallback converge there. The generation and host-event guards keep obsolete or nested events from completing a newer exit.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.html",
+          "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+          "bytes": 2843
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "bytes": 240235
+        }
+      ],
+      "diff_sha256": "9577f111aeceab659c5acb72093979722cf9f348168d29c75b2a4413ab2ca74b",
+      "diff": "diff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex 8f21d3dd60a7972832aa4aa41fc36b768403c2f3..556debb4b0b32f05de2dc88dcaad90408deb3e6d 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -61,7 +61,6 @@ import {\n   HostAttributeToken,\n   ANIMATION_MODULE_TYPE,\n   Renderer2,\n-  NgZone,\n } from '@angular/core';\n import {\n   AbstractControl,\n@@ -216,7 +215,6 @@ export class MatSelect\n   private _dir = inject(Directionality, {optional: true});\n   private _idGenerator = inject(_IdGenerator);\n   private _renderer = inject(Renderer2);\n-  private _ngZone = inject(NgZone);\n   protected _parentFormField = inject<MatFormField>(MAT_FORM_FIELD, {optional: true});\n   ngControl = inject(NgControl, {self: true, optional: true})!;\n   private _liveAnnouncer = inject(LiveAnnouncer);\n@@ -845,35 +843,41 @@ export class MatSelect\n   /** Triggers the exit animation and detaches the overlay at the end. */\n   private _exitAndDetach() {\n     if (this._animationsDisabled || !this.panel) {\n-      this._overlayDir.detachOverlay();\n+      this._detachOverlay();\n       return;\n     }\n \n-    this._ngZone.runOutsideAngular(() => {\n-      this._cleanupDetach?.();\n-      this._cleanupDetach = () => {\n-        cleanupEvent();\n-        clearTimeout(exitFallbackTimer);\n-        this._cleanupDetach = undefined;\n-      };\n+    this._cleanupDetach?.();\n+    this._cleanupDetach = () => {\n+      cleanupEvent();\n+      clearTimeout(exitFallbackTimer);\n+      this._cleanupDetach = undefined;\n+    };\n+\n+    const panel: HTMLElement = this.panel.nativeElement;\n+    const cleanupEvent = this._renderer.listen(panel, 'animationend', (event: AnimationEvent) => {\n+      if (event.animationName === '_mat-select-exit') {\n+        this._cleanupDetach?.();\n+        this._detachOverlay();\n+      }\n+    });\n \n-      const panel: HTMLElement = this.panel.nativeElement;\n-      const cleanupEvent = this._renderer.listen(panel, 'animationend', (event: AnimationEvent) => {\n-        if (event.animationName === '_mat-select-exit') {\n-          this._cleanupDetach?.();\n-          this._overlayDir.detachOverlay();\n-        }\n-      });\n+    // Since closing the overlay depends on the animation, we have a fallback in case the panel\n+    // doesn't animate. This can happen in some internal tests that do `* {animation: none}`.\n+    const exitFallbackTimer = setTimeout(() => {\n+      this._cleanupDetach?.();\n+      this._detachOverlay();\n+    }, 200);\n \n-      // Since closing the overlay depends on the animation, we have a fallback in case the panel\n-      // doesn't animate. This can happen in some internal tests that do `* {animation: none}`.\n-      const exitFallbackTimer = setTimeout(() => {\n-        this._cleanupDetach?.();\n-        this._overlayDir.detachOverlay();\n-      }, 200);\n+    panel.classList.add('mat-select-panel-exit');\n+  }\n \n-      panel.classList.add('mat-select-panel-exit');\n-    });\n+  /** Detaches the current overlay directive. */\n+  private _detachOverlay() {\n+    this._overlayDir.detachOverlay();\n+    // Some of the overlay detachment logic depends on change detection.\n+    // Mark for check to ensure that things get picked up in a timely manner.\n+    this._changeDetectorRef.markForCheck();\n   }\n \n   /**\n",
+      "complete_original_paths": [
+        "src/material/select/select.ts"
+      ],
+      "previous_ledger_entry": {
+        "sha": "24c25672b4eeb8d5599243bd50dec9fe4125de9b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/select): overlay not detached on time after exit animation in some cases (#30456)",
+        "final_disposition": "already-adapted",
+        "reason": "The patch runs the select exit listener inside the Angular zone and marks for check when the overlay detaches. Owned close already clears the overlay binding and marks for check from the animationend handler (legacy-select/internal/select-base.ts). That zone move was not added.",
+        "read_note_disposition": "already-present",
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "Owned close already clears the overlay binding and marks for check from the animationend handler (legacy-select/internal/select-base",
+        "files": [
+          "src/material/select/select.ts"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

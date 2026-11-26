@@ -15329,20 +15329,53 @@
       "sha": "aa17c2d128c6a2e6a9a5b4b0f943b7b792ac5bea",
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): remove workarounds for formControl directive (#29296)",
-      "final_disposition": "already-adapted",
-      "reason": "The patch removes the form-control change-detection workarounds from autocomplete, radio, and chip grid. The owned controls already omit those marks and the control-events subscription. Nothing was changed.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "The owned controls already omit those marks and the control-events subscription",
+      "final_disposition": "do-not-adopt",
+      "reason": "The Autocomplete ControlValueAccessor already updates the native disabled property directly, and the legacy Chips list owns selection setup and checks form state without subscribing to control events. Keep the owned Radio notification after its touch callback because it refreshes a consuming OnPush view, as covered by the retained Radio regression. The modern MatChipGrid declaration is supplied by the peer.",
+      "read_note_disposition": "not-needed",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json",
       "files": [
         "src/material/autocomplete/autocomplete-trigger.ts",
         "src/material/chips/chip-grid.ts",
-        "src/material/radio/radio.ts"
+        "src/material/radio/radio.ts",
+        "tools/public_api_guard/material/chips.md"
       ],
-      "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+      "batch_id": "main-current-forms-portal-select-boundaries-v1",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.spec.ts",
+            "sha256": "09f3b544934597caa7954eb922aaa7871d5e435786a99f199b50f1662a575bef",
+            "bytes": 54742
+          }
+        ],
+        "diff_sha256": "e42998cacfd885c61464c8d254d6467c2b50d766fb9d90649914fdbae29014a7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The Autocomplete ControlValueAccessor already updates the native disabled property directly, and the legacy Chips list owns selection setup and checks form state without subscribing to control events. Keep the owned Radio notification after its touch callback because it refreshes a consuming OnPush view, as covered by the retained Radio regression. The modern MatChipGrid declaration is supplied by the peer."
+      }
     },
     {
       "sha": "d2836227bac16debda752c60e770478b20741eb0",
@@ -15633,19 +15666,63 @@
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): remove final references to ComponentFactoryResolver (#29832)",
       "final_disposition": "already-adapted",
-      "reason": "The patch stops passing ComponentFactoryResolver into dialog, overlay, and menu portals and deprecates the config field. The owned dialog and menu already construct those outlets without that resolver. The removal is already present.",
+      "reason": "The public CDK Overlay, Dialog, and portal types supply the peer constructors and declarations. Owned Dialog supplies the container and injector through public CDK Dialog, and its config extends the public Material config. Owned Menu uses the resolver-free DomPortalOutlet, and the legacy Tabs portal constructs the public CdkPortalOutlet in the caller dependency context. These call sites already meet the resolver-free boundary.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "The owned dialog and menu already construct those outlets without that resolver",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json",
       "files": [
+        "src/cdk/dialog/dialog-config.ts",
         "src/cdk/dialog/dialog.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/portal/dom-portal-outlet.ts",
         "src/material/dialog/dialog-config.ts",
-        "src/material/menu/menu-content.ts"
+        "src/material/menu/menu-content.ts",
+        "src/material/tabs/tab-body.ts",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/cdk/portal.md",
+        "tools/public_api_guard/material/dialog.md"
       ],
-      "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+      "batch_id": "main-current-forms-portal-select-boundaries-v1",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+            "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+            "bytes": 1780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+            "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+            "bytes": 3207
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-portal-construction-context.ts",
+            "sha256": "6e2047cb3efe6a8a26db692928c0f9f97d4cbc5fb701ae275ee23ad3850221d2",
+            "bytes": 1468
+          }
+        ],
+        "diff_sha256": "c47340f950a8a6c96f1a0bcc0143cbf23a138a1b9b117daeff1a5cab89f2dd41",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public CDK Overlay, Dialog, and portal types supply the peer constructors and declarations. Owned Dialog supplies the container and injector through public CDK Dialog, and its config extends the public Material config. Owned Menu uses the resolver-free DomPortalOutlet, and the legacy Tabs portal constructs the public CdkPortalOutlet in the caller dependency context. These call sites already meet the resolver-free boundary."
+      }
     },
     {
       "sha": "4620df14f77d807fe444a11045e61e8de28b4c9b",
@@ -16535,17 +16612,44 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/select): overlay not detached on time after exit animation in some cases (#30456)",
       "final_disposition": "already-adapted",
-      "reason": "The patch runs the select exit listener inside the Angular zone and marks for check when the overlay detaches. Owned close already clears the overlay binding and marks for check from the animationend handler (legacy-select/internal/select-base.ts). That zone move was not added.",
+      "reason": "The modern Select fix marks the view for check after every exit and removes the outside-Angular wrapper. Owned legacy Select clears the connected-overlay binding and its modal ownership in the common completion path and marks the view for check. No-motion, host animation completion, and the 200 ms fallback converge there. The generation and host-event guards keep obsolete or nested events from completing a newer exit.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "Owned close already clears the overlay binding and marks for check from the animationend handler (legacy-select/internal/select-base",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json",
       "files": [
         "src/material/select/select.ts"
       ],
-      "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+      "batch_id": "main-current-forms-portal-select-boundaries-v1",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
+        "diff_sha256": "9577f111aeceab659c5acb72093979722cf9f348168d29c75b2a4413ab2ca74b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Select fix marks the view for check after every exit and removes the outside-Angular wrapper. Owned legacy Select clears the connected-overlay binding and its modal ownership in the common completion path and marks the view for check. No-motion, host animation completion, and the 200 ms fallback converge there. The generation and host-event guards keep obsolete or nested events from completing a newer exit."
+      }
     },
     {
       "sha": "68b267dd59f3addf92a3b9f8ce9e8baa479df7f4",
@@ -16969,17 +17073,53 @@
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): remove remaining references to ComponentFactoryResolver (#30569)",
       "final_disposition": "already-adapted",
-      "reason": "The patch removes the unused ComponentFactoryResolver parameters from dialog config, portal outlets, and menu content. Owned dialog config and menu content already omit that resolver. That resolver was not reintroduced.",
+      "reason": "The owned Dialog config extends the resolver-free public Material config and the owned dialog opens through public CDK Dialog. Owned lazy Menu passes an outlet element, ApplicationRef, and an injector to DomPortalOutlet. The peer owns the portal DOM anchor ownerDocument lookup, the revised ComponentPortal projectable-node parameter, and the companion declarations. The add-on does not ship a separate public Portal implementation.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "Owned dialog config and menu content already omit that resolver",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json",
       "files": [
-        "src/material/dialog/dialog-config.ts"
+        "src/cdk/dialog/dialog-config.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/portal/dom-portal-outlet.ts",
+        "src/cdk/portal/portal.spec.ts",
+        "src/cdk/portal/portal.ts",
+        "src/material/dialog/dialog-config.ts",
+        "src/material/menu/menu-content.ts",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/cdk/portal.md",
+        "tools/public_api_guard/material/dialog.md"
       ],
-      "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+      "batch_id": "main-current-forms-portal-select-boundaries-v1",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+            "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+            "bytes": 1780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          }
+        ],
+        "diff_sha256": "1ed8b489f0e8228b94fa01b60a6d7af7fc52dd25ba7ae14dfdffed6f6be3a59e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The owned Dialog config extends the resolver-free public Material config and the owned dialog opens through public CDK Dialog. Owned lazy Menu passes an outlet element, ApplicationRef, and an injector to DomPortalOutlet. The peer owns the portal DOM anchor ownerDocument lookup, the revised ComponentPortal projectable-node parameter, and the companion declarations. The add-on does not ship a separate public Portal implementation."
+      }
     },
     {
       "sha": "688c430fe8df09152ee59eb8a2ca62b5ba2fb81e",
