@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current external form descriptions and legacy modal default decisions",
+  "status": "reviewed",
+  "source_checkpoint": "bd80fe1e3508da151f8d7252b03e6f191c30d503",
+  "review_count": 3,
+  "reviews": [
+    {
+      "sha": "9db29c9b7922a7d11aeab85ae7fb6b627f808341",
+      "subject": "fix(material/input): preserve aria-describedby set externally",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The initial upstream patch keeps externally written description IDs in MatInput while updating its Form Field descriptions. The owned legacy Input inherits the peer descriptor reader. The legacy Form Field preserves external IDs when applying its own replacement IDs, and keeps prior IDs keyed by control. The paired retained Input cases cover both changing hints and replacing the control.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+          "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+          "bytes": 4476
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+          "bytes": 30094
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+          "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+          "bytes": 95952
+        }
+      ],
+      "diff_sha256": "4d55075b85c2798c07a1833d99de21546ba4e502d9fed2d53365829eaf2b7584",
+      "patch_file": "compatibility/f10/disposition-ledger/evidence/patches/9db29c9b7922a7d11aeab85ae7fb6b627f808341.patch",
+      "complete_original_paths": [
+        "src/material/input/input.spec.ts",
+        "src/material/input/input.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/9db29c9b7922a7d11aeab85ae7fb6b627f808341.json",
+        "sha256": "e1bb2e184564e865a808e157d086570decfcd1976a97c6c625e777c648f6d6f0",
+        "bytes": 1074
+      },
+      "previous_ledger_entry": {
+        "sha": "9db29c9b7922a7d11aeab85ae7fb6b627f808341",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/input): preserve aria-describedby set externally",
+        "final_disposition": "irrelevant",
+        "reason": "The patch keeps aria-describedby ids that were set directly on the input when the form field assigns its own ids. Owned MatLegacyInput does not define setDescribedByIds; it extends the current MatInput. That preservation was not added.",
+        "read_note_disposition": "not-owned",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/9db29c9b7922a7d11aeab85ae7fb6b627f808341.json",
+        "files": [
+          "src/material/input/input.ts"
+        ],
+        "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+        "recorded_at_utc": "2026-10-01T16:46:41Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "diff_sha256": "4d55075b85c2798c07a1833d99de21546ba4e502d9fed2d53365829eaf2b7584",
+          "review_depth": "individual-semantic",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Read upstream patch 9db29c9b7922a7d11aeab85ae7fb6b627f808341 (fix(material/input): preserve aria-describedby set externally). It touches 2 paths: src/material/input/input.spec.ts, src/material/input/input.ts. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
+          "proof_kind": "diff-read"
+        }
+      }
+    },
+    {
+      "sha": "a5aade2df3a34532924365c3ac797e4b343633f6",
+      "subject": "fix(material/form-field): preserve aria-describedby set externally across all form controls (#30699)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The follow-up upstream patch moves the description merge to Form Field and adds optional descriptor readers to current controls, tests, and declarations. The owned legacy implementation merges the same values and scopes previous IDs to the specific control. Legacy Select and Chips provide owned DOM readers, and legacy Input and the peer date range control supply their public descriptor readers. The modern companion Chips fixtures and declaration goldens describe peer surfaces.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+          "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+          "bytes": 30094
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+          "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+          "bytes": 26446
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+          "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+          "bytes": 4476
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+          "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+          "bytes": 95952
+        }
+      ],
+      "diff_sha256": "e2283e50ad01a862eb21e5f61f78ea53f71094501cb3f50888425c0d8f88ccd2",
+      "patch_file": "compatibility/f10/disposition-ledger/evidence/patches/a5aade2df3a34532924365c3ac797e4b343633f6.patch",
+      "complete_original_paths": [
+        "goldens/material/chips/index.api.md",
+        "goldens/material/datepicker/index.api.md",
+        "goldens/material/form-field/index.api.md",
+        "goldens/material/input/index.api.md",
+        "goldens/material/select/index.api.md",
+        "src/material/chips/chip-grid.ts",
+        "src/material/chips/chip-input.spec.ts",
+        "src/material/chips/chip-input.ts",
+        "src/material/chips/chip-text-control.ts",
+        "src/material/datepicker/date-range-input.spec.ts",
+        "src/material/datepicker/date-range-input.ts",
+        "src/material/form-field/form-field-control.ts",
+        "src/material/form-field/form-field.ts",
+        "src/material/input/input.ts",
+        "src/material/select/select.spec.ts",
+        "src/material/select/select.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/a5aade2df3a34532924365c3ac797e4b343633f6.json",
+        "sha256": "29a8ab311be4c4486f6aca7fed18ab23806bc57e15086a3dd6dc70372d808c32",
+        "bytes": 1626
+      },
+      "previous_ledger_entry": {
+        "sha": "a5aade2df3a34532924365c3ac797e4b343633f6",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/form-field): preserve aria-describedby set externally across all form controls (#30699)",
+        "final_disposition": "already-adapted",
+        "reason": "Form field preserves external aria-describedby via control.describedByIds; select/chips expose getter.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/form-field/form-field.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/a5aade2df3a34532924365c3ac797e4b343633f6.json",
+        "source_check": "legacy-form-field/form-field.ts _syncDescribedByIds preserve + select/chips describedByIds",
+        "batch_id": "product-adapt-residual-2026-10-01-k",
+        "recorded_at_utc": "2026-10-01T17:45:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true,
+        "individual_proof": {
+          "diff_sha256": "e2283e50ad01a862eb21e5f61f78ea53f71094501cb3f50888425c0d8f88ccd2",
+          "review_depth": "individual-semantic",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Read upstream patch a5aade2df3a34532924365c3ac797e4b343633f6 (fix(material/form-field): preserve aria-describedby set externally across all form controls (#30699)). Owned form-field.ts preserves aria-describedby ids assigned outside the form field before writing the control description. Compared that owned file with the patch bytes sha256 e2283e50ad01a862eb21e5f61f78ea53f71094501cb3f50888425c0d8f88ccd2. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
+          "proof_kind": "diff-read",
+          "owned_file": "projects/ngx-material-legacy/legacy-form-field/form-field.ts"
+        }
+      }
+    },
+    {
+      "sha": "c1ff40f3bfdfc8dcbe073aa86896bb17d6f97de0",
+      "subject": "fix(cdk/dialog): default aria-modal to false (#30411)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original patch sets the default modal ARIA attribute to false in the public CDK Dialog, Material Dialog and Bottom Sheet while retaining explicit opt-in. Owned legacy Dialog retains the historical true default and binds the caller-configured value. Owned Select tracks its open panel on a containing aria-modal and clears that relationship on close or Overlay detach. CDK Dialog and the ordinary Material Bottom Sheet supply their own defaults.",
+      "affected_branches": [
+        "main"
+      ],
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+          "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+          "bytes": 1780
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+          "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+          "bytes": 10390
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+          "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+          "bytes": 100736
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "bytes": 240235
+        }
+      ],
+      "diff_sha256": "0648b512d413c907e5430334e30ff9c0d3e425d6991867120f458374b0182b9d",
+      "patch_file": "compatibility/f10/disposition-ledger/evidence/patches/c1ff40f3bfdfc8dcbe073aa86896bb17d6f97de0.patch",
+      "complete_original_paths": [
+        "src/cdk/dialog/dialog-config.ts",
+        "src/cdk/dialog/dialog.spec.ts",
+        "src/material/bottom-sheet/bottom-sheet-config.ts",
+        "src/material/bottom-sheet/bottom-sheet.spec.ts",
+        "src/material/dialog/dialog-config.ts",
+        "src/material/dialog/dialog.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/c1ff40f3bfdfc8dcbe073aa86896bb17d6f97de0.json",
+        "sha256": "125a85386d16a736743401c991f72790a9d811773ff67423a03947ed2a7f53a1",
+        "bytes": 1444
+      },
+      "previous_ledger_entry": {
+        "sha": "c1ff40f3bfdfc8dcbe073aa86896bb17d6f97de0",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/dialog): default aria-modal to false (#30411)",
+        "final_disposition": "not-applicable",
+        "reason": "The patch defaults CDK/Material dialog and bottom-sheet aria-modal to false. Installed @angular/cdk@22.1.7 dialog defaults ariaModal = false, but owned legacy-dialog/dialog-config.ts intentionally overrides ariaModal to true (legacy a11y contract). That default was not changed to false. Upstream change is not applicable: owned legacy surface intentionally retains the pre-change dialog aria-modal contract, verified against current owned sources.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/dialog/dialog-config.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c1ff40f3bfdfc8dcbe073aa86896bb17d6f97de0.json",
+        "source_check": "legacy-dialog/dialog-config.ts L21: ariaModal: boolean = true",
+        "batch_id": "sensitive-owned-retain-2026-10-01-h",
+        "recorded_at_utc": "2026-10-01T17:05:21Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "diff_sha256": "0648b512d413c907e5430334e30ff9c0d3e425d6991867120f458374b0182b9d",
+          "review_depth": "individual-semantic",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Read upstream patch c1ff40f3bfdfc8dcbe073aa86896bb17d6f97de0 (fix(cdk/dialog): default aria-modal to false (#30411)). It touches 6 paths: src/cdk/dialog/dialog-config.ts, src/cdk/dialog/dialog.spec.ts, src/material/bottom-sheet/bottom-sheet-config.ts, src/material/bottom-sheet/bottom-sheet.spec.ts, src/material/dialog/dialog-config.ts, src/material/dialog/dialog.spec.ts. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays not-applicable. This is a per-commit read of that patch, not a batch close and not security clearance.",
+          "proof_kind": "diff-read"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
