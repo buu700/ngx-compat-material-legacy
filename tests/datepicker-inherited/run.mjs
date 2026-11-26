@@ -75,6 +75,8 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  const accessibility = await evaluate(`(${observeDatepickerAccessibility.toString()})()`);
  const headerLabels = await evaluate(`(${observeDatepickerHeaderLabels.toString()})()`);
  const rangeInputPresentation = await evaluate(`(${observeRangeInputPresentation.toString()})()`);
+ const rangeTiming = await evaluate(`(${observeDatepickerRangeTiming.toString()})()`);
+ const sameValue = await evaluate(`(${observeDatepickerSameValue.toString()})()`);
  const rows=await evaluate(`(async()=>{if(document.getElementById('bootstrap-error'))throw Error(document.getElementById('bootstrap-error').textContent);const x=window.lab, output={nonce:window.fixtureNonce,adapter:window.adapterOwned,classes:{},filters:{},navigation:{},picker:{}};const first=()=>document.querySelector('lab-root > mat-calendar');const cells=()=>Array.from(first().querySelectorAll('.mat-calendar-body-cell'));const firstCell=()=>cells()[0];const marks=()=>['mark-a','mark-b','mark-c'].map(c=>firstCell().classList.contains(c));const buttons=()=>({prev:first().querySelector('.mat-calendar-previous-button'),next:first().querySelector('.mat-calendar-next-button')});const state=(b)=>({year:x.calendar.activeDate.getFullYear(),month:x.calendar.activeDate.getMonth(),day:x.calendar.activeDate.getDate(),aria:b.getAttribute('aria-disabled'),nativeDisabled:b.disabled,focused:document.activeElement===b});
  output.early=await x.early();output.defaultFilter={count:document.querySelectorAll('#default-calendar .mat-calendar-body-cell').length,disabled:document.querySelectorAll('#default-calendar .mat-calendar-body-cell.mat-calendar-body-disabled').length};
  for(const view of ['month','year','multi-year']){x.calendar.currentView=view;x.update();output.classes[view]={};for(const [name,v] of [['string','mark-a mark-b'],['array',['mark-a','mark-b']],['set',new Set(['mark-a','mark-b'])],['object',{'mark-a':true,'mark-b':false}]]){x.setClass(v);const initial=marks();const baseClass=firstCell().classList.contains('mat-calendar-body-cell');x.setClass('mark-c');output.classes[view][name]={initial,replacement:marks(),baseClass};}}
@@ -99,6 +101,8 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  rows.accessibility = accessibility;
  rows.headerLabels = headerLabels;
  rows.rangeInputPresentation = rangeInputPresentation;
+ rows.rangeTiming = rangeTiming;
+ rows.sameValue = sameValue;
  rows.touchStyles=await observeTouchStyles({evaluate,send});
  rows.typeNegatives=typeNegatives;rows.cleanup=await evaluate(`(async()=>{window.lab.app.components[0].destroy();await new Promise(r=>setTimeout(r,100));return {rootPresent:!!document.querySelector('lab-root'),overlayCalendars:document.querySelectorAll('.cdk-overlay-container mat-calendar').length,errors:[...window.errors]}})()`);
  return {browser,rows};},{debugPort:0,requireAnnouncedEndpoint:true});
@@ -236,6 +240,107 @@ async function observeRangeInputPresentation() {
   const staleMirror = snapshot();
   mirrors[1].textContent = originalMirror;
   return {initial,cleared,unparsed,firstRestored,restored,staleMirror};
+}
+
+async function observeDatepickerRangeTiming() {
+  const lab = window.lab;
+  const root = () => document.querySelector('.cdk-overlay-container mat-calendar');
+  const settle = async () => {
+    lab.update();
+    await lab.app.whenStable();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  };
+  const waitFor = async predicate => {
+    const end = performance.now() + 3000;
+    do {
+      const result = predicate();
+      if (result) return result;
+      await settle();
+    } while (performance.now() < end);
+    throw new Error('Datepicker range timing did not settle');
+  };
+  const active = () => root().querySelector('.mat-calendar-body-active');
+  const day = number => [...root().querySelectorAll('button.mat-calendar-body-cell')].find(
+    button => button.textContent.trim() === String(number));
+  const month = () => root().querySelector('.mat-calendar-period-button')?.textContent.trim();
+  const hover = button => button.dispatchEvent(new MouseEvent('mouseenter'));
+  const navigate = (key, keyCode) => active().dispatchEvent(
+    new KeyboardEvent('keydown', {key,code:key,keyCode,bubbles:true}));
+  const previous = [lab.rangeStart.value, lab.rangeEnd.value];
+  lab.zone.run(() => lab.ariaRangePicker.open());
+  await waitFor(() => root()?.querySelector('mat-month-view'));
+  const initial = month();
+  lab.zone.run(() => day(15).click());
+  await settle();
+  const selecting = lab.rangeStart.value?.getDate() === 15 && lab.rangeEnd.value === null;
+
+  lab.zone.run(() => navigate('PageUp',33));
+  await settle();
+  const earlier = month();
+  lab.zone.run(() => navigate('PageDown',34));
+  await settle();
+  const returned = month();
+
+  const target = day(19);
+  const body = lab.calendarBody(target.closest('tbody'));
+  if (!body) throw new Error('Missing rendered Datepicker calendar body');
+  const events = [];
+  const sub = body.previewChange.subscribe(({value}) => events.push(value?.rawValue?.getDate() ?? null));
+  const beforeHover = events.length;
+  lab.zone.run(() => hover(target));
+  await settle();
+  const preview = [...root().querySelectorAll('.mat-calendar-body-preview-end')]
+    .map(node => node.closest('button')?.textContent.trim() ?? node.textContent.trim());
+  const validEvents = events.slice(beforeHover);
+  const tableCell = target.closest('td');
+  const actualRow = tableCell.getAttribute('data-mat-row');
+  const column = Number(tableCell.getAttribute('data-mat-col'));
+  const staleRow = body.rows.length + 1;
+  tableCell.setAttribute('data-mat-row', String(staleRow));
+  const count = events.length;
+  lab.zone.run(() => hover(target));
+  await settle();
+  const staleEvents = events.slice(count);
+  const previewAfterStale = [...root().querySelectorAll('.mat-calendar-body-preview-end')]
+    .map(node => node.closest('button')?.textContent.trim() ?? node.textContent.trim());
+  let originalLookupError = null;
+  try {
+    // Exercise the original row indexing against a delayed, out-of-range row.
+    void body.rows[staleRow][column];
+  } catch (error) {
+    originalLookupError = error.name;
+  }
+  tableCell.setAttribute('data-mat-row', actualRow);
+  sub.unsubscribe();
+
+  lab.zone.run(() => {
+    lab.ariaRangePicker.close();
+    lab.rangeStart.setValue(previous[0]);
+    lab.rangeEnd.setValue(previous[1]);
+  });
+  await waitFor(() => !root());
+  return {initial,selecting,earlier,returned,validEvents,preview,staleEvents,
+    previewAfterStale,originalLookupError};
+}
+
+async function observeDatepickerSameValue() {
+  const lab = window.lab;
+  const input = document.querySelector('lab-root > mat-form-field input');
+  const old = lab.control.value;
+  const chosen = new Date(2024,1,7);
+  const distinct = new Date(2024,2,8);
+  const set = async value => {
+    lab.zone.run(() => lab.control.setValue(value));
+    lab.update();
+    await lab.app.whenStable();
+    return {text:input.value, sameObject:lab.control.value === value, parseError:lab.control.hasError('matDatepickerParse')};
+  };
+  const initial = await set(chosen);
+  input.value = 'partially typed date';
+  const same = await set(chosen);
+  const replaced = await set(distinct);
+  await set(old);
+  return {initial,same,replaced};
 }
 
 async function observeDatepickerAccessibility() {

@@ -5,7 +5,7 @@ import {BrowserModule} from '@angular/platform-browser';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {DateAdapter} from '@angular/material/core';
-import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerIntl, MatDatepickerModule, MatDateRangeInput, MatDateRangePicker} from '@angular/material/datepicker';
+import {MatCalendar, MatCalendarBody, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerIntl, MatDatepickerModule, MatDateRangeInput, MatDateRangePicker} from '@angular/material/datepicker';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatLegacyNativeDateModule, LegacyNativeDateAdapter} from '@ngx-compat/material-legacy/legacy-core';
 import {MatLegacyFormFieldModule} from '@ngx-compat/material-legacy/legacy-form-field';
@@ -43,6 +43,9 @@ class Lab {
  cdr=inject(ChangeDetectorRef);adapter=inject(DateAdapter);env=inject(EnvironmentInjector);app=inject(ApplicationRef);
  datepickerIntl=inject(MatDatepickerIntl);
  zone=inject(NgZone);
+ calendarBody(table: HTMLElement) {
+   return getDebugNode(table)?.injector.get(MatCalendarBody, null) ?? null;
+ }
  headerTooltip(button: HTMLElement) {
    return getDebugNode(button)?.injector.get(MatTooltip, null) ?? null;
  }
