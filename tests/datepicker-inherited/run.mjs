@@ -250,14 +250,15 @@ async function observeDatepickerRangeTiming() {
     await lab.app.whenStable();
     await new Promise(resolve => requestAnimationFrame(resolve));
   };
-  const waitFor = async predicate => {
+  const waitFor = async (predicate, description) => {
     const end = performance.now() + 3000;
     do {
       const result = predicate();
       if (result) return result;
-      await settle();
+      lab.update();
+      await new Promise(resolve => setTimeout(resolve, 25));
     } while (performance.now() < end);
-    throw new Error('Datepicker range timing did not settle');
+    throw new Error(description);
   };
   const active = () => root().querySelector('.mat-calendar-body-active');
   const day = number => [...root().querySelectorAll('button.mat-calendar-body-cell')].find(
@@ -268,7 +269,8 @@ async function observeDatepickerRangeTiming() {
     new KeyboardEvent('keydown', {key,code:key,keyCode,bubbles:true}));
   const previous = [lab.rangeStart.value, lab.rangeEnd.value];
   lab.zone.run(() => lab.ariaRangePicker.open());
-  await waitFor(() => root()?.querySelector('mat-month-view'));
+  const popup = await waitFor(() => root()?.querySelector('mat-month-view') && root(),
+    'Datepicker range popup did not open');
   const initial = month();
   lab.zone.run(() => day(15).click());
   await settle();
@@ -313,12 +315,13 @@ async function observeDatepickerRangeTiming() {
   tableCell.setAttribute('data-mat-row', actualRow);
   sub.unsubscribe();
 
+  lab.ariaRangePicker.close();
+  await waitFor(() => !popup.isConnected, 'Datepicker range popup did not detach');
   lab.zone.run(() => {
-    lab.ariaRangePicker.close();
     lab.rangeStart.setValue(previous[0]);
     lab.rangeEnd.setValue(previous[1]);
   });
-  await waitFor(() => !root());
+  await settle();
   return {initial,selecting,earlier,returned,validEvents,preview,staleEvents,
     previewAfterStale,originalLookupError};
 }
