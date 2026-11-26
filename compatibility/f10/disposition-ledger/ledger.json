@@ -48058,7 +48058,7 @@
         "src/cdk/overlay/overlay-container.ts",
         "src/cdk/overlay/overlay-structure.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60006,7 +60006,7 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60242,7 +60242,7 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -172092,19 +172092,38 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
         "src/cdk/overlay/position/position-strategy.ts"
       ],
-      "diff_sha256": "d179b053fdb67b1634ae43add3719751ae52b869135ca40cd282235da2cb4ef2",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1fb58e94615143f9e6758f79d51c9a8dcb9d7726.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "e17e7f56be15db1b8a17c3b6930e9b37f0444633467431c2ca6edaeaee078971",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
+      "batch_id": "main-current-overlay-popover-ownership",
+      "recorded_at_utc": "2026-11-26T06:33:35+00:00",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/_index.scss changes `.cdk-overlay-popover {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The public overlay service can request a native popover or opt out. Later peer changes make the native route the default, while explicit usePopover values still select the two routes. The packed fixture opens both real forms and verifies that the explicit configuration controls the browser popover state.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "e17e7f56be15db1b8a17c3b6930e9b37f0444633467431c2ca6edaeaee078971",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The public overlay service can request a native popover or opt out. Later peer changes make the native route the default, while explicit usePopover values still select the two routes. The packed fixture opens both real forms and verifies that the explicit configuration controls the browser popover state.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/1fb58e94615143f9e6758f79d51c9a8dcb9d7726"
+        }
       }
     },
     {
@@ -172115,19 +172134,38 @@
         "goldens/cdk/overlay/index.api.md",
         "src/cdk/overlay/overlay-directives.ts"
       ],
-      "diff_sha256": "743eb4877de6eeef8d76903cc6b20895c44362c473c618a5fbc2cb9dff6813ee",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d5e734437b78f050e00e80d90c5bd71f35cda6af.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "d837c31bb37a9a0914d6d7c48adb6ef5cd6c9b31398888612f62fb5e24ed4c32",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
+      "batch_id": "main-current-overlay-popover-ownership",
+      "recorded_at_utc": "2026-11-26T06:33:36+00:00",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.ts changes `@Input({alias: 'cdkConnectedOverlayAsPopover', transform: booleanAttribute})`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The early connected-overlay boolean flag is now a location or null input. The current directive accepts its declarative parent variant and opens a native popover in that parent. The null control opens ordinary portal content in the overlay container with the native popover disabled.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "d837c31bb37a9a0914d6d7c48adb6ef5cd6c9b31398888612f62fb5e24ed4c32",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The early connected-overlay boolean flag is now a location or null input. The current directive accepts its declarative parent variant and opens a native popover in that parent. The null control opens ordinary portal content in the overlay container with the native popover disabled.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/d5e734437b78f050e00e80d90c5bd71f35cda6af"
+        }
       }
     },
     {
@@ -172175,19 +172213,38 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
         "src/cdk/overlay/position/position-strategy.ts"
       ],
-      "diff_sha256": "43f6b590cc58147640cc761c6d82d68158cfd30c3f6601692c00d15af70fd96e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/59812dffb9f50abb2fd4dc5248212ccd99dc9204.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "2206cfae752a6109eb0d7b1e6a8e76be78ec5c5d6e4ef7143ee3c3dc126b2d6b",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
+      "batch_id": "main-current-overlay-popover-ownership",
+      "recorded_at_utc": "2026-11-26T06:33:36+00:00",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-config.ts changes `usePopover?: boolean = false;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The current public overlay config chooses native popover handling independently of a connected or global position strategy. A portal in an unpositioned native overlay attaches, opens and restores its default container on reattachment. Opting out keeps the portal in an ordinary container host.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "2206cfae752a6109eb0d7b1e6a8e76be78ec5c5d6e4ef7143ee3c3dc126b2d6b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current public overlay config chooses native popover handling independently of a connected or global position strategy. A portal in an unpositioned native overlay attaches, opens and restores its default container on reattachment. Opting out keeps the portal in an ordinary container host.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/59812dffb9f50abb2fd4dc5248212ccd99dc9204"
+        }
       }
     },
     {
@@ -172558,7 +172615,7 @@
         "src/cdk/overlay/_index.scss"
       ],
       "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -172623,7 +172680,7 @@
         "src/cdk/overlay/_index.scss"
       ],
       "diff_sha256": "77865b653e186c549c455eea2fcecab7b07b90dda13955628046bba09f83b9ac",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "batch_id": "main-current-overlay-popover-resets",
       "recorded_at_utc": "2026-11-26T06:08:34+00:00",
       "g11_claim": "not-passed",
@@ -172668,19 +172725,38 @@
         "src/cdk/overlay/position/global-position-strategy.ts",
         "src/cdk/overlay/position/position-strategy.ts"
       ],
-      "diff_sha256": "3186c030f17c85166cdd3214b8d77324053faf1134d4a430e72998942056fe53",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8e1890ba3e09f36b79295ed80c577be70acc400c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "cb203482d90a67f4b7cbcbafcdd5f415b3218e49b8192095eca996bebaf25275",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
+      "batch_id": "main-current-overlay-popover-ownership",
+      "recorded_at_utc": "2026-11-26T06:33:36+00:00",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-ref.ts changes `if (this._config.usePopover && this._positionStrategy?.getPopoverInsertionPoint) {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "Global overlays stay inside the ordinary overlay container when opening as native popovers, including after the peer removes and reattaches their hosts. A scoped public insertion-point control places the host under document.body while retaining an open native popover, which the container assertion rejects.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "cb203482d90a67f4b7cbcbafcdd5f415b3218e49b8192095eca996bebaf25275",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Global overlays stay inside the ordinary overlay container when opening as native popovers, including after the peer removes and reattaches their hosts. A scoped public insertion-point control places the host under document.body while retaining an open native popover, which the container assertion rejects.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/8e1890ba3e09f36b79295ed80c577be70acc400c"
+        }
       }
     },
     {
@@ -172819,7 +172895,7 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
       "diff_sha256": "09fd9143755bf3798ab0526350df28ed00cf57e23a94f90908a55d2cfc7719d8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "batch_id": "main-current-overlay-popover-placement",
       "recorded_at_utc": "2026-11-26T06:20:48+00:00",
       "g11_claim": "not-passed",
@@ -173067,7 +173143,7 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
       "diff_sha256": "08144627623bc021c7e37d30ff2070cbf5e57a4a34178e2a6471f91ca1044468",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "batch_id": "main-current-overlay-popover-placement",
       "recorded_at_utc": "2026-11-26T06:20:48+00:00",
       "g11_claim": "not-passed",
@@ -173114,7 +173190,7 @@
         "src/cdk/overlay/position/position-strategy.ts"
       ],
       "diff_sha256": "ba234f68f3668ad0865db3955ec317f43f46ab2a766a7b2826bb4606173740c9",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json",
       "batch_id": "main-current-overlay-popover-placement",
       "recorded_at_utc": "2026-11-26T06:20:48+00:00",
       "g11_claim": "not-passed",

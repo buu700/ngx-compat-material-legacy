@@ -24,8 +24,8 @@ const fixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
   fileURLToPath(new URL('../testing/overlay-inherited/structure-consumer.mjs', import.meta.url)),
 );
-const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v3.json';
-const reviewDigest = 'ea36c628a2faba6e11f3fcc0c74142944a4a0db2c5ada41c25df0b5831b8beda';
+const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json';
+const reviewDigest = '5ae948327b76bef5356215b12878ccd3536dc54b1182ea2cafab00396f3431ac';
 const graphDigest = 'f92452edc52b2f000780e96898d3e99d89a1181be685dadc894a204a9c9f7b38';
 const pageDigest = '6b28e27b8d874503c16d143e9c21a212da5cf5a979551ffee2a17a9c918452cd';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
@@ -41,6 +41,10 @@ export const overlayStructureShas = Object.freeze([
   'df5180434327dd7a0b468f9eab467600e2222cac',
   '93bdd110363e8f004fbf095f459374627837f19c',
   'a3b985fd85cb25c594871a2a579673a7b00c3128',
+  '1fb58e94615143f9e6758f79d51c9a8dcb9d7726',
+  'd5e734437b78f050e00e80d90c5bd71f35cda6af',
+  '59812dffb9f50abb2fd4dc5248212ccd99dc9204',
+  '8e1890ba3e09f36b79295ed80c577be70acc400c',
 ]);
 const digests = [
   '7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1',
@@ -51,6 +55,10 @@ const digests = [
   '09fd9143755bf3798ab0526350df28ed00cf57e23a94f90908a55d2cfc7719d8',
   '08144627623bc021c7e37d30ff2070cbf5e57a4a34178e2a6471f91ca1044468',
   'ba234f68f3668ad0865db3955ec317f43f46ab2a766a7b2826bb4606173740c9',
+  'e17e7f56be15db1b8a17c3b6930e9b37f0444633467431c2ca6edaeaee078971',
+  'd837c31bb37a9a0914d6d7c48adb6ef5cd6c9b31398888612f62fb5e24ed4c32',
+  '2206cfae752a6109eb0d7b1e6a8e76be78ec5c5d6e4ef7143ee3c3dc126b2d6b',
+  'cb203482d90a67f4b7cbcbafcdd5f415b3218e49b8192095eca996bebaf25275',
 ];
 const packedInputs = [
   'package/fesm2022/ngx-compat-material-legacy-legacy-core.mjs',
