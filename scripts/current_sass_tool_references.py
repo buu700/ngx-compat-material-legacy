@@ -561,6 +561,8 @@ class CurrentSassToolReferences:
                 sha256='6f4a1b9c7fed7521d3e6ac0cf9d0b7d5637fc3de93a3effd7829e94a91b0ac90', bytes=1545)
             current_autocomplete_context_ref = dict(path='compatibility/rc/main-current-autocomplete-contextual-ledger-source-v1.json',
                 sha256='422463617a76413b1ab34b9313362a7648ced4e14c49f2ff02852815c41d2257', bytes=1561)
+            current_select_dialog_context_ref = dict(path='compatibility/rc/main-current-select-dialog-contextual-ledger-source-v1.json',
+                sha256='cc665b162db20f8a7a8d93c6b08c3f84cadb69224fc57e52e7e336f78d97a479', bytes=1564)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1489,6 +1491,7 @@ class CurrentSassToolReferences:
                 (current_runtime_audit_reader_ref,'main current registered runtime proof reader references',[['compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_ripple_audit_reader_ref,'main current Ripple replay audit reader source review',[['compatibility/f10/disposition-ledger/evidence/main-current-ripple-replay-audit-reader-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_autocomplete_context_ref,'main current owned Autocomplete source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_select_dialog_context_ref,'main current owned Select and Dialog source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1500,6 +1503,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-ripple-replay-audit-reader-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json',
