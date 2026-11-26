@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current ripple, Tabs resize and Form Field geometry source scope",
+  "status": "reviewed",
+  "source_checkpoint": "cc143c1288d1230bba383b8d076557a8027a4fc2",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "842047133fb50be85fc67d4e9109f965277ae2c4",
+      "subject": "fix(material/core): ripple element not destroyed after trigger change (#29010) (#29012)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The original teardown clears the pointer-up registration flag after removing the old trigger listeners. The owned renderer makes the same reset while unregistering both listener groups, so the first event from a replacement trigger can attach its release listeners.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "5a6e795ad6198e199460296ed2223323e15d4ab5eff98201044ca9e58821311f",
+      "diff": "diff --git a/src/material/core/ripple/ripple-renderer.ts b/src/material/core/ripple/ripple-renderer.ts\nindex 87c1520c2e8cabc4ec6175a4271e7d3de1aed781..dc0296ce1276dc44412e44478c75a3f217f443ee 100644\n--- a/src/material/core/ripple/ripple-renderer.ts\n+++ b/src/material/core/ripple/ripple-renderer.ts\n@@ -433,6 +433,8 @@ export class RippleRenderer implements EventListenerObject {\n         pointerUpEvents.forEach(type =>\n           trigger.removeEventListener(type, this, passiveCapturingEventOptions),\n         );\n+\n+        this._pointerUpEventsRegistered = false;\n       }\n     }\n   }\n",
+      "complete_original_paths": [
+        "src/material/core/ripple/ripple-renderer.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-event-manager.ts",
+            "sha256": "2cb38621b0481e8745d306422dca5eba1ad4dce31f3e86931680feaf4f2fe0be",
+            "bytes": 2270
+          }
+        ],
+        "diff_sha256": "5a6e795ad6198e199460296ed2223323e15d4ab5eff98201044ca9e58821311f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original teardown clears the pointer-up registration flag after removing the old trigger listeners. The owned renderer makes the same reset while unregistering both listener groups, so the first event from a replacement trigger can attach its release listeners."
+      },
+      "previous_ledger_entry": {
+        "sha": "842047133fb50be85fc67d4e9109f965277ae2c4",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): ripple element not destroyed after trigger change (#29010) (#29012)",
+        "final_disposition": "already-adapted",
+        "reason": "_removeTriggerEvents now clears _pointerUpEventsRegistered after removing pointer-up listeners.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/core/ripple/ripple-renderer.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-core/ripple/ripple-renderer.ts _pointerUpEventsRegistered=false",
+        "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+        "recorded_at_utc": "2026-10-01T17:10:57Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "674538b778e75d229ada06d19c362752db3a18cc",
+      "subject": "fix(material/core): add fallback if ripples get stuck (#29323)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The upstream patch adds a timer for missing transition events and adjusts modern Slider fake-time assertions. The owned renderer currently uses phase-specific timers outside Angular. Enter completion preserves a held or persistent ripple, exit completion removes it, and native completion or destruction cancels the associated timer. The modern Slider assertions exercise its peer implementation.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "63d5657196465fd006dc5a9298e5579cdb3340603be469d59419fb8ab9c8cb90",
+      "diff": "diff --git a/src/material/core/ripple/ripple-renderer.ts b/src/material/core/ripple/ripple-renderer.ts\nindex dc0296ce1276dc44412e44478c75a3f217f443ee..89309484a8a768d09c625761c6776df57db3006e 100644\n--- a/src/material/core/ripple/ripple-renderer.ts\n+++ b/src/material/core/ripple/ripple-renderer.ts\n@@ -28,6 +28,7 @@ export interface RippleTarget {\n interface RippleEventListeners {\n   onTransitionEnd: EventListener;\n   onTransitionCancel: EventListener;\n+  fallbackTimer: ReturnType<typeof setTimeout> | null;\n }\n \n /**\n@@ -193,14 +194,31 @@ export class RippleRenderer implements EventListenerObject {\n     // are set to zero. The events won't fire anyway and we can save resources here.\n     if (!animationForciblyDisabledThroughCss && (enterDuration || animationConfig.exitDuration)) {\n       this._ngZone.runOutsideAngular(() => {\n-        const onTransitionEnd = () => this._finishRippleTransition(rippleRef);\n+        const onTransitionEnd = () => {\n+          // Clear the fallback timer since the transition fired correctly.\n+          if (eventListeners) {\n+            eventListeners.fallbackTimer = null;\n+          }\n+          clearTimeout(fallbackTimer);\n+          this._finishRippleTransition(rippleRef);\n+        };\n         const onTransitionCancel = () => this._destroyRipple(rippleRef);\n+\n+        // In some cases where there's a higher load on the browser, it can choose not to dispatch\n+        // neither `transitionend` nor `transitioncancel` (see b/227356674). This timer serves as a\n+        // fallback for such cases so that the ripple doesn't become stuck. We add a 100ms buffer\n+        // because timers aren't precise. Note that another approach can be to transition the ripple\n+        // to the `VISIBLE` state immediately above and to `FADING_IN` afterwards inside\n+        // `transitionstart`. We go with the timer because it's one less event listener and\n+        // it's less likely to break existing tests.\n+        const fallbackTimer = setTimeout(onTransitionCancel, enterDuration + 100);\n+\n         ripple.addEventListener('transitionend', onTransitionEnd);\n         // If the transition is cancelled (e.g. due to DOM removal), we destroy the ripple\n         // directly as otherwise we would keep it part of the ripple container forever.\n         // https://www.w3.org/TR/css-transitions-1/#:~:text=no%20longer%20in%20the%20document.\n         ripple.addEventListener('transitioncancel', onTransitionCancel);\n-        eventListeners = {onTransitionEnd, onTransitionCancel};\n+        eventListeners = {onTransitionEnd, onTransitionCancel, fallbackTimer};\n       });\n     }\n \n@@ -352,6 +370,9 @@ export class RippleRenderer implements EventListenerObject {\n     if (eventListeners !== null) {\n       rippleRef.element.removeEventListener('transitionend', eventListeners.onTransitionEnd);\n       rippleRef.element.removeEventListener('transitioncancel', eventListeners.onTransitionCancel);\n+      if (eventListeners.fallbackTimer !== null) {\n+        clearTimeout(eventListeners.fallbackTimer);\n+      }\n     }\n     rippleRef.element.remove();\n   }\ndiff --git a/src/material/slider/slider.spec.ts b/src/material/slider/slider.spec.ts\nindex a722dd24f30dffb4f222c019071dcf1b318a0e41..6da54806fdf8901e3024a9985735487ca867b1f2 100644\n--- a/src/material/slider/slider.spec.ts\n+++ b/src/material/slider/slider.spec.ts\n@@ -691,8 +691,8 @@ describe('MDC-based MatSlider', () => {\n     it('should show the active ripple on pointerdown', fakeAsync(() => {\n       expect(isRippleVisible('active')).toBeFalse();\n       pointerdown();\n-      flush();\n       expect(isRippleVisible('active')).toBeTrue();\n+      flush();\n     }));\n \n     it('should hide the active ripple on pointerup', fakeAsync(() => {\n@@ -1831,7 +1831,7 @@ function setValueByClick(\n   input.focus();\n   dispatchPointerEvent(inputElement, 'pointerup', x, y);\n   dispatchEvent(input._hostElement, new Event('change'));\n-  tick();\n+  flush();\n }\n \n /** Slides the MatSlider's thumb to the given value. */\n",
+      "complete_original_paths": [
+        "src/material/core/ripple/ripple-renderer.ts",
+        "src/material/slider/slider.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-ref.ts",
+            "sha256": "4821492afe8b8f13782032fee0e16886fe002d8c79f33bc1332fd4813d91edd2",
+            "bytes": 1391
+          }
+        ],
+        "diff_sha256": "63d5657196465fd006dc5a9298e5579cdb3340603be469d59419fb8ab9c8cb90",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch adds a timer for missing transition events and adjusts modern Slider fake-time assertions. The owned renderer currently uses phase-specific timers outside Angular. Enter completion preserves a held or persistent ripple, exit completion removes it, and native completion or destruction cancels the associated timer. The modern Slider assertions exercise its peer implementation."
+      },
+      "previous_ledger_entry": {
+        "sha": "674538b778e75d229ada06d19c362752db3a18cc",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): add fallback if ripples get stuck (#29323)",
+        "final_disposition": "already-adapted",
+        "reason": "Ripple transitions now arm a fallback timer (enterDuration+100ms) and clear it on end/destroy.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/core/ripple/ripple-renderer.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-core/ripple/ripple-renderer.ts fallbackTimer",
+        "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+        "recorded_at_utc": "2026-10-01T17:10:57Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "b3a9062edf8863250ddd462e5abe009fbc46243b",
+      "subject": "fix(multiple): ripples not showing up in some cases (#29672)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The original change initializes modern lazy RippleLoader structure and raises two MDC-specific selectors. Legacy Checkbox has a scoped absolute ripple container in its component Sass. Checkbox and Tabs template ripples use the public Material directive through their NgModules. Legacy tabs retain their own header and labels, while the Sass core emits historical ripple structure.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "b39bd3c34f7bc01d9b40533f335ffb736e9f65c4e5c13e2fdabc33a1e68c9fd2",
+      "diff": "diff --git a/src/material/checkbox/checkbox.scss b/src/material/checkbox/checkbox.scss\nindex 3f2b0004dc11fe4eb7d358bdd4a022c0e74e6130..1bc17261034bb758f34dac2f7182d1d3677d06ec 100644\n--- a/src/material/checkbox/checkbox.scss\n+++ b/src/material/checkbox/checkbox.scss\n@@ -68,7 +68,7 @@\n   }\n }\n \n-.mat-mdc-checkbox-ripple,\n+.mat-mdc-checkbox .mat-mdc-checkbox-ripple,\n .mdc-checkbox__ripple {\n   @include layout-common.fill();\n \ndiff --git a/src/material/core/private/ripple-loader.ts b/src/material/core/private/ripple-loader.ts\nindex 7cf0003cd7a4b01e9181a35ada946d1e907ca179..2043f10375624b40c38f3de4f639e353ddf4c436 100644\n--- a/src/material/core/private/ripple-loader.ts\n+++ b/src/material/core/private/ripple-loader.ts\n@@ -7,7 +7,14 @@\n  */\n \n import {DOCUMENT} from '@angular/common';\n-import {ANIMATION_MODULE_TYPE, Injectable, NgZone, OnDestroy, inject} from '@angular/core';\n+import {\n+  ANIMATION_MODULE_TYPE,\n+  Injectable,\n+  Injector,\n+  NgZone,\n+  OnDestroy,\n+  inject,\n+} from '@angular/core';\n import {\n   MAT_RIPPLE_GLOBAL_OPTIONS,\n   RippleRenderer,\n@@ -54,6 +61,7 @@ export class MatRippleLoader implements OnDestroy {\n   private _globalRippleOptions = inject(MAT_RIPPLE_GLOBAL_OPTIONS, {optional: true});\n   private _platform = inject(Platform);\n   private _ngZone = inject(NgZone);\n+  private _injector = inject(Injector);\n   private _hosts = new Map<\n     HTMLElement,\n     {renderer: RippleRenderer; target: RippleTarget; hasSetUpEvents: boolean}\n@@ -184,7 +192,13 @@ export class MatRippleLoader implements OnDestroy {\n       },\n     };\n \n-    const renderer = new RippleRenderer(target, this._ngZone, rippleEl, this._platform);\n+    const renderer = new RippleRenderer(\n+      target,\n+      this._ngZone,\n+      rippleEl,\n+      this._platform,\n+      this._injector,\n+    );\n     const hasSetUpEvents = !target.rippleDisabled;\n \n     if (hasSetUpEvents) {\ndiff --git a/src/material/tabs/_tabs-common.scss b/src/material/tabs/_tabs-common.scss\nindex b6cc122ffce64583d56ed43dc2e9545084caf0db..282db3d041f46db28e1be9acceeb1b00d52adb7f 100644\n--- a/src/material/tabs/_tabs-common.scss\n+++ b/src/material/tabs/_tabs-common.scss\n@@ -83,7 +83,7 @@ $mat-tab-animation-duration: 500ms !default;\n     }\n   }\n \n-  .mat-mdc-tab-ripple {\n+  .mat-mdc-tab-ripple.mat-mdc-tab-ripple {\n     position: absolute;\n     top: 0;\n     left: 0;\n",
+      "complete_original_paths": [
+        "src/material/checkbox/checkbox.scss",
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/tabs/_tabs-common.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox-module.ts",
+            "sha256": "a1dfbaa86342a3876d3d22dcd4380d8379e85a4e046a8b2be156b6a7b48ce6d5",
+            "bytes": 907
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-common.scss",
+            "sha256": "f1fc51b1fe10873b3c276f6273f562c4841d9c3d363a8a1a6b867ffbfb612157",
+            "bytes": 4582
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core.scss",
+            "sha256": "c11152b04025be0d7436919a489b384d38d2a0a76b6e966d053b990aef944272",
+            "bytes": 689
+          }
+        ],
+        "diff_sha256": "b39bd3c34f7bc01d9b40533f335ffb736e9f65c4e5c13e2fdabc33a1e68c9fd2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original change initializes modern lazy RippleLoader structure and raises two MDC-specific selectors. Legacy Checkbox has a scoped absolute ripple container in its component Sass. Checkbox and Tabs template ripples use the public Material directive through their NgModules. Legacy tabs retain their own header and labels, while the Sass core emits historical ripple structure."
+      },
+      "previous_ledger_entry": {
+        "sha": "b3a9062edf8863250ddd462e5abe009fbc46243b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(multiple): ripples not showing up in some cases (#29672)",
+        "final_disposition": "already-adapted",
+        "reason": "Raised owned checkbox ripple selector specificity. Owned package has no MatRippleLoader; that injector half of the upstream patch does not apply. Legacy tabs lack a dedicated mat-tab-ripple element.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/checkbox/checkbox.scss",
+          "src/material/tabs/_tabs-common.scss",
+          "src/material/core/private/ripple-loader.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-checkbox/checkbox.scss .mat-checkbox .mat-checkbox-ripple",
+        "batch_id": "product-adapt-residual-2026-10-01-l",
+        "recorded_at_utc": "2026-10-01T18:30:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "category": "ripple-specificity",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "d4e61e233088ce0d5bbfb6cf3ff652e303e7e38d",
+      "subject": "fix(material/table): use ResizeObserver to react to size changes (#28783)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "Although the upstream subject names Table, all four changed paths are Tabs. The owned header observes its host with a 32 ms debounce and disconnects on teardown. It retains 150 ms viewport alignment and schedules the initial alignment at the first stable zone or completed render. Its browser observer and render helper preserve the historical constructor without importing the private shared observer.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c62abdc4100dbe618c30e83862faaea6e0a7c69940b165a12316071391c4fe70",
+      "diff": "diff --git a/src/material/tabs/BUILD.bazel b/src/material/tabs/BUILD.bazel\nindex b12706c5b63a509a7c98b48d94a2145c3d34f56c..884d68647e5a6b9da18195e5f035b7f1313d9ca9 100644\n--- a/src/material/tabs/BUILD.bazel\n+++ b/src/material/tabs/BUILD.bazel\n@@ -30,6 +30,7 @@ ng_module(\n         \"//src/cdk/coercion\",\n         \"//src/cdk/keycodes\",\n         \"//src/cdk/observers\",\n+        \"//src/cdk/observers/private\",\n         \"//src/cdk/platform\",\n         \"//src/cdk/portal\",\n         \"//src/cdk/scrolling\",\n@@ -95,6 +96,7 @@ ng_test_library(\n         \"//src/cdk/bidi\",\n         \"//src/cdk/keycodes\",\n         \"//src/cdk/observers\",\n+        \"//src/cdk/observers/private\",\n         \"//src/cdk/portal\",\n         \"//src/cdk/scrolling\",\n         \"//src/cdk/testing/private\",\ndiff --git a/src/material/tabs/paginated-tab-header.ts b/src/material/tabs/paginated-tab-header.ts\nindex 7781faf3baa2513aef8c7c0a890535e61cbd7d73..cc5363ad6c38cd8bb52c6190df86a6a7ff6da8ad 100644\n--- a/src/material/tabs/paginated-tab-header.ts\n+++ b/src/material/tabs/paginated-tab-header.ts\n@@ -6,41 +6,45 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n+import {FocusKeyManager, FocusableOption} from '@angular/cdk/a11y';\n+import {Direction, Directionality} from '@angular/cdk/bidi';\n+import {ENTER, SPACE, hasModifierKey} from '@angular/cdk/keycodes';\n+import {SharedResizeObserver} from '@angular/cdk/observers/private';\n+import {Platform, normalizePassiveListenerOptions} from '@angular/cdk/platform';\n+import {ViewportRuler} from '@angular/cdk/scrolling';\n import {\n-  ChangeDetectorRef,\n-  ElementRef,\n-  NgZone,\n-  Optional,\n-  QueryList,\n-  EventEmitter,\n+  ANIMATION_MODULE_TYPE,\n   AfterContentChecked,\n   AfterContentInit,\n   AfterViewInit,\n-  OnDestroy,\n+  ChangeDetectorRef,\n   Directive,\n+  ElementRef,\n+  EventEmitter,\n   Inject,\n+  Injector,\n   Input,\n+  NgZone,\n+  OnDestroy,\n+  Optional,\n+  Output,\n+  QueryList,\n+  afterNextRender,\n   booleanAttribute,\n+  inject,\n   numberAttribute,\n-  Output,\n-  ANIMATION_MODULE_TYPE,\n } from '@angular/core';\n-import {Direction, Directionality} from '@angular/cdk/bidi';\n-import {ViewportRuler} from '@angular/cdk/scrolling';\n-import {FocusKeyManager, FocusableOption} from '@angular/cdk/a11y';\n-import {ENTER, SPACE, hasModifierKey} from '@angular/cdk/keycodes';\n import {\n-  merge,\n-  of as observableOf,\n-  Subject,\n   EMPTY,\n-  Observer,\n   Observable,\n-  timer,\n+  Observer,\n+  Subject,\n   fromEvent,\n+  merge,\n+  of as observableOf,\n+  timer,\n } from 'rxjs';\n-import {take, switchMap, startWith, skip, takeUntil, filter} from 'rxjs/operators';\n-import {Platform, normalizePassiveListenerOptions} from '@angular/cdk/platform';\n+import {debounceTime, filter, skip, startWith, switchMap, takeUntil} from 'rxjs/operators';\n \n /** Config used to bind passive event listeners */\n const passiveEventListenerOptions = normalizePassiveListenerOptions({\n@@ -153,6 +157,10 @@ export abstract class MatPaginatedTabHeader\n   /** Event emitted when a label is focused. */\n   @Output() readonly indexFocused: EventEmitter<number> = new EventEmitter<number>();\n \n+  private _sharedResizeObserver = inject(SharedResizeObserver);\n+\n+  private _injector = inject(Injector);\n+\n   constructor(\n     protected _elementRef: ElementRef<HTMLElement>,\n     protected _changeDetectorRef: ChangeDetectorRef,\n@@ -192,7 +200,18 @@ export abstract class MatPaginatedTabHeader\n \n   ngAfterContentInit() {\n     const dirChange = this._dir ? this._dir.change : observableOf('ltr');\n-    const resize = this._viewportRuler.change(150);\n+    // We need to debounce resize events because the alignment logic is expensive.\n+    // If someone animates the width of tabs, we don't want to realign on every animation frame.\n+    // Once we haven't seen any more resize events in the last 32ms (~2 animaion frames) we can\n+    // re-align.\n+    const resize = this._sharedResizeObserver\n+      .observe(this._elementRef.nativeElement)\n+      .pipe(debounceTime(32), takeUntil(this._destroyed));\n+    // Note: We do not actually need to watch these events for proper functioning of the tabs,\n+    // the resize events above should capture any viewport resize that we care about. However,\n+    // removing this is fairly breaking for screenshot tests, so we're leaving it here for now.\n+    const viewportResize = this._viewportRuler.change(150).pipe(takeUntil(this._destroyed));\n+\n     const realign = () => {\n       this.updatePagination();\n       this._alignInkBarToSelectedTab();\n@@ -207,15 +226,14 @@ export abstract class MatPaginatedTabHeader\n \n     this._keyManager.updateActiveItem(this._selectedIndex);\n \n-    // Defer the first call in order to allow for slower browsers to lay out the elements.\n-    // This helps in cases where the user lands directly on a page with paginated tabs.\n-    // Note that we use `onStable` instead of `requestAnimationFrame`, because the latter\n-    // can hold up tests that are in a background tab.\n-    this._ngZone.onStable.pipe(take(1)).subscribe(realign);\n+    // Note: We do not need to realign after the first render for proper functioning of the tabs\n+    // the resize events above should fire when we first start observing the element. However,\n+    // removing this is fairly breaking for screenshot tests, so we're leaving it here for now.\n+    afterNextRender(realign, {injector: this._injector});\n \n-    // On dir change or window resize, realign the ink bar and update the orientation of\n+    // On dir change or resize, realign the ink bar and update the orientation of\n     // the key manager if the direction has changed.\n-    merge(dirChange, resize, this._items.changes, this._itemsResized())\n+    merge(dirChange, viewportResize, resize, this._items.changes, this._itemsResized())\n       .pipe(takeUntil(this._destroyed))\n       .subscribe(() => {\n         // We need to defer this to give the browser some time to recalculate\ndiff --git a/src/material/tabs/tab-header.spec.ts b/src/material/tabs/tab-header.spec.ts\nindex 6e254d0b371709f49c8eeadcc9e87dd7e2773b66..66d741ad5a5849f12de2ac09836c66a22bd16f5e 100644\n--- a/src/material/tabs/tab-header.spec.ts\n+++ b/src/material/tabs/tab-header.spec.ts\n@@ -1,33 +1,37 @@\n import {Dir, Direction} from '@angular/cdk/bidi';\n import {END, ENTER, HOME, LEFT_ARROW, RIGHT_ARROW, SPACE} from '@angular/cdk/keycodes';\n+import {MutationObserverFactory, ObserversModule} from '@angular/cdk/observers';\n+import {SharedResizeObserver} from '@angular/cdk/observers/private';\n import {PortalModule} from '@angular/cdk/portal';\n import {ScrollingModule, ViewportRuler} from '@angular/cdk/scrolling';\n import {\n-  dispatchFakeEvent,\n-  dispatchKeyboardEvent,\n   createKeyboardEvent,\n-  dispatchEvent,\n   createMouseEvent,\n+  dispatchEvent,\n+  dispatchFakeEvent,\n+  dispatchKeyboardEvent,\n } from '@angular/cdk/testing/private';\n import {CommonModule} from '@angular/common';\n import {Component, ViewChild} from '@angular/core';\n import {\n-  waitForAsync,\n   ComponentFixture,\n+  TestBed,\n   discardPeriodicTasks,\n   fakeAsync,\n-  TestBed,\n+  flushMicrotasks,\n   tick,\n+  waitForAsync,\n } from '@angular/core/testing';\n import {MatRippleModule} from '@angular/material/core';\n import {By} from '@angular/platform-browser';\n+import {Subject} from 'rxjs';\n import {MatTabHeader} from './tab-header';\n import {MatTabLabelWrapper} from './tab-label-wrapper';\n-import {ObserversModule, MutationObserverFactory} from '@angular/cdk/observers';\n \n describe('MDC-based MatTabHeader', () => {\n   let fixture: ComponentFixture<SimpleTabHeaderApp>;\n   let appComponent: SimpleTabHeaderApp;\n+  let resizeEvents: Subject<ResizeObserverEntry[]>;\n \n   beforeEach(waitForAsync(() => {\n     TestBed.configureTestingModule({\n@@ -45,6 +49,9 @@ describe('MDC-based MatTabHeader', () => {\n     });\n \n     TestBed.compileComponents();\n+\n+    resizeEvents = new Subject();\n+    spyOn(TestBed.inject(SharedResizeObserver), 'observe').and.returnValue(resizeEvents);\n   }));\n \n   describe('focusing', () => {\n@@ -650,7 +657,7 @@ describe('MDC-based MatTabHeader', () => {\n       expect(inkBar.alignToElement).toHaveBeenCalled();\n     }));\n \n-    it('should re-align the ink bar when the window is resized', fakeAsync(() => {\n+    it('should re-align the ink bar when the header is resized', fakeAsync(() => {\n       fixture = TestBed.createComponent(SimpleTabHeaderApp);\n       fixture.detectChanges();\n \n@@ -658,24 +665,24 @@ describe('MDC-based MatTabHeader', () => {\n \n       spyOn(inkBar, 'alignToElement');\n \n-      dispatchFakeEvent(window, 'resize');\n-      tick(150);\n+      resizeEvents.next([]);\n       fixture.detectChanges();\n+      tick(32);\n \n       expect(inkBar.alignToElement).toHaveBeenCalled();\n       discardPeriodicTasks();\n     }));\n \n-    it('should update arrows when the window is resized', fakeAsync(() => {\n+    it('should update arrows when the header is resized', fakeAsync(() => {\n       fixture = TestBed.createComponent(SimpleTabHeaderApp);\n \n       const header = fixture.componentInstance.tabHeader;\n \n       spyOn(header, '_checkPaginationEnabled');\n \n-      dispatchFakeEvent(window, 'resize');\n-      tick(10);\n+      resizeEvents.next([]);\n       fixture.detectChanges();\n+      flushMicrotasks();\n \n       expect(header._checkPaginationEnabled).toHaveBeenCalled();\n       discardPeriodicTasks();\n@@ -683,15 +690,12 @@ describe('MDC-based MatTabHeader', () => {\n \n     it('should update the pagination state if the content of the labels changes', () => {\n       const mutationCallbacks: Function[] = [];\n-      TestBed.overrideProvider(MutationObserverFactory, {\n-        useValue: {\n-          // Stub out the MutationObserver since the native one is async.\n-          create: function (callback: Function) {\n-            mutationCallbacks.push(callback);\n-            return {observe: () => {}, disconnect: () => {}};\n-          },\n+      spyOn(TestBed.inject(MutationObserverFactory), 'create').and.callFake(\n+        (callback: Function) => {\n+          mutationCallbacks.push(callback);\n+          return {observe: () => {}, disconnect: () => {}} as any;\n         },\n-      });\n+      );\n \n       fixture = TestBed.createComponent(SimpleTabHeaderApp);\n       fixture.detectChanges();\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\nindex 21a89ff3ef919b17b91f451bfd2479a6bf9a17e2..e50fdd15f1f22056840aa40f6e57f1669d348a4a 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n@@ -1,24 +1,26 @@\n+import {Direction, Directionality} from '@angular/cdk/bidi';\n import {ENTER, SPACE} from '@angular/cdk/keycodes';\n-import {waitForAsync, ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';\n-import {Component, QueryList, ViewChild, ViewChildren} from '@angular/core';\n-import {MAT_RIPPLE_GLOBAL_OPTIONS, RippleGlobalOptions} from '@angular/material/core';\n-import {By} from '@angular/platform-browser';\n+import {SharedResizeObserver} from '@angular/cdk/observers/private';\n import {\n   dispatchFakeEvent,\n   dispatchKeyboardEvent,\n   dispatchMouseEvent,\n } from '@angular/cdk/testing/private';\n-import {Direction, Directionality} from '@angular/cdk/bidi';\n+import {Component, QueryList, ViewChild, ViewChildren} from '@angular/core';\n+import {ComponentFixture, TestBed, fakeAsync, tick, waitForAsync} from '@angular/core/testing';\n+import {MAT_RIPPLE_GLOBAL_OPTIONS, RippleGlobalOptions} from '@angular/material/core';\n+import {By} from '@angular/platform-browser';\n+import {BrowserAnimationsModule} from '@angular/platform-browser/animations';\n import {Subject} from 'rxjs';\n+import {MAT_TABS_CONFIG} from '../index';\n import {MatTabsModule} from '../module';\n import {MatTabLink, MatTabNav} from './tab-nav-bar';\n-import {BrowserAnimationsModule} from '@angular/platform-browser/animations';\n-import {MAT_TABS_CONFIG} from '../index';\n \n describe('MDC-based MatTabNavBar', () => {\n   let dir: Direction = 'ltr';\n   let dirChange = new Subject();\n   let globalRippleOptions: RippleGlobalOptions;\n+  let resizeEvents: Subject<ResizeObserverEntry[]>;\n \n   beforeEach(waitForAsync(() => {\n     globalRippleOptions = {};\n@@ -37,6 +39,9 @@ describe('MDC-based MatTabNavBar', () => {\n     });\n \n     TestBed.compileComponents();\n+\n+    resizeEvents = new Subject();\n+    spyOn(TestBed.inject(SharedResizeObserver), 'observe').and.returnValue(resizeEvents);\n   }));\n \n   describe('basic behavior', () => {\n@@ -174,14 +179,14 @@ describe('MDC-based MatTabNavBar', () => {\n       expect(spy.calls.any()).toBe(false);\n     });\n \n-    it('should re-align the ink bar when the window is resized', fakeAsync(() => {\n+    it('should re-align the ink bar when the nav bar is resized', fakeAsync(() => {\n       const inkBar = fixture.componentInstance.tabNavBar._inkBar;\n \n       spyOn(inkBar, 'alignToElement');\n \n-      dispatchFakeEvent(window, 'resize');\n-      tick(150);\n+      resizeEvents.next([]);\n       fixture.detectChanges();\n+      tick(32);\n \n       expect(inkBar.alignToElement).toHaveBeenCalled();\n     }));\n",
+      "complete_original_paths": [
+        "src/material/tabs/BUILD.bazel",
+        "src/material/tabs/paginated-tab-header.ts",
+        "src/material/tabs/tab-header.spec.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/owned-header-resize.ts",
+            "sha256": "1eba9ce3f5595998227e3cd938ccae6aa1428f07d6fc7b1231666e50a9543033",
+            "bytes": 709
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/after-tab-header-render.ts",
+            "sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+            "bytes": 1464
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+            "bytes": 3744
+          }
+        ],
+        "diff_sha256": "c62abdc4100dbe618c30e83862faaea6e0a7c69940b165a12316071391c4fe70",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Although the upstream subject names Table, all four changed paths are Tabs. The owned header observes its host with a 32 ms debounce and disconnects on teardown. It retains 150 ms viewport alignment and schedules the initial alignment at the first stable zone or completed render. Its browser observer and render helper preserve the historical constructor without importing the private shared observer."
+      },
+      "previous_ledger_entry": {
+        "sha": "d4e61e233088ce0d5bbfb6cf3ff652e303e7e38d",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/table): use ResizeObserver to react to size changes (#28783)",
+        "final_disposition": "already-adapted",
+        "reason": "Legacy paginated tab header observes host size via SharedResizeObserver with debounce, retaining viewport ruler for compatibility.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/tabs/paginated-tab-header.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tabs/internal/paginated-tab-header.ts SharedResizeObserver.observe",
+        "batch_id": "product-adapt-residual-2026-10-01-l",
+        "recorded_at_utc": "2026-10-01T18:30:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "category": "tabs-resize-observer",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "77051f871a71b973ab6cbb642b1bdd6fe8a0da28",
+      "subject": "fix(material/form-field): Don't allow label to grow larger than input (#29673)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The change limits the modern MDC resting notch using measured prefix and suffix containers and changes their generated declarations. The retained template places the resting label inside a shrinkable infix between sibling prefix and suffix boxes and clips overflow there. The independent historical floating outline measures its label children and uses separate flex segments. Preserve that geometry and the historical projected content contract.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "d8be4af3b8176de61cbce7035383628b93f7ad50584b1332911d618320db3486",
+      "diff": "diff --git a/src/material/form-field/_mdc-text-field-structure.scss b/src/material/form-field/_mdc-text-field-structure.scss\nindex 96744b786bf6b1bf723a0ce6fc277c8b52980b96..d28b847924d233392b63750b566c69c2b20fd54e 100644\n--- a/src/material/form-field/_mdc-text-field-structure.scss\n+++ b/src/material/form-field/_mdc-text-field-structure.scss\n@@ -6,10 +6,14 @@\n \n // Includes the structural styles for the form field inherited from MDC.\n @mixin private-text-field-structure {\n-  $filled-slots: (tokens-mdc-filled-text-field.$prefix,\n-    tokens-mdc-filled-text-field.get-token-slots());\n-  $outlined-slots: (tokens-mdc-outlined-text-field.$prefix,\n-    tokens-mdc-outlined-text-field.get-token-slots());\n+  $filled-slots: (\n+    tokens-mdc-filled-text-field.$prefix,\n+    tokens-mdc-filled-text-field.get-token-slots()\n+  );\n+  $outlined-slots: (\n+    tokens-mdc-outlined-text-field.$prefix,\n+    tokens-mdc-outlined-text-field.get-token-slots()\n+  );\n \n   .mdc-text-field {\n     display: inline-flex;\n@@ -130,19 +134,15 @@\n   .mdc-text-field--outlined {\n     height: 56px;\n     overflow: visible;\n-    padding-left: 16px;\n-    padding-right: 16px;\n \n-    @include _supports-max {\n-      @include token-utils.use-tokens($outlined-slots...) {\n-        $shape-var: token-utils.get-token-variable(container-shape);\n-        padding-right: max(16px, #{$shape-var});\n-        padding-left: max(16px, calc(#{$shape-var} + 4px));\n+    @include token-utils.use-tokens($outlined-slots...) {\n+      $shape-var: token-utils.get-token-variable(container-shape);\n+      padding-right: max(16px, #{$shape-var});\n+      padding-left: max(16px, calc(#{$shape-var} + 4px));\n \n-        [dir='rtl'] & {\n-          padding-right: max(16px, calc(#{$shape-var} + 4px));\n-          padding-left: max(16px, #{$shape-var});\n-        }\n+      [dir='rtl'] & {\n+        padding-right: max(16px, calc(#{$shape-var} + 4px));\n+        padding-left: max(16px, #{$shape-var});\n       }\n     }\n   }\n@@ -342,17 +342,14 @@\n     border-right: none;\n     border-top-right-radius: 0;\n     border-bottom-right-radius: 0;\n-    width: 12px;\n \n     @include token-utils.use-tokens($outlined-slots...) {\n       @include token-utils.create-token-slot(border-top-left-radius, container-shape);\n       @include token-utils.create-token-slot(border-bottom-left-radius, container-shape);\n \n-      @include _supports-max {\n-        .mdc-text-field--outlined .mdc-notched-outline & {\n-          $shape-var: token-utils.get-token-variable(container-shape);\n-          width: max(12px, #{$shape-var});\n-        }\n+      .mdc-text-field--outlined .mdc-notched-outline & {\n+        $shape-var: token-utils.get-token-variable(container-shape);\n+        width: max(12px, #{$shape-var});\n       }\n     }\n \n@@ -397,14 +394,14 @@\n   .mdc-notched-outline__notch {\n     flex: 0 0 auto;\n     width: auto;\n-    max-width: calc(100% - 24px);\n \n     @include token-utils.use-tokens($outlined-slots...) {\n-      @include _supports-max {\n-        .mdc-text-field--outlined .mdc-notched-outline & {\n-          $shape-var: token-utils.get-token-variable(container-shape);\n-          max-width: calc(100% - max(12px, #{$shape-var}) * 2);\n-        }\n+      .mdc-text-field--outlined .mdc-notched-outline & {\n+        $shape-var: token-utils.get-token-variable(container-shape);\n+        max-width: min(\n+          var(--mat-form-field-notch-max-width, 100%),\n+          calc(100% - max(12px, #{$shape-var}) * 2)\n+        );\n       }\n     }\n \n@@ -420,6 +417,7 @@\n       padding-left: 0;\n       padding-right: 8px;\n       border-top: none;\n+      --mat-form-field-notch-max-width: 100%;\n     }\n \n     [dir='rtl'] .mdc-notched-outline--notched & {\n@@ -433,7 +431,8 @@\n   }\n \n   .mdc-line-ripple {\n-    &::before, &::after {\n+    &::before,\n+    &::after {\n       position: absolute;\n       bottom: 0;\n       left: 0;\n@@ -459,8 +458,10 @@\n         }\n \n         .mdc-text-field--filled.mdc-text-field--disabled & {\n-          @include token-utils.create-token-slot(border-bottom-color,\n-            disabled-active-indicator-color);\n+          @include token-utils.create-token-slot(\n+            border-bottom-color,\n+            disabled-active-indicator-color\n+          );\n         }\n \n         #{$enabled-field}.mdc-text-field--invalid & {\n@@ -468,8 +469,10 @@\n         }\n \n         #{$enabled-field}.mdc-text-field--invalid:not(.mdc-text-field--focused):hover & {\n-          @include token-utils.create-token-slot(border-bottom-color,\n-            error-hover-active-indicator-color);\n+          @include token-utils.create-token-slot(\n+            border-bottom-color,\n+            error-hover-active-indicator-color\n+          );\n         }\n       }\n     }\n@@ -481,8 +484,10 @@\n \n       @include token-utils.use-tokens($filled-slots...) {\n         .mdc-text-field--filled & {\n-          @include token-utils.create-token-slot(border-bottom-width,\n-            focus-active-indicator-height);\n+          @include token-utils.create-token-slot(\n+            border-bottom-width,\n+            focus-active-indicator-height\n+          );\n         }\n \n         .mdc-text-field--filled:not(.mdc-text-field--disabled) & {\n@@ -490,8 +495,10 @@\n         }\n \n         .mdc-text-field--filled.mdc-text-field--invalid:not(.mdc-text-field--disabled) & {\n-          @include token-utils.create-token-slot(border-bottom-color,\n-            error-focus-active-indicator-color);\n+          @include token-utils.create-token-slot(\n+            border-bottom-color,\n+            error-focus-active-indicator-color\n+          );\n         }\n       }\n     }\n@@ -571,21 +578,14 @@\n   }\n }\n \n-// Wraps the content in a `@supports` query targeting the `max` CSS function.\n-@mixin _supports-max {\n-  // stylelint-disable material/no-prefixes\n-  @supports (top: max(0%)) {\n-    @content;\n-  }\n-  // stylelint-enable\n-}\n-\n // Includes the animation styles for the form field inherited from MDC.\n @mixin private-text-field-animations {\n   $timing-curve: cubic-bezier(0.4, 0, 0.2, 1);\n \n   .mdc-floating-label {\n-    transition: transform 150ms $timing-curve, color 150ms $timing-curve;\n+    transition:\n+      transform 150ms $timing-curve,\n+      color 150ms $timing-curve;\n   }\n \n   .mdc-text-field__input {\n@@ -611,6 +611,8 @@\n   }\n \n   .mdc-line-ripple::after {\n-    transition: transform 180ms $timing-curve, opacity 180ms $timing-curve;\n+    transition:\n+      transform 180ms $timing-curve,\n+      opacity 180ms $timing-curve;\n   }\n }\ndiff --git a/src/material/form-field/form-field.html b/src/material/form-field/form-field.html\nindex 340990c29d485df8f075ddaa078f3074a0a5221a..0c62f7ca809f386da784ecb30427c5b742efef5c 100644\n--- a/src/material/form-field/form-field.html\n+++ b/src/material/form-field/form-field.html\n@@ -12,33 +12,39 @@\n     simply link the label to the control using the label `for` attribute.\n   -->\n   @if (_hasFloatingLabel()) {\n-    <label matFormFieldFloatingLabel\n-           [floating]=\"_shouldLabelFloat()\"\n-           [monitorResize]=\"_hasOutline()\"\n-           [id]=\"_labelId\"\n-           [attr.for]=\"_control.disableAutomaticLabeling ? null : _control.id\">\n+    <label\n+      matFormFieldFloatingLabel\n+      [floating]=\"_shouldLabelFloat()\"\n+      [monitorResize]=\"_hasOutline()\"\n+      [id]=\"_labelId\"\n+      [attr.for]=\"_control.disableAutomaticLabeling ? null : _control.id\"\n+    >\n       <ng-content select=\"mat-label\"></ng-content>\n       <!--\n         We set the required marker as a separate element, in order to make it easier to target if\n         apps want to override it and to be able to set `aria-hidden` so that screen readers don't\n         pick it up.\n        -->\n-       @if (!hideRequiredMarker && _control.required) {\n-         <span\n-           aria-hidden=\"true\"\n-           class=\"mat-mdc-form-field-required-marker mdc-floating-label--required\"></span>\n-       }\n+      @if (!hideRequiredMarker && _control.required) {\n+        <span\n+          aria-hidden=\"true\"\n+          class=\"mat-mdc-form-field-required-marker mdc-floating-label--required\"\n+        ></span>\n+      }\n     </label>\n   }\n </ng-template>\n \n-<div class=\"mat-mdc-text-field-wrapper mdc-text-field\" #textField\n-     [class.mdc-text-field--filled]=\"!_hasOutline()\"\n-     [class.mdc-text-field--outlined]=\"_hasOutline()\"\n-     [class.mdc-text-field--no-label]=\"!_hasFloatingLabel()\"\n-     [class.mdc-text-field--disabled]=\"_control.disabled\"\n-     [class.mdc-text-field--invalid]=\"_control.errorState\"\n-     (click)=\"_control.onContainerClick($event)\">\n+<div\n+  class=\"mat-mdc-text-field-wrapper mdc-text-field\"\n+  #textField\n+  [class.mdc-text-field--filled]=\"!_hasOutline()\"\n+  [class.mdc-text-field--outlined]=\"_hasOutline()\"\n+  [class.mdc-text-field--no-label]=\"!_hasFloatingLabel()\"\n+  [class.mdc-text-field--disabled]=\"_control.disabled\"\n+  [class.mdc-text-field--invalid]=\"_control.errorState\"\n+  (click)=\"_control.onContainerClick($event)\"\n+>\n   @if (!_hasOutline() && !_control.disabled) {\n     <div class=\"mat-mdc-form-field-focus-overlay\"></div>\n   }\n@@ -72,13 +78,13 @@\n     </div>\n \n     @if (_hasTextSuffix) {\n-      <div class=\"mat-mdc-form-field-text-suffix\">\n+      <div class=\"mat-mdc-form-field-text-suffix\" #textSuffixContainer>\n         <ng-content select=\"[matTextSuffix]\"></ng-content>\n       </div>\n     }\n \n     @if (_hasIconSuffix) {\n-      <div class=\"mat-mdc-form-field-icon-suffix\">\n+      <div class=\"mat-mdc-form-field-icon-suffix\" #iconSuffixContainer>\n         <ng-content select=\"[matSuffix], [matIconSuffix]\"></ng-content>\n       </div>\n     }\n@@ -89,13 +95,16 @@\n   }\n </div>\n \n-<div class=\"mat-mdc-form-field-subscript-wrapper mat-mdc-form-field-bottom-align\"\n-     [class.mat-mdc-form-field-subscript-dynamic-size]=\"subscriptSizing === 'dynamic'\">\n-\n+<div\n+  class=\"mat-mdc-form-field-subscript-wrapper mat-mdc-form-field-bottom-align\"\n+  [class.mat-mdc-form-field-subscript-dynamic-size]=\"subscriptSizing === 'dynamic'\"\n+>\n   @switch (_getDisplayedMessages()) {\n     @case ('error') {\n-      <div class=\"mat-mdc-form-field-error-wrapper\"\n-           [@transitionMessages]=\"_subscriptAnimationState\">\n+      <div\n+        class=\"mat-mdc-form-field-error-wrapper\"\n+        [@transitionMessages]=\"_subscriptAnimationState\"\n+      >\n         <ng-content select=\"mat-error, [matError]\"></ng-content>\n       </div>\n     }\ndiff --git a/src/material/form-field/form-field.ts b/src/material/form-field/form-field.ts\nindex 1a767b2de6ff75f2dba57653c344cf7f33cb6827..00ae130f139921c00905221b25a5e450554d14e3 100644\n--- a/src/material/form-field/form-field.ts\n+++ b/src/material/form-field/form-field.ts\n@@ -194,6 +194,8 @@ export class MatFormField\n   @ViewChild('textField') _textField: ElementRef<HTMLElement>;\n   @ViewChild('iconPrefixContainer') _iconPrefixContainer: ElementRef<HTMLElement>;\n   @ViewChild('textPrefixContainer') _textPrefixContainer: ElementRef<HTMLElement>;\n+  @ViewChild('iconSuffixContainer') _iconSuffixContainer: ElementRef<HTMLElement>;\n+  @ViewChild('textSuffixContainer') _textSuffixContainer: ElementRef<HTMLElement>;\n   @ViewChild(MatFormFieldFloatingLabel) _floatingLabel: MatFormFieldFloatingLabel | undefined;\n   @ViewChild(MatFormFieldNotchedOutline) _notchedOutline: MatFormFieldNotchedOutline | undefined;\n   @ViewChild(MatFormFieldLineRipple) _lineRipple: MatFormFieldLineRipple | undefined;\n@@ -708,8 +710,12 @@ export class MatFormField\n     }\n     const iconPrefixContainer = this._iconPrefixContainer?.nativeElement;\n     const textPrefixContainer = this._textPrefixContainer?.nativeElement;\n+    const iconSuffixContainer = this._iconSuffixContainer?.nativeElement;\n+    const textSuffixContainer = this._textSuffixContainer?.nativeElement;\n     const iconPrefixContainerWidth = iconPrefixContainer?.getBoundingClientRect().width ?? 0;\n     const textPrefixContainerWidth = textPrefixContainer?.getBoundingClientRect().width ?? 0;\n+    const iconSuffixContainerWidth = iconSuffixContainer?.getBoundingClientRect().width ?? 0;\n+    const textSuffixContainerWidth = textSuffixContainer?.getBoundingClientRect().width ?? 0;\n     // If the directionality is RTL, the x-axis transform needs to be inverted. This\n     // is because `transformX` does not change based on the page directionality.\n     const negate = this._dir.value === 'rtl' ? '-1' : '1';\n@@ -724,6 +730,17 @@ export class MatFormField\n         --mat-mdc-form-field-label-transform,\n         ${FLOATING_LABEL_DEFAULT_DOCKED_TRANSFORM} translateX(${labelHorizontalOffset})\n     )`;\n+\n+    // Prevent the label from overlapping the suffix when in resting position.\n+    const prefixAndSuffixWidth =\n+      iconPrefixContainerWidth +\n+      textPrefixContainerWidth +\n+      iconSuffixContainerWidth +\n+      textSuffixContainerWidth;\n+    this._elementRef.nativeElement.style.setProperty(\n+      '--mat-form-field-notch-max-width',\n+      `calc(100% - ${prefixAndSuffixWidth}px)`,\n+    );\n   }\n \n   /** Checks whether the form field is attached to the DOM. */\ndiff --git a/tools/public_api_guard/material/form-field.md b/tools/public_api_guard/material/form-field.md\nindex e7c56be82e1c9dcdfa24be5e5c552e354a535654..48d9c77982645bf19a17b3d3853d4cf9e239afdf 100644\n--- a/tools/public_api_guard/material/form-field.md\n+++ b/tools/public_api_guard/material/form-field.md\n@@ -116,6 +116,8 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     // (undocumented)\n     _iconPrefixContainer: ElementRef<HTMLElement>;\n     // (undocumented)\n+    _iconSuffixContainer: ElementRef<HTMLElement>;\n+    // (undocumented)\n     readonly _labelId: string;\n     // (undocumented)\n     _lineRipple: MatFormFieldLineRipple | undefined;\n@@ -146,6 +148,8 @@ export class MatFormField implements FloatingLabelParent, AfterContentInit, Afte\n     // (undocumented)\n     _textPrefixContainer: ElementRef<HTMLElement>;\n     // (undocumented)\n+    _textSuffixContainer: ElementRef<HTMLElement>;\n+    // (undocumented)\n     static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatFormField, \"mat-form-field\", [\"matFormField\"], { \"hideRequiredMarker\": { \"alias\": \"hideRequiredMarker\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"floatLabel\": { \"alias\": \"floatLabel\"; \"required\": false; }; \"appearance\": { \"alias\": \"appearance\"; \"required\": false; }; \"subscriptSizing\": { \"alias\": \"subscriptSizing\"; \"required\": false; }; \"hintLabel\": { \"alias\": \"hintLabel\"; \"required\": false; }; }, {}, [\"_labelChild\", \"_formFieldControl\", \"_prefixChildren\", \"_suffixChildren\", \"_errorChildren\", \"_hintChildren\"], [\"mat-label\", \"[matPrefix], [matIconPrefix]\", \"[matTextPrefix]\", \"*\", \"[matTextSuffix]\", \"[matSuffix], [matIconSuffix]\", \"mat-error, [matError]\", \"mat-hint:not([align='end'])\", \"mat-hint[align='end']\"], true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatFormField, [null, null, null, null, null, { optional: true; }, { optional: true; }, null]>;\n",
+      "complete_original_paths": [
+        "src/material/form-field/_mdc-text-field-structure.scss",
+        "src/material/form-field/form-field.html",
+        "src/material/form-field/form-field.ts",
+        "tools/public_api_guard/material/form-field.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+            "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+            "bytes": 8224
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          }
+        ],
+        "diff_sha256": "d8be4af3b8176de61cbce7035383628b93f7ad50584b1332911d618320db3486",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The change limits the modern MDC resting notch using measured prefix and suffix containers and changes their generated declarations. The retained template places the resting label inside a shrinkable infix between sibling prefix and suffix boxes and clips overflow there. The independent historical floating outline measures its label children and uses separate flex segments. Preserve that geometry and the historical projected content contract."
+      },
+      "previous_ledger_entry": {
+        "sha": "77051f871a71b973ab6cbb642b1bdd6fe8a0da28",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/form-field): Don't allow label to grow larger than input (#29673)",
+        "final_disposition": "already-adapted",
+        "reason": "Legacy outline gap width is capped by container width minus prefix/suffix so a long floating label cannot outgrow the infix.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/form-field/form-field.ts",
+          "src/material/form-field/_mdc-text-field-structure.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-form-field/form-field.ts updateOutlineGap maxGap",
+        "batch_id": "product-adapt-residual-2026-10-01-l",
+        "recorded_at_utc": "2026-10-01T18:30:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "category": "form-field-notch-cap",
+        "product_adaptation": true
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

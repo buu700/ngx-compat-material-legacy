@@ -67680,36 +67680,83 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/core): ripple element not destroyed after trigger change (#29010) (#29012)",
       "final_disposition": "already-adapted",
-      "reason": "_removeTriggerEvents now clears _pointerUpEventsRegistered after removing pointer-up listeners.",
+      "reason": "The original teardown clears the pointer-up registration flag after removing the old trigger listeners. The owned renderer makes the same reset while unregistering both listener groups, so the first event from a replacement trigger can attach its release listeners.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/core/ripple/ripple-renderer.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-core/ripple/ripple-renderer.ts _pointerUpEventsRegistered=false",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json",
+      "batch_id": "main-current-ripple-tabs-and-form-field-geometry-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-event-manager.ts",
+            "sha256": "2cb38621b0481e8745d306422dca5eba1ad4dce31f3e86931680feaf4f2fe0be",
+            "bytes": 2270
+          }
+        ],
+        "diff_sha256": "5a6e795ad6198e199460296ed2223323e15d4ab5eff98201044ca9e58821311f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original teardown clears the pointer-up registration flag after removing the old trigger listeners. The owned renderer makes the same reset while unregistering both listener groups, so the first event from a replacement trigger can attach its release listeners."
+      }
     },
     {
       "sha": "674538b778e75d229ada06d19c362752db3a18cc",
       "bucket": "behavior-semantic",
       "subject": "fix(material/core): add fallback if ripples get stuck (#29323)",
       "final_disposition": "already-adapted",
-      "reason": "Ripple transitions now arm a fallback timer (enterDuration+100ms) and clear it on end/destroy.",
+      "reason": "The upstream patch adds a timer for missing transition events and adjusts modern Slider fake-time assertions. The owned renderer currently uses phase-specific timers outside Angular. Enter completion preserves a held or persistent ripple, exit completion removes it, and native completion or destruction cancels the associated timer. The modern Slider assertions exercise its peer implementation.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/core/ripple/ripple-renderer.ts"
+        "src/material/core/ripple/ripple-renderer.ts",
+        "src/material/slider/slider.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-core/ripple/ripple-renderer.ts fallbackTimer",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json",
+      "batch_id": "main-current-ripple-tabs-and-form-field-geometry-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-ref.ts",
+            "sha256": "4821492afe8b8f13782032fee0e16886fe002d8c79f33bc1332fd4813d91edd2",
+            "bytes": 1391
+          }
+        ],
+        "diff_sha256": "63d5657196465fd006dc5a9298e5579cdb3340603be469d59419fb8ab9c8cb90",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch adds a timer for missing transition events and adjusts modern Slider fake-time assertions. The owned renderer currently uses phase-specific timers outside Angular. Enter completion preserves a held or persistent ripple, exit completion removes it, and native completion or destruction cancels the associated timer. The modern Slider assertions exercise its peer implementation."
+      }
     },
     {
       "sha": "a643a2ed42b7751087c59ff55a61c7e14f262604",
@@ -72845,19 +72892,55 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/table): use ResizeObserver to react to size changes (#28783)",
       "final_disposition": "already-adapted",
-      "reason": "Legacy paginated tab header observes host size via SharedResizeObserver with debounce, retaining viewport ruler for compatibility.",
+      "reason": "Although the upstream subject names Table, all four changed paths are Tabs. The owned header observes its host with a 32 ms debounce and disconnects on teardown. It retains 150 ms viewport alignment and schedules the initial alignment at the first stable zone or completed render. Its browser observer and render helper preserve the historical constructor without importing the private shared observer.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/tabs/paginated-tab-header.ts"
+        "src/material/tabs/BUILD.bazel",
+        "src/material/tabs/paginated-tab-header.ts",
+        "src/material/tabs/tab-header.spec.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-tabs/internal/paginated-tab-header.ts SharedResizeObserver.observe",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json",
+      "batch_id": "main-current-ripple-tabs-and-form-field-geometry-source-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "tabs-resize-observer",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/owned-header-resize.ts",
+            "sha256": "1eba9ce3f5595998227e3cd938ccae6aa1428f07d6fc7b1231666e50a9543033",
+            "bytes": 709
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/after-tab-header-render.ts",
+            "sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+            "bytes": 1464
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+            "bytes": 3744
+          }
+        ],
+        "diff_sha256": "c62abdc4100dbe618c30e83862faaea6e0a7c69940b165a12316071391c4fe70",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Although the upstream subject names Table, all four changed paths are Tabs. The owned header observes its host with a 32 ms debounce and disconnects on teardown. It retains 150 ms viewport alignment and schedules the initial alignment at the first stable zone or completed render. Its browser observer and render helper preserve the historical constructor without importing the private shared observer."
+      }
     },
     {
       "sha": "99b33120e774768467120b77703ee4fb9d98d411",
@@ -73134,41 +73217,124 @@
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): ripples not showing up in some cases (#29672)",
       "final_disposition": "already-adapted",
-      "reason": "Raised owned checkbox ripple selector specificity. Owned package has no MatRippleLoader; that injector half of the upstream patch does not apply. Legacy tabs lack a dedicated mat-tab-ripple element.",
+      "reason": "The original change initializes modern lazy RippleLoader structure and raises two MDC-specific selectors. Legacy Checkbox has a scoped absolute ripple container in its component Sass. Checkbox and Tabs template ripples use the public Material directive through their NgModules. Legacy tabs retain their own header and labels, while the Sass core emits historical ripple structure.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/checkbox/checkbox.scss",
-        "src/material/tabs/_tabs-common.scss",
-        "src/material/core/private/ripple-loader.ts"
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/tabs/_tabs-common.scss"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-checkbox/checkbox.scss .mat-checkbox .mat-checkbox-ripple",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json",
+      "batch_id": "main-current-ripple-tabs-and-form-field-geometry-source-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "ripple-specificity",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox-module.ts",
+            "sha256": "a1dfbaa86342a3876d3d22dcd4380d8379e85a4e046a8b2be156b6a7b48ce6d5",
+            "bytes": 907
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-common.scss",
+            "sha256": "f1fc51b1fe10873b3c276f6273f562c4841d9c3d363a8a1a6b867ffbfb612157",
+            "bytes": 4582
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core.scss",
+            "sha256": "c11152b04025be0d7436919a489b384d38d2a0a76b6e966d053b990aef944272",
+            "bytes": 689
+          }
+        ],
+        "diff_sha256": "b39bd3c34f7bc01d9b40533f335ffb736e9f65c4e5c13e2fdabc33a1e68c9fd2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original change initializes modern lazy RippleLoader structure and raises two MDC-specific selectors. Legacy Checkbox has a scoped absolute ripple container in its component Sass. Checkbox and Tabs template ripples use the public Material directive through their NgModules. Legacy tabs retain their own header and labels, while the Sass core emits historical ripple structure."
+      }
     },
     {
       "sha": "77051f871a71b973ab6cbb642b1bdd6fe8a0da28",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): Don't allow label to grow larger than input (#29673)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy outline gap width is capped by container width minus prefix/suffix so a long floating label cannot outgrow the infix.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The change limits the modern MDC resting notch using measured prefix and suffix containers and changes their generated declarations. The retained template places the resting label inside a shrinkable infix between sibling prefix and suffix boxes and clips overflow there. The independent historical floating outline measures its label children and uses separate flex segments. Preserve that geometry and the historical projected content contract.",
       "read_note_disposition": "owned-retained",
       "files": [
+        "src/material/form-field/_mdc-text-field-structure.scss",
+        "src/material/form-field/form-field.html",
         "src/material/form-field/form-field.ts",
-        "src/material/form-field/_mdc-text-field-structure.scss"
+        "tools/public_api_guard/material/form-field.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-form-field/form-field.ts updateOutlineGap maxGap",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json",
+      "batch_id": "main-current-ripple-tabs-and-form-field-geometry-source-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "form-field-notch-cap",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.scss",
+            "sha256": "1b80f7d539c8bea5647377e10fd380f03239e1d7ed7c101052b9b26f4c45cee8",
+            "bytes": 8224
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field-outline.scss",
+            "sha256": "14ab7d5a327fb1ef1617fd40d529428dc23415060a9528be81cf73b805328e76",
+            "bytes": 4409
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          }
+        ],
+        "diff_sha256": "d8be4af3b8176de61cbce7035383628b93f7ad50584b1332911d618320db3486",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The change limits the modern MDC resting notch using measured prefix and suffix containers and changes their generated declarations. The retained template places the resting label inside a shrinkable infix between sibling prefix and suffix boxes and clips overflow there. The independent historical floating outline measures its label children and uses separate flex segments. Preserve that geometry and the historical projected content contract."
+      }
     },
     {
       "sha": "9122335b25b28a5532159ab87c36aab3be9c3716",
