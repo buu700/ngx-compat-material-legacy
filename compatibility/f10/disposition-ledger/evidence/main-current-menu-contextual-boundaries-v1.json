@@ -1,0 +1,3242 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current owned Menu source decisions",
+  "status": "reviewed",
+  "source_checkpoint": "be077efbbfdd0e1a26e83a067917a4cf933c0260",
+  "review_count": 10,
+  "reviews": [
+    {
+      "sha": "3550a8798a5aa51e945121c0fcf4e17b4e882faa",
+      "subject": "fix(material/menu): animation issue when same menu is used for multiple nested triggers (#29280)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream stylesheet hides an empty animating modern menu panel with a structural selector. The owned historical stylesheet preserves its pointer-event rules and renders its empty panel through enter completion. The current native fixture explicitly checks that the legacy panel stays visible. Ownership and generation checks handle transferring a shared panel separately. Keep the historical rendering and the current menu motion policy.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "96f8fd285ee9c332025254bc853c3b5e4ec607e071ce5cf3ede637805ee783eb",
+      "diff": "diff --git a/src/material/menu/menu.scss b/src/material/menu/menu.scss\nindex e7eb9c4be..09cb3009f 100644\n--- a/src/material/menu/menu.scss\n+++ b/src/material/menu/menu.scss\n@@ -56,6 +56,13 @@ mat-menu {\n   //    `mouseenter` event by dispatching it on tap.\n   &.ng-animating {\n     pointer-events: none;\n+\n+    // If the same menu is assigned to multiple triggers and the user moves quickly between them\n+    // (e.g. in a nested menu), the panel for the old menu may show up as empty while it's\n+    // animating away. Hide such cases since they can look off to users.\n+    &:has(.mat-mdc-menu-content:empty) {\n+      display: none;\n+    }\n   }\n \n   @include cdk.high-contrast(active, off) {\n",
+      "complete_original_paths": [
+        "src/material/menu/menu.scss"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/3550a8798a5aa51e945121c0fcf4e17b4e882faa.json",
+        "sha256": "1769d2bd407a395581c14fd8b54055b037f3670a32c78290a499c90177646cf6",
+        "bytes": 700176
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "96f8fd285ee9c332025254bc853c3b5e4ec607e071ce5cf3ede637805ee783eb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream stylesheet hides an empty animating modern menu panel with a structural selector. The owned historical stylesheet preserves its pointer-event rules and renders its empty panel through enter completion. The current native fixture explicitly checks that the legacy panel stays visible. Ownership and generation checks handle transferring a shared panel separately. Keep the historical rendering and the current menu motion policy."
+      }
+    },
+    {
+      "sha": "a62164db5b60b4e77132b3d5d18de84d3e7e74c1",
+      "subject": "fix(material/menu): do not auto-focus when hover opens menu (#31257)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The modern trigger avoids focusing the first submenu item on a hover open. The tagged legacy trigger opens and focuses the first item with mouse origin, and the owned trigger still chooses that origin. Current hover work checks the parent generation and ownership before opening. Retain the historical hover focus contract and keep the existing focus-restoration tests.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "43e91cf0493b7886083d10231ab60d1be21b283c73b1162d8441a22b41583bf7",
+      "diff": "diff --git a/src/material/menu/menu-trigger.ts b/src/material/menu/menu-trigger.ts\nindex 753ec907c..85bb928eb 100644\n--- a/src/material/menu/menu-trigger.ts\n+++ b/src/material/menu/menu-trigger.ts\n@@ -283,6 +283,12 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n \n   /** Opens the menu. */\n   openMenu(): void {\n+    // Auto focus by default\n+    this._openMenu(true);\n+  }\n+\n+  /** Internal method to open menu providing option to auto focus on first item. */\n+  private _openMenu(autoFocus: boolean): void {\n     const menu = this.menu;\n \n     if (this._menuOpen || !menu) {\n@@ -317,7 +323,7 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n     this._closingActionsSubscription = this._menuClosingActions().subscribe(() => this.closeMenu());\n     menu.parentMenu = this.triggersSubmenu() ? this._parentMaterialMenu : undefined;\n     menu.direction = this.dir;\n-    menu.focusFirstItem(this._openedBy || 'program');\n+    if (autoFocus) menu.focusFirstItem(this._openedBy || 'program');\n     this._setIsMenuOpen(true);\n \n     if (menu instanceof MatMenu) {\n@@ -590,7 +596,10 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n       this._hoverSubscription = this._parentMaterialMenu._hovered().subscribe(active => {\n         if (active === this._menuItemInstance && !active.disabled) {\n           this._openedBy = 'mouse';\n-          this.openMenu();\n+          // Open the menu, but do NOT auto-focus on first item when just hovering.\n+          // When VoiceOver is enabled, this is particularly confusing as the focus will\n+          // cause another hover event, and continue opening sub-menus without interaction.\n+          this._openMenu(false);\n         }\n       });\n     }\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex 2dd794642..84b5d9ac8 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -2510,7 +2510,7 @@ describe('MatMenu', () => {\n       }),\n     );\n \n-    it('should not re-focus a child menu trigger when hovering another trigger', fakeAsync(() => {\n+    it('should preserve focus on a child menu trigger when hovering another trigger', fakeAsync(() => {\n       dispatchFakeEvent(instance.rootTriggerEl.nativeElement, 'mousedown');\n       instance.rootTriggerEl.nativeElement.click();\n       fixture.detectChanges();\n@@ -2529,7 +2529,7 @@ describe('MatMenu', () => {\n       fixture.detectChanges();\n       tick(500);\n \n-      expect(document.activeElement).not.toBe(\n+      expect(document.activeElement).toBe(\n         levelOneTrigger,\n         'Expected focus not to be returned to the initial trigger.',\n       );\n",
+      "complete_original_paths": [
+        "src/material/menu/menu-trigger.ts",
+        "src/material/menu/menu.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-contextual-v1/a62164db5b60b4e77132b3d5d18de84d3e7e74c1.json",
+        "sha256": "b0cd0f42457c1f79fc151e16afac0205cb8609c1374e2748fb842662148fc02f",
+        "bytes": 16462
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "reviewed_sha256": "b963626178cfa7cbf9a01c87189233c7efa15cc58c69c99af9d5459ff6e3f427",
+          "current_sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "current_bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "6a3f48147d777f9147d72cb2ed2fcf3a887819093a3886549188706c57acbd1d",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/index.ts",
+          "sha256": "78b656b2773792ff12105b63a8d1d143ec3ef929878bfa09054b7ba4d477d5b1",
+          "bytes": 30
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/index.ts",
+            "sha256": "78b656b2773792ff12105b63a8d1d143ec3ef929878bfa09054b7ba4d477d5b1",
+            "bytes": 30
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          }
+        ],
+        "diff_sha256": "43e91cf0493b7886083d10231ab60d1be21b283c73b1162d8441a22b41583bf7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern trigger avoids focusing the first submenu item on a hover open. The tagged legacy trigger opens and focuses the first item with mouse origin, and the owned trigger still chooses that origin. Current hover work checks the parent generation and ownership before opening. Retain the historical hover focus contract and keep the existing focus-restoration tests."
+      }
+    },
+    {
+      "sha": "b1514c4b1867e45a5ff85d95ee3892b6a1b1f99c",
+      "subject": "fix(material/menu): incorrectly detaching lazy content when menu is transferred to a new trigger (#31690)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream change avoids detaching lazy content after transfer to a new trigger. Current legacy Menu tracks the owner and generation, checks the closing trigger before removing its attachment and detaches lazy content only when no newer owner exists. Its native motion policy controls when exit completes, while the ownership guard controls which trigger may detach. Keep the owned transfer adaptation.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "ec47efaa6f780d3e288da98503b8305b009ef72a62d811ffe5ad479135f11311",
+      "diff": "diff --git a/src/material/menu/menu-trigger-base.ts b/src/material/menu/menu-trigger-base.ts\nindex 1112776de..ea9930fdf 100644\n--- a/src/material/menu/menu-trigger-base.ts\n+++ b/src/material/menu/menu-trigger-base.ts\n@@ -300,7 +300,14 @@ export abstract class MatMenuTriggerBase implements OnDestroy {\n     if (menu instanceof MatMenu && this._ownsMenu(menu)) {\n       this._pendingRemoval = menu._animationDone.pipe(take(1)).subscribe(() => {\n         overlayRef.detach();\n-        menu.lazyContent?.detach();\n+\n+        // Only detach the lazy content if no other trigger took over the menu, otherwise we may\n+        // detach something we no longer own. Note that we don't use `this._ownsMenu` here,\n+        // because the current trigger relinquishes ownership as soon as the closing sequence\n+        // is kicked off whereas the animation takes some time to play out.\n+        if (!PANELS_TO_TRIGGERS.has(menu)) {\n+          menu.lazyContent?.detach();\n+        }\n       });\n       menu._setIsOpen(false);\n     } else {\n",
+      "complete_original_paths": [
+        "src/material/menu/menu-trigger-base.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/b1514c4b1867e45a5ff85d95ee3892b6a1b1f99c.json",
+        "sha256": "d67ee344dc4f335a36c41186dea9d8dd835ae26a2f56b8bf523b9b1767839558",
+        "bytes": 40714
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "ec47efaa6f780d3e288da98503b8305b009ef72a62d811ffe5ad479135f11311",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change avoids detaching lazy content after transfer to a new trigger. Current legacy Menu tracks the owner and generation, checks the closing trigger before removing its attachment and detaches lazy content only when no newer owner exists. Its native motion policy controls when exit completes, while the ownership guard controls which trigger may detach. Keep the owned transfer adaptation."
+      }
+    },
+    {
+      "sha": "4b06a1a64b0ab6d73e33b546079bde9ace6050ae",
+      "subject": "fix(material/menu): remove deprecated factory functions",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream modern Menu removes previous factory and provider exports and inlines its default-options factory. Tagged legacy Menu exported the scroll token and kept its strategy provider internal. Current legacy Menu still supplies its owned Overlay-based provider through the module, exports the legacy token and aliases the public peer default-options token. Keep those historical module and token boundaries.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "e728742751c9cc8cf3c21f110ceb769b4f0807d62ca839deb8b5b79b57f3699c",
+      "diff": "diff --git a/goldens/material/menu/index.api.md b/goldens/material/menu/index.api.md\nindex 6bcf558fe..4923a7188 100644\n--- a/goldens/material/menu/index.api.md\n+++ b/goldens/material/menu/index.api.md\n@@ -39,13 +39,6 @@ export const MAT_MENU_PANEL: InjectionToken<MatMenuPanel<any>>;\n // @public\n export const MAT_MENU_SCROLL_STRATEGY: InjectionToken<() => ScrollStrategy>;\n \n-// @public @deprecated\n-export const MAT_MENU_SCROLL_STRATEGY_FACTORY_PROVIDER: {\n-    provide: InjectionToken<() => ScrollStrategy>;\n-    deps: any[];\n-    useFactory: typeof MAT_MENU_SCROLL_STRATEGY_FACTORY;\n-};\n-\n // @public\n export class MatContextMenuTrigger extends MatMenuTriggerBase implements OnDestroy {\n     constructor();\ndiff --git a/src/material/menu/menu-module.ts b/src/material/menu/menu-module.ts\nindex 49e320ce1..a8a7b228f 100644\n--- a/src/material/menu/menu-module.ts\n+++ b/src/material/menu/menu-module.ts\n@@ -14,7 +14,6 @@ import {MatMenu} from './menu';\n import {MatMenuItem} from './menu-item';\n import {MatMenuContent} from './menu-content';\n import {MatMenuTrigger} from './menu-trigger';\n-import {MAT_MENU_SCROLL_STRATEGY_FACTORY_PROVIDER} from './menu-trigger-base';\n import {MatContextMenuTrigger} from './context-menu-trigger';\n \n @NgModule({\n@@ -37,6 +36,5 @@ import {MatContextMenuTrigger} from './context-menu-trigger';\n     MatMenuTrigger,\n     MatContextMenuTrigger,\n   ],\n-  providers: [MAT_MENU_SCROLL_STRATEGY_FACTORY_PROVIDER],\n })\n export class MatMenuModule {}\ndiff --git a/src/material/menu/menu-trigger-base.ts b/src/material/menu/menu-trigger-base.ts\nindex ea9930fdf..32006cd59 100644\n--- a/src/material/menu/menu-trigger-base.ts\n+++ b/src/material/menu/menu-trigger-base.ts\n@@ -54,27 +54,6 @@ export const MAT_MENU_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrategy>\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_MENU_SCROLL_STRATEGY_FACTORY(_overlay: unknown): () => ScrollStrategy {\n-  const injector = inject(Injector);\n-  return () => createRepositionScrollStrategy(injector);\n-}\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_MENU_SCROLL_STRATEGY_FACTORY_PROVIDER = {\n-  provide: MAT_MENU_SCROLL_STRATEGY,\n-  deps: [] as any[],\n-  useFactory: MAT_MENU_SCROLL_STRATEGY_FACTORY,\n-};\n-\n /**\n  * Default top padding of the menu panel.\n  * @deprecated No longer being used. Will be removed.\ndiff --git a/src/material/menu/menu.ts b/src/material/menu/menu.ts\nindex cffc81772..aa081b944 100644\n--- a/src/material/menu/menu.ts\n+++ b/src/material/menu/menu.ts\n@@ -78,24 +78,15 @@ export const MAT_MENU_DEFAULT_OPTIONS = new InjectionToken<MatMenuDefaultOptions\n   'mat-menu-default-options',\n   {\n     providedIn: 'root',\n-    factory: MAT_MENU_DEFAULT_OPTIONS_FACTORY,\n+    factory: () => ({\n+      overlapTrigger: false,\n+      xPosition: 'after',\n+      yPosition: 'below',\n+      backdropClass: 'cdk-overlay-transparent-backdrop',\n+    }),\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_MENU_DEFAULT_OPTIONS_FACTORY(): MatMenuDefaultOptions {\n-  return {\n-    overlapTrigger: false,\n-    xPosition: 'after',\n-    yPosition: 'below',\n-    backdropClass: 'cdk-overlay-transparent-backdrop',\n-  };\n-}\n-\n /** Name of the enter animation `@keyframes`. */\n const ENTER_ANIMATION = '_mat-menu-enter';\n \ndiff --git a/src/material/menu/public-api.ts b/src/material/menu/public-api.ts\nindex 8e394389e..f861c34ee 100644\n--- a/src/material/menu/public-api.ts\n+++ b/src/material/menu/public-api.ts\n@@ -10,11 +10,7 @@ export {MatMenu, MAT_MENU_DEFAULT_OPTIONS, MatMenuDefaultOptions, MenuCloseReaso\n export * from './menu-item';\n export * from './menu-content';\n export {MatMenuTrigger} from './menu-trigger';\n-export {\n-  MAT_MENU_SCROLL_STRATEGY,\n-  MAT_MENU_SCROLL_STRATEGY_FACTORY_PROVIDER,\n-  MENU_PANEL_TOP_PADDING,\n-} from './menu-trigger-base';\n+export {MAT_MENU_SCROLL_STRATEGY, MENU_PANEL_TOP_PADDING} from './menu-trigger-base';\n export * from './menu-module';\n export * from './menu-positions';\n export * from './menu-panel';\n",
+      "complete_original_paths": [
+        "goldens/material/menu/index.api.md",
+        "src/material/menu/menu-module.ts",
+        "src/material/menu/menu-trigger-base.ts",
+        "src/material/menu/menu.ts",
+        "src/material/menu/public-api.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/4b06a1a64b0ab6d73e33b546079bde9ace6050ae.json",
+        "sha256": "0528e462bfbe7140dab7213eb2b8124f96599a9d6ad8aff3ce48f7929fff246d",
+        "bytes": 50317
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "e728742751c9cc8cf3c21f110ceb769b4f0807d62ca839deb8b5b79b57f3699c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Menu removes previous factory and provider exports and inlines its default-options factory. Tagged legacy Menu exported the scroll token and kept its strategy provider internal. Current legacy Menu still supplies its owned Overlay-based provider through the module, exports the legacy token and aliases the public peer default-options token. Keep those historical module and token boundaries."
+      }
+    },
+    {
+      "sha": "81eeff4beddbadd6518aca123182ae271be80819",
+      "subject": "fix(material/menu): prevent child menu reopening while parent is animating away (#31958)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream change suppresses child hover while the parent exits. Current legacy Menu captures the parent owner and generation when it schedules hover and checks both before opening. Closing advances the parent generation and clears open state, so a queued child hover cannot reopen an exiting parent or a different open cycle. Retain the owned lifecycle guard and its historical cases.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "df17aff8a32d7e05d8a5fb5b32f2bedc1e1035d595017c13c8f538b213cbd15b",
+      "diff": "diff --git a/src/material/menu/menu-trigger.ts b/src/material/menu/menu-trigger.ts\nindex adcccddb7..7d4cb8425 100644\n--- a/src/material/menu/menu-trigger.ts\n+++ b/src/material/menu/menu-trigger.ts\n@@ -211,7 +211,12 @@ export class MatMenuTrigger extends MatMenuTriggerBase implements AfterContentIn\n     // Subscribe to changes in the hovered item in order to toggle the panel.\n     if (this.triggersSubmenu() && this._parentMaterialMenu) {\n       this._hoverSubscription = this._parentMaterialMenu._hovered().subscribe(active => {\n-        if (active === this._menuItemInstance && !active.disabled) {\n+        if (\n+          active === this._menuItemInstance &&\n+          !active.disabled &&\n+          // Ignore hover events if the parent menu is in the process of being closed (see #31956).\n+          this._parentMaterialMenu?._panelAnimationState !== 'void'\n+        ) {\n           this._openedBy = 'mouse';\n           // Open the menu, but do NOT auto-focus on first item when just hovering.\n           // When VoiceOver is enabled, this is particularly confusing as the focus will\n",
+      "complete_original_paths": [
+        "src/material/menu/menu-trigger.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-contextual-v1/81eeff4beddbadd6518aca123182ae271be80819.json",
+        "sha256": "87a3c316bb023ac632d2fdcf869ceb0d56382be5da6a13e2ff8589df1ec0e6bd",
+        "bytes": 14411
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "reviewed_sha256": "b963626178cfa7cbf9a01c87189233c7efa15cc58c69c99af9d5459ff6e3f427",
+          "current_sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "current_bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "6a3f48147d777f9147d72cb2ed2fcf3a887819093a3886549188706c57acbd1d",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/index.ts",
+          "sha256": "78b656b2773792ff12105b63a8d1d143ec3ef929878bfa09054b7ba4d477d5b1",
+          "bytes": 30
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/index.ts",
+            "sha256": "78b656b2773792ff12105b63a8d1d143ec3ef929878bfa09054b7ba4d477d5b1",
+            "bytes": 30
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          }
+        ],
+        "diff_sha256": "df17aff8a32d7e05d8a5fb5b32f2bedc1e1035d595017c13c8f538b213cbd15b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change suppresses child hover while the parent exits. Current legacy Menu captures the parent owner and generation when it schedules hover and checks both before opening. Closing advances the parent generation and clears open state, so a queued child hover cannot reopen an exiting parent or a different open cycle. Retain the owned lifecycle guard and its historical cases."
+      }
+    },
+    {
+      "sha": "05d71e53a16f7cdb19b96e208601a64e1389fa8a",
+      "subject": "fix(material/menu): fix divider color property (#31815)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream stylesheet corrects the border property wired to a modern menu divider token. Tagged legacy Menu and the owned menu styles have no matching menu-scoped divider declaration. The legacy divider has its own theme boundary, and the current Menu motion providers do not control divider colors. Keep the legacy Sass ownership and evaluate rendered divider styles through the theme checks.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "7962ea26af28e098350f3deec1006eebc078eaabf76020dc91771c59dbf81214",
+      "diff": "diff --git a/src/material/menu/menu.scss b/src/material/menu/menu.scss\nindex 0935bb95e..4f8d64d46 100644\n--- a/src/material/menu/menu.scss\n+++ b/src/material/menu/menu.scss\n@@ -100,7 +100,7 @@ mat-menu {\n \n   .mat-divider {\n     // Use margin instead of padding since divider uses border-top to render out the line.\n-    color: token-utils.slot(menu-divider-color, $fallbacks);\n+    border-top-color: token-utils.slot(menu-divider-color, $fallbacks);\n     margin-bottom: token-utils.slot(menu-divider-bottom-spacing, $fallbacks);\n     margin-top: token-utils.slot(menu-divider-top-spacing, $fallbacks);\n   }\n",
+      "complete_original_paths": [
+        "src/material/menu/menu.scss"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/05d71e53a16f7cdb19b96e208601a64e1389fa8a.json",
+        "sha256": "9dabceddc672256279749c5f21ae4aad25d4d54e255e91eb88983a23e6a20a6d",
+        "bytes": 39421
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "7962ea26af28e098350f3deec1006eebc078eaabf76020dc91771c59dbf81214",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream stylesheet corrects the border property wired to a modern menu divider token. Tagged legacy Menu and the owned menu styles have no matching menu-scoped divider declaration. The legacy divider has its own theme boundary, and the current Menu motion providers do not control divider colors. Keep the legacy Sass ownership and evaluate rendered divider styles through the theme checks."
+      }
+    },
+    {
+      "sha": "3670e0f6c59e5c78a421658b99da07f15c3a1388",
+      "subject": "fix(material/menu): render backdrop for context menu if explicitly opted in (#32845)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream condition and its spec and documentation govern the modern context-menu trigger. The legacy entry point does not implement or export that trigger. Its ordinary Menu trigger uses explicit hasBackdrop or the root versus submenu default. This computation remains separate from the owned backdrop animation policy. Preserve the existing legacy backdrop rules.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "ba690541a178d73fd9445d094ae41083aed45a0dc2c26a23364d1822b5b1598f",
+      "diff": "diff --git a/src/material/menu/context-menu-trigger.spec.ts b/src/material/menu/context-menu-trigger.spec.ts\nindex 8bf46c665..a7c6243d3 100644\n--- a/src/material/menu/context-menu-trigger.spec.ts\n+++ b/src/material/menu/context-menu-trigger.spec.ts\n@@ -1,4 +1,4 @@\n-import {Component, signal} from '@angular/core';\n+import {Component, signal, ViewChild} from '@angular/core';\n import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';\n import {MatContextMenuTrigger} from './context-menu-trigger';\n import {MatMenu} from './menu';\n@@ -16,6 +16,10 @@ describe('context menu trigger', () => {\n     return document.querySelector('.mat-mdc-menu-panel');\n   }\n \n+  function getBackdrop(): HTMLElement | null {\n+    return document.querySelector('.cdk-overlay-backdrop');\n+  }\n+\n   beforeEach(() => {\n     fixture = TestBed.createComponent(ContextMenuTest);\n     fixture.detectChanges();\n@@ -157,6 +161,21 @@ describe('context menu trigger', () => {\n     fixture.detectChanges();\n     expect(getMenu()).toBe(null);\n   });\n+\n+  it('should not create a backdrop for context menu by default', () => {\n+    dispatchMouseEvent(getTrigger(), 'contextmenu', 10, 10);\n+    fixture.detectChanges();\n+    expect(getBackdrop()).toBeFalsy();\n+    expect(getMenu()).toBeTruthy();\n+  });\n+\n+  it('should create a backdrop for context menus if the menu explicitly opted into it', () => {\n+    fixture.componentInstance.menuInstance.hasBackdrop = true;\n+    dispatchMouseEvent(getTrigger(), 'contextmenu', 10, 10);\n+    fixture.detectChanges();\n+    expect(getBackdrop()).toBeTruthy();\n+    expect(getMenu()).toBeTruthy();\n+  });\n });\n \n @Component({\n@@ -185,6 +204,7 @@ describe('context menu trigger', () => {\n   `,\n })\n class ContextMenuTest {\n+  @ViewChild(MatMenu) menuInstance!: MatMenu;\n   showTrigger = signal(true);\n   disabled = signal(false);\n   opened = jasmine.createSpy('opened');\ndiff --git a/src/material/menu/menu-trigger-base.ts b/src/material/menu/menu-trigger-base.ts\nindex 1519ceecc..beb574eee 100644\n--- a/src/material/menu/menu-trigger-base.ts\n+++ b/src/material/menu/menu-trigger-base.ts\n@@ -222,7 +222,7 @@ export abstract class MatMenuTriggerBase implements OnDestroy {\n       overlayConfig.hasBackdrop =\n         menu.hasBackdrop == null ? !this._triggersSubmenu() : menu.hasBackdrop;\n     } else {\n-      overlayConfig.hasBackdrop = false;\n+      overlayConfig.hasBackdrop = menu.hasBackdrop ?? false;\n     }\n \n     // We need the `hasAttached` check for the case where the user kicked off a removal animation,\ndiff --git a/src/material/menu/menu.md b/src/material/menu/menu.md\nindex c0f5f1117..b3ded2c9e 100644\n--- a/src/material/menu/menu.md\n+++ b/src/material/menu/menu.md\n@@ -57,6 +57,10 @@ area and will be closed if the user clicks away.\n You can set up a `mat-menu` as a context menu by adding the `matContextMenuTriggerFor` directive\n to your container and binding it to a menu instance.\n \n+Note that by default context menus don't create a backdrop element in order to allow the user to\n+right click somewhere else. You can opt into the backdrop by explicitly setting\n+`[hasBackdrop]=\"true\"` on the menu.\n+\n <!-- example(context-menu) -->\n \n ### Lazy rendering\n",
+      "complete_original_paths": [
+        "src/material/menu/context-menu-trigger.spec.ts",
+        "src/material/menu/menu-trigger-base.ts",
+        "src/material/menu/menu.md"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/3670e0f6c59e5c78a421658b99da07f15c3a1388.json",
+        "sha256": "cfeeda789155e305052c897298512b46919cf55c1e4512e49fe0940a9165c91e",
+        "bytes": 46326
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "ba690541a178d73fd9445d094ae41083aed45a0dc2c26a23364d1822b5b1598f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream condition and its spec and documentation govern the modern context-menu trigger. The legacy entry point does not implement or export that trigger. Its ordinary Menu trigger uses explicit hasBackdrop or the root versus submenu default. This computation remains separate from the owned backdrop animation policy. Preserve the existing legacy backdrop rules."
+      }
+    },
+    {
+      "sha": "9d73c98b57d46454d51344bbd59055bc06dabc6b",
+      "subject": "fix(material/menu): missing panelClass getter (#33191)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream patch adds a modern panelClass getter, initializes the previous class list and updates its test and API golden. The tagged legacy API had a setter-only panelClass and the deprecated classList alias. The owned legacy class retains those roles and applies received classes to the panel. Keep the existing setter behavior and the legacy declaration boundary.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "7bd77f204c08789516dafeebfcdde1d322de13ea0d10188b3b5822d4bef13932",
+      "diff": "diff --git a/goldens/material/menu/index.api.md b/goldens/material/menu/index.api.md\nindex 9cbce4760..0a6dd25c0 100644\n--- a/goldens/material/menu/index.api.md\n+++ b/goldens/material/menu/index.api.md\n@@ -120,6 +120,7 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n     overlapTrigger: boolean;\n     overlayPanelClass: string | string[];\n     _panelAnimationState: 'void' | 'enter';\n+    get panelClass(): string;\n     set panelClass(classes: string);\n     // (undocumented)\n     readonly panelId: string;\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex 159fa1e0c..cb9401540 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -568,6 +568,15 @@ describe('MatMenu', () => {\n     expect(panel.classList).toContain('custom-two');\n   });\n \n+  it('should expose the configured classes via the getter', () => {\n+    const fixture = TestBed.createComponent(SimpleMenu);\n+    fixture.componentInstance.panelClass = 'custom-one custom-two';\n+    fixture.detectChanges();\n+\n+    expect(fixture.componentInstance.menu.panelClass).toBe('custom-one custom-two');\n+    expect(fixture.componentInstance.menu.classList).toBe('custom-one custom-two');\n+  });\n+\n   it('should set the \"menu\" role on the overlay panel', () => {\n     const fixture = TestBed.createComponent(SimpleMenu);\n     fixture.detectChanges();\ndiff --git a/src/material/menu/menu.ts b/src/material/menu/menu.ts\nindex 9368dc81c..f04927647 100644\n--- a/src/material/menu/menu.ts\n+++ b/src/material/menu/menu.ts\n@@ -221,6 +221,9 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n    * @param classes list of class names\n    */\n   @Input('class')\n+  get panelClass(): string {\n+    return this._previousPanelClass;\n+  }\n   set panelClass(classes: string) {\n     const previousPanelClass = this._previousPanelClass;\n     const newClassList = {...this._classList};\n@@ -243,7 +246,7 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n \n     this._classList = newClassList;\n   }\n-  private _previousPanelClass!: string;\n+  private _previousPanelClass: string = '';\n \n   /**\n    * This method takes classes set on the host mat-menu element and applies them on the\n",
+      "complete_original_paths": [
+        "goldens/material/menu/index.api.md",
+        "src/material/menu/menu.spec.ts",
+        "src/material/menu/menu.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/9d73c98b57d46454d51344bbd59055bc06dabc6b.json",
+        "sha256": "14a804bbe1bb40162b68a9438efed003707efab6bc5d1d54bb54fb19ec332b6b",
+        "bytes": 44331
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "7bd77f204c08789516dafeebfcdde1d322de13ea0d10188b3b5822d4bef13932",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch adds a modern panelClass getter, initializes the previous class list and updates its test and API golden. The tagged legacy API had a setter-only panelClass and the deprecated classList alias. The owned legacy class retains those roles and applies received classes to the panel. Keep the existing setter behavior and the legacy declaration boundary."
+      }
+    },
+    {
+      "sha": "4d52c9ff0ef5e7a2fdf9a7fa778733b3a02971de",
+      "subject": "refactor(material/menu): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream change removes explicit OnPush metadata from modern Menu, items and fixtures. The owned Menu and Menu Item still declare OnPush and mark their own change-detection paths. Current fixture additions exercise close ordering, overlay positioning and native motion under that policy. Keep the explicit metadata and the existing test setup.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "a68567ca45423125eb54ba14997fb946e58e0c4fd7574bcbc948ca1db38c3ad6",
+      "diff": "diff --git a/src/material/menu/menu-item.ts b/src/material/menu/menu-item.ts\nindex fc776e943..e16ea30a4 100644\n--- a/src/material/menu/menu-item.ts\n+++ b/src/material/menu/menu-item.ts\n@@ -7,7 +7,6 @@\n  */\n \n import {\n-  ChangeDetectionStrategy,\n   Component,\n   ElementRef,\n   OnDestroy,\n@@ -43,7 +42,6 @@ import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n     '(click)': '_checkDisabled($event)',\n     '(mouseenter)': '_handleMouseEnter()',\n   },\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n   encapsulation: ViewEncapsulation.None,\n   templateUrl: 'menu-item.html',\n   imports: [MatRipple],\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex cb9401540..908e6eb32 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -2520,7 +2520,6 @@ class SimpleMenu {\n \n @Component({\n   template: SIMPLE_MENU_TEMPLATE,\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n   imports: [MatMenuTrigger, MatMenu, MatMenuItem, FakeIcon],\n   selector: 'simple-menu-on-push',\n })\n@@ -2892,7 +2891,6 @@ class SimpleMenuWithRepeaterInLazyContent {\n       </ng-template>\n     </mat-menu>\n   `,\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n   imports: [MatMenuTrigger, MatMenu, MatMenuItem, MatMenuContent],\n })\n class LazyMenuWithOnPush {\ndiff --git a/src/material/menu/menu.ts b/src/material/menu/menu.ts\nindex f04927647..9a76162a8 100644\n--- a/src/material/menu/menu.ts\n+++ b/src/material/menu/menu.ts\n@@ -8,7 +8,6 @@\n \n import {\n   AfterContentInit,\n-  ChangeDetectionStrategy,\n   Component,\n   ContentChild,\n   ContentChildren,\n@@ -98,7 +97,6 @@ const EXIT_ANIMATION = '_mat-menu-exit';\n   selector: 'mat-menu',\n   templateUrl: 'menu.html',\n   styleUrl: 'menu.css',\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n   encapsulation: ViewEncapsulation.None,\n   exportAs: 'matMenu',\n   host: {\n",
+      "complete_original_paths": [
+        "src/material/menu/menu-item.ts",
+        "src/material/menu/menu.spec.ts",
+        "src/material/menu/menu.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-eight-after-common-v1/4d52c9ff0ef5e7a2fdf9a7fa778733b3a02971de.json",
+        "sha256": "ba5326dad5943f73ec9be9c97b9cef688448f7c32f72c333b931cf1357fed94f",
+        "bytes": 43105
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "3d56b9e01f502995bd25dea21be8bee5713596655f5d159899858b58b4ffccf2",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+          "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+          "bytes": 1145
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+          "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+          "bytes": 2647
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+          "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+          "bytes": 1912
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+          "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+          "bytes": 4638
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+          "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+          "bytes": 518
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+          "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+          "bytes": 485
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+          "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+          "bytes": 2087
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/public-api.ts",
+            "sha256": "51d663658af24850b661d700fef1e6e1362b1fc975009dc0e680a0a92659567d",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/_menu-theme.scss",
+            "sha256": "f99c0b7612cd47f7329f3de712253e696bd3dc52d4449e2f4e1e50e744b0c72c",
+            "bytes": 2647
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness.ts",
+            "sha256": "8a5e3af02e255c572bb0d5380c8e9be1ef22700a7c79f921875049af8d2ed6ea",
+            "bytes": 1912
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts",
+            "sha256": "559477ca79dff7fa492526a9c1e040fff9fdd019339ff0fb0da7268c49ca7479",
+            "bytes": 4638
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/menu-harness-filters.ts",
+            "sha256": "f8e844a0895303f41fcd80307323f490c7994e73ca0faa64e9e4651beafae360",
+            "bytes": 518
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/testing/public-api.ts",
+            "sha256": "d0ca66da4e63a90ccdd6189c23354b7af6060fcd203a0c72db762d447bc9bbf9",
+            "bytes": 485
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          }
+        ],
+        "diff_sha256": "a68567ca45423125eb54ba14997fb946e58e0c4fd7574bcbc948ca1db38c3ad6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change removes explicit OnPush metadata from modern Menu, items and fixtures. The owned Menu and Menu Item still declare OnPush and mark their own change-detection paths. Current fixture additions exercise close ordering, overlay positioning and native motion under that policy. Keep the explicit metadata and the existing test setup."
+      }
+    },
+    {
+      "sha": "8b729f39e6c34729b03e6b47c2bc2112333d3d16",
+      "subject": "fix(material/menu): close menu when cleared from trigger (#33306)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream fix closes an open menu when its trigger binding is cleared. The owned legacy setter closes an attached previous menu before reassignment and uses a binding generation to guard reentrant callbacks. The current fixtures cover a cleared binding, a completed close stream and native exit. Physical detach follows owned exit completion, while the logical close occurs during the binding change. Retain the owned adaptation.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "81e54bb11255a0b1e8908c1d387b48f9a0f2564622ab921174e1b69cd3b8bb5a",
+      "diff": "diff --git a/src/material/menu/menu-trigger-base.ts b/src/material/menu/menu-trigger-base.ts\nindex beb574eee..6e8bf225b 100644\n--- a/src/material/menu/menu-trigger-base.ts\n+++ b/src/material/menu/menu-trigger-base.ts\n@@ -134,6 +134,8 @@ export abstract class MatMenuTriggerBase implements OnDestroy {\n           this._parentMaterialMenu.closed.emit(reason);\n         }\n       });\n+    } else {\n+      this._destroyMenu();\n     }\n \n     this._menuItemInstance?._setTriggersSubmenu(this._triggersSubmenu());\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex 908e6eb32..969a34725 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -76,7 +76,7 @@ describe('MatMenu', () => {\n     window.scroll(0, 0);\n   });\n \n-  it('should aria-controls the menu panel', () => {\n+  it('should set aria-controls on the menu panel', () => {\n     const fixture = TestBed.createComponent(SimpleMenu);\n     fixture.detectChanges();\n     fixture.componentInstance.trigger.openMenu();\n@@ -1149,6 +1149,20 @@ describe('MatMenu', () => {\n     expect(Math.floor(panelRect.bottom)).toBe(viewportHeight);\n   });\n \n+  it('should close the menu when it is cleared from the trigger', async () => {\n+    const fixture = TestBed.createComponent(SimpleMenu);\n+    fixture.detectChanges();\n+    fixture.componentInstance.trigger.openMenu();\n+    fixture.detectChanges();\n+    await wait(200);\n+    expect(overlayContainerElement.querySelector('.mat-mdc-menu-panel')).toBeTruthy();\n+\n+    fixture.componentInstance.trigger.menu = null;\n+    fixture.changeDetectorRef.markForCheck();\n+    fixture.detectChanges();\n+    expect(overlayContainerElement.querySelector('.mat-mdc-menu-panel')).toBeFalsy();\n+  });\n+\n   describe('lazy rendering', () => {\n     it('should be able to render the menu content lazily', () => {\n       const fixture = TestBed.createComponent(SimpleLazyMenu);\n",
+      "complete_original_paths": [
+        "src/material/menu/menu-trigger-base.ts",
+        "src/material/menu/menu.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/menu-contextual-v1/8b729f39e6c34729b03e6b47c2bc2112333d3d16.json",
+        "sha256": "06b47d9659d5852fe30b5b10fb3a3a13e4ee04ce6a96a9d2cad46556ac9dbc9e",
+        "bytes": 15733
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "reviewed_sha256": "b963626178cfa7cbf9a01c87189233c7efa15cc58c69c99af9d5459ff6e3f427",
+          "current_sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "current_bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "reviewed_sha256": "1f6c9025f1b04dc994e5e77247399546a2464c2281a01a46adeb50c828322321",
+          "current_sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "current_bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "reviewed_sha256": "203162d90b57fa53211f6c8d815b3db33d01b3b221a82a8c29170eeb6385c6f3",
+          "current_sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "current_bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "reviewed_sha256": "6a3f48147d777f9147d72cb2ed2fcf3a887819093a3886549188706c57acbd1d",
+          "current_sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "current_bytes": 3497
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+          "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+          "bytes": 1885
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+          "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+          "bytes": 662
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+          "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+          "bytes": 1310
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+          "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+          "bytes": 1809
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+          "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+          "bytes": 1163
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+          "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+          "bytes": 710
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+          "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+          "bytes": 3623
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+          "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+          "bytes": 144775
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+          "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+          "bytes": 30731
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+          "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+          "bytes": 21858
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+          "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+          "bytes": 5380
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+          "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+          "bytes": 1504
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+          "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+          "bytes": 502
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+          "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+          "bytes": 4603
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+          "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+          "bytes": 3909
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+          "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+          "bytes": 896
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+          "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+          "bytes": 3497
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/index.ts",
+          "sha256": "78b656b2773792ff12105b63a8d1d143ec3ef929878bfa09054b7ba4d477d5b1",
+          "bytes": 30
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+          "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+          "bytes": 1278
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+          "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+          "bytes": 3038
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+          "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+          "bytes": 1073
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+          "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+          "bytes": 450
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.ts",
+            "sha256": "e53577eef744606d3368bf4fa61cc49f669ea945b64f26e411c113ba572f2877",
+            "bytes": 1885
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-item.ts",
+            "sha256": "82aaefb570df0953de0051aca4b3a987106b8ff3ea27e56d2e4c55fe75b461b4",
+            "bytes": 1809
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-content.ts",
+            "sha256": "f682059286b3dd21faf6676cfe5e6c36d4f9ab08e515f1c76f7f31e6b2b506af",
+            "bytes": 1163
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.scss",
+            "sha256": "87cfc81cd06a7a90e77336384372953cfeff27f038533b2c9c62dd024ba2c571",
+            "bytes": 3623
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-item-base.ts",
+            "sha256": "f2d261227d8fa8e04a8773d57373ca6c78ffe20081bff8a0c809991969fba368",
+            "bytes": 5380
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel.ts",
+            "sha256": "3598e6ccf4761bd9777dafaca271cd896dc8f694ec39e9e46c37f593a8c307af",
+            "bytes": 1504
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-panel-token.ts",
+            "sha256": "3463226c000f63d599639bd1c400d744c9e02417bd9c57fe46e53827706180cd",
+            "bytes": 502
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/motion-event.ts",
+            "sha256": "8cf84411934f43287f6045dd146a8e42044a2d68d80587c31feeeb707b723667",
+            "bytes": 896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/index.ts",
+            "sha256": "78b656b2773792ff12105b63a8d1d143ec3ef929878bfa09054b7ba4d477d5b1",
+            "bytes": 30
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-errors.ts",
+            "sha256": "adf746c2d91f6f86c6495d49e869ffba310eabf8e12bbca36cb33a7277d408fc",
+            "bytes": 1278
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/disabled.ts",
+            "sha256": "15f03d593b40045219a37c37ee5e23c25a262cf2876f705736cec8dd0177abf5",
+            "bytes": 1073
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/common-behaviors/constructor.ts",
+            "sha256": "41982bb567b216e5e0eae5dc35b813b9a01ae8bdf8551a4d5287903df491e98a",
+            "bytes": 450
+          }
+        ],
+        "diff_sha256": "81e54bb11255a0b1e8908c1d387b48f9a0f2564622ab921174e1b69cd3b8bb5a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream fix closes an open menu when its trigger binding is cleared. The owned legacy setter closes an attached previous menu before reassignment and uses a binding generation to guard reentrant callbacks. The current fixtures cover a cleared binding, a completed close stream and native exit. Physical detach follows owned exit completion, while the logical close occurs during the binding change. Retain the owned adaptation."
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
