@@ -10,6 +10,15 @@ import {isDeepStrictEqual} from 'node:util';
 
 const expectedOverride = {container: '73', pane: '79', backdrop: 'rgb(29, 53, 71)'};
 const peerDefault = {container: '1000', pane: '1000', backdrop: 'rgba(0, 0, 0, 0.32)'};
+const peerPopoverStyle = {
+  whiteSpace: 'normal', lineHeight: '64px', textDecorationLine: 'none', color: 'rgb(23, 45, 67)',
+};
+const alteredPopoverStyle = {
+  whiteSpace: 'nowrap', lineHeight: '20px', textDecorationLine: 'underline', color: 'rgb(11, 13, 17)',
+};
+const popoversMatch = (row, style) => [row.direct[1].before.popover, row.legacySelect.popover]
+  .every(observed => isDeepStrictEqual(observed, style));
+
 const contracts = {
   '560878a231373dca51ecac07f913503ee3e860aa': {
     fault: 'flat-layer',
@@ -34,6 +43,11 @@ const contracts = {
       row.legacySelect.backdrop.touchAction === 'manipulation',
     changed: row => row.legacySelect.backdrop.touchAction === 'auto' &&
       row.direct.every(item => item.before.backdrop.touchAction === 'auto'),
+  },
+  '2297547355419ca04c4c090102ebff0f9d3db51d': {
+    fault: 'popover-resets',
+    baseline: row => popoversMatch(row, peerPopoverStyle),
+    changed: row => popoversMatch(row, alteredPopoverStyle),
   },
   bd522451c1827e56a3f11e1c544a9e4ad85b7253: {
     fault: 'native-backdrop',

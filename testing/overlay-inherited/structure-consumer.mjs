@@ -35,10 +35,13 @@ const fault = parameters.get('fault');
 const id = parameters.get('id');
 const containerSelector = '.cdk-overlay-container';
 const backdropProperties = ['touchAction', 'pointerEvents', 'transitionDuration', 'position'];
+const popoverProperties = ['whiteSpace', 'lineHeight', 'textDecorationLine', 'color'];
 const faultStyles = {
   'backdrop-duration': '.cdk-overlay-backdrop{transition-duration:0.4s!important}',
   'backdrop-touch': '.cdk-overlay-backdrop{touch-action:auto!important}',
   'native-backdrop': '.cdk-overlay-popover::backdrop{display:block!important}',
+  'popover-resets': '.cdk-overlay-popover{white-space:nowrap!important;line-height:20px!important;' +
+    'text-decoration:underline!important;color:rgb(11,13,17)!important}',
 };
 
 function readStyle(element, properties, pseudo = null) {
@@ -78,6 +81,12 @@ async function observe() {
   fixture.autoDetectChanges();
   await fixture.whenStable();
   const host = fixture.componentInstance;
+  Object.assign(document.body.style, {
+    whiteSpace: 'nowrap',
+    lineHeight: '64px',
+    color: 'rgb(23,45,67)',
+    textDecoration: 'underline',
+  });
   const override = document.createElement('style');
   override.textContent = [
     containerSelector + '{z-index:73}',
@@ -107,6 +116,7 @@ async function observe() {
           backdrop: readStyle(backdrop, [...backdropProperties, 'backgroundColor']),
           nativeBackdropDisplay: readStyle(outer, ['display'], '::backdrop').display,
           popoverOpen: outer.matches(':popover-open'),
+          popover: readStyle(outer, popoverProperties),
           backdropInHost: outer.contains(backdrop),
         };
         document.head.prepend(override);
@@ -134,6 +144,7 @@ async function observe() {
       legacySelect: {
         panel: Boolean(panel),
         popoverOpen: outer?.matches(':popover-open') ?? false,
+        popover: outer ? readStyle(outer, popoverProperties) : null,
         nativeBackdropDisplay: outer ? readStyle(outer, ['display'], '::backdrop').display : null,
         backdrop: backdrop ? readStyle(backdrop, backdropProperties) : null,
       },
