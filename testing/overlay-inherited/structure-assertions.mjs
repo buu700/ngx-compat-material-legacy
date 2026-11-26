@@ -36,6 +36,39 @@ function hasExactInsets(observation) {
 }
 
 const contracts = {
+  '1fb58e94615143f9e6758f79d51c9a8dcb9d7726': {
+    fault: 'placement-service-opt-out',
+    baseline: ({placement}) => usesPopover(placement.observed.explicit) &&
+      placement.observed.explicit.inContainer && placement.observed.disabled.configured === false &&
+      placement.observed.disabled.attached && !placement.observed.disabled.popoverOpen,
+    changed: ({placement}) => placement.observed.explicit.configured === false &&
+      placement.observed.explicit.attached && !placement.observed.explicit.popoverOpen &&
+      usesPopover(placement.observed.default),
+  },
+  'd5e734437b78f050e00e80d90c5bd71f35cda6af': {
+    fault: 'placement-directive-opt-out',
+    baseline: ({placement}) => placement.declarative.attached &&
+      placement.declarative.opened && placement.declarative.inParent,
+    changed: ({placement}) => placement.declarative.attached && placement.declarative.inContainer &&
+      !placement.declarative.opened && !placement.declarative.inParent,
+  },
+  '59812dffb9f50abb2fd4dc5248212ccd99dc9204': {
+    fault: 'placement-structural-opt-out',
+    baseline: ({placement}) => usesPopover(placement.observed.unpositioned) &&
+      placement.observed.unpositioned.inContainer && placement.observed.unpositioned.reattached.inContainer,
+    changed: ({placement}) => placement.observed.unpositioned.configured === false &&
+      placement.observed.unpositioned.attached && placement.observed.unpositioned.inContainer &&
+      !placement.observed.unpositioned.popoverOpen,
+  },
+  '8e1890ba3e09f36b79295ed80c577be70acc400c': {
+    fault: 'placement-global-container',
+    baseline: ({placement}) => usesPopover(placement.observed.explicit) &&
+      placement.observed.explicit.inContainer && placement.observed.explicit.reattached.inContainer &&
+      !placement.observed.explicit.inBody,
+    changed: ({placement}) => usesPopover(placement.observed.explicit) &&
+      placement.observed.explicit.inBody && placement.observed.explicit.reattached.inBody &&
+      !placement.observed.explicit.inContainer,
+  },
   'df5180434327dd7a0b468f9eab467600e2222cac': {
     fault: 'placement-default',
     baseline: ({placement, legacySelect}) => {

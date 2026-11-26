@@ -24,6 +24,7 @@ class Host {
   overlay = inject(Overlay);
   showPlacement = signal(false);
   useGlobalPlacement = fault === 'placement-parent';
+  disableDeclarativePopover = fault === 'placement-directive-opt-out';
 }
 ViewChild(MatLegacySelect)(Host.prototype, 'select');
 Component({
@@ -35,7 +36,7 @@ Component({
     <section #parent id="placement-parent" style="position:fixed;left:24px;top:28px"></section>
     <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin"
       [cdkConnectedOverlayOpen]="showPlacement()"
-      [cdkConnectedOverlayUsePopover]="useGlobalPlacement ? 'global' : {type:'parent', element:parent}">
+      [cdkConnectedOverlayUsePopover]="disableDeclarativePopover ? null : useGlobalPlacement ? 'global' : {type:'parent', element:parent}">
       <span id="declarative-placement">Declarative placement</span>
     </ng-template>
   `,
@@ -91,6 +92,10 @@ async function observePlacement(fixture) {
   const detachedParent = document.createElement('section');
   const position = host.overlay.position();
   const global = () => position.global().centerHorizontally().centerVertically();
+  const explicitGlobal = global();
+  if (fault === 'placement-global-container') {
+    explicitGlobal.getPopoverInsertionPoint = () => ({type:'parent', element:document.body});
+  }
   const point = {x:252,y:180};
   const parentPlacement = {type:'parent', element:parent};
   const connected = (anchor, location) => position.flexibleConnectedTo(anchor)
@@ -99,8 +104,9 @@ async function observePlacement(fixture) {
     .withPositions([{originX:'start', originY:'bottom', overlayX:'start', overlayY:'top'}]);
   const cases = [
     ['default', global(), fault === 'placement-default' ? {usePopover:false} : {}],
-    ['explicit', global(), {usePopover:true}],
+    ['explicit', explicitGlobal, {usePopover:fault !== 'placement-service-opt-out'}],
     ['disabled', global(), {usePopover:false}],
+    ['unpositioned', undefined, {usePopover:fault !== 'placement-structural-opt-out'}],
     ['inline', connected(origin, 'inline'), {}],
     ['point', connected(point, fault === 'placement-point' ? parentPlacement : 'inline'), {}],
     ['parent', connected(origin, host.useGlobalPlacement ? 'global' : parentPlacement), {}],
@@ -119,6 +125,7 @@ async function observePlacement(fixture) {
         connected: hostElement.isConnected,
         popoverOpen: hostElement.matches(':popover-open'),
         inContainer: Boolean(hostElement.closest(containerSelector)),
+        inBody: hostElement.parentElement === document.body,
         afterOrigin: origin.nextElementSibling === hostElement,
         inParent: hostElement.parentElement === parent,
         inDetachedParent: hostElement.parentElement === detachedParent,
@@ -148,11 +155,13 @@ async function observePlacement(fixture) {
   await fixture.whenStable();
   await paint();
   const node = fixture.nativeElement.ownerDocument.getElementById('declarative-placement');
-  const declarativeHost = node?.closest('.cdk-overlay-popover');
+  const pane = node?.closest('.cdk-overlay-pane');
+  const declarativeHost = pane?.closest('.cdk-overlay-popover');
   const declarative = {
+    attached: Boolean(pane),
     opened: declarativeHost?.matches(':popover-open') ?? false,
     inParent: declarativeHost?.parentElement === parent,
-    inContainer: Boolean(declarativeHost?.closest(containerSelector)),
+    inContainer: Boolean(pane?.closest(containerSelector)),
   };
   host.showPlacement.set(false);
   fixture.detectChanges();
