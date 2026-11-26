@@ -53,7 +53,38 @@ function rightAligns(row, inset, offset) {
     atMargin(rightEdge[direction].rect, expectedX, rightAnchorRect.y - 80));
 }
 
+function correctContainerMeasurement(row) {
+  const {initial,attach,reapply,restored,anchor,pane,afterAnchor} = row.inlineContainer;
+  return afterAnchor && initial.inlineDisplay === '' && initial.computedDisplay === 'none' &&
+    initial.width === 0 && isDeepStrictEqual(initial, restored) &&
+    [attach,reapply].every(reads => reads.length > 0 && reads.every(
+      read => read.display === 'block' && read.width > 0 && read.height > 0)) &&
+    matchesPosition(pane, anchor.x, anchor.y + anchor.height);
+}
+
+function scrollBlockStates(row) {
+  const {normal,bodyOut,rootOut,bodyIn,rootIn} = row.scrollZoom;
+  return normal.zoom === '1' && !normal.rootCanScroll && !normal.blocked &&
+    [bodyOut,rootOut].every(item => item.zoom === '0.75' && item.bodyCanScroll &&
+      !item.rootCanScroll && !item.blocked) &&
+    [bodyIn,rootIn].every(item => item.zoom === '2' && item.rootCanScroll && item.blocked) &&
+    Object.values(row.scrollZoom).every(item => item.cleared);
+}
+
 const contracts = {
+  '1dd643e20880a5116809416b5d3efa942ed11dc6': {
+    fault: 'scroll-block-body-measurement',
+    baseline: scrollBlockStates,
+    changed: ({scrollZoom:{bodyOut,rootOut}}) => [bodyOut,rootOut].every(
+      item => item.bodyCanScroll && !item.rootCanScroll && item.blocked && item.cleared),
+  },
+  '136841e7a834147df2235d72ba701d61aa6d0233': {
+    fault: 'inline-hidden-measurement',
+    baseline: correctContainerMeasurement,
+    changed: ({inlineContainer:{attach,reapply,restored}}) =>
+      restored.computedDisplay === 'none' && [attach,reapply].every(reads =>
+        reads.length > 0 && reads.every(read => read.display === 'none' && read.width === 0)),
+  },
   '8f60b62c9482c1e0044a0da57edf31bf29609e6c': {
     fault: 'margin-double-counted-right',
     baseline: row => rightAligns(row, '20px', 0),

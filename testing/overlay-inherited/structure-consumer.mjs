@@ -313,6 +313,102 @@ async function observePlacement(fixture) {
   };
 }
 
+async function observeInlineContainer(fixture) {
+  const host = fixture.componentInstance;
+  const anchor = fixture.nativeElement.querySelector('#placement-anchor');
+  const container = document.querySelector(containerSelector);
+  const original = container.getBoundingClientRect;
+  const readContainer = () => ({
+    inlineDisplay:container.style.display, computedDisplay:getComputedStyle(container).display,
+    width:original.call(container).width,
+  });
+  const initial = readContainer();
+  const measurements = [];
+  container.getBoundingClientRect = function() {
+    const inlineDisplay = this.style.display;
+    if (fault === 'inline-hidden-measurement') this.style.display = '';
+    try {
+      const rect = original.call(this);
+      measurements.push({
+        display:getComputedStyle(this).display, width:rect.width, height:rect.height,
+      });
+      return rect;
+    } finally {
+      this.style.display = inlineDisplay;
+    }
+  };
+  const position = host.overlay.position().flexibleConnectedTo(anchor)
+    .withPopoverLocation('inline').withFlexibleDimensions(false)
+    .withPositions([{originX:'start', originY:'bottom', overlayX:'start', overlayY:'top'}]);
+  const overlay = host.overlay.create({positionStrategy:position, width:72, height:36});
+  try {
+    overlay.attach(new ComponentPortal(OverlayContent));
+    await paint();
+    const attach = measurements.splice(0);
+    position.reapplyLastPosition();
+    const reapply = measurements.splice(0);
+    return {initial,attach,reapply,restored:readContainer(),
+      anchor:measureRect(anchor), pane:measureRect(overlay.overlayElement),
+      afterAnchor:anchor.nextElementSibling === overlay.hostElement && overlay.hostElement.matches(':popover-open')};
+  } finally {
+    overlay.dispose();
+    delete container.getBoundingClientRect;
+  }
+}
+
+async function observeZoomScrollBlock(fixture) {
+  const host = fixture.componentInstance;
+  const root = document.documentElement;
+  const body = document.body;
+  const content = document.createElement('div');
+  const initialBodyMargin = body.style.margin;
+  const previousZoom = [body.style.zoom,root.style.zoom];
+  body.style.margin = '0';
+  Object.assign(content.style, {width:innerWidth - 20 + 'px', height:'10px'});
+  body.appendChild(content);
+  const rows = {};
+  try {
+    for (const [name, element, zoom] of [
+      ['normal',body,'100%'], ['bodyOut',body,'75%'], ['rootOut',root,'75%'],
+      ['bodyIn',body,'200%'], ['rootIn',root,'200%'],
+    ]) {
+      element.style.zoom = zoom;
+      const before = {
+        zoom:getComputedStyle(element).zoom,
+        bodyCanScroll:body.scrollWidth > innerWidth || body.scrollHeight > innerHeight,
+        rootCanScroll:root.scrollWidth > innerWidth || root.scrollHeight > innerHeight,
+      };
+      const substitute = fault === 'scroll-block-body-measurement' && zoom === '75%';
+      if (substitute) {
+        Object.defineProperties(root, {
+          scrollWidth:{configurable:true,get:() => body.scrollWidth},
+          scrollHeight:{configurable:true,get:() => body.scrollHeight},
+        });
+      }
+      const overlay = host.overlay.create({scrollStrategy:host.overlay.scrollStrategies.block(), usePopover:false});
+      try {
+        overlay.attach(new ComponentPortal(OverlayContent));
+        const blocked = root.classList.contains('cdk-global-scrollblock');
+        overlay.detach();
+        await paint();
+        rows[name] = {...before,blocked,cleared:!root.classList.contains('cdk-global-scrollblock')};
+      } finally {
+        overlay.dispose();
+        if (substitute) {
+          delete root.scrollWidth;
+          delete root.scrollHeight;
+        }
+        element.style.zoom = '100%';
+      }
+    }
+  } finally {
+    [body.style.zoom,root.style.zoom] = previousZoom;
+    body.style.margin = initialBodyMargin;
+    content.remove();
+  }
+  return rows;
+}
+
 async function observe() {
   getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
     teardown: {destroyAfterEach: true},
@@ -377,6 +473,8 @@ async function observe() {
         overlay.dispose();
       }
     }
+    const inlineContainer = await observeInlineContainer(fixture);
+    const scrollZoom = await observeZoomScrollBlock(fixture);
     host.select.open();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -386,6 +484,7 @@ async function observe() {
     const backdrop = outer?.querySelector('.cdk-overlay-transparent-backdrop');
     return {
       id, mode, fault, direct,
+      inlineContainer, scrollZoom,
       placement: await observePlacement(fixture),
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       legacySelect: {
