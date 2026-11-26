@@ -531,6 +531,8 @@ class CurrentSassToolReferences:
                 sha256='070b08a6dce72964238ab13935f9f243f5adc731bc6f6038dea23e2be55b87d4', bytes=1545)
             current_viewport_packet_split_ref = dict(path='compatibility/rc/main-current-cdk-viewport-source-packet-split-v1.json',
                 sha256='bfce0bba54be5d661f8830b0f8f7d793990b975d98d815dce932e8756105f908', bytes=2263)
+            current_sort_exception_ref = dict(path='compatibility/rc/main-sort-focused-disable-ledger-source-v1.json',
+                sha256='14e8456f53035da6dbcfa15aef9d37feb5abb3e05f09d0404982e87d30cb0efa', bytes=2990)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1444,6 +1446,7 @@ class CurrentSassToolReferences:
                 (current_form_field_original_source_ref,'main original Form Field source decisions',[['compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_historical_runtime_ref,'main current named historical regression source decisions',[['compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_viewport_packet_split_ref,'main current viewport evidence packet size correction',[['compatibility/f10/disposition-ledger/evidence/main-current-cdk-scroll-bidi-and-tooltip-source-v1.json','compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_sort_exception_ref,'main Sort focused-disable exception source review',[['README.md','compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/sort-focused-disable-main-rc0-exception.json','scripts/sort-focused-disable-release-exception.mjs','tests/sort-focused-disable-release-exception.test.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1454,6 +1457,10 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-owned-form-field-original-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/rc/sort-focused-disable-main-rc0-exception.json',
+                'scripts/sort-focused-disable-release-exception.mjs',
+                'tests/sort-focused-disable-release-exception.test.mjs',
                 'compatibility/rc/main-bootstrap-current-reviewed-source-bindings-v1.json',
                 'tests/bootstrap_current_source_binding_probe.mjs',
                 'compatibility/rc/datepicker-inherited-original-patches/b9fedfe9f900111d749262b2e25cc2fff8aac01f.diff',
