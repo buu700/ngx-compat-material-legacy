@@ -1,0 +1,1366 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current mixed component fixture boundary decisions",
+  "status": "reviewed",
+  "source_checkpoint": "8600c1605340ec0c546a2f455cce1ff02ec81a37",
+  "review_count": 6,
+  "reviews": [
+    {
+      "sha": "fa0f514fce6a166cf38eb4c31e90959c932f97b6",
+      "subject": "test(multiple): remove CommonModule imports (#29900)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The 16 upstream spec files remove CommonModule from modern fixture setup, including two actual callback setup changes. The legacy test entry point adds CommonModule for retained template directives, and the owned fixtures still exercise those templates. Current Autocomplete behavior uses shared closing observables and the full legacy form-field boundary, while Select preserves attached exit and modal ownership. Those product changes do not remove the retained template dependency. Keep the existing legacy fixture imports and preserve the separate historical-runner evidence.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "e93b7f31a1a167b9d56921fe4e23d5819330fe558b7d50c469931f2c21453645",
+      "patch_file": "compatibility/rc/spec-import-cleanup-source-fa0f514fce6a166cf38eb4c31e90959c932f97b6.patch",
+      "complete_original_paths": [
+        "src/cdk-experimental/popover-edit/popover-edit.spec.ts",
+        "src/cdk/listbox/listbox.spec.ts",
+        "src/cdk/portal/portal.spec.ts",
+        "src/cdk/scrolling/virtual-scroll-viewport.spec.ts",
+        "src/material-experimental/popover-edit/popover-edit.spec.ts",
+        "src/material/button-toggle/button-toggle.spec.ts",
+        "src/material/chips/chip-set.spec.ts",
+        "src/material/datepicker/datepicker-actions.spec.ts",
+        "src/material/progress-spinner/progress-spinner.spec.ts",
+        "src/material/radio/radio.spec.ts",
+        "src/material/sidenav/drawer.spec.ts",
+        "src/material/sidenav/sidenav.spec.ts",
+        "src/material/tabs/tab-body.spec.ts",
+        "src/material/tabs/tab-group.spec.ts",
+        "src/material/tabs/tab-header.spec.ts",
+        "src/material/toolbar/toolbar.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-fa0f514fce6a166cf38eb4c31e90959c932f97b6.json",
+        "sha256": "8c2b39216359b6f9b7f54514f5373d7ef414115e7bb27b55a85974890251cc45",
+        "bytes": 230364
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          "historical_source_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          "historical_source_commit": "f7e8862e969448616df81a1479234186d4e271ae"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          "historical_source_commit": "bd8085e85bf8f07b7a99aaf779be3a7c7e4fad1b"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          "historical_source_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "e93b7f31a1a167b9d56921fe4e23d5819330fe558b7d50c469931f2c21453645",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The 16 upstream spec files remove CommonModule from modern fixture setup, including two actual callback setup changes. The legacy test entry point adds CommonModule for retained template directives, and the owned fixtures still exercise those templates. Current Autocomplete behavior uses shared closing observables and the full legacy form-field boundary, while Select preserves attached exit and modal ownership. Those product changes do not remove the retained template dependency. Keep the existing legacy fixture imports and preserve the separate historical-runner evidence.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-import-cleanup-source-review.mjs",
+            "sha256": "8a280aea6af1dedf548ddfb1a85534c1d977b80027e4d8140cf50aaf68e78e98",
+            "bytes": 22949
+          },
+          {
+            "path": "tests/spec_import_cleanup_source_probe.mjs",
+            "sha256": "13494c7a9886a5e6afb11802a7e406739bf8905f09d96c97561bea8aebf3442f",
+            "bytes": 7727
+          },
+          {
+            "path": "tests/test_spec_import_cleanup_source.py",
+            "sha256": "67bb1695657c4816204c8d7b353fed3a81ecf7592aaaffa0b1dcde8faa59b473",
+            "bytes": 1958
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-qualification-inspector.py",
+            "sha256": "2a947211d181e5f3949133f454e269d49c0f4d597194fac7f6e9b678f8059313",
+            "bytes": 16948
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-subjects.json.gz",
+            "sha256": "80cfd49fe7b7c0d1bdcbdaa08dba7ec018ce95a62d19b1abd50dc5b634b698c5",
+            "bytes": 288863
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-acquisition.json.gz",
+            "sha256": "ecd828fc3ca54d38ffbcdff33ddd747205fd3589e9893de2841b11a7dbe3d9a9",
+            "bytes": 17445
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-observation-pins.json.gz",
+            "sha256": "a9367b7fe6a1bb1fb4966df598d26add2709a0a1b47605033a069e0c911fbd5f",
+            "bytes": 1073257
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-prior.json.gz",
+            "sha256": "1da452bb06863cb05346790f7fc3b110f23e795063d6024631587ee939ccefad",
+            "bytes": 2058
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-review.json.gz",
+            "sha256": "a67507e793eef4ceba696a69f3308244bb401df43c018f0c96dae2b5f252e962",
+            "bytes": 1234845
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-controls.json",
+            "sha256": "a4ffa1e55dada4de1159fd0377b880630d0a1e281528ac959c932735c15f035e",
+            "bytes": 16116
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-python.log.gz",
+            "sha256": "e54526ca5545066052b179d3d8d836fcd06534b5ce09936798bb4ded0899efcf",
+            "bytes": 50
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-cyph-sanity.json",
+            "sha256": "5dbd425ec42878c92c019256d1dabcb41ceea385b961ca54ec7d3e3fe0a4cd2e",
+            "bytes": 4043
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-checkpoint.json",
+            "sha256": "f25ce8ed05a463151e0cde2614981285addc35e25ab8303a8b92cf8224fc6a08",
+            "bytes": 5163
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-replay-checkpoint.json",
+            "sha256": "8b546593c7ee6323e804750d3a1c8a359fbebea1f7e5b5d6ab18580b5dba2bfa",
+            "bytes": 2307
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    },
+    {
+      "sha": "bc0c443e569975e4ddd16a2659104a0e790587e4",
+      "subject": "test(multiple): remove animations module from tests (#30497)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The nine upstream specs remove BrowserAnimationsModule setup and adapt their modern fixtures. The legacy test setup already selects owned motion through explicit providers, and the current Tooltip component consumes the legacy animation mode token. The historical cases still exercise lifecycle timing in enabled and no-motion modes where originally required. Keep that explicit fixture setup while the current Autocomplete and Select tests cover close and attachment changes independently.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "016b8c879f8da1f5ee5253aaf42e9eee7d6b94283442bc1dfc557ca0b6c99867",
+      "patch_file": "compatibility/rc/spec-animation-fixture-source-bc0c443e569975e4ddd16a2659104a0e790587e4.patch",
+      "complete_original_paths": [
+        "src/cdk/accordion/accordion-item.spec.ts",
+        "src/cdk/accordion/accordion.spec.ts",
+        "src/material/chips/chip-grid.spec.ts",
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/expansion/accordion.spec.ts",
+        "src/material/input/input.spec.ts",
+        "src/material/sidenav/drawer.spec.ts",
+        "src/material/tabs/tab-group.spec.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-bc0c443e569975e4ddd16a2659104a0e790587e4.json",
+        "sha256": "0e23e5fbc8de3934d68804c307bfe2885362897a373cde50075a4c2d10147f58",
+        "bytes": 99876
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          "historical_source_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          "historical_source_commit": "f7e8862e969448616df81a1479234186d4e271ae"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          "historical_source_commit": "bd8085e85bf8f07b7a99aaf779be3a7c7e4fad1b"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          "historical_source_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "016b8c879f8da1f5ee5253aaf42e9eee7d6b94283442bc1dfc557ca0b6c99867",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The nine upstream specs remove BrowserAnimationsModule setup and adapt their modern fixtures. The legacy test setup already selects owned motion through explicit providers, and the current Tooltip component consumes the legacy animation mode token. The historical cases still exercise lifecycle timing in enabled and no-motion modes where originally required. Keep that explicit fixture setup while the current Autocomplete and Select tests cover close and attachment changes independently.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-animation-fixture-source-review.mjs",
+            "sha256": "d7460583d9b889f8e4d0f39a2996896b720cdc7e6ee8fbfc6c731540b48315bd",
+            "bytes": 30681
+          },
+          {
+            "path": "tests/spec_animation_fixture_source_probe.mjs",
+            "sha256": "45b0689e4187df49cfcda895d9b915aafcfbe1f72a94c0a36c06c00516c2ff54",
+            "bytes": 7418
+          },
+          {
+            "path": "tests/test_spec_animation_fixture_source.py",
+            "sha256": "3ee3b60146bffad7aea0585e4db76b55c6daaf7f19b6a21ae5879ca98a474a7d",
+            "bytes": 2188
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-qualification-inspector.py",
+            "sha256": "5642c81fc8595e13232ff51f5f3f5d0854efd7eb3ef9af6ef6cb781659d4e8d5",
+            "bytes": 18366
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-subjects.json.gz",
+            "sha256": "99b0639c14d8b475ce5f2a27853e0191f5c04ae92b0bc1c126a975344bb4701f",
+            "bytes": 475483
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-acquisition.json.gz",
+            "sha256": "b4bbeb0792578ca2ce10b83a5fc623ea4df41876694de6850ff822d5e164ae69",
+            "bytes": 16293
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-observation-pins-v2.json.gz",
+            "sha256": "f76c9d2e0f4055b2356781a927caf35dee9164e8b4e0cfd2898005942dbb4b2b",
+            "bytes": 1225454
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-pin-revision.json",
+            "sha256": "0621ef35b49da5837c2a9f343257e49e0d6a2ac6cfb649156329c6e6e257fbc5",
+            "bytes": 1123
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-prior.json.gz",
+            "sha256": "01f5c5913f6bdc9e88584a5ea85903799ed1df36e781cf977c48e2d22a0bfafa",
+            "bytes": 1579
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-review.json.gz",
+            "sha256": "03f05daab8395c3827139ed656d2057cbcf989e166107193565189f9063fd3d8",
+            "bytes": 1255248
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-controls.json",
+            "sha256": "74423b3d76162cac2fbc23c7637a43b13cccfb4cdf20074a96f8642c4ddcfd84",
+            "bytes": 19899
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-python.log.gz",
+            "sha256": "37ad3a24861b1c33505b0d242253f837960a4cab6fa833ff82a83dec32d271fa",
+            "bytes": 52
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-cyph-sanity.json",
+            "sha256": "356c35fba4237114d4ac73d0188a23f972940a52e3c6b6807151ceaa1dddf6d4",
+            "bytes": 4364
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-checkpoint.json",
+            "sha256": "e81ec71077b5472485358fc2f35326fffb2f87d3782f456cee3edf580e4aa1a0",
+            "bytes": 4839
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-replay-checkpoint.json",
+            "sha256": "0307012813ad3473f8b654ef2f4c931c3a0cfaa66e8e36068c502c7ff6328be0",
+            "bytes": 2304
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    },
+    {
+      "sha": "f60e17f3d176803a2d807f5a50b598809072eb12",
+      "subject": "test(multiple): remove noop module from tests (#30855)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The 52 upstream files remove modern NoopAnimationsModule usage and change individual setup and timing contexts. Main already uses its owned no-op provider and retains named menu teardown, chip setup, ripple and other historical checks. The current Tooltip token selects owned motion, Chips restores first-enabled focus, and Autocomplete and Select retain their separate close and attachment contracts. Preserve the existing legacy test controls. The modern fixture rewrite does not establish that timing and teardown match under a different scheduler.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "9ea0abc88e99e1034e04add7f5ce2ffc9d9d3cfa10464e257d12dc8823635b26",
+      "patch_file": "compatibility/rc/spec-animation-fixture-source-f60e17f3d176803a2d807f5a50b598809072eb12.patch",
+      "complete_original_paths": [
+        "src/cdk/text-field/autosize.spec.ts",
+        "src/material/autocomplete/autocomplete.spec.ts",
+        "src/material/autocomplete/autocomplete.zone.spec.ts",
+        "src/material/autocomplete/testing/autocomplete-harness.spec.ts",
+        "src/material/bottom-sheet/bottom-sheet.spec.ts",
+        "src/material/bottom-sheet/testing/bottom-sheet-harness.spec.ts",
+        "src/material/chips/chip-grid.spec.ts",
+        "src/material/chips/chip-input.spec.ts",
+        "src/material/core/ripple/ripple.spec.ts",
+        "src/material/datepicker/date-range-input.spec.ts",
+        "src/material/datepicker/datepicker-actions.spec.ts",
+        "src/material/datepicker/datepicker.spec.ts",
+        "src/material/datepicker/testing/date-range-input-harness.spec.ts",
+        "src/material/datepicker/testing/datepicker-input-harness.spec.ts",
+        "src/material/datepicker/testing/datepicker-toggle-harness.spec.ts",
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/dialog/dialog.zone.spec.ts",
+        "src/material/dialog/testing/dialog-harness.spec.ts",
+        "src/material/dialog/testing/dialog-opener.spec.ts",
+        "src/material/expansion/expansion.spec.ts",
+        "src/material/expansion/testing/expansion-harness.spec.ts",
+        "src/material/form-field/testing/form-field-harness.spec.ts",
+        "src/material/grid-list/testing/grid-list-harness.spec.ts",
+        "src/material/input/testing/input-harness.spec.ts",
+        "src/material/input/testing/native-select-harness.spec.ts",
+        "src/material/menu/menu.spec.ts",
+        "src/material/menu/testing/menu-harness.spec.ts",
+        "src/material/paginator/paginator.spec.ts",
+        "src/material/paginator/testing/paginator-harness.spec.ts",
+        "src/material/select/select.spec.ts",
+        "src/material/select/testing/select-harness.spec.ts",
+        "src/material/sidenav/drawer.spec.ts",
+        "src/material/sidenav/sidenav.spec.ts",
+        "src/material/sidenav/testing/sidenav-harness.spec.ts",
+        "src/material/snack-bar/snack-bar.spec.ts",
+        "src/material/snack-bar/snack-bar.zone.spec.ts",
+        "src/material/snack-bar/testing/snack-bar-harness.spec.ts",
+        "src/material/sort/sort.spec.ts",
+        "src/material/sort/testing/sort-harness.spec.ts",
+        "src/material/stepper/stepper.spec.ts",
+        "src/material/stepper/testing/stepper-harness.spec.ts",
+        "src/material/table/table.spec.ts",
+        "src/material/tabs/tab-body.spec.ts",
+        "src/material/tabs/tab-group.spec.ts",
+        "src/material/tabs/testing/tab-group-harness.spec.ts",
+        "src/material/tabs/testing/tab-nav-bar-harness.spec.ts",
+        "src/material/timepicker/testing/timepicker-harness.spec.ts",
+        "src/material/timepicker/testing/timepicker-input-harness.spec.ts",
+        "src/material/timepicker/testing/timepicker-toggle-harness.spec.ts",
+        "src/material/timepicker/timepicker.spec.ts",
+        "src/material/tooltip/testing/tooltip-harness.spec.ts",
+        "src/material/tooltip/tooltip.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-f60e17f3d176803a2d807f5a50b598809072eb12.json",
+        "sha256": "cfc81d6f9404ef0b25df4ca2dfad589f7add12a59380f254b2f533afe1bbc854",
+        "bytes": 480352
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          "historical_source_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          "historical_source_commit": "f7e8862e969448616df81a1479234186d4e271ae"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          "historical_source_commit": "bd8085e85bf8f07b7a99aaf779be3a7c7e4fad1b"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          "historical_source_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "9ea0abc88e99e1034e04add7f5ce2ffc9d9d3cfa10464e257d12dc8823635b26",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The 52 upstream files remove modern NoopAnimationsModule usage and change individual setup and timing contexts. Main already uses its owned no-op provider and retains named menu teardown, chip setup, ripple and other historical checks. The current Tooltip token selects owned motion, Chips restores first-enabled focus, and Autocomplete and Select retain their separate close and attachment contracts. Preserve the existing legacy test controls. The modern fixture rewrite does not establish that timing and teardown match under a different scheduler.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-animation-fixture-source-review.mjs",
+            "sha256": "d7460583d9b889f8e4d0f39a2996896b720cdc7e6ee8fbfc6c731540b48315bd",
+            "bytes": 30681
+          },
+          {
+            "path": "tests/spec_animation_fixture_source_probe.mjs",
+            "sha256": "45b0689e4187df49cfcda895d9b915aafcfbe1f72a94c0a36c06c00516c2ff54",
+            "bytes": 7418
+          },
+          {
+            "path": "tests/test_spec_animation_fixture_source.py",
+            "sha256": "3ee3b60146bffad7aea0585e4db76b55c6daaf7f19b6a21ae5879ca98a474a7d",
+            "bytes": 2188
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-qualification-inspector.py",
+            "sha256": "5642c81fc8595e13232ff51f5f3f5d0854efd7eb3ef9af6ef6cb781659d4e8d5",
+            "bytes": 18366
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-subjects.json.gz",
+            "sha256": "99b0639c14d8b475ce5f2a27853e0191f5c04ae92b0bc1c126a975344bb4701f",
+            "bytes": 475483
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-acquisition.json.gz",
+            "sha256": "b4bbeb0792578ca2ce10b83a5fc623ea4df41876694de6850ff822d5e164ae69",
+            "bytes": 16293
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-observation-pins-v2.json.gz",
+            "sha256": "f76c9d2e0f4055b2356781a927caf35dee9164e8b4e0cfd2898005942dbb4b2b",
+            "bytes": 1225454
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-pin-revision.json",
+            "sha256": "0621ef35b49da5837c2a9f343257e49e0d6a2ac6cfb649156329c6e6e257fbc5",
+            "bytes": 1123
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-prior.json.gz",
+            "sha256": "01f5c5913f6bdc9e88584a5ea85903799ed1df36e781cf977c48e2d22a0bfafa",
+            "bytes": 1579
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-review.json.gz",
+            "sha256": "03f05daab8395c3827139ed656d2057cbcf989e166107193565189f9063fd3d8",
+            "bytes": 1255248
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-controls.json",
+            "sha256": "74423b3d76162cac2fbc23c7637a43b13cccfb4cdf20074a96f8642c4ddcfd84",
+            "bytes": 19899
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-python.log.gz",
+            "sha256": "37ad3a24861b1c33505b0d242253f837960a4cab6fa833ff82a83dec32d271fa",
+            "bytes": 52
+          },
+          {
+            "path": "compatibility/rc/spec-animation-fixture-source-cyph-sanity.json",
+            "sha256": "356c35fba4237114d4ac73d0188a23f972940a52e3c6b6807151ceaa1dddf6d4",
+            "bytes": 4364
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-checkpoint.json",
+            "sha256": "e81ec71077b5472485358fc2f35326fffb2f87d3782f456cee3edf580e4aa1a0",
+            "bytes": 4839
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-replay-checkpoint.json",
+            "sha256": "0307012813ad3473f8b654ef2f4c931c3a0cfaa66e8e36068c502c7ff6328be0",
+            "bytes": 2304
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    },
+    {
+      "sha": "409948f39781c74dc2f69c1501180a17b10492a2",
+      "subject": "test(multiple): clean up some unnecessary imports (#31605)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The 46 upstream files remove modern fixture imports and setup, including a LiveAnnouncer test-module import and the reviewed setup-hook removals. The historical runner and owned test modules retain their explicit provider and template boundaries. Current Tooltip animation injection and Autocomplete or Select close behavior use those owned paths. The upstream cleanup does not supply evidence for dropping imports, providers or pending-work assertions from these legacy fixtures. Keep their current setup and preserve the historical cases.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "3d2ba0dcd71a88b70ec39074f2a69dc05445e1065a234111dd178a1a5b68e3c0",
+      "patch_file": "compatibility/rc/spec-import-cleanup-source-409948f39781c74dc2f69c1501180a17b10492a2.patch",
+      "complete_original_paths": [
+        "src/cdk-experimental/accordion/accordion.spec.ts",
+        "src/cdk-experimental/combobox/combobox.spec.ts",
+        "src/cdk-experimental/deferred-content/deferred-content.spec.ts",
+        "src/cdk-experimental/listbox/listbox.spec.ts",
+        "src/cdk-experimental/radio-group/radio-group.spec.ts",
+        "src/cdk-experimental/scrolling/virtual-scroll-viewport.spec.ts",
+        "src/cdk-experimental/selection/selection.spec.ts",
+        "src/cdk-experimental/table-scroll-container/table-scroll-container.spec.ts",
+        "src/cdk-experimental/tabs/tabs.spec.ts",
+        "src/cdk-experimental/tree/tree.spec.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.zone.spec.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.spec.ts",
+        "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/accordion/accordion-item.spec.ts",
+        "src/cdk/accordion/accordion.spec.ts",
+        "src/cdk/bidi/directionality.spec.ts",
+        "src/cdk/clipboard/copy-to-clipboard.spec.ts",
+        "src/cdk/dialog/dialog.spec.ts",
+        "src/cdk/drag-drop/directives/test-utils.spec.ts",
+        "src/cdk/drag-drop/drag-drop-registry.spec.ts",
+        "src/cdk/drag-drop/drag-drop.spec.ts",
+        "src/cdk/layout/breakpoints-observer.spec.ts",
+        "src/cdk/menu/menu-bar.spec.ts",
+        "src/cdk/menu/menu-group.spec.ts",
+        "src/cdk/menu/menu-item-checkbox.spec.ts",
+        "src/cdk/menu/menu-item-radio.spec.ts",
+        "src/cdk/menu/menu-stack.spec.ts",
+        "src/cdk/menu/menu.spec.ts",
+        "src/cdk/menu/pointer-focus-tracker.spec.ts",
+        "src/cdk/observers/observe-content.spec.ts",
+        "src/cdk/observers/private/shared-resize-observer.spec.ts",
+        "src/cdk/overlay/overlay-directives.spec.ts",
+        "src/cdk/overlay/overlay-directives.zone.spec.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "src/cdk/overlay/scroll/block-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.zone.spec.ts",
+        "src/cdk/overlay/scroll/reposition-scroll-strategy.spec.ts",
+        "src/cdk/portal/portal.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-409948f39781c74dc2f69c1501180a17b10492a2.json",
+        "sha256": "afd972783ca635401bde1298edb2c78e9f5c40e4ca610f06dbdeb448ee3e4830",
+        "bytes": 267462
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          "historical_source_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          "historical_source_commit": "f7e8862e969448616df81a1479234186d4e271ae"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          "historical_source_commit": "bd8085e85bf8f07b7a99aaf779be3a7c7e4fad1b"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          "historical_source_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "3d2ba0dcd71a88b70ec39074f2a69dc05445e1065a234111dd178a1a5b68e3c0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The 46 upstream files remove modern fixture imports and setup, including a LiveAnnouncer test-module import and the reviewed setup-hook removals. The historical runner and owned test modules retain their explicit provider and template boundaries. Current Tooltip animation injection and Autocomplete or Select close behavior use those owned paths. The upstream cleanup does not supply evidence for dropping imports, providers or pending-work assertions from these legacy fixtures. Keep their current setup and preserve the historical cases.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-import-cleanup-source-review.mjs",
+            "sha256": "8a280aea6af1dedf548ddfb1a85534c1d977b80027e4d8140cf50aaf68e78e98",
+            "bytes": 22949
+          },
+          {
+            "path": "tests/spec_import_cleanup_source_probe.mjs",
+            "sha256": "13494c7a9886a5e6afb11802a7e406739bf8905f09d96c97561bea8aebf3442f",
+            "bytes": 7727
+          },
+          {
+            "path": "tests/test_spec_import_cleanup_source.py",
+            "sha256": "67bb1695657c4816204c8d7b353fed3a81ecf7592aaaffa0b1dcde8faa59b473",
+            "bytes": 1958
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-qualification-inspector.py",
+            "sha256": "2a947211d181e5f3949133f454e269d49c0f4d597194fac7f6e9b678f8059313",
+            "bytes": 16948
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-subjects.json.gz",
+            "sha256": "80cfd49fe7b7c0d1bdcbdaa08dba7ec018ce95a62d19b1abd50dc5b634b698c5",
+            "bytes": 288863
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-acquisition.json.gz",
+            "sha256": "ecd828fc3ca54d38ffbcdff33ddd747205fd3589e9893de2841b11a7dbe3d9a9",
+            "bytes": 17445
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-observation-pins.json.gz",
+            "sha256": "a9367b7fe6a1bb1fb4966df598d26add2709a0a1b47605033a069e0c911fbd5f",
+            "bytes": 1073257
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-prior.json.gz",
+            "sha256": "1da452bb06863cb05346790f7fc3b110f23e795063d6024631587ee939ccefad",
+            "bytes": 2058
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-review.json.gz",
+            "sha256": "a67507e793eef4ceba696a69f3308244bb401df43c018f0c96dae2b5f252e962",
+            "bytes": 1234845
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-controls.json",
+            "sha256": "a4ffa1e55dada4de1159fd0377b880630d0a1e281528ac959c932735c15f035e",
+            "bytes": 16116
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-python.log.gz",
+            "sha256": "e54526ca5545066052b179d3d8d836fcd06534b5ce09936798bb4ded0899efcf",
+            "bytes": 50
+          },
+          {
+            "path": "compatibility/rc/spec-import-cleanup-source-cyph-sanity.json",
+            "sha256": "5dbd425ec42878c92c019256d1dabcb41ceea385b961ca54ec7d3e3fe0a4cd2e",
+            "bytes": 4043
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-checkpoint.json",
+            "sha256": "f25ce8ed05a463151e0cde2614981285addc35e25ab8303a8b92cf8224fc6a08",
+            "bytes": 5163
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-replay-checkpoint.json",
+            "sha256": "8b546593c7ee6323e804750d3a1c8a359fbebea1f7e5b5d6ab18580b5dba2bfa",
+            "bytes": 2307
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    },
+    {
+      "sha": "0411926e7d8ae06b32236ec1048a888cfad5abf2",
+      "subject": "test(multiple): remove most remaining fakeAsync usages (#33748)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The seven upstream files migrate private timing and remove two Tooltip destruction timeout cases. The legacy Tooltip suite still asserts cancellation of both show and hide timeouts, and its current component consumes the owned animation mode token. The current Autocomplete subscriptions and Select interrupted exit continue to require scoped lifetime tests. Keep the historical fakeAsync checks and their exact cancellation assertions. This review makes no equivalence claim for real timers or a different scheduler.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "95f58e93b10213653626e668114a05a8aea77113f7b73983ec638a6e4b08ec3a",
+      "patch_file": "compatibility/rc/spec-interaction-async-source-0411926e7d8ae06b32236ec1048a888cfad5abf2.patch",
+      "complete_original_paths": [
+        "src/material/list/selection-list.spec.ts",
+        "src/material/menu/context-menu-trigger.spec.ts",
+        "src/material/paginator/paginator.spec.ts",
+        "src/material/radio/radio.spec.ts",
+        "src/material/table/table-data-source.spec.ts",
+        "src/material/table/table.spec.ts",
+        "src/material/tooltip/tooltip.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-0411926e7d8ae06b32236ec1048a888cfad5abf2.json",
+        "sha256": "17da0bc9b091f000c53bb871c9c8496f004ae0c02dedf2dae1cfd6b4495ca97a",
+        "bytes": 97254
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          "historical_source_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          "historical_source_commit": "f7e8862e969448616df81a1479234186d4e271ae"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          "historical_source_commit": "bd8085e85bf8f07b7a99aaf779be3a7c7e4fad1b"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          "historical_source_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "95f58e93b10213653626e668114a05a8aea77113f7b73983ec638a6e4b08ec3a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The seven upstream files migrate private timing and remove two Tooltip destruction timeout cases. The legacy Tooltip suite still asserts cancellation of both show and hide timeouts, and its current component consumes the owned animation mode token. The current Autocomplete subscriptions and Select interrupted exit continue to require scoped lifetime tests. Keep the historical fakeAsync checks and their exact cancellation assertions. This review makes no equivalence claim for real timers or a different scheduler.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-interaction-async-source-review.mjs",
+            "sha256": "c7387cbea5154b700adadc3e89c91674249641238a487bbcd6fba051acb51df9",
+            "bytes": 24531
+          },
+          {
+            "path": "tests/spec_interaction_async_source_probe.mjs",
+            "sha256": "e445d5ed73b0af2123296d35ba89704b81f2d3eb7932ba9ecacbd40edbd210c1",
+            "bytes": 12265
+          },
+          {
+            "path": "tests/test_spec_interaction_async_source.py",
+            "sha256": "2f04b1f2647fbaf58851106d236584ba7e2a85aadfc0c7effd1035e55d8cc116",
+            "bytes": 2381
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-qualification-inspector.py",
+            "sha256": "dfd4b6c81cd59c1ecc6b89cda4219e322e3838a7e9d2123e8317ecc93d26ac8a",
+            "bytes": 19424
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-subjects.json.gz",
+            "sha256": "094e000cbf3b263a540451e9c1e8ea8b83c52751381f15cee6bae472f32817cf",
+            "bytes": 237044
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-acquisition.json.gz",
+            "sha256": "6c3abbf37e8154cb4f2731b8fcbcf8bad91c594c4ca7260898b388660b22b8a2",
+            "bytes": 8716
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-observation-pins.json",
+            "sha256": "84cbc29345e9f8e313084c47ddd0fd7400c00765b915b82d5af8778cd3b9951d",
+            "bytes": 42874
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-prior.json.gz",
+            "sha256": "62090cfc3afae847db983f38797153995ec22288cc0f8c9a1e93fd06358990f4",
+            "bytes": 2094
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-review.json.gz",
+            "sha256": "437bf1f9d0610be365d2637f3a80a41382e8ffa7ad9418988d572e799b58b93b",
+            "bytes": 303335
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-controls.json",
+            "sha256": "e4b45c2641ae03e173eb92f41418d55e1bc49287fbfc2aaba2ed1f4e35dafe92",
+            "bytes": 13936
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-python.log.gz",
+            "sha256": "0b21f2f8dd90e25669eb1eb63bb71b4a6e2968506a2c0923c0fb11593fb1b674",
+            "bytes": 50
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-cyph-sanity.json",
+            "sha256": "e92e6134aad4ebf0667e3f63c8204a1ccb421552d3f53817c1700a57c68bdf4c",
+            "bytes": 3929
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-checkpoint.json",
+            "sha256": "310e8e005ff9c09135a50072f130ccbdd932ad419603291444c862e6b99e5a42",
+            "bytes": 5469
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-replay-checkpoint.json",
+            "sha256": "7a54913e8390bfe620da2468f6c700ce0d27425f2af83500abdb36e360744372",
+            "bytes": 2283
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    },
+    {
+      "sha": "b04751caf2ec3f0b8f8d8ef17dd6e5a8c34adfd6",
+      "subject": "refactor(material/chips): switch tests away from fakeAsync (#33112)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The eight upstream chips and autocomplete spec files move private fixture timing to native waits. The chip-grid removal loop changes to an awaited pass over an array snapshot. The legacy list owns its first-enabled focus, live list and input contracts, and the current Autocomplete trigger shares normalized close events, waits for early option queries and handles writable controls. The legacy fixtures retain those ownership and event-order assertions. Keep the original scheduler for those tests and review native behavior separately.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "580752669f84afad1235d002237a43d1817bb665da9ed382cf3c6e8fbca7ffb0",
+      "patch_file": "compatibility/rc/spec-interaction-async-source-b04751caf2ec3f0b8f8d8ef17dd6e5a8c34adfd6.patch",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete.spec.ts",
+        "src/material/chips/chip-grid.spec.ts",
+        "src/material/chips/chip-input.spec.ts",
+        "src/material/chips/chip-listbox.spec.ts",
+        "src/material/chips/chip-option.spec.ts",
+        "src/material/chips/chip-remove.spec.ts",
+        "src/material/chips/chip-row.spec.ts",
+        "src/material/chips/chip-set.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-b04751caf2ec3f0b8f8d8ef17dd6e5a8c34adfd6.json",
+        "sha256": "2e9f57a669ff4d083751bb79aba3aef829e73aa663b4d94da29f38dc4511de12",
+        "bytes": 212455
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "81924ceadf634a458ec950c217ed10cb0e8d0cb2cbfe3617aaf8a79b61393b29"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          "historical_source_commit": "58093db5f98ca98d8d8489fd2c0fbc5e8151c844"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "f8c89ea961ee137e2e0b2a7f9770baff353a5ef84ce156b653915d6b4eb7e063"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          "historical_source_commit": "f7e8862e969448616df81a1479234186d4e271ae"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "8c69aa2791f76d8298845d0fb99a0b979df559256bc9023ae02342188a75edd1"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          "historical_source_commit": "bd8085e85bf8f07b7a99aaf779be3a7c7e4fad1b"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "901810bb9f5b187c261d3d3268343dc85a2f1b0dbfdad0a6a9dba6a33e6deb91"
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          "historical_source_commit": "06506ea39cca715aca53272f8ab70eaa94e62e0c"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "580752669f84afad1235d002237a43d1817bb665da9ed382cf3c6e8fbca7ffb0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The eight upstream chips and autocomplete spec files move private fixture timing to native waits. The chip-grid removal loop changes to an awaited pass over an array snapshot. The legacy list owns its first-enabled focus, live list and input contracts, and the current Autocomplete trigger shares normalized close events, waits for early option queries and handles writable controls. The legacy fixtures retain those ownership and event-order assertions. Keep the original scheduler for those tests and review native behavior separately.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "scripts/spec-interaction-async-source-review.mjs",
+            "sha256": "c7387cbea5154b700adadc3e89c91674249641238a487bbcd6fba051acb51df9",
+            "bytes": 24531
+          },
+          {
+            "path": "tests/spec_interaction_async_source_probe.mjs",
+            "sha256": "e445d5ed73b0af2123296d35ba89704b81f2d3eb7932ba9ecacbd40edbd210c1",
+            "bytes": 12265
+          },
+          {
+            "path": "tests/test_spec_interaction_async_source.py",
+            "sha256": "2f04b1f2647fbaf58851106d236584ba7e2a85aadfc0c7effd1035e55d8cc116",
+            "bytes": 2381
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-qualification-inspector.py",
+            "sha256": "dfd4b6c81cd59c1ecc6b89cda4219e322e3838a7e9d2123e8317ecc93d26ac8a",
+            "bytes": 19424
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-subjects.json.gz",
+            "sha256": "094e000cbf3b263a540451e9c1e8ea8b83c52751381f15cee6bae472f32817cf",
+            "bytes": 237044
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-acquisition.json.gz",
+            "sha256": "6c3abbf37e8154cb4f2731b8fcbcf8bad91c594c4ca7260898b388660b22b8a2",
+            "bytes": 8716
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-observation-pins.json",
+            "sha256": "84cbc29345e9f8e313084c47ddd0fd7400c00765b915b82d5af8778cd3b9951d",
+            "bytes": 42874
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-prior.json.gz",
+            "sha256": "62090cfc3afae847db983f38797153995ec22288cc0f8c9a1e93fd06358990f4",
+            "bytes": 2094
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-review.json.gz",
+            "sha256": "437bf1f9d0610be365d2637f3a80a41382e8ffa7ad9418988d572e799b58b93b",
+            "bytes": 303335
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-controls.json",
+            "sha256": "e4b45c2641ae03e173eb92f41418d55e1bc49287fbfc2aaba2ed1f4e35dafe92",
+            "bytes": 13936
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-python.log.gz",
+            "sha256": "0b21f2f8dd90e25669eb1eb63bb71b4a6e2968506a2c0923c0fb11593fb1b674",
+            "bytes": 50
+          },
+          {
+            "path": "compatibility/rc/spec-interaction-async-source-cyph-sanity.json",
+            "sha256": "e92e6134aad4ebf0667e3f63c8204a1ccb421552d3f53817c1700a57c68bdf4c",
+            "bytes": 3929
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-checkpoint.json",
+            "sha256": "310e8e005ff9c09135a50072f130ccbdd932ad419603291444c862e6b99e5a42",
+            "bytes": 5469
+          },
+          {
+            "path": "compatibility/rc/spec-cdk-async-source-replay-checkpoint.json",
+            "sha256": "7a54913e8390bfe620da2468f6c700ce0d27425f2af83500abdb36e360744372",
+            "bytes": 2283
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.ts",
+            "sha256": "116ae888bec943be4316defd421543fbf4871765fab62c13048fbe7382adf151",
+            "bytes": 26446
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
