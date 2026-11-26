@@ -576,6 +576,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'100e4fbca9b33af0bef940768edc8b09751e9d159354e1381da0d6f20bb3e363',bytes:5415};
   const currentPeerFactoryBoundariesRef={path:'compatibility/rc/main-current-peer-factory-boundaries-ledger-source-v1.json',
    sha256:'a234d141e21e070d9008a9f5edb1a23d09bb233c79f0d62ae3d3ad7d2c38735d',bytes:1558};
+  const currentStandaloneAndOutlineBoundariesRef={path:'compatibility/rc/main-current-standalone-and-outline-boundaries-ledger-source-v1.json',
+   sha256:'5a4c06dc12053b507e6184c4f0cc4e6b79e335146f0ddcaf816abb16be49ef61',bytes:1586};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1538,6 +1540,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentSupersededOverlayPlacementRef,'main-current-superseded-overlay-placement-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOverlayPopoverDirectInsertionRef,'main cross-document overlay nodes and direct popover insertion',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v23.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentPeerFactoryBoundariesRef,'main-current-peer-factory-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-factory-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentStandaloneAndOutlineBoundariesRef,'main-current-standalone-and-outline-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1549,6 +1552,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-peer-factory-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json',
