@@ -437,9 +437,11 @@ OVERLAY_STRUCTURE_SHAS = frozenset({
     "02542de3b8798bd91a5eb5ae7b353df6849ba9d3",
     "8f60b62c9482c1e0044a0da57edf31bf29609e6c",
     "82cd076bfb3084e258f8e20af6cac570349822ce",
+    "1dd643e20880a5116809416b5d3efa942ed11dc6",
+    "136841e7a834147df2235d72ba701d61aa6d0233",
 })
 OVERLAY_STRUCTURE_CHECKER = "scripts/upstream-overlay-structure-evidence.mjs"
-OVERLAY_STRUCTURE_REVIEW = "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json"
+OVERLAY_STRUCTURE_REVIEW = "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json"
 OVERLAY_LIFECYCLE_SHAS = frozenset({
     "643484111146cdbc5dec10605e944d189300281e",
     "f9973ee231166e02bb176f5c6172f1d4a1e0bfef",

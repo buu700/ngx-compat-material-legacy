@@ -24,8 +24,8 @@ const fixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
   fileURLToPath(new URL('../testing/overlay-inherited/structure-consumer.mjs', import.meta.url)),
 );
-const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json';
-const reviewDigest = 'bab11c53e4efbce16850080f9c343cbedb0e3534684c980eb28025a7eeb8fc97';
+const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v7.json';
+const reviewDigest = '3a970f97b5580cb2e7602922502ca777e2df8a0258dca26a55fe4683f27ecf0e';
 const graphDigest = 'f92452edc52b2f000780e96898d3e99d89a1181be685dadc894a204a9c9f7b38';
 const pageDigest = '6b28e27b8d874503c16d143e9c21a212da5cf5a979551ffee2a17a9c918452cd';
 const toolchain = 'compatibility/rc/overlay-inherited-toolchain-main-x64-current.json';
@@ -49,6 +49,8 @@ export const overlayStructureShas = Object.freeze([
   '02542de3b8798bd91a5eb5ae7b353df6849ba9d3',
   '8f60b62c9482c1e0044a0da57edf31bf29609e6c',
   '82cd076bfb3084e258f8e20af6cac570349822ce',
+  '1dd643e20880a5116809416b5d3efa942ed11dc6',
+  '136841e7a834147df2235d72ba701d61aa6d0233',
 ]);
 const digests = [
   '7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1',
@@ -67,6 +69,8 @@ const digests = [
   'db4df66b9190108d98a140f5d7e5bb430e13cff24ebec7923398ff6f77fe5d10',
   '2426413de52db23ad8795c4df5164434c0e8954af1db927db729daf752418f3e',
   'c8275bb6ce9c1fa76d900a8cc0eb9254849cb0b1f1159279aa192f11943ed9b8',
+  '99d8bba5069897ea6249364e256a0243dc491bfcac642a149b68a4ccc338e37b',
+  'b758defe9d2470d74a6df8f5da36de4e7f9c67382befdf1241c52b23d3e90085',
 ];
 const packedInputs = [
   'package/fesm2022/ngx-compat-material-legacy-legacy-core.mjs',
