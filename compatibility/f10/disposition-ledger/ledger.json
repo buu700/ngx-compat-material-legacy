@@ -66641,12 +66641,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/autocomplete): prevent hidden overlay from blocking clicks (#28677)",
       "final_disposition": "already-adapted",
-      "reason": "The complete upstream change adds pointer-events none to the modern hidden panel. Owned legacy source instead controls the attached OverlayRef pane because an empty option group gives the hidden pane height and the pane itself can intercept the target. The local guarded policy records prior inline value and priority, disables the hidden pane, restores only its own unchanged override on visibility, respects distinguishable external changes, and releases state on detach. The inline write has an unavoidable same-value ambiguity. This is a source decision; bounded artifact observations are separately identified in the review.",
+      "reason": "The upstream fix makes the hidden modern autocomplete panel transparent to pointer input. The retained legacy empty-group case can give its surrounding CDK pane height. Main disables pointer input on that attached pane, stores the original inline value and priority, and restores them when the panel returns without an intervening distinguishable write. An external identical-value write remains indistinguishable. The current fixture covers the empty group, restored options and existing inline priority. Keep the owned pane-level adaptation.",
       "read_note_disposition": "already-adapted",
       "files": [
         "src/material/autocomplete/autocomplete.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/979e903020ec8e23747fa35414708be2c99e7e99.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "source_check": "legacy-autocomplete/autocomplete.scss mat-autocomplete-hidden pointer-events: none",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
@@ -66660,8 +66660,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -66675,8 +66675,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.scss",
@@ -66699,8 +66699,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete upstream change adds pointer-events none to the modern hidden panel. Owned legacy source instead controls the attached OverlayRef pane because an empty option group gives the hidden pane height and the pane itself can intercept the target. The local guarded policy records prior inline value and priority, disables the hidden pane, restores only its own unchanged override on visibility, respects distinguishable external changes, and releases state on detach. The inline write has an unavoidable same-value ambiguity. This is a source decision; bounded artifact observations are separately identified in the review."
-      }
+        "decision": "The upstream fix makes the hidden modern autocomplete panel transparent to pointer input. The retained legacy empty-group case can give its surrounding CDK pane height. Main disables pointer input on that attached pane, stores the original inline value and priority, and restores them when the panel returns without an intervening distinguishable write. An external identical-value write remains indistinguishable. The current fixture covers the empty group, restored options and existing inline priority. Keep the owned pane-level adaptation."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "b39350bc3fe969b26f366cb28180d7bc81f00f3150dc1c23641ec03bbee1a732",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/979e903020ec8e23747fa35414708be2c99e7e99.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "a3b28df38c393d47de6dd88b50a3a587869241fa",
@@ -67756,12 +67766,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/autocomplete): requireSelection sometimes not clearing value when editing after selection (#28628)",
       "final_disposition": "already-adapted",
-      "reason": "The complete parent diff adds pre-keydown attach-value capture for requireSelection, consolidates opening and display-value lookup, and updates focus, keyboard, selection and reset behavior. The owned trigger has corresponding keydown capture, attaches with that captured value, computes display from option.value, and resets the control on closing when the input differs. Its deliberate animation-done clearing path is retained. Tagged 16 legacy wrappers inherited requireSelection and its attach-value comparison from the shared autocomplete bases; the original comparison captured the input on overlay attach. The owned code keeps that API and adds the reviewed pre-keydown capture locally, without a private upstream peer import. This source decision asserts no execution or IME/other input-event coverage.",
+      "reason": "The upstream change captures the pre-keydown input for requireSelection and reorganizes opening, display lookup and invalid-value reset. The current legacy trigger captures the input before the edit, carries that value to attachment and compares it before resetting on close. Selection display still comes from option.value. The current writable-signal control update uses its setter while the ordinary value path and legacy closing timing remain in place. Retain the local requireSelection adaptation. The original regression edits a selected label, observes the model until blur and then expects a cleared value. The legacy suite keeps its own typing and selection cases around that contract.",
       "read_note_disposition": "already-adapted",
       "files": [
-        "src/material/autocomplete/autocomplete-trigger.ts"
+        "src/material/autocomplete/autocomplete-trigger.ts",
+        "src/material/autocomplete/autocomplete.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/216ae0cca12d1a9139f0faf0a85fceb157fc2490.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "source_check": "legacy-autocomplete/internal/autocomplete-trigger-base.ts _valueOnLastKeydown",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
@@ -67775,8 +67786,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -67790,8 +67801,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           }
         ],
         "diff_sha256": "9f42cbb22923717ddd26aaa9e3865d2745ea8049b575c438139a52162a7ce94d",
@@ -67799,21 +67810,32 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete parent diff adds pre-keydown attach-value capture for requireSelection, consolidates opening and display-value lookup, and updates focus, keyboard, selection and reset behavior. The owned trigger has corresponding keydown capture, attaches with that captured value, computes display from option.value, and resets the control on closing when the input differs. Its deliberate animation-done clearing path is retained. Tagged 16 legacy wrappers inherited requireSelection and its attach-value comparison from the shared autocomplete bases; the original comparison captured the input on overlay attach. The owned code keeps that API and adds the reviewed pre-keydown capture locally, without a private upstream peer import. This source decision asserts no execution or IME/other input-event coverage."
-      }
+        "decision": "The upstream change captures the pre-keydown input for requireSelection and reorganizes opening, display lookup and invalid-value reset. The current legacy trigger captures the input before the edit, carries that value to attachment and compares it before resetting on close. Selection display still comes from option.value. The current writable-signal control update uses its setter while the ordinary value path and legacy closing timing remain in place. Retain the local requireSelection adaptation. The original regression edits a selected label, observes the model until blur and then expects a cleared value. The legacy suite keeps its own typing and selection cases around that contract."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "3b0663500fd2e09664d58fdbf8651c2f2ee4128818e5dfe9fbd4e8a43adccb1c",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/216ae0cca12d1a9139f0faf0a85fceb157fc2490.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "2f17c69b81f3f67ec9c179ac859a646f6306ce8c",
       "bucket": "behavior-semantic",
       "subject": "fix(material/autocomplete): panel not visible when opened from multiple triggers (#28843)",
       "final_disposition": "already-adapted",
-      "reason": "The parent diff adds shared-panel latest-trigger identity and guards its open-state reset, while clearing each closing trigger local overlay state; the additional aria-owns hunk only changes local expression. Owned autocomplete tracks _latestOpeningTrigger, sets it on attach, and resets shared _isOpen only for that trigger; it clears local state and retains modal ownership removal. The API-guard addition concerns the modern implementation, not a new legacy peer dependency. No multi-trigger browser execution is claimed.",
+      "reason": "The upstream change tracks the latest trigger to open a shared panel and protects the shared open flag from a late close by an earlier trigger. The current legacy code records that identity on attach, clears the shared state only for the latest trigger and clears each closing trigger’s attachment and local option state. Modal cleanup stays with the closing trigger. The current shared closing stream follows overlay replacement without changing this ownership boundary. Retain the owned adaptation. The original API golden lists the trigger identity field, which is declared on the owned legacy base.",
       "read_note_disposition": "already-adapted",
       "files": [
         "src/material/autocomplete/autocomplete-trigger.ts",
-        "src/material/autocomplete/autocomplete.ts"
+        "src/material/autocomplete/autocomplete.ts",
+        "tools/public_api_guard/material/autocomplete.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/2f17c69b81f3f67ec9c179ac859a646f6306ce8c.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "source_check": "legacy-autocomplete autocomplete-base/trigger-base _latestOpeningTrigger",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
@@ -67827,8 +67849,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -67842,8 +67864,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           }
         ],
         "diff_sha256": "e4fe792dda2f6ef88e0c804ab7dd31a5239db8d39644464ab94b8df843e8aed9",
@@ -67851,8 +67873,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The parent diff adds shared-panel latest-trigger identity and guards its open-state reset, while clearing each closing trigger local overlay state; the additional aria-owns hunk only changes local expression. Owned autocomplete tracks _latestOpeningTrigger, sets it on attach, and resets shared _isOpen only for that trigger; it clears local state and retains modal ownership removal. The API-guard addition concerns the modern implementation, not a new legacy peer dependency. No multi-trigger browser execution is claimed."
-      }
+        "decision": "The upstream change tracks the latest trigger to open a shared panel and protects the shared open flag from a late close by an earlier trigger. The current legacy code records that identity on attach, clears the shared state only for the latest trigger and clears each closing trigger’s attachment and local option state. Modal cleanup stays with the closing trigger. The current shared closing stream follows overlay replacement without changing this ownership boundary. Retain the owned adaptation. The original API golden lists the trigger identity field, which is declared on the owned legacy base."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "55903894329f3eff532d60f8d7fc90eb471e05feda4384c937491856241c39d1",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/2f17c69b81f3f67ec9c179ac859a646f6306ce8c.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "008212a9807fd01fd32fe136a075763b7b2c854d",
@@ -68592,19 +68624,18 @@
       "sha": "6b7e6c5886cefab4008b1fa97a5bf899475baa2b",
       "bucket": "behavior-semantic",
       "subject": "fix(material/autocomplete): not closing when clicking on hint area (#28316)",
-      "final_disposition": "already-adapted",
-      "reason": "The complete parent diff narrows the excluded outside-click area from the whole form-field host to its connected overlay origin, so hints can be treated as outside after focus moves. Owned outside-click logic calls the owned form field getConnectedOverlayOrigin and retains input, focus, custom-origin and overlay exclusions. The owned legacy form field and its template determine the actual origin; this does not import the current Material form-field token or claim a click test.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream change treats the form-field hint as outside the Autocomplete panel by limiting the click exclusion to the connected overlay origin. Tagged Material 16 excludes the entire form-field host. The current legacy trigger again excludes that host and uses the inner overlay origin only for positioning. The owned fixture focuses and clicks a hint outside the flex origin, keeps the panel open, then closes once on an outside click. Preserve that Material 16 behavior and decline the upstream narrowing.",
       "read_note_disposition": "already-adapted",
       "files": [
         "src/material/autocomplete/autocomplete-trigger.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/6b7e6c5886cefab4008b1fa97a5bf899475baa2b.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "source_check": "legacy-autocomplete/internal/autocomplete-trigger-base.ts _getOutsideClickStream",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true,
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "source_conclusion_only": true,
@@ -68612,8 +68643,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -68627,18 +68658,18 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
-            "sha256": "ea2bcd2a85cb1511cfa57a7d68d2edd45757ecd703df0ebfa0d613e3f4b79ccd",
-            "bytes": 28690
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
           },
           {
             "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
-            "sha256": "2dd63d98dcc0a2305b34df9c07d67e0329ae911a97a417a6738952ca3d76c93c",
-            "bytes": 3980
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
           }
         ],
         "diff_sha256": "ff98914343e9a677537b1674543e99e35504d355e80ecc4ff0ebec0af8af16fc",
@@ -68646,8 +68677,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete parent diff narrows the excluded outside-click area from the whole form-field host to its connected overlay origin, so hints can be treated as outside after focus moves. Owned outside-click logic calls the owned form field getConnectedOverlayOrigin and retains input, focus, custom-origin and overlay exclusions. The owned legacy form field and its template determine the actual origin; this does not import the current Material form-field token or claim a click test."
-      }
+        "decision": "The upstream change treats the form-field hint as outside the Autocomplete panel by limiting the click exclusion to the connected overlay origin. Tagged Material 16 excludes the entire form-field host. The current legacy trigger again excludes that host and uses the inner overlay origin only for positioning. The owned fixture focuses and clicks a hint outside the flex origin, keeps the panel open, then closes once on an outside click. Preserve that Material 16 behavior and decline the upstream narrowing."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "13ab2fd4056e27089b9f92cd793fd6518a0763a423af7933f8e33701dc8fa12a",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/6b7e6c5886cefab4008b1fa97a5bf899475baa2b.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "eb22e2e85fc007c6357067a2fcf57cb54283f8d5",
@@ -71331,12 +71372,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/autocomplete): incorrectly resolving focused element in shadow DOM (#30619)",
       "final_disposition": "already-adapted",
-      "reason": "The entire parent diff replaces document.activeElement checks for window blur, outside clicks and input opening with a shadow-piercing focused-element helper. Owned trigger uses its local focusedElementPierceShadowDom in all three locations; the local helper walks open shadow roots and retains its own no-document handling rather than importing upstream private CDK utilities. Its global-document and closed-shadow-root limits remain; no shadow browser execution is claimed.",
+      "reason": "The upstream change resolves focus through open shadow roots for blur, outside click and input-open decisions. The current legacy trigger routes these decisions through its owned focus check and shadow traversal helper. The retained open-shadow fixture verifies an input click keeps the panel open. Shared close-event delivery and the whole form-field exclusion continue to use that focus check, with traversal limited to open shadow roots. Keep the owned adaptation.",
       "read_note_disposition": "already-adapted",
       "files": [
         "src/material/autocomplete/autocomplete-trigger.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/e61d152e002937f4bc9df96851c2932e15ce7461.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "source_check": "legacy-autocomplete/internal/autocomplete-trigger-base.ts _hasFocus",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
@@ -71350,8 +71391,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -71365,8 +71406,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/owned-shadow-dom.ts",
@@ -71379,8 +71420,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The entire parent diff replaces document.activeElement checks for window blur, outside clicks and input opening with a shadow-piercing focused-element helper. Owned trigger uses its local focusedElementPierceShadowDom in all three locations; the local helper walks open shadow roots and retains its own no-document handling rather than importing upstream private CDK utilities. Its global-document and closed-shadow-root limits remain; no shadow browser execution is claimed."
-      }
+        "decision": "The upstream change resolves focus through open shadow roots for blur, outside click and input-open decisions. The current legacy trigger routes these decisions through its owned focus check and shadow traversal helper. The retained open-shadow fixture verifies an input click keeps the panel open. Shared close-event delivery and the whole form-field exclusion continue to use that focus check, with traversal limited to open shadow roots. Keep the owned adaptation."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "928561b0c1c39099558443af51d81009f1f9ef23f678aa4662782c5fe031effd",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/e61d152e002937f4bc9df96851c2932e15ce7461.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "48b2680f6b41be5dc9bda7f261279cc4c9ad7d64",
@@ -71869,12 +71920,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/autocomplete): fix initial render logic (#30348)",
       "final_disposition": "do-not-adopt",
-      "reason": "The complete upstream change switches the initial-render hook from an Injector to an EnvironmentInjector. Owned legacy keeps the view-container Injector to preserve its existing constructor and uses a local helper that races zone stability with a stable afterNextRender callback, destroys the scheduled render handle on unsubscribe, and retains a zone-only fallback for a manually supplied injector without ApplicationRef. Angular 22.1.7 accepts a public Injector for afterNextRender. The modern substitution is not transplanted; this decision does not assert equivalent timing for every custom injector or view lifetime.",
+      "reason": "The upstream initial-render change supplies an EnvironmentInjector. The legacy trigger keeps its view Injector and uses afterLegacyRender to take the first qualifying zone stability or stable completed render. Unsubscription destroys the scheduled render callback, and a manually supplied injector without ApplicationRef uses zone stability. The current trigger shares the one-shot wait while the option query initializes. Keep the legacy Injector and its documented lifetime behavior.",
       "read_note_disposition": "do-not-adopt",
       "files": [
         "src/material/autocomplete/autocomplete-trigger.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/12b767111e1fc3c01867cacc02ad73e0aec81fed.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "source_check": "legacy-autocomplete trigger has no afterNextRender injector callback",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
@@ -71888,8 +71939,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -71903,8 +71954,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts",
@@ -71917,8 +71968,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The complete upstream change switches the initial-render hook from an Injector to an EnvironmentInjector. Owned legacy keeps the view-container Injector to preserve its existing constructor and uses a local helper that races zone stability with a stable afterNextRender callback, destroys the scheduled render handle on unsubscribe, and retains a zone-only fallback for a manually supplied injector without ApplicationRef. Angular 22.1.7 accepts a public Injector for afterNextRender. The modern substitution is not transplanted; this decision does not assert equivalent timing for every custom injector or view lifetime."
-      }
+        "decision": "The upstream initial-render change supplies an EnvironmentInjector. The legacy trigger keeps its view Injector and uses afterLegacyRender to take the first qualifying zone stability or stable completed render. Unsubscription destroys the scheduled render callback, and a manually supplied injector without ApplicationRef uses zone stability. The current trigger shares the one-shot wait while the option query initializes. Keep the legacy Injector and its documented lifetime behavior."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "1d3737dd7d47fa3612b0f3b4b872dfc2745c18881da9eac357ce6386bd858079",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/12b767111e1fc3c01867cacc02ad73e0aec81fed.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "d4e61e233088ce0d5bbfb6cf3ff652e303e7e38d",
@@ -135326,13 +135387,13 @@
         "src/material/autocomplete/autocomplete.spec.ts"
       ],
       "diff_sha256": "99db1bcabbb5c35b60601eaf26d182d3e102a78f05af57b99a8fbb569ad59609",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/249db698b9d80823e83d3e15dd67f138e24cd9d1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json",
       "batch_id": "individual-source-review-main-select-auto-eight-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "do-not-adopt",
-      "reason": "The entire upstream change replaces a zone-stability initial wait with afterNextRender, uses an initialized subject for subscriptions before the view query, and changes the subscription callback zone boundary, alongside extensive test timing revisions. Owned legacy independently uses an initialized subject with destroy completion and retains a guarded hybrid of onStable and afterNextRender, with cancellation and delayed option-change handling. Its closing-action getter remains outside the zone.run reset callback, so the modern refactor is not copied wholesale. The historical zoneful ordering remains deliberate and this source decision does not assert universal scheduling equivalence.",
+      "reason": "The upstream refactor replaces initial zone stability with afterNextRender and moves part of closing-action setup. Main keeps a hybrid one-shot render and zone-stability wait. It shares that wait for early option-query setup, postpones option-change work by a tick, runs the panel reset inside the Angular zone and reads the shared closing stream after that reset. Preserve the resulting legacy subscription and notification order with the owned fixtures.",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "source_conclusion_only": true,
@@ -135340,8 +135401,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
-            "sha256": "058cfeaafc5f02799bbab843de7529f7e50eea6bd7fdd00cfb3692e2cea71798",
-            "bytes": 43007
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
@@ -135355,8 +135416,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
-            "sha256": "c049c617e9a3dc7f59c6383d0391e6d59813f5b6ca72374db3c3082e1f8b1683",
-            "bytes": 165528
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/after-legacy-render.ts",
@@ -135369,8 +135430,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The entire upstream change replaces a zone-stability initial wait with afterNextRender, uses an initialized subject for subscriptions before the view query, and changes the subscription callback zone boundary, alongside extensive test timing revisions. Owned legacy independently uses an initialized subject with destroy completion and retains a guarded hybrid of onStable and afterNextRender, with cancellation and delayed option-change handling. Its closing-action getter remains outside the zone.run reset callback, so the modern refactor is not copied wholesale. The historical zoneful ordering remains deliberate and this source decision does not assert universal scheduling equivalence."
-      }
+        "decision": "The upstream refactor replaces initial zone stability with afterNextRender and moves part of closing-action setup. Main keeps a hybrid one-shot render and zone-stability wait. It shares that wait for early option-query setup, postpones option-change work by a tick, runs the panel reset inside the Angular zone and reads the shared closing stream after that reset. Preserve the resulting legacy subscription and notification order with the owned fixtures."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "15988995079eccaa04f08ebb2418c0e62d2a7394",
+          "source_entry_sha256": "d7dd5860fabc9b5e7af843ec74a7dc48173de9e6449b5807664abe3e2a3571d2",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-auto-eight-main-v1/249db698b9d80823e83d3e15dd67f138e24cd9d1.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "950d1251c2851fa75b04d78ad6fb270ae45be884",
