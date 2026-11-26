@@ -1,0 +1,540 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy interaction and peer Dialog binding boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "378ac94e774ce13bde89d8317635d7f60aa743f7",
+  "review_count": 7,
+  "reviews": [
+    {
+      "sha": "bf3596b53ba1cf118ec06343f8a7772e0fb0e55d",
+      "subject": "feat(material/dialog): add the ability to pass bindings",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The modern DialogConfig adds component binding declarations. Legacy config already inherits the peer shape and the owned service spreads all user configuration to the public CDK open call. The packed focus and bindings comparison observed the bound component inputs and preserved the template dialog path.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "dba8ab8ec2e719d517753bc48f37b2d75d43b9624edf5f251bfd7b59047ebd04",
+      "diff": "diff --git a/goldens/material/dialog/index.api.md b/goldens/material/dialog/index.api.md\nindex bff4cccabb643ab76b097a2cd9707a0b3263d783..95b45db02dc8d54f6393215f40e173af59cf3255 100644\n--- a/goldens/material/dialog/index.api.md\n+++ b/goldens/material/dialog/index.api.md\n@@ -4,6 +4,7 @@\n \n ```ts\n \n+import { Binding } from '@angular/core';\n import { CdkDialogContainer } from '@angular/cdk/dialog';\n import { ComponentPortal } from '@angular/cdk/portal';\n import { ComponentRef } from '@angular/core';\n@@ -125,6 +126,7 @@ export class MatDialogConfig<D = any> {\n     ariaModal?: boolean;\n     autoFocus?: AutoFocusTarget | string | boolean;\n     backdropClass?: string | string[];\n+    bindings?: Binding[];\n     closeOnNavigation?: boolean;\n     closePredicate?: <Result = unknown, Component = unknown, Config extends DialogConfig = MatDialogConfig>(result: Result | undefined, config: Config, componentInstance: Component | null) => boolean;\n     data?: D | null;\ndiff --git a/goldens/material/dialog/testing/index.api.md b/goldens/material/dialog/testing/index.api.md\nindex 5ee65ad0b2aa5e2a7cfc08d47ac20a1cda645f40..b9220f42762c9ec57dfa1282def8fd3587d683d3 100644\n--- a/goldens/material/dialog/testing/index.api.md\n+++ b/goldens/material/dialog/testing/index.api.md\n@@ -6,6 +6,7 @@\n \n import * as _angular_cdk_testing from '@angular/cdk/testing';\n import { BaseHarnessFilters } from '@angular/cdk/testing';\n+import { Binding } from '@angular/core';\n import { CdkDialogContainer } from '@angular/cdk/dialog';\n import { ComponentHarnessConstructor } from '@angular/cdk/testing';\n import { ComponentPortal } from '@angular/cdk/portal';\ndiff --git a/src/material/dialog/dialog-config.ts b/src/material/dialog/dialog-config.ts\nindex 899e0e1a58ce92a0c3345048bb3f326c08061034..0ebf4ee37b6819125a2c6e5ba52fb2552e819cf0 100644\n--- a/src/material/dialog/dialog-config.ts\n+++ b/src/material/dialog/dialog-config.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {ViewContainerRef, Injector} from '@angular/core';\n+import {ViewContainerRef, Injector, Binding} from '@angular/core';\n import {Direction} from '@angular/cdk/bidi';\n import {ScrollStrategy} from '@angular/cdk/overlay';\n import {DialogConfig, RestoreFocusValue} from '@angular/cdk/dialog';\n@@ -159,5 +159,9 @@ export class MatDialogConfig<D = any> {\n    */\n   exitAnimationDuration?: string | number;\n \n-  // TODO(jelbourn): add configuration for lifecycle hooks, ARIA labelling.\n+  /**\n+   * Bindings to apply to the component rendered inside the dialog.\n+   * Does nothing for template-based dialogs.\n+   */\n+  bindings?: Binding[];\n }\ndiff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex 665f8fa43085e5d441291a52cefc87eebb1a4f5e..2279305fcf8e68361ca1e79b692bd54b5aa13e58 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -20,6 +20,7 @@ import {\n   Directive,\n   Injectable,\n   Injector,\n+  Input,\n   NgModule,\n   TemplateRef,\n   ViewChild,\n@@ -28,6 +29,7 @@ import {\n   forwardRef,\n   signal,\n   inject,\n+  inputBinding,\n } from '@angular/core';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n import {By} from '@angular/platform-browser';\n@@ -736,6 +738,15 @@ describe('MatDialog', () => {\n         expect(dialogRef.componentInstance.data).toBeNull();\n       }).not.toThrow();\n     });\n+\n+    it('should be able to apply bindings', () => {\n+      const dialogRef = dialog.open(PizzaMsg, {\n+        bindings: [inputBinding('flavor', () => 'pepperoni')],\n+      });\n+      viewContainerFixture.detectChanges();\n+\n+      expect(dialogRef.componentInstance!.flavor).toBe('pepperoni');\n+    });\n   });\n \n   it('should not keep a reference to the component after the dialog is closed', async () => {\n@@ -2340,6 +2351,7 @@ class ComponentWithTemplateRef {\n   changeDetection: ChangeDetectionStrategy.Eager,\n })\n class PizzaMsg {\n+  @Input() flavor = 'unknown';\n   dialogRef = inject<MatDialogRef<PizzaMsg>>(MatDialogRef);\n   dialogInjector = inject(Injector);\n   directionality = inject(Directionality);\n",
+      "complete_original_paths": [
+        "goldens/material/dialog/index.api.md",
+        "goldens/material/dialog/testing/index.api.md",
+        "src/material/dialog/dialog-config.ts",
+        "src/material/dialog/dialog.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+            "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+            "bytes": 1780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          }
+        ],
+        "diff_sha256": "dba8ab8ec2e719d517753bc48f37b2d75d43b9624edf5f251bfd7b59047ebd04",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern DialogConfig adds component binding declarations. Legacy config already inherits the peer shape and the owned service spreads all user configuration to the public CDK open call. The packed focus and bindings comparison observed the bound component inputs and preserved the template dialog path."
+      },
+      "previous_ledger_entry": {
+        "sha": "bf3596b53ba1cf118ec06343f8a7772e0fb0e55d",
+        "bucket": "behavior-semantic",
+        "subject": "feat(material/dialog): add the ability to pass bindings",
+        "files": [
+          "goldens/material/dialog/index.api.md",
+          "goldens/material/dialog/testing/index.api.md",
+          "src/material/dialog/dialog-config.ts",
+          "src/material/dialog/dialog.spec.ts"
+        ],
+        "diff_sha256": "989eb603ee15a27df9feffde1b1a240fd4909555138cf435f41025e2799e1ae2",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bf3596b53ba1cf118ec06343f8a7772e0fb0e55d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/dialog/dialog-config.ts changes `bindings?: Binding[];`. That line is not in the legacy sources. @angular/material/dialog is exercised by projects/ngx-material-legacy/legacy-dialog/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/dialog imported by projects/ngx-material-legacy/legacy-dialog/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "a9155879422033377d755d15760d6aa916ccbff9",
+      "subject": "fix(material/tabs): resolve change after checked errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern tab navigation headers change disableRipple to signal-backed state. The legacy nav and links retain historical BooleanInput coercion and propagate the value through the owned ripple rendering path. The Tab header evidence checks the separate legacy interaction lifecycle.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "597d9cb679f4fa994e4a21945c66dc522d8b5b3d00f79854302a83392dbbcf57",
+      "diff": "diff --git a/goldens/material/tabs/index.api.md b/goldens/material/tabs/index.api.md\nindex 7b8ba16d046a4910e42cd7ab48ffb21ecf409e26..3c668cc988e6aa227463eb60a1d8afd45e493ce1 100644\n--- a/goldens/material/tabs/index.api.md\n+++ b/goldens/material/tabs/index.api.md\n@@ -401,7 +401,8 @@ export class MatTabLink extends InkBarItem implements AfterViewInit, OnDestroy,\n     get active(): boolean;\n     set active(value: boolean);\n     disabled: boolean;\n-    disableRipple: boolean;\n+    get disableRipple(): boolean;\n+    set disableRipple(value: boolean);\n     // (undocumented)\n     elementRef: ElementRef<any>;\n     focus(): void;\n@@ -452,7 +453,8 @@ export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit\n     get backgroundColor(): ThemePalette;\n     set backgroundColor(value: ThemePalette);\n     color: ThemePalette;\n-    disableRipple: boolean;\n+    get disableRipple(): boolean;\n+    set disableRipple(value: boolean);\n     get fitInkBarToContent(): boolean;\n     set fitInkBarToContent(value: boolean);\n     // (undocumented)\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\nindex beb385d71d4e372b0817e047dc9d3ab02e96f568..1b99f060ae6912fc47990c7318f42f6a5205c553 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts\n@@ -7,15 +7,7 @@ import {\n   dispatchMouseEvent,\n   provideFakeDirectionality,\n } from '@angular/cdk/testing/private';\n-import {\n-  Component,\n-  provideCheckNoChangesConfig,\n-  QueryList,\n-  signal,\n-  ViewChild,\n-  ViewChildren,\n-  WritableSignal,\n-} from '@angular/core';\n+import {Component, QueryList, signal, ViewChild, ViewChildren, WritableSignal} from '@angular/core';\n import {ComponentFixture, fakeAsync, TestBed, tick, waitForAsync} from '@angular/core/testing';\n import {By} from '@angular/platform-browser';\n import {Subject} from 'rxjs';\n@@ -41,7 +33,6 @@ describe('MatTabNavBar', () => {\n         TabBarWithInactiveTabsOnInit,\n       ],\n       providers: [\n-        provideCheckNoChangesConfig({exhaustive: false}),\n         {provide: MAT_RIPPLE_GLOBAL_OPTIONS, useFactory: () => globalRippleOptions},\n         provideFakeDirectionality(dir),\n       ],\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\nindex b7bf3ed31799b01871b13381c9e3bace5116aadc..c40ff234a247be6f8b0058565afd1818766375e3 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -131,7 +131,13 @@ export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit\n \n   /** Whether the ripple effect is disabled or not. */\n   @Input({transform: booleanAttribute})\n-  disableRipple: boolean = false;\n+  get disableRipple() {\n+    return this._disableRipple();\n+  }\n+  set disableRipple(value: boolean) {\n+    this._disableRipple.set(value);\n+  }\n+  private _disableRipple = signal(false);\n \n   /**\n    * Theme color of the nav bar. This API is supported in M2 themes only, it has\n@@ -297,7 +303,13 @@ export class MatTabLink\n \n   /** Whether ripples are disabled on the tab link. */\n   @Input({transform: booleanAttribute})\n-  disableRipple: boolean = false;\n+  get disableRipple() {\n+    return this._disableRipple();\n+  }\n+  set disableRipple(value: boolean) {\n+    this._disableRipple.set(value);\n+  }\n+  private _disableRipple = signal(false);\n \n   @Input({\n     transform: (value: unknown) => (value == null ? 0 : numberAttribute(value)),\n",
+      "complete_original_paths": [
+        "goldens/material/tabs/index.api.md",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+            "sha256": "d4dd6b6b180ce5f7783c63b18f4db609fca76b9e48677b510b034f277ac53eff",
+            "bytes": 23107
+          }
+        ],
+        "diff_sha256": "597d9cb679f4fa994e4a21945c66dc522d8b5b3d00f79854302a83392dbbcf57",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern tab navigation headers change disableRipple to signal-backed state. The legacy nav and links retain historical BooleanInput coercion and propagate the value through the owned ripple rendering path. The Tab header evidence checks the separate legacy interaction lifecycle."
+      },
+      "previous_ledger_entry": {
+        "sha": "a9155879422033377d755d15760d6aa916ccbff9",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): resolve change after checked errors",
+        "files": [
+          "goldens/material/tabs/index.api.md",
+          "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+          "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
+        ],
+        "diff_sha256": "b6e10d4270cea4d927b10607553dcef0c03d9103ec68551d3fac9793ad3c488f",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a9155879422033377d755d15760d6aa916ccbff9.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts changes `Component,`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+        }
+      }
+    },
+    {
+      "sha": "290e546f530561d625b312c7c08abd4c5169808d",
+      "subject": "fix(material/checkbox): resolve change after checked error",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The peer Checkbox changes the implementation of indeterminate storage and synchronization. Legacy Checkbox retains its historical Boolean coercion, transition animation, event order and native input synchronization. The packed and historical cases exercise the owned implementation rather than installing the modern signal-field behavior.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "2690e41bdcd8a5da6de469705455c8c416f7b86f13b8b604a420783e162fb828",
+      "diff": "diff --git a/src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts b/src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts\nindex e09cd3bc6b5a2f6a79b96dabee3c8c37902a38d5..a1d93372507185fa107c49faf5ec5708fd94696f 100644\n--- a/src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts\n+++ b/src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts\n@@ -3,14 +3,12 @@ import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n import {MatCheckboxHarness} from '@angular/material/checkbox/testing';\n import {CheckboxHarnessExample} from './checkbox-harness-example';\n-import {provideCheckNoChangesConfig} from '@angular/core';\n \n describe('CheckboxHarnessExample', () => {\n   let fixture: ComponentFixture<CheckboxHarnessExample>;\n   let loader: HarnessLoader;\n \n   beforeEach(() => {\n-    TestBed.configureTestingModule({providers: [provideCheckNoChangesConfig({exhaustive: false})]});\n     fixture = TestBed.createComponent(CheckboxHarnessExample);\n     fixture.detectChanges();\n     loader = TestbedHarnessEnvironment.loader(fixture);\ndiff --git a/src/material/checkbox/checkbox.ts b/src/material/checkbox/checkbox.ts\nindex 6bd71502674327086e4f7d6d00d6811cc56ecd32..2e1b2556eecc685e94f8d32f69267998a985313f 100644\n--- a/src/material/checkbox/checkbox.ts\n+++ b/src/material/checkbox/checkbox.ts\n@@ -26,6 +26,7 @@ import {\n   numberAttribute,\n   inject,\n   HostAttributeToken,\n+  signal,\n } from '@angular/core';\n import {\n   AbstractControl,\n@@ -261,7 +262,7 @@ export class MatCheckbox\n   }\n \n   ngAfterViewInit() {\n-    this._syncIndeterminate(this._indeterminate);\n+    this._syncIndeterminate(this.indeterminate);\n   }\n \n   /** Whether the checkbox is checked. */\n@@ -298,26 +299,26 @@ export class MatCheckbox\n    */\n   @Input({transform: booleanAttribute})\n   get indeterminate(): boolean {\n-    return this._indeterminate;\n+    return this._indeterminate();\n   }\n   set indeterminate(value: boolean) {\n-    const changed = value != this._indeterminate;\n-    this._indeterminate = value;\n+    const changed = value != this._indeterminate();\n+    this._indeterminate.set(value);\n \n     if (changed) {\n-      if (this._indeterminate) {\n+      if (value) {\n         this._transitionCheckState(TransitionCheckState.Indeterminate);\n       } else {\n         this._transitionCheckState(\n           this.checked ? TransitionCheckState.Checked : TransitionCheckState.Unchecked,\n         );\n       }\n-      this.indeterminateChange.emit(this._indeterminate);\n+      this.indeterminateChange.emit(value);\n     }\n \n-    this._syncIndeterminate(this._indeterminate);\n+    this._syncIndeterminate(value);\n   }\n-  private _indeterminate: boolean = false;\n+  private _indeterminate = signal(false);\n \n   _isRippleDisabled() {\n     return this.disableRipple || this.disabled;\n@@ -419,8 +420,8 @@ export class MatCheckbox\n       // When user manually click on the checkbox, `indeterminate` is set to false.\n       if (this.indeterminate && clickAction !== 'check') {\n         Promise.resolve().then(() => {\n-          this._indeterminate = false;\n-          this.indeterminateChange.emit(this._indeterminate);\n+          this._indeterminate.set(false);\n+          this.indeterminateChange.emit(false);\n         });\n       }\n \ndiff --git a/src/material/checkbox/testing/checkbox-harness.spec.ts b/src/material/checkbox/testing/checkbox-harness.spec.ts\nindex 23944e61ac94f7eba777662f9b654920036dd4f8..9717b207a676fc334b82d5c7754ec6a8b5b42ff1 100644\n--- a/src/material/checkbox/testing/checkbox-harness.spec.ts\n+++ b/src/material/checkbox/testing/checkbox-harness.spec.ts\n@@ -1,4 +1,4 @@\n-import {Component, provideCheckNoChangesConfig, signal} from '@angular/core';\n+import {Component, signal} from '@angular/core';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n import {HarnessLoader} from '@angular/cdk/testing';\n import {TestbedHarnessEnvironment} from '@angular/cdk/testing/testbed';\n@@ -11,11 +11,6 @@ describe('MatCheckboxHarness', () => {\n   let loader: HarnessLoader;\n \n   beforeEach(() => {\n-    TestBed.configureTestingModule({\n-      providers: [provideCheckNoChangesConfig({exhaustive: false})],\n-      imports: [MatCheckboxModule, ReactiveFormsModule, CheckboxHarnessTest],\n-    });\n-\n     fixture = TestBed.createComponent(CheckboxHarnessTest);\n     fixture.detectChanges();\n     loader = TestbedHarnessEnvironment.loader(fixture);\n",
+      "complete_original_paths": [
+        "src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts",
+        "src/material/checkbox/checkbox.ts",
+        "src/material/checkbox/testing/checkbox-harness.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+            "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+            "bytes": 16642
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+            "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+            "bytes": 54168
+          }
+        ],
+        "diff_sha256": "2690e41bdcd8a5da6de469705455c8c416f7b86f13b8b604a420783e162fb828",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer Checkbox changes the implementation of indeterminate storage and synchronization. Legacy Checkbox retains its historical Boolean coercion, transition animation, event order and native input synchronization. The packed and historical cases exercise the owned implementation rather than installing the modern signal-field behavior."
+      },
+      "previous_ledger_entry": {
+        "sha": "290e546f530561d625b312c7c08abd4c5169808d",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/checkbox): resolve change after checked error",
+        "files": [
+          "src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts",
+          "src/material/checkbox/checkbox.ts",
+          "src/material/checkbox/testing/checkbox-harness.spec.ts"
+        ],
+        "diff_sha256": "c04a05075c813def32e330083aceac3f9dbea4f322e0d5a4a6be37f95209fce4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/290e546f530561d625b312c7c08abd4c5169808d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/components-examples/material/checkbox/checkbox-harness/checkbox-harness-example.spec.ts changes `TestBed.configureTestingModule({providers: [provideCheckNoChangesConfig({exhaustive: false})]});`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "add8f16c01ad683b9e2ab9e1bf5ad3a984dd9921",
+      "subject": "fix(material/list): breaking changes for v22",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "Material removes its deprecated checkboxPosition input and type alias from the modern List. Legacy ListOption retains checkboxPosition and the corresponding legacy type because it is part of the historical template and consumer API. The legacy list template still positions the control using that input.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f9f98ad568d25f9c67c1a9ca18f96693f8858fafe42aff00d9bc056cb6db2161",
+      "diff": "diff --git a/goldens/material/list/index.api.md b/goldens/material/list/index.api.md\nindex 4d2063b77e851b4778c3010fdfa76f53e938638b..6d7e446fef81639a8eb931948880939663236c93 100644\n--- a/goldens/material/list/index.api.md\n+++ b/goldens/material/list/index.api.md\n@@ -161,9 +161,6 @@ export class MatListModule {\n \n // @public (undocumented)\n export class MatListOption extends MatListItemBase implements ListOption, OnInit, OnDestroy {\n-    // @deprecated\n-    get checkboxPosition(): MatListOptionTogglePosition;\n-    set checkboxPosition(value: MatListOptionTogglePosition);\n     get color(): ThemePalette;\n     set color(newValue: ThemePalette);\n     focus(): void;\n@@ -201,15 +198,13 @@ export class MatListOption extends MatListItemBase implements ListOption, OnInit\n     get value(): any;\n     set value(newValue: any);\n     // (undocumented)\n-    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatListOption, \"mat-list-option\", [\"matListOption\"], { \"togglePosition\": { \"alias\": \"togglePosition\"; \"required\": false; }; \"checkboxPosition\": { \"alias\": \"checkboxPosition\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"selected\": { \"alias\": \"selected\"; \"required\": false; }; }, { \"selectedChange\": \"selectedChange\"; }, [\"_lines\", \"_titles\"], [\"[matListItemAvatar],[matListItemIcon]\", \"[matListItemTitle]\", \"[matListItemLine]\", \"*\", \"mat-divider\"], true, never>;\n+    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatListOption, \"mat-list-option\", [\"matListOption\"], { \"togglePosition\": { \"alias\": \"togglePosition\"; \"required\": false; }; \"color\": { \"alias\": \"color\"; \"required\": false; }; \"value\": { \"alias\": \"value\"; \"required\": false; }; \"selected\": { \"alias\": \"selected\"; \"required\": false; }; }, { \"selectedChange\": \"selectedChange\"; }, [\"_lines\", \"_titles\"], [\"[matListItemAvatar],[matListItemIcon]\", \"[matListItemTitle]\", \"[matListItemLine]\", \"*\", \"mat-divider\"], true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatListOption, never>;\n }\n \n // @public\n-type MatListOptionTogglePosition = 'before' | 'after';\n-export { MatListOptionTogglePosition as MatListOptionCheckboxPosition }\n-export { MatListOptionTogglePosition }\n+export type MatListOptionTogglePosition = 'before' | 'after';\n \n // @public\n export class MatListSubheaderCssMatStyler {\ndiff --git a/src/material/list/list-option.ts b/src/material/list/list-option.ts\nindex c8aa35ad7cde7e3b44b0b77a45a0ef777f679508..91af343da26fbf8ab6fe1c952585377ed83d98d2 100644\n--- a/src/material/list/list-option.ts\n+++ b/src/material/list/list-option.ts\n@@ -118,19 +118,6 @@ export class MatListOption extends MatListItemBase implements ListOption, OnInit\n   /** Whether the label should appear before or after the checkbox/radio. Defaults to 'after' */\n   @Input() togglePosition: MatListOptionTogglePosition = 'after';\n \n-  /**\n-   * Whether the label should appear before or after the checkbox/radio. Defaults to 'after'\n-   *\n-   * @deprecated Use `togglePosition` instead.\n-   * @breaking-change 17.0.0\n-   */\n-  @Input() get checkboxPosition(): MatListOptionTogglePosition {\n-    return this.togglePosition;\n-  }\n-  set checkboxPosition(value: MatListOptionTogglePosition) {\n-    this.togglePosition = value;\n-  }\n-\n   /**\n    * Theme color of the list option. This sets the color of the checkbox/radio.\n    * This API is supported in M2 themes only, it has no effect in M3 themes. For color customization\ndiff --git a/src/material/list/public-api.ts b/src/material/list/public-api.ts\nindex bdab0ec6ac801e5fdcd5df386ff2eeb8161fef7a..b7ae4be9751bf57499632546e17f5e6c606d94e9 100644\n--- a/src/material/list/public-api.ts\n+++ b/src/material/list/public-api.ts\n@@ -17,12 +17,4 @@ export * from './list-item-sections';\n export * from './tokens';\n \n export {MatListOption} from './list-option';\n-\n-export {\n-  MatListOptionTogglePosition,\n-  /**\n-   * @deprecated Use `MatListOptionTogglePosition` instead.\n-   * @breaking-change 17.0.0\n-   */\n-  MatListOptionTogglePosition as MatListOptionCheckboxPosition,\n-} from './list-option-types';\n+export {MatListOptionTogglePosition} from './list-option-types';\n",
+      "complete_original_paths": [
+        "goldens/material/list/index.api.md",
+        "src/material/list/list-option.ts",
+        "src/material/list/public-api.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+            "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+            "bytes": 603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/public-api.ts",
+            "sha256": "8d41a1301df99bcb8b54ef437322431d3910136cf554f90550426d1b80889b00",
+            "bytes": 795
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ],
+        "diff_sha256": "f9f98ad568d25f9c67c1a9ca18f96693f8858fafe42aff00d9bc056cb6db2161",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Material removes its deprecated checkboxPosition input and type alias from the modern List. Legacy ListOption retains checkboxPosition and the corresponding legacy type because it is part of the historical template and consumer API. The legacy list template still positions the control using that input."
+      },
+      "previous_ledger_entry": {
+        "sha": "add8f16c01ad683b9e2ab9e1bf5ad3a984dd9921",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/list): breaking changes for v22",
+        "files": [
+          "goldens/material/list/index.api.md",
+          "src/material/list/list-option.ts",
+          "src/material/list/public-api.ts"
+        ],
+        "diff_sha256": "d02913f029d64ecd0216907d51b88d0bab7f8f555c50f2300bb85f593e356f5c",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/add8f16c01ad683b9e2ab9e1bf5ad3a984dd9921.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/list/list-option.ts changes `@Input() get checkboxPosition(): MatListOptionTogglePosition {`. That line is not in the legacy sources. @angular/material/list is exercised by projects/ngx-material-legacy/legacy-list/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/list imported by projects/ngx-material-legacy/legacy-list/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "83f9123cc60cd4ea683b355f1aa8328a21adba1e",
+      "subject": "fix(material/list): resolve changed after checked error",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "Modern List wraps base and item disabled values in signals. The legacy implementation keeps its separately owned list, list option and selection-list disabling state and historical coercion. It preserves the effective disabled state across the parent and option layers.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "0b0259a9cff4561e0a256f905a554bc4bbeee23de5d57069dcdade47904c0189",
+      "diff": "diff --git a/src/material/list/list-base.ts b/src/material/list/list-base.ts\nindex eaa942ed0043e8a477334192e225752281bc9586..401ba785631810b03a15afd4b5fd6f388ee395c9 100644\n--- a/src/material/list/list-base.ts\n+++ b/src/material/list/list-base.ts\n@@ -19,6 +19,7 @@ import {\n   OnDestroy,\n   QueryList,\n   Injector,\n+  signal,\n } from '@angular/core';\n import {\n   _animationsDisabled,\n@@ -64,12 +65,12 @@ export abstract class MatListBase {\n    */\n   @Input()\n   get disabled(): boolean {\n-    return this._disabled;\n+    return this._disabled();\n   }\n   set disabled(value: BooleanInput) {\n-    this._disabled = coerceBooleanProperty(value);\n+    this._disabled.set(coerceBooleanProperty(value));\n   }\n-  private _disabled = false;\n+  private _disabled = signal(false);\n \n   protected _defaultOptions = inject(MAT_LIST_CONFIG, {optional: true});\n }\n@@ -149,12 +150,12 @@ export abstract class MatListItemBase implements AfterViewInit, OnDestroy, Rippl\n   /** Whether the list-item is disabled. */\n   @Input()\n   get disabled(): boolean {\n-    return this._disabled || !!this._listBase?.disabled;\n+    return this._disabled() || !!this._listBase?.disabled;\n   }\n   set disabled(value: BooleanInput) {\n-    this._disabled = coerceBooleanProperty(value);\n+    this._disabled.set(coerceBooleanProperty(value));\n   }\n-  private _disabled = false;\n+  private _disabled = signal(false);\n \n   private _subscriptions = new Subscription();\n   private _rippleRenderer: RippleRenderer | null = null;\ndiff --git a/src/material/list/selection-list.spec.ts b/src/material/list/selection-list.spec.ts\nindex 911dd94d077db501b4c355dc37e8819641e07aa8..d83c25fa6589645f16c1e02becc271dad793d3db 100644\n--- a/src/material/list/selection-list.spec.ts\n+++ b/src/material/list/selection-list.spec.ts\n@@ -10,7 +10,6 @@ import {\n   ChangeDetectionStrategy,\n   Component,\n   DebugElement,\n-  provideCheckNoChangesConfig,\n   QueryList,\n   ViewChildren,\n } from '@angular/core';\n@@ -43,21 +42,6 @@ describe('MatSelectionList without forms', () => {\n     let listOptions: DebugElement[];\n     let selectionList: DebugElement;\n \n-    beforeEach(waitForAsync(() => {\n-      TestBed.configureTestingModule({\n-        providers: [provideCheckNoChangesConfig({exhaustive: false})],\n-        imports: [\n-          MatListModule,\n-          SelectionListWithListOptions,\n-          SelectionListWithCheckboxPositionAfter,\n-          SelectionListWithListDisabled,\n-          SelectionListWithOnlyOneOption,\n-          SelectionListWithIndirectChildOptions,\n-          SelectionListWithSelectedOptionAndValue,\n-        ],\n-      });\n-    }));\n-\n     beforeEach(waitForAsync(() => {\n       fixture = TestBed.createComponent(SelectionListWithListOptions);\n       fixture.detectChanges();\n@@ -1277,23 +1261,6 @@ describe('MatSelectionList without forms', () => {\n });\n \n describe('MatSelectionList with forms', () => {\n-  beforeEach(waitForAsync(() => {\n-    TestBed.configureTestingModule({\n-      providers: [provideCheckNoChangesConfig({exhaustive: false})],\n-      imports: [\n-        MatListModule,\n-        FormsModule,\n-        ReactiveFormsModule,\n-        SelectionListWithModel,\n-        SelectionListWithFormControl,\n-        SelectionListWithPreselectedOption,\n-        SelectionListWithPreselectedOptionAndModel,\n-        SelectionListWithPreselectedFormControlOnPush,\n-        SelectionListWithCustomComparator,\n-      ],\n-    });\n-  }));\n-\n   describe('and ngModel', () => {\n     let fixture: ComponentFixture<SelectionListWithModel>;\n     let selectionListDebug: DebugElement;\ndiff --git a/src/material/list/selection-list.ts b/src/material/list/selection-list.ts\nindex ca819bd7e0f43122524a1579e59bd51b52d5e340..9a8d186c4ceace35be5089663d0b4b16be3d4b76 100644\n--- a/src/material/list/selection-list.ts\n+++ b/src/material/list/selection-list.ts\n@@ -30,6 +30,7 @@ import {\n   ViewEncapsulation,\n   forwardRef,\n   inject,\n+  signal,\n } from '@angular/core';\n import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';\n import {ThemePalette} from '../core';\n@@ -265,18 +266,18 @@ export class MatSelectionList\n    */\n   @Input()\n   override get disabled(): boolean {\n-    return this._selectionListDisabled;\n+    return this._selectionListDisabled();\n   }\n   override set disabled(value: BooleanInput) {\n     // Update the disabled state of this list. Write to `this._selectionListDisabled` instead of\n     // `super.disabled`. That is to avoid closure compiler compatibility issues with assigning to\n     // a super property.\n-    this._selectionListDisabled = coerceBooleanProperty(value);\n-    if (this._selectionListDisabled) {\n+    this._selectionListDisabled.set(coerceBooleanProperty(value));\n+    if (this._selectionListDisabled()) {\n       this._keyManager?.setActiveItem(-1);\n     }\n   }\n-  private _selectionListDisabled = false;\n+  private _selectionListDisabled = signal(false);\n \n   /** Implemented as part of ControlValueAccessor. */\n   registerOnChange(fn: (value: any) => void): void {\n",
+      "complete_original_paths": [
+        "src/material/list/list-base.ts",
+        "src/material/list/selection-list.spec.ts",
+        "src/material/list/selection-list.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+            "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+            "bytes": 6980
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-option.html",
+            "sha256": "338ba98c19aa54346cff4efdfa91de0a091b367ac454a5fc8b50d5062a767341",
+            "bytes": 603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.spec.ts",
+            "sha256": "bb4e81be636c399bd2ce5288d0203bdec01844360afc545c335260f533b367f4",
+            "bytes": 68784
+          }
+        ],
+        "diff_sha256": "0b0259a9cff4561e0a256f905a554bc4bbeee23de5d57069dcdade47904c0189",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern List wraps base and item disabled values in signals. The legacy implementation keeps its separately owned list, list option and selection-list disabling state and historical coercion. It preserves the effective disabled state across the parent and option layers."
+      },
+      "previous_ledger_entry": {
+        "sha": "83f9123cc60cd4ea683b355f1aa8328a21adba1e",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/list): resolve changed after checked error",
+        "files": [
+          "src/material/list/list-base.ts",
+          "src/material/list/selection-list.spec.ts",
+          "src/material/list/selection-list.ts"
+        ],
+        "diff_sha256": "3f85bf79973ae6e5de10d4ba9dd517db3a6c8f185cdb4fe939921d939786ebe4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/83f9123cc60cd4ea683b355f1aa8328a21adba1e.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/list/list-base.ts changes `signal,`. That line is not in the legacy sources. @angular/material/list is exercised by projects/ngx-material-legacy/legacy-list/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/list imported by projects/ngx-material-legacy/legacy-list/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "7b2627de2acff330a0d3ae1956de8f5b96025532",
+      "subject": "fix(material/menu): Do not open the menu when trigger is aria-disabled (properly handle disabledInteractive) (#32601)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Menu trigger adds a guard for the peer focusable disabledInteractive Button path. The legacy Button and Menu retain their native disabled behavior and historical trigger rules. A two-generation packed fixture checks the new peer guard and confirms that the legacy button still opens, selects and closes through its own trigger.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "95495ac79762cac4d46d3c39aae57c2336bafd52e7a897f4b8770c6d79c1e3d0",
+      "diff": "diff --git a/src/dev-app/menu/menu-demo.html b/src/dev-app/menu/menu-demo.html\nindex d4cc3801ed01ebbc5a26eda30c66096acc045289..6f42f60caa10bae53c15b94d8c138bd9db0167db 100644\n--- a/src/dev-app/menu/menu-demo.html\n+++ b/src/dev-app/menu/menu-demo.html\n@@ -105,9 +105,7 @@\n     </mat-menu>\n   </div>\n   <div class=\"demo-menu-section\">\n-    <p>\n-      Position x: before\n-    </p>\n+    <p>Position x: before</p>\n     <mat-toolbar class=\"demo-end-icon\">\n       <button matIconButton [matMenuTriggerFor]=\"posXMenu\" aria-label=\"Open x-positioned menu\">\n         <mat-icon>more_vert</mat-icon>\n@@ -124,9 +122,7 @@\n     </mat-menu>\n   </div>\n   <div class=\"demo-menu-section\">\n-    <p>\n-      Position y: above\n-    </p>\n+    <p>Position y: above</p>\n     <mat-toolbar>\n       <button matIconButton [matMenuTriggerFor]=\"posYMenu\" aria-label=\"Open y-positioned menu\">\n         <mat-icon>more_vert</mat-icon>\n@@ -158,9 +154,7 @@\n     </mat-menu>\n   </div>\n   <div class=\"demo-menu-section\">\n-    <p>\n-      Position x: before, overlapTrigger: true\n-    </p>\n+    <p>Position x: before, overlapTrigger: true</p>\n     <mat-toolbar class=\"demo-end-icon\">\n       <button matIconButton [mat-menu-trigger-for]=\"posXMenuOverlay\">\n         <mat-icon>more_vert</mat-icon>\n@@ -177,9 +171,7 @@\n     </mat-menu>\n   </div>\n   <div class=\"demo-menu-section\">\n-    <p>\n-      Position y: above, overlapTrigger: true\n-    </p>\n+    <p>Position y: above, overlapTrigger: true</p>\n     <mat-toolbar>\n       <button matIconButton [mat-menu-trigger-for]=\"posYMenuOverlay\">\n         <mat-icon>more_vert</mat-icon>\n@@ -192,6 +184,39 @@\n       }\n     </mat-menu>\n   </div>\n+  <div class=\"demo-menu-section\">\n+    <p>disabledInteractive (should not open)</p>\n+    <mat-toolbar>\n+      <button\n+        disabled\n+        [disabledInteractive]=\"true\"\n+        matIconButton\n+        [mat-menu-trigger-for]=\"disabledInteractiveMenu\"\n+      >\n+        <mat-icon>more_vert</mat-icon>\n+      </button>\n+    </mat-toolbar>\n+\n+    <mat-menu #disabledInteractiveMenu=\"matMenu\">\n+      @for (item of items; track item) {\n+        <button mat-menu-item [disabled]=\"item.disabled\">{{ item.text }}</button>\n+      }\n+    </mat-menu>\n+  </div>\n+  <div class=\"demo-menu-section\">\n+    <p>vanilla button disabled binding</p>\n+    <mat-toolbar>\n+      <button [disabled]=\"true\" [mat-menu-trigger-for]=\"disabledInteractiveMenu\">\n+        <mat-icon>more_vert</mat-icon>\n+      </button>\n+    </mat-toolbar>\n+\n+    <mat-menu #disabledInteractiveMenu=\"matMenu\">\n+      @for (item of items; track item) {\n+        <button mat-menu-item [disabled]=\"item.disabled\">{{ item.text }}</button>\n+      }\n+    </mat-menu>\n+  </div>\n </div>\n \n <div class=\"demo-context-menu-area\" [matContextMenuTriggerFor]=\"contextMenu\">\ndiff --git a/src/material/menu/BUILD.bazel b/src/material/menu/BUILD.bazel\nindex 4fb81fba46b542d0a442ae0cb3d31d8759cbf62e..9b8ab63420f14b91a8ac9aea2d06e0fda19c9556 100644\n--- a/src/material/menu/BUILD.bazel\n+++ b/src/material/menu/BUILD.bazel\n@@ -111,6 +111,7 @@ ng_project(\n         \"//src/cdk/overlay\",\n         \"//src/cdk/scrolling\",\n         \"//src/cdk/testing/private\",\n+        \"//src/material/button\",\n         \"//src/material/core\",\n     ],\n )\ndiff --git a/src/material/menu/menu-trigger-base.ts b/src/material/menu/menu-trigger-base.ts\nindex efdf997a3b88ff6c1bbbdf9e088c2a8a39a8107a..1519ceeccd4d270cddde5299c5357319352c9fc0 100644\n--- a/src/material/menu/menu-trigger-base.ts\n+++ b/src/material/menu/menu-trigger-base.ts\n@@ -22,6 +22,7 @@ import {\n } from '@angular/cdk/overlay';\n import {TemplatePortal} from '@angular/cdk/portal';\n import {\n+  booleanAttribute,\n   ChangeDetectorRef,\n   Directive,\n   ElementRef,\n@@ -191,6 +192,10 @@ export abstract class MatMenuTriggerBase implements OnDestroy {\n \n   /** Internal method to open menu providing option to auto focus on first item. */\n   protected _openMenu(autoFocus: boolean): void {\n+    if (this._triggerIsAriaDisabled()) {\n+      return;\n+    }\n+\n     const menu = this._menu;\n \n     if (this._menuOpen || !menu) {\n@@ -477,4 +482,12 @@ export abstract class MatMenuTriggerBase implements OnDestroy {\n   private _ownsMenu(menu: MatMenuPanel): boolean {\n     return PANELS_TO_TRIGGERS.get(menu) === this;\n   }\n+\n+  /**\n+   * Detect if the trigger element is aria-disabled, indicating it should behave as\n+   * disabled and not open the menu.\n+   */\n+  private _triggerIsAriaDisabled() {\n+    return booleanAttribute(this._element.nativeElement.getAttribute('aria-disabled'));\n+  }\n }\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex 28a0d50fd10e35edce475eb490511982b450250a..14c1ecb99d9703eec56faf7bad92c5f7f985529b 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -42,6 +42,7 @@ import {\n   provideFakeDirectionality,\n } from '../../cdk/testing/private';\n import {MATERIAL_ANIMATIONS, MatRipple} from '../core';\n+import {MatButton} from '@angular/material/button';\n import {MatMenu, MatMenuItem} from './index';\n import {\n   MAT_MENU_DEFAULT_OPTIONS,\n@@ -1279,6 +1280,23 @@ describe('MatMenu', () => {\n     }));\n   });\n \n+  it('does not open if the trigger element is disabled (including disabledInteractive)', fakeAsync(() => {\n+    const fixture = TestBed.createComponent(DisabledMenu);\n+    fixture.detectChanges();\n+\n+    const trigger = fixture.componentInstance.triggerEl.nativeElement;\n+    trigger.click();\n+    fixture.detectChanges();\n+    tick(500);\n+    expect(overlayContainerElement.querySelector('.mat-mdc-menu-panel [mat-menu-item]')).toBeNull();\n+\n+    dispatchKeyboardEvent(trigger, 'keydown', ENTER);\n+    trigger.click();\n+    fixture.detectChanges();\n+    tick(500);\n+    expect(overlayContainerElement.querySelector('.mat-mdc-menu-panel [mat-menu-item]')).toBeNull();\n+  }));\n+\n   describe('positions', () => {\n     let fixture: ComponentFixture<PositionedMenu>;\n     let trigger: HTMLElement;\n@@ -2634,6 +2652,20 @@ class SimpleMenu {\n })\n class SimpleMenuOnPush extends SimpleMenu {}\n \n+@Component({\n+  template: `\n+    <button mat-button disabled [disabledInteractive]=\"true\"\n+        [matMenuTriggerFor]=\"menu\" #triggerEl>Toggle menu</button>\n+    <mat-menu #menu=\"matMenu\">\n+      <button mat-menu-item> Action! </button>\n+    </mat-menu>\n+  `,\n+  imports: [MatButton, MatMenuTrigger, MatMenu, MatMenuItem],\n+})\n+class DisabledMenu {\n+  @ViewChild('triggerEl', {read: ElementRef}) triggerEl!: ElementRef<HTMLElement>;\n+}\n+\n @Component({\n   template: `\n     <button [matMenuTriggerFor]=\"menu\" #triggerEl>Toggle menu</button>\n@@ -2666,7 +2698,7 @@ interface TestableMenu {\n class OverlapMenu implements TestableMenu {\n   @Input() overlapTrigger: boolean = false;\n   @ViewChild(MatMenuTrigger) trigger!: MatMenuTrigger;\n-  @ViewChild('triggerEl') triggerEl!: ElementRef<HTMLElement>;\n+  @ViewChild('triggerEl', {read: ElementRef}) triggerEl!: ElementRef<HTMLElement>;\n }\n \n @Component({\n",
+      "complete_original_paths": [
+        "src/dev-app/menu/menu-demo.html",
+        "src/material/menu/BUILD.bazel",
+        "src/material/menu/menu-trigger-base.ts",
+        "src/material/menu/menu.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-trigger.ts",
+            "sha256": "351e11291617ea3462025710b31621f9441ac341c99158b771798d4875dc9ab6",
+            "bytes": 662
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          }
+        ],
+        "diff_sha256": "95495ac79762cac4d46d3c39aae57c2336bafd52e7a897f4b8770c6d79c1e3d0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Menu trigger adds a guard for the peer focusable disabledInteractive Button path. The legacy Button and Menu retain their native disabled behavior and historical trigger rules. A two-generation packed fixture checks the new peer guard and confirms that the legacy button still opens, selects and closes through its own trigger."
+      },
+      "previous_ledger_entry": {
+        "sha": "7b2627de2acff330a0d3ae1956de8f5b96025532",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/menu): Do not open the menu when trigger is aria-disabled (properly handle disabledInteractive) (#32601)",
+        "files": [
+          "src/dev-app/menu/menu-demo.html",
+          "src/material/menu/BUILD.bazel",
+          "src/material/menu/menu-trigger-base.ts",
+          "src/material/menu/menu.spec.ts"
+        ],
+        "diff_sha256": "9d036dd3fac7f447958fb2c5c52c2ba80377a1f3226e73129a834934e52e514f",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/7b2627de2acff330a0d3ae1956de8f5b96025532.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/menu/menu-trigger-base.ts changes `booleanAttribute,`. That line is not in the legacy sources. @angular/material/menu is exercised by projects/ngx-material-legacy/legacy-menu/menu.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/menu imported by projects/ngx-material-legacy/legacy-menu/menu.ts"
+        }
+      }
+    },
+    {
+      "sha": "56c7ff6fa3df13285e374bc4d280aa292287df58",
+      "subject": "fix(material/slide-toggle): prevent icon label text-spacing cutoff (#33559)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The peer adds a sizing rule for icons inside its modern Slide Toggle label. Legacy projects labels into its own historical label structure and keeps the authored style context. A focused packed comparison verified that the sizing rule is scoped to the modern control. The observation covers the CSS rule and does not assert perceived cutoff under all text adjustments.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "91c2fa8891ad66500d94ffbd320fc82212b0d2dd540657f43248f4ffa89527c0",
+      "diff": "diff --git a/src/dev-app/slide-toggle/BUILD.bazel b/src/dev-app/slide-toggle/BUILD.bazel\nindex dc184702b6bb4bd98b906c48ced495c80b55514d..7adb91bf3ed7158e4f4d54dcba477ac988e33a2d 100644\n--- a/src/dev-app/slide-toggle/BUILD.bazel\n+++ b/src/dev-app/slide-toggle/BUILD.bazel\n@@ -13,6 +13,7 @@ ng_project(\n         \"//:node_modules/@angular/core\",\n         \"//:node_modules/@angular/forms\",\n         \"//src/material/button\",\n+        \"//src/material/icon\",\n         \"//src/material/slide-toggle\",\n     ],\n )\ndiff --git a/src/dev-app/slide-toggle/slide-toggle-demo.html b/src/dev-app/slide-toggle/slide-toggle-demo.html\nindex 5cc0f0d3cd71b924c9c7e374cb97bfa02e006067..be54699ce2eedd4b20bb9ddad5950160288ac060 100644\n--- a/src/dev-app/slide-toggle/slide-toggle-demo.html\n+++ b/src/dev-app/slide-toggle/slide-toggle-demo.html\n@@ -22,6 +22,21 @@\n     >No icon</mat-slide-toggle\n   >\n \n+  <p>With icon as part of the label.</p>\n+\n+  <mat-slide-toggle [(ngModel)]=\"firstToggle\">\n+    <span class=\"demo-slide-toggle-label-with-icon\">\n+      <mat-icon>notifications</mat-icon>\n+      Notifications\n+    </span>\n+  </mat-slide-toggle>\n+  <mat-slide-toggle labelPosition=\"before\" [(ngModel)]=\"firstToggle\">\n+    <span class=\"demo-slide-toggle-label-with-icon\">\n+      <mat-icon>volume_up</mat-icon>\n+      Sounds\n+    </span>\n+  </mat-slide-toggle>\n+\n   <p>With no label.</p>\n \n   <mat-slide-toggle aria-label=\"Toggle only\" hideLabel color=\"primary\" [(ngModel)]=\"firstToggle\" />\ndiff --git a/src/dev-app/slide-toggle/slide-toggle-demo.scss b/src/dev-app/slide-toggle/slide-toggle-demo.scss\nindex 3a762b59c2c3f2fbd3db0c304dd35f81d1b1cfa3..d3781ee08bd91c3fb1e844585d033b043d2ef83a 100644\n--- a/src/dev-app/slide-toggle/slide-toggle-demo.scss\n+++ b/src/dev-app/slide-toggle/slide-toggle-demo.scss\n@@ -13,3 +13,9 @@\n   border: 1px solid #ccc;\n   padding: 16px;\n }\n+\n+.demo-slide-toggle-label-with-icon {\n+  display: inline-flex;\n+  align-items: center;\n+  gap: 4px;\n+}\ndiff --git a/src/dev-app/slide-toggle/slide-toggle-demo.ts b/src/dev-app/slide-toggle/slide-toggle-demo.ts\nindex 10c647c09e243b2dbe2284bf0cdbea894001570f..840b22982f7c72e0916f422c957be38122f89451 100644\n--- a/src/dev-app/slide-toggle/slide-toggle-demo.ts\n+++ b/src/dev-app/slide-toggle/slide-toggle-demo.ts\n@@ -9,13 +9,14 @@\n import {Component} from '@angular/core';\n import {FormsModule} from '@angular/forms';\n import {MatButtonModule} from '@angular/material/button';\n+import {MatIconModule} from '@angular/material/icon';\n import {MatSlideToggleModule} from '@angular/material/slide-toggle';\n \n @Component({\n   selector: 'slide-toggle-demo',\n   templateUrl: 'slide-toggle-demo.html',\n   styleUrl: 'slide-toggle-demo.css',\n-  imports: [FormsModule, MatButtonModule, MatSlideToggleModule],\n+  imports: [FormsModule, MatButtonModule, MatIconModule, MatSlideToggleModule],\n })\n export class SlideToggleDemo {\n   firstToggle = false;\ndiff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex a71076f717db574f2f12fcd0f2b83b497db34b1f..d504cb9b23579924b15f5be9b3d08c83b6346876 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -489,6 +489,12 @@ $fallbacks: m3-slide-toggle.get-tokens();\n   // Remove the native outline since we use the ripple for focus indication.\n   outline: 0;\n \n+  & .mat-icon {\n+    // stylelint-disable material/no-prefixes\n+    min-height: fit-content;\n+    flex-shrink: 0;\n+  }\n+\n   // The ripple needs extra specificity so the base ripple styling doesn't override its `position`.\n   .mat-mdc-slide-toggle-ripple,\n   .mdc-switch__ripple::after {\n",
+      "complete_original_paths": [
+        "src/dev-app/slide-toggle/BUILD.bazel",
+        "src/dev-app/slide-toggle/slide-toggle-demo.html",
+        "src/dev-app/slide-toggle/slide-toggle-demo.scss",
+        "src/dev-app/slide-toggle/slide-toggle-demo.ts",
+        "src/material/slide-toggle/slide-toggle.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+            "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+            "bytes": 6572
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.spec.ts",
+            "sha256": "8d4e12acb4e0a65ea96ec687dfa78c703af3b6790c400649b4d5358aa08cc5d7",
+            "bytes": 37000
+          }
+        ],
+        "diff_sha256": "91c2fa8891ad66500d94ffbd320fc82212b0d2dd540657f43248f4ffa89527c0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer adds a sizing rule for icons inside its modern Slide Toggle label. Legacy projects labels into its own historical label structure and keeps the authored style context. A focused packed comparison verified that the sizing rule is scoped to the modern control. The observation covers the CSS rule and does not assert perceived cutoff under all text adjustments."
+      },
+      "previous_ledger_entry": {
+        "sha": "56c7ff6fa3df13285e374bc4d280aa292287df58",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/slide-toggle): prevent icon label text-spacing cutoff (#33559)",
+        "files": [
+          "src/dev-app/slide-toggle/BUILD.bazel",
+          "src/dev-app/slide-toggle/slide-toggle-demo.html",
+          "src/dev-app/slide-toggle/slide-toggle-demo.scss",
+          "src/dev-app/slide-toggle/slide-toggle-demo.ts",
+          "src/material/slide-toggle/slide-toggle.scss"
+        ],
+        "diff_sha256": "41b590d0c97951a831cbc94dc41db1356b140fe45bc8629dbcfe198ba4877914",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/56c7ff6fa3df13285e374bc4d280aa292287df58.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/dev-app/slide-toggle/slide-toggle-demo.scss changes `.demo-slide-toggle-label-with-icon {`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
