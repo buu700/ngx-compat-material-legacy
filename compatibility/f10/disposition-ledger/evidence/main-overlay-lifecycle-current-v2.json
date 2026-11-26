@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "role": "main current per-SHA Overlay lifecycle review",
+  "line": "main",
+  "producer_source": "51a2ce12368b37037d53ddbb2220b735542839f9",
+  "previous_scope": {
+    "commit": "53c48404632393c03086ac296dbdc104e67e7e69",
+    "ledger": {
+      "path": "compatibility/f10/disposition-ledger/ledger.json",
+      "sha256": "881fc71fadc3df0747de6aaf666f5232818f23779a445c43ded8f9d79e3dc5d0",
+      "bytes": 10193801
+    }
+  },
+  "upstream_peer_commits": {
+    "22.1.7": "e950f29dcfbda93c13bff0d1a632465364488249",
+    "22.3.0": "5c7b286a7684599f275a0f7b4b77752ae751b6bd"
+  },
+  "installed_peer": {
+    "package": "@angular/cdk",
+    "version": "22.1.7",
+    "path": "fesm2022/overlay.mjs",
+    "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+  },
+  "reviewed_sources": [
+    {
+      "path": "scripts/overlay-lifecycle-native-run.mjs",
+      "sha256": "c71dcd4ddb994d23bc2d1b0d9a4632ce0bdd10a54c2fa0142a1e3172a2e11cb8",
+      "bytes": 7352
+    },
+    {
+      "path": "testing/overlay-inherited/lifecycle-consumer.mjs",
+      "sha256": "33de096884072b9de3b46da6e5c498b4a920703eec56eff63084679b20c1652c",
+      "bytes": 15335
+    },
+    {
+      "path": "testing/overlay-inherited/lifecycle-assertions.mjs",
+      "sha256": "58579aaeddfd4ee1971bef0bd6c27b87e37162e011b74acbbc8922dd1e7fc5d8",
+      "bytes": 6383
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "scripts/upstream-packed-run-evidence.mjs",
+      "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+      "bytes": 9092
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    }
+  ],
+  "standalone_evidence": {
+    "path": "main-native-source-fault-retry-24g.iRGmEl/output/main-overlay-render-lifecycle-native-51a2ce123.json",
+    "sha256": "3a3dfe3864484b26481164df5700bf62d32bed0152b996249d70f6007caffdf4",
+    "bytes": 14718
+  },
+  "reviews": [
+    {
+      "sha": "643484111146cdbc5dec10605e944d189300281e",
+      "parent": "3f37137d7e865a68dd059c2b78614c588a5f7526",
+      "case": "backdrop-lifetime",
+      "decision": "Separate CDK backdrop handles preserve two overlapping removals. Reattaching one overlay disposes its old backdrop listener while the other backdrop can finish independently.",
+      "previous_files": [
+        "src/cdk/overlay/backdrop-ref.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "3aed3a8c317abb33ecde01bc8f6a757d4d4260e498989b32619704a6002ec9d2",
+      "diff": "diff --git a/src/cdk/overlay/backdrop-ref.ts b/src/cdk/overlay/backdrop-ref.ts\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..8ef46654d2633899a6b58654993bdec14da4f7a8\n--- /dev/null\n+++ b/src/cdk/overlay/backdrop-ref.ts\n@@ -0,0 +1,51 @@\n+/**\n+ * @license\n+ * Copyright Google LLC All Rights Reserved.\n+ *\n+ * Use of this source code is governed by an MIT-style license that can be\n+ * found in the LICENSE file at https://angular.dev/license\n+ */\n+\n+import {NgZone, Renderer2} from '@angular/core';\n+\n+/** Encapsulates the logic for attaching and detaching a backdrop. */\n+export class BackdropRef {\n+  readonly element: HTMLElement;\n+  private _cleanupClick: (() => void) | undefined;\n+  private _cleanupTransitionEnd: (() => void) | undefined;\n+  private _fallbackTimeout: ReturnType<typeof setTimeout> | undefined;\n+\n+  constructor(\n+    document: Document,\n+    private _renderer: Renderer2,\n+    private _ngZone: NgZone,\n+    onClick: (event: MouseEvent) => void,\n+  ) {\n+    this.element = document.createElement('div');\n+    this.element.classList.add('cdk-overlay-backdrop');\n+    this._cleanupClick = _renderer.listen(this.element, 'click', onClick);\n+  }\n+\n+  detach() {\n+    this._ngZone.runOutsideAngular(() => {\n+      const element = this.element;\n+      clearTimeout(this._fallbackTimeout);\n+      this._cleanupTransitionEnd?.();\n+      this._cleanupTransitionEnd = this._renderer.listen(element, 'transitionend', this.dispose);\n+      this._fallbackTimeout = setTimeout(this.dispose, 500);\n+\n+      // If the backdrop doesn't have a transition, the `transitionend` event won't fire.\n+      // In this case we make it unclickable and we try to remove it after a delay.\n+      element.style.pointerEvents = 'none';\n+      element.classList.remove('cdk-overlay-backdrop-showing');\n+    });\n+  }\n+\n+  dispose = () => {\n+    clearTimeout(this._fallbackTimeout);\n+    this._cleanupClick?.();\n+    this._cleanupTransitionEnd?.();\n+    this._cleanupClick = this._cleanupTransitionEnd = this._fallbackTimeout = undefined;\n+    this.element.remove();\n+  };\n+}\ndiff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex 7eca1b8f182f01eec6398c691c265ccc346007f8..d3cf30439fe7d165ebe1732efe1d14c959ba24e8 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -28,6 +28,7 @@ import {OverlayConfig} from './overlay-config';\n import {coerceCssPixelValue, coerceArray} from '@angular/cdk/coercion';\n import {PositionStrategy} from './position/position-strategy';\n import {ScrollStrategy} from './scroll';\n+import {BackdropRef} from './backdrop-ref';\n \n /** An object where all of its properties cannot be written. */\n export type ImmutableObject<T> = {\n@@ -39,16 +40,13 @@ export type ImmutableObject<T> = {\n  * Used to manipulate or dispose of said overlay.\n  */\n export class OverlayRef implements PortalOutlet {\n-  private _backdropElement: HTMLElement | null = null;\n-  private _backdropTimeout: ReturnType<typeof setTimeout> | undefined;\n   private readonly _backdropClick = new Subject<MouseEvent>();\n   private readonly _attachments = new Subject<void>();\n   private readonly _detachments = new Subject<void>();\n   private _positionStrategy: PositionStrategy | undefined;\n   private _scrollStrategy: ScrollStrategy | undefined;\n   private _locationChanges: SubscriptionLike = Subscription.EMPTY;\n-  private _cleanupBackdropClick: (() => void) | undefined;\n-  private _cleanupBackdropTransitionEnd: (() => void) | undefined;\n+  private _backdropRef: BackdropRef | null = null;\n \n   /**\n    * Reference to the parent of the `_host` at the time it was detached. Used to restore\n@@ -110,7 +108,7 @@ export class OverlayRef implements PortalOutlet {\n \n   /** The overlay's backdrop HTML element. */\n   get backdropElement(): HTMLElement | null {\n-    return this._backdropElement;\n+    return this._backdropRef?.element || null;\n   }\n \n   /**\n@@ -265,7 +263,7 @@ export class OverlayRef implements PortalOutlet {\n     }\n \n     this._disposeScrollStrategy();\n-    this._disposeBackdrop(this._backdropElement);\n+    this._backdropRef?.dispose();\n     this._locationChanges.unsubscribe();\n     this._keyboardDispatcher.remove(this);\n     this._portalOutlet.dispose();\n@@ -276,8 +274,7 @@ export class OverlayRef implements PortalOutlet {\n     this._outsideClickDispatcher.remove(this);\n     this._host?.remove();\n     this._afterNextRenderRef?.destroy();\n-\n-    this._previousHostParent = this._pane = this._host = null!;\n+    this._previousHostParent = this._pane = this._host = this._backdropRef = null!;\n \n     if (isAttached) {\n       this._detachments.next();\n@@ -432,41 +429,30 @@ export class OverlayRef implements PortalOutlet {\n   private _attachBackdrop() {\n     const showingClass = 'cdk-overlay-backdrop-showing';\n \n-    this._backdropElement = this._document.createElement('div');\n-    this._backdropElement.classList.add('cdk-overlay-backdrop');\n+    this._backdropRef?.dispose();\n+    this._backdropRef = new BackdropRef(this._document, this._renderer, this._ngZone, event => {\n+      this._backdropClick.next(event);\n+    });\n \n     if (this._animationsDisabled) {\n-      this._backdropElement.classList.add('cdk-overlay-backdrop-noop-animation');\n+      this._backdropRef.element.classList.add('cdk-overlay-backdrop-noop-animation');\n     }\n \n     if (this._config.backdropClass) {\n-      this._toggleClasses(this._backdropElement, this._config.backdropClass, true);\n+      this._toggleClasses(this._backdropRef.element, this._config.backdropClass, true);\n     }\n \n     // Insert the backdrop before the pane in the DOM order,\n     // in order to handle stacked overlays properly.\n-    this._host.parentElement!.insertBefore(this._backdropElement, this._host);\n-\n-    // Forward backdrop clicks such that the consumer of the overlay can perform whatever\n-    // action desired when such a click occurs (usually closing the overlay).\n-    this._cleanupBackdropClick?.();\n-    this._cleanupBackdropClick = this._renderer.listen(\n-      this._backdropElement,\n-      'click',\n-      (event: MouseEvent) => this._backdropClick.next(event),\n-    );\n+    this._host.parentElement!.insertBefore(this._backdropRef.element, this._host);\n \n     // Add class to fade-in the backdrop after one frame.\n     if (!this._animationsDisabled && typeof requestAnimationFrame !== 'undefined') {\n       this._ngZone.runOutsideAngular(() => {\n-        requestAnimationFrame(() => {\n-          if (this._backdropElement) {\n-            this._backdropElement.classList.add(showingClass);\n-          }\n-        });\n+        requestAnimationFrame(() => this._backdropRef?.element.classList.add(showingClass));\n       });\n     } else {\n-      this._backdropElement.classList.add(showingClass);\n+      this._backdropRef.element.classList.add(showingClass);\n     }\n   }\n \n@@ -485,42 +471,12 @@ export class OverlayRef implements PortalOutlet {\n \n   /** Detaches the backdrop (if any) associated with the overlay. */\n   detachBackdrop(): void {\n-    const backdropToDetach = this._backdropElement;\n-\n-    if (!backdropToDetach) {\n-      return;\n-    }\n-\n     if (this._animationsDisabled) {\n-      this._disposeBackdrop(backdropToDetach);\n-      return;\n+      this._backdropRef?.dispose();\n+      this._backdropRef = null;\n+    } else {\n+      this._backdropRef?.detach();\n     }\n-\n-    backdropToDetach.classList.remove('cdk-overlay-backdrop-showing');\n-\n-    this._ngZone.runOutsideAngular(() => {\n-      this._cleanupBackdropTransitionEnd?.();\n-      this._cleanupBackdropTransitionEnd = this._renderer.listen(\n-        backdropToDetach,\n-        'transitionend',\n-        (event: TransitionEvent) => {\n-          this._disposeBackdrop(event.target as HTMLElement | null);\n-        },\n-      );\n-    });\n-\n-    // If the backdrop doesn't have a transition, the `transitionend` event won't fire.\n-    // In this case we make it unclickable and we try to remove it after a delay.\n-    backdropToDetach.style.pointerEvents = 'none';\n-\n-    // Run this outside the Angular zone because there's nothing that Angular cares about.\n-    // If it were to run inside the Angular zone, every test that used Overlay would have to be\n-    // either async or fakeAsync.\n-    this._backdropTimeout = this._ngZone.runOutsideAngular(() =>\n-      setTimeout(() => {\n-        this._disposeBackdrop(backdropToDetach);\n-      }, 500),\n-    );\n   }\n \n   /** Toggles a single CSS class or an array of classes on an element. */\n@@ -565,36 +521,8 @@ export class OverlayRef implements PortalOutlet {\n   /** Disposes of a scroll strategy. */\n   private _disposeScrollStrategy() {\n     const scrollStrategy = this._scrollStrategy;\n-\n-    if (scrollStrategy) {\n-      scrollStrategy.disable();\n-\n-      if (scrollStrategy.detach) {\n-        scrollStrategy.detach();\n-      }\n-    }\n-  }\n-\n-  /** Removes a backdrop element from the DOM. */\n-  private _disposeBackdrop(backdrop: HTMLElement | null) {\n-    this._cleanupBackdropClick?.();\n-    this._cleanupBackdropTransitionEnd?.();\n-\n-    if (backdrop) {\n-      backdrop.remove();\n-\n-      // It is possible that a new portal has been attached to this overlay since we started\n-      // removing the backdrop. If that is the case, only clear the backdrop reference if it\n-      // is still the same instance that we started to remove.\n-      if (this._backdropElement === backdrop) {\n-        this._backdropElement = null;\n-      }\n-    }\n-\n-    if (this._backdropTimeout) {\n-      clearTimeout(this._backdropTimeout);\n-      this._backdropTimeout = undefined;\n-    }\n+    scrollStrategy?.disable();\n+    scrollStrategy?.detach?.();\n   }\n }\n \n",
+      "upstream_files": [
+        "src/cdk/overlay/backdrop-ref.ts",
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "3aed3a8c317abb33ecde01bc8f6a757d4d4260e498989b32619704a6002ec9d2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Separate CDK backdrop handles preserve two overlapping removals. Reattaching one overlay disposes its old backdrop listener while the other backdrop can finish independently.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/backdrop-lifetime"
+        }
+      }
+    },
+    {
+      "sha": "f9973ee231166e02bb176f5c6172f1d4a1e0bfef",
+      "parent": "d69de974a469d6ad5a3a81f60bbee54f88d0ffff",
+      "case": "pane-lifetime",
+      "decision": "The peer preserves a detached host while leaving children remain. Removing the last child outside a render removes the host and panel class. Reattaching the packed Select and a direct overlay preserves their new content.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "08786be11dbc141acff6ed2f7c23f40f33157e309ba6d3d3473871a2fcb18a71",
+      "diff": "diff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex b127c3ddc81b05cbc893df22489746af5599c4dd..4a0ef74ca1a6b247b09d86c5f36dc68455a638b0 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -6,8 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Direction, Directionality} from '../bidi';\n-import {ComponentPortal, Portal, PortalOutlet, TemplatePortal} from '../portal';\n+import {Location} from '@angular/common';\n import {\n   AfterRenderRef,\n   ComponentRef,\n@@ -16,19 +15,17 @@ import {\n   NgZone,\n   Renderer2,\n   afterNextRender,\n-  afterRender,\n-  untracked,\n } from '@angular/core';\n-import {Location} from '@angular/common';\n-import {Observable, Subject, merge, SubscriptionLike, Subscription} from 'rxjs';\n-import {takeUntil} from 'rxjs/operators';\n+import {Observable, Subject, Subscription, SubscriptionLike} from 'rxjs';\n+import {Direction, Directionality} from '../bidi';\n+import {coerceArray, coerceCssPixelValue} from '../coercion';\n+import {ComponentPortal, Portal, PortalOutlet, TemplatePortal} from '../portal';\n+import {BackdropRef} from './backdrop-ref';\n import {OverlayKeyboardDispatcher} from './dispatchers/overlay-keyboard-dispatcher';\n import {OverlayOutsideClickDispatcher} from './dispatchers/overlay-outside-click-dispatcher';\n import {OverlayConfig} from './overlay-config';\n-import {coerceCssPixelValue, coerceArray} from '../coercion';\n import {PositionStrategy} from './position/position-strategy';\n import {ScrollStrategy} from './scroll';\n-import {BackdropRef} from './backdrop-ref';\n \n /** An object where all of its properties cannot be written. */\n export type ImmutableObject<T> = {\n@@ -47,6 +44,8 @@ export class OverlayRef implements PortalOutlet {\n   private _scrollStrategy: ScrollStrategy | undefined;\n   private _locationChanges: SubscriptionLike = Subscription.EMPTY;\n   private _backdropRef: BackdropRef | null = null;\n+  private _detachContentMutationObserver: MutationObserver | undefined;\n+  private _detachContentAfterRenderRef: AfterRenderRef | undefined;\n \n   /**\n    * Reference to the parent of the `_host` at the time it was detached. Used to restore\n@@ -60,10 +59,6 @@ export class OverlayRef implements PortalOutlet {\n   /** Stream of mouse outside events dispatched to this overlay. */\n   readonly _outsidePointerEvents = new Subject<MouseEvent>();\n \n-  private _renders = new Subject<void>();\n-\n-  private _afterRenderRef: AfterRenderRef;\n-\n   /** Reference to the currently-running `afterNextRender` call. */\n   private _afterNextRenderRef: AfterRenderRef | undefined;\n \n@@ -87,18 +82,6 @@ export class OverlayRef implements PortalOutlet {\n     }\n \n     this._positionStrategy = _config.positionStrategy;\n-\n-    // Users could open the overlay from an `effect`, in which case we need to\n-    // run the `afterRender` as `untracked`. We don't recommend that users do\n-    // this, but we also don't want to break users who are doing it.\n-    this._afterRenderRef = untracked(() =>\n-      afterRender(\n-        () => {\n-          this._renders.next();\n-        },\n-        {injector: this._injector},\n-      ),\n-    );\n   }\n \n   /** The overlay's HTML element */\n@@ -182,6 +165,7 @@ export class OverlayRef implements PortalOutlet {\n \n     // Only emit the `attachments` event once all other setup is done.\n     this._attachments.next();\n+    this._completeDetachContent();\n \n     // Track this overlay by the keyboard dispatcher\n     this._keyboardDispatcher.add(this);\n@@ -242,6 +226,7 @@ export class OverlayRef implements PortalOutlet {\n \n     // Only emit after everything is detached.\n     this._detachments.next();\n+    this._completeDetachContent();\n \n     // Remove this overlay from keyboard dispatcher tracking.\n     this._keyboardDispatcher.remove(this);\n@@ -281,8 +266,7 @@ export class OverlayRef implements PortalOutlet {\n     }\n \n     this._detachments.complete();\n-    this._afterRenderRef.destroy();\n-    this._renders.complete();\n+    this._completeDetachContent();\n   }\n \n   /** Whether the overlay has attached content. */\n@@ -488,34 +472,60 @@ export class OverlayRef implements PortalOutlet {\n     }\n   }\n \n-  /** Detaches the overlay content next time the zone stabilizes. */\n+  /** Detaches the overlay once the content finishes animating and is removed from the DOM. */\n   private _detachContentWhenEmpty() {\n-    // Normally we wouldn't have to explicitly run this outside the `NgZone`, however\n-    // if the consumer is using `zone-patch-rxjs`, the `Subscription.unsubscribe` call will\n-    // be patched to run inside the zone, which will throw us into an infinite loop.\n-    this._ngZone.runOutsideAngular(() => {\n-      // We can't remove the host here immediately, because the overlay pane's content\n-      // might still be animating. This stream helps us avoid interrupting the animation\n-      // by waiting for the pane to become empty.\n-      const subscription = this._renders\n-        .pipe(takeUntil(merge(this._attachments, this._detachments)))\n-        .subscribe(() => {\n-          // Needs a couple of checks for the pane and host, because\n-          // they may have been removed by the time the zone stabilizes.\n-          if (!this._pane || !this._host || this._pane.children.length === 0) {\n-            if (this._pane && this._config.panelClass) {\n-              this._toggleClasses(this._pane, this._config.panelClass, false);\n-            }\n-\n-            if (this._host && this._host.parentElement) {\n-              this._previousHostParent = this._host.parentElement;\n-              this._host.remove();\n-            }\n-\n-            subscription.unsubscribe();\n-          }\n-        });\n-    });\n+    let rethrow = false;\n+    // Attempt to detach on the next render.\n+    try {\n+      this._detachContentAfterRenderRef = afterNextRender(\n+        () => {\n+          // Rethrow if we encounter an actual error detaching.\n+          rethrow = true;\n+          this._detachContent();\n+        },\n+        {\n+          injector: this._injector,\n+        },\n+      );\n+    } catch (e) {\n+      if (rethrow) {\n+        throw e;\n+      }\n+      // afterNextRender throws if the EnvironmentInjector is has already been destroyed.\n+      // This may happen in tests that don't properly flush all async work.\n+      // In order to avoid breaking those tests, we just detach immediately in this case.\n+      this._detachContent();\n+    }\n+    // Otherwise wait until the content finishes animating out and detach.\n+    if (globalThis.MutationObserver && this._pane) {\n+      this._detachContentMutationObserver ||= new globalThis.MutationObserver(() => {\n+        this._detachContent();\n+      });\n+      this._detachContentMutationObserver.observe(this._pane, {childList: true});\n+    }\n+  }\n+\n+  private _detachContent() {\n+    // Needs a couple of checks for the pane and host, because\n+    // they may have been removed by the time the zone stabilizes.\n+    if (!this._pane || !this._host || this._pane.children.length === 0) {\n+      if (this._pane && this._config.panelClass) {\n+        this._toggleClasses(this._pane, this._config.panelClass, false);\n+      }\n+\n+      if (this._host && this._host.parentElement) {\n+        this._previousHostParent = this._host.parentElement;\n+        this._host.remove();\n+      }\n+\n+      this._completeDetachContent();\n+    }\n+  }\n+\n+  private _completeDetachContent() {\n+    this._detachContentAfterRenderRef?.destroy();\n+    this._detachContentAfterRenderRef = undefined;\n+    this._detachContentMutationObserver?.disconnect();\n   }\n \n   /** Disposes of a scroll strategy. */\ndiff --git a/src/cdk/overlay/overlay.spec.ts b/src/cdk/overlay/overlay.spec.ts\nindex 566987a72068621c9b4e0e602568878fdec1781a..6de5ca46f7598c68252bd7470cb54b5c7b209306 100644\n--- a/src/cdk/overlay/overlay.spec.ts\n+++ b/src/cdk/overlay/overlay.spec.ts\n@@ -1,5 +1,3 @@\n-import {Direction, Directionality} from '../bidi';\n-import {CdkPortal, ComponentPortal, TemplatePortal} from '../portal';\n import {Location} from '@angular/common';\n import {SpyLocation} from '@angular/common/testing';\n import {\n@@ -21,6 +19,8 @@ import {\n   waitForAsync,\n } from '@angular/core/testing';\n import {NoopAnimationsModule} from '@angular/platform-browser/animations';\n+import {Direction, Directionality} from '../bidi';\n+import {CdkPortal, ComponentPortal, TemplatePortal} from '../portal';\n import {dispatchFakeEvent} from '../testing/private';\n import {\n   Overlay,\n@@ -380,8 +380,9 @@ describe('Overlay', () => {\n     expect(overlayRef.getDirection()).toBe('ltr');\n   });\n \n-  it('should add and remove the overlay host as the ref is being attached and detached', () => {\n+  it('should add and remove the overlay host as the ref is being attached and detached', async () => {\n     const overlayRef = overlay.create();\n+    const pane = overlayContainerElement.querySelector('.cdk-overlay-pane') as HTMLElement;\n \n     overlayRef.attach(componentPortal);\n     viewContainerFixture.detectChanges();\n@@ -390,6 +391,8 @@ describe('Overlay', () => {\n       .withContext('Expected host element to be in the DOM.')\n       .toBeTruthy();\n \n+    // Simulate animating element that hasn't been removed yet.\n+    pane.appendChild(document.createElement('div'));\n     overlayRef.detach();\n \n     expect(overlayRef.hostElement.parentElement)\n@@ -397,6 +400,8 @@ describe('Overlay', () => {\n       .toBeTruthy();\n \n     viewContainerFixture.detectChanges();\n+    pane.children[0].remove();\n+    await new Promise(r => setTimeout(r));\n \n     expect(overlayRef.hostElement.parentElement)\n       .withContext('Expected host element to have been removed once the zone stabilizes.')\n@@ -922,7 +927,7 @@ describe('Overlay', () => {\n       expect(pane.classList).toContain('custom-class-two');\n     });\n \n-    it('should remove the custom panel class when the overlay is detached', () => {\n+    it('should remove the custom panel class when the overlay is detached', async () => {\n       const config = new OverlayConfig({panelClass: 'custom-panel-class'});\n       const overlayRef = overlay.create(config);\n \n@@ -957,12 +962,16 @@ describe('Overlay', () => {\n         .withContext('Expected class to be added')\n         .toContain('custom-panel-class');\n \n+      // Simulate animating element that hasn't been removed yet.\n+      pane.appendChild(document.createElement('div'));\n       overlayRef.detach();\n       expect(pane.classList)\n         .withContext('Expected class not to be removed immediately')\n         .toContain('custom-panel-class');\n       await viewContainerFixture.whenStable();\n \n+      pane.children[0].remove();\n+      await new Promise(r => setTimeout(r));\n       expect(pane.classList)\n         .not.withContext('Expected class to be removed on stable')\n         .toContain('custom-panel-class');\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-ref.ts",
+        "src/cdk/overlay/overlay.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "08786be11dbc141acff6ed2f7c23f40f33157e309ba6d3d3473871a2fcb18a71",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer preserves a detached host while leaving children remain. Removing the last child outside a render removes the host and panel class. Reattaching the packed Select and a direct overlay preserves their new content.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/pane-lifetime"
+        }
+      }
+    },
+    {
+      "sha": "3a62ab11fe6e97931ec4d758b03cb660ffdd4fc5",
+      "parent": "77051f871a71b973ab6cbb642b1bdd6fe8a0da28",
+      "case": "render-cleanup",
+      "decision": "The peer destroys the previous position handle when replacing it and destroys the active handle during disposal. The ordinary empty detach removes its host and panel class.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "a6633cc1a993e64617578384c992e60bbf72e18ba2a9b6b100402c177223c008",
+      "diff": "diff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex ef76a8811766d115280f5d29647c3dcee4cba051..d88deae4807ab9f902fda88ea5e6e97aba4ac9cd 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -9,6 +9,7 @@\n import {Direction, Directionality} from '@angular/cdk/bidi';\n import {ComponentPortal, Portal, PortalOutlet, TemplatePortal} from '@angular/cdk/portal';\n import {\n+  AfterRenderRef,\n   ComponentRef,\n   EmbeddedViewRef,\n   EnvironmentInjector,\n@@ -16,7 +17,6 @@ import {\n   afterNextRender,\n   afterRender,\n   untracked,\n-  AfterRenderRef,\n } from '@angular/core';\n import {Location} from '@angular/common';\n import {Observable, Subject, merge, SubscriptionLike, Subscription} from 'rxjs';\n@@ -39,7 +39,7 @@ export type ImmutableObject<T> = {\n  */\n export class OverlayRef implements PortalOutlet {\n   private _backdropElement: HTMLElement | null = null;\n-  private _backdropTimeout: number | undefined;\n+  private _backdropTimeout: ReturnType<typeof setTimeout> | undefined;\n   private readonly _backdropClick = new Subject<MouseEvent>();\n   private readonly _attachments = new Subject<void>();\n   private readonly _detachments = new Subject<void>();\n@@ -67,6 +67,9 @@ export class OverlayRef implements PortalOutlet {\n \n   private _afterRenderRef: AfterRenderRef;\n \n+  /** Reference to the currently-running `afterNextRender` call. */\n+  private _afterNextRenderRef: AfterRenderRef | undefined;\n+\n   constructor(\n     private _portalOutlet: PortalOutlet,\n     private _host: HTMLElement,\n@@ -151,9 +154,14 @@ export class OverlayRef implements PortalOutlet {\n       this._scrollStrategy.enable();\n     }\n \n+    // We need to clean this up ourselves, because we're passing in an\n+    // `EnvironmentInjector` below which won't ever be destroyed.\n+    // Otherwise it causes some callbacks to be retained (see #29696).\n+    this._afterNextRenderRef?.destroy();\n+\n     // Update the position once the overlay is fully rendered before attempting to position it,\n     // as the position may depend on the size of the rendered content.\n-    afterNextRender(\n+    this._afterNextRenderRef = afterNextRender(\n       () => {\n         // The overlay could've been detached before the callback executed.\n         if (this.hasAttached()) {\n@@ -267,6 +275,7 @@ export class OverlayRef implements PortalOutlet {\n     this._outsidePointerEvents.complete();\n     this._outsideClickDispatcher.remove(this);\n     this._host?.remove();\n+    this._afterNextRenderRef?.destroy();\n \n     this._previousHostParent = this._pane = this._host = null!;\n \n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "a6633cc1a993e64617578384c992e60bbf72e18ba2a9b6b100402c177223c008",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer destroys the previous position handle when replacing it and destroys the active handle during disposal. The ordinary empty detach removes its host and panel class.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/render-cleanup"
+        }
+      }
+    },
+    {
+      "sha": "33b6fc1c850ea892278309999ea1d2b4c62ba7a0",
+      "parent": "9743265cae0cf2f5f570ddc91b64580770426861",
+      "case": "outside-pointer-origin",
+      "decision": "The peer filters origin and descendant clicks for the directive, ElementRef, and native element forms. A point origin still reports clicks on the unrelated trigger elements. Panel clicks stay within the overlay.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-directives.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "dea3b86db8c0d71f8e165e7a264731bb03b956bd542b19327f02f192a43ecdc5",
+      "diff": "diff --git a/src/cdk/overlay/overlay-directives.ts b/src/cdk/overlay/overlay-directives.ts\nindex 4775bfe6f7c3cf07212737e8ef4ebd8489cdba94..87315cbf6c03e54a743c069162861c0728c31101 100644\n--- a/src/cdk/overlay/overlay-directives.ts\n+++ b/src/cdk/overlay/overlay-directives.ts\n@@ -27,6 +27,7 @@ import {\n   booleanAttribute,\n   inject,\n } from '@angular/core';\n+import {_getEventTarget} from '@angular/cdk/platform';\n import {Subscription} from 'rxjs';\n import {takeWhile} from 'rxjs/operators';\n import {Overlay} from './overlay';\n@@ -311,7 +312,12 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     });\n \n     this._overlayRef.outsidePointerEvents().subscribe((event: MouseEvent) => {\n-      this.overlayOutsideClick.next(event);\n+      const origin = this._getOriginElement();\n+      const target = _getEventTarget(event) as Element | null;\n+\n+      if (!origin || (origin !== target && !origin.contains(target))) {\n+        this.overlayOutsideClick.next(event);\n+      }\n     });\n   }\n \n@@ -367,7 +373,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     }));\n \n     return positionStrategy\n-      .setOrigin(this._getFlexibleConnectedPositionStrategyOrigin())\n+      .setOrigin(this._getOrigin())\n       .withPositions(positions)\n       .withFlexibleDimensions(this.flexibleDimensions)\n       .withPush(this.push)\n@@ -379,14 +385,12 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n \n   /** Returns the position strategy of the overlay to be set on the overlay config */\n   private _createPositionStrategy(): FlexibleConnectedPositionStrategy {\n-    const strategy = this._overlay\n-      .position()\n-      .flexibleConnectedTo(this._getFlexibleConnectedPositionStrategyOrigin());\n+    const strategy = this._overlay.position().flexibleConnectedTo(this._getOrigin());\n     this._updatePositionStrategy(strategy);\n     return strategy;\n   }\n \n-  private _getFlexibleConnectedPositionStrategyOrigin(): FlexibleConnectedPositionStrategyOrigin {\n+  private _getOrigin(): FlexibleConnectedPositionStrategyOrigin {\n     if (this.origin instanceof CdkOverlayOrigin) {\n       return this.origin.elementRef;\n     } else {\n@@ -394,6 +398,22 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     }\n   }\n \n+  private _getOriginElement(): Element | null {\n+    if (this.origin instanceof CdkOverlayOrigin) {\n+      return this.origin.elementRef.nativeElement;\n+    }\n+\n+    if (this.origin instanceof ElementRef) {\n+      return this.origin.nativeElement;\n+    }\n+\n+    if (typeof Element !== 'undefined' && this.origin instanceof Element) {\n+      return this.origin;\n+    }\n+\n+    return null;\n+  }\n+\n   /** Attaches the overlay and subscribes to backdrop clicks if backdrop exists */\n   private _attachOverlay() {\n     if (!this._overlayRef) {\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-directives.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "dea3b86db8c0d71f8e165e7a264731bb03b956bd542b19327f02f192a43ecdc5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer filters origin and descendant clicks for the directive, ElementRef, and native element forms. A point origin still reports clicks on the unrelated trigger elements. Panel clicks stay within the overlay.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/outside-pointer-origin"
+        }
+      }
+    },
+    {
+      "sha": "b513b50bb44fc17d28e9d022f9eba609d5e4b509",
+      "parent": "01cc6f3265903cc6c3a58ea4ae5e03c917597e8f",
+      "case": "position-output-zone",
+      "decision": "Applying the position strategy outside Angular still delivers the directive output inside the configured Zone when Zone.js scheduling is active. The zoneless fixture delivers the same position without an active Zone.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-directives.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "53e6c9ca5e005de32b5167ec4664ba78378c3677d1eb3a5d845cbe28dba515c9",
+      "diff": "diff --git a/src/cdk/overlay/overlay-directives.spec.ts b/src/cdk/overlay/overlay-directives.spec.ts\nindex eb086ace797e93cfe8c53268bb7c737e665123bc..0aea4c46403df15ecd5781da6ef13091bc4bd11a 100644\n--- a/src/cdk/overlay/overlay-directives.spec.ts\n+++ b/src/cdk/overlay/overlay-directives.spec.ts\n@@ -1,4 +1,4 @@\n-import {Component, ElementRef, ViewChild} from '@angular/core';\n+import {Component, ElementRef, NgZone, ViewChild} from '@angular/core';\n import {By} from '@angular/platform-browser';\n import {\n   ComponentFixture,\n@@ -618,6 +618,18 @@ describe('Overlay directives', () => {\n         .toBe(true);\n     });\n \n+    it('should emit the position change handler inside the zone', () => {\n+      let callsInZone: boolean[] = [];\n+\n+      fixture.componentInstance.positionChangeHandler.and.callFake(() => {\n+        callsInZone.push(NgZone.isInAngularZone());\n+      });\n+      fixture.componentInstance.isOpen = true;\n+      fixture.detectChanges();\n+\n+      expect(callsInZone).toEqual([true]);\n+    });\n+\n     it('should emit when attached', () => {\n       expect(fixture.componentInstance.attachHandler).not.toHaveBeenCalled();\n       fixture.componentInstance.isOpen = true;\ndiff --git a/src/cdk/overlay/overlay-directives.ts b/src/cdk/overlay/overlay-directives.ts\nindex 4b560a2baff9d9512f0e681937007366bb4a4b42..4775bfe6f7c3cf07212737e8ef4ebd8489cdba94 100644\n--- a/src/cdk/overlay/overlay-directives.ts\n+++ b/src/cdk/overlay/overlay-directives.ts\n@@ -16,6 +16,7 @@ import {\n   Inject,\n   InjectionToken,\n   Input,\n+  NgZone,\n   OnChanges,\n   OnDestroy,\n   Optional,\n@@ -116,6 +117,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n   private _position: FlexibleConnectedPositionStrategy;\n   private _scrollStrategyFactory: () => ScrollStrategy;\n   private _disposeOnNavigation = false;\n+  private _ngZone = inject(NgZone);\n \n   /** Origin for the connected overlay. */\n   @Input('cdkConnectedOverlayOrigin')\n@@ -421,7 +423,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n       this._positionSubscription = this._position.positionChanges\n         .pipe(takeWhile(() => this.positionChange.observers.length > 0))\n         .subscribe(position => {\n-          this.positionChange.emit(position);\n+          this._ngZone.run(() => this.positionChange.emit(position));\n \n           if (this.positionChange.observers.length === 0) {\n             this._positionSubscription.unsubscribe();\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-directives.spec.ts",
+        "src/cdk/overlay/overlay-directives.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "53e6c9ca5e005de32b5167ec4664ba78378c3677d1eb3a5d845cbe28dba515c9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Applying the position strategy outside Angular still delivers the directive output inside the configured Zone when Zone.js scheduling is active. The zoneless fixture delivers the same position without an active Zone.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/position-output-zone"
+        }
+      }
+    },
+    {
+      "sha": "5a6b94db577ba2580c18d43e6a3a8cf2a894a3a1",
+      "parent": "e50a73faf67d2613edfec8fc6bc28200013818ad",
+      "case": "imperative-attachment",
+      "decision": "The peer directive exposes manual attachment and detachment. An ordinary attach, detach, repeated detach and reopen preserve the expected pane identity and attachment events.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-directives.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "dbe1e919b227e3ec267f0c535d06b868be0811c7d6568680aa76099c8f161173",
+      "diff": "diff --git a/src/cdk/overlay/overlay-directives.ts b/src/cdk/overlay/overlay-directives.ts\nindex e9c471ac512d1a4dadeaaea15e58ec6847d776d2..a7933dc59a06ec3265f625679a1c5bb219014556 100644\n--- a/src/cdk/overlay/overlay-directives.ts\n+++ b/src/cdk/overlay/overlay-directives.ts\n@@ -106,7 +106,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n   private _overlay = inject(Overlay);\n   private _dir = inject(Directionality, {optional: true});\n \n-  private _overlayRef: OverlayRef;\n+  private _overlayRef: OverlayRef | undefined;\n   private _templatePortal: TemplatePortal;\n   private _backdropSubscription = Subscription.EMPTY;\n   private _attachSubscription = Subscription.EMPTY;\n@@ -251,7 +251,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n \n   /** The associated overlay reference. */\n   get overlayRef(): OverlayRef {\n-    return this._overlayRef;\n+    return this._overlayRef!;\n   }\n \n   /** The element's layout direction. */\n@@ -264,16 +264,13 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     this._detachSubscription.unsubscribe();\n     this._backdropSubscription.unsubscribe();\n     this._positionSubscription.unsubscribe();\n-\n-    if (this._overlayRef) {\n-      this._overlayRef.dispose();\n-    }\n+    this._overlayRef?.dispose();\n   }\n \n   ngOnChanges(changes: SimpleChanges) {\n     if (this._position) {\n       this._updatePositionStrategy(this._position);\n-      this._overlayRef.updateSize({\n+      this._overlayRef?.updateSize({\n         width: this.width,\n         minWidth: this.minWidth,\n         height: this.height,\n@@ -286,7 +283,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     }\n \n     if (changes['open']) {\n-      this.open ? this._attachOverlay() : this._detachOverlay();\n+      this.open ? this.attachOverlay() : this.detachOverlay();\n     }\n   }\n \n@@ -304,7 +301,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n \n       if (event.keyCode === ESCAPE && !this.disableClose && !hasModifierKey(event)) {\n         event.preventDefault();\n-        this._detachOverlay();\n+        this.detachOverlay();\n       }\n     });\n \n@@ -411,8 +408,8 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     return null;\n   }\n \n-  /** Attaches the overlay and subscribes to backdrop clicks if backdrop exists */\n-  private _attachOverlay() {\n+  /** Attaches the overlay. */\n+  attachOverlay() {\n     if (!this._overlayRef) {\n       this._createOverlay();\n     } else {\n@@ -420,12 +417,12 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n       this._overlayRef.getConfig().hasBackdrop = this.hasBackdrop;\n     }\n \n-    if (!this._overlayRef.hasAttached()) {\n-      this._overlayRef.attach(this._templatePortal);\n+    if (!this._overlayRef!.hasAttached()) {\n+      this._overlayRef!.attach(this._templatePortal);\n     }\n \n     if (this.hasBackdrop) {\n-      this._backdropSubscription = this._overlayRef.backdropClick().subscribe(event => {\n+      this._backdropSubscription = this._overlayRef!.backdropClick().subscribe(event => {\n         this.backdropClick.emit(event);\n       });\n     } else {\n@@ -447,16 +444,16 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n           }\n         });\n     }\n-  }\n \n-  /** Detaches the overlay and unsubscribes to backdrop clicks if backdrop exists */\n-  private _detachOverlay() {\n-    if (this._overlayRef) {\n-      this._overlayRef.detach();\n-    }\n+    this.open = true;\n+  }\n \n+  /** Detaches the overlay. */\n+  detachOverlay() {\n+    this._overlayRef?.detach();\n     this._backdropSubscription.unsubscribe();\n     this._positionSubscription.unsubscribe();\n+    this.open = false;\n   }\n }\n \ndiff --git a/tools/public_api_guard/cdk/overlay.md b/tools/public_api_guard/cdk/overlay.md\nindex 38eb6af08faccfec1ac41f7c195f8513d784cc82..7fc52a2baed264d72ba89c8eaa2b989940112323 100644\n--- a/tools/public_api_guard/cdk/overlay.md\n+++ b/tools/public_api_guard/cdk/overlay.md\n@@ -46,9 +46,11 @@ export class BlockScrollStrategy implements ScrollStrategy {\n export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     constructor(...args: unknown[]);\n     readonly attach: EventEmitter<void>;\n+    attachOverlay(): void;\n     backdropClass: string | string[];\n     readonly backdropClick: EventEmitter<MouseEvent>;\n     readonly detach: EventEmitter<void>;\n+    detachOverlay(): void;\n     get dir(): Direction;\n     disableClose: boolean;\n     get disposeOnNavigation(): boolean;\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-directives.ts",
+        "tools/public_api_guard/cdk/overlay.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "dbe1e919b227e3ec267f0c535d06b868be0811c7d6568680aa76099c8f161173",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer directive exposes manual attachment and detachment. An ordinary attach, detach, repeated detach and reopen preserve the expected pane identity and attachment events.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/imperative-attachment"
+        }
+      }
+    },
+    {
+      "sha": "af71c3114a48d83d336df12f7750ed07cae0c3a6",
+      "parent": "89ed2efa79db4eb21f2f49b083f9af31f5e883c2",
+      "case": "overlay-identity",
+      "decision": "The peer allocates a distinct DOM ID for each simultaneous overlay under both the injected service and functional creation API. An existing directive pane keeps its ID across close and reopen.",
+      "previous_files": [
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "4d703391bf1acc7a3eae0a449ba03a1543ab89ceee17ca3bd59c6000fb384b8d",
+      "diff": "diff --git a/src/cdk/overlay/BUILD.bazel b/src/cdk/overlay/BUILD.bazel\nindex 03eefa013649c473238b38064fd49e9c7c6663c7..d3a7e69da5392cb14504863de6f8732f2607ee93 100644\n--- a/src/cdk/overlay/BUILD.bazel\n+++ b/src/cdk/overlay/BUILD.bazel\n@@ -23,6 +23,7 @@ ng_module(\n     ],\n     deps = [\n         \"//src:dev_mode_types\",\n+        \"//src/cdk/a11y\",\n         \"//src/cdk/bidi\",\n         \"//src/cdk/coercion\",\n         \"//src/cdk/keycodes\",\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 35cf6c7b18fd5205d328b5f7e56eaa993e17860a..b7cb242a55748236d14ca7b612222360cd88eb6b 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -18,6 +18,7 @@ import {\n   EnvironmentInjector,\n   inject,\n } from '@angular/core';\n+import {_IdGenerator} from '@angular/cdk/a11y';\n import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n import {OverlayKeyboardDispatcher} from './dispatchers/overlay-keyboard-dispatcher';\n import {OverlayOutsideClickDispatcher} from './dispatchers/overlay-outside-click-dispatcher';\n@@ -27,9 +28,6 @@ import {OverlayRef} from './overlay-ref';\n import {OverlayPositionBuilder} from './position/overlay-position-builder';\n import {ScrollStrategyOptions} from './scroll/index';\n \n-/** Next overlay unique ID. */\n-let nextUniqueId = 0;\n-\n /**\n  * Service to create Overlays. Overlays are dynamically added pieces of floating UI, meant to be\n  * used as a low-level building block for other components. Dialogs, tooltips, menus,\n@@ -51,6 +49,7 @@ export class Overlay {\n   private _location = inject(Location);\n   private _outsideClickDispatcher = inject(OverlayOutsideClickDispatcher);\n   private _animationsModuleType = inject(ANIMATION_MODULE_TYPE, {optional: true});\n+  private _idGenerator = inject(_IdGenerator);\n \n   private _appRef: ApplicationRef;\n   private _styleLoader = inject(_CdkPrivateStyleLoader);\n@@ -106,7 +105,7 @@ export class Overlay {\n   private _createPaneElement(host: HTMLElement): HTMLElement {\n     const pane = this._document.createElement('div');\n \n-    pane.id = `cdk-overlay-${nextUniqueId++}`;\n+    pane.id = this._idGenerator.getId('cdk-overlay-');\n     pane.classList.add('cdk-overlay-pane');\n     host.appendChild(pane);\n \n",
+      "upstream_files": [
+        "src/cdk/overlay/BUILD.bazel",
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "4d703391bf1acc7a3eae0a449ba03a1543ab89ceee17ca3bd59c6000fb384b8d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer allocates a distinct DOM ID for each simultaneous overlay under both the injected service and functional creation API. An existing directive pane keeps its ID across close and reopen.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/overlay-identity"
+        }
+      }
+    },
+    {
+      "sha": "67a5031db78e1e6e6e683b864a49e47c38ab81bd",
+      "parent": "6e95d700d3bfd592087970a08bc66a97a47fced8",
+      "case": "popover-without-body",
+      "decision": "Requesting a popover for a detached document with an absent body chooses the normal overlay container. A document with Popover API support creates the expected manual popover under the same browser profile.",
+      "previous_files": [
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "previous_diff_sha256": "99b6860924ca091cada960809dda6a842a3efb795d733964c44d62be02936e88",
+      "previous_evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/67a5031db78e1e6e6e683b864a49e47c38ab81bd.json",
+      "diff_sha256": "03a53383b44cfd073c9cdf711ee85f7807d7177df1067711ebc27d4ace476039",
+      "diff": "diff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 77c061fac1cfd177f719ff3950dbfd752b6b1312..d868cc1320e83fb2716779be98dc64bb9c1044df 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -69,7 +69,10 @@ export function createOverlayRef(injector: Injector, config?: OverlayConfig): Ov\n \n   overlayConfig.direction = overlayConfig.direction || directionality.value;\n \n-  if (!('showPopover' in doc.body)) {\n+  // `document.body` can be null during page navigation or unload cycles per the WHATWG spec\n+  // (https://html.spec.whatwg.org/multipage/dom.html#dom-document-body), even though TypeScript\n+  // types it as non-nullable. Guard against it to avoid \"Cannot use 'in' operator ... in null\".\n+  if (!doc.body || !('showPopover' in doc.body)) {\n     overlayConfig.usePopover = false;\n   } else {\n     overlayConfig.usePopover = config?.usePopover ?? defaultUsePopover;\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "03a53383b44cfd073c9cdf711ee85f7807d7177df1067711ebc27d4ace476039",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Requesting a popover for a detached document with an absent body chooses the normal overlay container. A document with Popover API support creates the expected manual popover under the same browser profile.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/popover-without-body"
+        }
+      }
+    },
+    {
+      "sha": "7ec1e48ccc40b4075d607f8b0e54fc31a27bd601",
+      "parent": "1012304a086ca48da3af1dedd403532f742c197f",
+      "case": "deferred-positioning",
+      "decision": "The current peer applies the first position only after the attached content has rendered. The packed native fixture changes the real attached portal width before rendering and observes the updated bounding geometry through its public position strategy. Both scheduling modes avoid early calculations.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "f57b32c8e484ef8c32ab180f70a8106c0e68e1f3e6038fd74ffe159f5dd8533c",
+      "diff": "diff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex da45d31d5df875f8b188989447888ceef2fa927e..cbc5f57b9e46a73967269e57f01452e0e89c8bfa 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -8,10 +8,16 @@\n \n import {Direction, Directionality} from '@angular/cdk/bidi';\n import {ComponentPortal, Portal, PortalOutlet, TemplatePortal} from '@angular/cdk/portal';\n-import {ComponentRef, EmbeddedViewRef, NgZone} from '@angular/core';\n+import {\n+  ComponentRef,\n+  EmbeddedViewRef,\n+  EnvironmentInjector,\n+  NgZone,\n+  afterNextRender,\n+} from '@angular/core';\n import {Location} from '@angular/common';\n import {Observable, Subject, merge, SubscriptionLike, Subscription} from 'rxjs';\n-import {take, takeUntil} from 'rxjs/operators';\n+import {takeUntil} from 'rxjs/operators';\n import {OverlayKeyboardDispatcher} from './dispatchers/overlay-keyboard-dispatcher';\n import {OverlayOutsideClickDispatcher} from './dispatchers/overlay-outside-click-dispatcher';\n import {OverlayConfig} from './overlay-config';\n@@ -65,6 +71,7 @@ export class OverlayRef implements PortalOutlet {\n     private _location: Location,\n     private _outsideClickDispatcher: OverlayOutsideClickDispatcher,\n     private _animationsDisabled = false,\n+    private _injector: EnvironmentInjector,\n   ) {\n     if (_config.scrollStrategy) {\n       this._scrollStrategy = _config.scrollStrategy;\n@@ -125,15 +132,17 @@ export class OverlayRef implements PortalOutlet {\n       this._scrollStrategy.enable();\n     }\n \n-    // Update the position once the zone is stable so that the overlay will be fully rendered\n-    // before attempting to position it, as the position may depend on the size of the rendered\n-    // content.\n-    this._ngZone.onStable.pipe(take(1)).subscribe(() => {\n-      // The overlay could've been detached before the zone has stabilized.\n-      if (this.hasAttached()) {\n-        this.updatePosition();\n-      }\n-    });\n+    // Update the position once the overlay is fully rendered before attempting to position it,\n+    // as the position may depend on the size of the rendered content.\n+    afterNextRender(\n+      () => {\n+        // The overlay could've been detached before the callback executed.\n+        if (this.hasAttached()) {\n+          this.updatePosition();\n+        }\n+      },\n+      {injector: this._injector},\n+    );\n \n     // Enable pointer events for the overlay pane element.\n     this._togglePointerEvents(true);\ndiff --git a/src/cdk/overlay/overlay.spec.ts b/src/cdk/overlay/overlay.spec.ts\nindex 3c21eeafa280ee3673b20b489509e4665f1aafcb..76b19432e61a5bc7e97f0fbe8104ccc2b3779dab 100644\n--- a/src/cdk/overlay/overlay.spec.ts\n+++ b/src/cdk/overlay/overlay.spec.ts\n@@ -17,7 +17,7 @@ import {\n   Type,\n } from '@angular/core';\n import {Direction, Directionality} from '@angular/cdk/bidi';\n-import {MockNgZone, dispatchFakeEvent} from '../testing/private';\n+import {dispatchFakeEvent} from '../testing/private';\n import {ComponentPortal, TemplatePortal, CdkPortal} from '@angular/cdk/portal';\n import {Location} from '@angular/common';\n import {SpyLocation} from '@angular/common/testing';\n@@ -40,7 +40,6 @@ describe('Overlay', () => {\n   let overlayContainer: OverlayContainer;\n   let viewContainerFixture: ComponentFixture<TestComponentWithTemplatePortals>;\n   let dir: Direction;\n-  let zone: MockNgZone;\n   let mockLocation: SpyLocation;\n \n   function setup(imports: Type<unknown>[] = []) {\n@@ -56,10 +55,6 @@ describe('Overlay', () => {\n             return fakeDirectionality;\n           },\n         },\n-        {\n-          provide: NgZone,\n-          useFactory: () => (zone = new MockNgZone()),\n-        },\n         {\n           provide: Location,\n           useClass: SpyLocation,\n@@ -404,7 +399,6 @@ describe('Overlay', () => {\n       .toBeTruthy();\n \n     viewContainerFixture.detectChanges();\n-    zone.simulateZoneExit();\n \n     expect(overlayRef.hostElement.parentElement)\n       .withContext('Expected host element to have been removed once the zone stabilizes.')\n@@ -510,7 +504,6 @@ describe('Overlay', () => {\n \n       overlay.create(config).attach(componentPortal);\n       viewContainerFixture.detectChanges();\n-      zone.simulateZoneExit();\n       tick();\n \n       expect(overlayContainerElement.querySelectorAll('.fake-positioned').length).toBe(1);\n@@ -533,7 +526,6 @@ describe('Overlay', () => {\n         .toBeTruthy();\n \n       overlayRef.detach();\n-      zone.simulateZoneExit();\n       tick();\n \n       overlayRef.attach(componentPortal);\n@@ -573,7 +565,6 @@ describe('Overlay', () => {\n       const overlayRef = overlay.create(config);\n       overlayRef.attach(componentPortal);\n       viewContainerFixture.detectChanges();\n-      zone.simulateZoneExit();\n       tick();\n \n       expect(firstStrategy.attach).toHaveBeenCalledTimes(1);\n@@ -606,7 +597,6 @@ describe('Overlay', () => {\n       const overlayRef = overlay.create(config);\n       overlayRef.attach(componentPortal);\n       viewContainerFixture.detectChanges();\n-      zone.simulateZoneExit();\n       tick();\n \n       expect(strategy.attach).toHaveBeenCalledTimes(1);\n@@ -889,7 +879,6 @@ describe('Overlay', () => {\n \n       overlayRef.detach();\n       dispatchFakeEvent(backdrop, 'transitionend');\n-      zone.simulateZoneExit();\n       viewContainerFixture.detectChanges();\n \n       backdrop.click();\n@@ -947,7 +936,6 @@ describe('Overlay', () => {\n         .toContain('custom-panel-class');\n \n       overlayRef.detach();\n-      zone.simulateZoneExit();\n       viewContainerFixture.detectChanges();\n       expect(pane.classList).not.toContain('custom-panel-class', 'Expected class to be removed');\n \n@@ -971,13 +959,13 @@ describe('Overlay', () => {\n         .toContain('custom-panel-class');\n \n       overlayRef.detach();\n-      viewContainerFixture.detectChanges();\n-\n-      expect(pane.classList)\n-        .withContext('Expected class not to be removed immediately')\n-        .toContain('custom-panel-class');\n-\n-      zone.simulateZoneExit();\n+      // Stable emits after zone.run\n+      TestBed.inject(NgZone).run(() => {\n+        viewContainerFixture.detectChanges();\n+        expect(pane.classList)\n+          .withContext('Expected class not to be removed immediately')\n+          .toContain('custom-panel-class');\n+      });\n \n       expect(pane.classList)\n         .not.withContext('Expected class to be removed on stable')\n@@ -1061,7 +1049,6 @@ describe('Overlay', () => {\n \n       overlayRef.attach(componentPortal);\n       viewContainerFixture.detectChanges();\n-      zone.simulateZoneExit();\n       tick();\n \n       expect(firstStrategy.attach).toHaveBeenCalledTimes(1);\n@@ -1095,7 +1082,6 @@ describe('Overlay', () => {\n \n       overlayRef.attach(componentPortal);\n       viewContainerFixture.detectChanges();\n-      zone.simulateZoneExit();\n       tick();\n \n       expect(strategy.attach).toHaveBeenCalledTimes(1);\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 9b7333d2227e73febb53ba05b644996506c2944e..be660242b437c7c510a404e8b12b757b205a2216 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -18,6 +18,7 @@ import {\n   NgZone,\n   ANIMATION_MODULE_TYPE,\n   Optional,\n+  EnvironmentInjector,\n } from '@angular/core';\n import {OverlayKeyboardDispatcher} from './dispatchers/overlay-keyboard-dispatcher';\n import {OverlayOutsideClickDispatcher} from './dispatchers/overlay-outside-click-dispatcher';\n@@ -85,6 +86,7 @@ export class Overlay {\n       this._location,\n       this._outsideClickDispatcher,\n       this._animationsModuleType === 'NoopAnimations',\n+      this._injector.get(EnvironmentInjector),\n     );\n   }\n \ndiff --git a/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts b/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\nindex 5321c066ccc0d6d0c8ae6fd0fd82d383bdd1661d..32fdf92ccc4493dfa58abc467cbc4dcfd4ea9911 100644\n--- a/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\n+++ b/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\n@@ -1,8 +1,8 @@\n import {ComponentPortal, PortalModule} from '@angular/cdk/portal';\n import {CdkScrollable, ScrollingModule, ViewportRuler} from '@angular/cdk/scrolling';\n-import {dispatchFakeEvent, MockNgZone} from '../../testing/private';\n-import {Component, ElementRef, NgZone} from '@angular/core';\n-import {fakeAsync, inject, TestBed, tick} from '@angular/core/testing';\n+import {dispatchFakeEvent} from '../../testing/private';\n+import {ApplicationRef, Component, ElementRef} from '@angular/core';\n+import {fakeAsync, TestBed, tick} from '@angular/core/testing';\n import {Subscription} from 'rxjs';\n import {map} from 'rxjs/operators';\n import {\n@@ -22,24 +22,17 @@ const DEFAULT_WIDTH = 60;\n describe('FlexibleConnectedPositionStrategy', () => {\n   let overlay: Overlay;\n   let overlayContainer: OverlayContainer;\n-  let zone: MockNgZone;\n   let overlayRef: OverlayRef;\n   let viewport: ViewportRuler;\n \n   beforeEach(() => {\n     TestBed.configureTestingModule({\n       imports: [ScrollingModule, OverlayModule, PortalModule, TestOverlay],\n-      providers: [{provide: NgZone, useFactory: () => (zone = new MockNgZone())}],\n     });\n \n-    inject(\n-      [Overlay, OverlayContainer, ViewportRuler],\n-      (o: Overlay, oc: OverlayContainer, v: ViewportRuler) => {\n-        overlay = o;\n-        overlayContainer = oc;\n-        viewport = v;\n-      },\n-    )();\n+    overlay = TestBed.inject(Overlay);\n+    overlayContainer = TestBed.inject(OverlayContainer);\n+    viewport = TestBed.inject(ViewportRuler);\n   });\n \n   afterEach(() => {\n@@ -53,7 +46,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n   function attachOverlay(config: OverlayConfig) {\n     overlayRef = overlay.create(config);\n     overlayRef.attach(new ComponentPortal(TestOverlay));\n-    zone.simulateZoneExit();\n+    TestBed.inject(ApplicationRef).tick();\n   }\n \n   it('should throw when attempting to attach to multiple different overlays', () => {\n@@ -1499,7 +1492,6 @@ describe('FlexibleConnectedPositionStrategy', () => {\n \n         window.scroll(0, 100);\n         overlayRef.updatePosition();\n-        zone.simulateZoneExit();\n \n         overlayRect = overlayRef.overlayElement.getBoundingClientRect();\n         expect(Math.floor(overlayRect.top))\n@@ -1547,7 +1539,6 @@ describe('FlexibleConnectedPositionStrategy', () => {\n \n         window.scroll(0, scrollBy);\n         overlayRef.updatePosition();\n-        zone.simulateZoneExit();\n \n         let currentOverlayTop = Math.floor(overlayRef.overlayElement.getBoundingClientRect().top);\n \ndiff --git a/src/cdk/overlay/position/global-position-strategy.spec.ts b/src/cdk/overlay/position/global-position-strategy.spec.ts\nindex 973a0dc476f6475623dd6c4ec178c455a52f12a4..0e7b6d2ef7c011eba099eb80e860f1c41c63ebc6 100644\n--- a/src/cdk/overlay/position/global-position-strategy.spec.ts\n+++ b/src/cdk/overlay/position/global-position-strategy.spec.ts\n@@ -1,18 +1,15 @@\n-import {NgZone, Component} from '@angular/core';\n+import {Component, ApplicationRef} from '@angular/core';\n import {TestBed} from '@angular/core/testing';\n-import {MockNgZone} from '../../testing/private';\n import {PortalModule, ComponentPortal} from '@angular/cdk/portal';\n import {OverlayModule, Overlay, OverlayConfig, OverlayRef} from '../index';\n \n describe('GlobalPositonStrategy', () => {\n   let overlayRef: OverlayRef;\n   let overlay: Overlay;\n-  let zone: MockNgZone;\n \n   beforeEach(() => {\n     TestBed.configureTestingModule({\n       imports: [OverlayModule, PortalModule, BlankPortal],\n-      providers: [{provide: NgZone, useFactory: () => (zone = new MockNgZone())}],\n     });\n \n     overlay = TestBed.inject(Overlay);\n@@ -29,7 +26,7 @@ describe('GlobalPositonStrategy', () => {\n     const portal = new ComponentPortal(BlankPortal);\n     overlayRef = overlay.create(config);\n     overlayRef.attach(portal);\n-    zone.simulateZoneExit();\n+    TestBed.inject(ApplicationRef).tick();\n     return overlayRef;\n   }\n \ndiff --git a/tools/public_api_guard/cdk/overlay.md b/tools/public_api_guard/cdk/overlay.md\nindex 6138afdbd384653e7665ad7d3c98bf543ddd65b0..7d101e8d3b96a55e0c1072f67fed58fc3e73c209 100644\n--- a/tools/public_api_guard/cdk/overlay.md\n+++ b/tools/public_api_guard/cdk/overlay.md\n@@ -13,6 +13,7 @@ import { Direction } from '@angular/cdk/bidi';\n import { Directionality } from '@angular/cdk/bidi';\n import { ElementRef } from '@angular/core';\n import { EmbeddedViewRef } from '@angular/core';\n+import { EnvironmentInjector } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n import * as i0 from '@angular/core';\n import * as i1 from '@angular/cdk/bidi';\n@@ -359,7 +360,7 @@ export class OverlayPositionBuilder {\n \n // @public\n export class OverlayRef implements PortalOutlet {\n-    constructor(_portalOutlet: PortalOutlet, _host: HTMLElement, _pane: HTMLElement, _config: ImmutableObject<OverlayConfig>, _ngZone: NgZone, _keyboardDispatcher: OverlayKeyboardDispatcher, _document: Document, _location: Location_2, _outsideClickDispatcher: OverlayOutsideClickDispatcher, _animationsDisabled?: boolean);\n+    constructor(_portalOutlet: PortalOutlet, _host: HTMLElement, _pane: HTMLElement, _config: ImmutableObject<OverlayConfig>, _ngZone: NgZone, _keyboardDispatcher: OverlayKeyboardDispatcher, _document: Document, _location: Location_2, _outsideClickDispatcher: OverlayOutsideClickDispatcher, _animationsDisabled: boolean, _injector: EnvironmentInjector);\n     addPanelClass(classes: string | string[]): void;\n     // (undocumented)\n     attach<T>(portal: ComponentPortal<T>): ComponentRef<T>;\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-ref.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "tools/public_api_guard/cdk/overlay.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "f57b32c8e484ef8c32ab180f70a8106c0e68e1f3e6038fd74ffe159f5dd8533c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current peer applies the first position only after the attached content has rendered. The packed native fixture changes the real attached portal width before rendering and observes the updated bounding geometry through its public position strategy. Both scheduling modes avoid early calculations.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/deferred-positioning"
+        }
+      }
+    },
+    {
+      "sha": "108cce33bfb331fcdce18527480b3a89f5f81a28",
+      "parent": "3fa56df21b75939acf3e63a580cf94234153a3e2",
+      "case": "effect-attachment-empty-detach",
+      "decision": "The current peer handles an Overlay created and attached from an Angular effect. Toggling the effect detaches the portal and removes the now-empty host and the panel class through render cleanup. The case runs both with and without Zone.js or ResizeObserver.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "7aec50e3ac2dcedb4294637faf8d357bc2f1f12bf884486bfcecea984ae6b505",
+      "diff": "diff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex cbc5f57b9e46a73967269e57f01452e0e89c8bfa..ef76a8811766d115280f5d29647c3dcee4cba051 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -14,6 +14,9 @@ import {\n   EnvironmentInjector,\n   NgZone,\n   afterNextRender,\n+  afterRender,\n+  untracked,\n+  AfterRenderRef,\n } from '@angular/core';\n import {Location} from '@angular/common';\n import {Observable, Subject, merge, SubscriptionLike, Subscription} from 'rxjs';\n@@ -60,6 +63,10 @@ export class OverlayRef implements PortalOutlet {\n   /** Stream of mouse outside events dispatched to this overlay. */\n   readonly _outsidePointerEvents = new Subject<MouseEvent>();\n \n+  private _renders = new Subject<void>();\n+\n+  private _afterRenderRef: AfterRenderRef;\n+\n   constructor(\n     private _portalOutlet: PortalOutlet,\n     private _host: HTMLElement,\n@@ -79,6 +86,18 @@ export class OverlayRef implements PortalOutlet {\n     }\n \n     this._positionStrategy = _config.positionStrategy;\n+\n+    // Users could open the overlay from an `effect`, in which case we need to\n+    // run the `afterRender` as `untracked`. We don't recommend that users do\n+    // this, but we also don't want to break users who are doing it.\n+    this._afterRenderRef = untracked(() =>\n+      afterRender(\n+        () => {\n+          this._renders.next();\n+        },\n+        {injector: this._injector},\n+      ),\n+    );\n   }\n \n   /** The overlay's HTML element */\n@@ -223,7 +242,7 @@ export class OverlayRef implements PortalOutlet {\n \n     // Keeping the host element in the DOM can cause scroll jank, because it still gets\n     // rendered, even though it's transparent and unclickable which is why we remove it.\n-    this._detachContentWhenStable();\n+    this._detachContentWhenEmpty();\n     this._locationChanges.unsubscribe();\n     this._outsideClickDispatcher.remove(this);\n     return detachmentResult;\n@@ -256,6 +275,8 @@ export class OverlayRef implements PortalOutlet {\n     }\n \n     this._detachments.complete();\n+    this._afterRenderRef.destroy();\n+    this._renders.complete();\n   }\n \n   /** Whether the overlay has attached content. */\n@@ -491,7 +512,7 @@ export class OverlayRef implements PortalOutlet {\n   }\n \n   /** Detaches the overlay content next time the zone stabilizes. */\n-  private _detachContentWhenStable() {\n+  private _detachContentWhenEmpty() {\n     // Normally we wouldn't have to explicitly run this outside the `NgZone`, however\n     // if the consumer is using `zone-patch-rxjs`, the `Subscription.unsubscribe` call will\n     // be patched to run inside the zone, which will throw us into an infinite loop.\n@@ -499,7 +520,7 @@ export class OverlayRef implements PortalOutlet {\n       // We can't remove the host here immediately, because the overlay pane's content\n       // might still be animating. This stream helps us avoid interrupting the animation\n       // by waiting for the pane to become empty.\n-      const subscription = this._ngZone.onStable\n+      const subscription = this._renders\n         .pipe(takeUntil(merge(this._attachments, this._detachments)))\n         .subscribe(() => {\n           // Needs a couple of checks for the pane and host, because\n",
+      "upstream_files": [
+        "src/cdk/overlay/overlay-ref.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "7aec50e3ac2dcedb4294637faf8d357bc2f1f12bf884486bfcecea984ae6b505",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current peer handles an Overlay created and attached from an Angular effect. Toggling the effect detaches the portal and removes the now-empty host and the panel class through render cleanup. The case runs both with and without Zone.js or ResizeObserver.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/effect-attachment-empty-detach"
+        }
+      }
+    },
+    {
+      "sha": "1ffe70646eb585e3f0ce0b69919db25b9f2e85eb",
+      "parent": "0a4cd9127c1bc213aa81092c7b8b710c37eb5dc3",
+      "case": "per-overlay-animations",
+      "decision": "The overlay can disable backdrop motion independently and can request motion explicitly in a scope with a global no-motion setting. The packed native fixture observes both immediate and deferred cleanup and the final transition completion with the explicit and inherited options.",
+      "previous_files": [
+        "src/cdk/overlay/overlay-config.ts"
+      ],
+      "previous_diff_sha256": null,
+      "previous_evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "diff_sha256": "aa963d9150835e5dc6301c23385f7b312dbe23b8b11a75050da8763397926c3b",
+      "diff": "diff --git a/goldens/cdk/dialog/index.api.md b/goldens/cdk/dialog/index.api.md\nindex 156b68e7951128feb052795fde180378361baf10..cbcca84d68f15a85ce2f52dc22212ba9de0e46b1 100644\n--- a/goldens/cdk/dialog/index.api.md\n+++ b/goldens/cdk/dialog/index.api.md\n@@ -127,6 +127,7 @@ export class DialogConfig<D = unknown, R = unknown, C extends BasePortalOutlet =\n     };\n     data?: D | null;\n     direction?: Direction;\n+    disableAnimations?: boolean;\n     disableClose?: boolean;\n     hasBackdrop?: boolean;\n     height?: string;\ndiff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex f5b8cf0bcf8dc27fb159229918ede52508207bc5..b43323a18566e0e9660d4c8ab1cd6bf1747340fa 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -299,6 +299,7 @@ export class OverlayConfig {\n     constructor(config?: OverlayConfig);\n     backdropClass?: string | string[];\n     direction?: Direction | Directionality;\n+    disableAnimations?: boolean;\n     disposeOnNavigation?: boolean;\n     hasBackdrop?: boolean;\n     height?: number | string;\ndiff --git a/src/cdk/dialog/dialog-config.ts b/src/cdk/dialog/dialog-config.ts\nindex b78b427b93ff8f89105a3d51388062072d929e75..b115a20ae496d28c54e2972f7d6a8d6e28c688c7 100644\n--- a/src/cdk/dialog/dialog-config.ts\n+++ b/src/cdk/dialog/dialog-config.ts\n@@ -138,6 +138,11 @@ export class DialogConfig<D = unknown, R = unknown, C extends BasePortalOutlet =\n    */\n   closeOnOverlayDetachments?: boolean = true;\n \n+  /**\n+   * Whether the built-in overlay animations should be disabled.\n+   */\n+  disableAnimations?: boolean = false;\n+\n   /**\n    * Providers that will be exposed to the contents of the dialog. Can also\n    * be provided as a function in order to generate the providers lazily.\ndiff --git a/src/cdk/dialog/dialog.ts b/src/cdk/dialog/dialog.ts\nindex 1804a41844eaa199cf51f9ee69dcf7b235a48129..d07c24388a593f96204ecff89e741403043538c8 100644\n--- a/src/cdk/dialog/dialog.ts\n+++ b/src/cdk/dialog/dialog.ts\n@@ -190,6 +190,7 @@ export class Dialog implements OnDestroy {\n       width: config.width,\n       height: config.height,\n       disposeOnNavigation: config.closeOnNavigation,\n+      disableAnimations: config.disableAnimations,\n     });\n \n     if (config.backdropClass) {\ndiff --git a/src/cdk/overlay/overlay-config.ts b/src/cdk/overlay/overlay-config.ts\nindex e8107805c0c9b03b3d94a3d5d44f2ce4c5afb700..fa1d965512803be92edc6af882263d900628eb4d 100644\n--- a/src/cdk/overlay/overlay-config.ts\n+++ b/src/cdk/overlay/overlay-config.ts\n@@ -27,6 +27,9 @@ export class OverlayConfig {\n   /** Custom class to add to the backdrop */\n   backdropClass?: string | string[] = 'cdk-overlay-dark-backdrop';\n \n+  /** Whether to disable any built-in animations. */\n+  disableAnimations?: boolean;\n+\n   /** The width of the overlay panel. If a number is provided, pixel units are assumed. */\n   width?: number | string;\n \ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 1896d6b8b0088cc6e66ef4fe33952364a95f33f2..fbb13b25d291a812302a71e4ab78228e32bc8825 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -86,7 +86,7 @@ export class Overlay {\n       this._document,\n       this._location,\n       this._outsideClickDispatcher,\n-      this._animationsModuleType === 'NoopAnimations',\n+      config?.disableAnimations ?? this._animationsModuleType === 'NoopAnimations',\n       this._injector.get(EnvironmentInjector),\n       this._renderer,\n     );\ndiff --git a/src/material/autocomplete/autocomplete-trigger.ts b/src/material/autocomplete/autocomplete-trigger.ts\nindex 426953017c89a2b13352a92df851062b1d7b16cb..c7e4fd4579343c77631c8b5f4bb9ffc6a5495cc6 100644\n--- a/src/material/autocomplete/autocomplete-trigger.ts\n+++ b/src/material/autocomplete/autocomplete-trigger.ts\n@@ -45,6 +45,7 @@ import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';\n import {\n   MatOption,\n   MatOptionSelectionChange,\n+  _animationsDisabled,\n   _countGroupLabelsBeforeOption,\n   _getOptionScrollPosition,\n } from '../core';\n@@ -149,6 +150,7 @@ export class MatAutocompleteTrigger\n   private _viewportRuler = inject(ViewportRuler);\n   private _scrollStrategy = inject(MAT_AUTOCOMPLETE_SCROLL_STRATEGY);\n   private _renderer = inject(Renderer2);\n+  private _animationsDisabled = _animationsDisabled();\n   private _defaults = inject<MatAutocompleteDefaultOptions | null>(\n     MAT_AUTOCOMPLETE_DEFAULT_OPTIONS,\n     {optional: true},\n@@ -903,6 +905,7 @@ export class MatAutocompleteTrigger\n       hasBackdrop: this._defaults?.hasBackdrop,\n       backdropClass: this._defaults?.backdropClass,\n       panelClass: this._defaults?.overlayPanelClass,\n+      disableAnimations: this._animationsDisabled,\n     });\n   }\n \ndiff --git a/src/material/bottom-sheet/bottom-sheet.ts b/src/material/bottom-sheet/bottom-sheet.ts\nindex e46edf55d2e754851bf211e82bb80e83ea8f3da6..ce8e459e5f0d8a45ed4ae49cd0df83eb6fae04b6 100644\n--- a/src/material/bottom-sheet/bottom-sheet.ts\n+++ b/src/material/bottom-sheet/bottom-sheet.ts\n@@ -13,6 +13,7 @@ import {Injectable, TemplateRef, InjectionToken, OnDestroy, inject} from '@angul\n import {MAT_BOTTOM_SHEET_DATA, MatBottomSheetConfig} from './bottom-sheet-config';\n import {MatBottomSheetContainer} from './bottom-sheet-container';\n import {MatBottomSheetRef} from './bottom-sheet-ref';\n+import {_animationsDisabled} from '../core';\n \n /** Injection token that can be used to specify default bottom sheet options. */\n export const MAT_BOTTOM_SHEET_DEFAULT_OPTIONS = new InjectionToken<MatBottomSheetConfig>(\n@@ -26,6 +27,7 @@ export const MAT_BOTTOM_SHEET_DEFAULT_OPTIONS = new InjectionToken<MatBottomShee\n export class MatBottomSheet implements OnDestroy {\n   private _overlay = inject(Overlay);\n   private _parentBottomSheet = inject(MatBottomSheet, {optional: true, skipSelf: true});\n+  private _animationsDisabled = _animationsDisabled();\n   private _defaultOptions = inject<MatBottomSheetConfig>(MAT_BOTTOM_SHEET_DEFAULT_OPTIONS, {\n     optional: true,\n   });\n@@ -89,6 +91,7 @@ export class MatBottomSheet implements OnDestroy {\n       container: MatBottomSheetContainer,\n       scrollStrategy: _config.scrollStrategy || this._overlay.scrollStrategies.block(),\n       positionStrategy: this._overlay.position().global().centerHorizontally().bottom('0'),\n+      disableAnimations: this._animationsDisabled,\n       templateContext: () => ({bottomSheetRef: ref}),\n       providers: (cdkRef, _cdkConfig, container) => {\n         ref = new MatBottomSheetRef(cdkRef, _config, container as MatBottomSheetContainer);\ndiff --git a/src/material/core/private/ripple-loader.ts b/src/material/core/private/ripple-loader.ts\nindex 6cddbd8c3dfa30258e48a0dc4e147608a656698b..c098a7e523a67ae73c69d1eab039cc86fbaa09bf 100644\n--- a/src/material/core/private/ripple-loader.ts\n+++ b/src/material/core/private/ripple-loader.ts\n@@ -175,10 +175,10 @@ export class MatRippleLoader implements OnDestroy {\n     const globalOptions = this._globalRippleOptions;\n     const enterDuration = this._animationsDisabled\n       ? 0\n-      : globalOptions?.animation?.enterDuration ?? defaultRippleAnimationConfig.enterDuration;\n+      : (globalOptions?.animation?.enterDuration ?? defaultRippleAnimationConfig.enterDuration);\n     const exitDuration = this._animationsDisabled\n       ? 0\n-      : globalOptions?.animation?.exitDuration ?? defaultRippleAnimationConfig.exitDuration;\n+      : (globalOptions?.animation?.exitDuration ?? defaultRippleAnimationConfig.exitDuration);\n     const target: RippleTarget = {\n       rippleDisabled:\n         this._animationsDisabled || globalOptions?.disabled || host.hasAttribute(matRippleDisabled),\ndiff --git a/src/material/datepicker/datepicker-base.ts b/src/material/datepicker/datepicker-base.ts\nindex 8b98d13d554491c1a19e51d7917633e9bfeb077a..2fea31ae0b18c0f7a7f4b08260c7bb40e8799d85 100644\n--- a/src/material/datepicker/datepicker-base.ts\n+++ b/src/material/datepicker/datepicker-base.ts\n@@ -394,6 +394,7 @@ export abstract class MatDatepickerBase<\n   private _dateAdapter = inject<DateAdapter<D>>(DateAdapter, {optional: true})!;\n   private _dir = inject(Directionality, {optional: true});\n   private _model = inject<MatDateSelectionModel<S, D>>(MatDateSelectionModel);\n+  private _animationsDisabled = _animationsDisabled();\n \n   private _scrollStrategy = inject(MAT_DATEPICKER_SCROLL_STRATEGY);\n   private _inputStateChanges = Subscription.EMPTY;\n@@ -769,6 +770,7 @@ export abstract class MatDatepickerBase<\n         direction: this._dir || 'ltr',\n         scrollStrategy: isDialog ? this._overlay.scrollStrategies.block() : this._scrollStrategy(),\n         panelClass: `mat-datepicker-${isDialog ? 'dialog' : 'popup'}`,\n+        disableAnimations: this._animationsDisabled,\n       }),\n     ));\n \ndiff --git a/src/material/dialog/dialog-container.ts b/src/material/dialog/dialog-container.ts\nindex 625d148db3ac876c88201ce7e9bade62e4f3b56a..c217c6aca5d7b15a24730b75f2e7af04e8cf6b4f 100644\n--- a/src/material/dialog/dialog-container.ts\n+++ b/src/material/dialog/dialog-container.ts\n@@ -77,11 +77,11 @@ export class MatDialogContainer extends CdkDialogContainer<MatDialogConfig> impl\n   private _hostElement: HTMLElement = this._elementRef.nativeElement;\n   /** Duration of the dialog open animation. */\n   private _enterAnimationDuration = this._animationsEnabled\n-    ? parseCssTime(this._config.enterAnimationDuration) ?? OPEN_ANIMATION_DURATION\n+    ? (parseCssTime(this._config.enterAnimationDuration) ?? OPEN_ANIMATION_DURATION)\n     : 0;\n   /** Duration of the dialog close animation. */\n   private _exitAnimationDuration = this._animationsEnabled\n-    ? parseCssTime(this._config.exitAnimationDuration) ?? CLOSE_ANIMATION_DURATION\n+    ? (parseCssTime(this._config.exitAnimationDuration) ?? CLOSE_ANIMATION_DURATION)\n     : 0;\n   /** Current timer for dialog animations. */\n   private _animationTimer: ReturnType<typeof setTimeout> | null = null;\ndiff --git a/src/material/dialog/dialog.ts b/src/material/dialog/dialog.ts\nindex fa75e3f50aeedf358553f4bbb854c390ceb31bd9..d4083b695dd96515f8648c402da02b6cd3bae2ea 100644\n--- a/src/material/dialog/dialog.ts\n+++ b/src/material/dialog/dialog.ts\n@@ -23,6 +23,7 @@ import {defer, Observable, Subject} from 'rxjs';\n import {Dialog, DialogConfig} from '@angular/cdk/dialog';\n import {startWith} from 'rxjs/operators';\n import {_IdGenerator} from '@angular/cdk/a11y';\n+import {_animationsDisabled} from '../core';\n \n /** Injection token that can be used to access the data that was passed in to a dialog. */\n export const MAT_DIALOG_DATA = new InjectionToken<any>('MatMdcDialogData');\n@@ -55,6 +56,7 @@ export class MatDialog implements OnDestroy {\n   private _parentDialog = inject(MatDialog, {optional: true, skipSelf: true});\n   private _idGenerator = inject(_IdGenerator);\n   protected _dialog = inject(Dialog);\n+  private _animationsDisabled = _animationsDisabled();\n \n   private readonly _openDialogsAtThisLevel: MatDialogRef<any>[] = [];\n   private readonly _afterAllClosedAtThisLevel = new Subject<void>();\n@@ -146,6 +148,10 @@ export class MatDialog implements OnDestroy {\n       // Disable closing on detachments so that we can sync up the animation.\n       // The Material dialog ref handles this manually.\n       closeOnOverlayDetachments: false,\n+      disableAnimations:\n+        this._animationsDisabled ||\n+        config.enterAnimationDuration?.toLocaleString() === '0' ||\n+        config.exitAnimationDuration?.toString() === '0',\n       container: {\n         type: this._dialogContainerType,\n         providers: () => [\ndiff --git a/src/material/menu/menu-trigger.ts b/src/material/menu/menu-trigger.ts\nindex a19f1bf79393dab5808b1eb6ac9d9d6d5bc2f185..6dcf5aefeb8b714f146141c367d2b44697b5dd65 100644\n--- a/src/material/menu/menu-trigger.ts\n+++ b/src/material/menu/menu-trigger.ts\n@@ -47,6 +47,7 @@ import {throwMatMenuRecursiveError} from './menu-errors';\n import {MatMenuItem} from './menu-item';\n import {MAT_MENU_PANEL, MatMenuPanel} from './menu-panel';\n import {MenuPositionX, MenuPositionY} from './menu-positions';\n+import {_animationsDisabled} from '../core';\n \n /** Injection token that determines the scroll handling while the menu is open. */\n export const MAT_MENU_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrategy>(\n@@ -117,6 +118,7 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n   private _ngZone = inject(NgZone);\n   private _scrollStrategy = inject(MAT_MENU_SCROLL_STRATEGY);\n   private _changeDetectorRef = inject(ChangeDetectorRef);\n+  private _animationsDisabled = _animationsDisabled();\n   private _cleanupTouchstart: () => void;\n \n   private _portal: TemplatePortal;\n@@ -447,6 +449,7 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n       panelClass: menu.overlayPanelClass,\n       scrollStrategy: this._scrollStrategy(),\n       direction: this._dir || 'ltr',\n+      disableAnimations: this._animationsDisabled,\n     });\n   }\n \ndiff --git a/src/material/snack-bar/snack-bar.ts b/src/material/snack-bar/snack-bar.ts\nindex b7c2dd348de0fee84857aaf4df5cc07392b5683a..c7e65e3e2b833dec4460d63d38d006fadf28608d 100644\n--- a/src/material/snack-bar/snack-bar.ts\n+++ b/src/material/snack-bar/snack-bar.ts\n@@ -25,6 +25,7 @@ import {MAT_SNACK_BAR_DATA, MatSnackBarConfig} from './snack-bar-config';\n import {MatSnackBarRef} from './snack-bar-ref';\n import {ComponentPortal, TemplatePortal} from '@angular/cdk/portal';\n import {takeUntil} from 'rxjs/operators';\n+import {_animationsDisabled} from '../core';\n \n /**\n  * @docs-private\n@@ -55,6 +56,7 @@ export class MatSnackBar implements OnDestroy {\n   private _breakpointObserver = inject(BreakpointObserver);\n   private _parentSnackBar = inject(MatSnackBar, {optional: true, skipSelf: true});\n   private _defaultConfig = inject<MatSnackBarConfig>(MAT_SNACK_BAR_DEFAULT_OPTIONS);\n+  private _animationsDisabled = _animationsDisabled();\n \n   /**\n    * Reference to the current snack bar in the view *at this level* (in the Angular injector tree).\n@@ -295,6 +297,7 @@ export class MatSnackBar implements OnDestroy {\n     }\n \n     overlayConfig.positionStrategy = positionStrategy;\n+    overlayConfig.disableAnimations = this._animationsDisabled;\n     return this._overlay.create(overlayConfig);\n   }\n \ndiff --git a/src/material/timepicker/timepicker.ts b/src/material/timepicker/timepicker.ts\nindex 483b48e1b99fca524a445395520581dece2ec30b..7fc2352618e63d98e23af66755e49c985505f61e 100644\n--- a/src/material/timepicker/timepicker.ts\n+++ b/src/material/timepicker/timepicker.ts\n@@ -343,6 +343,7 @@ export class MatTimepicker<D> implements OnDestroy, MatOptionParentComponent {\n       scrollStrategy: this._scrollStrategyFactory(),\n       direction: this._dir || 'ltr',\n       hasBackdrop: false,\n+      disableAnimations: this._animationsDisabled,\n     });\n \n     this._overlayRef.detachments().subscribe(() => this.close());\ndiff --git a/src/material/tooltip/tooltip.ts b/src/material/tooltip/tooltip.ts\nindex 82d5770956f23e445da1ede316833ed3b08ead0b..ccd75286af379377a655b23183c1e74935d89265 100644\n--- a/src/material/tooltip/tooltip.ts\n+++ b/src/material/tooltip/tooltip.ts\n@@ -207,6 +207,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n   protected _dir = inject(Directionality);\n   private _injector = inject(Injector);\n   private _viewContainerRef = inject(ViewContainerRef);\n+  private _animationsDisabled = _animationsDisabled();\n   private _defaultOptions = inject<MatTooltipDefaultOptions>(MAT_TOOLTIP_DEFAULT_OPTIONS, {\n     optional: true,\n   });\n@@ -550,6 +551,7 @@ export class MatTooltip implements OnDestroy, AfterViewInit {\n       positionStrategy: strategy,\n       panelClass: `${this._cssClassPrefix}-${PANEL_CLASS}`,\n       scrollStrategy: this._injector.get(MAT_TOOLTIP_SCROLL_STRATEGY)(),\n+      disableAnimations: this._animationsDisabled,\n     });\n \n     this._updatePosition(this._overlayRef);\n",
+      "upstream_files": [
+        "goldens/cdk/dialog/index.api.md",
+        "goldens/cdk/overlay/index.api.md",
+        "src/cdk/dialog/dialog-config.ts",
+        "src/cdk/dialog/dialog.ts",
+        "src/cdk/overlay/overlay-config.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/material/autocomplete/autocomplete-trigger.ts",
+        "src/material/bottom-sheet/bottom-sheet.ts",
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/datepicker/datepicker-base.ts",
+        "src/material/dialog/dialog-container.ts",
+        "src/material/dialog/dialog.ts",
+        "src/material/menu/menu-trigger.ts",
+        "src/material/snack-bar/snack-bar.ts",
+        "src/material/timepicker/timepicker.ts",
+        "src/material/tooltip/tooltip.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "aa963d9150835e5dc6301c23385f7b312dbe23b8b11a75050da8763397926c3b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The overlay can disable backdrop motion independently and can request motion explicitly in a scope with a global no-motion setting. The packed native fixture observes both immediate and deferred cleanup and the final transition completion with the explicit and inherited options.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/per-overlay-animations"
+        }
+      }
+    }
+  ],
+  "verified_extra_surface": null,
+  "release_admission": false,
+  "g11_claim": "not-passed",
+  "previous_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+    "sha256": "ec1318d8ada717a1eb8cf871ddccffc1ec8e47df57f2bc92564a815d4adce4d9",
+    "bytes": 53342
+  },
+  "focused_native_scope": {
+    "scheduler_and_observer_cases": 4,
+    "native_contracts": 11,
+    "same_run_admission_granted": false
+  }
+}

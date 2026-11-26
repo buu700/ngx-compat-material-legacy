@@ -26963,7 +26963,7 @@
         "src/cdk/overlay/overlay-directives.spec.ts",
         "src/cdk/overlay/overlay-directives.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -27057,12 +27057,17 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/overlay): Reduce dependency on NgZone (#28332)",
       "final_disposition": "inherited",
-      "reason": "The patch replaces the overlay wait for NgZone stability with afterNextRender. The package does not define OverlayRef. The owned menu still treats the peer position change as outside the zone. The render hook was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The current peer applies the first position only after the attached content has rendered. The packed native fixture changes the real attached portal width before rendering and observes the updated bounding geometry through its public position strategy. Both scheduling modes avoid early calculations.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/overlay/overlay-ref.ts"
+        "src/cdk/overlay/overlay-ref.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "tools/public_api_guard/cdk/overlay.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -27076,10 +27081,30 @@
           "overlay"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-overlay-lifecycle-current-v2",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "f57b32c8e484ef8c32ab180f70a8106c0e68e1f3e6038fd74ffe159f5dd8533c",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "f57b32c8e484ef8c32ab180f70a8106c0e68e1f3e6038fd74ffe159f5dd8533c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current peer applies the first position only after the attached content has rendered. The packed native fixture changes the real attached portal width before rendering and observes the updated bounding geometry through its public position strategy. Both scheduling modes avoid early calculations.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/deferred-positioning"
+        }
+      }
     },
     {
       "sha": "b13818a1071b22a7905214a55e7b7744874bef03",
@@ -27115,12 +27140,12 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): Remove use of zone onStable to detach content (#28740)",
       "final_disposition": "inherited",
-      "reason": "The patch detaches overlay content after the next render instead of waiting for NgZone stability. The package does not define OverlayRef. The render subscription was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The current peer handles an Overlay created and attached from an Angular effect. Toggling the effect detaches the portal and removes the now-empty host and the panel class through render cleanup. The case runs both with and without Zone.js or ResizeObserver.",
       "read_note_disposition": "not-owned",
       "files": [
         "src/cdk/overlay/overlay-ref.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -27134,10 +27159,30 @@
           "overlay"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-overlay-lifecycle-current-v2",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "7aec50e3ac2dcedb4294637faf8d357bc2f1f12bf884486bfcecea984ae6b505",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "7aec50e3ac2dcedb4294637faf8d357bc2f1f12bf884486bfcecea984ae6b505",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current peer handles an Overlay created and attached from an Angular effect. Toggling the effect detaches the portal and removes the now-empty host and the panel class through render cleanup. The case runs both with and without Zone.js or ResizeObserver.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/effect-attachment-empty-detach"
+        }
+      }
     },
     {
       "sha": "da980a80b8775dac782eae0df468de4157550ca6",
@@ -42664,7 +42709,7 @@
       "files": [
         "src/cdk/overlay/overlay-directives.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48122,7 +48167,7 @@
       "files": [
         "src/cdk/overlay/overlay-ref.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48608,7 +48653,7 @@
         "src/cdk/overlay/BUILD.bazel",
         "src/cdk/overlay/overlay.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -49082,7 +49127,7 @@
         "src/cdk/overlay/overlay-directives.ts",
         "tools/public_api_guard/cdk/overlay.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -54385,7 +54430,7 @@
         "src/cdk/overlay/backdrop-ref.ts",
         "src/cdk/overlay/overlay-ref.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -59954,12 +59999,27 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/overlay): add config option for disabling animations",
       "final_disposition": "inherited",
-      "reason": "The patch adds disableAnimations to the CDK overlay config and passes it from autocomplete, dialog, menu, snack-bar, and tooltip. This package does not define OverlayConfig. Owned overlays do not set that option. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The overlay can disable backdrop motion independently and can request motion explicitly in a scope with a global no-motion setting. The packed native fixture observes both immediate and deferred cleanup and the final transition completion with the explicit and inherited options.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/overlay/overlay-config.ts"
+        "goldens/cdk/dialog/index.api.md",
+        "goldens/cdk/overlay/index.api.md",
+        "src/cdk/dialog/dialog-config.ts",
+        "src/cdk/dialog/dialog.ts",
+        "src/cdk/overlay/overlay-config.ts",
+        "src/cdk/overlay/overlay.ts",
+        "src/material/autocomplete/autocomplete-trigger.ts",
+        "src/material/bottom-sheet/bottom-sheet.ts",
+        "src/material/core/private/ripple-loader.ts",
+        "src/material/datepicker/datepicker-base.ts",
+        "src/material/dialog/dialog-container.ts",
+        "src/material/dialog/dialog.ts",
+        "src/material/menu/menu-trigger.ts",
+        "src/material/snack-bar/snack-bar.ts",
+        "src/material/timepicker/timepicker.ts",
+        "src/material/tooltip/tooltip.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -59973,10 +60033,30 @@
           "overlay"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-overlay-lifecycle-current-v2",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "aa963d9150835e5dc6301c23385f7b312dbe23b8b11a75050da8763397926c3b",
+      "individual_proof": {
+        "proof_kind": "main-overlay-lifecycle-native",
+        "diff_sha256": "aa963d9150835e5dc6301c23385f7b312dbe23b8b11a75050da8763397926c3b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The overlay can disable backdrop motion independently and can request motion explicitly in a scope with a global no-motion setting. The packed native fixture observes both immediate and deferred cleanup and the final transition completion with the explicit and inherited options.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/overlay.mjs",
+          "sha256": "9e47ccf4b5dee04efcc4acafe4aa287f5a26392ce39b7ccbd29b1ad1054518c0"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-lifecycle-native/per-overlay-animations"
+        }
+      }
     },
     {
       "sha": "cb3b0a87a7528aa2f3525f951a021398821df970",
@@ -60100,7 +60180,7 @@
         "src/cdk/overlay/overlay-ref.ts",
         "src/cdk/overlay/overlay.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -199537,7 +199617,7 @@
         "src/cdk/overlay/overlay.ts"
       ],
       "diff_sha256": "03a53383b44cfd073c9cdf711ee85f7807d7177df1067711ebc27d4ace476039",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",

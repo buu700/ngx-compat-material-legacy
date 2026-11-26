@@ -18,8 +18,8 @@ const selfPath = 'scripts/upstream-overlay-lifecycle-evidence.mjs';
 const selfBytes = readFileSync(new URL(import.meta.url));
 const producer = 'scripts/overlay-lifecycle-native-run.mjs';
 const fixture = 'testing/overlay-inherited/lifecycle-consumer.mjs';
-const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json';
-const reviewDigest = 'ec1318d8ada717a1eb8cf871ddccffc1ec8e47df57f2bc92564a815d4adce4d9';
+const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json';
+const reviewDigest = '5d7d6bbc271d3f993dd9d3d917d475cd38e523893d75202999b56126081a2b83';
 const graphDigest = 'f92452edc52b2f000780e96898d3e99d89a1181be685dadc894a204a9c9f7b38';
 const pageDigest = '90616d3cbef67ea9200e124ac3355fa0c0f166f0d8cc9f2fa646889de7c3dfe5';
 const kind = 'main-overlay-lifecycle-native';
@@ -33,6 +33,9 @@ const subjectCases = new Map([
   ['5a6b94db577ba2580c18d43e6a3a8cf2a894a3a1', 'imperative-attachment'],
   ['af71c3114a48d83d336df12f7750ed07cae0c3a6', 'overlay-identity'],
   ['67a5031db78e1e6e6e683b864a49e47c38ab81bd', 'popover-without-body'],
+  ['7ec1e48ccc40b4075d607f8b0e54fc31a27bd601', 'deferred-positioning'],
+  ['108cce33bfb331fcdce18527480b3a89f5f81a28', 'effect-attachment-empty-detach'],
+  ['1ffe70646eb585e3f0ce0b69919db25b9f2e85eb', 'per-overlay-animations'],
 ]);
 const packedInputs = [
   'package/fesm2022/ngx-compat-material-legacy-legacy-core.mjs',

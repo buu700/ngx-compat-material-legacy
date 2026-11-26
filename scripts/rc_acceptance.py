@@ -442,6 +442,9 @@ OVERLAY_LIFECYCLE_SHAS = frozenset({
     "5a6b94db577ba2580c18d43e6a3a8cf2a894a3a1",
     "af71c3114a48d83d336df12f7750ed07cae0c3a6",
     "67a5031db78e1e6e6e683b864a49e47c38ab81bd",
+    "7ec1e48ccc40b4075d607f8b0e54fc31a27bd601",
+    "108cce33bfb331fcdce18527480b3a89f5f81a28",
+    "1ffe70646eb585e3f0ce0b69919db25b9f2e85eb",
 })
 
 
@@ -558,7 +561,7 @@ def validate_overlay_lifecycle_outputs(snapshot, root, run_path, run, report, bi
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Overlay lifecycle", stage="overlay-lifecycle", proof_kind="main-overlay-lifecycle-native",
         subject_shas=OVERLAY_LIFECYCLE_SHAS, checker="scripts/upstream-overlay-lifecycle-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v1.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
         staged_count=7, case_passed=lambda case: case.get("passed") is True,
     )
 
