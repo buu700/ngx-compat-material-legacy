@@ -176444,18 +176444,61 @@
         "src/cdk/overlay/scroll/reposition-scroll-strategy.ts"
       ],
       "diff_sha256": "000bc3f7be3c5a82dc368ae637b477e54fc503b413b2764bcb22edf46ab243f6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4fe24b12b49289c92c94117e9d6b45a7c38305ee.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-initialization-boundaries-source-v1.json",
+      "batch_id": "main-current-overlay-initialization-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/dispatchers/base-overlay-dispatcher.ts changes `protected _isAttached: boolean;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The current CDK owns explicit initialization for overlay dispatcher listeners, refs and scroll and position strategies. Its required template-assigned fields and named inputs remain available to legacy Select. The owned Dialog, Tooltip and Autocomplete integrations continue to construct their overlays through the public options and services. Same-run overlay fixtures cover default values, lifecycle cancellation and positioning.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.mjs",
+            "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b",
+            "bytes": 91804
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json",
+            "sha256": "5d7d6bbc271d3f993dd9d3d917d475cd38e523893d75202999b56126081a2b83",
+            "bytes": 93691
+          }
+        ],
+        "diff_sha256": "bf73963398459888abe449fce35583ed380573af4146b77aedff953eedcddbb2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK owns explicit initialization for overlay dispatcher listeners, refs and scroll and position strategies. Its required template-assigned fields and named inputs remain available to legacy Select. The owned Dialog, Tooltip and Autocomplete integrations continue to construct their overlays through the public options and services. Same-run overlay fixtures cover default values, lifecycle cancellation and positioning."
       }
     },
     {
