@@ -14,23 +14,6 @@
     "sha256": "426049468e66f0dfff46784009bade4112b5c28f9b1661e122d3cae425915277"
   },
   "prior_ledger_diff_sha256": "6bd37913b9947d80ca0f406f62eba10c3dcc6a4bc41cd94a9489eb625939cea2",
-  "current_source_members": [
-    {
-      "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
-      "bytes": 16475,
-      "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374"
-    },
-    {
-      "path": "scripts/sort-focused-disable-release-exception.mjs",
-      "bytes": 4754,
-      "sha256": "eb3e1f4a4509cca63d4a391786ad5d61132c2ab447dedd2f51bc06232f014c47"
-    },
-    {
-      "path": "tests/sort-focused-disable-release-exception.test.mjs",
-      "bytes": 4976,
-      "sha256": "6e01f170aaf7c51f77f33ca525b03018b2a694ace9a57fee2e3844db8c4ae7b5"
-    }
-  ],
   "release_exception": {
     "path": "compatibility/rc/sort-focused-disable-main-rc0-exception.json",
     "bytes": 1339,
@@ -143,5 +126,86 @@
     ]
   },
   "coordinator_admitted": false,
-  "g11_claim": "not-passed"
+  "g11_claim": "not-passed",
+  "individual_proof": {
+    "proof_kind": "main-sort-focused-disable-native",
+    "review_depth": "individual-semantic",
+    "affected_branches": [
+      "main"
+    ],
+    "diff_sha256": "d39a7f575fe4b7bd5a6d59278dc372751c32b047699b3e66becdce81088ead62",
+    "decision": "Material supplies the original deferred Sort header signal write. With the tested Material 22.1.7 and 22.3.0 peers in Zone.js, disabling the focused header still reports NG0600 in both the packed legacy table and the plain Material control. The zoneless, focus-transfer, disable, re-enable and cleanup controls passed. The maintainer-approved main RC0 exception is limited to those two Zone.js observations.",
+    "reachable_behavior": {
+      "kind": "executed-delegation",
+      "id": "sort-focused-disable/46e189569ed30b63ae8817ff4390bb1274a5a8b9"
+    },
+    "release_exception": {
+      "id": "main-rc0-sort-focused-disable",
+      "path": "compatibility/rc/sort-focused-disable-main-rc0-exception.json",
+      "bytes": 1339,
+      "sha256": "b7bda448408e57283a93f808817df8c6016527ff5e82c7e854587025bc25f7c3"
+    }
+  },
+  "reviewed_sources": [
+    {
+      "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+      "bytes": 16475,
+      "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374"
+    },
+    {
+      "path": "scripts/sort-focused-disable-release-exception.mjs",
+      "bytes": 4754,
+      "sha256": "eb3e1f4a4509cca63d4a391786ad5d61132c2ab447dedd2f51bc06232f014c47"
+    },
+    {
+      "path": "tests/sort-focused-disable-release-exception.test.mjs",
+      "bytes": 4976,
+      "sha256": "6e01f170aaf7c51f77f33ca525b03018b2a694ace9a57fee2e3844db8c4ae7b5"
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/sort-focused-disable-main-rc0-exception.json",
+      "sha256": "b7bda448408e57283a93f808817df8c6016527ff5e82c7e854587025bc25f7c3",
+      "bytes": 1339
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/chromium-debug-endpoint.mjs",
+      "sha256": "7febf1ef79e18b76f2f64073960b5a6bd92fd3f6291101ccc50744321bca8e7c",
+      "bytes": 1799
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/sort-focused-disable-native-run.mjs",
+      "sha256": "d8729d631d1b9e1ab235647c4a079778431ee427eabd5dd370a5e9ace94b7161",
+      "bytes": 11852
+    },
+    {
+      "path": "scripts/upstream-packed-run-evidence.mjs",
+      "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+      "bytes": 9092
+    },
+    {
+      "path": "testing/sort-focused-disable/consumer.mjs",
+      "sha256": "88e70f81aebc17cd7f8f240fe8bcb9962d6664a02c5da047b8963882153bb070",
+      "bytes": 7428
+    }
+  ]
 }

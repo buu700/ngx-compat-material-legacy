@@ -38,6 +38,7 @@ import {reviewMetadataComplete,individualReviewScopeOk} from './upstream-individ
 import {requiresArtifactBehavior,validateArtifactBehavior} from './upstream-artifact-behavior-evidence.mjs';
 import {validateInheritedExecution} from './upstream-inherited-execution-evidence.mjs';
 import {datepickerOutputRecords} from './datepicker-inherited-live-evidence.mjs';
+import {sortFocusedDisableOutputRecords} from './upstream-sort-focused-disable-evidence.mjs';
 import {overlayOutputRecords} from './upstream-overlay-inherited-evidence.mjs';
 import {overlayStructureOutputs} from './upstream-overlay-structure-evidence.mjs';
 import {overlayLifecycleOutputs} from './upstream-overlay-lifecycle-evidence.mjs';
@@ -811,6 +812,7 @@ function writeAcceptance(request) {
   const overlayRows = [...report.inherited_execution_evidence, ...report.artifact_behavior_evidence];
   const liveOutputs = [
     ...datepickerOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...sortFocusedDisableOutputRecords(report.inherited_execution_evidence, request.runId, request.invocation),
     ...overlayOutputRecords(overlayRows, request.runId, request.invocation),
     ...overlayStructureOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...overlayLifecycleOutputs(report.inherited_execution_evidence, request.runId, request.invocation),

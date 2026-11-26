@@ -79,6 +79,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "individual-retained-historical-test-scope",
   "individual-source-scope",
   "main-datepicker-inherited-native",
+  "main-sort-focused-disable-native",
   "main-overlay-inherited-native",
   "main-overlay-structural-native",
   "main-portal-lifecycle-native",

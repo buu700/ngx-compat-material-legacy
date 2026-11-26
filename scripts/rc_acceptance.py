@@ -527,6 +527,20 @@ def validate_overlay_structure_outputs(snapshot, root, run_path, run, report, bi
     )
 
 
+def validate_sort_focused_disable_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Sort focused disable", stage="sort-focused-disable", proof_kind="main-sort-focused-disable-native",
+        subject_shas={"46e189569ed30b63ae8817ff4390bb1274a5a8b9"},
+        checker="scripts/upstream-sort-focused-disable-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json",
+        staged_count=5, case_passed=lambda case: (
+            case.get("passed") is True and
+            (case.get("release_exception") or {}).get("id") == "main-rc0-sort-focused-disable"
+        ),
+    )
+
+
 def validate_overlay_lifecycle_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
     return _validate_inherited_browser_outputs(
         snapshot, root, run_path, run, report, binding, invocation, library,
@@ -1101,6 +1115,8 @@ def evaluate_run(
                         "datepicker: wrong report identity")
                 captured = validate_datepicker_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured)
+                captured = validate_sort_focused_disable_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_table_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_overlay_live_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])

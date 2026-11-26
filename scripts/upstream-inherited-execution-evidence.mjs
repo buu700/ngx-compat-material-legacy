@@ -31,6 +31,7 @@ import {tableStickyRequirements, validateTableStickyInherited} from './upstream-
 import {peerInteractiveStyleRequirements, validatePeerInteractiveStyleInherited} from './upstream-peer-interactive-style-evidence.mjs';
 import {windowSsrRequirements, validateWindowSsr} from './upstream-window-ssr-evidence.mjs';
 import {datepickerInheritedRequirements, validateDatepickerInherited} from './upstream-datepicker-inherited-evidence.mjs';
+import {sortFocusedDisableRequirements, validateSortFocusedDisable} from './upstream-sort-focused-disable-evidence.mjs';
 
 // Independently authenticated minimum-peer bytes, rather than a ledger-selected
 // digest. Other registered native validators already pin and rehash their peers.
@@ -56,6 +57,7 @@ export function validateInheritedExecution({root, entry, proof, request, line}) 
       return result;
     }
     if (datepickerInheritedRequirements(entry?.sha, line)) return validateDatepickerInherited({root, entry, proof, request, line});
+    if (sortFocusedDisableRequirements(entry?.sha, line)) return validateSortFocusedDisable({root, entry, proof, request, line});
     if (overlayInheritedRequirements(entry?.sha, line)) return validateOverlayInherited({root, entry, proof, request, line});
     if (overlayStructureRequirements(entry?.sha, line)) return validateOverlayStructureInherited({root, entry, proof, request, line});
     if (overlayLifecycleRequirements(entry?.sha, line)) return validateOverlayLifecycleInherited({root, entry, proof, request, line});
