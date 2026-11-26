@@ -601,6 +601,8 @@ class CurrentSassToolReferences:
                 sha256='36bf63ad164a960cd579948afae51c9896fd68bf93b6626296db288836e0d05e', bytes=1567)
             current_ripple_tabs_and_form_field_geometry_ref = dict(path='compatibility/rc/main-current-ripple-tabs-and-form-field-geometry-ledger-source-v1.json',
                 sha256='1352e8610a876af20adc788e87b76ee041fcb72b5644b7c7461be922226846fc', bytes=1591)
+            current_components_and_theme_boundaries_ref = dict(path='compatibility/rc/main-current-components-and-theme-boundaries-ledger-source-v1.json',
+                sha256='79242a45d33372f36f8319c635ff7fe98ffdc7ce5ce13853565817671b1b608c', bytes=1594)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1549,6 +1551,7 @@ class CurrentSassToolReferences:
                 (current_owned_lifecycle_and_attributes_ref,'main current retained component lifecycle and attributes source review',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_tab_and_menu_lifecycle_ref,'main current retained Tabs and Menu lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_ripple_tabs_and_form_field_geometry_ref,'main-current-ripple-tabs-and-form-field-geometry-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_components_and_theme_boundaries_ref,'main-current-components-and-theme-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1560,6 +1563,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json',
