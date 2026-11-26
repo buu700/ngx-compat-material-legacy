@@ -548,6 +548,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'e6be210a0fe76b8259128e0d05fc931428fcb162b3906c823834deff5b1563a0',bytes:1564};
   const currentSassTokenMigrationRef={path:'compatibility/rc/main-current-sass-token-migration-ledger-source-v1.json',
    sha256:'5ba344507b614e57e5dd0de513fde130f0df85fff542326a646f78e5b44f6658',bytes:1550};
+  const currentSortFocusRadioRef={path:'compatibility/rc/main-current-sort-focus-and-radio-source-v1.json',
+   sha256:'3e2ea5ccf43405b39cab03041277c071446c01e42efaa014d467b555e0fa0e7b',bytes:8599};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1496,6 +1498,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentInitializationAndDialogRef,'main-current-initialization-and-dialog-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentCompanionAndOwnedThemeRef,'main-current-companion-and-owned-theme-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentSassTokenMigrationRef,'main-current-sass-token-migration-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentSortFocusRadioRef,'main current packed Sort focus and frozen Radio sources',[['scripts/peer-interactive-style-native-run.mjs','testing/peer-interactive-styles/consumer.ts','testing/peer-interactive-styles/contracts.mjs','testing/peer-interactive-styles/observe.mjs','testing/peer-interactive-styles/theme.scss'],['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json'],['compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-peer-interactive-style-evidence.mjs','testing/peer-interactive-styles/contracts.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v18.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1508,6 +1511,9 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json',
+   'compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v18.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-initialization-and-dialog-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json',
