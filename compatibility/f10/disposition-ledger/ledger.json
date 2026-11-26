@@ -60380,48 +60380,139 @@
       "sha": "7840cd3a779b6e7388971e279bd60de2bcb1e89b",
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): provide standalone-friendly APIs for date adapters (#28349)",
-      "final_disposition": "inherited",
-      "reason": "The patch adds provideNativeDateAdapter and related provider functions on the peer date module. This package re-exports NativeDateModule/MatNativeDateModule from @angular/material/core and does not redefine those providers. Inherited via installed peer @angular/material@22.1.7 (floor ^22.1.7); SHA ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "do-not-adopt",
+      "reason": "The original adds current native and third-party date adapter provider functions and converts peer examples. The package owns the Material 16 native adapter constructor and its documented NgModule provider routes. Date-fns, Luxon and Moment are separate peer packages. Importing the modern native provider would replace the owned instance and locale behavior.",
+      "read_note_disposition": "owned-retained",
       "files": [
+        "src/components-examples/material/datepicker/date-range-picker-comparison/date-range-picker-comparison-example.ts",
+        "src/components-examples/material/datepicker/date-range-picker-forms/date-range-picker-forms-example.ts",
+        "src/components-examples/material/datepicker/date-range-picker-overview/date-range-picker-overview-example.ts",
+        "src/components-examples/material/datepicker/date-range-picker-selection-strategy/date-range-picker-selection-strategy-example.ts",
+        "src/components-examples/material/datepicker/datepicker-actions/datepicker-actions-example.ts",
+        "src/components-examples/material/datepicker/datepicker-api/datepicker-api-example.ts",
+        "src/components-examples/material/datepicker/datepicker-color/datepicker-color-example.ts",
+        "src/components-examples/material/datepicker/datepicker-custom-header/datepicker-custom-header-example.ts",
+        "src/components-examples/material/datepicker/datepicker-custom-icon/datepicker-custom-icon-example.ts",
+        "src/components-examples/material/datepicker/datepicker-date-class/datepicker-date-class-example.ts",
+        "src/components-examples/material/datepicker/datepicker-disabled/datepicker-disabled-example.ts",
+        "src/components-examples/material/datepicker/datepicker-events/datepicker-events-example.ts",
+        "src/components-examples/material/datepicker/datepicker-filter/datepicker-filter-example.ts",
+        "src/components-examples/material/datepicker/datepicker-formats/datepicker-formats-example.ts",
+        "src/components-examples/material/datepicker/datepicker-harness/datepicker-harness-example.ts",
+        "src/components-examples/material/datepicker/datepicker-inline-calendar/datepicker-inline-calendar-example.ts",
+        "src/components-examples/material/datepicker/datepicker-locale/datepicker-locale-example.ts",
+        "src/components-examples/material/datepicker/datepicker-min-max/datepicker-min-max-example.ts",
+        "src/components-examples/material/datepicker/datepicker-moment/datepicker-moment-example.ts",
+        "src/components-examples/material/datepicker/datepicker-overview/datepicker-overview-example.ts",
+        "src/components-examples/material/datepicker/datepicker-start-view/datepicker-start-view-example.ts",
+        "src/components-examples/material/datepicker/datepicker-touch/datepicker-touch-example.ts",
+        "src/components-examples/material/datepicker/datepicker-value/datepicker-value-example.ts",
+        "src/components-examples/material/datepicker/datepicker-views-selection/datepicker-views-selection-example.ts",
+        "src/components-examples/material/expansion/expansion-expand-collapse-all/expansion-expand-collapse-all-example.ts",
+        "src/components-examples/material/expansion/expansion-steps/expansion-steps-example.ts",
+        "src/dev-app/datepicker/datepicker-demo.ts",
+        "src/dev-app/main.ts",
+        "src/material-date-fns-adapter/adapter/index.ts",
+        "src/material-luxon-adapter/adapter/index.ts",
+        "src/material-moment-adapter/adapter/index.ts",
+        "src/material-moment-adapter/adapter/moment-date-adapter.ts",
         "src/material/core/datetime/index.ts",
-        "src/material/datepicker/datepicker-errors.ts"
+        "src/material/datepicker/datepicker-errors.ts",
+        "src/material/datepicker/datepicker.md",
+        "src/universal-app/kitchen-sink/kitchen-sink.ts",
+        "tools/public_api_guard/material/core.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json",
+      "batch_id": "main-current-native-date-and-document-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/material",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "scripts/native-date-packed-fixture.mjs",
+            "sha256": "97eef880aeb815b95b59257c36494daee7eb72a4ddf7feb17ac0cd55f099e382",
+            "bytes": 5186
+          }
+        ],
+        "diff_sha256": "9c9f48138c877deb05f582b10401688604a4c9cbe76994e938efd3ab2afeb426",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds current native and third-party date adapter provider functions and converts peer examples. The package owns the Material 16 native adapter constructor and its documented NgModule provider routes. Date-fns, Luxon and Moment are separate peer packages. Importing the modern native provider would replace the owned instance and locale behavior."
       }
     },
     {
       "sha": "21737ad394a404881193ad89edfe29fe3ec8235e",
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): use provide functions in providers for date adapters (#28363)",
-      "final_disposition": "inherited",
-      "reason": "The patch switches peer date-module providers to provideNativeDateAdapter calls. This package re-exports the peer date modules and does not redefine those provider lists. Inherited via installed peer @angular/material@22.1.7 (floor ^22.1.7); SHA ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream date modules delegate to their new provider functions. LegacyNativeDateModule provides only the historical adapter, while MatLegacyNativeDateModule also provides public default formats. Those scopes and consumer format overrides are checked in the packed native date fixture. The package owns no third-party date module.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/core/datetime/index.ts",
-        "src/material-moment-adapter/adapter/index.ts"
+        "src/material-date-fns-adapter/adapter/index.ts",
+        "src/material-luxon-adapter/adapter/index.ts",
+        "src/material-moment-adapter/adapter/index.ts",
+        "src/material/core/datetime/index.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json",
+      "batch_id": "main-current-native-date-and-document-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/material",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "scripts/native-date-packed-fixture.mjs",
+            "sha256": "97eef880aeb815b95b59257c36494daee7eb72a4ddf7feb17ac0cd55f099e382",
+            "bytes": 5186
+          }
+        ],
+        "diff_sha256": "26949d27a36b177c7aba14792164426e40295265397cebc72e0d23c9984c296c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream date modules delegate to their new provider functions. LegacyNativeDateModule provides only the historical adapter, while MatLegacyNativeDateModule also provides public default formats. Those scopes and consumer format overrides are checked in the packed native date fixture. The package owns no third-party date module."
       }
     },
     {
@@ -138282,18 +138373,46 @@
         "tools/public_api_guard/material/core.md"
       ],
       "diff_sha256": "7e74bb4afae7cfd22d6e673b1fc5158bb2c642d161592dd7e91bd89106a24250",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/625082c649e2e8fe8d5a80b2dd15af8f599e09c1.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json",
+      "batch_id": "main-current-native-date-and-document-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material-date-fns-adapter/adapter/date-fns-adapter.spec.ts changes `it('should add milliseconds to a date', () => {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original replaces the newer milliseconds helper with a seconds helper in the peer DateAdapter and concrete adapters. The owned legacy native adapter preserves its Material 16 operations and lacks either extension. The Datepicker bridge uses date operations on the public base and the package does not publish a Timepicker adapter surface.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          }
+        ],
+        "diff_sha256": "39aaed3aaa917e41437e96dea2d5d871696000039e92f49fc00fd024971d3166",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original replaces the newer milliseconds helper with a seconds helper in the peer DateAdapter and concrete adapters. The owned legacy native adapter preserves its Material 16 operations and lacks either extension. The Datepicker bridge uses date operations on the public base and the package does not publish a Timepicker adapter surface."
       }
     },
     {
@@ -151120,18 +151239,51 @@
         "src/material/sidenav/drawer.ts"
       ],
       "diff_sha256": "dca9f7d8ffb42528129e0b4d2cedd205581ce9d611283751be7c6b33fd28be0b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/a6a385c887c994563af5ae7600c928ae0cae6718.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-native-date-and-document-source-v1.json",
+      "batch_id": "main-current-native-date-and-document-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/focus-monitor/focus-monitor.ts changes `protected _document? = inject(DOCUMENT, {optional: true});`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "Modern CDK uses a required injected document in focus, dialog, viewport and autosize code. Legacy Dialog still accepts its historical optionally supplied constructor document and has explicit provider and SSR handling. Legacy Tooltip takes the injected document through its established constructor. Public viewport and autosize services keep the current dependency implementation, and the package owns only companion Drawer styling.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sidenav/_sidenav-theme.scss",
+            "sha256": "1fe76bf969a400b9cd6f5be7e58e1bf997f496a8d5beaa755882b9a6340e58f8",
+            "bytes": 2081
+          }
+        ],
+        "diff_sha256": "aac58ff057168ee0a304db718974859cb419864c2da5913c794f422414d34b81",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern CDK uses a required injected document in focus, dialog, viewport and autosize code. Legacy Dialog still accepts its historical optionally supplied constructor document and has explicit provider and SSR handling. Legacy Tooltip takes the injected document through its established constructor. Public viewport and autosize services keep the current dependency implementation, and the package owns only companion Drawer styling."
       }
     },
     {
