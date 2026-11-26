@@ -5,7 +5,7 @@ import {BrowserModule} from '@angular/platform-browser';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {DateAdapter} from '@angular/material/core';
-import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerIntl, MatDatepickerModule, MatDateRangePicker} from '@angular/material/datepicker';
+import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerIntl, MatDatepickerModule, MatDateRangeInput, MatDateRangePicker} from '@angular/material/datepicker';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatLegacyNativeDateModule, LegacyNativeDateAdapter} from '@ngx-compat/material-legacy/legacy-core';
 import {MatLegacyFormFieldModule} from '@ngx-compat/material-legacy/legacy-form-field';
@@ -18,8 +18,8 @@ class Capture implements ErrorHandler {handleError(e:unknown){errors.push(String
 <mat-calendar id="default-calendar" [startAt]="start"></mat-calendar>
 <mat-date-range-input [rangePicker]="rangePicker" [dateFilter]="inputFilter"
     [comparisonStart]="comparisonStart" [comparisonEnd]="comparisonEnd">
-  <input matStartDate [formControl]="rangeStart" aria-label="Start">
-  <input matEndDate [formControl]="rangeEnd" aria-label="End">
+  <input matStartDate [formControl]="rangeStart" aria-label="Start" placeholder="Start date">
+  <input matEndDate [formControl]="rangeEnd" aria-label="End" placeholder="End date">
 </mat-date-range-input>
 <mat-date-range-picker #rangePicker [startAt]="start"></mat-date-range-picker>
 <mat-datepicker-toggle id="aria-range-toggle" [for]="rangePicker"></mat-datepicker-toggle>
@@ -31,6 +31,7 @@ class Lab {
  rangeStart=new FormControl<Date|null>(new Date(2024,1,15)); rangeEnd=new FormControl<Date|null>(new Date(2024,1,16));
  @ViewChild(MatDatepicker) picker!:MatDatepicker<Date>; control=new FormControl<Date|null>(new Date(2024,1,15));
  @ViewChild(MatCalendar) calendar!:MatCalendar<Date>;
+ @ViewChild(MatDateRangeInput) rangeInput!: MatDateRangeInput<Date>;
  @ViewChild(MatDateRangePicker) ariaRangePicker!: MatDateRangePicker<Date>;
  comparisonStart = new Date(2024, 1, 9);
  comparisonEnd = new Date(2024, 1, 12);

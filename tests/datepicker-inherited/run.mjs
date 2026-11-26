@@ -74,6 +74,7 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  assert.ok(bootstrap.ready, 'Datepicker bootstrap did not finish: ' + JSON.stringify(bootstrap));
  const accessibility = await evaluate(`(${observeDatepickerAccessibility.toString()})()`);
  const headerLabels = await evaluate(`(${observeDatepickerHeaderLabels.toString()})()`);
+ const rangeInputPresentation = await evaluate(`(${observeRangeInputPresentation.toString()})()`);
  const rows=await evaluate(`(async()=>{if(document.getElementById('bootstrap-error'))throw Error(document.getElementById('bootstrap-error').textContent);const x=window.lab, output={nonce:window.fixtureNonce,adapter:window.adapterOwned,classes:{},filters:{},navigation:{},picker:{}};const first=()=>document.querySelector('lab-root > mat-calendar');const cells=()=>Array.from(first().querySelectorAll('.mat-calendar-body-cell'));const firstCell=()=>cells()[0];const marks=()=>['mark-a','mark-b','mark-c'].map(c=>firstCell().classList.contains(c));const buttons=()=>({prev:first().querySelector('.mat-calendar-previous-button'),next:first().querySelector('.mat-calendar-next-button')});const state=(b)=>({year:x.calendar.activeDate.getFullYear(),month:x.calendar.activeDate.getMonth(),day:x.calendar.activeDate.getDate(),aria:b.getAttribute('aria-disabled'),nativeDisabled:b.disabled,focused:document.activeElement===b});
  output.early=await x.early();output.defaultFilter={count:document.querySelectorAll('#default-calendar .mat-calendar-body-cell').length,disabled:document.querySelectorAll('#default-calendar .mat-calendar-body-cell.mat-calendar-body-disabled').length};
  for(const view of ['month','year','multi-year']){x.calendar.currentView=view;x.update();output.classes[view]={};for(const [name,v] of [['string','mark-a mark-b'],['array',['mark-a','mark-b']],['set',new Set(['mark-a','mark-b'])],['object',{'mark-a':true,'mark-b':false}]]){x.setClass(v);const initial=marks();const baseClass=firstCell().classList.contains('mat-calendar-body-cell');x.setClass('mark-c');output.classes[view][name]={initial,replacement:marks(),baseClass};}}
@@ -97,6 +98,7 @@ const root=out,pkg=join(root,'package');cpSync(packageRoot,pkg,{recursive:true,f
  rows.faults=await evaluate(`(async()=>{const x=window.lab,first=document.querySelector('lab-root > mat-calendar');x.setClass('wrong-class');const cell=first.querySelector('.mat-calendar-body-cell');const classes={initial:['mark-a','mark-b','mark-c'].map(c=>cell.classList.contains(c)),baseClass:cell.classList.contains('mat-calendar-body-cell')};const earlyFocus=await x.early('focus'),earlyToday=await x.early('today');x.calendar.activeDate=new Date(2024,0,15);x.update();const prev=window.nav.buttons().prev;prev.focus();prev.blur();const navigation=window.nav.state(prev);x.setFilter('function');x.inputFilter=()=>true;x.update();const filters={single:x.control.valid,rangeStart:x.rangeStart.valid,rangeEnd:x.rangeEnd.valid};return {classes,earlyFocus,earlyToday,navigation,filters}})()`);
  rows.accessibility = accessibility;
  rows.headerLabels = headerLabels;
+ rows.rangeInputPresentation = rangeInputPresentation;
  rows.touchStyles=await observeTouchStyles({evaluate,send});
  rows.typeNegatives=typeNegatives;rows.cleanup=await evaluate(`(async()=>{window.lab.app.components[0].destroy();await new Promise(r=>setTimeout(r,100));return {rootPresent:!!document.querySelector('lab-root'),overlayCalendars:document.querySelectorAll('.cdk-overlay-container mat-calendar').length,errors:[...window.errors]}})()`);
  return {browser,rows};},{debugPort:0,requireAnnouncedEndpoint:true});
@@ -185,6 +187,51 @@ async function observeDatepickerHeaderLabels() {
   const disabledTooltip = {label:control.getAttribute('aria-label'), visible:Boolean(surface(month.previous))};
   tooltip.disabled = previousDisabled;
   return {month,nextMonth,changedLocale,year,multipleYears,tooltips,controls:{staleYear,disabledTooltip}};
+}
+
+async function observeRangeInputPresentation() {
+  const lab = window.lab;
+  const host = document.querySelector('lab-root > mat-date-range-input');
+  const inputs = [...host.querySelectorAll('input')];
+  const mirrors = [...host.querySelectorAll('.mat-date-range-input-mirror')];
+  const controls = [lab.rangeStart, lab.rangeEnd];
+  const snapshot = () => ({
+    empty:lab.rangeInput.empty,
+    native:inputs.map(input => input.value),
+    mirrors:mirrors.map(mirror => mirror.textContent),
+    parsed:controls.map(control => control.value?.getTime() ?? null),
+    parseErrors:controls.map(control => control.hasError('matDatepickerParse')),
+  });
+  const settle = async () => {
+    lab.update();
+    await lab.app.whenStable();
+    lab.app.tick();
+  };
+  const write = (input, value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  const retained = controls.map(control => control.value);
+  await settle();
+  const initial = snapshot();
+  lab.zone.run(() => controls.forEach(control => control.setValue(null)));
+  await settle();
+  const cleared = snapshot();
+
+  lab.zone.run(() => {
+    write(inputs[0], 'invalid start');
+    write(inputs[1], 'invalid end');
+  });
+  await settle();
+  const unparsed = snapshot();
+  const originalMirror = mirrors[1].textContent;
+  mirrors[1].textContent = cleared.mirrors[1];
+  const staleMirror = snapshot();
+  mirrors[1].textContent = originalMirror;
+
+  lab.zone.run(() => controls.forEach((control, index) => control.setValue(retained[index])));
+  await settle();
+  return {initial,cleared,unparsed,restored:snapshot(),staleMirror};
 }
 
 async function observeDatepickerAccessibility() {
