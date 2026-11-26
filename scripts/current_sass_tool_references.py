@@ -683,6 +683,8 @@ class CurrentSassToolReferences:
                 sha256='3ce7824080246d8eaa96383675e9668b8d6734fbcfb91f8c58f64aefc9854a68', bytes=1556)
             current_datepicker_header_labels_ref = dict(path='compatibility/rc/main-current-datepicker-header-labels-source-v1.json',
                 sha256='e268b3d87506080f2679e1aac992513e5910550a13d9ed7ffae7e88fd13411cd', bytes=10668)
+            current_overlay_configuration_boundaries_ref = dict(path='compatibility/rc/main-current-overlay-configuration-boundaries-ledger-source-v1.json',
+                sha256='57cc24248f39df337225bb9ccafb451c7da470fb05d7ad5c3919c087432f3c47', bytes=1579)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1672,6 +1674,7 @@ class CurrentSassToolReferences:
                 (current_overlay_render_lifecycle_ref,'main Overlay render lifetime and scoped motion evidence',[['testing/overlay-inherited/lifecycle-assertions.mjs','testing/overlay-inherited/lifecycle-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-lifecycle-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v26.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_announcement_and_identity_ref,'main-current-announcement-and-identity-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_datepicker_header_labels_ref,'main Datepicker navigation labels and range input presentation evidence',[['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/main.ts','tests/datepicker-inherited/run.mjs'],['scripts/datepicker-inherited-fixture-pins.mjs','tests/datepicker-inherited/run.mjs'],['compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/datepicker-inherited-original-patches/8010c7cde8e05661a978023dfd3c8c01a2861f97.diff','compatibility/rc/datepicker-inherited-original-patches/9c018d16fd0f7cf0c9fe64fc8e398ba38a3d6926.diff','scripts/datepicker-inherited-identities.mjs','scripts/rc_acceptance.py','scripts/upstream-datepicker-inherited-evidence.mjs','testing/datepicker-inherited/contracts-fixture.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v27.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
+                (current_overlay_configuration_boundaries_ref,'main-current-overlay-configuration-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1683,6 +1686,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-overlay-configuration-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-datepicker-header-labels-current-v1.json',
                 'compatibility/rc/datepicker-inherited-original-patches/8010c7cde8e05661a978023dfd3c8c01a2861f97.diff',
