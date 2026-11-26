@@ -1,0 +1,546 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current owned Select and Dialog source decisions",
+  "status": "reviewed",
+  "source_checkpoint": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+  "review_count": 6,
+  "reviews": [
+    {
+      "sha": "8abb33d7dc1bd6e2064eec732aacdb8d3ed5f5ae",
+      "subject": "refactor(material/select): Remove use of zone onStable to wait for options (#28637)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Select refactor replaces zone stability for early option subscriptions. The current legacy stream waits for NgZone.onStable or initialized readiness when the zone is already stable, checks that the query exists, takes one readiness event and ends on destroy. The current overlay and modal lifetime changes run on separate paths. Keep the legacy readiness contract and its historical tests.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "bbf6b2ab898e6ad29b5613a84274a9d44fcf8de8d6fdcd9c5b71b6801df32ed4",
+      "diff": "diff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex 81939bf89..18ac44d06 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -8,8 +8,8 @@\n \n import {\n   ActiveDescendantKeyManager,\n-  LiveAnnouncer,\n   addAriaReferencedId,\n+  LiveAnnouncer,\n   removeAriaReferencedId,\n } from '@angular/cdk/a11y';\n import {Directionality} from '@angular/cdk/bidi';\n@@ -35,6 +35,7 @@ import {ViewportRuler} from '@angular/cdk/scrolling';\n import {\n   AfterContentInit,\n   Attribute,\n+  booleanAttribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n   Component,\n@@ -45,9 +46,11 @@ import {\n   ElementRef,\n   EventEmitter,\n   Inject,\n+  inject,\n   InjectionToken,\n   Input,\n   NgZone,\n+  numberAttribute,\n   OnChanges,\n   OnDestroy,\n   OnInit,\n@@ -58,9 +61,6 @@ import {\n   SimpleChanges,\n   ViewChild,\n   ViewEncapsulation,\n-  booleanAttribute,\n-  inject,\n-  numberAttribute,\n } from '@angular/core';\n import {\n   AbstractControl,\n@@ -71,17 +71,17 @@ import {\n   Validators,\n } from '@angular/forms';\n import {\n+  _countGroupLabelsBeforeOption,\n   _ErrorStateTracker,\n+  _getOptionScrollPosition,\n   ErrorStateMatcher,\n+  MAT_OPTGROUP,\n+  MAT_OPTION_PARENT_COMPONENT,\n   MatOptgroup,\n   MatOption,\n   MatOptionSelectionChange,\n-  MAT_OPTGROUP,\n-  MAT_OPTION_PARENT_COMPONENT,\n-  _countGroupLabelsBeforeOption,\n-  _getOptionScrollPosition,\n } from '@angular/material/core';\n-import {MatFormField, MatFormFieldControl, MAT_FORM_FIELD} from '@angular/material/form-field';\n+import {MAT_FORM_FIELD, MatFormField, MatFormFieldControl} from '@angular/material/form-field';\n import {defer, merge, Observable, Subject} from 'rxjs';\n import {\n   distinctUntilChanged,\n@@ -542,6 +542,8 @@ export class MatSelect\n       ? this._defaultOptions.panelWidth\n       : 'auto';\n \n+  private _initialized = new Subject();\n+\n   /** Combined stream of all of the child options' change events. */\n   readonly optionSelectionChanges: Observable<MatOptionSelectionChange> = defer(() => {\n     const options = this.options;\n@@ -553,11 +555,8 @@ export class MatSelect\n       );\n     }\n \n-    return this._ngZone.onStable.pipe(\n-      take(1),\n-      switchMap(() => this.optionSelectionChanges),\n-    );\n-  }) as Observable<MatOptionSelectionChange>;\n+    return this._initialized.pipe(switchMap(() => this.optionSelectionChanges));\n+  });\n \n   /** Event emitted when the select panel has been toggled. */\n   @Output() readonly openedChange: EventEmitter<boolean> = new EventEmitter<boolean>();\n@@ -587,7 +586,11 @@ export class MatSelect\n   constructor(\n     protected _viewportRuler: ViewportRuler,\n     protected _changeDetectorRef: ChangeDetectorRef,\n-    protected _ngZone: NgZone,\n+    /**\n+     * @deprecated Unused param, will be removed.\n+     * @breaking-change 19.0.0\n+     */\n+    _unusedNgZone: NgZone,\n     defaultErrorStateMatcher: ErrorStateMatcher,\n     readonly _elementRef: ElementRef,\n     @Optional() private _dir: Directionality,\n@@ -650,6 +653,9 @@ export class MatSelect\n   }\n \n   ngAfterContentInit() {\n+    this._initialized.next();\n+    this._initialized.complete();\n+\n     this._initKeyManager();\n \n     this._selectionModel.changed.pipe(takeUntil(this._destroy)).subscribe(event => {\ndiff --git a/tools/public_api_guard/material/select.md b/tools/public_api_guard/material/select.md\nindex 5687aa74f..425893c04 100644\n--- a/tools/public_api_guard/material/select.md\n+++ b/tools/public_api_guard/material/select.md\n@@ -86,7 +86,8 @@ export { MatPrefix }\n \n // @public (undocumented)\n export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl<any> {\n-    constructor(_viewportRuler: ViewportRuler, _changeDetectorRef: ChangeDetectorRef, _ngZone: NgZone, defaultErrorStateMatcher: ErrorStateMatcher, _elementRef: ElementRef, _dir: Directionality, parentForm: NgForm, parentFormGroup: FormGroupDirective, _parentFormField: MatFormField, ngControl: NgControl, tabIndex: string, scrollStrategyFactory: any, _liveAnnouncer: LiveAnnouncer, _defaultOptions?: MatSelectConfig | undefined);\n+    constructor(_viewportRuler: ViewportRuler, _changeDetectorRef: ChangeDetectorRef,\n+    _unusedNgZone: NgZone, defaultErrorStateMatcher: ErrorStateMatcher, _elementRef: ElementRef, _dir: Directionality, parentForm: NgForm, parentFormGroup: FormGroupDirective, _parentFormField: MatFormField, ngControl: NgControl, tabIndex: string, scrollStrategyFactory: any, _liveAnnouncer: LiveAnnouncer, _defaultOptions?: MatSelectConfig | undefined);\n     ariaLabel: string;\n     ariaLabelledby: string;\n     protected _canOpen(): boolean;\n@@ -153,8 +154,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     ngOnDestroy(): void;\n     // (undocumented)\n     ngOnInit(): void;\n-    // (undocumented)\n-    protected _ngZone: NgZone;\n     _onAttached(): void;\n     _onBlur(): void;\n     _onChange: (value: any) => void;\n",
+      "complete_original_paths": [
+        "src/material/select/select.ts",
+        "tools/public_api_guard/material/select.md"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/8abb33d7dc1bd6e2064eec732aacdb8d3ed5f5ae.json",
+        "sha256": "30f62b1accd5e3f475251f09e4b0ca91c7facc459f6c45896d08b8294c20d158",
+        "bytes": 8761
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "reviewed_sha256": "120ab123d79e58ea256211cafa50268dba3ce26524426e88b0347a8624aee68d",
+          "current_sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "current_bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "reviewed_sha256": "0026c159543c040dc5e8c85baf25f37ec12130cab91841ff651eb96c797940fc",
+          "current_sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "current_bytes": 240235
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/after-select-render.ts",
+          "sha256": "10a2bbbe02fb0a4578646e802888a5e075bb909a36fd1c19049b5fa2d731e570",
+          "bytes": 1231
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+          "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+          "bytes": 20032
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "bytes": 240235
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/after-select-render.ts",
+            "sha256": "10a2bbbe02fb0a4578646e802888a5e075bb909a36fd1c19049b5fa2d731e570",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
+        "diff_sha256": "bbf6b2ab898e6ad29b5613a84274a9d44fcf8de8d6fdcd9c5b71b6801df32ed4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Select refactor replaces zone stability for early option subscriptions. The current legacy stream waits for NgZone.onStable or initialized readiness when the zone is already stable, checks that the query exists, takes one readiness event and ends on destroy. The current overlay and modal lifetime changes run on separate paths. Keep the legacy readiness contract and its historical tests."
+      }
+    },
+    {
+      "sha": "02f626d5aa5abe99b0304fe96175473d197016fb",
+      "subject": "fix(material/select): resolve change after checked errors",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream change makes state read by option views reactive. The current owned Select keeps its boolean ripple property and coerces writes into its own signal. The owned option and group disabled getters use their own reactive state and preserve the existing setter behavior. Current Escape and modal lifecycle changes operate on the overlay path. Retain the local state adaptation and the option view regressions.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "61fc3d41886e94aed48ec776ec9b3072762d9f5112da152d8239fd23161cec81",
+      "diff": "diff --git a/goldens/material/select/index.api.md b/goldens/material/select/index.api.md\nindex 2f5bc1a33..f48ebd9d2 100644\n--- a/goldens/material/select/index.api.md\n+++ b/goldens/material/select/index.api.md\n@@ -270,7 +270,8 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     readonly disableAutomaticLabeling = true;\n     disabled: boolean;\n     disableOptionCentering: boolean;\n-    disableRipple: boolean;\n+    get disableRipple(): boolean;\n+    set disableRipple(value: boolean);\n     // (undocumented)\n     readonly _elementRef: ElementRef<any>;\n     get empty(): boolean;\ndiff --git a/src/material/core/option/option.ts b/src/material/core/option/option.ts\nindex 1edd22678..f28e15291 100644\n--- a/src/material/core/option/option.ts\n+++ b/src/material/core/option/option.ts\n@@ -25,6 +25,7 @@ import {\n   inject,\n   isSignal,\n   Signal,\n+  signal,\n } from '@angular/core';\n import {Subject} from 'rxjs';\n import {MAT_OPTGROUP, MatOptgroup} from './optgroup';\n@@ -87,7 +88,6 @@ export class MatOption<T = any> implements FocusableOption, AfterViewChecked, On\n   private _signalDisableRipple = false;\n   private _selected = false;\n   private _active = false;\n-  private _disabled = false;\n   private _mostRecentViewValue = '';\n \n   /** Whether the wrapping component is in multiple selection mode. */\n@@ -109,11 +109,12 @@ export class MatOption<T = any> implements FocusableOption, AfterViewChecked, On\n   /** Whether the option is disabled. */\n   @Input({transform: booleanAttribute})\n   get disabled(): boolean {\n-    return (this.group && this.group.disabled) || this._disabled;\n+    return (this.group && this.group.disabled) || this._disabled();\n   }\n   set disabled(value: boolean) {\n-    this._disabled = value;\n+    this._disabled.set(value);\n   }\n+  private _disabled = signal(false);\n \n   /** Whether ripples for the option are disabled. */\n   get disableRipple(): boolean {\ndiff --git a/src/material/select/select.spec.ts b/src/material/select/select.spec.ts\nindex 67252a588..67506d56e 100644\n--- a/src/material/select/select.spec.ts\n+++ b/src/material/select/select.spec.ts\n@@ -38,7 +38,6 @@ import {\n   ViewChildren,\n   WritableSignal,\n   inject,\n-  provideCheckNoChangesConfig,\n   signal,\n } from '@angular/core';\n import {ComponentFixture, TestBed, fakeAsync, flush, tick} from '@angular/core/testing';\n@@ -84,7 +83,6 @@ describe('MatSelect', () => {\n     dir = signal('ltr');\n     TestBed.configureTestingModule({\n       providers: [\n-        provideCheckNoChangesConfig({exhaustive: false}),\n         {provide: MATERIAL_ANIMATIONS, useValue: {animationsDisabled: true}},\n         provideFakeDirectionality(dir),\n         {\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex 4179e0d22..daa407e43 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -61,6 +61,7 @@ import {\n   HostAttributeToken,\n   Renderer2,\n   Injector,\n+  signal,\n } from '@angular/core';\n import {\n   AbstractControl,\n@@ -414,7 +415,13 @@ export class MatSelect\n \n   /** Whether ripples in the select are disabled. */\n   @Input({transform: booleanAttribute})\n-  disableRipple: boolean = false;\n+  get disableRipple() {\n+    return this._disableRipple();\n+  }\n+  set disableRipple(value: boolean) {\n+    this._disableRipple.set(value);\n+  }\n+  private _disableRipple = signal(false);\n \n   /** Tab index of the select. */\n   @Input({\n",
+      "complete_original_paths": [
+        "goldens/material/select/index.api.md",
+        "src/material/core/option/option.ts",
+        "src/material/select/select.spec.ts",
+        "src/material/select/select.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/02f626d5aa5abe99b0304fe96175473d197016fb.json",
+        "sha256": "00783f2770fcf3a972787317409e04ef2b150a94b1ca02be2c583f97b639c5ca",
+        "bytes": 7709
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "reviewed_sha256": "120ab123d79e58ea256211cafa50268dba3ce26524426e88b0347a8624aee68d",
+          "current_sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "current_bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "reviewed_sha256": "0026c159543c040dc5e8c85baf25f37ec12130cab91841ff651eb96c797940fc",
+          "current_sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "current_bytes": 240235
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/option-base.ts",
+          "sha256": "ec787fa20e331afb90856d2f413ca3551396f3f6954b30cc6de762a6864c931c",
+          "bytes": 8353
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/optgroup-base.ts",
+          "sha256": "e3a31d60c8ab4215bd4ee8db280fc1c3b1c2820444102664f70019f4b51f0519",
+          "bytes": 3622
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/option.ts",
+          "sha256": "fc4bb9db4bbfb5ede0680b572cab060ad23b6f91d84791f69c09706dfd57db31",
+          "bytes": 1783
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-core/option/option.html",
+          "sha256": "3fcdf934481ed432bbb7555ba58f58cdd6295dc682925a2d0ebfe852468d279d",
+          "bytes": 555
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "bytes": 240235
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option-base.ts",
+            "sha256": "ec787fa20e331afb90856d2f413ca3551396f3f6954b30cc6de762a6864c931c",
+            "bytes": 8353
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/optgroup-base.ts",
+            "sha256": "e3a31d60c8ab4215bd4ee8db280fc1c3b1c2820444102664f70019f4b51f0519",
+            "bytes": 3622
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.ts",
+            "sha256": "fc4bb9db4bbfb5ede0680b572cab060ad23b6f91d84791f69c09706dfd57db31",
+            "bytes": 1783
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.html",
+            "sha256": "3fcdf934481ed432bbb7555ba58f58cdd6295dc682925a2d0ebfe852468d279d",
+            "bytes": 555
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
+        "diff_sha256": "61fc3d41886e94aed48ec776ec9b3072762d9f5112da152d8239fd23161cec81",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change makes state read by option views reactive. The current owned Select keeps its boolean ripple property and coerces writes into its own signal. The owned option and group disabled getters use their own reactive state and preserve the existing setter behavior. Current Escape and modal lifecycle changes operate on the overlay path. Retain the local state adaptation and the option view regressions."
+      }
+    },
+    {
+      "sha": "479b4e343c55dc9227566d85ee7525b2e6c67e02",
+      "subject": "fix(material/select): remove deprecated factory functions",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Select removes deprecated scroll-strategy factory and provider symbols. The legacy entry point retains the named factory and provider, whose factory lazily asks the public Overlay service for a reposition strategy. The provider targets the distinct legacy token. Current modal ownership and Escape work leave provider initialization separate. Keep the exported compatibility symbols and their existing behavior.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
+      "diff": "diff --git a/goldens/material/select/index.api.md b/goldens/material/select/index.api.md\nindex 4ae879767..8e28335de 100644\n--- a/goldens/material/select/index.api.md\n+++ b/goldens/material/select/index.api.md\n@@ -48,16 +48,6 @@ export const MAT_SELECT_CONFIG: InjectionToken<MatSelectConfig>;\n // @public\n export const MAT_SELECT_SCROLL_STRATEGY: InjectionToken<() => ScrollStrategy>;\n \n-// @public @deprecated\n-export const MAT_SELECT_SCROLL_STRATEGY_PROVIDER: {\n-    provide: InjectionToken<() => ScrollStrategy>;\n-    deps: any[];\n-    useFactory: typeof MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY;\n-};\n-\n-// @public @deprecated\n-export function MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY(_overlay: unknown): () => ScrollStrategy;\n-\n // @public\n export const MAT_SELECT_TRIGGER: InjectionToken<MatSelectTrigger>;\n \ndiff --git a/src/material/select/select-module.ts b/src/material/select/select-module.ts\nindex 73719296f..3a66dfca8 100644\n--- a/src/material/select/select-module.ts\n+++ b/src/material/select/select-module.ts\n@@ -11,7 +11,7 @@ import {NgModule} from '@angular/core';\n import {MatCommonModule, MatOptionModule} from '../core';\n import {MatFormFieldModule} from '../form-field';\n import {CdkScrollableModule} from '@angular/cdk/scrolling';\n-import {MatSelect, MatSelectTrigger, MAT_SELECT_SCROLL_STRATEGY_PROVIDER} from './select';\n+import {MatSelect, MatSelectTrigger} from './select';\n \n @NgModule({\n   imports: [OverlayModule, MatOptionModule, MatCommonModule, MatSelect, MatSelectTrigger],\n@@ -23,6 +23,5 @@ import {MatSelect, MatSelectTrigger, MAT_SELECT_SCROLL_STRATEGY_PROVIDER} from '\n     MatOptionModule,\n     MatCommonModule,\n   ],\n-  providers: [MAT_SELECT_SCROLL_STRATEGY_PROVIDER],\n })\n export class MatSelectModule {}\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex daa407e43..1252711bb 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -105,18 +105,6 @@ export const MAT_SELECT_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrateg\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY(\n-  _overlay: unknown,\n-): () => ScrollStrategy {\n-  const injector = inject(Injector);\n-  return () => createRepositionScrollStrategy(injector);\n-}\n-\n /** Object that can be used to configure the default options for the select module. */\n export interface MatSelectConfig {\n   /** Whether option centering should be disabled. */\n@@ -147,17 +135,6 @@ export interface MatSelectConfig {\n /** Injection token that can be used to provide the default options the select module. */\n export const MAT_SELECT_CONFIG = new InjectionToken<MatSelectConfig>('MAT_SELECT_CONFIG');\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_SELECT_SCROLL_STRATEGY_PROVIDER = {\n-  provide: MAT_SELECT_SCROLL_STRATEGY,\n-  deps: [] as any[],\n-  useFactory: MAT_SELECT_SCROLL_STRATEGY_PROVIDER_FACTORY,\n-};\n-\n /**\n  * Injection token that can be used to reference instances of `MatSelectTrigger`. It serves as\n  * alternative token to the actual `MatSelectTrigger` class which could cause unnecessary\n",
+      "complete_original_paths": [
+        "goldens/material/select/index.api.md",
+        "src/material/select/select-module.ts",
+        "src/material/select/select.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
+        "sha256": "4c2a2f5e084a742af289aeca8b14f97df10be1d6c513380847e7a94b4c4b1406",
+        "bytes": 20204
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "reviewed_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+          "current_sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "current_bytes": 47440
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+          "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+          "bytes": 969
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+          "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+          "bytes": 1261
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Select removes deprecated scroll-strategy factory and provider symbols. The legacy entry point retains the named factory and provider, whose factory lazily asks the public Overlay service for a reposition strategy. The provider targets the distinct legacy token. Current modal ownership and Escape work leave provider initialization separate. Keep the exported compatibility symbols and their existing behavior.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+            "bytes": 969
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          }
+        ]
+      }
+    },
+    {
+      "sha": "3b62b067cb4264d4e8e736f5d1f5b5f5e263ec5c",
+      "subject": "refactor(material/select): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Select and test fixture omit explicit OnPush metadata. The owned Select and the historical fixture still declare it, which keeps their chosen detection strategy explicit. The current fixture also renders panel ID updates and checks modal ownership through interrupted exit. Keep the explicit metadata and the existing change-detection and overlay assertions.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
+      "diff": "diff --git a/src/material/select/select.spec.ts b/src/material/select/select.spec.ts\nindex 20706994f..9728ec2d7 100644\n--- a/src/material/select/select.spec.ts\n+++ b/src/material/select/select.spec.ts\n@@ -4715 +4714,0 @@ class SelectWithErrorSibling {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -4737 +4735,0 @@ class BasicSelectOnPush {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex 94efdfec1..1da854feb 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -36 +35,0 @@ import {\n-  ChangeDetectionStrategy,\n@@ -157 +155,0 @@ export class MatSelectChange<T = any> {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "complete_original_paths": [
+        "src/material/select/select.spec.ts",
+        "src/material/select/select.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+        "sha256": "b72791bf033e358efd29f8c08f8721bdbf2a0869ef912d31960b50b93a16eb8a",
+        "bytes": 61463
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "reviewed_sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
+          "current_sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "current_bytes": 240235
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+          "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+          "bytes": 20032
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+          "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+          "bytes": 240235
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Select and test fixture omit explicit OnPush metadata. The owned Select and the historical fixture still declare it, which keeps their chosen detection strategy explicit. The current fixture also renders panel ID updates and checks modal ownership through interrupted exit. Keep the explicit metadata and the existing change-detection and overlay assertions.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ]
+      }
+    },
+    {
+      "sha": "642d886ef117721a34c98055391c9055fde29607",
+      "subject": "fix(material/dialog): update aria-labelledby if title is swapped (#27609)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-semantic",
+      "decision": "The nine upstream paths introduce a Dialog title registration queue. The original component and template tests swap titles and remove the first entry from a multi-title queue. Three API goldens record the queue field and the title destruction hooks. The owned legacy host renders the first queued title unless an explicit aria-label is present. Its title directive adds the ID on initialization, captures the queue on destruction and uses the owned helper to notify change detection. The later ARIA-disabled close guard belongs to the close-button directive. Preserve the owned title and naming lifecycle.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "83cbadf43e40d43e03cd22be375e7e4a8a4fa0e8ce7fb72680dcf4e44f7454b5",
+      "patch_file": "compatibility/f10/disposition-ledger/evidence/patches/642d886ef117721a34c98055391c9055fde29607.patch",
+      "complete_original_paths": [
+        "src/cdk/dialog/dialog-container.ts",
+        "src/material/dialog/dialog-container.ts",
+        "src/material/dialog/dialog-content-directives.ts",
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/legacy-dialog/dialog-container.ts",
+        "src/material/legacy-dialog/dialog-content-directives.ts",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/material/dialog.md",
+        "tools/public_api_guard/material/legacy-dialog.md"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-naming-and-peer-trusted-types-source-v1.json",
+        "sha256": "8eab0038ae59bf31aa2ee9c98592a836e42bf117e9c93efba840b8c4731d2f22",
+        "bytes": 234098
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+          "reviewed_sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
+          "current_sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+          "current_bytes": 6845
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+          "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+          "bytes": 1780
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+          "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+          "bytes": 10390
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+          "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+          "bytes": 6845
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+          "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+          "bytes": 1364
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+          "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+          "bytes": 3028
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
+          "sha256": "cefcbfb0ad5bb9e695fcfac03afa66d59c2f89709d686b59ee3edd3005812141",
+          "bytes": 3193
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "83cbadf43e40d43e03cd22be375e7e4a8a4fa0e8ce7fb72680dcf4e44f7454b5",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "decision": "The nine upstream paths introduce a Dialog title registration queue. The original component and template tests swap titles and remove the first entry from a multi-title queue. Three API goldens record the queue field and the title destruction hooks. The owned legacy host renders the first queued title unless an explicit aria-label is present. Its title directive adds the ID on initialization, captures the queue on destruction and uses the owned helper to notify change detection. The later ARIA-disabled close guard belongs to the close-button directive. Preserve the owned title and naming lifecycle.",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
+            "sha256": "74f93ae9a4e82f27f12ff7edee36dd3eb1783cbf70b49f4b3cd72f613a0aec05",
+            "bytes": 1780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+            "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+            "bytes": 1364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
+            "sha256": "cefcbfb0ad5bb9e695fcfac03afa66d59c2f89709d686b59ee3edd3005812141",
+            "bytes": 3193
+          }
+        ]
+      }
+    },
+    {
+      "sha": "bdf1589f2bab3547cc4ee8c6e157ed900c251086",
+      "subject": "refactor(material/dialog): remove explicit change detection",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream changes remove explicit detection metadata in a modern Dialog test fixture and the testing opener. The owned legacy opener and historical test fixture retain explicit OnPush. The current Dialog suite also checks ARIA-disabled close controls using its existing detection steps. Keep the legacy fixture metadata and the owned opener behavior.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
+      "diff": "diff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex aaeeecf4f..504a0a7ae 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -1796 +1795,0 @@ describe('MatDialog', () => {\n-        changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -2307 +2305,0 @@ class DirectiveWithViewContainer {\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n@@ -2511 +2508,0 @@ class ModuleBoundDialogModule {}\n-  changeDetection: ChangeDetectionStrategy.OnPush,\ndiff --git a/src/material/dialog/testing/dialog-opener.ts b/src/material/dialog/testing/dialog-opener.ts\nindex 11ba7b4ee..43e55b5c7 100644\n--- a/src/material/dialog/testing/dialog-opener.ts\n+++ b/src/material/dialog/testing/dialog-opener.ts\n@@ -10,9 +10 @@ import {ComponentType} from '@angular/cdk/overlay';\n-import {\n-  ChangeDetectionStrategy,\n-  Component,\n-  NgModule,\n-  NgZone,\n-  OnDestroy,\n-  ViewEncapsulation,\n-  inject,\n-} from '@angular/core';\n+import {Component, NgModule, NgZone, OnDestroy, ViewEncapsulation, inject} from '@angular/core';\n@@ -27 +18,0 @@ import {AnimationsConfig, MATERIAL_ANIMATIONS} from '@angular/material/core';\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n",
+      "complete_original_paths": [
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/dialog/testing/dialog-opener.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+        "sha256": "b72791bf033e358efd29f8c08f8721bdbf2a0869ef912d31960b50b93a16eb8a",
+        "bytes": 61463
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+          "reviewed_sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+          "current_sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+          "current_bytes": 100736
+        }
+      ],
+      "source_members": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+          "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+          "bytes": 100736
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener.ts",
+          "sha256": "6b3c30a5697e39e837a2398175cd1c136ef27aa2f5d66e8899b297798dd47f9f",
+          "bytes": 1999
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream changes remove explicit detection metadata in a modern Dialog test fixture and the testing opener. The owned legacy opener and historical test fixture retain explicit OnPush. The current Dialog suite also checks ARIA-disabled close controls using its existing detection steps. Keep the legacy fixture metadata and the owned opener behavior.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener.ts",
+            "sha256": "6b3c30a5697e39e837a2398175cd1c136ef27aa2f5d66e8899b297798dd47f9f",
+            "bytes": 1999
+          }
+        ]
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}

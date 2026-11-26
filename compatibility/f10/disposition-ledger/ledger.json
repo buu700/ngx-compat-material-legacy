@@ -7562,16 +7562,20 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/dialog): update aria-labelledby if title is swapped (#27609)",
       "final_disposition": "already-adapted",
-      "reason": "The nine-path upstream change replaces a single dialog title ID with a registration queue and tests replacement and removal for component and template dialogs. The owned legacy host binds the first queued ID and suppresses the attribute for an explicit aria-label. Its title directive registers after initialization and removes the captured queue entry during destruction, with the owned helper notifying Angular change detection. The current packed Chromium observation independently confirms single replacement, removal from a shared queue, empty removal, explicit naming precedence and the stale-reference failure when removal is disabled.",
+      "reason": "The nine upstream paths introduce a Dialog title registration queue. The original component and template tests swap titles and remove the first entry from a multi-title queue. Three API goldens record the queue field and the title destruction hooks. The owned legacy host renders the first queued title unless an explicit aria-label is present. Its title directive adds the ID on initialization, captures the queue on destruction and uses the owned helper to notify change detection. The later ARIA-disabled close guard belongs to the close-button directive. Preserve the owned title and naming lifecycle.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-naming-and-peer-trusted-types-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json",
       "source_check": "legacy-dialog dialog-container.ts + dialog-content-directives.ts queue",
       "files": [
         "src/cdk/dialog/dialog-container.ts",
         "src/material/dialog/dialog-container.ts",
         "src/material/dialog/dialog-content-directives.ts",
+        "src/material/dialog/dialog.spec.ts",
         "src/material/legacy-dialog/dialog-container.ts",
-        "src/material/legacy-dialog/dialog-content-directives.ts"
+        "src/material/legacy-dialog/dialog-content-directives.ts",
+        "tools/public_api_guard/cdk/dialog.md",
+        "tools/public_api_guard/material/dialog.md",
+        "tools/public_api_guard/material/legacy-dialog.md"
       ],
       "batch_id": "security-already-present-2026-10-01-b",
       "recorded_at_utc": "2026-11-23T11:27:02+00:00",
@@ -7586,7 +7590,7 @@
         ],
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "decision": "The nine-path upstream change replaces a single dialog title ID with a registration queue and tests replacement and removal for component and template dialogs. The owned legacy host binds the first queued ID and suppresses the attribute for an explicit aria-label. Its title directive registers after initialization and removes the captured queue entry during destruction, with the owned helper notifying Angular change detection. The current packed Chromium observation independently confirms single replacement, removal from a shared queue, empty removal, explicit naming precedence and the stale-reference failure when removal is disabled.",
+        "decision": "The nine upstream paths introduce a Dialog title registration queue. The original component and template tests swap titles and remove the first entry from a multi-title queue. Three API goldens record the queue field and the title destruction hooks. The owned legacy host renders the first queued title unless an explicit aria-label is present. Its title directive adds the ID on initialization, captures the queue on destruction and uses the owned helper to notify change detection. The later ARIA-disabled close guard belongs to the close-button directive. Preserve the owned title and naming lifecycle.",
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-config.ts",
@@ -7600,8 +7604,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -7650,6 +7654,14 @@
             "proof_kind": "diff-read",
             "owned_file": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts"
           }
+        },
+        {
+          "source_parent": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+          "source_entry_sha256": "c1ad31e6529735d24eb4f8a00f225da948535fe60901ac1f9f90680bf6d49c72",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-naming-and-peer-trusted-types-source-v1.json",
+          "review_depth": "individual-semantic"
         }
       ],
       "affected_branches": [
@@ -135009,13 +135021,13 @@
         "tools/public_api_guard/material/select.md"
       ],
       "diff_sha256": "3730baac1eefa67c9e75013efe8ba10a2c7ad0de59662b1fb4fe527d13a9c493",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/8abb33d7dc1bd6e2064eec732aacdb8d3ed5f5ae.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json",
       "batch_id": "individual-source-review-main-select-five-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "do-not-adopt",
-      "reason": "The upstream replacement of the zone stability wait is not transplanted wholesale: owned legacy source retains its historical onStable ordering and adds initialized readiness guarded by isStable, with a destroy bound. This is an individually reviewed source decision about the owned legacy branch; no runtime execution or full timing equivalence is asserted.",
+      "reason": "The upstream Select refactor replaces zone stability for early option subscriptions. The current legacy stream waits for NgZone.onStable or initialized readiness when the zone is already stable, checks that the query exists, takes one readiness event and ends on destroy. The current overlay and modal lifetime changes run on separate paths. Keep the legacy readiness contract and its historical tests.",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "source_conclusion_only": true,
@@ -135023,8 +135035,8 @@
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "120ab123d79e58ea256211cafa50268dba3ce26524426e88b0347a8624aee68d",
-            "bytes": 46730
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/after-select-render.ts",
@@ -135038,8 +135050,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "0026c159543c040dc5e8c85baf25f37ec12130cab91841ff651eb96c797940fc",
-            "bytes": 233115
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           }
         ],
         "diff_sha256": "bbf6b2ab898e6ad29b5613a84274a9d44fcf8de8d6fdcd9c5b71b6801df32ed4",
@@ -135047,8 +135059,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream replacement of the zone stability wait is not transplanted wholesale: owned legacy source retains its historical onStable ordering and adds initialized readiness guarded by isStable, with a destroy bound. This is an individually reviewed source decision about the owned legacy branch; no runtime execution or full timing equivalence is asserted."
-      }
+        "decision": "The upstream Select refactor replaces zone stability for early option subscriptions. The current legacy stream waits for NgZone.onStable or initialized readiness when the zone is already stable, checks that the query exists, takes one readiness event and ends on destroy. The current overlay and modal lifetime changes run on separate paths. Keep the legacy readiness contract and its historical tests."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+          "source_entry_sha256": "8f1c8c5256a1d2a7fa95ced8b1e26af405974a0bc3419de5858c0cf12945a921",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/8abb33d7dc1bd6e2064eec732aacdb8d3ed5f5ae.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "f6e85844a0f5c033763b30276bf5525e8330417a",
@@ -144494,13 +144516,13 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "b452d1b038b3c04f2850b4bcaf6555b504796e15ed675f92c3c945e0e6a0561e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/02f626d5aa5abe99b0304fe96175473d197016fb.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json",
       "batch_id": "individual-source-review-main-select-five-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "already-adapted",
       "read_note_disposition": "already-adapted",
-      "reason": "The owned select ripple and option-group disabled reads use locally introduced signal notifications, and the owned option disabled getter now reads a private signal notified by its coercing setter while retaining the original boolean field. This source adaptation addresses the reviewed bidirectional state path without importing modern option internals; the conclusion itself asserts no runtime execution or complete behavioral matrix.",
+      "reason": "The upstream change makes state read by option views reactive. The current owned Select keeps its boolean ripple property and coerces writes into its own signal. The owned option and group disabled getters use their own reactive state and preserve the existing setter behavior. Current Escape and modal lifecycle changes operate on the overlay path. Retain the local state adaptation and the option view regressions.",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "source_conclusion_only": true,
@@ -144528,13 +144550,13 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "120ab123d79e58ea256211cafa50268dba3ce26524426e88b0347a8624aee68d",
-            "bytes": 46730
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "0026c159543c040dc5e8c85baf25f37ec12130cab91841ff651eb96c797940fc",
-            "bytes": 233115
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           }
         ],
         "diff_sha256": "61fc3d41886e94aed48ec776ec9b3072762d9f5112da152d8239fd23161cec81",
@@ -144542,8 +144564,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The owned select ripple and option-group disabled reads use locally introduced signal notifications, and the owned option disabled getter now reads a private signal notified by its coercing setter while retaining the original boolean field. This source adaptation addresses the reviewed bidirectional state path without importing modern option internals; the conclusion itself asserts no runtime execution or complete behavioral matrix."
-      }
+        "decision": "The upstream change makes state read by option views reactive. The current owned Select keeps its boolean ripple property and coerces writes into its own signal. The owned option and group disabled getters use their own reactive state and preserve the existing setter behavior. Current Escape and modal lifecycle changes operate on the overlay path. Retain the local state adaptation and the option view regressions."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+          "source_entry_sha256": "8ecdab7323fc483421bffa641431ca4efc39fc981beb6693ad8f6a0c46abce8f",
+          "source_line": "main",
+          "final_disposition": "already-adapted",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/select-five-main-v1/02f626d5aa5abe99b0304fe96175473d197016fb.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "a9155879422033377d755d15760d6aa916ccbff9",
@@ -156106,13 +156138,13 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The upstream peer removes its previous Select factory and provider. The packed legacy module retains both exports, depends on Overlay and lazily returns the reposition strategy. Its provider targets the distinct legacy token so current Select keeps its own scroll strategy binding.",
+      "reason": "The upstream Select removes deprecated scroll-strategy factory and provider symbols. The legacy entry point retains the named factory and provider, whose factory lazily asks the public Overlay service for a reposition strategy. The provider targets the distinct legacy token. Current modal ownership and Escape work leave provider initialization separate. Keep the exported compatibility symbols and their existing behavior.",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "diff_sha256": "45732bcab31f809ff08ecb22b87c9cc2db21c533ae5c47be6e002c28339041f7",
@@ -156120,7 +156152,7 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream peer removes its previous Select factory and provider. The packed legacy module retains both exports, depends on Overlay and lazily returns the reposition strategy. Its provider targets the distinct legacy token so current Select keeps its own scroll strategy binding.",
+        "decision": "The upstream Select removes deprecated scroll-strategy factory and provider symbols. The legacy entry point retains the named factory and provider, whose factory lazily asks the public Overlay service for a reposition strategy. The provider targets the distinct legacy token. Current modal ownership and Escape work leave provider initialization separate. Keep the exported compatibility symbols and their existing behavior.",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_members": [
@@ -156136,8 +156168,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           }
         ]
       },
@@ -156158,7 +156190,17 @@
         "final_disposition": "do-not-adopt",
         "read_note_disposition": "retained-legacy-differs",
         "reason": "The diff in src/material/select/select-module.ts changes `providers: [MAT_SELECT_SCROLL_STRATEGY_PROVIDER],`. The owned legacy file still contains the previous line because this package keeps the Material 16 legacy contract (zone scheduling, factory providers, explicit change detection, or the pre-signal API). The current-component rewrite is not copied into the legacy sources. The commit is an ancestor of v22.1.7, so @angular/material@22.1.7 and @angular/cdk@22.1.7 already contain it for peer callers."
-      }
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+          "source_entry_sha256": "e6c848d126356ea05700c76d8818d47145a137d30f3afa68924bc43745bc1efc",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-legacy-factories-and-cdk-comment-v1.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "4ec00baf54e739ccf7e8af686b0fa0ef7c2ad750",
@@ -185409,13 +185451,13 @@
         "src/material/dialog/testing/dialog-opener.ts"
       ],
       "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "The modern changes affect a test fixture and the testing opener. The owned legacy testing opener retains explicit OnPush and this patch changes no Dialog scheduling or close handling. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "reason": "The upstream changes remove explicit detection metadata in a modern Dialog test fixture and the testing opener. The owned legacy opener and historical test fixture retain explicit OnPush. The current Dialog suite also checks ARIA-disabled close controls using its existing detection steps. Keep the legacy fixture metadata and the owned opener behavior.",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "diff_sha256": "232ab0f2ee1e1393e4b73277a5e099e3aa08e41b555b4088f33b4153ca77c67e",
@@ -185423,14 +185465,14 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The modern changes affect a test fixture and the testing opener. The owned legacy testing opener retains explicit OnPush and this patch changes no Dialog scheduling or close handling. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "decision": "The upstream changes remove explicit detection metadata in a modern Dialog test fixture and the testing opener. The owned legacy opener and historical test fixture retain explicit OnPush. The current Dialog suite also checks ARIA-disabled close controls using its existing detection steps. Keep the legacy fixture metadata and the owned opener behavior.",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_members": [
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-opener.ts",
@@ -185438,7 +185480,17 @@
             "bytes": 1999
           }
         ]
-      }
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+          "source_entry_sha256": "c83cd956f375d87815f490058369a8eed0d1ac86635728ea86ab78f8e9db4f1e",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "1f4963c5ece62b5c4b9b3c38c3724d4d8e1f19f2",
@@ -185861,13 +185913,13 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-select-dialog-contextual-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "retained-legacy-differs",
-      "reason": "Modern Select and fixtures omit explicit OnPush. The owned Select retains it alongside the historical fixture scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+      "reason": "The upstream Select and test fixture omit explicit OnPush metadata. The owned Select and the historical fixture still declare it, which keeps their chosen detection strategy explicit. The current fixture also renders panel ID updates and checks modal ownership through interrupted exit. Keep the explicit metadata and the existing change-detection and overlay assertions.",
       "individual_proof": {
         "proof_kind": "individual-contextual-source-review",
         "diff_sha256": "0b36d37727eebdb61d912f3632d0cc4a8035c93b80810e52bd589d3e3ddc5b0d",
@@ -185875,7 +185927,7 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Modern Select and fixtures omit explicit OnPush. The owned Select retains it alongside the historical fixture scope. The complete before and after TypeScript syntax agrees once precisely these metadata fields and unused imports are removed. The installed Angular 22.1.7 runtime defaults to OnPush and distinguishes explicit Eager.",
+        "decision": "The upstream Select and test fixture omit explicit OnPush metadata. The owned Select and the historical fixture still declare it, which keeps their chosen detection strategy explicit. The current fixture also renders panel ID updates and checks modal ownership through interrupted exit. Keep the explicit metadata and the existing change-detection and overlay assertions.",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_members": [
@@ -185886,11 +185938,21 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           }
         ]
-      }
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "f591a71df59adf389e02c39a03f55f9cdd8d4c90",
+          "source_entry_sha256": "8815393575d63824dd1ec4875c5d1ce83efb0d4ce0173735e4291f59db5a1a0c",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-explicit-change-detection-source-v1.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "05b738f2af33cc1ee5bc23958d01feadd46d1660",
