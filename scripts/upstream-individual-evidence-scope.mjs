@@ -81,6 +81,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "main-datepicker-inherited-native",
   "main-sort-focused-disable-native",
   "main-overlay-inherited-native",
+  "main-overlay-lifecycle-native",
   "main-overlay-structural-native",
   "main-portal-lifecycle-native",
   "main-peer-collections-native",

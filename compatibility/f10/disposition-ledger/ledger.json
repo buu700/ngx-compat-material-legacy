@@ -1980,7 +1980,7 @@
       "final_disposition": "do-not-adopt",
       "reason": "The six-path upstream change relocates the peer private Trusted Types helper and its icon registry import, keeping the policy creation body. The main Material and CDK 22.1.7 registry and helper bytes match the reviewed peer members. The candidate source and the packed JavaScript and declarations contain neither that private import nor an owned MatIcon registry. Keep the helper and registry within the peer. The Chromium peer icon Trusted Types predicates remain required in the release browser run.",
       "read_note_disposition": "private-relocation-reviewed-no-owned-transplant",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-field-label-lifetime-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-audit-proof-bindings-v1.json",
       "files": [],
       "batch_id": "closeout-six-security-source-reads",
       "recorded_at_utc": "2026-11-23T11:27:08+00:00",
@@ -3130,8 +3130,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
@@ -3150,8 +3150,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
@@ -3210,8 +3210,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
@@ -3220,8 +3220,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
-            "sha256": "c63b9af0076ce1ae261c0e8529b4c0f496c2b42b3b6edf1e270b3217fdea44e1",
-            "bytes": 4332
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/public-api.ts",
@@ -4470,8 +4470,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -4500,8 +4500,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
-            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
-            "bytes": 238667
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/select.ts",
@@ -17572,49 +17572,50 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/snack-bar): rename snackbar token prefix (#30750)",
       "final_disposition": "already-adapted",
-      "reason": "The patch renames the M2 snack-bar token prefix from snackbar to snack-bar. Owned mat snack-bar tokens already use that prefix (styles/core/tokens/m2/mat/_snack-bar.scss). The MDC prefix stays snackbar.",
+      "reason": "The current owned Material 2 token group already uses the mat and snack-bar prefix and its historical MDC group uses mdc and snackbar. The patch changes the peer mat token prefix and removes the unused old density entry and demo spelling. Legacy Sass retains its existing prefix split and theme mixin.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-audit-proof-bindings-v1.json",
       "source_check": "Owned mat snack-bar tokens already use that prefix (styles/core/tokens/m2/mat/_snack-bar",
       "files": [
-        "src/material/core/tokens/m2/mdc/_snack-bar.scss"
+        "material.angular.io/scenes/src/app/scenes/snack-bar/snack-bar-scene.scss",
+        "src/material/core/tokens/_density.scss",
+        "src/material/core/tokens/m2/mdc/_snack-bar.scss",
+        "src/material/core/tokens/m3/mdc/_snack-bar.scss"
       ],
       "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "diff_sha256": "9c9207f9c8a8f416a3e92b0fffd2b0f6ce1e86bdd10a868241f505d91d49e6fd",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_snack-bar.scss",
+            "sha256": "16a8ffe092202483c5387822617c9789ee0aaf6b26a01ffb2ea168fa4c203d58",
+            "bytes": 1450
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mdc/_snack-bar.scss",
+            "sha256": "10cc1b80016e142dbd31fa1ed61932d174fe7f8609a30c88d3cd48192800fcf2",
+            "bytes": 4356
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-snack-bar/_snack-bar-theme.scss",
+            "sha256": "b9a6613433a84b02035c6252dd226d31cc74eb71c5dcb68ce76e012579a848bf",
+            "bytes": 2506
+          }
+        ],
+        "diff_sha256": "bd261959917144bd5825e60b25b982040856490e5865ff54a319660a2529ae49",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Upstream renames the M2 snack-bar token prefix (mat, snackbar) to (mat, snack-bar) and drops the (mat, snackbar) density entry, so no --mat-snackbar-* names remain. The owned token file styles/core/tokens/m2/mat/_snack-bar.scss already declares $prefix: (mat, snack-bar), and no owned source anywhere uses (mat, snackbar) or mat-snackbar. The separate (mdc, snackbar) 16.2.14 MDC token set is a different prefix that this commit does not touch.",
-        "proof_kind": "candidate-source-line-match",
-        "upstream_file": "src/material/core/tokens/m2/mdc/_snack-bar.scss",
-        "candidate_member": {
-          "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_snack-bar.scss",
-          "sha256": "16a8ffe092202483c5387822617c9789ee0aaf6b26a01ffb2ea168fa4c203d58"
-        },
-        "added_lines": [
-          {
-            "upstream_added": "$prefix: (mat, snack-bar);",
-            "candidate_lines": [
-              7
-            ]
-          }
-        ],
-        "absent_in_package": {
-          "needles": [
-            "(mat, snackbar)",
-            "mat-snackbar"
-          ],
-          "hits": []
-        },
-        "read_note": "already-present",
-        "recorded_by": "Grok, FIN-02-C02; Codex validates in FIN-02-C05",
-        "recomputed_by": "scripts/record-candidate-line-proofs.py"
-      }
+        "decision": "The current owned Material 2 token group already uses the mat and snack-bar prefix and its historical MDC group uses mdc and snackbar. The patch changes the peer mat token prefix and removes the unused old density entry and demo spelling. Legacy Sass retains its existing prefix split and theme mixin."
+      },
+      "diff_sha256": "bd261959917144bd5825e60b25b982040856490e5865ff54a319660a2529ae49"
     },
     {
       "sha": "b13c6aa194cf560a304213961ae28725f8d0a4e2",
@@ -49119,7 +49120,7 @@
       "files": [
         "src/cdk/scrolling/virtual-scrollable-window.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-window-table-ssr-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-audit-proof-bindings-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -49223,7 +49224,7 @@
           {
             "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
             "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
-            "bytes": 3438
+            "bytes": 3909
           },
           {
             "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
@@ -49308,12 +49309,12 @@
           {
             "path": "projects/ngx-material-legacy/legacy-core/pseudo-checkbox/pseudo-checkbox.ts",
             "sha256": "4f6b201964ddbc12dd4f8ac4cf56125884d6711bdb4e6a44831c5c0cb1db16c2",
-            "bytes": 2747
+            "bytes": 2744
           },
           {
             "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
             "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
-            "bytes": 3442
+            "bytes": 3497
           },
           {
             "path": "projects/ngx-material-legacy/legacy-core/ripple/index.ts",
@@ -182584,7 +182585,7 @@
         "src/material/datepicker/year-view.ts"
       ],
       "diff_sha256": "c2901ce0db426868a2452014b905f4c34571cbe4952101cedbcd4d46811b366d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-peer-implementation-boundaries-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-audit-proof-bindings-v1.json",
       "batch_id": "main-current-peer-implementation-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -182614,8 +182615,8 @@
           },
           {
             "path": "scripts/datepicker-inherited-identities.mjs",
-            "sha256": "b3a3dc3f0410a4406bd5f6b0c668444b61c6178a61ba779d1f652bc4bf0a7926",
-            "bytes": 6641
+            "sha256": "4669d2fb65f757e438a192a991c7eb4536f97a31e8b5ab88089b52bf0caaf34d",
+            "bytes": 7592
           },
           {
             "path": "tests/datepicker-inherited/typecheck.ts",
