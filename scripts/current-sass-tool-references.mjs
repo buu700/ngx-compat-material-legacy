@@ -606,6 +606,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'9f1317e4193f31822c81c4b4f75a5023c1c6cf30ae0ebee3922a0e9a4cc0e965',bytes:1566};
   const currentLegacyInteractionBoundariesRef={path:'compatibility/rc/main-current-legacy-interaction-boundaries-ledger-source-v1.json',
    sha256:'e8a7c7f0287b96ee1a1179c5dac6a9d5ff87d425015b6790261701655af12dcb',bytes:1575};
+  const currentOverlayRenderLifecycleRef={path:'compatibility/rc/main-current-overlay-render-lifecycle-source-v1.json',
+   sha256:'08d75e6ebb48d1795c7604936b2a104b6d5fa24f070ab8d7b2f774ce407064b5',bytes:5407};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1583,6 +1585,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentFormInitializationAndFocusRef,'main-current-form-initialization-and-focus-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTableSchedulerAndIconRef,'main-current-table-scheduler-and-icon-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentLegacyInteractionBoundariesRef,'main-current-legacy-interaction-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-legacy-interaction-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentOverlayRenderLifecycleRef,'main Overlay render lifetime and scoped motion evidence',[['testing/overlay-inherited/lifecycle-assertions.mjs','testing/overlay-inherited/lifecycle-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-lifecycle-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v26.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1595,6 +1598,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-legacy-interaction-boundaries-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-overlay-lifecycle-current-v2.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v26.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-theme-system-boundaries-source-v1.json',
