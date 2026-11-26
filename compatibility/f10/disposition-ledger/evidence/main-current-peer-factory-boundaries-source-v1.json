@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current peer factory compatibility and legacy harness boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "0eb4264ab16069242f7128155dd8d81d03c6b733",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "30f6c3c4575ca4e4d3a8cb8c152d3ffba67b9e0f",
+      "subject": "fix(cdk/a11y): remove deprecated factory functions",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The upstream declarations remove the old TreeKeyManager and LiveAnnouncer token factories while preserving the providers with inline factories. The legacy selection list creates the peer FocusKeyManager and the Select and SnackBar inject the public LiveAnnouncer. None refers to the removed assembly functions. The package exposes only a theme for Tree.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "1ab6e998c0cd545e268ce39940f8fd2d68a0d5ce1a0bd4a60e6ced9d04f878f2",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex 316a8b14d8d2c68ec0a15eb9a329512347f724a7..ea7039d26cd38f86acbc91960afbf499fc0c294e 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -401,9 +401,6 @@ export const LIVE_ANNOUNCER_DEFAULT_OPTIONS: InjectionToken<LiveAnnouncerDefault\n // @public (undocumented)\n export const LIVE_ANNOUNCER_ELEMENT_TOKEN: InjectionToken<HTMLElement | null>;\n \n-// @public @deprecated\n-export function LIVE_ANNOUNCER_ELEMENT_TOKEN_FACTORY(): null;\n-\n // @public (undocumented)\n export class LiveAnnouncer implements OnDestroy {\n     constructor(...args: unknown[]);\n@@ -429,9 +426,6 @@ export interface LiveAnnouncerDefaultOptions {\n // @public @deprecated\n export const MESSAGES_CONTAINER_ID = \"cdk-describedby-message-container\";\n \n-// @public @deprecated\n-export function NOOP_TREE_KEY_MANAGER_FACTORY<T extends TreeKeyManagerItem>(): TreeKeyManagerFactory<T>;\n-\n // @public @deprecated\n export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER: Provider;\n \n@@ -465,15 +459,6 @@ export function removeAriaReferencedId(el: Element, attr: `aria-${string}`, id:\n // @public\n export const TREE_KEY_MANAGER: InjectionToken<TreeKeyManagerFactory<any>>;\n \n-// @public @deprecated\n-export function TREE_KEY_MANAGER_FACTORY<T extends TreeKeyManagerItem>(): TreeKeyManagerFactory<T>;\n-\n-// @public @deprecated\n-export const TREE_KEY_MANAGER_FACTORY_PROVIDER: {\n-    provide: InjectionToken<TreeKeyManagerFactory<any>>;\n-    useFactory: typeof TREE_KEY_MANAGER_FACTORY;\n-};\n-\n // @public\n export class TreeKeyManager<T extends TreeKeyManagerItem> implements TreeKeyManagerStrategy<T> {\n     constructor(items: Observable<T[]> | QueryList<T> | T[], config: TreeKeyManagerOptions<T>);\ndiff --git a/src/cdk/a11y/key-manager/noop-tree-key-manager.ts b/src/cdk/a11y/key-manager/noop-tree-key-manager.ts\nindex e58e397e1e9e364ddf5e37e01d3ac12b7a8a9dfa..b080a137da8510f85247f1e67758a0b928d8a653 100644\n--- a/src/cdk/a11y/key-manager/noop-tree-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/noop-tree-key-manager.ts\n@@ -8,11 +8,7 @@\n \n import {Subject} from 'rxjs';\n import {TREE_KEY_MANAGER} from './tree-key-manager';\n-import {\n-  TreeKeyManagerFactory,\n-  TreeKeyManagerItem,\n-  TreeKeyManagerStrategy,\n-} from './tree-key-manager-strategy';\n+import {TreeKeyManagerItem, TreeKeyManagerStrategy} from './tree-key-manager-strategy';\n import {Provider} from '@angular/core';\n \n // NoopTreeKeyManager is a \"noop\" implementation of TreeKeyMangerStrategy. Methods are noops. Does\n@@ -67,27 +63,6 @@ export class NoopTreeKeyManager<T extends TreeKeyManagerItem> implements TreeKey\n   }\n }\n \n-/**\n- * @docs-private\n- *\n- * Opt-out of Tree of key manager behavior.\n- *\n- * When provided, Tree has same focus management behavior as before TreeKeyManager was introduced.\n- *  - Tree does not respond to keyboard interaction\n- *  - Tree node allows tabindex to be set by Input binding\n- *  - Tree node allows tabindex to be set by attribute binding\n- *\n- * @deprecated NoopTreeKeyManager deprecated. Use TreeKeyManager or inject a\n- * TreeKeyManagerStrategy instead. To be removed in a future version.\n- *\n- * @breaking-change 21.0.0\n- */\n-export function NOOP_TREE_KEY_MANAGER_FACTORY<\n-  T extends TreeKeyManagerItem,\n->(): TreeKeyManagerFactory<T> {\n-  return () => new NoopTreeKeyManager<T>();\n-}\n-\n /**\n  * @docs-private\n  *\n@@ -105,5 +80,5 @@ export function NOOP_TREE_KEY_MANAGER_FACTORY<\n  */\n export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER: Provider = {\n   provide: TREE_KEY_MANAGER,\n-  useFactory: NOOP_TREE_KEY_MANAGER_FACTORY,\n+  useFactory: () => () => new NoopTreeKeyManager(),\n };\ndiff --git a/src/cdk/a11y/key-manager/tree-key-manager.ts b/src/cdk/a11y/key-manager/tree-key-manager.ts\nindex 28318cd1ee940a7a891808d5699172c18b2b1de6..27d6f190b504b6ef1df97a8b55914aee0cc7b4d8 100644\n--- a/src/cdk/a11y/key-manager/tree-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/tree-key-manager.ts\n@@ -411,27 +411,8 @@ export class TreeKeyManager<T extends TreeKeyManagerItem> implements TreeKeyMana\n   }\n }\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function TREE_KEY_MANAGER_FACTORY<T extends TreeKeyManagerItem>(): TreeKeyManagerFactory<T> {\n-  return (items, options) => new TreeKeyManager(items, options);\n-}\n-\n /** Injection token that determines the key manager to use. */\n export const TREE_KEY_MANAGER = new InjectionToken<TreeKeyManagerFactory<any>>('tree-key-manager', {\n   providedIn: 'root',\n-  factory: TREE_KEY_MANAGER_FACTORY,\n+  factory: () => (items, options) => new TreeKeyManager(items, options),\n });\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const TREE_KEY_MANAGER_FACTORY_PROVIDER = {\n-  provide: TREE_KEY_MANAGER,\n-  useFactory: TREE_KEY_MANAGER_FACTORY,\n-};\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer-tokens.ts b/src/cdk/a11y/live-announcer/live-announcer-tokens.ts\nindex 8294bb4a71441bbd3ac75544d8d7c29772d0da26..a36b21b8cb736e973697acc679e44acac5ccc578 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer-tokens.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer-tokens.ts\n@@ -18,19 +18,10 @@ export const LIVE_ANNOUNCER_ELEMENT_TOKEN = new InjectionToken<HTMLElement | nul\n   'liveAnnouncerElement',\n   {\n     providedIn: 'root',\n-    factory: LIVE_ANNOUNCER_ELEMENT_TOKEN_FACTORY,\n+    factory: () => null,\n   },\n );\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function LIVE_ANNOUNCER_ELEMENT_TOKEN_FACTORY(): null {\n-  return null;\n-}\n-\n /** Object that can be used to configure the default options for the LiveAnnouncer. */\n export interface LiveAnnouncerDefaultOptions {\n   /** Default politeness for the announcements. */\n",
+      "complete_original_paths": [
+        "goldens/cdk/a11y/index.api.md",
+        "src/cdk/a11y/key-manager/noop-tree-key-manager.ts",
+        "src/cdk/a11y/key-manager/tree-key-manager.ts",
+        "src/cdk/a11y/live-announcer/live-announcer-tokens.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/tree/_tree-theme.scss",
+            "sha256": "c0a0cd154c469d3cf16fa60fa964808dfe054a647344683173c3b88f1c4e92ed",
+            "bytes": 3462
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "1ab6e998c0cd545e268ce39940f8fd2d68a0d5ce1a0bd4a60e6ced9d04f878f2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream declarations remove the old TreeKeyManager and LiveAnnouncer token factories while preserving the providers with inline factories. The legacy selection list creates the peer FocusKeyManager and the Select and SnackBar inject the public LiveAnnouncer. None refers to the removed assembly functions. The package exposes only a theme for Tree."
+      },
+      "previous_ledger_entry": {
+        "sha": "30f6c3c4575ca4e4d3a8cb8c152d3ffba67b9e0f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): remove deprecated factory functions",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "src/cdk/a11y/key-manager/noop-tree-key-manager.ts",
+          "src/cdk/a11y/key-manager/tree-key-manager.ts",
+          "src/cdk/a11y/live-announcer/live-announcer-tokens.ts"
+        ],
+        "diff_sha256": "863bd8e85fd70c1b0d4e78806eecdad6d00d28092b4da3b9b647d517492e29e5",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/30f6c3c4575ca4e4d3a8cb8c152d3ffba67b9e0f.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/key-manager/noop-tree-key-manager.ts changes `TreeKeyManagerFactory,`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "dd5abe37e94adf6a93c174f01d77eef19ef5919c",
+      "subject": "fix(material/icon): remove deprecated factory functions",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original removes a deprecated registry provider and moves the URL location factory into the upstream token declaration. The shipped Icon surface is a companion Sass bridge. The packed consumer uses the peer public MatIconRegistry and MatIconModule and owns no Icon provider or URL factory.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "dfeec3fe849a51b0356ec87e6020a2d056aa763c6279e7fad16378a993615cad",
+      "diff": "diff --git a/goldens/material/icon/index.api.md b/goldens/material/icon/index.api.md\nindex 5140ccaa3304c55b195ac2ff7f0c560d9f99f0d6..fe319accb9dd3c779844322af9d935615b8e20fd 100644\n--- a/goldens/material/icon/index.api.md\n+++ b/goldens/material/icon/index.api.md\n@@ -15,7 +15,6 @@ import { InjectionToken } from '@angular/core';\n import { Observable } from 'rxjs';\n import { OnDestroy } from '@angular/core';\n import { OnInit } from '@angular/core';\n-import { Optional } from '@angular/core';\n import { SafeHtml } from '@angular/platform-browser';\n import { SafeResourceUrl } from '@angular/platform-browser';\n \n@@ -31,16 +30,6 @@ export function getMatIconNameNotFoundError(iconName: string): Error;\n // @public\n export function getMatIconNoHttpProviderError(): Error;\n \n-// @public @deprecated\n-export const ICON_REGISTRY_PROVIDER: {\n-    provide: typeof MatIconRegistry;\n-    deps: (Optional[] | typeof DomSanitizer | typeof ErrorHandler)[];\n-    useFactory: typeof ICON_REGISTRY_PROVIDER_FACTORY;\n-};\n-\n-// @public @deprecated\n-export function ICON_REGISTRY_PROVIDER_FACTORY(parentRegistry: MatIconRegistry, httpClient: HttpClient, sanitizer: DomSanitizer, errorHandler: ErrorHandler, document?: any): MatIconRegistry;\n-\n // @public\n export interface IconOptions {\n     viewBox?: string;\n@@ -56,9 +45,6 @@ export const MAT_ICON_DEFAULT_OPTIONS: InjectionToken<MatIconDefaultOptions>;\n // @public\n export const MAT_ICON_LOCATION: InjectionToken<MatIconLocation>;\n \n-// @public @deprecated\n-export function MAT_ICON_LOCATION_FACTORY(): MatIconLocation;\n-\n // @public\n export class MatIcon implements OnInit, AfterViewChecked, OnDestroy {\n     constructor(...args: unknown[]);\ndiff --git a/src/material/icon/icon-registry.ts b/src/material/icon/icon-registry.ts\nindex 64223ed3c8094182523c32aa2a485cb4beba1759..2555b6342ddb2f2f24f06bc66f5ec03ecc99b7d9 100644\n--- a/src/material/icon/icon-registry.ts\n+++ b/src/material/icon/icon-registry.ts\n@@ -11,11 +11,9 @@ import {\n   ErrorHandler,\n   Inject,\n   Injectable,\n-  InjectionToken,\n   OnDestroy,\n   Optional,\n   SecurityContext,\n-  SkipSelf,\n   DOCUMENT,\n } from '@angular/core';\n import {DomSanitizer, SafeHtml, SafeResourceUrl} from '@angular/platform-browser';\n@@ -728,39 +726,6 @@ export class MatIconRegistry implements OnDestroy {\n   }\n }\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function ICON_REGISTRY_PROVIDER_FACTORY(\n-  parentRegistry: MatIconRegistry,\n-  httpClient: HttpClient,\n-  sanitizer: DomSanitizer,\n-  errorHandler: ErrorHandler,\n-  document?: any,\n-) {\n-  return parentRegistry || new MatIconRegistry(httpClient, sanitizer, document, errorHandler);\n-}\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const ICON_REGISTRY_PROVIDER = {\n-  // If there is already an MatIconRegistry available, use that. Otherwise, provide a new one.\n-  provide: MatIconRegistry,\n-  deps: [\n-    [new Optional(), new SkipSelf(), MatIconRegistry],\n-    [new Optional(), HttpClient],\n-    DomSanitizer,\n-    ErrorHandler,\n-    [new Optional(), DOCUMENT as InjectionToken<any>],\n-  ],\n-  useFactory: ICON_REGISTRY_PROVIDER_FACTORY,\n-};\n-\n /** Clones an SVGElement while preserving type information. */\n function cloneSvg(svg: SVGElement): SVGElement {\n   return svg.cloneNode(true) as SVGElement;\ndiff --git a/src/material/icon/icon.ts b/src/material/icon/icon.ts\nindex 48d540b60ae02029c3f60d9511daf3cff123a8df..9544ea38eea4ec3e57d75979d6b93723470b693c 100644\n--- a/src/material/icon/icon.ts\n+++ b/src/material/icon/icon.ts\n@@ -54,7 +54,16 @@ export const MAT_ICON_DEFAULT_OPTIONS = new InjectionToken<MatIconDefaultOptions\n  */\n export const MAT_ICON_LOCATION = new InjectionToken<MatIconLocation>('mat-icon-location', {\n   providedIn: 'root',\n-  factory: MAT_ICON_LOCATION_FACTORY,\n+  factory: () => {\n+    const _document = inject(DOCUMENT);\n+    const _location = _document ? _document.location : null;\n+\n+    return {\n+      // Note that this needs to be a function, rather than a property, because Angular\n+      // will only resolve it once, but we want the current path on each call.\n+      getPathname: () => (_location ? _location.pathname + _location.search : ''),\n+    };\n+  },\n });\n \n /**\n@@ -65,22 +74,6 @@ export interface MatIconLocation {\n   getPathname: () => string;\n }\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_ICON_LOCATION_FACTORY(): MatIconLocation {\n-  const _document = inject(DOCUMENT);\n-  const _location = _document ? _document.location : null;\n-\n-  return {\n-    // Note that this needs to be a function, rather than a property, because Angular\n-    // will only resolve it once, but we want the current path on each call.\n-    getPathname: () => (_location ? _location.pathname + _location.search : ''),\n-  };\n-}\n-\n /** SVG attributes that accept a FuncIRI (e.g. `url(<something>)`). */\n const funcIriAttributes = [\n   'clip-path',\n",
+      "complete_original_paths": [
+        "goldens/material/icon/index.api.md",
+        "src/material/icon/icon-registry.ts",
+        "src/material/icon/icon.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/icon/_icon-theme.scss",
+            "sha256": "300eeb984267971f75889443333e5907bccdd9e715c99ab530d2617991c34bc7",
+            "bytes": 1922
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ],
+        "diff_sha256": "dfeec3fe849a51b0356ec87e6020a2d056aa763c6279e7fad16378a993615cad",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes a deprecated registry provider and moves the URL location factory into the upstream token declaration. The shipped Icon surface is a companion Sass bridge. The packed consumer uses the peer public MatIconRegistry and MatIconModule and owns no Icon provider or URL factory."
+      },
+      "previous_ledger_entry": {
+        "sha": "dd5abe37e94adf6a93c174f01d77eef19ef5919c",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/icon): remove deprecated factory functions",
+        "files": [
+          "goldens/material/icon/index.api.md",
+          "src/material/icon/icon-registry.ts",
+          "src/material/icon/icon.ts"
+        ],
+        "diff_sha256": "c280eb3532a332f90c1358d845b31794cd8754e0e352858d9e7b5a91e48f4df3",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/dd5abe37e94adf6a93c174f01d77eef19ef5919c.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/icon/icon-registry.ts changes `InjectionToken,`. That line is not in the legacy sources. @angular/material/icon is exercised by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/icon imported by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts"
+        }
+      }
+    },
+    {
+      "sha": "f32bf20891903b7182e87276c4968d880762ed52",
+      "subject": "fix(material/sort): remove deprecated factory functions",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original removes the old MatSortModule MatSortHeaderIntl provider in favor of the current peer injectable. The legacy package owns Sort styling and its Table data source uses the public peer MatSort contract. It neither exports a Sort module nor installs a provider for MatSortHeaderIntl.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "7d538fa669d825e22e00656d85d204d987dd55483883816947c90e8e5ca6d6f2",
+      "diff": "diff --git a/goldens/material/sort/index.api.md b/goldens/material/sort/index.api.md\nindex 46e19b68dba179f021413d9303904d06c00ebe9c..3f99f68ae76326489016e1284623ec20e96b2c88 100644\n--- a/goldens/material/sort/index.api.md\n+++ b/goldens/material/sort/index.api.md\n@@ -13,7 +13,6 @@ import { Observable } from 'rxjs';\n import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { OnInit } from '@angular/core';\n-import { Optional } from '@angular/core';\n import { Subject } from 'rxjs';\n \n // @public @deprecated\n@@ -30,16 +29,6 @@ export interface ArrowViewStateTransition {\n // @public\n export const MAT_SORT_DEFAULT_OPTIONS: InjectionToken<MatSortDefaultOptions>;\n \n-// @public @deprecated\n-export const MAT_SORT_HEADER_INTL_PROVIDER: {\n-    provide: typeof MatSortHeaderIntl;\n-    deps: Optional[][];\n-    useFactory: typeof MAT_SORT_HEADER_INTL_PROVIDER_FACTORY;\n-};\n-\n-// @public @deprecated\n-export function MAT_SORT_HEADER_INTL_PROVIDER_FACTORY(parentIntl: MatSortHeaderIntl): MatSortHeaderIntl;\n-\n // @public\n export class MatSort implements OnChanges, OnDestroy, OnInit {\n     constructor(_defaultOptions?: MatSortDefaultOptions | undefined);\ndiff --git a/src/material/sort/sort-header-intl.ts b/src/material/sort/sort-header-intl.ts\nindex a8b666831890ad5c4d7c2f905ce4954f96c55514..c275a4cca2ed648f0b6e02e91985d59839c5e6bb 100644\n--- a/src/material/sort/sort-header-intl.ts\n+++ b/src/material/sort/sort-header-intl.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Injectable, SkipSelf, Optional} from '@angular/core';\n+import {Injectable} from '@angular/core';\n import {Subject} from 'rxjs';\n \n /**\n@@ -21,24 +21,3 @@ export class MatSortHeaderIntl {\n    */\n   readonly changes: Subject<void> = new Subject<void>();\n }\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_SORT_HEADER_INTL_PROVIDER_FACTORY(parentIntl: MatSortHeaderIntl) {\n-  return parentIntl || new MatSortHeaderIntl();\n-}\n-\n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export const MAT_SORT_HEADER_INTL_PROVIDER = {\n-  // If there is already an MatSortHeaderIntl available, use that. Otherwise, provide a new one.\n-  provide: MatSortHeaderIntl,\n-  deps: [[new Optional(), new SkipSelf(), MatSortHeaderIntl]],\n-  useFactory: MAT_SORT_HEADER_INTL_PROVIDER_FACTORY,\n-};\ndiff --git a/src/material/sort/sort-module.ts b/src/material/sort/sort-module.ts\nindex 2a5cbd6dc036ded48311e0cc331715733198b4a3..ba0725caa649d5b3083a1c9c907ae7c209737c87 100644\n--- a/src/material/sort/sort-module.ts\n+++ b/src/material/sort/sort-module.ts\n@@ -9,12 +9,10 @@\n import {NgModule} from '@angular/core';\n import {MatSortHeader} from './sort-header';\n import {MatSort} from './sort';\n-import {MAT_SORT_HEADER_INTL_PROVIDER} from './sort-header-intl';\n import {MatCommonModule} from '../core';\n \n @NgModule({\n   imports: [MatCommonModule, MatSort, MatSortHeader],\n   exports: [MatSort, MatSortHeader],\n-  providers: [MAT_SORT_HEADER_INTL_PROVIDER],\n })\n export class MatSortModule {}\n",
+      "complete_original_paths": [
+        "goldens/material/sort/index.api.md",
+        "src/material/sort/sort-header-intl.ts",
+        "src/material/sort/sort-module.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "7d538fa669d825e22e00656d85d204d987dd55483883816947c90e8e5ca6d6f2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes the old MatSortModule MatSortHeaderIntl provider in favor of the current peer injectable. The legacy package owns Sort styling and its Table data source uses the public peer MatSort contract. It neither exports a Sort module nor installs a provider for MatSortHeaderIntl."
+      },
+      "previous_ledger_entry": {
+        "sha": "f32bf20891903b7182e87276c4968d880762ed52",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/sort): remove deprecated factory functions",
+        "files": [
+          "goldens/material/sort/index.api.md",
+          "src/material/sort/sort-header-intl.ts",
+          "src/material/sort/sort-module.ts"
+        ],
+        "diff_sha256": "acee021fce8c1dfde5f14ca4dcefd7e0fbd3d871bb57ec8f22a67fd42397e821",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f32bf20891903b7182e87276c4968d880762ed52.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/sort/sort-header-intl.ts changes `export function MAT_SORT_HEADER_INTL_PROVIDER_FACTORY(parentIntl: MatSortHeaderIntl) {`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+        }
+      }
+    },
+    {
+      "sha": "1b06a8ea8033a9cadffb52102aa74cc4f768adb1",
+      "subject": "fix(material/core): remove deprecated APIs for v21 (#31924)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "Material removed the old animation constant classes and obsolete date display flag from its current API. Legacy Core exports equivalent engine-independent curve and duration values and retains the public legacy adapter flag and constructor. Adopting the removal would change the Material 16 compatibility surface.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "ced61a30dc239e63cffb8bbcda660e7df3e433d1d344d6e163f440ab9a27295e",
+      "diff": "diff --git a/goldens/material/core/index.api.md b/goldens/material/core/index.api.md\nindex 97d9b17fb23967e62cac7aef189f23e539b7269a..7bb4d1cf2464f3614cb15c1834b3b74eeaaff85f 100644\n--- a/goldens/material/core/index.api.md\n+++ b/goldens/material/core/index.api.md\n@@ -29,28 +29,6 @@ import { Signal } from '@angular/core';\n import { Subject } from 'rxjs';\n import { Version } from '@angular/core';\n \n-// @public @deprecated (undocumented)\n-export class AnimationCurves {\n-    // (undocumented)\n-    static ACCELERATION_CURVE: string;\n-    // (undocumented)\n-    static DECELERATION_CURVE: string;\n-    // (undocumented)\n-    static SHARP_CURVE: string;\n-    // (undocumented)\n-    static STANDARD_CURVE: string;\n-}\n-\n-// @public @deprecated (undocumented)\n-export class AnimationDurations {\n-    // (undocumented)\n-    static COMPLEX: string;\n-    // (undocumented)\n-    static ENTERING: string;\n-    // (undocumented)\n-    static EXITING: string;\n-}\n-\n // @public\n export interface AnimationsConfig {\n     animationsDisabled?: boolean;\n@@ -446,8 +424,6 @@ export class NativeDateAdapter extends DateAdapter<Date> {\n     today(): Date;\n     // (undocumented)\n     toIso8601(date: Date): string;\n-    // @deprecated (undocumented)\n-    useUtcForDisplay: boolean;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<NativeDateAdapter, never>;\n     // (undocumented)\ndiff --git a/src/material/core/animation/animation.ts b/src/material/core/animation/animation.ts\nindex aa20e2d8f919630814e6b56d2a06ae2da4ed0c07..4d1f3eb887e2a7f175961b7ebcd5ed1ab7719278 100644\n--- a/src/material/core/animation/animation.ts\n+++ b/src/material/core/animation/animation.ts\n@@ -18,29 +18,6 @@ export interface AnimationsConfig {\n /** Injection token used to configure the animations in Angular Material. */\n export const MATERIAL_ANIMATIONS = new InjectionToken<AnimationsConfig>('MATERIAL_ANIMATIONS');\n \n-/**\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- * @docs-private\n- */\n-export class AnimationCurves {\n-  static STANDARD_CURVE = 'cubic-bezier(0.4,0.0,0.2,1)';\n-  static DECELERATION_CURVE = 'cubic-bezier(0.0,0.0,0.2,1)';\n-  static ACCELERATION_CURVE = 'cubic-bezier(0.4,0.0,1,1)';\n-  static SHARP_CURVE = 'cubic-bezier(0.4,0.0,0.6,1)';\n-}\n-\n-/**\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- * @docs-private\n- */\n-export class AnimationDurations {\n-  static COMPLEX = '375ms';\n-  static ENTERING = '225ms';\n-  static EXITING = '195ms';\n-}\n-\n let reducedMotion: boolean | null = null;\n \n /**\ndiff --git a/src/material/core/datetime/native-date-adapter.ts b/src/material/core/datetime/native-date-adapter.ts\nindex b4663da4dcefc2db5c86726f6e2790c70a44383a..2e956c10507db7737763a1cfbde654c64847961e 100644\n--- a/src/material/core/datetime/native-date-adapter.ts\n+++ b/src/material/core/datetime/native-date-adapter.ts\n@@ -42,12 +42,6 @@ function range<T>(length: number, valueFunction: (index: number) => T): T[] {\n /** Adapts the native JS Date for use with cdk-based components that work with dates. */\n @Injectable()\n export class NativeDateAdapter extends DateAdapter<Date> {\n-  /**\n-   * @deprecated No longer being used. To be removed.\n-   * @breaking-change 14.0.0\n-   */\n-  useUtcForDisplay: boolean = false;\n-\n   /** The injected locale. */\n   private readonly _matDateLocale = inject(MAT_DATE_LOCALE, {optional: true});\n \n",
+      "complete_original_paths": [
+        "goldens/material/core/index.api.md",
+        "src/material/core/animation/animation.ts",
+        "src/material/core/datetime/native-date-adapter.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/animation/animation-constants.ts",
+            "sha256": "9c5b272e2ac9bc44fbe6cfa2d2741e3a11a8d0fe786e54ddfdb9d1dfacb7133e",
+            "bytes": 817
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          }
+        ],
+        "diff_sha256": "ced61a30dc239e63cffb8bbcda660e7df3e433d1d344d6e163f440ab9a27295e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Material removed the old animation constant classes and obsolete date display flag from its current API. Legacy Core exports equivalent engine-independent curve and duration values and retains the public legacy adapter flag and constructor. Adopting the removal would change the Material 16 compatibility surface."
+      },
+      "previous_ledger_entry": {
+        "sha": "1b06a8ea8033a9cadffb52102aa74cc4f768adb1",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): remove deprecated APIs for v21 (#31924)",
+        "files": [
+          "goldens/material/core/index.api.md",
+          "src/material/core/animation/animation.ts",
+          "src/material/core/datetime/native-date-adapter.ts"
+        ],
+        "diff_sha256": "28eacfedd21652f5fa433b3cf36d0dd68a682f544bbc7f4e7c5c5b54d601bbef",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/1b06a8ea8033a9cadffb52102aa74cc4f768adb1.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/animation/animation.ts changes `export class AnimationCurves {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "544438c865532b30005ef7d03606fc4be4818a39",
+      "subject": "fix(cdk/testing): make setContenteditableValue required (#32058)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The peer TestElement interface requires setContenteditableValue and the modern ChipEditInput harness calls it directly. The legacy harness package uses the public Testing contracts and provides a legacy ChipInput harness for an input element. It owns neither a TestElement implementation nor a contenteditable ChipEditInput harness.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "ea6fccd9cdb6a82d918a8f5c2488472e8ba64e812e0ed7930dba2a8fdc125653",
+      "diff": "diff --git a/goldens/cdk/testing/index.api.md b/goldens/cdk/testing/index.api.md\nindex 71bea0e3f03f6579a79e57f36841da1f63301d85..af53cf4afa816fb2d97ddd5f9ab8ad847453db97 100644\n--- a/goldens/cdk/testing/index.api.md\n+++ b/goldens/cdk/testing/index.api.md\n@@ -230,7 +230,7 @@ export interface TestElement {\n     selectOptions(...optionIndexes: number[]): Promise<void>;\n     sendKeys(...keys: (string | TestKey)[]): Promise<void>;\n     sendKeys(modifiers: ModifierKeys, ...keys: (string | TestKey)[]): Promise<void>;\n-    setContenteditableValue?(value: string): Promise<void>;\n+    setContenteditableValue(value: string): Promise<void>;\n     setInputValue(value: string): Promise<void>;\n     text(options?: TextOptions): Promise<string>;\n }\ndiff --git a/src/cdk/testing/test-element.ts b/src/cdk/testing/test-element.ts\nindex 1acd25175c7bca232658cf191d4d10d42a9a88e6..4b5b060b937d9e61eee60763953d9b21b8261573 100644\n--- a/src/cdk/testing/test-element.ts\n+++ b/src/cdk/testing/test-element.ts\n@@ -141,9 +141,8 @@ export interface TestElement {\n   /**\n    * Sets the value of a `contenteditable` element.\n    * @param value Value to be set on the element.\n-   * @breaking-change 16.0.0 Will become a required method.\n    */\n-  setContenteditableValue?(value: string): Promise<void>;\n+  setContenteditableValue(value: string): Promise<void>;\n \n   /** Gets the value for the given attribute from the element. */\n   getAttribute(name: string): Promise<string | null>;\ndiff --git a/src/cdk/testing/tests/cross-environment.spec.ts b/src/cdk/testing/tests/cross-environment.spec.ts\nindex cdedcc19d05470ac4e5d4bfabc55ffc519ce3a3a..d15af942dec8de685264b74d7c7bac5cb68756d3 100644\n--- a/src/cdk/testing/tests/cross-environment.spec.ts\n+++ b/src/cdk/testing/tests/cross-environment.spec.ts\n@@ -713,9 +713,7 @@ export function crossEnvironmentSpecs(\n       const element = await harness.contenteditable();\n       expect(await element.text()).not.toBe('hello');\n \n-      // @breaking-change 16.0.0 Remove non-null assertion once `setContenteditableValue`\n-      // becomes a required method.\n-      await element.setContenteditableValue!('hello');\n+      await element.setContenteditableValue('hello');\n \n       expect(await element.text()).toBe('hello');\n     });\ndiff --git a/src/material/chips/testing/chip-edit-input-harness.ts b/src/material/chips/testing/chip-edit-input-harness.ts\nindex c8940242a6e21c6b2436c31dad20a1af9db57ab6..c9acfa3891d696c4d2ee6a66f9fab7470ef92b2d 100644\n--- a/src/material/chips/testing/chip-edit-input-harness.ts\n+++ b/src/material/chips/testing/chip-edit-input-harness.ts\n@@ -33,16 +33,6 @@ export class MatChipEditInputHarness extends ComponentHarness {\n   /** Sets the value of the input. */\n   async setValue(value: string): Promise<void> {\n     const host = await this.host();\n-\n-    // @breaking-change 16.0.0 Remove this null check once `setContenteditableValue`\n-    // becomes a required method.\n-    if (!host.setContenteditableValue) {\n-      throw new Error(\n-        'Cannot set chip edit input value, because test ' +\n-          'element does not implement the `setContenteditableValue` method.',\n-      );\n-    }\n-\n     return host.setContenteditableValue(value);\n   }\n }\n",
+      "complete_original_paths": [
+        "goldens/cdk/testing/index.api.md",
+        "src/cdk/testing/test-element.ts",
+        "src/cdk/testing/tests/cross-environment.spec.ts",
+        "src/material/chips/testing/chip-edit-input-harness.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/testing/public-api.ts",
+            "sha256": "46bb8a6353525c15783fc9903694549ec398e5906e90153059ccb41ea599faa3",
+            "bytes": 879
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/testing/chip-input-harness.ts",
+            "sha256": "6b74cc41a193c2d06889128dc294dbff6d4597cbf9227920bb4dc562aea7f81a",
+            "bytes": 3226
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/testing/autocomplete-harness-base.ts",
+            "sha256": "070ca29a92c0c6548d00421fac640868b676602ac9976c9e917fd536193fa020",
+            "bytes": 4479
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness-base.ts",
+            "sha256": "e4910d6f5291a880375ac0b9a58f8d9468ad28a5644743a8ef765ec87878cac4",
+            "bytes": 5006
+          }
+        ],
+        "diff_sha256": "ea6fccd9cdb6a82d918a8f5c2488472e8ba64e812e0ed7930dba2a8fdc125653",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer TestElement interface requires setContenteditableValue and the modern ChipEditInput harness calls it directly. The legacy harness package uses the public Testing contracts and provides a legacy ChipInput harness for an input element. It owns neither a TestElement implementation nor a contenteditable ChipEditInput harness."
+      },
+      "previous_ledger_entry": {
+        "sha": "544438c865532b30005ef7d03606fc4be4818a39",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/testing): make setContenteditableValue required (#32058)",
+        "files": [
+          "goldens/cdk/testing/index.api.md",
+          "src/cdk/testing/test-element.ts",
+          "src/cdk/testing/tests/cross-environment.spec.ts",
+          "src/material/chips/testing/chip-edit-input-harness.ts"
+        ],
+        "diff_sha256": "aec018219aa7cfb8d0433d69bfcc7f98e3e722c04d66b850d318936aa9e87631",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/544438c865532b30005ef7d03606fc4be4818a39.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/testing/test-element.ts changes `setContenteditableValue?(value: string): Promise<void>;`. That line is not in the legacy sources. @angular/cdk/testing is exercised by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/testing imported by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
