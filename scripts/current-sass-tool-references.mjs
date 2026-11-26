@@ -488,6 +488,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'dc2a1ccbff7fb09b023b2ba2d9461022cc0e7a35859cfe7fc03dcefc3c935f0e',bytes:1567};
   const currentRippleAuditReaderRef={path:'compatibility/rc/main-current-ripple-replay-audit-reader-ledger-source-v1.json',
    sha256:'6f4a1b9c7fed7521d3e6ac0cf9d0b7d5637fc3de93a3effd7829e94a91b0ac90',bytes:1545};
+  const currentAutocompleteContextRef={path:'compatibility/rc/main-current-autocomplete-contextual-ledger-source-v1.json',
+   sha256:'422463617a76413b1ab34b9313362a7648ced4e14c49f2ff02852815c41d2257',bytes:1561};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1406,6 +1408,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentContentObserverAuditReaderRef,'main current Content Observer audit reader source review',[['compatibility/f10/disposition-ledger/evidence/main-current-content-observer-sort-checker-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentRuntimeAuditReaderRef,'main current registered runtime proof reader references',[['compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentRippleAuditReaderRef,'main current Ripple replay audit reader source review',[['compatibility/f10/disposition-ledger/evidence/main-current-ripple-replay-audit-reader-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentAutocompleteContextRef,'main current owned Autocomplete source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1417,6 +1420,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-contextual-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-ripple-replay-audit-reader-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-runtime-audit-reader-references-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-content-observer-sort-checker-v1.json',
