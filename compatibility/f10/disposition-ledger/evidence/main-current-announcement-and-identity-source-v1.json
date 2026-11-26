@@ -1,0 +1,631 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy announcement, generated identity and peer accessibility boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "62783b14424bae53bccedee50c62804206e18ca9",
+  "review_count": 8,
+  "reviews": [
+    {
+      "sha": "b13818a1071b22a7905214a55e7b7744874bef03",
+      "subject": "refactor(cdk/a11y): only call currentResolve if defined (#28701)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The peer makes its pending announcement promise resolver optional. Legacy SnackBar and Select send text through the public LiveAnnouncer and keep their owned event and modal cleanup. The installed peer owns the promise and resolves it in its own timer callback.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "b4bce549c94d38035a061a4a8087021d05ef4eb050f802c254b122033bd987b4",
+      "diff": "diff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex 1dc5ac20dd93d829ca56e366b7b2afce14b261ff..b9ec9e6fe652f8e178fd0adb7891f09eb833266d 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -135,7 +135,9 @@ export class LiveAnnouncer implements OnDestroy {\n           this._previousTimeout = setTimeout(() => this.clear(), duration);\n         }\n \n-        this._currentResolve!();\n+        // For some reason in tests this can be undefined\n+        // Probably related to ZoneJS and every other thing that patches browser APIs in tests\n+        this._currentResolve?.();\n         this._currentPromise = this._currentResolve = undefined;\n       }, 100);\n \n",
+      "complete_original_paths": [
+        "src/cdk/a11y/live-announcer/live-announcer.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "b4bce549c94d38035a061a4a8087021d05ef4eb050f802c254b122033bd987b4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer makes its pending announcement promise resolver optional. Legacy SnackBar and Select send text through the public LiveAnnouncer and keep their owned event and modal cleanup. The installed peer owns the promise and resolves it in its own timer callback."
+      },
+      "previous_ledger_entry": {
+        "sha": "b13818a1071b22a7905214a55e7b7744874bef03",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): only call currentResolve if defined (#28701)",
+        "final_disposition": "inherited",
+        "reason": "The patch calls the live announcer resolver only when it is defined. The package does not define LiveAnnouncer. The optional call was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/live-announcer/live-announcer.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/b13818a1071b22a7905214a55e7b7744874bef03.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    },
+    {
+      "sha": "a20aeabbec9151d382b421074cdc88226a07f9f2",
+      "subject": "feat(cdk/a11y): allow safe HTML to be passed to live announcer (#32386)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "This first upstream overload for trusted announcement content was reverted and then restored with a newer peer implementation. The legacy call sites continue to supply a string announcement or an option label, which follows the public text path.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "ff00755638db2315bc67ee098071f23bb5e6ad711116a0b59237fe5c00ac8a56",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex 0a68560adbdadfa6b377be23bc1093bd0b911a92..55978ba40ffe38da5544fe537b31a4f210f2e8d3 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -18,6 +18,7 @@ import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { Provider } from '@angular/core';\n import { QueryList } from '@angular/core';\n+import { SafeHtml } from '@angular/platform-browser';\n import { Signal } from '@angular/core';\n import { SimpleChanges } from '@angular/core';\n import { Subject } from 'rxjs';\n@@ -404,10 +405,10 @@ export const LIVE_ANNOUNCER_ELEMENT_TOKEN: InjectionToken<HTMLElement | null>;\n // @public (undocumented)\n export class LiveAnnouncer implements OnDestroy {\n     constructor(...args: unknown[]);\n-    announce(message: string): Promise<void>;\n-    announce(message: string, politeness?: AriaLivePoliteness): Promise<void>;\n-    announce(message: string, duration?: number): Promise<void>;\n-    announce(message: string, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n+    announce(message: LiveAnnouncerMessage): Promise<void>;\n+    announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness): Promise<void>;\n+    announce(message: LiveAnnouncerMessage, duration?: number): Promise<void>;\n+    announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n     clear(): void;\n     // (undocumented)\n     ngOnDestroy(): void;\n@@ -423,6 +424,9 @@ export interface LiveAnnouncerDefaultOptions {\n     politeness?: AriaLivePoliteness;\n }\n \n+// @public\n+export type LiveAnnouncerMessage = string | SafeHtml;\n+\n // @public @deprecated\n export const MESSAGES_CONTAINER_ID = \"cdk-describedby-message-container\";\n \ndiff --git a/src/cdk/a11y/BUILD.bazel b/src/cdk/a11y/BUILD.bazel\nindex 1ae4f86e5f442e71d7cbc3a7762ba242c6f3c4c5..29c2ab199e75e34055368b8157f46b5375002e60 100644\n--- a/src/cdk/a11y/BUILD.bazel\n+++ b/src/cdk/a11y/BUILD.bazel\n@@ -18,6 +18,7 @@ ng_project(\n     deps = [\n         \"//:node_modules/@angular/common\",\n         \"//:node_modules/@angular/core\",\n+        \"//:node_modules/@angular/platform-browser\",\n         \"//:node_modules/rxjs\",\n         \"//src:dev_mode_types\",\n         \"//src/cdk/coercion\",\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.spec.ts b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\nindex 2ebbfa266c1394a30392682c325e85b86f85ad14..fd88a16f9a1237d85c0167eda0ebc3352532e4ed 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n@@ -2,9 +2,9 @@ import {MutationObserverFactory} from '../../observers';\n import {ComponentPortal} from '../../portal';\n import {Component, inject, Injector} from '@angular/core';\n import {ComponentFixture, TestBed, fakeAsync, flush, tick} from '@angular/core/testing';\n-import {By} from '@angular/platform-browser';\n+import {By, DomSanitizer} from '@angular/platform-browser';\n import {A11yModule} from '../index';\n-import {LiveAnnouncer} from './live-announcer';\n+import {LiveAnnouncer, LiveAnnouncerMessage} from './live-announcer';\n import {\n   AriaLivePoliteness,\n   LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n@@ -202,6 +202,19 @@ describe('LiveAnnouncer', () => {\n       tick(100);\n       expect(modal.getAttribute('aria-owns')).toBe(`foo bar ${ariaLiveElement.id}`);\n     }));\n+\n+    it('should be able to announce safe HTML', fakeAsync(() => {\n+      const sanitizer = TestBed.inject(DomSanitizer);\n+      const message = sanitizer.bypassSecurityTrustHtml(\n+        '<span class=\"message\" lang=\"fr\">Bonjour</span>',\n+      );\n+      fixture.componentInstance.announce(message);\n+\n+      // This flushes our 100ms timeout for the screenreaders.\n+      tick(100);\n+\n+      expect(ariaLiveElement.querySelector('.message')?.textContent).toBe('Bonjour');\n+    }));\n   });\n \n   describe('with a custom element', () => {\n@@ -378,13 +391,13 @@ function getLiveElement(): Element {\n }\n \n @Component({\n-  template: `<button (click)=\"announceText('Test')\">Announce</button>`,\n+  template: `<button (click)=\"announce('Test')\">Announce</button>`,\n   imports: [A11yModule],\n })\n class TestApp {\n   live = inject(LiveAnnouncer);\n \n-  announceText(message: string) {\n+  announce(message: LiveAnnouncerMessage) {\n     this.live.announce(message);\n   }\n }\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex b18a86f9857683f3579f7fae6a6092f57e78afe7..1e9188186c4c06cf257cace990efff3f6be57df0 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -17,7 +17,9 @@ import {\n   OnDestroy,\n   inject,\n   DOCUMENT,\n+  SecurityContext,\n } from '@angular/core';\n+import {DomSanitizer, SafeHtml} from '@angular/platform-browser';\n import {Subscription} from 'rxjs';\n import {\n   AriaLivePoliteness,\n@@ -25,10 +27,13 @@ import {\n   LIVE_ANNOUNCER_ELEMENT_TOKEN,\n   LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n } from './live-announcer-tokens';\n-import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader} from '../../private';\n+import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader, trustedHTMLFromString} from '../../private';\n \n let uniqueIds = 0;\n \n+/** Possible types for a message that can be announced by the `LiveAnnouncer`. */\n+export type LiveAnnouncerMessage = string | SafeHtml;\n+\n @Injectable({providedIn: 'root'})\n export class LiveAnnouncer implements OnDestroy {\n   private _ngZone = inject(NgZone);\n@@ -38,6 +43,7 @@ export class LiveAnnouncer implements OnDestroy {\n \n   private _liveElement: HTMLElement;\n   private _document = inject(DOCUMENT);\n+  private _sanitizer = inject(DomSanitizer);\n   private _previousTimeout: ReturnType<typeof setTimeout>;\n   private _currentPromise: Promise<void> | undefined;\n   private _currentResolve: (() => void) | undefined;\n@@ -54,7 +60,7 @@ export class LiveAnnouncer implements OnDestroy {\n    * @param message Message to be announced to the screen reader.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string): Promise<void>;\n+  announce(message: LiveAnnouncerMessage): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -62,7 +68,7 @@ export class LiveAnnouncer implements OnDestroy {\n    * @param politeness The politeness of the announcer element.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string, politeness?: AriaLivePoliteness): Promise<void>;\n+  announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -72,7 +78,7 @@ export class LiveAnnouncer implements OnDestroy {\n    *   100ms after `announce` has been called.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string, duration?: number): Promise<void>;\n+  announce(message: LiveAnnouncerMessage, duration?: number): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -83,9 +89,13 @@ export class LiveAnnouncer implements OnDestroy {\n    *   100ms after `announce` has been called.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n+  announce(\n+    message: LiveAnnouncerMessage,\n+    politeness?: AriaLivePoliteness,\n+    duration?: number,\n+  ): Promise<void>;\n \n-  announce(message: string, ...args: any[]): Promise<void> {\n+  announce(message: LiveAnnouncerMessage, ...args: any[]): Promise<void> {\n     const defaultOptions = this._defaultOptions;\n     let politeness: AriaLivePoliteness | undefined;\n     let duration: number | undefined;\n@@ -127,7 +137,22 @@ export class LiveAnnouncer implements OnDestroy {\n \n       clearTimeout(this._previousTimeout);\n       this._previousTimeout = setTimeout(() => {\n-        this._liveElement.textContent = message;\n+        if (!message || typeof message === 'string') {\n+          this._liveElement.textContent = message;\n+        } else {\n+          const cleanMessage = this._sanitizer.sanitize(SecurityContext.HTML, message);\n+\n+          if (cleanMessage === null && (typeof ngDevMode === 'undefined' || ngDevMode)) {\n+            throw new Error(\n+              `The message provided to LiveAnnouncer was not trusted as safe HTML by ` +\n+                `Angular's DomSanitizer. Attempted message was \"${message}\".`,\n+            );\n+          }\n+\n+          this._liveElement.innerHTML = trustedHTMLFromString(\n+            cleanMessage || '',\n+          ) as unknown as string;\n+        }\n \n         if (typeof duration === 'number') {\n           this._previousTimeout = setTimeout(() => this.clear(), duration);\n",
+      "complete_original_paths": [
+        "goldens/cdk/a11y/index.api.md",
+        "src/cdk/a11y/BUILD.bazel",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "ff00755638db2315bc67ee098071f23bb5e6ad711116a0b59237fe5c00ac8a56",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This first upstream overload for trusted announcement content was reverted and then restored with a newer peer implementation. The legacy call sites continue to supply a string announcement or an option label, which follows the public text path."
+      },
+      "previous_ledger_entry": {
+        "sha": "a20aeabbec9151d382b421074cdc88226a07f9f2",
+        "bucket": "behavior-semantic",
+        "subject": "feat(cdk/a11y): allow safe HTML to be passed to live announcer (#32386)",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "src/cdk/a11y/BUILD.bazel",
+          "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+          "src/cdk/a11y/live-announcer/live-announcer.ts"
+        ],
+        "diff_sha256": "3ead165c68f5b3ee2daf4a9a0fdd92bab5b5980199e53e619fae4e86c83ef639",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/a20aeabbec9151d382b421074cdc88226a07f9f2.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/live-announcer/live-announcer.spec.ts changes `it('should be able to announce safe HTML', fakeAsync(() => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "8088ed0b5fbc21628694f897e8fde39e3fe1f72a",
+      "subject": "Revert \"feat(cdk/a11y): allow safe HTML to be passed to live announcer\" (#32403)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original temporarily reverts upstream support for trusted announcement content. The current peer includes the later supported overload, while historical SnackBar and Select continue to supply text through LiveAnnouncer.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "548a3d49e2538798e33aab52b0dcb64188fb626f9c27106d8f40a1c0432eace5",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex 55978ba40ffe38da5544fe537b31a4f210f2e8d3..0a68560adbdadfa6b377be23bc1093bd0b911a92 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -18,7 +18,6 @@ import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { Provider } from '@angular/core';\n import { QueryList } from '@angular/core';\n-import { SafeHtml } from '@angular/platform-browser';\n import { Signal } from '@angular/core';\n import { SimpleChanges } from '@angular/core';\n import { Subject } from 'rxjs';\n@@ -405,10 +404,10 @@ export const LIVE_ANNOUNCER_ELEMENT_TOKEN: InjectionToken<HTMLElement | null>;\n // @public (undocumented)\n export class LiveAnnouncer implements OnDestroy {\n     constructor(...args: unknown[]);\n-    announce(message: LiveAnnouncerMessage): Promise<void>;\n-    announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness): Promise<void>;\n-    announce(message: LiveAnnouncerMessage, duration?: number): Promise<void>;\n-    announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n+    announce(message: string): Promise<void>;\n+    announce(message: string, politeness?: AriaLivePoliteness): Promise<void>;\n+    announce(message: string, duration?: number): Promise<void>;\n+    announce(message: string, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n     clear(): void;\n     // (undocumented)\n     ngOnDestroy(): void;\n@@ -424,9 +423,6 @@ export interface LiveAnnouncerDefaultOptions {\n     politeness?: AriaLivePoliteness;\n }\n \n-// @public\n-export type LiveAnnouncerMessage = string | SafeHtml;\n-\n // @public @deprecated\n export const MESSAGES_CONTAINER_ID = \"cdk-describedby-message-container\";\n \ndiff --git a/src/cdk/a11y/BUILD.bazel b/src/cdk/a11y/BUILD.bazel\nindex 29c2ab199e75e34055368b8157f46b5375002e60..1ae4f86e5f442e71d7cbc3a7762ba242c6f3c4c5 100644\n--- a/src/cdk/a11y/BUILD.bazel\n+++ b/src/cdk/a11y/BUILD.bazel\n@@ -18,7 +18,6 @@ ng_project(\n     deps = [\n         \"//:node_modules/@angular/common\",\n         \"//:node_modules/@angular/core\",\n-        \"//:node_modules/@angular/platform-browser\",\n         \"//:node_modules/rxjs\",\n         \"//src:dev_mode_types\",\n         \"//src/cdk/coercion\",\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.spec.ts b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\nindex fd88a16f9a1237d85c0167eda0ebc3352532e4ed..2ebbfa266c1394a30392682c325e85b86f85ad14 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n@@ -2,9 +2,9 @@ import {MutationObserverFactory} from '../../observers';\n import {ComponentPortal} from '../../portal';\n import {Component, inject, Injector} from '@angular/core';\n import {ComponentFixture, TestBed, fakeAsync, flush, tick} from '@angular/core/testing';\n-import {By, DomSanitizer} from '@angular/platform-browser';\n+import {By} from '@angular/platform-browser';\n import {A11yModule} from '../index';\n-import {LiveAnnouncer, LiveAnnouncerMessage} from './live-announcer';\n+import {LiveAnnouncer} from './live-announcer';\n import {\n   AriaLivePoliteness,\n   LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n@@ -202,19 +202,6 @@ describe('LiveAnnouncer', () => {\n       tick(100);\n       expect(modal.getAttribute('aria-owns')).toBe(`foo bar ${ariaLiveElement.id}`);\n     }));\n-\n-    it('should be able to announce safe HTML', fakeAsync(() => {\n-      const sanitizer = TestBed.inject(DomSanitizer);\n-      const message = sanitizer.bypassSecurityTrustHtml(\n-        '<span class=\"message\" lang=\"fr\">Bonjour</span>',\n-      );\n-      fixture.componentInstance.announce(message);\n-\n-      // This flushes our 100ms timeout for the screenreaders.\n-      tick(100);\n-\n-      expect(ariaLiveElement.querySelector('.message')?.textContent).toBe('Bonjour');\n-    }));\n   });\n \n   describe('with a custom element', () => {\n@@ -391,13 +378,13 @@ function getLiveElement(): Element {\n }\n \n @Component({\n-  template: `<button (click)=\"announce('Test')\">Announce</button>`,\n+  template: `<button (click)=\"announceText('Test')\">Announce</button>`,\n   imports: [A11yModule],\n })\n class TestApp {\n   live = inject(LiveAnnouncer);\n \n-  announce(message: LiveAnnouncerMessage) {\n+  announceText(message: string) {\n     this.live.announce(message);\n   }\n }\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex 1e9188186c4c06cf257cace990efff3f6be57df0..b18a86f9857683f3579f7fae6a6092f57e78afe7 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -17,9 +17,7 @@ import {\n   OnDestroy,\n   inject,\n   DOCUMENT,\n-  SecurityContext,\n } from '@angular/core';\n-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';\n import {Subscription} from 'rxjs';\n import {\n   AriaLivePoliteness,\n@@ -27,13 +25,10 @@ import {\n   LIVE_ANNOUNCER_ELEMENT_TOKEN,\n   LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n } from './live-announcer-tokens';\n-import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader, trustedHTMLFromString} from '../../private';\n+import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader} from '../../private';\n \n let uniqueIds = 0;\n \n-/** Possible types for a message that can be announced by the `LiveAnnouncer`. */\n-export type LiveAnnouncerMessage = string | SafeHtml;\n-\n @Injectable({providedIn: 'root'})\n export class LiveAnnouncer implements OnDestroy {\n   private _ngZone = inject(NgZone);\n@@ -43,7 +38,6 @@ export class LiveAnnouncer implements OnDestroy {\n \n   private _liveElement: HTMLElement;\n   private _document = inject(DOCUMENT);\n-  private _sanitizer = inject(DomSanitizer);\n   private _previousTimeout: ReturnType<typeof setTimeout>;\n   private _currentPromise: Promise<void> | undefined;\n   private _currentResolve: (() => void) | undefined;\n@@ -60,7 +54,7 @@ export class LiveAnnouncer implements OnDestroy {\n    * @param message Message to be announced to the screen reader.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: LiveAnnouncerMessage): Promise<void>;\n+  announce(message: string): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -68,7 +62,7 @@ export class LiveAnnouncer implements OnDestroy {\n    * @param politeness The politeness of the announcer element.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness): Promise<void>;\n+  announce(message: string, politeness?: AriaLivePoliteness): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -78,7 +72,7 @@ export class LiveAnnouncer implements OnDestroy {\n    *   100ms after `announce` has been called.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: LiveAnnouncerMessage, duration?: number): Promise<void>;\n+  announce(message: string, duration?: number): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -89,13 +83,9 @@ export class LiveAnnouncer implements OnDestroy {\n    *   100ms after `announce` has been called.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(\n-    message: LiveAnnouncerMessage,\n-    politeness?: AriaLivePoliteness,\n-    duration?: number,\n-  ): Promise<void>;\n+  announce(message: string, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n \n-  announce(message: LiveAnnouncerMessage, ...args: any[]): Promise<void> {\n+  announce(message: string, ...args: any[]): Promise<void> {\n     const defaultOptions = this._defaultOptions;\n     let politeness: AriaLivePoliteness | undefined;\n     let duration: number | undefined;\n@@ -137,22 +127,7 @@ export class LiveAnnouncer implements OnDestroy {\n \n       clearTimeout(this._previousTimeout);\n       this._previousTimeout = setTimeout(() => {\n-        if (!message || typeof message === 'string') {\n-          this._liveElement.textContent = message;\n-        } else {\n-          const cleanMessage = this._sanitizer.sanitize(SecurityContext.HTML, message);\n-\n-          if (cleanMessage === null && (typeof ngDevMode === 'undefined' || ngDevMode)) {\n-            throw new Error(\n-              `The message provided to LiveAnnouncer was not trusted as safe HTML by ` +\n-                `Angular's DomSanitizer. Attempted message was \"${message}\".`,\n-            );\n-          }\n-\n-          this._liveElement.innerHTML = trustedHTMLFromString(\n-            cleanMessage || '',\n-          ) as unknown as string;\n-        }\n+        this._liveElement.textContent = message;\n \n         if (typeof duration === 'number') {\n           this._previousTimeout = setTimeout(() => this.clear(), duration);\n",
+      "complete_original_paths": [
+        "goldens/cdk/a11y/index.api.md",
+        "src/cdk/a11y/BUILD.bazel",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "548a3d49e2538798e33aab52b0dcb64188fb626f9c27106d8f40a1c0432eace5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original temporarily reverts upstream support for trusted announcement content. The current peer includes the later supported overload, while historical SnackBar and Select continue to supply text through LiveAnnouncer."
+      },
+      "previous_ledger_entry": {
+        "sha": "8088ed0b5fbc21628694f897e8fde39e3fe1f72a",
+        "bucket": "behavior-semantic",
+        "subject": "Revert \"feat(cdk/a11y): allow safe HTML to be passed to live announcer\" (#32403)",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "src/cdk/a11y/BUILD.bazel",
+          "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+          "src/cdk/a11y/live-announcer/live-announcer.ts"
+        ],
+        "diff_sha256": "897a04c977407d2de9accf63a2f3191606f43d2ce7c75d6412b849a75d71c25e",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/8088ed0b5fbc21628694f897e8fde39e3fe1f72a.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/live-announcer/live-announcer.spec.ts changes `it('should be able to announce safe HTML', fakeAsync(() => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "75b373bbcf2c38115b8c4fe32cbf96c097fe6e49",
+      "subject": "feat(cdk/a11y): allow safe HTML to be passed to live announcer (#32412)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The final upstream implementation adds a peer content overload and a private renderer helper. Legacy SnackBar and Select retain their string call sites and the owned snack container keeps its separate aria-live and modal association lifecycle.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c40c171fa16bbca11002878f025b51dcf755cf3d35f9e6444bf56c38a722b3e1",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex 0a68560adbdadfa6b377be23bc1093bd0b911a92..55978ba40ffe38da5544fe537b31a4f210f2e8d3 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -18,6 +18,7 @@ import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { Provider } from '@angular/core';\n import { QueryList } from '@angular/core';\n+import { SafeHtml } from '@angular/platform-browser';\n import { Signal } from '@angular/core';\n import { SimpleChanges } from '@angular/core';\n import { Subject } from 'rxjs';\n@@ -404,10 +405,10 @@ export const LIVE_ANNOUNCER_ELEMENT_TOKEN: InjectionToken<HTMLElement | null>;\n // @public (undocumented)\n export class LiveAnnouncer implements OnDestroy {\n     constructor(...args: unknown[]);\n-    announce(message: string): Promise<void>;\n-    announce(message: string, politeness?: AriaLivePoliteness): Promise<void>;\n-    announce(message: string, duration?: number): Promise<void>;\n-    announce(message: string, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n+    announce(message: LiveAnnouncerMessage): Promise<void>;\n+    announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness): Promise<void>;\n+    announce(message: LiveAnnouncerMessage, duration?: number): Promise<void>;\n+    announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n     clear(): void;\n     // (undocumented)\n     ngOnDestroy(): void;\n@@ -423,6 +424,9 @@ export interface LiveAnnouncerDefaultOptions {\n     politeness?: AriaLivePoliteness;\n }\n \n+// @public\n+export type LiveAnnouncerMessage = string | SafeHtml;\n+\n // @public @deprecated\n export const MESSAGES_CONTAINER_ID = \"cdk-describedby-message-container\";\n \ndiff --git a/goldens/cdk/private/index.api.md b/goldens/cdk/private/index.api.md\nindex dbe48ac4374c10338abc4c7c643bc0e19ba75b4b..f7c8b680259c30e53aaeceacacdc23463c5c7552 100644\n--- a/goldens/cdk/private/index.api.md\n+++ b/goldens/cdk/private/index.api.md\n@@ -4,7 +4,9 @@\n \n ```ts\n \n+import { DomSanitizer } from '@angular/platform-browser';\n import * as i0 from '@angular/core';\n+import { SafeHtml } from '@angular/platform-browser';\n import { Type } from '@angular/core';\n \n // @public\n@@ -16,6 +18,9 @@ export class _CdkPrivateStyleLoader {\n     static \u0275prov: i0.\u0275\u0275InjectableDeclaration<_CdkPrivateStyleLoader>;\n }\n \n+// @public\n+export function _setInnerHtml(element: HTMLElement, html: SafeHtml, sanitizer: DomSanitizer): void;\n+\n // @public (undocumented)\n export interface TrustedHTML {\n     // (undocumented)\ndiff --git a/src/cdk/a11y/BUILD.bazel b/src/cdk/a11y/BUILD.bazel\nindex 1ae4f86e5f442e71d7cbc3a7762ba242c6f3c4c5..29c2ab199e75e34055368b8157f46b5375002e60 100644\n--- a/src/cdk/a11y/BUILD.bazel\n+++ b/src/cdk/a11y/BUILD.bazel\n@@ -18,6 +18,7 @@ ng_project(\n     deps = [\n         \"//:node_modules/@angular/common\",\n         \"//:node_modules/@angular/core\",\n+        \"//:node_modules/@angular/platform-browser\",\n         \"//:node_modules/rxjs\",\n         \"//src:dev_mode_types\",\n         \"//src/cdk/coercion\",\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.spec.ts b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\nindex 2ebbfa266c1394a30392682c325e85b86f85ad14..fd88a16f9a1237d85c0167eda0ebc3352532e4ed 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n@@ -2,9 +2,9 @@ import {MutationObserverFactory} from '../../observers';\n import {ComponentPortal} from '../../portal';\n import {Component, inject, Injector} from '@angular/core';\n import {ComponentFixture, TestBed, fakeAsync, flush, tick} from '@angular/core/testing';\n-import {By} from '@angular/platform-browser';\n+import {By, DomSanitizer} from '@angular/platform-browser';\n import {A11yModule} from '../index';\n-import {LiveAnnouncer} from './live-announcer';\n+import {LiveAnnouncer, LiveAnnouncerMessage} from './live-announcer';\n import {\n   AriaLivePoliteness,\n   LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n@@ -202,6 +202,19 @@ describe('LiveAnnouncer', () => {\n       tick(100);\n       expect(modal.getAttribute('aria-owns')).toBe(`foo bar ${ariaLiveElement.id}`);\n     }));\n+\n+    it('should be able to announce safe HTML', fakeAsync(() => {\n+      const sanitizer = TestBed.inject(DomSanitizer);\n+      const message = sanitizer.bypassSecurityTrustHtml(\n+        '<span class=\"message\" lang=\"fr\">Bonjour</span>',\n+      );\n+      fixture.componentInstance.announce(message);\n+\n+      // This flushes our 100ms timeout for the screenreaders.\n+      tick(100);\n+\n+      expect(ariaLiveElement.querySelector('.message')?.textContent).toBe('Bonjour');\n+    }));\n   });\n \n   describe('with a custom element', () => {\n@@ -378,13 +391,13 @@ function getLiveElement(): Element {\n }\n \n @Component({\n-  template: `<button (click)=\"announceText('Test')\">Announce</button>`,\n+  template: `<button (click)=\"announce('Test')\">Announce</button>`,\n   imports: [A11yModule],\n })\n class TestApp {\n   live = inject(LiveAnnouncer);\n \n-  announceText(message: string) {\n+  announce(message: LiveAnnouncerMessage) {\n     this.live.announce(message);\n   }\n }\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex b18a86f9857683f3579f7fae6a6092f57e78afe7..2005f9ee44065488d4ba8f65ca5a4113e0d2400d 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -18,6 +18,7 @@ import {\n   inject,\n   DOCUMENT,\n } from '@angular/core';\n+import {DomSanitizer, SafeHtml} from '@angular/platform-browser';\n import {Subscription} from 'rxjs';\n import {\n   AriaLivePoliteness,\n@@ -25,10 +26,13 @@ import {\n   LIVE_ANNOUNCER_ELEMENT_TOKEN,\n   LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n } from './live-announcer-tokens';\n-import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader} from '../../private';\n+import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader, _setInnerHtml} from '../../private';\n \n let uniqueIds = 0;\n \n+/** Possible types for a message that can be announced by the `LiveAnnouncer`. */\n+export type LiveAnnouncerMessage = string | SafeHtml;\n+\n @Injectable({providedIn: 'root'})\n export class LiveAnnouncer implements OnDestroy {\n   private _ngZone = inject(NgZone);\n@@ -38,6 +42,7 @@ export class LiveAnnouncer implements OnDestroy {\n \n   private _liveElement: HTMLElement;\n   private _document = inject(DOCUMENT);\n+  private _sanitizer = inject(DomSanitizer);\n   private _previousTimeout: ReturnType<typeof setTimeout>;\n   private _currentPromise: Promise<void> | undefined;\n   private _currentResolve: (() => void) | undefined;\n@@ -54,7 +59,7 @@ export class LiveAnnouncer implements OnDestroy {\n    * @param message Message to be announced to the screen reader.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string): Promise<void>;\n+  announce(message: LiveAnnouncerMessage): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -62,7 +67,7 @@ export class LiveAnnouncer implements OnDestroy {\n    * @param politeness The politeness of the announcer element.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string, politeness?: AriaLivePoliteness): Promise<void>;\n+  announce(message: LiveAnnouncerMessage, politeness?: AriaLivePoliteness): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -72,7 +77,7 @@ export class LiveAnnouncer implements OnDestroy {\n    *   100ms after `announce` has been called.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string, duration?: number): Promise<void>;\n+  announce(message: LiveAnnouncerMessage, duration?: number): Promise<void>;\n \n   /**\n    * Announces a message to screen readers.\n@@ -83,9 +88,13 @@ export class LiveAnnouncer implements OnDestroy {\n    *   100ms after `announce` has been called.\n    * @returns Promise that will be resolved when the message is added to the DOM.\n    */\n-  announce(message: string, politeness?: AriaLivePoliteness, duration?: number): Promise<void>;\n+  announce(\n+    message: LiveAnnouncerMessage,\n+    politeness?: AriaLivePoliteness,\n+    duration?: number,\n+  ): Promise<void>;\n \n-  announce(message: string, ...args: any[]): Promise<void> {\n+  announce(message: LiveAnnouncerMessage, ...args: any[]): Promise<void> {\n     const defaultOptions = this._defaultOptions;\n     let politeness: AriaLivePoliteness | undefined;\n     let duration: number | undefined;\n@@ -127,7 +136,11 @@ export class LiveAnnouncer implements OnDestroy {\n \n       clearTimeout(this._previousTimeout);\n       this._previousTimeout = setTimeout(() => {\n-        this._liveElement.textContent = message;\n+        if (!message || typeof message === 'string') {\n+          this._liveElement.textContent = message;\n+        } else {\n+          _setInnerHtml(this._liveElement, message, this._sanitizer);\n+        }\n \n         if (typeof duration === 'number') {\n           this._previousTimeout = setTimeout(() => this.clear(), duration);\ndiff --git a/src/cdk/private/public-api.ts b/src/cdk/private/public-api.ts\nindex 195f75b68f0ccbbaa3569c3581065d6cd39e7fd2..37368f01b172662276cbd482007a80857d0cb442 100644\n--- a/src/cdk/private/public-api.ts\n+++ b/src/cdk/private/public-api.ts\n@@ -9,3 +9,4 @@\n export * from './style-loader';\n export * from './visually-hidden/visually-hidden';\n export {TrustedHTML, trustedHTMLFromString} from './trusted-types';\n+export {_setInnerHtml} from './inner-html';\n",
+      "complete_original_paths": [
+        "goldens/cdk/a11y/index.api.md",
+        "goldens/cdk/private/index.api.md",
+        "src/cdk/a11y/BUILD.bazel",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts",
+        "src/cdk/private/public-api.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "c40c171fa16bbca11002878f025b51dcf755cf3d35f9e6444bf56c38a722b3e1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The final upstream implementation adds a peer content overload and a private renderer helper. Legacy SnackBar and Select retain their string call sites and the owned snack container keeps its separate aria-live and modal association lifecycle."
+      },
+      "previous_ledger_entry": {
+        "sha": "75b373bbcf2c38115b8c4fe32cbf96c097fe6e49",
+        "bucket": "behavior-semantic",
+        "subject": "feat(cdk/a11y): allow safe HTML to be passed to live announcer (#32412)",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "goldens/cdk/private/index.api.md",
+          "src/cdk/a11y/BUILD.bazel",
+          "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+          "src/cdk/a11y/live-announcer/live-announcer.ts",
+          "src/cdk/private/public-api.ts"
+        ],
+        "diff_sha256": "086a69482f2445772922fa4effbf3977107a1c34e641dd28851f160e6c2fc303",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/75b373bbcf2c38115b8c4fe32cbf96c097fe6e49.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/live-announcer/live-announcer.spec.ts changes `it('should be able to announce safe HTML', fakeAsync(() => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "2085a1e9472ae380ea537d4d4cada01a0227dfe1",
+      "subject": "refactor(cdk/a11y): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The CDK change mixes annotations with initial focus, contrast and key-manager defaults and optional unsubscribe calls. Legacy Dialog keeps its owned trap lifecycle, legacy Core uses the public contrast provider, and the existing components keep their public focus and announcement calls. The current peer supplies the new CDK internal defaults.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "0c0252f2f4e5099e934305071ccc4831b69672651040d180a3166667105df78f",
+      "diff": "diff --git a/src/cdk/a11y/focus-monitor/focus-monitor.ts b/src/cdk/a11y/focus-monitor/focus-monitor.ts\nindex 948d0b78cf877be2bda1211dd15fd3c5d597f85d..7d23d712b828b142379dbd0c2e30ea52ec02cdd2 100644\n--- a/src/cdk/a11y/focus-monitor/focus-monitor.ts\n+++ b/src/cdk/a11y/focus-monitor/focus-monitor.ts\n@@ -93,16 +93,16 @@ export class FocusMonitor implements OnDestroy {\n   private _origin: FocusOrigin = null;\n \n   /** The FocusOrigin of the last focus event tracked by the FocusMonitor. */\n-  private _lastFocusOrigin: FocusOrigin;\n+  private _lastFocusOrigin: FocusOrigin = null;\n \n   /** Whether the window has just been focused. */\n   private _windowFocused = false;\n \n   /** The timeout id of the window focus timeout. */\n-  private _windowFocusTimeoutId: ReturnType<typeof setTimeout>;\n+  private _windowFocusTimeoutId: ReturnType<typeof setTimeout> | undefined;\n \n   /** The timeout id of the origin clearing timeout. */\n-  private _originTimeoutId: ReturnType<typeof setTimeout>;\n+  private _originTimeoutId: ReturnType<typeof setTimeout> | undefined;\n \n   /**\n    * Whether the origin was determined via a touch interaction. Necessary as properly attributing\n@@ -617,7 +617,7 @@ export class CdkMonitorFocus implements AfterViewInit, OnDestroy {\n   private _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n   private _focusMonitor = inject(FocusMonitor);\n \n-  private _monitorSubscription: Subscription;\n+  private _monitorSubscription: Subscription | undefined;\n   private _focusOrigin: FocusOrigin = null;\n \n   @Output() readonly cdkFocusChange = new EventEmitter<FocusOrigin>();\n@@ -641,9 +641,6 @@ export class CdkMonitorFocus implements AfterViewInit, OnDestroy {\n \n   ngOnDestroy() {\n     this._focusMonitor.stopMonitoring(this._elementRef);\n-\n-    if (this._monitorSubscription) {\n-      this._monitorSubscription.unsubscribe();\n-    }\n+    this._monitorSubscription?.unsubscribe();\n   }\n }\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 225410192f8b5afbe422ea9fd6b58c203f0f342b..9e9f44ea76b002bd5f8648899d0bf7b3f2f84bfe 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -36,8 +36,8 @@ import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader} from '../../private';\n  * Things like `tabIndex > 0`, flex `order`, and shadow roots can cause the two to be misaligned.\n  */\n export class FocusTrap {\n-  private _startAnchor: HTMLElement | null;\n-  private _endAnchor: HTMLElement | null;\n+  private _startAnchor: HTMLElement | null = null;\n+  private _endAnchor: HTMLElement | null = null;\n   private _hasAttached = false;\n \n   // Event listeners for the anchors. Need to be regular functions so that we can unbind them later.\n@@ -413,7 +413,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n   private _focusTrapFactory = inject(FocusTrapFactory);\n \n   /** Underlying FocusTrap instance. */\n-  focusTrap: FocusTrap;\n+  focusTrap: FocusTrap = undefined!;\n \n   /** Previously focused element to restore focus to upon destroy when using autoCapture. */\n   private _previouslyFocusedElement: HTMLElement | null = null;\n@@ -433,7 +433,8 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n    * Whether the directive should automatically move focus into the trapped region upon\n    * initialization and return focus to the previous activeElement upon destruction.\n    */\n-  @Input({alias: 'cdkTrapFocusAutoCapture', transform: booleanAttribute}) autoCapture: boolean;\n+  @Input({alias: 'cdkTrapFocusAutoCapture', transform: booleanAttribute})\n+  autoCapture: boolean = false;\n \n   constructor(...args: unknown[]);\n \ndiff --git a/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts b/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts\nindex dbcdfa1de28f9e83cac3d7b5bd127af084f8f31e..6595ee81fd5708c6c3074ca58633351233d5a37e 100644\n--- a/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts\n+++ b/src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts\n@@ -47,7 +47,7 @@ export class HighContrastModeDetector implements OnDestroy {\n    * Figuring out the high contrast mode and adding the body classes can cause\n    * some expensive layouts. This flag is used to ensure that we only do it once.\n    */\n-  private _hasCheckedHighContrastMode: boolean;\n+  private _hasCheckedHighContrastMode = false;\n   private _document = inject(DOCUMENT);\n   private _breakpointSubscription: Subscription;\n \ndiff --git a/src/cdk/a11y/key-manager/list-key-manager.ts b/src/cdk/a11y/key-manager/list-key-manager.ts\nindex f2f9b398e46291978919a440f4fbf6a05cfa43a1..8e5b8ad5a10f492ef0a27c33939593a7abca78f6 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.ts\n@@ -45,7 +45,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   private _typeaheadSubscription = Subscription.EMPTY;\n   private _itemChangesSubscription?: Subscription;\n   private _vertical = true;\n-  private _horizontal: 'ltr' | 'rtl' | null;\n+  private _horizontal: 'ltr' | 'rtl' | null = null;\n   private _allowedModifierKeys: ListKeyManagerModifierKey[] = [];\n   private _homeAndEnd = false;\n   private _pageUpAndDown = {enabled: false, delta: 10};\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex 2005f9ee44065488d4ba8f65ca5a4113e0d2400d..355e99c9b33f602ebbdcdf77c57cd516811fa26d 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -43,7 +43,7 @@ export class LiveAnnouncer implements OnDestroy {\n   private _liveElement: HTMLElement;\n   private _document = inject(DOCUMENT);\n   private _sanitizer = inject(DomSanitizer);\n-  private _previousTimeout: ReturnType<typeof setTimeout>;\n+  private _previousTimeout: ReturnType<typeof setTimeout> | undefined;\n   private _currentPromise: Promise<void> | undefined;\n   private _currentResolve: (() => void) | undefined;\n \n@@ -250,7 +250,7 @@ export class CdkAriaLive implements OnDestroy {\n     if (this._politeness === 'off') {\n       if (this._subscription) {\n         this._subscription.unsubscribe();\n-        this._subscription = null;\n+        this._subscription = undefined;\n       }\n     } else if (!this._subscription) {\n       this._subscription = this._ngZone.runOutsideAngular(() => {\n@@ -271,10 +271,10 @@ export class CdkAriaLive implements OnDestroy {\n   private _politeness: AriaLivePoliteness = 'polite';\n \n   /** Time in milliseconds after which to clear out the announcer element. */\n-  @Input('cdkAriaLiveDuration') duration: number;\n+  @Input('cdkAriaLiveDuration') duration!: number;\n \n   private _previousAnnouncedText?: string;\n-  private _subscription: Subscription | null;\n+  private _subscription: Subscription | undefined;\n \n   constructor(...args: unknown[]);\n \n@@ -283,8 +283,6 @@ export class CdkAriaLive implements OnDestroy {\n   }\n \n   ngOnDestroy() {\n-    if (this._subscription) {\n-      this._subscription.unsubscribe();\n-    }\n+    this._subscription?.unsubscribe();\n   }\n }\n",
+      "complete_original_paths": [
+        "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts",
+        "src/cdk/a11y/key-manager/list-key-manager.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          }
+        ],
+        "diff_sha256": "0c0252f2f4e5099e934305071ccc4831b69672651040d180a3166667105df78f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK change mixes annotations with initial focus, contrast and key-manager defaults and optional unsubscribe calls. Legacy Dialog keeps its owned trap lifecycle, legacy Core uses the public contrast provider, and the existing components keep their public focus and announcement calls. The current peer supplies the new CDK internal defaults."
+      },
+      "previous_ledger_entry": {
+        "sha": "2085a1e9472ae380ea537d4d4cada01a0227dfe1",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): fix strict property initialization errors",
+        "files": [
+          "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts",
+          "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "src/cdk/a11y/live-announcer/live-announcer.ts"
+        ],
+        "diff_sha256": "42da66b7b09bc3ac571f62639e218cdfdf19cfa6df2495ece455805740912761",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/2085a1e9472ae380ea537d4d4cada01a0227dfe1.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/focus-monitor/focus-monitor.ts changes `private _lastFocusOrigin: FocusOrigin;`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "314b1829dc4fc246a933c09090939efd3c529ae8",
+      "subject": "refactor: add optional random infix to generated id (#32173)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The CDK generator gains an opt-in random infix and the modern ARIA library chooses it for new directives. Legacy Select, Autocomplete, Menu and SnackBar retain their owned default identifiers and preserve the consumer-provided identifier paths. The current peer ARIA library owns its own prefixes and opt-in setting.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "72120788121c5e992f4499b28fc4eea24a36e0571944fe0cc0d45b96c56632c8",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex ea7039d26cd38f86acbc91960afbf499fc0c294e..0a68560adbdadfa6b377be23bc1093bd0b911a92 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -295,7 +295,7 @@ export interface Highlightable extends ListKeyManagerOption {\n \n // @public\n export class _IdGenerator {\n-    getId(prefix: string): string;\n+    getId(prefix: string, randomize?: boolean): string;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<_IdGenerator, never>;\n     // (undocumented)\ndiff --git a/src/aria/accordion/accordion.ts b/src/aria/accordion/accordion.ts\nindex 099380ef1b7ee1b456ed7d44a55ef595481de941..0d2a0148f80e61b210e0a71e1d7178baadaae72c 100644\n--- a/src/aria/accordion/accordion.ts\n+++ b/src/aria/accordion/accordion.ts\n@@ -54,7 +54,7 @@ export class AccordionPanel {\n   private readonly _deferredContentAware = inject(DeferredContentAware);\n \n   /** A global unique identifier for the panel. */\n-  private readonly _id = inject(_IdGenerator).getId('accordion-trigger-');\n+  private readonly _id = inject(_IdGenerator).getId('accordion-trigger-', true);\n \n   /** A local unique identifier for the panel, used to match with its trigger's value. */\n   value = input.required<string>();\n@@ -102,7 +102,7 @@ export class AccordionPanel {\n })\n export class AccordionTrigger {\n   /** A global unique identifier for the trigger. */\n-  private readonly _id = inject(_IdGenerator).getId('ng-accordion-trigger-');\n+  private readonly _id = inject(_IdGenerator).getId('ng-accordion-trigger-', true);\n \n   /** A reference to the trigger element. */\n   private readonly _elementRef = inject(ElementRef);\ndiff --git a/src/aria/grid/grid.ts b/src/aria/grid/grid.ts\nindex 5408d8cf332b890ab989a3f26395eecd9bd66606..80802ff2cbc05f9f4eea3e969cfffbc5043c754d 100644\n--- a/src/aria/grid/grid.ts\n+++ b/src/aria/grid/grid.ts\n@@ -184,7 +184,7 @@ export class GridCell {\n   private readonly _row = inject(GridRow);\n \n   /** A unique identifier for the cell. */\n-  private readonly _id = inject(_IdGenerator).getId('ng-grid-cell-');\n+  private readonly _id = inject(_IdGenerator).getId('ng-grid-cell-', true);\n \n   /** The host native element. */\n   readonly element = computed(() => this._elementRef.nativeElement);\ndiff --git a/src/aria/listbox/listbox.ts b/src/aria/listbox/listbox.ts\nindex edfad643f061d8f9c00f903492c50d9bb809508d..70954e3c7c6448036283d1fadb648981bdd4cb92 100644\n--- a/src/aria/listbox/listbox.ts\n+++ b/src/aria/listbox/listbox.ts\n@@ -60,7 +60,7 @@ import {ComboboxPopup} from '../combobox';\n })\n export class Listbox<V> {\n   /** A unique identifier for the listbox. */\n-  private readonly _generatedId = inject(_IdGenerator).getId('ng-listbox-');\n+  private readonly _generatedId = inject(_IdGenerator).getId('ng-listbox-', true);\n \n   // TODO(wagnermaciel): https://github.com/angular/components/pull/30495#discussion_r1972601144.\n   /** A unique identifier for the listbox. */\n@@ -211,7 +211,7 @@ export class Option<V> {\n   private readonly _listbox = inject(Listbox);\n \n   /** A unique identifier for the option. */\n-  private readonly _generatedId = inject(_IdGenerator).getId('ng-option-');\n+  private readonly _generatedId = inject(_IdGenerator).getId('ng-option-', true);\n \n   // TODO(wagnermaciel): https://github.com/angular/components/pull/30495#discussion_r1972601144.\n   /** A unique identifier for the option. */\ndiff --git a/src/aria/menu/menu.ts b/src/aria/menu/menu.ts\nindex 882206b6d8d66f1ddec2a4e7c62b4553314b009c..1c7fd14508bb406f519679316e77f80a692fa376 100644\n--- a/src/aria/menu/menu.ts\n+++ b/src/aria/menu/menu.ts\n@@ -27,6 +27,7 @@ import {\n   MenuPattern,\n   MenuTriggerPattern,\n } from '@angular/aria/private';\n+import {_IdGenerator} from '@angular/cdk/a11y';\n import {toSignal} from '@angular/core/rxjs-interop';\n import {Directionality} from '@angular/cdk/bidi';\n \n@@ -132,7 +133,7 @@ export class Menu<V> {\n   readonly submenu = input<Menu<V> | undefined>(undefined);\n \n   /** The unique ID of the menu. */\n-  readonly id = input<string>(Math.random().toString(36).substring(2, 10));\n+  readonly id = input<string>(inject(_IdGenerator).getId('ng-menu-', true));\n \n   /** Whether the menu should wrap its items. */\n   readonly wrap = input<boolean>(true);\n@@ -325,7 +326,7 @@ export class MenuItem<V> {\n   readonly element: HTMLElement = this._elementRef.nativeElement;\n \n   /** The unique ID of the menu item. */\n-  readonly id = input<string>(Math.random().toString(36).substring(2, 10));\n+  readonly id = input<string>(inject(_IdGenerator).getId('ng-menu-item-', true));\n \n   /** The value of the menu item. */\n   readonly value = input.required<V>();\ndiff --git a/src/aria/radio-group/radio-group.ts b/src/aria/radio-group/radio-group.ts\nindex d7f84fe2872b369a7fdce13de8302dbd76faf0e9..028babb89cf11846723d9de1292672eafe7cfa1f 100644\n--- a/src/aria/radio-group/radio-group.ts\n+++ b/src/aria/radio-group/radio-group.ts\n@@ -221,7 +221,7 @@ export class RadioButton<V> {\n   private readonly _radioGroup = inject(RadioGroup);\n \n   /** A unique identifier for the radio button. */\n-  private readonly _generatedId = inject(_IdGenerator).getId('ng-radio-button-');\n+  private readonly _generatedId = inject(_IdGenerator).getId('ng-radio-button-', true);\n \n   /** A unique identifier for the radio button. */\n   readonly id = computed(() => this._generatedId);\ndiff --git a/src/aria/tabs/tabs.ts b/src/aria/tabs/tabs.ts\nindex fe1322f3d239c97ed7308bac91e7d820d90084e0..c249d0a18095a504f3ab51cbd3a329f2a38443aa 100644\n--- a/src/aria/tabs/tabs.ts\n+++ b/src/aria/tabs/tabs.ts\n@@ -315,7 +315,7 @@ export class TabPanel implements OnInit, OnDestroy {\n   private readonly _Tabs = inject(Tabs);\n \n   /** A global unique identifier for the tab. */\n-  private readonly _id = inject(_IdGenerator).getId('ng-tabpanel-');\n+  private readonly _id = inject(_IdGenerator).getId('ng-tabpanel-', true);\n \n   /** The Tab UIPattern associated with the tabpanel */\n   readonly tab = computed(() => this._Tabs.tabs()?.find(tab => tab.value() === this.value()));\ndiff --git a/src/aria/toolbar/toolbar.ts b/src/aria/toolbar/toolbar.ts\nindex cad2ec4ca83c4cf57aab7ea5831938a4c0a9fc05..f36a6fc2cacab75b387fa67b73814e37a9fe8ce1 100644\n--- a/src/aria/toolbar/toolbar.ts\n+++ b/src/aria/toolbar/toolbar.ts\n@@ -185,7 +185,7 @@ export class ToolbarWidget<V> implements OnInit, OnDestroy {\n   private readonly _toolbar = inject(Toolbar);\n \n   /** A unique identifier for the widget. */\n-  private readonly _generatedId = inject(_IdGenerator).getId('ng-toolbar-widget-');\n+  private readonly _generatedId = inject(_IdGenerator).getId('ng-toolbar-widget-', true);\n \n   /** A unique identifier for the widget. */\n   readonly id = computed(() => this._generatedId);\n@@ -236,7 +236,7 @@ export class ToolbarWidgetGroup<V> implements OnInit, OnDestroy {\n   private readonly _toolbar = inject(Toolbar, {optional: true});\n \n   /** A unique identifier for the widget. */\n-  private readonly _generatedId = inject(_IdGenerator).getId('ng-toolbar-widget-group-');\n+  private readonly _generatedId = inject(_IdGenerator).getId('ng-toolbar-widget-group-', true);\n \n   /** A unique identifier for the widget. */\n   readonly id = computed(() => this._generatedId);\ndiff --git a/src/aria/tree/tree.ts b/src/aria/tree/tree.ts\nindex 6a265f2d3c1a52865c2629a904e2d7e0c2efbbde..8946496ac3edf4f8daa49abb152691b80a9ed7d5 100644\n--- a/src/aria/tree/tree.ts\n+++ b/src/aria/tree/tree.ts\n@@ -82,7 +82,7 @@ function sortDirectives(a: HasElement, b: HasElement) {\n })\n export class Tree<V> {\n   /** A unique identifier for the tree. */\n-  private readonly _generatedId = inject(_IdGenerator).getId('ng-tree-');\n+  private readonly _generatedId = inject(_IdGenerator).getId('ng-tree-', true);\n \n   // TODO(wagnermaciel): https://github.com/angular/components/pull/30495#discussion_r1972601144.\n   /** A unique identifier for the tree. */\n@@ -233,7 +233,7 @@ export class TreeItem<V> extends DeferredContentAware implements OnInit, OnDestr\n   private readonly _elementRef = inject(ElementRef);\n \n   /** A unique identifier for the tree item. */\n-  private readonly _id = inject(_IdGenerator).getId('ng-tree-item-');\n+  private readonly _id = inject(_IdGenerator).getId('ng-tree-item-', true);\n \n   /** The owned tree item group. */\n   private readonly _group = signal<TreeItemGroup<V> | undefined>(undefined);\ndiff --git a/src/cdk/a11y/id-generator.ts b/src/cdk/a11y/id-generator.ts\nindex 55bae7a0a551ad172e99152cc7401d2eda1b2f35..843940cf0b858816d1c1879dbdc0cfd170dc5c6e 100644\n--- a/src/cdk/a11y/id-generator.ts\n+++ b/src/cdk/a11y/id-generator.ts\n@@ -19,12 +19,14 @@ const counters: Record<string, number> = {};\n @Injectable({providedIn: 'root'})\n export class _IdGenerator {\n   private _appId = inject(APP_ID);\n+  private static _infix = `a${Math.floor(Math.random() * 100000).toString()}`;\n \n   /**\n    * Generates a unique ID with a specific prefix.\n    * @param prefix Prefix to add to the ID.\n+   * @param randomize Add a randomized infix string.\n    */\n-  getId(prefix: string): string {\n+  getId(prefix: string, randomize: boolean = false): string {\n     // Omit the app ID if it's the default `ng`. Since the vast majority of pages have one\n     // Angular app on them, we can reduce the amount of breakages by not adding it.\n     if (this._appId !== 'ng') {\n@@ -35,6 +37,6 @@ export class _IdGenerator {\n       counters[prefix] = 0;\n     }\n \n-    return `${prefix}${counters[prefix]++}`;\n+    return `${prefix}${randomize ? _IdGenerator._infix + '-' : ''}${counters[prefix]++}`;\n   }\n }\n",
+      "complete_original_paths": [
+        "goldens/cdk/a11y/index.api.md",
+        "src/aria/accordion/accordion.ts",
+        "src/aria/grid/grid.ts",
+        "src/aria/listbox/listbox.ts",
+        "src/aria/menu/menu.ts",
+        "src/aria/radio-group/radio-group.ts",
+        "src/aria/tabs/tabs.ts",
+        "src/aria/toolbar/toolbar.ts",
+        "src/aria/tree/tree.ts",
+        "src/cdk/a11y/id-generator.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "72120788121c5e992f4499b28fc4eea24a36e0571944fe0cc0d45b96c56632c8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK generator gains an opt-in random infix and the modern ARIA library chooses it for new directives. Legacy Select, Autocomplete, Menu and SnackBar retain their owned default identifiers and preserve the consumer-provided identifier paths. The current peer ARIA library owns its own prefixes and opt-in setting."
+      },
+      "previous_ledger_entry": {
+        "sha": "314b1829dc4fc246a933c09090939efd3c529ae8",
+        "bucket": "behavior-semantic",
+        "subject": "refactor: add optional random infix to generated id (#32173)",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "src/aria/accordion/accordion.ts",
+          "src/aria/grid/grid.ts",
+          "src/aria/listbox/listbox.ts",
+          "src/aria/menu/menu.ts",
+          "src/aria/radio-group/radio-group.ts",
+          "src/aria/tabs/tabs.ts",
+          "src/aria/toolbar/toolbar.ts",
+          "src/aria/tree/tree.ts",
+          "src/cdk/a11y/id-generator.ts"
+        ],
+        "diff_sha256": "aaabba6dcc46b6622ee3239942d312a94ea6d34558e9b02fbc226a0b1b99cac8",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/314b1829dc4fc246a933c09090939efd3c529ae8.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/aria/accordion/accordion.ts changes `private readonly _id = inject(_IdGenerator).getId('accordion-trigger-');`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "330b496f205338e13285a8cdc8d25961004b6947",
+      "subject": "fix(cdk/a11y): avoid prototype conflicts in id generator (#33356)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The current CDK id generator switches its keyed counters to a Map. Legacy components in the mixed-generation checks use independent component counters and fixed historical prefixes. The current Input inherits the peer-generated identifier with its supported prefix.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "18839f799b489c8a288b45676498a1d45f051e8ac66935f455ff30da1c8f8b84",
+      "diff": "diff --git a/src/cdk/a11y/id-generator.ts b/src/cdk/a11y/id-generator.ts\nindex 8d75a7d0f50cd91beade939b1c2526d673a3f57c..58856ecc22f7a703dc5976ae209ac0e3745a191a 100644\n--- a/src/cdk/a11y/id-generator.ts\n+++ b/src/cdk/a11y/id-generator.ts\n@@ -12,8 +12,10 @@ import {APP_ID, inject, Service} from '@angular/core';\n  * Keeps track of the ID count per prefix. This helps us make the IDs a bit more deterministic\n  * like they were before the service was introduced. Note that ideally we wouldn't have to do\n  * this, but there are some internal tests that rely on the IDs.\n+ *\n+ * Note: use a map to avoid conflicts with built-in properties.\n  */\n-const counters: Record<string, number> = {};\n+const counters = new Map<string, number>();\n \n /** Service that generates unique IDs for DOM nodes. */\n @Service()\n@@ -33,10 +35,15 @@ export class _IdGenerator {\n       prefix += this._appId;\n     }\n \n-    if (!counters.hasOwnProperty(prefix)) {\n-      counters[prefix] = 0;\n+    let count = counters.get(prefix);\n+\n+    if (count === undefined) {\n+      count = 0;\n+    } else {\n+      count++;\n     }\n \n-    return `${prefix}${randomize ? _IdGenerator._infix + '-' : ''}${counters[prefix]++}`;\n+    counters.set(prefix, count);\n+    return `${prefix}${randomize ? _IdGenerator._infix + '-' : ''}${count}`;\n   }\n }\n",
+      "complete_original_paths": [
+        "src/cdk/a11y/id-generator.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "scripts/generated-identity-packed-fixture.mjs",
+            "sha256": "07dd19012876b478c1681575a41b41e3c8bb4d0425a32fb0a66ae4190d54463d",
+            "bytes": 17899
+          }
+        ],
+        "diff_sha256": "18839f799b489c8a288b45676498a1d45f051e8ac66935f455ff30da1c8f8b84",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK id generator switches its keyed counters to a Map. Legacy components in the mixed-generation checks use independent component counters and fixed historical prefixes. The current Input inherits the peer-generated identifier with its supported prefix."
+      },
+      "previous_ledger_entry": {
+        "sha": "330b496f205338e13285a8cdc8d25961004b6947",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): avoid prototype conflicts in id generator (#33356)",
+        "files": [
+          "src/cdk/a11y/id-generator.ts"
+        ],
+        "diff_sha256": "086f05ec71244c873c769b43ae393e86d60c8c1c2c09b09376851906a71dc879",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/330b496f205338e13285a8cdc8d25961004b6947.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/id-generator.ts changes `const counters: Record<string, number> = {};`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "34a374bfcd0a54c57b0c08ec8d9d5e8b7e0e7691",
+      "subject": "refactor(cdk/layout): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The upstream Layout package changes two root provider decorator annotations. Legacy Autocomplete continues to resolve the public BreakpointObserver from its view injector and the installed peer owns the provider factory. The legacy viewport remains under its separate compatibility class.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f9793d6956ad7ca8b79cabf6ecb10e6c8c77db8efe29d7707941ec6e1540b928",
+      "diff": "diff --git a/src/cdk/layout/breakpoints-observer.spec.ts b/src/cdk/layout/breakpoints-observer.spec.ts\nindex 89374f8bff198069bff2c740efdf5ff337339ee8..04d33a71df12abfb0c0136177cf04d0058191336 100644\n--- a/src/cdk/layout/breakpoints-observer.spec.ts\n+++ b/src/cdk/layout/breakpoints-observer.spec.ts\n@@ -9,7 +9,7 @@\n import {BreakpointObserver, BreakpointState} from './breakpoints-observer';\n import {MediaMatcher} from './media-matcher';\n import {fakeAsync, TestBed, flush, tick} from '@angular/core/testing';\n-import {Injectable} from '@angular/core';\n+import {Service} from '@angular/core';\n import {Subscription} from 'rxjs';\n import {skip, take} from 'rxjs/operators';\n \n@@ -205,7 +205,7 @@ export class FakeMediaQueryList {\n   }\n }\n \n-@Injectable()\n+@Service({autoProvided: false})\n export class FakeMediaMatcher {\n   /** A map of match media queries. */\n   private _queries = new Map<string, FakeMediaQueryList>();\ndiff --git a/src/cdk/layout/breakpoints-observer.ts b/src/cdk/layout/breakpoints-observer.ts\nindex e329e2848ce750cc10d52187eacccc26636719ae..b18abfbd026bf5c2d1e4d27cf76839b7e9d52adb 100644\n--- a/src/cdk/layout/breakpoints-observer.ts\n+++ b/src/cdk/layout/breakpoints-observer.ts\n@@ -7,7 +7,7 @@\n  */\n \n import {coerceArray} from '../coercion';\n-import {Injectable, NgZone, OnDestroy, inject} from '@angular/core';\n+import {Service, NgZone, OnDestroy, inject} from '@angular/core';\n import {combineLatest, concat, Observable, Observer, Subject} from 'rxjs';\n import {debounceTime, map, skip, startWith, take, takeUntil} from 'rxjs/operators';\n import {MediaMatcher} from './media-matcher';\n@@ -39,7 +39,7 @@ interface Query {\n }\n \n /** Utility for checking the matching state of `@media` queries. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class BreakpointObserver implements OnDestroy {\n   private _mediaMatcher = inject(MediaMatcher);\n   private _zone = inject(NgZone);\ndiff --git a/src/cdk/layout/media-matcher.ts b/src/cdk/layout/media-matcher.ts\nindex cf6c7fe83fb99fe458b0a5655f0a01b058605c9e..8459b90021bed04319f63d2e366237a9f8f23d0d 100644\n--- a/src/cdk/layout/media-matcher.ts\n+++ b/src/cdk/layout/media-matcher.ts\n@@ -5,7 +5,7 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.dev/license\n  */\n-import {Injectable, CSP_NONCE, inject} from '@angular/core';\n+import {Service, CSP_NONCE, inject} from '@angular/core';\n import {Platform} from '../platform';\n \n /** Global registry for all dynamically-created, injected media queries. */\n@@ -15,7 +15,7 @@ const mediaQueriesForWebkitCompatibility: Set<string> = new Set<string>();\n let mediaQueryStyleNode: HTMLStyleElement | undefined;\n \n /** A utility for calling matchMedia queries. */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class MediaMatcher {\n   private _platform = inject(Platform);\n   private _nonce = inject(CSP_NONCE, {optional: true});\n",
+      "complete_original_paths": [
+        "src/cdk/layout/breakpoints-observer.spec.ts",
+        "src/cdk/layout/breakpoints-observer.ts",
+        "src/cdk/layout/media-matcher.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+            "bytes": 3744
+          }
+        ],
+        "diff_sha256": "f9793d6956ad7ca8b79cabf6ecb10e6c8c77db8efe29d7707941ec6e1540b928",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Layout package changes two root provider decorator annotations. Legacy Autocomplete continues to resolve the public BreakpointObserver from its view injector and the installed peer owns the provider factory. The legacy viewport remains under its separate compatibility class."
+      },
+      "previous_ledger_entry": {
+        "sha": "34a374bfcd0a54c57b0c08ec8d9d5e8b7e0e7691",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/layout): switch to service decorator",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=f28084b53d8d282ac08ecdc631bce7a65c80d1de7ae6db762ace0ea19aa198c0, bytes=2745). Changed paths: src/cdk/layout/breakpoints-observer.spec.ts, src/cdk/layout/breakpoints-observer.ts, src/cdk/layout/media-matcher.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/layout imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/layout imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/34a374bfcd0a54c57b0c08ec8d9d5e8b7e0e7691.json"
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

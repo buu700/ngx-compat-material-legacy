@@ -27110,30 +27110,51 @@
       "sha": "b13818a1071b22a7905214a55e7b7744874bef03",
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/a11y): only call currentResolve if defined (#28701)",
-      "final_disposition": "inherited",
-      "reason": "The patch calls the live announcer resolver only when it is defined. The package does not define LiveAnnouncer. The optional call was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The peer makes its pending announcement promise resolver optional. Legacy SnackBar and Select send text through the public LiveAnnouncer and keep their owned event and modal cleanup. The installed peer owns the promise and resolves it in its own timer callback.",
+      "read_note_disposition": "owned-retained",
       "files": [
         "src/cdk/a11y/live-announcer/live-announcer.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/b13818a1071b22a7905214a55e7b7744874bef03.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "a11y"
-        ],
-        "owned_import_intersection": [
-          "a11y"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "b4bce549c94d38035a061a4a8087021d05ef4eb050f802c254b122033bd987b4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer makes its pending announcement promise resolver optional. Legacy SnackBar and Select send text through the public LiveAnnouncer and keep their owned event and modal cleanup. The installed peer owns the promise and resolves it in its own timer callback."
+      }
     },
     {
       "sha": "108cce33bfb331fcdce18527480b3a89f5f81a28",
@@ -119669,17 +119690,41 @@
       "sha": "34a374bfcd0a54c57b0c08ec8d9d5e8b7e0e7691",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/layout): switch to service decorator",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=f28084b53d8d282ac08ecdc631bce7a65c80d1de7ae6db762ace0ea19aa198c0, bytes=2745). Changed paths: src/cdk/layout/breakpoints-observer.spec.ts, src/cdk/layout/breakpoints-observer.ts, src/cdk/layout/media-matcher.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/layout imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "not-applicable",
+      "reason": "The upstream Layout package changes two root provider decorator annotations. Legacy Autocomplete continues to resolve the public BreakpointObserver from its view injector and the installed peer owns the provider factory. The legacy viewport remains under its separate compatibility class.",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/layout imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "files": [
+        "src/cdk/layout/breakpoints-observer.spec.ts",
+        "src/cdk/layout/breakpoints-observer.ts",
+        "src/cdk/layout/media-matcher.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-viewport.ts",
+            "sha256": "522d8dfc0362b7ed01b6dc9155a10d7f36f67aef4152249f56db1f631ad935b0",
+            "bytes": 3744
+          }
+        ],
+        "diff_sha256": "f9793d6956ad7ca8b79cabf6ecb10e6c8c77db8efe29d7707941ec6e1540b928",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Layout package changes two root provider decorator annotations. Legacy Autocomplete continues to resolve the public BreakpointObserver from its view injector and the installed peer owns the provider factory. The legacy viewport remains under its separate compatibility class."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/34a374bfcd0a54c57b0c08ec8d9d5e8b7e0e7691.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "9c6f6799b37b50b752e7164247352774295de65b",
@@ -173744,18 +173789,46 @@
         "src/cdk/a11y/id-generator.ts"
       ],
       "diff_sha256": "aaabba6dcc46b6622ee3239942d312a94ea6d34558e9b02fbc226a0b1b99cac8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/314b1829dc4fc246a933c09090939efd3c529ae8.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/aria/accordion/accordion.ts changes `private readonly _id = inject(_IdGenerator).getId('accordion-trigger-');`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The CDK generator gains an opt-in random infix and the modern ARIA library chooses it for new directives. Legacy Select, Autocomplete, Menu and SnackBar retain their owned default identifiers and preserve the consumer-provided identifier paths. The current peer ARIA library owns its own prefixes and opt-in setting.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "72120788121c5e992f4499b28fc4eea24a36e0571944fe0cc0d45b96c56632c8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK generator gains an opt-in random infix and the modern ARIA library chooses it for new directives. Legacy Select, Autocomplete, Menu and SnackBar retain their owned default identifiers and preserve the consumer-provided identifier paths. The current peer ARIA library owns its own prefixes and opt-in setting."
       }
     },
     {
@@ -174989,18 +175062,46 @@
         "src/cdk/a11y/live-announcer/live-announcer.ts"
       ],
       "diff_sha256": "3ead165c68f5b3ee2daf4a9a0fdd92bab5b5980199e53e619fae4e86c83ef639",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/a20aeabbec9151d382b421074cdc88226a07f9f2.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/live-announcer/live-announcer.spec.ts changes `it('should be able to announce safe HTML', fakeAsync(() => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "This first upstream overload for trusted announcement content was reverted and then restored with a newer peer implementation. The legacy call sites continue to supply a string announcement or an option label, which follows the public text path.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "ff00755638db2315bc67ee098071f23bb5e6ad711116a0b59237fe5c00ac8a56",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "This first upstream overload for trusted announcement content was reverted and then restored with a newer peer implementation. The legacy call sites continue to supply a string announcement or an option label, which follows the public text path."
       }
     },
     {
@@ -175014,18 +175115,46 @@
         "src/cdk/a11y/live-announcer/live-announcer.ts"
       ],
       "diff_sha256": "897a04c977407d2de9accf63a2f3191606f43d2ce7c75d6412b849a75d71c25e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/8088ed0b5fbc21628694f897e8fde39e3fe1f72a.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/live-announcer/live-announcer.spec.ts changes `it('should be able to announce safe HTML', fakeAsync(() => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original temporarily reverts upstream support for trusted announcement content. The current peer includes the later supported overload, while historical SnackBar and Select continue to supply text through LiveAnnouncer.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "548a3d49e2538798e33aab52b0dcb64188fb626f9c27106d8f40a1c0432eace5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original temporarily reverts upstream support for trusted announcement content. The current peer includes the later supported overload, while historical SnackBar and Select continue to supply text through LiveAnnouncer."
       }
     },
     {
@@ -175099,18 +175228,46 @@
         "src/cdk/private/public-api.ts"
       ],
       "diff_sha256": "086a69482f2445772922fa4effbf3977107a1c34e641dd28851f160e6c2fc303",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/75b373bbcf2c38115b8c4fe32cbf96c097fe6e49.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/live-announcer/live-announcer.spec.ts changes `it('should be able to announce safe HTML', fakeAsync(() => {`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The final upstream implementation adds a peer content overload and a private renderer helper. Legacy SnackBar and Select retain their string call sites and the owned snack container keeps its separate aria-live and modal association lifecycle.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts",
+            "sha256": "5b670e35acbf80b4173ce9d976689d6322dbfe400d28e08492db331eb3063dab",
+            "bytes": 654
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          }
+        ],
+        "diff_sha256": "c40c171fa16bbca11002878f025b51dcf755cf3d35f9e6444bf56c38a722b3e1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The final upstream implementation adds a peer content overload and a private renderer helper. Legacy SnackBar and Select retain their string call sites and the owned snack container keeps its separate aria-live and modal association lifecycle."
       }
     },
     {
@@ -175717,18 +175874,51 @@
         "src/cdk/a11y/live-announcer/live-announcer.ts"
       ],
       "diff_sha256": "42da66b7b09bc3ac571f62639e218cdfdf19cfa6df2495ece455805740912761",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/2085a1e9472ae380ea537d4d4cada01a0227dfe1.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/focus-monitor/focus-monitor.ts changes `private _lastFocusOrigin: FocusOrigin;`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The CDK change mixes annotations with initial focus, contrast and key-manager defaults and optional unsubscribe calls. Legacy Dialog keeps its owned trap lifecycle, legacy Core uses the public contrast provider, and the existing components keep their public focus and announcement calls. The current peer supplies the new CDK internal defaults.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/selection-list.ts",
+            "sha256": "e408bbc42e122dcb9197d2fb850740a9cf769d650ec70442b595428ce747c206",
+            "bytes": 24059
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-base.ts",
+            "sha256": "2064e816539a77a2749ab9d2141721a40ab27e3dfbf4edafa1f5b9afedfc453b",
+            "bytes": 11168
+          }
+        ],
+        "diff_sha256": "0c0252f2f4e5099e934305071ccc4831b69672651040d180a3166667105df78f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK change mixes annotations with initial focus, contrast and key-manager defaults and optional unsubscribe calls. Legacy Dialog keeps its owned trap lifecycle, legacy Core uses the public contrast provider, and the existing components keep their public focus and announcement calls. The current peer supplies the new CDK internal defaults."
       }
     },
     {
@@ -193680,18 +193870,51 @@
         "src/cdk/a11y/id-generator.ts"
       ],
       "diff_sha256": "086f05ec71244c873c769b43ae393e86d60c8c1c2c09b09376851906a71dc879",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/330b496f205338e13285a8cdc8d25961004b6947.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-announcement-and-identity-source-v1.json",
+      "batch_id": "main-current-announcement-and-identity-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/a11y/id-generator.ts changes `const counters: Record<string, number> = {};`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The current CDK id generator switches its keyed counters to a Map. Legacy components in the mixed-generation checks use independent component counters and fixed historical prefixes. The current Input inherits the peer-generated identifier with its supported prefix.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "scripts/generated-identity-packed-fixture.mjs",
+            "sha256": "07dd19012876b478c1681575a41b41e3c8bb4d0425a32fb0a66ae4190d54463d",
+            "bytes": 17899
+          }
+        ],
+        "diff_sha256": "18839f799b489c8a288b45676498a1d45f051e8ac66935f455ff30da1c8f8b84",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK id generator switches its keyed counters to a Map. Legacy components in the mixed-generation checks use independent component counters and fixed historical prefixes. The current Input inherits the peer-generated identifier with its supported prefix."
       }
     },
     {
