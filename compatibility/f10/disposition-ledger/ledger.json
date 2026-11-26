@@ -137637,18 +137637,46 @@
         "src/material/tabs/paginated-tab-header.ts"
       ],
       "diff_sha256": "6273ea896eed8022b9ae8e66dffa52c93b6101eaab5c78d1007ea02413354b57",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8583ca661ded3d7e6b7d2053c84678a6c9b23a69.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json",
+      "batch_id": "main-current-typed-harness-and-tab-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/paginated-tab-header.ts changes `afterNextRender,`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original reverts the modern tab header to NgZone stable scheduling. Legacy retains its zoneful tab timing, while the owned render helper reaches zoneless work and tears down pending callbacks on destruction. The preserved Material 16 header and ink bar behavior use the legacy lifetime fixtures with both Angular modes.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/after-tab-header-render.ts",
+            "sha256": "02edb608845d4cb4c28ad410f74309ad1cc02214dae823f3c15ad40fd41c699a",
+            "bytes": 1464
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+            "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+            "bytes": 2457
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.spec.ts",
+            "sha256": "552bd2b949215f12056f47b31d5b8e41d8a7110d5d7d16dda299d7d7df7e0cc8",
+            "bytes": 32025
+          }
+        ],
+        "diff_sha256": "63fcd98243acd6ed69582c886b9521aef6b9ced53dadb0f39adbc9d62bd1d9a7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original reverts the modern tab header to NgZone stable scheduling. Legacy retains its zoneful tab timing, while the owned render helper reaches zoneless work and tears down pending callbacks on destruction. The preserved Material 16 header and ink bar behavior use the legacy lifetime fixtures with both Angular modes."
       }
     },
     {
@@ -156868,18 +156896,46 @@
         "src/material/input/testing/input-harness.spec.ts"
       ],
       "diff_sha256": "cf1ddd5d1a9b49b862318ab38584e5882504b02ea923efcc2fc7fbc99bf140d0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/092c0f73d8838ac23daeb1772b4a40fa68bebb98.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json",
+      "batch_id": "main-current-typed-harness-and-tab-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/testing/date-range-input-harness.ts changes `private readonly _floatingLabelSelector = '.mdc-floating-label';`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      "reason": "The current legacy Input predicate calls the inherited public getLabel. Legacy FormField delegates range controls to the public peer harness. This wiring exposes the peer expanded label lookup while preserving legacy native disabled detection. Packed native tests exercise labelledby, aria-label and external for labels on both peers.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/testing/input-harness.ts",
+            "sha256": "4c15c8613506468170e5f9302b1a25245e596a65ca8f3dd593fd9e6fc8bf5bbf",
+            "bytes": 1444
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts",
+            "sha256": "cf3c8465eb017702809eaa5fa33af7636dd81f395912fb2fe3f64fcaddad2cb9",
+            "bytes": 3581
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness-base.ts",
+            "sha256": "e4910d6f5291a880375ac0b9a58f8d9468ad28a5644743a8ef765ec87878cac4",
+            "bytes": 5006
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/testing/public-api.ts",
+            "sha256": "bcf74b975444a2b8a58facd4e583d132673798f3edb3f376b5b74b885257fbb4",
+            "bytes": 691
+          }
+        ],
+        "diff_sha256": "21ab778f64d3f5417eccbf6e5ee57584a3eeeb22e6900534789ffcd2fdd2cc00",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current legacy Input predicate calls the inherited public getLabel. Legacy FormField delegates range controls to the public peer harness. This wiring exposes the peer expanded label lookup while preserving legacy native disabled detection. Packed native tests exercise labelledby, aria-label and external for labels on both peers."
       }
     },
     {
@@ -161268,18 +161324,46 @@
         "src/material/snack-bar/snack-bar.spec.ts"
       ],
       "diff_sha256": "ffc3771d54a6d16f583c7e4b83d1116956d5d17d5c5c3f8779ed2eb88b14a6f5",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3c84525dd23cfb20691ae07e4e39caa36c354af4.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json",
+      "batch_id": "main-current-typed-harness-and-tab-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/menu/menu-stack.ts changes `deps: [[new Optional(), new SkipSelf(), new Inject(MENU_STACK)]],`. That line is not in the legacy sources. @angular/cdk/scrolling is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/scrolling imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream converts providers for CDK MenuStack, viewport and optional adapter packages to inject-based factories, with test-only changes elsewhere. Legacy Menu owns its parent menu resolution, and the package preserves its documented native adapter constructor and locale provider. Legacy Table continues to receive the public viewport token in consumer views.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          }
+        ],
+        "diff_sha256": "9186ab1ecfabb4dcd47804c3e9b40816a70dba5ed8fa88e8422df791a7069884",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream converts providers for CDK MenuStack, viewport and optional adapter packages to inject-based factories, with test-only changes elsewhere. Legacy Menu owns its parent menu resolution, and the package preserves its documented native adapter constructor and locale provider. Legacy Table continues to receive the public viewport token in consumer views."
       }
     },
     {
@@ -174687,18 +174771,56 @@
         "src/material/tree/tree.spec.ts"
       ],
       "diff_sha256": "bea45e832122d4646941833a93479881487fb13771485543444a8c0fe9831aac",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/aff31f10ea458a021225409e76658a8762027253.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json",
+      "batch_id": "main-current-typed-harness-and-tab-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/sort/sort.spec.ts changes `class FakeDataSource extends DataSource<any> {`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original tightens modern Stepper, Table, Timepicker, Tooltip and Tree type surfaces, with no matching package-owned Stepper, Timepicker or Tree declaration. Legacy Tooltip preserves its historical message and class declarations, and Legacy Table keeps the historical filter concatenation and generic contract. Keep the styles of companion components on the public peer.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+            "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/stepper/_stepper-theme.scss",
+            "sha256": "cb52638c88bd3984332e17d68f97d5f1faeb1bde7df302b74cc484708d07b4b5",
+            "bytes": 3632
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/tree/_tree-theme.scss",
+            "sha256": "c0a0cd154c469d3cf16fa60fa964808dfe054a647344683173c3b88f1c4e92ed",
+            "bytes": 3462
+          }
+        ],
+        "diff_sha256": "23672913a46e5aedba71e148fd313f90ca013c5451369ef16516938cb8846215",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original tightens modern Stepper, Table, Timepicker, Tooltip and Tree type surfaces, with no matching package-owned Stepper, Timepicker or Tree declaration. Legacy Tooltip preserves its historical message and class declarations, and Legacy Table keeps the historical filter concatenation and generic contract. Keep the styles of companion components on the public peer."
       }
     },
     {
@@ -189596,18 +189718,41 @@
         "src/universal-app/hydration.e2e.spec.ts"
       ],
       "diff_sha256": "b2d72d32815684194bfee34a52def8b1d28e6686f2df285edc5f3179983c5efa",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d6cc78442f2d85f013d54dbb7cdf526f802ea509.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json",
+      "batch_id": "main-current-typed-harness-and-tab-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in docs/src/app/shared/analytics/analytics.ts changes `declare global {`. That line is not in the legacy sources. @angular/cdk/testing is exercised by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/testing imported by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts"
+      "reason": "The original removes ambient Window and CSSStyleDeclaration augmentations from upstream code while preserving the vendor touch style assignments. Legacy Tooltip already contains its vendor-property casts inside the owned gesture method and has no CSSStyleDeclaration augmentation. Legacy testing uses public CDK harness types and owns no WebDriver environment.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/testing/tooltip-harness-base.ts",
+            "sha256": "bc14da07067e0383d85d00a078f70655b3e3a66080bd2d4f26a1785fdba2e765",
+            "bytes": 2225
+          }
+        ],
+        "diff_sha256": "07d281cbe6459e7d9639e95069e42c25c5961ec18401ccb29788fe2095bc70bd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes ambient Window and CSSStyleDeclaration augmentations from upstream code while preserving the vendor touch style assignments. Legacy Tooltip already contains its vendor-property casts inside the owned gesture method and has no CSSStyleDeclaration augmentation. Legacy testing uses public CDK harness types and owns no WebDriver environment."
       }
     },
     {
