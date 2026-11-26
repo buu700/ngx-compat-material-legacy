@@ -344,8 +344,25 @@ async function observeDatepickerSameValue() {
   input.value = 'partially typed date';
   const same = await set(chosen);
   const replaced = await set(distinct);
+
+  const invalidText = 'unparseable date';
+  lab.zone.run(() => {
+    input.value = invalidText;
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+  lab.update();
+  await lab.app.whenStable();
+  const invalid = {text:input.value, modelNull:lab.control.value === null,
+    parseError:lab.control.hasError('matDatepickerParse')};
+  const sameNull = await set(null);
+  const dateInput = lab.singleDateInput(input);
+  if (!dateInput) throw new Error('Missing the native Datepicker input directive');
+  lab.zone.run(() => dateInput.value = null);
+  lab.update();
+  const forceFormattedNull = input.value;
+  const recovered = await set(chosen);
   await set(old);
-  return {initial,same,replaced};
+  return {initial,same,replaced,invalid,sameNull,forceFormattedNull,recovered};
 }
 
 async function observeDatepickerAccessibility() {
