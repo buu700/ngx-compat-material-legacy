@@ -1267,6 +1267,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: 'ee699421940cd6f19040bb99807465b2d5eca190c296ec2c46d397adc6910b6a', bytes: 6668},
   {path: 'compatibility/rc/main-datepicker-accessibility-source-v1.json',
    sha256: '9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85', bytes: 8926},
+  {path: 'compatibility/rc/main-sort-focused-disable-coordinator-source-v1.json',
+   sha256: 'ffafd2f8abfc3bbcf666dbdc2fe6a2d6419f4e16177a92e5b7617c437985cd41', bytes: 6439},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1340,6 +1342,14 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(accessibilityRouting.role, 'main Datepicker accessibility fixture and inventory source transitions');
  const datepickerAccessibilityStep = accessibilityRouting.steps[0];
  assert.equal(datepickerAccessibilityStep.commit, '2c5c452245b4590a35df4ef58d06eec4f826b94f');
+ const sortRouting = verifierRouting[13];
+ assert.equal(sortRouting.role, 'main Sort focused-disable coordinated browser source review');
+ assert.deepEqual(sortRouting.previous, {
+  path: 'compatibility/rc/main-sort-focused-disable-ledger-source-v1.json',
+  sha256: '14e8456f53035da6dbcfa15aef9d37feb5abb3e05f09d0404982e87d30cb0efa', bytes: 2990,
+ });
+ const sortStep = sortRouting.steps[0];
+ assert.equal(sortStep.commit, '5799b6516a1702942534f7cdeabe809ca7ffe851');
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
@@ -1348,7 +1358,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(focusTrapsStep.commit, 'cdba086129c656734043536b51ceb0a458fb1d0e');
  for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
   focusTrapsStep, treeFocusStep, tableStickyStep, datepickerStyleStep, interactiveStyleStep,
-  overlayLifecycleStep, peerCollectionsStep, datepickerAccessibilityStep]) {
+  overlayLifecycleStep, peerCollectionsStep, datepickerAccessibilityStep, sortStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1371,9 +1381,9 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   return {ref, bytes, archived};
  };
  const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
-  focusTrapsStep, treeFocusStep, tableStickyStep, interactiveStyleStep, overlayLifecycleStep, peerCollectionsStep];
+  focusTrapsStep, treeFocusStep, tableStickyStep, interactiveStyleStep, overlayLifecycleStep, peerCollectionsStep, sortStep];
  const individualScopeSteps = [overlayStep, portalStep, tableRolesStep, keyManagerStep, focusTrapsStep,
-  treeFocusStep, tableStickyStep, interactiveStyleStep, peerCollectionsStep];
+  treeFocusStep, tableStickyStep, interactiveStyleStep, peerCollectionsStep, sortStep];
  const individualScopeCommits = individualScopeSteps.map(({commit}) => commit);
  const currentChecker = verifiedCurrent(checkerPath, overlayChecker.after, overlayCheckerBytes,
   checkerSteps);
