@@ -498,6 +498,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'8888b074a33727d2e19a0c89e918fa52b2cb892dec55f707d3b9b2b740daefed',bytes:1548};
   const currentDialogSelectOverlayRef={path:'compatibility/rc/main-current-dialog-select-overlay-ledger-source-v1.json',
    sha256:'ed2313496f44da28f9203e74aa52dbadc624026452034eaba9fef163015699af',bytes:1581};
+  const currentSelectPackedModalRef={path:'compatibility/rc/main-current-select-packed-modal-ledger-source-v1.json',
+   sha256:'252db3ad2edd661f54fd8d5923bddb6ea40e97de83e0fa68bd020655edf14f59',bytes:1549};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1421,6 +1423,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentMenuContextRef,'main current owned Menu source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-menu-contextual-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOwnedPackageBoundaryV2Ref,'main current owned component and package boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-package-boundaries-v2.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentDialogSelectOverlayRef,'main current Dialog Select and Overlay source scope reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentSelectPackedModalRef,'main current packed Select modal ownership source review',[['compatibility/f10/disposition-ledger/evidence/main-current-select-packed-modal-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1432,6 +1435,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-select-packed-modal-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-package-boundaries-v2.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-menu-contextual-boundaries-v1.json',
