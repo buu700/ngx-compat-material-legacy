@@ -135855,18 +135855,51 @@
         "tools/public_api_guard/material/datepicker.md"
       ],
       "diff_sha256": "979b9c507958dc0cc108022ec4b951022045d1a018f1dc55aaa77de6ab79119d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3ea70e3f3597d78dda212052f9939eab3ef51319.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json",
+      "batch_id": "main-current-datepicker-and-motion-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/calendar-body.spec.ts changes `dispatchMouseEvent,`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original converts the Datepicker declarations and internal templates to standalone and retains the public module exports and scroll strategy setup. Legacy ships Datepicker styling and a compatible native adapter but no picker declaration. Focused applications with direct imports and NgModule imports exercised the peer entry alongside legacy FormField and Input.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "README.md",
+            "sha256": "6033fd07a074312eb51471d75a5bb6d1c1649db17964fcbb26a083d5ad127cdd",
+            "bytes": 8855
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-legacy-compat.scss",
+            "sha256": "a2a43eb85c21c0f592aa7d770a89d0d68227d90b0616e5fff587825c8ec70acc",
+            "bytes": 1871
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          }
+        ],
+        "diff_sha256": "cdff7f65a8bf44211161733f71bef9cbd635a986e3b07b45a309b49f3416ba18",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original converts the Datepicker declarations and internal templates to standalone and retains the public module exports and scroll strategy setup. Legacy ships Datepicker styling and a compatible native adapter but no picker declaration. Focused applications with direct imports and NgModule imports exercised the peer entry alongside legacy FormField and Input."
       }
     },
     {
@@ -159513,18 +159546,46 @@
         "src/material/datepicker/public-api.ts"
       ],
       "diff_sha256": "804be7e4dd6bae850f01f9ef831e3c1ddae1065962960062cbab0e606cc49c9f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/89ff55f411943492f54e8b8862770127b2dafb0d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json",
+      "batch_id": "main-current-datepicker-and-motion-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/date-range-picker.ts changes `DefaultMatCalendarRangeStrategy,`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The peer removes deprecated factories and routes default or consumer-provided range and scroll strategies internally. The package uses public peer Datepicker and provides a separate legacy native date adapter. Actual peer runs exercised both selection model classes, the consumer strategy overrides and popup scroll creation, with no legacy Datepicker provider changes.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-module.ts",
+            "sha256": "ea7b50c1618c5631f6dddb395461a144fb2d9448d2e1cb05222664ade19b23c1",
+            "bytes": 871
+          },
+          {
+            "path": "README.md",
+            "sha256": "6033fd07a074312eb51471d75a5bb6d1c1649db17964fcbb26a083d5ad127cdd",
+            "bytes": 8855
+          }
+        ],
+        "diff_sha256": "4a827c1c77a3c4cb015aca1303e449b81110e599faf8f513a8aeb81f1ea9e9da",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer removes deprecated factories and routes default or consumer-provided range and scroll strategies internally. The package uses public peer Datepicker and provides a separate legacy native date adapter. Actual peer runs exercised both selection model classes, the consumer strategy overrides and popup scroll creation, with no legacy Datepicker provider changes."
       }
     },
     {
@@ -160498,18 +160559,51 @@
         "src/material/sidenav/drawer.scss"
       ],
       "diff_sha256": "a8c65f356a1262ec3b88de79f12c5f068083bd6ff84b10771b989817d4b44837",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/0419d718ea04e19614380c678f9c94a7022a2a94.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json",
+      "batch_id": "main-current-datepicker-and-motion-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.spec.ts changes `const trigger = fixture.debugElement.query(By.css('button'))!.nativeElement;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      "reason": "The original replaces the peer Overlay test setup and updates documentation and Sass comments for disabling motion. Legacy motion already reads the public Material animation token while keeping its historical Ripple, ProgressSpinner and caller override behavior. Published legacy animation logic uses its own resolver and does not require importing the retired NoopAnimationsModule.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/sidenav/_sidenav-theme.scss",
+            "sha256": "1fe76bf969a400b9cd6f5be7e58e1bf997f496a8d5beaa755882b9a6340e58f8",
+            "bytes": 2081
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/expansion/_expansion-theme.scss",
+            "sha256": "e47d0786961bf4cd1365c795f159151a412c43e1f1566bf928be040f34f63cec",
+            "bytes": 3070
+          }
+        ],
+        "diff_sha256": "8e77230feb7711e02911ae714eab362c8a9aaa68af808e2881e308771b0b8384",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original replaces the peer Overlay test setup and updates documentation and Sass comments for disabling motion. Legacy motion already reads the public Material animation token while keeping its historical Ripple, ProgressSpinner and caller override behavior. Published legacy animation logic uses its own resolver and does not require importing the retired NoopAnimationsModule."
       }
     },
     {
@@ -189174,18 +189268,41 @@
         "src/material/datepicker/testing/public-api.ts"
       ],
       "diff_sha256": "b4848aff31a5c4630a3f9e5c15eb2bdc6299b0cdd3254d3c7e24de5d6cdb8c03",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/46b67d15053ce31b4742b809f1777b32eb2f1863.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json",
+      "batch_id": "main-current-datepicker-and-motion-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/testing/datepicker-actions-harness.spec.ts changes `describe('MatDatepickerActionsHarness', () => {`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original exports a peer testing harness for Datepicker action buttons. The compatibility package does not publish a Datepicker harness and its action-row bridge owns only styling. The actual consumer probe attaches the upstream harness and exercises Apply and Cancel with the packed legacy inputs.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-legacy-compat.scss",
+            "sha256": "a2a43eb85c21c0f592aa7d770a89d0d68227d90b0616e5fff587825c8ec70acc",
+            "bytes": 1871
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "compatibility/rc/matrices/library-exports.json",
+            "sha256": "f63246c293f1bd589e7c5e2bee6e9a4ebb995d86dca11697863bccc6ec7d122f",
+            "bytes": 1592
+          }
+        ],
+        "diff_sha256": "e2386747f456b417e461b926618374f95fb15d4a6fb247f4c5eadf507ddea85c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original exports a peer testing harness for Datepicker action buttons. The compatibility package does not publish a Datepicker harness and its action-row bridge owns only styling. The actual consumer probe attaches the upstream harness and exercises Apply and Cancel with the packed legacy inputs."
       }
     },
     {
