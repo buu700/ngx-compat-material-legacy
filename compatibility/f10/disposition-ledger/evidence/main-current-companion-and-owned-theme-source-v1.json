@@ -1,0 +1,431 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current companion and owned component theme source scope",
+  "status": "reviewed",
+  "source_checkpoint": "2b941ce51af18efc9dde8dbf3b7c1199245ddc21",
+  "review_count": 6,
+  "reviews": [
+    {
+      "sha": "5bd42eaed46444b372f8db2f3a7d2da036cd5abf",
+      "subject": "fix(material/datepicker): toggle button active color not showing up in M3 (#31565)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The modern change sets the active M3 Datepicker toggle icon to primary and lets its nested button inherit the toggle color. The add-on delegates that button and its styles to Material. The owned M2 companion bridge already assigns primary to the active toggle icon and the on-surface-variant role to its resting icon.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "dfc707c5690021c258722dfe83d6d67d786645e1553616c1b392432436d9ebfe",
+      "diff": "diff --git a/src/material/datepicker/_m3-datepicker.scss b/src/material/datepicker/_m3-datepicker.scss\nindex faee749ee433a8b914e3e129065e48abdb9196d6..262c93b0f958a4bd0880c7df1a0e48be79d53782 100644\n--- a/src/material/datepicker/_m3-datepicker.scss\n+++ b/src/material/datepicker/_m3-datepicker.scss\n@@ -56,7 +56,7 @@\n       datepicker-range-input-disabled-state-text-color:\n           m3-utils.color-with-opacity(map.get($system, on-surface), 38%),\n       datepicker-range-input-separator-color: map.get($system, on-surface),\n-      datepicker-toggle-active-state-icon-color: map.get($system, on-surface-variant),\n+      datepicker-toggle-active-state-icon-color: map.get($system, primary),\n       datepicker-toggle-icon-color: map.get($system, on-surface-variant),\n     ),\n     typography: (\n@@ -71,7 +71,4 @@\n     ),\n     density: (),\n   );\n-\n-  $tokens: (\n-  );\n }\ndiff --git a/src/material/datepicker/datepicker-toggle.scss b/src/material/datepicker/datepicker-toggle.scss\nindex 11fc04332a9da858238c4736b2c0b6aa259a3a4f..f12d390eb3db2f2b2aabcc0f0fe2dece4510cd62 100644\n--- a/src/material/datepicker/datepicker-toggle.scss\n+++ b/src/material/datepicker/datepicker-toggle.scss\n@@ -9,6 +9,10 @@ $fallbacks: m3-datepicker.get-tokens();\n .mat-datepicker-toggle {\n   pointer-events: auto;\n   color: token-utils.slot(datepicker-toggle-icon-color, $fallbacks);\n+\n+  button {\n+    color: inherit;\n+  }\n }\n \n .mat-datepicker-toggle-active {\n",
+      "complete_original_paths": [
+        "src/material/datepicker/_m3-datepicker.scss",
+        "src/material/datepicker/datepicker-toggle.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          }
+        ],
+        "diff_sha256": "dfc707c5690021c258722dfe83d6d67d786645e1553616c1b392432436d9ebfe",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change sets the active M3 Datepicker toggle icon to primary and lets its nested button inherit the toggle color. The add-on delegates that button and its styles to Material. The owned M2 companion bridge already assigns primary to the active toggle icon and the on-surface-variant role to its resting icon."
+      },
+      "previous_ledger_entry": {
+        "sha": "5bd42eaed46444b372f8db2f3a7d2da036cd5abf",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): toggle button active color not showing up in M3 (#31565)",
+        "files": [
+          "src/material/datepicker/_m3-datepicker.scss",
+          "src/material/datepicker/datepicker-toggle.scss"
+        ],
+        "diff_sha256": "1d9836b7fffdb9a734528cb2a4e877f0f9ad620b4a06f554fbab79d7a73195cf",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5bd42eaed46444b372f8db2f3a7d2da036cd5abf.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/_m3-datepicker.scss changes `datepicker-toggle-active-state-icon-color: map.get($system, on-surface-variant),`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
+      }
+    },
+    {
+      "sha": "3b95117e5901b4f53b685ca031f12f108a96f86f",
+      "subject": "fix(material/chips): remove visible overflow for labels (#31679)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern patch moves visible label overflow out of the MDC chip structural rule and restores it only for strong focus indicators on the modern action hierarchy. The legacy chip uses its historical root, ripple positioning and focus indicator padding. Preserve those layout and focus rules for projected legacy chip content.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "9a837e060669a5e803047fed92d98abd33886d6a3efee8112847c04c421eaa7d",
+      "diff": "diff --git a/src/material/chips/chip.scss b/src/material/chips/chip.scss\nindex 90faa0b36e4d04c003436a208c98fe5f5ebe18c6..acace3db6bb09664b65c3b5d32b90c0ac3a1737b 100644\n--- a/src/material/chips/chip.scss\n+++ b/src/material/chips/chip.scss\n@@ -566,15 +566,6 @@ $fallbacks: m3-chip.get-tokens();\n .mat-mdc-standard-chip {\n   -webkit-tap-highlight-color: transparent;\n \n-  // MDC sets `overflow: hidden` on these elements in order to truncate the text. This is\n-  // unnecessary since our chips don't truncate their text and it makes it difficult to style\n-  // the strong focus indicators so we need to override it.\n-  .mdc-evolution-chip__cell--primary,\n-  .mdc-evolution-chip__action--primary,\n-  .mat-mdc-chip-action-label {\n-    overflow: visible;\n-  }\n-\n   // MDC sizes and positions this element using `width`, `height` and `padding`.\n   // This usually works, but it's common for apps to add `box-sizing: border-box`\n   // to all elements on the page which can cause the graphic to be clipped.\ndiff --git a/src/material/core/focus-indicators/_private.scss b/src/material/core/focus-indicators/_private.scss\nindex 82732ebbc8766ac451f9a01f2b00c5e13bfc35a9..7cee4592e5abc94eee2a7d8de9a44a2158eaf285 100644\n--- a/src/material/core/focus-indicators/_private.scss\n+++ b/src/material/core/focus-indicators/_private.scss\n@@ -86,6 +86,10 @@ $default-border-radius: 4px;\n   $config: map.merge($default-config, $config);\n \n   @include _customize-focus-indicators($config);\n+\n+  // Strong focus indicators currently need chip labels to have overflow visible.\n+  // TODO(b/446709063) revisit the structure to find a way to remove this dependency.\n+  @include _chip-label-overflow-visible();\n }\n \n @mixin strong-focus-indicators-color($theme-or-color) {\n@@ -108,3 +112,15 @@ $default-border-radius: 4px;\n     }\n   }\n }\n+\n+@mixin _chip-label-overflow-visible {\n+  .mat-mdc-standard-chip {\n+    // MDC sets `overflow: hidden` on these elements in order to truncate the text. This conflicts\n+    // with how we structure and style the strong focus indicators so we need to override it.\n+    .mdc-evolution-chip__cell--primary,\n+    .mdc-evolution-chip__action--primary,\n+    .mat-mdc-chip-action-label {\n+      overflow: visible;\n+    }\n+  }\n+}\n",
+      "complete_original_paths": [
+        "src/material/chips/chip.scss",
+        "src/material/core/focus-indicators/_private.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          }
+        ],
+        "diff_sha256": "9a837e060669a5e803047fed92d98abd33886d6a3efee8112847c04c421eaa7d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch moves visible label overflow out of the MDC chip structural rule and restores it only for strong focus indicators on the modern action hierarchy. The legacy chip uses its historical root, ripple positioning and focus indicator padding. Preserve those layout and focus rules for projected legacy chip content."
+      },
+      "previous_ledger_entry": {
+        "sha": "3b95117e5901b4f53b685ca031f12f108a96f86f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/chips): remove visible overflow for labels (#31679)",
+        "files": [
+          "src/material/chips/chip.scss",
+          "src/material/core/focus-indicators/_private.scss"
+        ],
+        "diff_sha256": "ebf9ad2b59ee65a173c1407ab1f212dc9567e1a1d9afab88f284ac190d225521",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3b95117e5901b4f53b685ca031f12f108a96f86f.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/chips/chip.scss changes `.mdc-evolution-chip__cell--primary,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "bb62100bf15db0b13fdd323c4814b9c6ec674b66",
+      "subject": "refactor: sync missed changes in g3 (#31363)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Sass patch changes the scope of icon-button density tokens, progress-bar M2 variant colors, and slide-toggle typography tokens. Those declarations target MDC variable rules. The retained legacy components use their own direct palette, typography and control sizing selectors, so their theme scopes preserve existing styles for legacy and mixed consumers.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c70a2161ba2ad1ae6dd95b9c117319b1b78b681891de5df3933a6dc8ceb4ba00",
+      "diff": "diff --git a/src/material/button/_icon-button-theme.scss b/src/material/button/_icon-button-theme.scss\nindex 61b3466c8d2f6dd3f06e82f61ea5fdcd80c2ea2f..fd2b3c3a01d0bccec64de55fe5c38274fce8ad37 100644\n--- a/src/material/button/_icon-button-theme.scss\n+++ b/src/material/button/_icon-button-theme.scss\n@@ -83,12 +83,10 @@\n     );\n     $calculated-size: map.get($size-map, $density-scale);\n \n-    @include sass-utils.current-selector-or-root() {\n-      @include token-utils.values(\n-          m2-icon-button.get-density-tokens(\n-              $theme, $exclude: (icon-button-state-layer-size))\n-      );\n-    }\n+    @include token-utils.values(\n+        m2-icon-button.get-density-tokens(\n+            $theme, $exclude: (icon-button-state-layer-size))\n+    );\n \n     // Use `mat-mdc-button-base` to increase the specificity over the button's structural styles.\n     .mat-mdc-icon-button.mat-mdc-button-base {\ndiff --git a/src/material/progress-bar/_progress-bar-theme.scss b/src/material/progress-bar/_progress-bar-theme.scss\nindex a9b0346aa17bb2cba5e237f93f744c4870a227c1..a50b484580f8b557ce77be9b8d6e38f2737c7736 100644\n--- a/src/material/progress-bar/_progress-bar-theme.scss\n+++ b/src/material/progress-bar/_progress-bar-theme.scss\n@@ -15,15 +15,14 @@\n }\n \n @mixin color($theme, $color-variant: null) {\n-  $tokens: m2-progress-bar.get-color-tokens($theme, primary);\n   @if inspection.get-theme-version($theme) == 1 {\n-    $tokens: map.get(m3-progress-bar.get-tokens($theme, $color-variant), color);\n-  }\n-\n-  @include token-utils.values($tokens);\n-\n-  @if inspection.get-theme-version($theme) != 1 {\n+    @include token-utils.values(\n+        map.get(m3-progress-bar.get-tokens($theme, $color-variant), color));\n+  } @else {\n     .mat-mdc-progress-bar {\n+      $tokens: m2-progress-bar.get-color-tokens($theme, primary);\n+      @include token-utils.values($tokens);\n+\n       &.mat-accent {\n         $tokens: m2-progress-bar.get-color-tokens($theme, secondary);\n         @include token-utils.values($tokens);\ndiff --git a/src/material/slide-toggle/_slide-toggle-theme.scss b/src/material/slide-toggle/_slide-toggle-theme.scss\nindex 04b2e8d6f2a849ad5cf87cd972f7b6c219289d4b..8046e91e739934191692ffd4ea1500c8e32f3759 100644\n--- a/src/material/slide-toggle/_slide-toggle-theme.scss\n+++ b/src/material/slide-toggle/_slide-toggle-theme.scss\n@@ -67,12 +67,20 @@\n /// Outputs typography theme styles for the mat-slide-toggle.\n /// @param {Map} $theme The theme to generate typography styles for.\n @mixin typography($theme) {\n-  $tokens: m2-slide-toggle.get-typography-tokens($theme);\n   @if inspection.get-theme-version($theme) == 1 {\n-    $tokens: map.get(m3-slide-toggle.get-tokens($theme), typography);\n-  }\n+    @include token-utils.values(\n+        map.get(m3-slide-toggle.get-tokens($theme), typography));\n+  } @else {\n+    @include sass-utils.current-selector-or-root() {\n+      // TODO: See if this can be removed\n+      @include token-utils.values(m2-slide-toggle.get-typography-tokens($theme));\n \n-  @include token-utils.values($tokens);\n+      .mat-mdc-slide-toggle {\n+        @include token-utils.values(\n+            m2-slide-toggle.get-typography-tokens($theme));\n+      }\n+    }\n+  }\n }\n \n /// Outputs density theme styles for the mat-slide-toggle.\n",
+      "complete_original_paths": [
+        "src/material/button/_icon-button-theme.scss",
+        "src/material/progress-bar/_progress-bar-theme.scss",
+        "src/material/slide-toggle/_slide-toggle-theme.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/_progress-bar-theme.scss",
+            "sha256": "9de51bbf5349bba4bfbcf6e40851db194c3ece3b79fe6775cd109a324b9d6ba9",
+            "bytes": 2993
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          }
+        ],
+        "diff_sha256": "c70a2161ba2ad1ae6dd95b9c117319b1b78b681891de5df3933a6dc8ceb4ba00",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Sass patch changes the scope of icon-button density tokens, progress-bar M2 variant colors, and slide-toggle typography tokens. Those declarations target MDC variable rules. The retained legacy components use their own direct palette, typography and control sizing selectors, so their theme scopes preserve existing styles for legacy and mixed consumers."
+      },
+      "previous_ledger_entry": {
+        "sha": "bb62100bf15db0b13fdd323c4814b9c6ec674b66",
+        "bucket": "needs-triage",
+        "subject": "refactor: sync missed changes in g3 (#31363)",
+        "files": [
+          "src/material/button/_icon-button-theme.scss",
+          "src/material/progress-bar/_progress-bar-theme.scss",
+          "src/material/slide-toggle/_slide-toggle-theme.scss"
+        ],
+        "diff_sha256": "c884661c3700f4e0ac50f0dc10a31f142aacb8f967d5a1b6eb796991c8445943",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bb62100bf15db0b13fdd323c4814b9c6ec674b66.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/button/_icon-button-theme.scss changes `@include sass-utils.current-selector-or-root() {`. That line is not in the legacy sources. @angular/material/progress-bar is exercised by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/progress-bar imported by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "f521a586e98d6df23987e1858a99fadbc4627a26",
+      "subject": "refactor: realign changes with g3 (#31353)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original adjusts modern system typescale mapping and disabled Slide Toggle label token emission. Historical typography conversion stays with the existing facade and owned Slide Toggle color and typography mixins. The companion system map only converts typography for its finite public override targets.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f13bb546f34bf0dd93f8710cdacf8665bf1efdec3370a36dc538df51bcb5af3d",
+      "diff": "diff --git a/src/material/core/tokens/m2/_md-sys-typescale.scss b/src/material/core/tokens/m2/_md-sys-typescale.scss\nindex 94ad447fd3878146b55f6a5471bba78e502c9110..212c3afdeab4f63e7d3af1f304ac551c504aa171 100644\n--- a/src/material/core/tokens/m2/_md-sys-typescale.scss\n+++ b/src/material/core/tokens/m2/_md-sys-typescale.scss\n@@ -3,43 +3,44 @@\n @use 'sass:meta';\n \n @function md-sys-typescale-values($config) {\n+  // Mapping is according to the old 2014 version of the typography spec.\n   $sys-to-config: (\n-    body-large: body-1,\n-    body-medium: body-2,\n+    body-large: subheading-1,\n+    body-medium: body-1,\n     body-small: caption,\n-    label-large: subtitle-1,\n-    label-medium: subtitle-2,\n+    display-large: display-4,\n+    display-medium: display-4,\n+    display-small: display-4,\n+    headline-large: display-3,\n+    headline-medium: display-2,\n+    headline-small: display-1,\n+    label-large: subheading-2,\n+    label-medium: body-2,\n     label-small: button,\n-    display-large: headline-1,\n-    display-medium: headline-1,\n-    display-small: headline-1,\n-    headline-large: headline-2,\n-    headline-medium: headline-3,\n-    headline-small: headline-4,\n-    title-large: headline-5,\n-    title-medium: headline-5,\n-    title-small: headline-6,\n+    title-large: headline,\n+    title-medium: headline,\n+    title-small: title,\n   );\n \n-  // If the config is based on an old 2014 version of the typography spec, then\n-  // use the old config keys to map to the new system tokens.\n-  @if (map.get($config, headline) != null) {\n+  // If the config is based on the updated 2018 version of the typography spec, then\n+  // use the correct config keys mapping.\n+  @if (map.get($config, headline-1) != null) {\n     $sys-to-config: (\n-      body-large: subheading-1,\n-      body-medium: body-1,\n+      body-large: body-1,\n+      body-medium: body-2,\n       body-small: caption,\n-      display-large: display-4,\n-      display-medium: display-4,\n-      display-small: display-4,\n-      headline-large: display-3,\n-      headline-medium: display-2,\n-      headline-small: display-1,\n-      label-large: subheading-2,\n-      label-medium: body-2,\n+      label-large: subtitle-1,\n+      label-medium: subtitle-2,\n       label-small: button,\n-      title-large: headline,\n-      title-medium: headline,\n-      title-small: title,\n+      display-large: headline-1,\n+      display-medium: headline-1,\n+      display-small: headline-1,\n+      headline-large: headline-2,\n+      headline-medium: headline-3,\n+      headline-small: headline-4,\n+      title-large: headline-5,\n+      title-medium: headline-5,\n+      title-small: headline-6,\n     );\n   }\n \ndiff --git a/src/material/slide-toggle/_slide-toggle-theme.scss b/src/material/slide-toggle/_slide-toggle-theme.scss\nindex 2058e14399fcf5e5a199405e744127033535637e..943284dcdd55b76222c0ee980bf475496d48d12f 100644\n--- a/src/material/slide-toggle/_slide-toggle-theme.scss\n+++ b/src/material/slide-toggle/_slide-toggle-theme.scss\n@@ -44,6 +44,10 @@\n       $system: m2-utils.get-system($theme);\n \n       & {\n+        // TODO(andrewjs): Remove this once all tokens are migrated to\n+        // mat internally.\n+        --mdc-slide-toggle-disabled-label-text-color: #{\n+            m3-utils.color-with-opacity(map.get($system, on-surface), 38%)};\n         // TODO(wagnermaciel): Use our token system to define this css variable.\n         --mat-slide-toggle-disabled-label-text-color: #{\n             m3-utils.color-with-opacity(map.get($system, on-surface), 38%)};\n",
+      "complete_original_paths": [
+        "src/material/core/tokens/m2/_md-sys-typescale.scss",
+        "src/material/slide-toggle/_slide-toggle-theme.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/typography/_typography.scss",
+            "sha256": "27cca06a97883c92871f2b9d7197b21800078fdc1b2d19b860a80f47f713c2d9",
+            "bytes": 23718
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          }
+        ],
+        "diff_sha256": "f13bb546f34bf0dd93f8710cdacf8665bf1efdec3370a36dc538df51bcb5af3d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adjusts modern system typescale mapping and disabled Slide Toggle label token emission. Historical typography conversion stays with the existing facade and owned Slide Toggle color and typography mixins. The companion system map only converts typography for its finite public override targets."
+      },
+      "previous_ledger_entry": {
+        "sha": "f521a586e98d6df23987e1858a99fadbc4627a26",
+        "bucket": "needs-triage",
+        "subject": "refactor: realign changes with g3 (#31353)",
+        "files": [
+          "src/material/core/tokens/m2/_md-sys-typescale.scss",
+          "src/material/slide-toggle/_slide-toggle-theme.scss"
+        ],
+        "diff_sha256": "a8fb22bd44e5adac5f0c89ae4967d12a07b46a0d0b91c0875fb2af074c2aec63",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f521a586e98d6df23987e1858a99fadbc4627a26.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/tokens/m2/_md-sys-typescale.scss changes `body-large: body-1,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "89d9cd07bcf4e4c47d3f0966b22fb634b17c0d77",
+      "subject": "fix(material/slide-toggle): use system colors (#31303)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern refactor moves MDC Switch colors to system roles, extends inverse role substitution and updates scoped Sass variants. The historical Slide Toggle still derives its thumb, track and ripple colors from the legacy palette and retains its own disabled opacity. Its selectors and structural state classes stay independent of the peer switch.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "ae094bded099f6bae9446e1c653737f5ffecfec892841b0a0967bd0f0cf7a43d",
+      "diff": "diff --git a/src/material/core/tokens/_m3-utils.scss b/src/material/core/tokens/_m3-utils.scss\nindex 9a18d3011781ffad1d0e2374b87954b1d9a3fca9..179ecaf867e06360e6d0c69e0da8ce95f7efc3ba 100644\n--- a/src/material/core/tokens/_m3-utils.scss\n+++ b/src/material/core/tokens/_m3-utils.scss\n@@ -8,6 +8,7 @@\n   $system: map.set($system, on-#{$color}-container, map.get($system, on-#{$variant}-container));\n   $system: map.set($system, #{$color}, map.get($system, #{$variant}));\n   $system: map.set($system, #{$color}-container, map.get($system, #{$variant}-container));\n+  $system: map.set($system, inverse-#{$color}, map.get($system, inverse-#{$variant}));\n   @return $system;\n }\n \ndiff --git a/src/material/core/tokens/m2/_md-sys-color.scss b/src/material/core/tokens/m2/_md-sys-color.scss\nindex 3696c8cad24a64b77d4c556bf1c2e44e4dd2fa20..7e6c238cdaf6ac07f85ace73b8956eaa08644a52 100644\n--- a/src/material/core/tokens/m2/_md-sys-color.scss\n+++ b/src/material/core/tokens/m2/_md-sys-color.scss\n@@ -10,10 +10,13 @@\n   @return (\n     primary: map.get($palettes, primary, default),\n     on-primary: map.get($palettes, primary, default-contrast),\n+    inverse-primary: map.get($palettes, primary, 600),\n     secondary: map.get($palettes, accent, default),\n     on-secondary: map.get($palettes, accent, default-contrast),\n+    inverse-secondary: map.get($palettes, accent, 600),\n     error: map.get($palettes, warn, default),\n     on-error: map.get($palettes, warn, default-contrast),\n+    inverse-error: map.get($palettes, warn, 600),\n     shadow: black,\n     surface: map.get(palette.$grey-palette, 800),\n     on-surface: white,\n@@ -27,7 +30,6 @@\n \n     // TBD\n     error-container: null,\n-    inverse-primary: null,\n     on-background: null,\n     on-error-container: null,\n     on-primary-container: null,\n@@ -66,10 +68,13 @@\n   @return (\n     primary: map.get($palettes, primary, default),\n     on-primary: map.get($palettes, primary, default-contrast),\n+    inverse-primary: map.get($palettes, primary, 300),\n     secondary: map.get($palettes, accent, default),\n     on-secondary: map.get($palettes, accent, default-contrast),\n+    inverse-secondary: map.get($palettes, accent, 300),\n     error: map.get($palettes, warn, default),\n     on-error: map.get($palettes, warn, default-contrast),\n+    inverse-error: map.get($palettes, warn, 300),\n     shadow: black,\n     surface: white,\n     on-surface: rgba(black, 0.87),\n@@ -83,7 +88,6 @@\n \n     // TBD\n     error-container: null,\n-    inverse-primary: null,\n     on-background: null,\n     on-error-container: null,\n     on-primary-container: null,\ndiff --git a/src/material/slide-toggle/_m2-slide-toggle.scss b/src/material/slide-toggle/_m2-slide-toggle.scss\nindex 7a11a9a9a249c09eb9d429852c713f79eb8b105f..f5963e864a428a4efdda632fd713c3f9ea8e867e 100644\n--- a/src/material/slide-toggle/_m2-slide-toggle.scss\n+++ b/src/material/slide-toggle/_m2-slide-toggle.scss\n@@ -3,6 +3,7 @@\n @use '../core/theming/theming';\n @use 'sass:map';\n @use '../core/tokens/m2-utils';\n+@use '../core/tokens/m3-utils';\n \n // Tokens that can't be configured through Angular Material's current theming API,\n // but may be in a future version of the theming API.\n@@ -17,7 +18,7 @@\n   // The m2 slide-toggle uses transforms to hide & show the tracks while\n   // the m3 slide-toggle uses opacity.\n   @return (\n-    slide-toggle-disabled-handle-opacity: null,\n+    slide-toggle-disabled-handle-opacity: 0.38,\n     slide-toggle-disabled-selected-handle-opacity: 0.38,\n     slide-toggle-disabled-selected-icon-opacity: 0.38,\n     slide-toggle-disabled-track-opacity: 0.12,\n@@ -65,68 +66,53 @@\n @function get-color-tokens($theme) {\n   $system: m2-utils.get-system($theme);\n \n-  $is-dark: inspection.get-theme-type($theme) == dark;\n-  $on-surface: if($is-dark, #f5f5f5, #424242);\n-  $hairline: if($is-dark, #616161, #e0e0e0);\n-  $on-surface-variant: if($is-dark, #9e9e9e, #616161);\n-  $on-surface-state-content: if($is-dark, #fafafa, #212121);\n-  $disabled-handle-color: if($is-dark, #000, #424242);\n-  $icon-color: if($is-dark, #212121, #fff);\n-\n-  // The default for tokens that rely on the theme will use the primary palette\n-  $theme-color-tokens: private-get-color-palette-color-tokens($theme, primary);\n-\n-  // TODO(crisbeto): `handle-surface-color` was hardcoded to `var(--mat-surface-color, #fff)`\n-  // which made it basically hardcoded to #fff. Should it be based on the theme?\n   @return map.merge(\n-      $theme-color-tokens,\n+      private-get-color-palette-color-tokens($theme, primary),\n       (\n         slide-toggle-disabled-handle-elevation-shadow: elevation.get-box-shadow(0),\n-        slide-toggle-disabled-selected-handle-color: $disabled-handle-color,\n-        slide-toggle-disabled-selected-icon-color: $icon-color,\n-        slide-toggle-disabled-selected-track-color: $on-surface,\n-        slide-toggle-disabled-unselected-handle-color: $disabled-handle-color,\n-        slide-toggle-disabled-unselected-icon-color: $icon-color,\n-        slide-toggle-disabled-unselected-track-color: $on-surface,\n+        slide-toggle-disabled-selected-handle-color: map.get($system, on-surface),\n+        slide-toggle-disabled-selected-track-color: map.get($system, on-surface),\n+        slide-toggle-disabled-unselected-handle-color: map.get($system, on-surface),\n+        slide-toggle-disabled-unselected-icon-color: map.get($system, surface-variant),\n+        slide-toggle-disabled-unselected-track-color: map.get($system, on-surface),\n         slide-toggle-handle-elevation-shadow: elevation.get-box-shadow(1),\n-        slide-toggle-handle-surface-color: #fff,\n+        slide-toggle-handle-surface-color: map.get($system, surface),\n         slide-toggle-label-text-color: map.get($system, on-surface),\n-        slide-toggle-selected-icon-color: $icon-color,\n-        slide-toggle-unselected-hover-handle-color: $on-surface-state-content,\n-        slide-toggle-unselected-focus-handle-color: $on-surface-state-content,\n-        slide-toggle-unselected-focus-state-layer-color: $on-surface,\n-        slide-toggle-unselected-focus-track-color: $hairline,\n-        slide-toggle-unselected-icon-color: $icon-color,\n-        slide-toggle-unselected-handle-color: $on-surface-variant,\n-        slide-toggle-unselected-hover-state-layer-color: $on-surface,\n-        slide-toggle-unselected-hover-track-color: $hairline,\n-        slide-toggle-unselected-pressed-handle-color: $on-surface-state-content,\n-        slide-toggle-unselected-pressed-track-color: $hairline,\n-        slide-toggle-unselected-pressed-state-layer-color: $on-surface,\n-        slide-toggle-unselected-track-color: $hairline,\n+        slide-toggle-unselected-hover-handle-color: map.get($system, inverse-surface),\n+        slide-toggle-unselected-focus-handle-color: map.get($system, inverse-surface),\n+        slide-toggle-unselected-focus-state-layer-color: map.get($system, on-surface),\n+        slide-toggle-unselected-focus-track-color: map.get($system, outline),\n+        slide-toggle-unselected-icon-color: map.get($system, surface-variant),\n+        slide-toggle-unselected-handle-color: map.get($system, on-surface-variant),\n+        slide-toggle-unselected-hover-state-layer-color: map.get($system, on-surface),\n+        slide-toggle-unselected-hover-track-color: map.get($system, outline),\n+        slide-toggle-unselected-pressed-handle-color: map.get($system, inverse-surface),\n+        slide-toggle-unselected-pressed-track-color: map.get($system, outline),\n+        slide-toggle-unselected-pressed-state-layer-color: map.get($system, on-surface),\n+        slide-toggle-unselected-track-color: map.get($system, outline),\n       )\n   );\n }\n \n // Generates the mapping for the properties that change based on the slide toggle color.\n-@function private-get-color-palette-color-tokens($theme, $palette-name) {\n-  $is-dark: inspection.get-theme-type($theme) == dark;\n-  $palette-color: inspection.get-theme-color($theme, $palette-name, if($is-dark, 300, 600));\n-  $state-content: inspection.get-theme-color($theme, $palette-name, if($is-dark, 200, 900));\n-  $inverse: inspection.get-theme-color($theme, $palette-name, if($is-dark, 600, 300));\n+@function private-get-color-palette-color-tokens($theme, $color-variant) {\n+  $system: m2-utils.get-system($theme);\n+  $system: m3-utils.replace-colors-with-variant($system, primary, $color-variant);\n \n   @return (\n-    slide-toggle-selected-focus-state-layer-color: $palette-color,\n-    slide-toggle-selected-handle-color: $palette-color,\n-    slide-toggle-selected-hover-state-layer-color: $palette-color,\n-    slide-toggle-selected-pressed-state-layer-color: $palette-color,\n-    slide-toggle-selected-focus-handle-color: $state-content,\n-    slide-toggle-selected-hover-handle-color: $state-content,\n-    slide-toggle-selected-pressed-handle-color: $state-content,\n-    slide-toggle-selected-focus-track-color: $inverse,\n-    slide-toggle-selected-hover-track-color: $inverse,\n-    slide-toggle-selected-pressed-track-color: $inverse,\n-    slide-toggle-selected-track-color: $inverse,\n+    slide-toggle-selected-icon-color: map.get($system, on-primary),\n+    slide-toggle-disabled-selected-icon-color: map.get($system, on-primary),\n+    slide-toggle-selected-focus-state-layer-color: map.get($system, primary),\n+    slide-toggle-selected-handle-color: map.get($system, primary),\n+    slide-toggle-selected-hover-state-layer-color: map.get($system, primary),\n+    slide-toggle-selected-pressed-state-layer-color: map.get($system, primary),\n+    slide-toggle-selected-focus-handle-color: map.get($system, primary),\n+    slide-toggle-selected-hover-handle-color: map.get($system, primary),\n+    slide-toggle-selected-pressed-handle-color: map.get($system, primary),\n+    slide-toggle-selected-focus-track-color: map.get($system, inverse-primary),\n+    slide-toggle-selected-hover-track-color: map.get($system, inverse-primary),\n+    slide-toggle-selected-pressed-track-color: map.get($system, inverse-primary),\n+    slide-toggle-selected-track-color: map.get($system, inverse-primary),\n   );\n }\n \ndiff --git a/src/material/slide-toggle/_slide-toggle-theme.scss b/src/material/slide-toggle/_slide-toggle-theme.scss\nindex 183c5c01c1cb915abb0c7a2f39eb78464b9e10ce..2058e14399fcf5e5a199405e744127033535637e 100644\n--- a/src/material/slide-toggle/_slide-toggle-theme.scss\n+++ b/src/material/slide-toggle/_slide-toggle-theme.scss\n@@ -6,6 +6,8 @@\n @use '../core/typography/typography';\n @use './m2-slide-toggle';\n @use './m3-slide-toggle';\n+@use '../core/tokens/m2-utils';\n+@use '../core/tokens/m3-utils';\n \n /// Outputs base theme styles (styles not dependent on the color, typography, or density settings)\n /// for the mat-slide-toggle.\n@@ -39,40 +41,27 @@\n     // Add values for MDC slide toggles tokens\n     @include sass-utils.current-selector-or-root() {\n       @include token-utils.create-token-values-mixed(m2-slide-toggle.get-color-tokens($theme));\n+      $system: m2-utils.get-system($theme);\n \n       & {\n-        // TODO(andrewjs): Remove this once all tokens are migrated to\n-        // mat internally.\n-        --mdc-slide-toggle-disabled-label-text-color: #{inspection.get-theme-color(\n-            $theme,\n-            foreground,\n-            disabled-text\n-          )};\n         // TODO(wagnermaciel): Use our token system to define this css variable.\n-        --mat-slide-toggle-disabled-label-text-color: #{inspection.get-theme-color(\n-            $theme,\n-            foreground,\n-            disabled-text\n-          )};\n+        --mat-slide-toggle-disabled-label-text-color: #{\n+            m3-utils.color-with-opacity(map.get($system, on-surface), 38%)};\n       }\n \n       .mat-mdc-slide-toggle {\n         // TODO(wagnermaciel): Use our token system to define this css variable.\n-        --mat-slide-toggle-label-text-color: #{inspection.get-theme-color(\n-          $theme,\n-          foreground,\n-          text\n-        )};\n+        --mat-slide-toggle-label-text-color: #{map.get($system, on-surface)};\n \n         // Change the color palette related tokens to accent or warn if applicable\n         &.mat-accent {\n           @include token-utils.create-token-values-mixed(\n-              m2-slide-toggle.private-get-color-palette-color-tokens($theme, accent));\n+              m2-slide-toggle.private-get-color-palette-color-tokens($theme, secondary));\n         }\n \n         &.mat-warn {\n           @include token-utils.create-token-values-mixed(\n-              m2-slide-toggle.private-get-color-palette-color-tokens($theme, warn));\n+              m2-slide-toggle.private-get-color-palette-color-tokens($theme, error));\n         }\n       }\n     }\n",
+      "complete_original_paths": [
+        "src/material/core/tokens/_m3-utils.scss",
+        "src/material/core/tokens/m2/_md-sys-color.scss",
+        "src/material/slide-toggle/_m2-slide-toggle.scss",
+        "src/material/slide-toggle/_slide-toggle-theme.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+            "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+            "bytes": 6572
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          }
+        ],
+        "diff_sha256": "ae094bded099f6bae9446e1c653737f5ffecfec892841b0a0967bd0f0cf7a43d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern refactor moves MDC Switch colors to system roles, extends inverse role substitution and updates scoped Sass variants. The historical Slide Toggle still derives its thumb, track and ripple colors from the legacy palette and retains its own disabled opacity. Its selectors and structural state classes stay independent of the peer switch."
+      },
+      "previous_ledger_entry": {
+        "sha": "89d9cd07bcf4e4c47d3f0966b22fb634b17c0d77",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/slide-toggle): use system colors (#31303)",
+        "files": [
+          "src/material/core/tokens/_m3-utils.scss",
+          "src/material/core/tokens/m2/_md-sys-color.scss",
+          "src/material/slide-toggle/_m2-slide-toggle.scss",
+          "src/material/slide-toggle/_slide-toggle-theme.scss"
+        ],
+        "diff_sha256": "d9eab8459007570a2952401eef0ff6cba14b2358cd64070758f78bd2fb488b88",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/89d9cd07bcf4e4c47d3f0966b22fb634b17c0d77.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/tokens/_m3-utils.scss changes `$system: map.set($system, inverse-#{$color}, map.get($system, inverse-#{$variant}));`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "009424c73ec97769edbed440336d0e7386c49d13",
+      "subject": "fix(material/datepicker): use system colors (#31300)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The modern Datepicker refactor assigns calendar text, selection, disabled, focus and hover styling through M2 system roles and variants. The legacy package keeps the historical Sass formulas and separately maps the current Calendar and Toggle token contract through public datepicker-overrides, including light and dark palette roles and variant substitution.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "35f0a5767064f7e9e0253f2511aa46d94f85eb3c3e887473d525ad71e7647452",
+      "diff": "diff --git a/src/material/datepicker/_datepicker-theme.scss b/src/material/datepicker/_datepicker-theme.scss\nindex 1c114eb414673cf0fe80917bb67fb5596cfff573..42289c67eeadec24342b2ad34c56f476ddfd0437 100644\n--- a/src/material/datepicker/_datepicker-theme.scss\n+++ b/src/material/datepicker/_datepicker-theme.scss\n@@ -8,30 +8,6 @@\n @use '../core/style/sass-utils';\n @use '../core/typography/typography';\n @use '../button/icon-button-theme';\n-@use '../core/tokens/m2-utils';\n-@use '../core/tokens/m3-utils';\n-\n-// TODO(crisbeto): these variables aren't used anymore and should be removed.\n-$selected-today-box-shadow-width: 1px;\n-$selected-fade-amount: 0.6;\n-$range-fade-amount: 0.2;\n-$today-fade-amount: 0.2;\n-$calendar-body-font-size: 13px !default;\n-$calendar-weekday-table-font-size: 11px !default;\n-\n-@mixin _calendar-color($theme, $color-variant) {\n-  $system: m2-utils.get-system($theme);\n-  $system: m3-utils.replace-colors-with-variant($system, primary, $color-variant);\n-\n-  $range-color: m2-datepicker.private-get-range-background-color(map.get($system, primary));\n-  $range-tokens: m2-datepicker.get-range-color-tokens($range-color);\n-  $calendar-tokens: m2-datepicker.private-get-calendar-color-palette-color-tokens(\n-    $theme,\n-    $color-variant\n-  );\n-\n-  @include token-utils.create-token-values-mixed(map.merge($calendar-tokens, $range-tokens));\n-}\n \n /// Outputs base theme styles (styles not dependent on the color, typography, or density settings)\n /// for the mat-datepicker.\n@@ -55,28 +31,19 @@ $calendar-weekday-table-font-size: 11px !default;\n         map.get(m3-datepicker.get-tokens($theme, $color-variant), color));\n   } @else {\n     @include sass-utils.current-selector-or-root() {\n-      @include token-utils.create-token-values-mixed(m2-datepicker.get-color-tokens($theme));\n-    }\n-\n-    .mat-datepicker-content {\n-      &.mat-accent {\n-        @include _calendar-color($theme, secondary);\n-      }\n-\n-      &.mat-warn {\n-        @include _calendar-color($theme, error);\n-      }\n+      @include token-utils.create-token-values-mixed(\n+          m2-datepicker.get-color-tokens($theme, primary));\n     }\n \n-    .mat-datepicker-toggle-active {\n+    .mat-datepicker-content, .mat-datepicker-toggle-active {\n       &.mat-accent {\n-        $accent-tokens: m2-datepicker.private-get-toggle-color-palette-color-tokens($theme, accent);\n-        @include token-utils.create-token-values-mixed($accent-tokens);\n+        @include token-utils.create-token-values-mixed(\n+            m2-datepicker.get-color-tokens($theme, secondary));\n       }\n \n       &.mat-warn {\n-        $warn-tokens: m2-datepicker.private-get-toggle-color-palette-color-tokens($theme, warn);\n-        @include token-utils.create-token-values-mixed($warn-tokens);\n+        @include token-utils.create-token-values-mixed(\n+            m2-datepicker.get-color-tokens($theme, error));\n       }\n     }\n   }\n@@ -96,21 +63,16 @@ $calendar-weekday-table-font-size: 11px !default;\n \n @mixin date-range-colors(\n   $range-color,\n-  $comparison-color: m2-datepicker.$private-default-comparison-color,\n-  $overlap-color: m2-datepicker.$private-default-overlap-color,\n-  $overlap-selected-color:\n-    m2-datepicker.private-get-default-overlap-selected-color($overlap-color)\n+  $comparison-color: rgba(#f9ab00, 0.2),\n+  $overlap-color: #a8dab5,\n+  $overlap-selected-color: color.adjust($overlap-color, $lightness: -30%)\n ) {\n-  $tokens: m2-datepicker.get-range-color-tokens(\n-    $range-color: $range-color,\n-    $comparison-color: $comparison-color,\n-    $overlap-color: $overlap-color,\n-    $overlap-selected-color: $overlap-selected-color,\n-  );\n-\n-  @include sass-utils.current-selector-or-root() {\n-    @include token-utils.create-token-values-mixed($tokens);\n-  }\n+  @include overrides((\n+    calendar-date-in-range-state-background-color: $range-color,\n+    calendar-date-in-comparison-range-state-background-color: $comparison-color,\n+    calendar-date-in-overlap-range-state-background-color: $overlap-color,\n+    calendar-date-in-overlap-range-selected-state-background-color: $overlap-selected-color,\n+  ));\n }\n \n /// Outputs density theme styles for the mat-datepicker.\ndiff --git a/src/material/datepicker/_m2-datepicker.scss b/src/material/datepicker/_m2-datepicker.scss\nindex 9eba5a50375352b126cee5c3882e2698a5f24876..f6df2314d5a3adc21ee7afb2a4fb6928beda3fa0 100644\n--- a/src/material/datepicker/_m2-datepicker.scss\n+++ b/src/material/datepicker/_m2-datepicker.scss\n@@ -1,32 +1,10 @@\n @use 'sass:color';\n-@use 'sass:meta';\n-@use 'sass:math';\n @use '../core/theming/inspection';\n @use '../core/style/elevation';\n-@use '../core/style/sass-utils';\n @use '../core/tokens/m3-utils';\n @use '../core/tokens/m2-utils';\n @use 'sass:map';\n \n-$_selected-fade-amount: 0.6;\n-$_today-fade-amount: 0.2;\n-\n-// Utility that produces a range background color from a specific color.\n-@function private-get-range-background-color($color) {\n-  @return rgba($color, 0.2);\n-}\n-\n-// Utility that produces the overlap selected color from an overlap color.\n-@function private-get-default-overlap-selected-color($overlap-color) {\n-  @return color.adjust($overlap-color, $lightness: -30%);\n-}\n-\n-// Default range comparison color.\n-$private-default-comparison-color: private-get-range-background-color(#f9ab00);\n-\n-// Default range overlap color.\n-$private-default-overlap-color: #a8dab5;\n-\n // Tokens that can't be configured through Angular Material's current theming API,\n // but may be in a future version of the theming API.\n @function get-unthemable-tokens() {\n@@ -39,61 +17,50 @@ $private-default-overlap-color: #a8dab5;\n }\n \n // Tokens that can be configured through Angular Material's color theming API.\n-@function get-color-tokens($theme) {\n+@function get-color-tokens($theme, $color-variant) {\n   $system: m2-utils.get-system($theme);\n-\n-  $inactive-icon-color: inspection.get-theme-color($theme, foreground, icon);\n+  $system: m3-utils.replace-colors-with-variant($system, primary, $color-variant);\n   $disabled: m3-utils.color-with-opacity(map.get($system, on-surface), 38%);\n-  $hint-text-color: inspection.get-theme-color($theme, foreground, hint-text);\n-  $preview-outline-color: map.get($system, outline);\n-  $today-disabled-outline-color: null;\n-  $is-dark: inspection.get-theme-type($theme) == dark;\n-  $system: m2-utils.get-system($theme);\n-\n-  $primary-color: map.get($system, primary);\n-  $range-tokens: get-range-color-tokens(private-get-range-background-color($primary-color));\n-  $calendar-tokens: private-get-calendar-color-palette-color-tokens($theme, primary);\n-  $toggle-tokens: private-get-toggle-color-palette-color-tokens($theme, primary);\n-\n-  // The divider color is set under the assumption that it'll be used\n-  // for a solid border, but because we're using a dashed border for the\n-  // preview range, we need to bump its opacity to ensure that it's visible.\n-  @if meta.type-of($preview-outline-color) == color {\n-    $preview-outline-opacity: math.min(color.opacity($preview-outline-color) * 2, 1);\n-    $preview-outline-color: rgba($preview-outline-color, $preview-outline-opacity);\n-  }\n \n-  @if (meta.type-of($hint-text-color) == color) {\n-    $today-disabled-outline-color: color.adjust($hint-text-color, $alpha: -$_today-fade-amount);\n-  }\n-  @else {\n-    $today-disabled-outline-color: $disabled;\n-  }\n-\n-  @return sass-utils.merge-all($calendar-tokens, $toggle-tokens, $range-tokens, (\n+  @return (\n+    datepicker-calendar-date-in-range-state-background-color:\n+        m3-utils.color-with-opacity(map.get($system, primary), 20%),\n+    datepicker-calendar-date-in-comparison-range-state-background-color:\n+        m3-utils.color-with-opacity(map.get($system, secondary), 20%),\n+    datepicker-calendar-date-in-overlap-range-state-background-color: #a8dab5,\n+    datepicker-calendar-date-in-overlap-range-selected-state-background-color:\n+        color.adjust(#a8dab5, $lightness: -30%),\n+    datepicker-calendar-date-selected-state-text-color: map.get($system, on-primary),\n+    datepicker-calendar-date-selected-state-background-color: map.get($system, primary),\n+    datepicker-calendar-date-selected-disabled-state-background-color:\n+        m3-utils.color-with-opacity(map.get($system, primary), 38%),\n+    datepicker-calendar-date-today-selected-state-outline-color: map.get($system, on-primary),\n+    datepicker-calendar-date-focus-state-background-color: m3-utils.color-with-opacity(\n+        map.get($system, primary), map.get($system, focus-state-layer-opacity)),\n+    datepicker-calendar-date-hover-state-background-color: m3-utils.color-with-opacity(\n+        map.get($system, primary), map.get($system, hover-state-layer-opacity)),\n+\n+    datepicker-toggle-active-state-icon-color: map.get($system, primary),\n     datepicker-toggle-icon-color: map.get($system, on-surface-variant),\n     datepicker-calendar-body-label-text-color: map.get($system, on-surface-variant),\n-    datepicker-calendar-period-button-text-color:\n-        inspection.get-theme-color($theme, foreground, base),\n+    datepicker-calendar-period-button-text-color: map.get($system, on-surface),\n     datepicker-calendar-period-button-icon-color: map.get($system, on-surface-variant),\n     datepicker-calendar-navigation-button-icon-color: map.get($system, on-surface-variant),\n     datepicker-calendar-header-divider-color: map.get($system, outline),\n     datepicker-calendar-header-text-color: map.get($system, on-surface-variant),\n \n-    // Note: though it's not text, the border is a hint about the fact\n-    // that this is today's date, so we use the hint color.\n-    datepicker-calendar-date-today-outline-color: $hint-text-color,\n-    datepicker-calendar-date-today-disabled-state-outline-color: $today-disabled-outline-color,\n+    datepicker-calendar-date-today-outline-color: map.get($system, on-surface-variant),\n+    datepicker-calendar-date-today-disabled-state-outline-color: $disabled,\n     datepicker-calendar-date-text-color: map.get($system, on-surface),\n     datepicker-calendar-date-outline-color: transparent,\n     datepicker-calendar-date-disabled-state-text-color: $disabled,\n-    datepicker-calendar-date-preview-state-outline-color: $preview-outline-color,\n+    datepicker-calendar-date-preview-state-outline-color: map.get($system, on-surface-variant),\n     datepicker-range-input-separator-color: map.get($system, on-surface),\n     datepicker-range-input-disabled-state-separator-color: $disabled,\n     datepicker-range-input-disabled-state-text-color: $disabled,\n     datepicker-calendar-container-background-color: map.get($system, surface),\n     datepicker-calendar-container-text-color: map.get($system, on-surface),\n-  ));\n+  );\n }\n \n // Tokens that can be configured through Angular Material's typography theming API.\n@@ -122,56 +89,6 @@ $private-default-overlap-color: #a8dab5;\n   );\n }\n \n-// Gets the tokens map that can be used to override the range colors.\n-@function get-range-color-tokens(\n-  $range-color,\n-  $comparison-color: $private-default-comparison-color,\n-  $overlap-color: $private-default-overlap-color,\n-  $overlap-selected-color: private-get-default-overlap-selected-color($overlap-color)) {\n-\n-  @return (\n-    datepicker-calendar-date-in-range-state-background-color: $range-color,\n-    datepicker-calendar-date-in-comparison-range-state-background-color: $comparison-color,\n-    datepicker-calendar-date-in-overlap-range-state-background-color: $overlap-color,\n-    datepicker-calendar-date-in-overlap-range-selected-state-background-color:\n-        $overlap-selected-color,\n-  );\n-}\n-\n-@function private-get-calendar-color-palette-color-tokens($theme, $color-variant) {\n-  $system: m2-utils.get-system($theme);\n-  $system: m3-utils.replace-colors-with-variant($system, primary, $color-variant);\n-\n-  $palette-color: map.get($system, primary);\n-  $default-contrast: map.get($system, on-primary);\n-  $active-background-color: m3-utils.color-with-opacity(map.get($system, primary), 30%);\n-  $active-disabled-color: null;\n-\n-  @if (meta.type-of($palette-color) == color) {\n-    $active-disabled-color: color.adjust($palette-color, $alpha: -$_selected-fade-amount);\n-  }\n-  @else {\n-    $active-disabled-color: m3-utils.color-with-opacity(map.get($system, on-surface), 38%);\n-  }\n-\n-  @return (\n-    datepicker-calendar-date-selected-state-text-color: $default-contrast,\n-    datepicker-calendar-date-selected-state-background-color: $palette-color,\n-    datepicker-calendar-date-selected-disabled-state-background-color: $active-disabled-color,\n-    datepicker-calendar-date-today-selected-state-outline-color: $default-contrast,\n-    datepicker-calendar-date-focus-state-background-color: $active-background-color,\n-    datepicker-calendar-date-hover-state-background-color: $active-background-color,\n-  );\n-}\n-\n-@function private-get-toggle-color-palette-color-tokens($theme, $palette-name) {\n-  @return (\n-    datepicker-toggle-active-state-icon-color:\n-        inspection.get-theme-color($theme, $palette-name, text),\n-  );\n-}\n-\n-\n // Tokens that can be configured through Angular Material's density theming API.\n @function get-density-tokens($theme) {\n   @return ();\n",
+      "complete_original_paths": [
+        "src/material/datepicker/_datepicker-theme.scss",
+        "src/material/datepicker/_m2-datepicker.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          }
+        ],
+        "diff_sha256": "35f0a5767064f7e9e0253f2511aa46d94f85eb3c3e887473d525ad71e7647452",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Datepicker refactor assigns calendar text, selection, disabled, focus and hover styling through M2 system roles and variants. The legacy package keeps the historical Sass formulas and separately maps the current Calendar and Toggle token contract through public datepicker-overrides, including light and dark palette roles and variant substitution."
+      },
+      "previous_ledger_entry": {
+        "sha": "009424c73ec97769edbed440336d0e7386c49d13",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/datepicker): use system colors (#31300)",
+        "files": [
+          "src/material/datepicker/_datepicker-theme.scss",
+          "src/material/datepicker/_m2-datepicker.scss"
+        ],
+        "diff_sha256": "28e2bb0a7c308fa6bb5ad93220054393f735e96c6103452c7e76c1953ee22f34",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/009424c73ec97769edbed440336d0e7386c49d13.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/datepicker/_datepicker-theme.scss changes `@use '../core/tokens/m2-utils';`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

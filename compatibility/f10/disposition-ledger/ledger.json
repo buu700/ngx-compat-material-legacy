@@ -148497,18 +148497,47 @@
         "src/material/datepicker/_m2-datepicker.scss"
       ],
       "diff_sha256": "28e2bb0a7c308fa6bb5ad93220054393f735e96c6103452c7e76c1953ee22f34",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/009424c73ec97769edbed440336d0e7386c49d13.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json",
+      "batch_id": "main-current-companion-and-owned-theme-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/_datepicker-theme.scss changes `@use '../core/tokens/m2-utils';`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The modern Datepicker refactor assigns calendar text, selection, disabled, focus and hover styling through M2 system roles and variants. The legacy package keeps the historical Sass formulas and separately maps the current Calendar and Toggle token contract through public datepicker-overrides, including light and dark palette roles and variant substitution.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          }
+        ],
+        "diff_sha256": "35f0a5767064f7e9e0253f2511aa46d94f85eb3c3e887473d525ad71e7647452",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Datepicker refactor assigns calendar text, selection, disabled, focus and hover styling through M2 system roles and variants. The legacy package keeps the historical Sass formulas and separately maps the current Calendar and Toggle token contract through public datepicker-overrides, including light and dark palette roles and variant substitution."
       }
     },
     {
@@ -148861,18 +148890,47 @@
         "src/material/slide-toggle/_slide-toggle-theme.scss"
       ],
       "diff_sha256": "d9eab8459007570a2952401eef0ff6cba14b2358cd64070758f78bd2fb488b88",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/89d9cd07bcf4e4c47d3f0966b22fb634b17c0d77.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json",
+      "batch_id": "main-current-companion-and-owned-theme-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/_m3-utils.scss changes `$system: map.set($system, inverse-#{$color}, map.get($system, inverse-#{$variant}));`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern refactor moves MDC Switch colors to system roles, extends inverse role substitution and updates scoped Sass variants. The historical Slide Toggle still derives its thumb, track and ripple colors from the legacy palette and retains its own disabled opacity. Its selectors and structural state classes stay independent of the peer switch.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+            "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+            "bytes": 6572
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          }
+        ],
+        "diff_sha256": "ae094bded099f6bae9446e1c653737f5ffecfec892841b0a0967bd0f0cf7a43d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern refactor moves MDC Switch colors to system roles, extends inverse role substitution and updates scoped Sass variants. The historical Slide Toggle still derives its thumb, track and ripple colors from the legacy palette and retains its own disabled opacity. Its selectors and structural state classes stay independent of the peer switch."
       }
     },
     {
@@ -148932,18 +148990,52 @@
         "src/material/slide-toggle/_slide-toggle-theme.scss"
       ],
       "diff_sha256": "a8fb22bd44e5adac5f0c89ae4967d12a07b46a0d0b91c0875fb2af074c2aec63",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/f521a586e98d6df23987e1858a99fadbc4627a26.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json",
+      "batch_id": "main-current-companion-and-owned-theme-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/m2/_md-sys-typescale.scss changes `body-large: body-1,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original adjusts modern system typescale mapping and disabled Slide Toggle label token emission. Historical typography conversion stays with the existing facade and owned Slide Toggle color and typography mixins. The companion system map only converts typography for its finite public override targets.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/typography/_typography.scss",
+            "sha256": "27cca06a97883c92871f2b9d7197b21800078fdc1b2d19b860a80f47f713c2d9",
+            "bytes": 23718
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          }
+        ],
+        "diff_sha256": "f13bb546f34bf0dd93f8710cdacf8665bf1efdec3370a36dc538df51bcb5af3d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adjusts modern system typescale mapping and disabled Slide Toggle label token emission. Historical typography conversion stays with the existing facade and owned Slide Toggle color and typography mixins. The companion system map only converts typography for its finite public override targets."
       }
     },
     {
@@ -149018,18 +149110,47 @@
         "src/material/slide-toggle/_slide-toggle-theme.scss"
       ],
       "diff_sha256": "c884661c3700f4e0ac50f0dc10a31f142aacb8f967d5a1b6eb796991c8445943",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bb62100bf15db0b13fdd323c4814b9c6ec674b66.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json",
+      "batch_id": "main-current-companion-and-owned-theme-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/button/_icon-button-theme.scss changes `@include sass-utils.current-selector-or-root() {`. That line is not in the legacy sources. @angular/material/progress-bar is exercised by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern Sass patch changes the scope of icon-button density tokens, progress-bar M2 variant colors, and slide-toggle typography tokens. Those declarations target MDC variable rules. The retained legacy components use their own direct palette, typography and control sizing selectors, so their theme scopes preserve existing styles for legacy and mixed consumers.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/progress-bar imported by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/_progress-bar-theme.scss",
+            "sha256": "9de51bbf5349bba4bfbcf6e40851db194c3ece3b79fe6775cd109a324b9d6ba9",
+            "bytes": 2993
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          }
+        ],
+        "diff_sha256": "c70a2161ba2ad1ae6dd95b9c117319b1b78b681891de5df3933a6dc8ceb4ba00",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Sass patch changes the scope of icon-button density tokens, progress-bar M2 variant colors, and slide-toggle typography tokens. Those declarations target MDC variable rules. The retained legacy components use their own direct palette, typography and control sizing selectors, so their theme scopes preserve existing styles for legacy and mixed consumers."
       }
     },
     {
@@ -155254,18 +155375,47 @@
         "src/material/datepicker/datepicker-toggle.scss"
       ],
       "diff_sha256": "1d9836b7fffdb9a734528cb2a4e877f0f9ad620b4a06f554fbab79d7a73195cf",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5bd42eaed46444b372f8db2f3a7d2da036cd5abf.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json",
+      "batch_id": "main-current-companion-and-owned-theme-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/datepicker/_m3-datepicker.scss changes `datepicker-toggle-active-state-icon-color: map.get($system, on-surface-variant),`. That line is not in the legacy sources. @angular/material/datepicker is exercised by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The modern change sets the active M3 Datepicker toggle icon to primary and lets its nested button inherit the toggle color. The add-on delegates that button and its styles to Material. The owned M2 companion bridge already assigns primary to the active toggle icon and the on-surface-variant role to its resting icon.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/datepicker imported by projects/ngx-material-legacy/legacy-form-field/testing/form-field-harness.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          }
+        ],
+        "diff_sha256": "dfc707c5690021c258722dfe83d6d67d786645e1553616c1b392432436d9ebfe",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change sets the active M3 Datepicker toggle icon to primary and lets its nested button inherit the toggle color. The add-on delegates that button and its styles to Material. The owned M2 companion bridge already assigns primary to the active toggle icon and the on-surface-variant role to its resting icon."
       }
     },
     {
@@ -159568,18 +159718,47 @@
         "src/material/core/focus-indicators/_private.scss"
       ],
       "diff_sha256": "ebf9ad2b59ee65a173c1407ab1f212dc9567e1a1d9afab88f284ac190d225521",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3b95117e5901b4f53b685ca031f12f108a96f86f.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-and-owned-theme-source-v1.json",
+      "batch_id": "main-current-companion-and-owned-theme-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/chips/chip.scss changes `.mdc-evolution-chip__cell--primary,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern patch moves visible label overflow out of the MDC chip structural rule and restores it only for strong focus indicators on the modern action hierarchy. The legacy chip uses its historical root, ripple positioning and focus indicator padding. Preserve those layout and focus rules for projected legacy chip content.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chips.scss",
+            "sha256": "6df30dfafbed4f64c75d67c72d43937d69a5050f8ad5b6c37a9fdcbce47db2b3",
+            "bytes": 6223
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip.ts",
+            "sha256": "04c8cdd43261f67be762c8938c1d901ccc64ac6414f03c9eeb8161ffc64b2a26",
+            "bytes": 17196
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          }
+        ],
+        "diff_sha256": "9a837e060669a5e803047fed92d98abd33886d6a3efee8112847c04c421eaa7d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch moves visible label overflow out of the MDC chip structural rule and restores it only for strong focus indicators on the modern action hierarchy. The legacy chip uses its historical root, ripple positioning and focus indicator padding. Preserve those layout and focus rules for projected legacy chip content."
       }
     },
     {
