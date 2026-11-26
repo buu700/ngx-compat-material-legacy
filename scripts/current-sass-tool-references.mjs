@@ -586,6 +586,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'d47b34dc45c3291c44ea58a85177ebc15cebf4f1d8fdbf79d5680bc43a602101',bytes:1562};
   const currentTableStickyRenderPhaseRef={path:'compatibility/rc/main-current-table-sticky-render-phase-source-v1.json',
    sha256:'700f6b60f02ec503dc4d45bcb19d258f73ab69d63e60687b5aa9b2cc8af75de1',bytes:5355};
+  const currentDatepickerAndMotionBoundariesRef={path:'compatibility/rc/main-current-datepicker-and-motion-boundaries-ledger-source-v1.json',
+   sha256:'563df0a4c2d108b08ecf5dfafa404592d9b98d98200d98befd5978bc4ddbef83',bytes:1579};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1553,6 +1555,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentComboboxModalAndDialogFocusRef,'main-current-combobox-modal-and-dialog-focus-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTableVirtualAssemblyRef,'main-current-table-virtual-assembly-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTableStickyRenderPhaseRef,'main Table sticky render ordering and teardown',[['testing/table-sticky-layout/assertions.mjs','testing/table-sticky-layout/consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-table-sticky-layout-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v24.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
+   [currentDatepickerAndMotionBoundariesRef,'main-current-datepicker-and-motion-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1564,6 +1567,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v24.json',
