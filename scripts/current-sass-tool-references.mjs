@@ -474,6 +474,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'97f30f8557c40938a9f0ff56b67fe83fbe582e2f7c11f486a218b040585f4aa4',bytes:1583};
   const currentPeerAsyncBoundaryRef={path:'compatibility/rc/main-current-peer-async-and-overlay-ledger-source-v1.json',
    sha256:'22a4049e29263e30e4d6686ad4d5c7e002c93281d02bf94d5b8e717f8fa6f2ae',bytes:1581};
+  const currentMixedFixtureBoundaryRef={path:'compatibility/rc/main-current-retained-mixed-fixture-ledger-source-v1.json',
+   sha256:'e6d3399b5dbc3d334b0fb91e670a2c411ff0fcef57940fea676f2f4e7af5fd3e',bytes:1568};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1385,6 +1387,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentExampleBoundariesRef,'main current example and package boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentNavigationSchedulerRef,'main current retained navigation fixture scheduler source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-navigation-scheduler-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentPeerAsyncBoundaryRef,'main current mixed peer fixture and overlay boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-async-and-overlay-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentMixedFixtureBoundaryRef,'main current retained mixed component fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-mixed-fixture-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1396,6 +1399,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-retained-mixed-fixture-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-peer-async-and-overlay-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-retained-navigation-scheduler-boundaries-v1.json',
