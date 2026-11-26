@@ -528,6 +528,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'1804cc1505c04123306b192de127cf0effc7d8fd938261d49d8f49f5a5934ced',bytes:1586};
   const currentTabAndMenuLifecycleRef={path:'compatibility/rc/main-current-tab-and-menu-lifecycle-ledger-source-v1.json',
    sha256:'36bf63ad164a960cd579948afae51c9896fd68bf93b6626296db288836e0d05e',bytes:1567};
+  const currentRippleTabsAndFormFieldGeometryRef={path:'compatibility/rc/main-current-ripple-tabs-and-form-field-geometry-ledger-source-v1.json',
+   sha256:'1352e8610a876af20adc788e87b76ee041fcb72b5644b7c7461be922226846fc',bytes:1591};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1466,6 +1468,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentTableViewportOptOutRef,'main current legacy Table viewport opt-out source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOwnedLifecycleAndAttributesRef,'main current retained component lifecycle and attributes source review',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTabAndMenuLifecycleRef,'main current retained Tabs and Menu lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentRippleTabsAndFormFieldGeometryRef,'main-current-ripple-tabs-and-form-field-geometry-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1477,6 +1480,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-lifecycle-and-attributes-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json',
