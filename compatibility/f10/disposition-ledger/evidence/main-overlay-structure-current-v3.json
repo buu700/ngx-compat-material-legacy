@@ -1,0 +1,1017 @@
+{
+  "schema_version": 1,
+  "role": "main current CDK overlay structure peer review",
+  "line": "main",
+  "status": "reviewed",
+  "reviewed_sources": [
+    {
+      "path": "scripts/overlay-structure-native-run.mjs",
+      "sha256": "2e9afd4df5fb6275f72763615425fb33940b723317385318edc76867efcf78ea",
+      "bytes": 8467
+    },
+    {
+      "path": "testing/overlay-inherited/structure-consumer.mjs",
+      "sha256": "a51e4fa435316b151b09ab961ba4ff024f7b1179f01877faefda9ab4cb6b6b2d",
+      "bytes": 11063
+    },
+    {
+      "path": "testing/overlay-inherited/structure-assertions.mjs",
+      "sha256": "57d2cfdc9e998aab86aff49cbebc6cab80f5d082195e169073bc92ffc2278a3c",
+      "bytes": 7905
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/select.html",
+      "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+      "bytes": 2843
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+      "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+      "bytes": 47440
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+      "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+      "bytes": 1261
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+      "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+      "bytes": 30731
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+      "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+      "bytes": 35876
+    }
+  ],
+  "installed_peer": {
+    "package": "@angular/cdk",
+    "version": "22.1.7",
+    "path": "fesm2022/_overlay-module-chunk.mjs",
+    "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+  },
+  "source_checkpoint": "901655ea2d8ae9084733d36cc0b1d45fbc745cd9",
+  "reviews": [
+    {
+      "sha": "560878a231373dca51ecac07f913503ee3e860aa",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed CDK auto-loads overlay structure and layers six customizable selector groups. Physical early consumer overrides win over the later layered defaults. Flattening the peer layer changes the three properties tested. The separately published overlay-prebuilt.css has no cascade layer.",
+      "diff_sha256": "7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1",
+      "diff": "diff --git a/src/cdk/overlay/BUILD.bazel b/src/cdk/overlay/BUILD.bazel\nindex a7bc728efa0afa50037fea1ebcf28073e8e82188..03eefa013649c473238b38064fd49e9c7c6663c7 100644\n--- a/src/cdk/overlay/BUILD.bazel\n+++ b/src/cdk/overlay/BUILD.bazel\n@@ -19,7 +19,7 @@ ng_module(\n         exclude = [\"**/*.spec.ts\"],\n     ),\n     assets = [\n-        \":overlay-prebuilt.css\",\n+        \":overlay-structure.css\",\n     ],\n     deps = [\n         \"//src:dev_mode_types\",\n@@ -46,7 +46,14 @@ sass_binary(\n     src = \"overlay-prebuilt.scss\",\n     deps = [\n         \":overlay_scss_lib\",\n-        \"//src/cdk/a11y:a11y_scss_lib\",\n+    ],\n+)\n+\n+sass_binary(\n+    name = \"overlay_structure_scss\",\n+    src = \"overlay-structure.scss\",\n+    deps = [\n+        \":overlay_scss_lib\",\n     ],\n )\n \ndiff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 2da3f6020dad8cdf153fdd81e283fabdfb15ece7..ce8be7b73c5be56de261a063f2521ab32c5d6f66 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -12,8 +12,20 @@ $overlay-backdrop-color: rgba(0, 0, 0, 0.32) !default;\n $backdrop-animation-duration: 400ms !default;\n $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n \n-/// Emits structural styles required for cdk/overlay to function.\n-@mixin overlay() {\n+// Conditionally wraps some styles in a layer depending on a flag.\n+@mixin _conditional-layer($should-wrap) {\n+  @if ($should-wrap) {\n+    @layer cdk-overlay {\n+      @content;\n+    }\n+  } @else {\n+    @content;\n+  }\n+}\n+\n+// Structural styles for the overlay. Pass `$wrap-customizable-styles` to emit\n+// the styles that support customization in a way that makes them easier to change.\n+@mixin private-overlay-structure($wrap-customizable-styles) {\n   .cdk-overlay-container, .cdk-global-overlay-wrapper {\n     // Disable events from being captured on the overlay container.\n     pointer-events: none;\n@@ -28,7 +40,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   // The overlay-container is an invisible element which contains all individual overlays.\n   .cdk-overlay-container {\n     position: fixed;\n-    z-index: $overlay-container-z-index;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-container-z-index;\n+    }\n \n     &:empty {\n       // Hide the element when it doesn't have any child nodes. This doesn't\n@@ -44,7 +59,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   .cdk-global-overlay-wrapper {\n     display: flex;\n     position: absolute;\n-    z-index: $overlay-z-index;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-z-index;\n+    }\n   }\n \n   // A single overlay pane.\n@@ -54,13 +72,16 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     position: absolute;\n     pointer-events: auto;\n     box-sizing: border-box;\n-    z-index: $overlay-z-index;\n \n     // For connected-position overlays, we set `display: flex` in\n     // order to force `max-width` and `max-height` to take effect.\n     display: flex;\n     max-width: 100%;\n     max-height: 100%;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-z-index;\n+    }\n   }\n \n   .cdk-overlay-backdrop {\n@@ -71,11 +92,14 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     left: 0;\n     right: 0;\n \n-    z-index: $overlay-backdrop-z-index;\n     pointer-events: auto;\n     -webkit-tap-highlight-color: transparent;\n-    transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n     opacity: 0;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-backdrop-z-index;\n+      transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n+    }\n   }\n \n   .cdk-overlay-backdrop-showing {\n@@ -84,7 +108,7 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // Note that we can't import and use the `high-contrast` mixin from `_a11y.scss`, because\n     // this file will be copied to the top-level `cdk` package when putting together the files\n     // for npm. Any relative import paths we use here will become invalid once the file is copied.\n-    .cdk-high-contrast-active & {\n+    @media (forced-colors: active) {\n       // In high contrast mode the rgba background will become solid\n       // so we need to fall back to making it opaque using `opacity`.\n       opacity: 0.6;\n@@ -92,8 +116,9 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   }\n \n   .cdk-overlay-dark-backdrop {\n-    // Add a CSS variable to make this easier to override.\n-    background: var(--cdk-overlay-backdrop-dark-color, $overlay-backdrop-color);\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      background: $overlay-backdrop-color;\n+    }\n   }\n \n   .cdk-overlay-transparent-backdrop {\n@@ -121,7 +146,6 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   // overlay element's size to fit within the viewport.\n   .cdk-overlay-connected-position-bounding-box {\n     position: absolute;\n-    z-index: $overlay-z-index;\n \n     // We use `display: flex` on this element exclusively for centering connected overlays.\n     // When *not* centering, a top/left/bottom/right will be set which overrides the normal\n@@ -135,6 +159,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // Add some dimensions so the element has an `innerText` which some people depend on in tests.\n     min-width: 1px;\n     min-height: 1px;\n+\n+    @include _conditional-layer($wrap-customizable-styles) {\n+      z-index: $overlay-z-index;\n+    }\n   }\n \n   // Used when disabling global scrolling.\n@@ -152,3 +180,8 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     overflow-y: scroll;\n   }\n }\n+\n+/// Emits structural styles required for cdk/overlay to function.\n+@mixin overlay {\n+  @include private-overlay-structure(false);\n+}\ndiff --git a/src/cdk/overlay/overlay-container.ts b/src/cdk/overlay/overlay-container.ts\nindex a6b8124dae25affe8ec07a02deacbb8ae62eeeea..526d983c91490b60a8f8f0b14e80b78c7797d5e0 100644\n--- a/src/cdk/overlay/overlay-container.ts\n+++ b/src/cdk/overlay/overlay-container.ts\n@@ -23,7 +23,7 @@ import {Platform, _isTestEnvironment} from '@angular/cdk/platform';\n   changeDetection: ChangeDetectionStrategy.OnPush,\n   encapsulation: ViewEncapsulation.None,\n   standalone: true,\n-  styleUrl: 'overlay-prebuilt.css',\n+  styleUrl: 'overlay-structure.css',\n   host: {'cdk-overlay-style-loader': ''},\n })\n export class _CdkOverlayStyleLoader {}\ndiff --git a/src/cdk/overlay/overlay-structure.scss b/src/cdk/overlay/overlay-structure.scss\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..ab1fc6573daf70819a8052a402eb91e7781399a6\n--- /dev/null\n+++ b/src/cdk/overlay/overlay-structure.scss\n@@ -0,0 +1,7 @@\n+@use './index' as overlay;\n+\n+// We don't emit the layer internally, because all the breaking changes\n+// have been resolved already and the `@layer` seems to break some targets.\n+$_is-external-build: true;\n+\n+@include overlay.private-overlay-structure($_is-external-build);\n",
+      "upstream_parent": "b8ec0a6f1cdcadeb2911ddcd0cb08e5c03b3b61c",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/BUILD.bazel",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/BUILD.bazel",
+            "sha256": "79733fbfa4ad3d85d5e79993b370a2c8b7e75c33391dda8c835cb9634f902dbb",
+            "bytes": 1989,
+            "mode": "100644",
+            "object": "a7bc728efa0afa50037fea1ebcf28073e8e82188"
+          },
+          "after": {
+            "path": "src/cdk/overlay/BUILD.bazel",
+            "sha256": "72f813573174729717376c5bf4a3402a3d2a597c283fb47d554a01ab9520cfab",
+            "bytes": 2088,
+            "mode": "100644",
+            "object": "03eefa013649c473238b38064fd49e9c7c6663c7"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "d8b34bae08ae6721df4cded43efca5135c7a41580c99fafa4d405baa35234493",
+            "bytes": 5529,
+            "mode": "100644",
+            "object": "2da3f6020dad8cdf153fdd81e283fabdfb15ece7"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "823fdb2977832a225ba8946129c2517b3df9692d1e2929557be1274917cc197b",
+            "bytes": 6337,
+            "mode": "100644",
+            "object": "ce8be7b73c5be56de261a063f2521ab32c5d6f66"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-container.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-container.ts",
+            "sha256": "6df0f044a1b46d5ae7c1332acbc268fa39acb15203d7a217142ddac22735c3be",
+            "bytes": 3948,
+            "mode": "100644",
+            "object": "a6b8124dae25affe8ec07a02deacbb8ae62eeeea"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-container.ts",
+            "sha256": "911500a633c25324f0ca9f1a41f1cbe3383c8d43584631ed5cb787ab8d63d910",
+            "bytes": 3949,
+            "mode": "100644",
+            "object": "526d983c91490b60a8f8f0b14e80b78c7797d5e0"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-structure.scss",
+          "status": "A",
+          "before": null,
+          "after": {
+            "path": "src/cdk/overlay/overlay-structure.scss",
+            "sha256": "796ec85eb322ea7e5e77010b8719fc8a2feb5049b7b7a87f6753cbf431684efb",
+            "bytes": 269,
+            "mode": "100644",
+            "object": "ab1fc6573daf70819a8052a402eb91e7781399a6"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "560878a231373dca51ecac07f913503ee3e860aa",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): load structural styles in a cascade layer (#29725)",
+        "final_disposition": "inherited",
+        "reason": "The patch wraps customizable CDK overlay structural styles in a cdk-overlay cascade layer and loads them from a private structure stylesheet. The owned package does not define the CDK overlay styles. The layer was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/_index.scss",
+          "src/cdk/overlay/overlay-structure.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "7c0986b1f1eabfb339e4d5e3f8bd03cff53f16946be1eb31a529f54b1972e9c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK auto-loads overlay structure and layers six customizable selector groups. Physical early consumer overrides win over the later layered defaults. Flattening the peer layer changes the three properties tested. The separately published overlay-prebuilt.css has no cascade layer.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/560878a231373dca51ecac07f913503ee3e860aa"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "With animations explicitly enabled, the direct installed CDK overlay backdrop computes 400 ms normally and 1 ms under Chromium reduced-motion preference. This direct route is distinct from the packed legacy Select fixture configured with Material animations disabled.",
+      "diff_sha256": "d0a4c6831356724564f1a7d492e14b5d47d79740aeea82ea8ab6f5fbc4f3ee0f",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex ce8be7b73c5be56de261a063f2521ab32c5d6f66..8b351bfca65381f4a91b61041a39cadc7a6e7eee 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -85,7 +85,6 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n   }\n \n   .cdk-overlay-backdrop {\n-    // TODO(jelbourn): reuse sidenav fullscreen mixin.\n     position: absolute;\n     top: 0;\n     bottom: 0;\n@@ -100,6 +99,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n       z-index: $overlay-backdrop-z-index;\n       transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n     }\n+\n+    @media (prefers-reduced-motion) {\n+      transition-duration: 1ms;\n+    }\n   }\n \n   .cdk-overlay-backdrop-showing {\n",
+      "upstream_parent": "2bade9d6f9fbb570871e901e929a6f628cc77675",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "823fdb2977832a225ba8946129c2517b3df9692d1e2929557be1274917cc197b",
+            "bytes": 6337,
+            "mode": "100644",
+            "object": "ce8be7b73c5be56de261a063f2521ab32c5d6f66"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3ea6b4d4de6e615d3a5b3fcd3c9acd6f61e56e618555b4e99a49ac3c2fdf058f",
+            "bytes": 6359,
+            "mode": "100644",
+            "object": "8b351bfca65381f4a91b61041a39cadc7a6e7eee"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): disable overlay animation with prefers-reduced-motion (#30858)",
+        "final_disposition": "inherited",
+        "reason": "The patch shortens the CDK overlay backdrop transition to 1ms when the user prefers reduced motion. This package does not define the CDK overlay stylesheet. That media query was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "d0a4c6831356724564f1a7d492e14b5d47d79740aeea82ea8ab6f5fbc4f3ee0f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "With animations explicitly enabled, the direct installed CDK overlay backdrop computes 400 ms normally and 1 ms under Chromium reduced-motion preference. This direct route is distinct from the packed legacy Select fixture configured with Material animations disabled.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Both current CDK presentations and the packed legacy Select use the peer backdrop touch-action manipulation. The scoped CSS control changes the observed property to auto. No timed device-level input-delay claim is made.",
+      "diff_sha256": "74f6ea0c5e2397cc7f5fa5855c82434557c105740e847db0860d476faee15899",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 8b351bfca65381f4a91b61041a39cadc7a6e7eee..6952e9dcb9ba8a62d89bfc6b1e36ad4e46f4f7e1 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -95,6 +95,9 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     -webkit-tap-highlight-color: transparent;\n     opacity: 0;\n \n+    // Removes the tap delay on touch devices (see #30965).\n+    touch-action: manipulation;\n+\n     @include _conditional-layer($wrap-customizable-styles) {\n       z-index: $overlay-backdrop-z-index;\n       transition: opacity $backdrop-animation-duration $backdrop-animation-timing-function;\n",
+      "upstream_parent": "b44111c21a7bba07b44f16bd5473d57aee80daf8",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3ea6b4d4de6e615d3a5b3fcd3c9acd6f61e56e618555b4e99a49ac3c2fdf058f",
+            "bytes": 6359,
+            "mode": "100644",
+            "object": "8b351bfca65381f4a91b61041a39cadc7a6e7eee"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "285b3a45b34806655c69a19df0ee3de1eb10eb23f938b435cca26d25aee3dbb2",
+            "bytes": 6452,
+            "mode": "100644",
+            "object": "6952e9dcb9ba8a62d89bfc6b1e36ad4e46f4f7e1"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): reduce touch interaction delay on backdrop (#30971)",
+        "final_disposition": "inherited",
+        "reason": "The patch sets touch-action manipulation on the CDK overlay backdrop to remove the tap delay. This package does not define the CDK overlay stylesheet. That property was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "74f6ea0c5e2397cc7f5fa5855c82434557c105740e847db0860d476faee15899",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Both current CDK presentations and the packed legacy Select use the peer backdrop touch-action manipulation. The scoped CSS control changes the observed property to auto. No timed device-level input-delay claim is made.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "bd522451c1827e56a3f11e1c544a9e4ad85b7253",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The two installed CDK peers provide an open native popover with no painted native ::backdrop. The actual peer backdrop stays in the popover host. The packed legacy Select uses that same transparent CDK backdrop. An explicit CSS control re-enables the native pseudo-element.",
+      "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 753cd40a046469e3d66a7997ef1b238fd97afc3c..50c929a0665d16c2d2100fca10d596c82aa3b0ce 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -204,6 +204,11 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // with `align-self` can break the positioning (see #29809).\n     inset: auto;\n \n+    // For the time being we're using our `.cdk-overlay-backdrop` element instead of the native one.\n+    &::backdrop {\n+      display: none;\n+    }\n+\n     .cdk-overlay-backdrop {\n       position: fixed;\n     }\n",
+      "upstream_parent": "9332207e893e2f07b9876bfab13557169907d8d7",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "96c5fe34846131c5d5a29a59fa267c41b15859a4f4a22db8f864a2f1f77f14bb",
+            "bytes": 6974,
+            "mode": "100644",
+            "object": "753cd40a046469e3d66a7997ef1b238fd97afc3c"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3fb4a2b346de25780546216f1fb35ba8aa767281b62a06d0932ad17e35977d99",
+            "bytes": 7121,
+            "mode": "100644",
+            "object": "50c929a0665d16c2d2100fca10d596c82aa3b0ce"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "bd522451c1827e56a3f11e1c544a9e4ad85b7253",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/overlay): hide native backdrop",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "diff_sha256": "3b49b4232e2f48e4cf5b5bf46dffac2e04902fb8395db755626c9d1fc6cc4ba0",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bd522451c1827e56a3f11e1c544a9e4ad85b7253.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/_index.scss changes `&::backdrop {`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two installed CDK peers provide an open native popover with no painted native ::backdrop. The actual peer backdrop stays in the popover host. The packed legacy Select uses that same transparent CDK backdrop. An explicit CSS control re-enables the native pseudo-element.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/bd522451c1827e56a3f11e1c544a9e4ad85b7253"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "2297547355419ca04c4c090102ebff0f9d3db51d",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The peer retains the popover white-space and text-decoration resets. A later upstream change restores inherited color and removes the line-height reset, which is the behavior of both tested current peers. An actual CDK overlay and the packed legacy Select observe all four properties under author styles, and a scoped CSS control changes all four.",
+      "diff_sha256": "77865b653e186c549c455eea2fcecab7b07b90dda13955628046bba09f83b9ac",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 50c929a0665d16c2d2100fca10d596c82aa3b0ce..714cf29798585bb1fcbab015d0b3803e1cb73ddd 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -190,11 +190,13 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     background: none;\n     border: none;\n     padding: 0;\n-    color: inherit;\n     outline: 0;\n     overflow: visible;\n     position: fixed;\n     pointer-events: none;\n+    white-space: normal;\n+    line-height: normal;\n+    text-decoration: none;\n \n     // These are important so the overlay can be measured before it's fully inserted.\n     width: 100%;\n",
+      "upstream_parent": "28a50f5dadea136f6cda0700e42d4615a6bedf81",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "3fb4a2b346de25780546216f1fb35ba8aa767281b62a06d0932ad17e35977d99",
+            "bytes": 7121,
+            "mode": "100644",
+            "object": "50c929a0665d16c2d2100fca10d596c82aa3b0ce"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "fdd0bc6f6e352211e9962ceb5487b4e9eec42a3567a40c310cf485ae95c9acc5",
+            "bytes": 7178,
+            "mode": "100644",
+            "object": "714cf29798585bb1fcbab015d0b3803e1cb73ddd"
+          }
+        }
+      ],
+      "superseding_sass": {
+        "sha": "df5180434327dd7a0b468f9eab467600e2222cac",
+        "patch_sha256": "2235752eadcad03d2bc0e7c6840921ecc84338e453119453253a5eb452a7106f"
+      },
+      "prior_ledger_entry": {
+        "sha": "2297547355419ca04c4c090102ebff0f9d3db51d",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): tweak popover resets",
+        "files": [
+          "src/cdk/overlay/_index.scss"
+        ],
+        "diff_sha256": "faa2f5c12665b0cdc015a6535c88c0dbceb3dd282b00da9b12da2497a6de1811",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2297547355419ca04c4c090102ebff0f9d3db51d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/_index.scss changes `color: inherit;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "77865b653e186c549c455eea2fcecab7b07b90dda13955628046bba09f83b9ac",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer retains the popover white-space and text-decoration resets. A later upstream change restores inherited color and removes the line-height reset, which is the behavior of both tested current peers. An actual CDK overlay and the packed legacy Select observe all four properties under author styles, and a scoped CSS control changes all four.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/2297547355419ca04c4c090102ebff0f9d3db51d"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "df5180434327dd7a0b468f9eab467600e2222cac",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Both supported peers create a global popover by default and accept explicit opt-out. Their global panes remain centered and inside the ordinary overlay container. The packed legacy Select reaches the default route. Exact connected placement keeps auto insets, and an attached portal in a detached parent remains hidden without throwing.",
+      "diff_sha256": "09fd9143755bf3798ab0526350df28ed00cf57e23a94f90908a55d2cfc7719d8",
+      "diff": "diff --git a/src/cdk/overlay/_index.scss b/src/cdk/overlay/_index.scss\nindex 714cf29798585bb1fcbab015d0b3803e1cb73ddd..db174855c55ba4ce2641d21d5e62bfaf03df4b9f 100644\n--- a/src/cdk/overlay/_index.scss\n+++ b/src/cdk/overlay/_index.scss\n@@ -195,7 +195,7 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     position: fixed;\n     pointer-events: none;\n     white-space: normal;\n-    line-height: normal;\n+    color: inherit;\n     text-decoration: none;\n \n     // These are important so the overlay can be measured before it's fully inserted.\n@@ -206,6 +206,10 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n     // with `align-self` can break the positioning (see #29809).\n     inset: auto;\n \n+    // Some older versions of Chrome won't render the popover properly without these.\n+    top: 0;\n+    left: 0;\n+\n     // For the time being we're using our `.cdk-overlay-backdrop` element instead of the native one.\n     &::backdrop {\n       display: none;\n@@ -213,6 +217,7 @@ $backdrop-animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1) !default;\n \n     .cdk-overlay-backdrop {\n       position: fixed;\n+      z-index: auto;\n     }\n   }\n }\ndiff --git a/src/cdk/overlay/overlay-config.ts b/src/cdk/overlay/overlay-config.ts\nindex c382a1a5fe02dcd39c13756a8d487fcfbc07a13f..c49ed9c1eb2bfae8a25a99813d996065f112f745 100644\n--- a/src/cdk/overlay/overlay-config.ts\n+++ b/src/cdk/overlay/overlay-config.ts\n@@ -65,7 +65,7 @@ export class OverlayConfig {\n    * Whether the overlay should be rendered as a native popover element,\n    * rather than placing it inside of the overlay container.\n    */\n-  usePopover?: boolean = false;\n+  usePopover?: boolean;\n \n   constructor(config?: OverlayConfig) {\n     if (config) {\ndiff --git a/src/cdk/overlay/overlay-directives.ts b/src/cdk/overlay/overlay-directives.ts\nindex 15bb05889834ff2fbcdfb11d72f5ed658a1c727a..9cb58cc99700652daf5371cf7eedf1cd601043a7 100644\n--- a/src/cdk/overlay/overlay-directives.ts\n+++ b/src/cdk/overlay/overlay-directives.ts\n@@ -253,7 +253,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n \n   /** Whether the connected overlay should be rendered inside a popover element or the overlay container. */\n   @Input({alias: 'cdkConnectedOverlayUsePopover'})\n-  usePopover: FlexibleOverlayPopoverLocation | null = null;\n+  usePopover: FlexibleOverlayPopoverLocation | null = 'global';\n \n   /** Whether the overlay should match the trigger's width. */\n   @Input({alias: 'cdkConnectedOverlayMatchWidth', transform: booleanAttribute})\ndiff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex 5d47926068903a8704c16e88df74ad71dcb58b12..59971cf7b28b2a0809d13417368588fac7dc4b46 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -417,7 +417,12 @@ export class OverlayRef implements PortalOutlet {\n     }\n \n     if (this._config.usePopover) {\n-      this._host.showPopover();\n+      // We need the try/catch because the browser will throw if the\n+      // host or any of the parents are outside the DOM. Also note\n+      // the string access which is there for compatibility with Closure.\n+      try {\n+        this._host['showPopover']();\n+      } catch {}\n     }\n   }\n \ndiff --git a/src/cdk/overlay/overlay.spec.ts b/src/cdk/overlay/overlay.spec.ts\nindex 20fcb3f9d5b1fa4144be30eced61038be3d7635b..400a7d9a92858382edcb12ba02984f0d55894c9c 100644\n--- a/src/cdk/overlay/overlay.spec.ts\n+++ b/src/cdk/overlay/overlay.spec.ts\n@@ -141,9 +141,9 @@ describe('Overlay', () => {\n     expect(overlayContainerElement.textContent).toBe('');\n   });\n \n-  it('should ensure that the most-recently-attached overlay is on top', () => {\n-    let pizzaOverlayRef = createOverlayRef(injector);\n-    let cakeOverlayRef = createOverlayRef(injector);\n+  it('should ensure that the most-recently-attached overlay is on top when popovers are disabled', () => {\n+    let pizzaOverlayRef = createOverlayRef(injector, {usePopover: false});\n+    let cakeOverlayRef = createOverlayRef(injector, {usePopover: false});\n \n     pizzaOverlayRef.attach(componentPortal);\n     cakeOverlayRef.attach(templatePortal);\n@@ -850,7 +850,7 @@ describe('Overlay', () => {\n     });\n \n     it('should insert the backdrop before the overlay host in the DOM order', () => {\n-      const overlayRef = createOverlayRef(injector, config);\n+      const overlayRef = createOverlayRef(injector, {...config, usePopover: false});\n \n       overlayRef.attach(componentPortal);\n       viewContainerFixture.detectChanges();\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 6b739a0a57a4131a9eacc482d1f5d950a0a857c0..3a909dfdb442a57b1b13e502544ab56fef854d3d 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -52,9 +52,13 @@ export function createOverlayRef(injector: Injector, config?: OverlayConfig): Ov\n     injector.get(RendererFactory2).createRenderer(null, null);\n \n   const overlayConfig = new OverlayConfig(config);\n-\n   overlayConfig.direction = overlayConfig.direction || directionality.value;\n-  overlayConfig.usePopover = !!overlayConfig?.usePopover && 'showPopover' in doc.body;\n+\n+  if (!('showPopover' in doc.body)) {\n+    overlayConfig.usePopover = false;\n+  } else {\n+    overlayConfig.usePopover = config?.usePopover ?? true;\n+  }\n \n   const pane = doc.createElement('div');\n   const host = doc.createElement('div');\ndiff --git a/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts b/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\nindex 4a49f6b30f2b9c4175de0c238c4ffcae24d1cba4..11b7326fb779ce0ba23bdb8ac7825186c4eebc02 100644\n--- a/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\n+++ b/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\n@@ -140,6 +140,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n     overlayContainer.getContainerElement().style.top = '-100px';\n \n     attachOverlay({\n+      usePopover: false,\n       positionStrategy: createFlexibleConnectedPositionStrategy(injector, originElement)\n         .withFlexibleDimensions(false)\n         .withPush(false)\n@@ -2642,7 +2643,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n         attachOverlay({positionStrategy});\n \n         expect(overlayRef.hostElement.style.left).toBeTruthy();\n-        expect(overlayRef.hostElement.style.right).toBeFalsy();\n+        expect(overlayRef.hostElement.style.right).toBe('auto');\n       });\n \n       it('should use `right` when positioning an element at the end', () => {\n@@ -2658,7 +2659,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n         attachOverlay({positionStrategy});\n \n         expect(overlayRef.hostElement.style.right).toBeTruthy();\n-        expect(overlayRef.hostElement.style.left).toBeFalsy();\n+        expect(overlayRef.hostElement.style.left).toBe('auto');\n       });\n     });\n \n@@ -2679,7 +2680,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n         });\n \n         expect(overlayRef.hostElement.style.right).toBeTruthy();\n-        expect(overlayRef.hostElement.style.left).toBeFalsy();\n+        expect(overlayRef.hostElement.style.left).toBe('auto');\n       });\n \n       it('should use `left` when positioning an element at the end', () => {\n@@ -2695,7 +2696,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n         attachOverlay({positionStrategy, direction: 'rtl'});\n \n         expect(overlayRef.hostElement.style.left).toBeTruthy();\n-        expect(overlayRef.hostElement.style.right).toBeFalsy();\n+        expect(overlayRef.hostElement.style.right).toBe('auto');\n       });\n     });\n \n@@ -2713,7 +2714,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n         attachOverlay({positionStrategy});\n \n         expect(overlayRef.hostElement.style.top).toBeTruthy();\n-        expect(overlayRef.hostElement.style.bottom).toBeFalsy();\n+        expect(overlayRef.hostElement.style.bottom).toBe('auto');\n       });\n \n       it('should use `bottom` when positioning at element along the bottom', () => {\n@@ -2729,7 +2730,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n         attachOverlay({positionStrategy});\n \n         expect(overlayRef.hostElement.style.bottom).toBeTruthy();\n-        expect(overlayRef.hostElement.style.top).toBeFalsy();\n+        expect(overlayRef.hostElement.style.top).toBe('auto');\n       });\n     });\n   });\ndiff --git a/src/cdk/overlay/position/flexible-connected-position-strategy.ts b/src/cdk/overlay/position/flexible-connected-position-strategy.ts\nindex 8381a415d568938c48b54074a92a304b811ceb57..e70ac701d2deb52ea6c7e26a81d1a1e2818446bc 100644\n--- a/src/cdk/overlay/position/flexible-connected-position-strategy.ts\n+++ b/src/cdk/overlay/position/flexible-connected-position-strategy.ts\n@@ -923,18 +923,19 @@ export class FlexibleConnectedPositionStrategy implements PositionStrategy {\n \n     if (this._hasExactPosition()) {\n       styles.top = styles.left = '0';\n-      styles.bottom = styles.right = styles.maxHeight = styles.maxWidth = '';\n+      styles.bottom = styles.right = 'auto';\n+      styles.maxHeight = styles.maxWidth = '';\n       styles.width = styles.height = '100%';\n     } else {\n       const maxHeight = this._overlayRef.getConfig().maxHeight;\n       const maxWidth = this._overlayRef.getConfig().maxWidth;\n \n-      styles.height = coerceCssPixelValue(boundingBoxRect.height);\n-      styles.top = coerceCssPixelValue(boundingBoxRect.top);\n-      styles.bottom = coerceCssPixelValue(boundingBoxRect.bottom);\n       styles.width = coerceCssPixelValue(boundingBoxRect.width);\n-      styles.left = coerceCssPixelValue(boundingBoxRect.left);\n-      styles.right = coerceCssPixelValue(boundingBoxRect.right);\n+      styles.height = coerceCssPixelValue(boundingBoxRect.height);\n+      styles.top = coerceCssPixelValue(boundingBoxRect.top) || 'auto';\n+      styles.bottom = coerceCssPixelValue(boundingBoxRect.bottom) || 'auto';\n+      styles.left = coerceCssPixelValue(boundingBoxRect.left) || 'auto';\n+      styles.right = coerceCssPixelValue(boundingBoxRect.right) || 'auto';\n \n       // Push the pane content towards the proper direction.\n       if (position.overlayX === 'center') {\n",
+      "upstream_parent": "5c162fbf99019289d64296cefa13884675e4c6bd",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/_index.scss",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "fdd0bc6f6e352211e9962ceb5487b4e9eec42a3567a40c310cf485ae95c9acc5",
+            "bytes": 7178,
+            "mode": "100644",
+            "object": "714cf29798585bb1fcbab015d0b3803e1cb73ddd"
+          },
+          "after": {
+            "path": "src/cdk/overlay/_index.scss",
+            "sha256": "58a90839492a9bb9aaba9e523d2a7e74bd66cecf2a7b023fa33944e4b7350b0e",
+            "bytes": 7306,
+            "mode": "100644",
+            "object": "db174855c55ba4ce2641d21d5e62bfaf03df4b9f"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-config.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-config.ts",
+            "sha256": "5499f94e285d1144666a1883023b5a26b6983aef709bfd21806130091b3de4c0",
+            "bytes": 3618,
+            "mode": "100644",
+            "object": "c382a1a5fe02dcd39c13756a8d487fcfbc07a13f"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-config.ts",
+            "sha256": "f9ac0eba1d0fd05c9910b55a677d58cc7e53502fb3b0ce80248cb45fdd5b5d13",
+            "bytes": 3610,
+            "mode": "100644",
+            "object": "c49ed9c1eb2bfae8a25a99813d996065f112f745"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-directives.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-directives.ts",
+            "sha256": "e22af2fba9976b1d03b36658509b8c66311ab0def2d69ee145864f1ed13a6fac",
+            "bytes": 18692,
+            "mode": "100644",
+            "object": "15bb05889834ff2fbcdfb11d72f5ed658a1c727a"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-directives.ts",
+            "sha256": "527d1de739b44404d7ad07092f669f76dffa5b7ae8525dfccf5826682d8c81e2",
+            "bytes": 18696,
+            "mode": "100644",
+            "object": "9cb58cc99700652daf5371cf7eedf1cd601043a7"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-ref.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-ref.ts",
+            "sha256": "a630fc912fbb687e3ae1078c31796d6ec48a8a4e388bbdec68f6899f458a6eb2",
+            "bytes": 18751,
+            "mode": "100644",
+            "object": "5d47926068903a8704c16e88df74ad71dcb58b12"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-ref.ts",
+            "sha256": "7d5a77dd4305a440aad22697fdab38201fb2e7dd9601f2d76ee48542fd34e2be",
+            "bytes": 18995,
+            "mode": "100644",
+            "object": "59971cf7b28b2a0809d13417368588fac7dc4b46"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay.spec.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay.spec.ts",
+            "sha256": "5dc28c34104860bcace75a57cb6a06279fe67bb0e56c35f37e49c67f8d08ef82",
+            "bytes": 39525,
+            "mode": "100644",
+            "object": "20fcb3f9d5b1fa4144be30eced61038be3d7635b"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay.spec.ts",
+            "sha256": "240020442d7a6c042ef6e17b8534ce7d13199710973ab59d85b559b750e1e72b",
+            "bytes": 39618,
+            "mode": "100644",
+            "object": "400a7d9a92858382edcb12ba02984f0d55894c9c"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay.ts",
+            "sha256": "dc43371ed3dd39a3c46cdc55af4069891b8f3ec4c1bde7d28c192021172edb8e",
+            "bytes": 4480,
+            "mode": "100644",
+            "object": "6b739a0a57a4131a9eacc482d1f5d950a0a857c0"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay.ts",
+            "sha256": "70850f08c9a3638d54e3541aae6d3df707ba0bed2815bbc0eb2fd5874c43ac94",
+            "bytes": 4543,
+            "mode": "100644",
+            "object": "3a909dfdb442a57b1b13e502544ab56fef854d3d"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+            "sha256": "8e1eeb3c3a8edaaa653d43907cc528618ece55f49645fa9f14011f2de74c996f",
+            "bytes": 96043,
+            "mode": "100644",
+            "object": "4a49f6b30f2b9c4175de0c238c4ffcae24d1cba4"
+          },
+          "after": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+            "sha256": "0009df0c25ce89d2a91cac4702a4ecf29d6bf0eba592b1fb9def8cbaf2ac7f04",
+            "bytes": 96074,
+            "mode": "100644",
+            "object": "11b7326fb779ce0ba23bdb8ac7825186c4eebc02"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+            "sha256": "7e23400b1ece48ed96b9975a5247cd545496c1721daf899beccc19621d62a816",
+            "bytes": 54227,
+            "mode": "100644",
+            "object": "8381a415d568938c48b54074a92a304b811ceb57"
+          },
+          "after": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+            "sha256": "b4f1ec027622070d5ce55d9b62db201556aa766586d25b39a734f2c20930d3e7",
+            "bytes": 54281,
+            "mode": "100644",
+            "object": "e70ac701d2deb52ea6c7e26a81d1a1e2818446bc"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "df5180434327dd7a0b468f9eab467600e2222cac",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): enable popover by default (#32209)",
+        "files": [
+          "src/cdk/overlay/_index.scss",
+          "src/cdk/overlay/overlay-config.ts",
+          "src/cdk/overlay/overlay-directives.ts",
+          "src/cdk/overlay/overlay-ref.ts",
+          "src/cdk/overlay/overlay.spec.ts",
+          "src/cdk/overlay/overlay.ts",
+          "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+          "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
+        ],
+        "diff_sha256": "53c4fbbb4e7ac60c0c858c51cc94a254f6d2133bf63a6315b989510374c351bd",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/df5180434327dd7a0b468f9eab467600e2222cac.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/_index.scss changes `line-height: normal;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "09fd9143755bf3798ab0526350df28ed00cf57e23a94f90908a55d2cfc7719d8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Both supported peers create a global popover by default and accept explicit opt-out. Their global panes remain centered and inside the ordinary overlay container. The packed legacy Select reaches the default route. Exact connected placement keeps auto insets, and an attached portal in a detached parent remains hidden without throwing.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/df5180434327dd7a0b468f9eab467600e2222cac"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "93bdd110363e8f004fbf095f459374627837f19c",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "A connected overlay using a numeric point and inline placement has no DOM anchor for sibling insertion. The actual CDK puts the opened popover in its overlay container at the requested viewport coordinates, including after host removal and reattachment. The explicit-parent control changes the insertion route.",
+      "diff_sha256": "08144627623bc021c7e37d30ff2070cbf5e57a4a34178e2a6471f91ca1044468",
+      "diff": "diff --git a/src/cdk/overlay/position/flexible-connected-position-strategy.ts b/src/cdk/overlay/position/flexible-connected-position-strategy.ts\nindex e70ac701d2deb52ea6c7e26a81d1a1e2818446bc..9552c9c7ee7d6afce72f094bcdae7a95c4a41a10 100644\n--- a/src/cdk/overlay/position/flexible-connected-position-strategy.ts\n+++ b/src/cdk/overlay/position/flexible-connected-position-strategy.ts\n@@ -542,7 +542,7 @@ export class FlexibleConnectedPositionStrategy implements PositionStrategy {\n     } else if (origin instanceof Element) {\n       return origin;\n     }\n-    return document.body.lastChild as Element;\n+    return null;\n   }\n \n   /**\n",
+      "upstream_parent": "9cf15019d9d82bcb7460df5febd898a1b1eec59b",
+      "upstream_files": [
+        {
+          "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+            "sha256": "b4f1ec027622070d5ce55d9b62db201556aa766586d25b39a734f2c20930d3e7",
+            "bytes": 54281,
+            "mode": "100644",
+            "object": "e70ac701d2deb52ea6c7e26a81d1a1e2818446bc"
+          },
+          "after": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+            "sha256": "68afed88196b1f5efeb7f08bf54729435cb47259148c9f8e6e4f4feda55cbea2",
+            "bytes": 54251,
+            "mode": "100644",
+            "object": "9552c9c7ee7d6afce72f094bcdae7a95c4a41a10"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "93bdd110363e8f004fbf095f459374627837f19c",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): insert point-connected overlays in container (#32358)",
+        "files": [
+          "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
+        ],
+        "diff_sha256": "062198e2543185fe24e29d4478e35b25c75d11a7a30dc85444116b2a6d80923c",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/93bdd110363e8f004fbf095f459374627837f19c.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/position/flexible-connected-position-strategy.ts changes `return document.body.lastChild as Element;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "08144627623bc021c7e37d30ff2070cbf5e57a4a34178e2a6471f91ca1044468",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "A connected overlay using a numeric point and inline placement has no DOM anchor for sibling insertion. The actual CDK puts the opened popover in its overlay container at the requested viewport coordinates, including after host removal and reattachment. The explicit-parent control changes the insertion route.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/93bdd110363e8f004fbf095f459374627837f19c"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "a3b985fd85cb25c594871a2a579673a7b00c3128",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed CDK accepts a custom parent from both the public flexible-position API and the connected-overlay directive. The opened popover is attached inside the chosen parent and keeps origin-relative geometry. Portal reattachment restores the same parent. Changing the option to global moves both overlays to the overlay container.",
+      "diff_sha256": "ba234f68f3668ad0865db3955ec317f43f46ab2a766a7b2826bb4606173740c9",
+      "diff": "diff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex 855db513f679f0ee7ab7f7a64a7c65c47112d76c..b40fc7e0ea3790432980d5be522684831d4a4217 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -284,7 +284,7 @@ export class FlexibleConnectedPositionStrategy implements PositionStrategy {\n     // (undocumented)\n     detach(): void;\n     dispose(): void;\n-    getPopoverInsertionPoint(): Element | null;\n+    getPopoverInsertionPoint(): Element | null | {type: 'parent', element: Element};\n     _origin: FlexibleConnectedPositionStrategyOrigin;\n     positionChanges: Observable<ConnectedOverlayPositionChange>;\n     get positions(): ConnectionPositionPair[];\n@@ -311,7 +311,7 @@ export type FlexibleConnectedPositionStrategyOrigin = ElementRef | Element | (Po\n });\n \n // @public\n-export type FlexibleOverlayPopoverLocation = 'global' | 'inline';\n+export type FlexibleOverlayPopoverLocation = 'global' | 'inline' | {type: 'parent', element: Element };\n \n // @public\n export class FullscreenOverlayContainer extends OverlayContainer implements OnDestroy {\n@@ -534,7 +534,7 @@ export interface PositionStrategy {\n     attach(overlayRef: OverlayRef): void;\n     detach?(): void;\n     dispose(): void;\n-    getPopoverInsertionPoint?(): Element | null;\n+    getPopoverInsertionPoint?(): Element | null | {type: 'parent', element: Element};\n }\n \n // @public\ndiff --git a/src/cdk/overlay/overlay-directives.ts b/src/cdk/overlay/overlay-directives.ts\nindex 4fe99f3768b004568fbbec16866f3f426c13e2f9..f69d079035a99d172e59370f2df1ef9f4bb113d4 100644\n--- a/src/cdk/overlay/overlay-directives.ts\n+++ b/src/cdk/overlay/overlay-directives.ts\n@@ -427,7 +427,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n       .withViewportMargin(this.viewportMargin)\n       .withLockedPosition(this.lockPosition)\n       .withTransformOriginOn(this.transformOriginSelector)\n-      .withPopoverLocation(this.usePopover === 'global' ? 'global' : 'inline');\n+      .withPopoverLocation(this.usePopover === null ? 'global' : this.usePopover);\n   }\n \n   /** Returns the position strategy of the overlay to be set on the overlay config */\ndiff --git a/src/cdk/overlay/overlay-ref.ts b/src/cdk/overlay/overlay-ref.ts\nindex 59971cf7b28b2a0809d13417368588fac7dc4b46..53b0b5e70ac3d81dbd7f86ed6c2a1145cd8d4c7d 100644\n--- a/src/cdk/overlay/overlay-ref.ts\n+++ b/src/cdk/overlay/overlay-ref.ts\n@@ -410,7 +410,13 @@ export class OverlayRef implements PortalOutlet {\n         : null;\n \n       if (customInsertionPoint) {\n-        customInsertionPoint.after(this._host);\n+        if (customInsertionPoint instanceof Element) {\n+          customInsertionPoint.after(this._host);\n+        } else {\n+          if (customInsertionPoint.type === 'parent') {\n+            customInsertionPoint.element?.appendChild(this._host);\n+          }\n+        }\n       } else {\n         this._previousHostParent?.appendChild(this._host);\n       }\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex a52742866812ff791388292d151fe7a82107d6e8..c55886c67ea554372c7e7c723cd95e09880c8561 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -95,7 +95,13 @@ export function createOverlayRef(injector: Injector, config?: OverlayConfig): Ov\n   // it's going to end up at the custom insertion point anyways. We need to do it,\n   // because some internal clients depend on the host passing through the container first.\n   if (customInsertionPoint) {\n-    customInsertionPoint.after(host);\n+    if (customInsertionPoint instanceof Element) {\n+      customInsertionPoint.after(host);\n+    } else {\n+      if (customInsertionPoint.type === 'parent') {\n+        customInsertionPoint.element?.appendChild(host);\n+      }\n+    }\n   }\n \n   return new OverlayRef(\ndiff --git a/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts b/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\nindex 11b7326fb779ce0ba23bdb8ac7825186c4eebc02..45014d01ed850a86da2327c5944d73392b1a77eb 100644\n--- a/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\n+++ b/src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts\n@@ -2959,11 +2959,14 @@ describe('FlexibleConnectedPositionStrategy', () => {\n     let positionStrategy: FlexibleConnectedPositionStrategy;\n     let containerElement: HTMLElement;\n     let originElement: HTMLElement;\n+    let customHostElement: HTMLElement;\n \n     beforeEach(() => {\n       containerElement = overlayContainer.getContainerElement();\n       originElement = createPositionedBlockElement();\n+      customHostElement = createBlockElement('span');\n       document.body.appendChild(originElement);\n+      document.body.appendChild(customHostElement);\n \n       positionStrategy = createFlexibleConnectedPositionStrategy(injector, originElement)\n         .withPopoverLocation('inline')\n@@ -2979,6 +2982,7 @@ describe('FlexibleConnectedPositionStrategy', () => {\n \n     afterEach(() => {\n       originElement.remove();\n+      customHostElement.remove();\n     });\n \n     it('should place the overlay inside the overlay container by default', () => {\n@@ -3014,6 +3018,32 @@ describe('FlexibleConnectedPositionStrategy', () => {\n       overlayRef.attach(portal);\n       expect(originElement.nextElementSibling).toBe(overlayRef.hostElement);\n     });\n+\n+    it('should insert the overlay as a child of a custom element', () => {\n+      if (!('showPopover' in document.body)) {\n+        return;\n+      }\n+\n+      positionStrategy.withPopoverLocation({type: 'parent', element: customHostElement});\n+      attachOverlay({positionStrategy, usePopover: true});\n+\n+      expect(containerElement.contains(overlayRef.hostElement)).toBe(false);\n+      expect(customHostElement.contains(overlayRef.hostElement)).toBe(true);\n+      expect(overlayRef.hostElement.getAttribute('popover')).toBe('manual');\n+    });\n+\n+    it('should insert the overlay as a child of the origin', () => {\n+      if (!('showPopover' in document.body)) {\n+        return;\n+      }\n+\n+      positionStrategy.withPopoverLocation({type: 'parent', element: originElement});\n+      attachOverlay({positionStrategy, usePopover: true});\n+\n+      expect(containerElement.contains(overlayRef.hostElement)).toBe(false);\n+      expect(originElement.contains(overlayRef.hostElement)).toBe(true);\n+      expect(overlayRef.hostElement.getAttribute('popover')).toBe('manual');\n+    });\n   });\n });\n \ndiff --git a/src/cdk/overlay/position/flexible-connected-position-strategy.ts b/src/cdk/overlay/position/flexible-connected-position-strategy.ts\nindex 9552c9c7ee7d6afce72f094bcdae7a95c4a41a10..18c271b4e601bc70d99ce7f59638ce5e5b859bbf 100644\n--- a/src/cdk/overlay/position/flexible-connected-position-strategy.ts\n+++ b/src/cdk/overlay/position/flexible-connected-position-strategy.ts\n@@ -64,7 +64,10 @@ export function createFlexibleConnectedPositionStrategy(\n }\n \n /** Supported locations in the DOM for connected overlays. */\n-export type FlexibleOverlayPopoverLocation = 'global' | 'inline';\n+export type FlexibleOverlayPopoverLocation =\n+  | 'global'\n+  | 'inline'\n+  | {type: 'parent'; element: Element};\n \n /**\n  * A strategy for positioning overlays. Using this strategy, an overlay is given an\n@@ -522,6 +525,8 @@ export class FlexibleConnectedPositionStrategy implements PositionStrategy {\n    * @param location Configures the location in the DOM. Supports the following values:\n    *  - `global` - The default which inserts the overlay inside the overlay container.\n    *  - `inline` - Inserts the overlay next to the trigger.\n+   *  - {type: 'parent', element: element} - Inserts the overlay to a child of a custom parent\n+   *  element.\n    */\n   withPopoverLocation(location: FlexibleOverlayPopoverLocation): this {\n     this._popoverLocation = location;\n@@ -529,19 +534,34 @@ export class FlexibleConnectedPositionStrategy implements PositionStrategy {\n   }\n \n   /** @docs-private */\n-  getPopoverInsertionPoint(): Element | null {\n-    // Return null so it falls back to inserting into the overlay container.\n+  getPopoverInsertionPoint(): Element | null | {type: 'parent'; element: Element} {\n     if (this._popoverLocation === 'global') {\n       return null;\n     }\n \n-    const origin = this._origin;\n+    let hostElement: Element | null = null;\n \n-    if (origin instanceof ElementRef) {\n-      return origin.nativeElement;\n-    } else if (origin instanceof Element) {\n-      return origin;\n+    if (this._popoverLocation === 'inline') {\n+      if (this._origin instanceof ElementRef) {\n+        hostElement = this._origin.nativeElement;\n+      } else if (this._origin instanceof Element) {\n+        hostElement = this._origin;\n+      }\n+    } else {\n+      // this._popoverLocation is {type: 'parent', element: Element}\n+      hostElement = this._popoverLocation.element;\n     }\n+\n+    // If the location is 'inline', we're inserting as a sibling.\n+    if (this._popoverLocation === 'inline') {\n+      return hostElement;\n+    }\n+\n+    // Otherwise we're inserting as a child.\n+    if (hostElement) {\n+      return {type: 'parent', element: hostElement};\n+    }\n+\n     return null;\n   }\n \ndiff --git a/src/cdk/overlay/position/position-strategy.ts b/src/cdk/overlay/position/position-strategy.ts\nindex 1191acb2dc0e7bd280ff56dc4b3eaf20001c25e5..34c548d1da13a16c571c1bef2f9f518ec4c7f7e0 100644\n--- a/src/cdk/overlay/position/position-strategy.ts\n+++ b/src/cdk/overlay/position/position-strategy.ts\n@@ -26,5 +26,5 @@ export interface PositionStrategy {\n    * Gets the element in the DOM after which to insert\n    * the overlay when it is rendered out as a popover.\n    */\n-  getPopoverInsertionPoint?(): Element | null;\n+  getPopoverInsertionPoint?(): Element | null | {type: 'parent'; element: Element};\n }\n",
+      "upstream_parent": "636054b1ed220d982a1986794458cc2715b48e3c",
+      "upstream_files": [
+        {
+          "path": "goldens/cdk/overlay/index.api.md",
+          "status": "M",
+          "before": {
+            "path": "goldens/cdk/overlay/index.api.md",
+            "sha256": "a8531750b0b8e22f916d77ed83bb8bc0e4d77a72366bd639a5b03440c644877a",
+            "bytes": 24296,
+            "mode": "100644",
+            "object": "855db513f679f0ee7ab7f7a64a7c65c47112d76c"
+          },
+          "after": {
+            "path": "goldens/cdk/overlay/index.api.md",
+            "sha256": "7b91e8744585437e843d9a27f87982744d1f4fd23162b86fa6444306a039e317",
+            "bytes": 24408,
+            "mode": "100644",
+            "object": "b40fc7e0ea3790432980d5be522684831d4a4217"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-directives.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-directives.ts",
+            "sha256": "8bbcc0219f0344cf76c9439b579dde16622674c2b2331e28db643c91341b095b",
+            "bytes": 18860,
+            "mode": "100644",
+            "object": "4fe99f3768b004568fbbec16866f3f426c13e2f9"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-directives.ts",
+            "sha256": "166b2c32bba95491aa986b269206ed6f1ea68f226a58252a6e7fa4a897398546",
+            "bytes": 18863,
+            "mode": "100644",
+            "object": "f69d079035a99d172e59370f2df1ef9f4bb113d4"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay-ref.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay-ref.ts",
+            "sha256": "7d5a77dd4305a440aad22697fdab38201fb2e7dd9601f2d76ee48542fd34e2be",
+            "bytes": 18995,
+            "mode": "100644",
+            "object": "59971cf7b28b2a0809d13417368588fac7dc4b46"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay-ref.ts",
+            "sha256": "85e324e638e2ed1befd9581103b135caf75f7188a0eb0b0c82ef3e7702090468",
+            "bytes": 19214,
+            "mode": "100644",
+            "object": "53b0b5e70ac3d81dbd7f86ed6c2a1145cd8d4c7d"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/overlay.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/overlay.ts",
+            "sha256": "4d365a587898a552dc26d39335e203b06b8b4b268cac3caf45fb3f2a7ed43cbb",
+            "bytes": 5259,
+            "mode": "100644",
+            "object": "a52742866812ff791388292d151fe7a82107d6e8"
+          },
+          "after": {
+            "path": "src/cdk/overlay/overlay.ts",
+            "sha256": "2c05c20034ef00be3779f51d2b61868766fc108743c90c2b989dd9aaa3ab9b3e",
+            "bytes": 5448,
+            "mode": "100644",
+            "object": "c55886c67ea554372c7e7c723cd95e09880c8561"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+            "sha256": "0009df0c25ce89d2a91cac4702a4ecf29d6bf0eba592b1fb9def8cbaf2ac7f04",
+            "bytes": 96074,
+            "mode": "100644",
+            "object": "11b7326fb779ce0ba23bdb8ac7825186c4eebc02"
+          },
+          "after": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+            "sha256": "194cb21be41fceb6f1e804d2ccbca8f76c9aa60838d35ec7eaad08ddd8617447",
+            "bytes": 97314,
+            "mode": "100644",
+            "object": "45014d01ed850a86da2327c5944d73392b1a77eb"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+            "sha256": "68afed88196b1f5efeb7f08bf54729435cb47259148c9f8e6e4f4feda55cbea2",
+            "bytes": 54251,
+            "mode": "100644",
+            "object": "9552c9c7ee7d6afce72f094bcdae7a95c4a41a10"
+          },
+          "after": {
+            "path": "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+            "sha256": "8f2b93835bde425689797832735dff5d5a8798cdecea236b99e0d51fbd195290",
+            "bytes": 54884,
+            "mode": "100644",
+            "object": "18c271b4e601bc70d99ce7f59638ce5e5b859bbf"
+          }
+        },
+        {
+          "path": "src/cdk/overlay/position/position-strategy.ts",
+          "status": "M",
+          "before": {
+            "path": "src/cdk/overlay/position/position-strategy.ts",
+            "sha256": "6eb10e203fc8d910e3046305d962c3f1175d3e42bf94a9cc54f28ebea480b5fd",
+            "bytes": 857,
+            "mode": "100644",
+            "object": "1191acb2dc0e7bd280ff56dc4b3eaf20001c25e5"
+          },
+          "after": {
+            "path": "src/cdk/overlay/position/position-strategy.ts",
+            "sha256": "9cf3b84315ec32ff700a446acadf182b02666387d4b8bbaf4e184a17bb4c02cb",
+            "bytes": 894,
+            "mode": "100644",
+            "object": "34c548d1da13a16c571c1bef2f9f518ec4c7f7e0"
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "a3b985fd85cb25c594871a2a579673a7b00c3128",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/overlay): enhance popover insertion control with new inputs (#32362)",
+        "files": [
+          "goldens/cdk/overlay/index.api.md",
+          "src/cdk/overlay/overlay-directives.ts",
+          "src/cdk/overlay/overlay-ref.ts",
+          "src/cdk/overlay/overlay.ts",
+          "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+          "src/cdk/overlay/position/flexible-connected-position-strategy.ts",
+          "src/cdk/overlay/position/position-strategy.ts"
+        ],
+        "diff_sha256": "014ef817c20f1b339f887b5b9af911e48fd67fc07289bd00ab954478dbcc509f",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a3b985fd85cb25c594871a2a579673a7b00c3128.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/overlay/overlay-directives.ts changes `.withPopoverLocation(this.usePopover === 'global' ? 'global' : 'inline');`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "ba234f68f3668ad0865db3955ec317f43f46ab2a766a7b2826bb4606173740c9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed CDK accepts a custom parent from both the public flexible-position API and the connected-overlay directive. The opened popover is attached inside the chosen parent and keeps origin-relative geometry. Portal reattachment restores the same parent. Changing the option to global moves both overlays to the overlay container.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/a3b985fd85cb25c594871a2a579673a7b00c3128"
+        }
+      },
+      "g11_claim": "not-passed"
+    }
+  ],
+  "focused_precheck": {
+    "source_scope": "exact-source standalone packed native execution",
+    "receipt": {
+      "path": "main-popover-placement-native-901655ea2.json",
+      "sha256": "a541663c288be1efae416b00bd491a8ce41035ef7a0ffe08196772d66b7c471e",
+      "bytes": 135291
+    },
+    "contexts": 12,
+    "contracts": 8,
+    "coordinator_admission": false
+  },
+  "g11_claim": "not-passed",
+  "previous_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v2.json",
+    "sha256": "bca536476bfe203c9a02614226d68e5b759362b229c64110f01a77039c7e7d6f",
+    "bytes": 35392
+  }
+}
