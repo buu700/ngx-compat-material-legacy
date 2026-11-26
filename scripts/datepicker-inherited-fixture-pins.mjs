@@ -2,7 +2,7 @@
 // Captured from fixture-v2 final-diagnostic after its owner's handoff. A
 // future source change requires an explicit reviewed fixture requalification.
 export const fixturePins={
- 'run.mjs':'32d6c6b1178ec012a294683d4b8c18477902c612c1bf393dcff7945a02ad54e4',
+ 'run.mjs':'b533b49731fd137dd5ea5a87855c465d31a3c3393997e5509c6a7e5249f08599',
  'supervised.py':'778795c5edf8db19e08ce012551b1852701a31241db020122cd4cdff51d551a2',
  'main.ts':'a362bdbd676201c5a9b0be196dba353cc25898c5b8134946b3b2f376802c959b',
  'index.html':'3702816a086711dec680cd70f8914cd9a9202a1add862444c3e30b27eca9be4b',

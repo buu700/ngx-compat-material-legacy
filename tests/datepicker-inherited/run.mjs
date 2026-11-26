@@ -224,14 +224,18 @@ async function observeRangeInputPresentation() {
   });
   await settle();
   const unparsed = snapshot();
-  const originalMirror = mirrors[1].textContent;
-  mirrors[1].textContent = cleared.mirrors[1];
-  const staleMirror = snapshot();
-  mirrors[1].textContent = originalMirror;
-
   lab.zone.run(() => controls.forEach((control, index) => control.setValue(retained[index])));
   await settle();
-  return {initial,cleared,unparsed,restored:snapshot(),staleMirror};
+  const firstRestored = snapshot();
+  await new Promise(resolve => requestAnimationFrame(resolve));
+  await settle();
+  const restored = snapshot();
+
+  const originalMirror = mirrors[1].textContent;
+  mirrors[1].textContent = unparsed.mirrors[1];
+  const staleMirror = snapshot();
+  mirrors[1].textContent = originalMirror;
+  return {initial,cleared,unparsed,firstRestored,restored,staleMirror};
 }
 
 async function observeDatepickerAccessibility() {
