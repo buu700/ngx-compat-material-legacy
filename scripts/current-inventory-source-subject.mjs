@@ -1288,6 +1288,14 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    sha256: '9346f140a23a824f2c76130ce34904b768a495ea0e6995cc185c396f58a71a85', bytes: 8926},
   {path: 'compatibility/rc/main-sort-focused-disable-coordinator-source-v1.json',
    sha256: 'ffafd2f8abfc3bbcf666dbdc2fe6a2d6419f4e16177a92e5b7617c437985cd41', bytes: 6439},
+  {path: 'compatibility/rc/main-current-input-inherited-source-v1.json',
+   sha256: '0931c393718d2dcc1f5685cf0f550420a266186e674fe3feac2718e116e68069', bytes: 6627},
+  {path: 'compatibility/rc/main-current-audit-proof-bindings-source-v1.json',
+   sha256: '5ad492c4ee66638898cc7abc6fe74824e008b016a521d253e39dd6783a06f3dc', bytes: 2928},
+  {path: 'compatibility/rc/main-current-datepicker-header-labels-source-v1.json',
+   sha256: 'e268b3d87506080f2679e1aac992513e5910550a13d9ed7ffae7e88fd13411cd', bytes: 10668},
+  {path: 'compatibility/rc/main-current-datepicker-navigation-and-forms-source-v1.json',
+   sha256: 'de8e321268ae32b7e8cff0d00cbaa348c001f49d440b5923a2eac6c1bc0a4110', bytes: 12298},
  ];
  const verifierRouting = verifierRoutingRefs.map(ref => {
   const raw = physical(ref.path);
@@ -1369,6 +1377,23 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  });
  const sortStep = sortRouting.steps[0];
  assert.equal(sortStep.commit, '5799b6516a1702942534f7cdeabe809ca7ffe851');
+ const inputRouting = verifierRouting[14];
+ assert.equal(inputRouting.role, 'main inherited Input native evidence');
+ const inputStep = inputRouting.steps[1];
+ assert.equal(inputStep.commit, '73da51787ee589d0987555d085cbb6c89e78b5c9');
+ const auditBindingRouting = verifierRouting[15];
+ assert.equal(auditBindingRouting.role, 'main exact audit proof registry and source bindings');
+ assert.deepEqual(auditBindingRouting.previous, verifierRoutingRefs[14]);
+ const auditBindingStep = auditBindingRouting.steps[0];
+ assert.equal(auditBindingStep.commit, '492861f486e2965775e4ac55b32ca677bd10141f');
+ const headerLabelsRouting = verifierRouting[16];
+ assert.equal(headerLabelsRouting.role, 'main Datepicker navigation labels and range input presentation evidence');
+ const headerLabelsStep = headerLabelsRouting.steps[3];
+ assert.equal(headerLabelsStep.commit, 'b5ca2e38450f4e6f25535f30867f801bcf69ffe3');
+ const datepickerFormsRouting = verifierRouting[17];
+ assert.equal(datepickerFormsRouting.role, 'main Datepicker navigation timing and forms update evidence');
+ const datepickerFormsStep = datepickerFormsRouting.steps[4];
+ assert.equal(datepickerFormsStep.commit, '4ba38a38868196de7480a48e1ac6a8002e964c3c');
  assert.equal(overlayStep.commit, '62e23abfb582f4327694c2e5b19340fbeab5e353');
  assert.equal(sassBatchStep.commit, '26998b4420951e56065a6d9e16f3705a45c6d89b');
  assert.equal(portalStep.commit, '2f098d408ebda06808c0006629d74d54f4df7a1d');
@@ -1377,7 +1402,8 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
  assert.equal(focusTrapsStep.commit, 'cdba086129c656734043536b51ceb0a458fb1d0e');
  for (const {commit, parent} of [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
   focusTrapsStep, treeFocusStep, tableStickyStep, datepickerStyleStep, interactiveStyleStep,
-  overlayLifecycleStep, peerCollectionsStep, datepickerAccessibilityStep, sortStep]) {
+  overlayLifecycleStep, peerCollectionsStep, datepickerAccessibilityStep, sortStep, inputStep,
+  auditBindingStep, headerLabelsStep, datepickerFormsStep]) {
   assert.equal(git(['rev-list', '--parents', '-n', '1', commit]).toString().trim(),
    commit + ' ' + parent);
   git(['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -1396,13 +1422,15 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    bytes = git(['show', commit + ':' + path]);
    check(bytes, ref);
   }
-  assert.ok(equal(physical(path), bytes));
+  assert.ok(equal(physical(path), bytes), 'current source transition does not match ' + path);
   return {ref, bytes, archived};
  };
  const checkerSteps = [overlayStep, sassBatchStep, portalStep, tableRolesStep, keyManagerStep,
-  focusTrapsStep, treeFocusStep, tableStickyStep, interactiveStyleStep, overlayLifecycleStep, peerCollectionsStep, sortStep];
+  focusTrapsStep, treeFocusStep, tableStickyStep, interactiveStyleStep, overlayLifecycleStep,
+  peerCollectionsStep, sortStep, inputStep];
  const individualScopeSteps = [overlayStep, portalStep, tableRolesStep, keyManagerStep, focusTrapsStep,
-  treeFocusStep, tableStickyStep, interactiveStyleStep, peerCollectionsStep, sortStep];
+  treeFocusStep, tableStickyStep, interactiveStyleStep, peerCollectionsStep, sortStep, inputStep,
+  auditBindingStep];
  const individualScopeCommits = individualScopeSteps.map(({commit}) => commit);
  const currentChecker = verifiedCurrent(checkerPath, overlayChecker.after, overlayCheckerBytes,
   checkerSteps);
@@ -1498,7 +1526,7 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
    assert.equal(successor, undefined);
    const datepickerSteps = [datepickerStyleStep];
    if (ref.path === 'testing/datepicker-inherited/contracts-fixture.mjs') {
-    datepickerSteps.push(datepickerAccessibilityStep);
+    datepickerSteps.push(datepickerAccessibilityStep, headerLabelsStep, datepickerFormsStep);
    }
    datepickerStylesSupport.set(ref.path, verifiedCurrent(ref.path, ref, committed, datepickerSteps).ref);
   } else if (successor) assert.deepEqual(successor.before, ref);
