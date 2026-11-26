@@ -5,7 +5,10 @@
  */
 import 'zone.js';
 import '@angular/compiler';
-import {Component, DOCUMENT, ElementRef, Injector, NgZone, ViewChild, ViewContainerRef, inject, signal, provideZoneChangeDetection, provideZonelessChangeDetection} from '@angular/core';
+import {
+  ANIMATION_MODULE_TYPE, Component, DOCUMENT, ElementRef, Injector, NgZone, ViewChild, ViewContainerRef,
+  effect, inject, signal, provideZoneChangeDetection, provideZonelessChangeDetection,
+} from '@angular/core';
 import {getTestBed, TestBed} from '@angular/core/testing';
 import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
 import {CdkConnectedOverlay, Overlay, OverlayModule, createOverlayRef} from '@angular/cdk/overlay';
@@ -98,7 +101,55 @@ async function run(){
  await settle();
  const emptyDetaches={hostRemoved:!ordinaryHost.isConnected,classRemoved:!ordinaryPane.classList.contains('ordinary-panel')};
  ordinary.dispose();
- const renderLifetime={reattached,disposed,emptyDetaches};
+ const measuredWidths = [];
+ const geometryStrategy = {
+   attach(ref) { this.overlay = ref; },
+   apply() {
+     const button = this.overlay.overlayElement.querySelector('.portal-action');
+     measuredWidths.push(button?.getBoundingClientRect().width ?? null);
+   },
+   detach() {},
+   dispose() {},
+ };
+ const positioned = host.overlay.create({usePopover:false, positionStrategy:geometryStrategy});
+ const measuredBeforeRender = zone.run(() => {
+   positioned.attach(new TemplatePortal(host.content,host.view));
+   positioned.overlayElement.querySelector('.portal-action').style.width = '123px';
+   return [...measuredWidths];
+ });
+ await settle();
+ const measuredAfterRender = [...measuredWidths];
+ positioned.dispose();
+
+ const effectOpen = signal(false);
+ let effectOverlay;
+ const renderEffect = TestBed.runInInjectionContext(() => effect(() => {
+   if (effectOpen()) {
+     effectOverlay = host.overlay.create({usePopover:false, panelClass:'effect-overlay'});
+     attach(effectOverlay);
+   } else {
+     effectOverlay?.detach();
+   }
+ }));
+ let effectLifecycle;
+ try {
+   effectOpen.set(true);
+   await settle();
+   const overlayHost = effectOverlay.hostElement;
+   const opened = effectOverlay.hasAttached() && overlayHost.isConnected;
+   effectOpen.set(false);
+   await settle();
+   effectLifecycle = {
+     opened, detached: !effectOverlay.hasAttached(), hostRemoved: !overlayHost.isConnected,
+     classRemoved: !effectOverlay.overlayElement.classList.contains('effect-overlay'),
+   };
+ } finally {
+   renderEffect.destroy();
+   effectOverlay?.dispose();
+ }
+ const renderLifetime = {
+   reattached, disposed, emptyDetaches, measuredBeforeRender, measuredAfterRender, effectLifecycle,
+ };
  const a=host.overlay.create({hasBackdrop:true,usePopover:false});
  const b=host.overlay.create({hasBackdrop:true,usePopover:false});
  let aClicks=0,bClicks=0;
@@ -250,7 +301,29 @@ async function run(){
  finish(firstBackdrop);
  const motionFinished=[state(firstBackdrop),state(secondBackdrop)];
  withMotion.dispose();withoutMotion.dispose();
- const picker={normalPopover,withoutBody,motionBefore,motionAfter,motionFinished};
+ const noopInjector = Injector.create({
+   providers:[{provide:ANIMATION_MODULE_TYPE, useValue:'NoopAnimations'}], parent:host.injector,
+ });
+ const inheritedNoop = createOverlayRef(noopInjector, backdropOptions);
+ const explicitMotion = createOverlayRef(noopInjector, {...backdropOptions, disableAnimations:false});
+ let scopeMotion;
+ try {
+   attach(inheritedNoop);
+   attach(explicitMotion);
+   await settle();
+   const inheritedBackdrop = inheritedNoop.backdropElement;
+   const explicitBackdrop = explicitMotion.backdropElement;
+   inheritedNoop.detach();
+   explicitMotion.detach();
+   const leaving = [state(inheritedBackdrop), state(explicitBackdrop)];
+   finish(explicitBackdrop);
+   scopeMotion = {leaving, finished:[state(inheritedBackdrop), state(explicitBackdrop)]};
+ } finally {
+   inheritedNoop.dispose();
+   explicitMotion.dispose();
+   noopInjector.destroy();
+ }
+ const picker={normalPopover,withoutBody,motionBefore,motionAfter,motionFinished,scopeMotion};
  fixture.destroy();
  return {id,mode,observer,activeZone:zone.run(()=>NgZone.isInAngularZone()),
   renderLifetime,firstClicks,leaving,whileBLeaving,afterB,afterDispose,retainedBeforeObserver,removedByObserver,

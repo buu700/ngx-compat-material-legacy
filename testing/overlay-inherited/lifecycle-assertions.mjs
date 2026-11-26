@@ -54,6 +54,16 @@ const contracts = {
     });
     assert.deepEqual(emptyDetaches, {hostRemoved: true, classRemoved: true});
   },
+  'deferred-positioning': ({renderLifetime}) => {
+    assert.deepEqual(renderLifetime.measuredBeforeRender, []);
+    assert.ok(renderLifetime.measuredAfterRender.length > 0);
+    assert.ok(renderLifetime.measuredAfterRender.every(width => width === 123));
+  },
+  'effect-attachment-empty-detach': ({renderLifetime}) => {
+    assert.deepEqual(renderLifetime.effectLifecycle, {
+      opened:true, detached:true, hostRemoved:true, classRemoved:true,
+    });
+  },
   'outside-pointer-origin': observation => {
     const cases = observation.connectedCases;
     assert.deepEqual(Object.keys(cases).sort(), ['directive', 'element', 'elementRef', 'point']);
@@ -100,6 +110,10 @@ const contracts = {
     assert.deepEqual(observation.picker.motionBefore, [false, true]);
     assert.deepEqual(observation.picker.motionAfter, [backdropState(true, 'none'), backdropState(false)]);
     assert.deepEqual(observation.picker.motionFinished, [backdropState(false, 'none'), backdropState(false)]);
+    assert.deepEqual(observation.picker.scopeMotion, {
+      leaving:[backdropState(false), backdropState(true,'none')],
+      finished:[backdropState(false), backdropState(false,'none')],
+    });
   },
 };
 
