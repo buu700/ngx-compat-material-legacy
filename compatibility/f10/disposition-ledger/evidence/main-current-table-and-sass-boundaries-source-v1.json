@@ -1,0 +1,844 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy Table and Sass peer source boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "e381cc9c64b8117e108e0c7be23b83bff7399036",
+  "review_count": 7,
+  "reviews": [
+    {
+      "sha": "6ffe9c748ef85cea8c7af1018962d5807a78a8ee",
+      "subject": "fix(cdk/table): remove private symbols from public API (#30956)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream change removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler public entries and inlines the modern table template. Legacy Table supplies its own native/flex content, captions, outlets and SSR rendering and consumes public CDK Table classes. Preserve that ownership and the explicitly documented outlet bridge.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "8bd9693e8b5e3c46717633ee5032139c8dab9a6eaffac7cd13348a04eb5786a3",
+      "diff": "diff --git a/goldens/cdk/table/index.api.md b/goldens/cdk/table/index.api.md\nindex 51e26ef8295b109fab503b980cb6c00b9e7f51b6..99f2d3d3d6eb5ef13a16918373ee7781e423b219 100644\n--- a/goldens/cdk/table/index.api.md\n+++ b/goldens/cdk/table/index.api.md\n@@ -13,7 +13,6 @@ import { ElementRef } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n import * as i0 from '@angular/core';\n import { InjectionToken } from '@angular/core';\n-import { Injector } from '@angular/core';\n import { IterableChangeRecord } from '@angular/core';\n import { IterableChanges } from '@angular/core';\n import { IterableDiffer } from '@angular/core';\n@@ -56,22 +55,12 @@ export abstract class BaseRowDef implements OnChanges {\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<BaseRowDef, never>;\n }\n \n-// @public\n-export interface CanStick {\n-    hasStickyChanged(): boolean;\n-    resetStickyChanged(): void;\n-    sticky: boolean;\n-}\n-\n // @public\n export const CDK_ROW_TEMPLATE = \"<ng-container cdkCellOutlet></ng-container>\";\n \n // @public\n export const CDK_TABLE: InjectionToken<any>;\n \n-// @public\n-export const CDK_TABLE_TEMPLATE = \"\\n  <ng-content select=\\\"caption\\\"/>\\n  <ng-content select=\\\"colgroup, col\\\"/>\\n\\n  <!--\\n    Unprojected content throws a hydration error so we need this to capture it.\\n    It gets removed on the client so it doesn't affect the layout.\\n  -->\\n  @if (_isServer) {\\n    <ng-content/>\\n  }\\n\\n  @if (_isNativeHtmlTable) {\\n    <thead role=\\\"rowgroup\\\">\\n      <ng-container headerRowOutlet/>\\n    </thead>\\n    <tbody role=\\\"rowgroup\\\">\\n      <ng-container rowOutlet/>\\n      <ng-container noDataRowOutlet/>\\n    </tbody>\\n    <tfoot role=\\\"rowgroup\\\">\\n      <ng-container footerRowOutlet/>\\n    </tfoot>\\n  } @else {\\n    <ng-container headerRowOutlet/>\\n    <ng-container rowOutlet/>\\n    <ng-container noDataRowOutlet/>\\n    <ng-container footerRowOutlet/>\\n  }\\n\";\n-\n // @public\n export class CdkCell extends BaseCdkCell {\n     constructor(...args: unknown[]);\n@@ -525,15 +514,9 @@ export class _Schedule {\n     tasks: (() => unknown)[];\n }\n \n-// @public\n-export const STICKY_DIRECTIONS: StickyDirection[];\n-\n // @public\n export const STICKY_POSITIONING_LISTENER: InjectionToken<StickyPositioningListener>;\n \n-// @public\n-export type StickyDirection = 'top' | 'bottom' | 'left' | 'right';\n-\n // @public (undocumented)\n export type StickyOffset = number | null | undefined;\n \n@@ -548,24 +531,6 @@ export interface StickyPositioningListener {\n // @public (undocumented)\n export type StickySize = number | null | undefined;\n \n-// @public\n-export class StickyStyler {\n-    constructor(_isNativeHtmlTable: boolean, _stickCellCss: string, direction: Direction, _coalescedStyleScheduler: _CoalescedStyleScheduler, _isBrowser?: boolean, _needsPositionStickyOnElement?: boolean, _positionListener?: StickyPositioningListener | undefined, _tableInjector?: Injector | undefined);\n-    _addStickyStyle(element: HTMLElement, dir: StickyDirection, dirValue: number, isBorderElement: boolean): void;\n-    clearStickyPositioning(rows: HTMLElement[], stickyDirections: StickyDirection[]): void;\n-    destroy(): void;\n-    // (undocumented)\n-    direction: Direction;\n-    _getCalculatedZIndex(element: HTMLElement): string;\n-    _getCellWidths(row: HTMLElement, recalculateCellWidths?: boolean): number[];\n-    _getStickyEndColumnPositions(widths: number[], stickyStates: boolean[]): number[];\n-    _getStickyStartColumnPositions(widths: number[], stickyStates: boolean[]): number[];\n-    _removeStickyStyle(element: HTMLElement, stickyDirections: StickyDirection[]): void;\n-    stickRows(rowsToStick: HTMLElement[], stickyStates: boolean[], position: 'top' | 'bottom'): void;\n-    updateStickyColumns(rows: HTMLElement[], stickyStartStates: boolean[], stickyEndStates: boolean[], recalculateCellWidths?: boolean, replay?: boolean): void;\n-    updateStickyFooterContainer(tableElement: Element, stickyStates: boolean[]): void;\n-}\n-\n // @public (undocumented)\n export interface StickyUpdate {\n     // (undocumented)\ndiff --git a/src/cdk/table/public-api.ts b/src/cdk/table/public-api.ts\nindex 699c79cec600a7eb0168a60fc13c91c722290ce6..84219808d724a1f5c2244126947198285fbc8fac 100644\n--- a/src/cdk/table/public-api.ts\n+++ b/src/cdk/table/public-api.ts\n@@ -11,9 +11,7 @@ export * from './cell';\n export * from './coalesced-style-scheduler';\n export * from './row';\n export * from './table-module';\n-export * from './sticky-styler';\n export * from './sticky-position-listener';\n-export * from './can-stick';\n export * from './text-column';\n export * from './tokens';\n \ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex bc4cde2a0b9bde586027559c0dc411686639ec49..fa01e73d282c22b6c26c416531c2a01e283eb8e7 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -184,45 +184,6 @@ export class NoDataRowOutlet implements RowOutlet {\n   }\n }\n \n-/**\n- * The table template that can be used by the mat-table. Should not be used outside of the\n- * material library.\n- * @docs-private\n- */\n-export const CDK_TABLE_TEMPLATE =\n-  // Note that according to MDN, the `caption` element has to be projected as the **first**\n-  // element in the table. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/caption\n-  `\n-  <ng-content select=\"caption\"/>\n-  <ng-content select=\"colgroup, col\"/>\n-\n-  <!--\n-    Unprojected content throws a hydration error so we need this to capture it.\n-    It gets removed on the client so it doesn't affect the layout.\n-  -->\n-  @if (_isServer) {\n-    <ng-content/>\n-  }\n-\n-  @if (_isNativeHtmlTable) {\n-    <thead role=\"rowgroup\">\n-      <ng-container headerRowOutlet/>\n-    </thead>\n-    <tbody role=\"rowgroup\">\n-      <ng-container rowOutlet/>\n-      <ng-container noDataRowOutlet/>\n-    </tbody>\n-    <tfoot role=\"rowgroup\">\n-      <ng-container footerRowOutlet/>\n-    </tfoot>\n-  } @else {\n-    <ng-container headerRowOutlet/>\n-    <ng-container rowOutlet/>\n-    <ng-container noDataRowOutlet/>\n-    <ng-container footerRowOutlet/>\n-  }\n-`;\n-\n /**\n  * Interface used to conveniently type the possible context interfaces for the render row.\n  * @docs-private\n@@ -265,7 +226,36 @@ export interface RenderRow<T> {\n @Component({\n   selector: 'cdk-table, table[cdk-table]',\n   exportAs: 'cdkTable',\n-  template: CDK_TABLE_TEMPLATE,\n+  template: `\n+    <ng-content select=\"caption\"/>\n+    <ng-content select=\"colgroup, col\"/>\n+\n+    <!--\n+      Unprojected content throws a hydration error so we need this to capture it.\n+      It gets removed on the client so it doesn't affect the layout.\n+    -->\n+    @if (_isServer) {\n+      <ng-content/>\n+    }\n+\n+    @if (_isNativeHtmlTable) {\n+      <thead role=\"rowgroup\">\n+        <ng-container headerRowOutlet/>\n+      </thead>\n+      <tbody role=\"rowgroup\">\n+        <ng-container rowOutlet/>\n+        <ng-container noDataRowOutlet/>\n+      </tbody>\n+      <tfoot role=\"rowgroup\">\n+        <ng-container footerRowOutlet/>\n+      </tfoot>\n+    } @else {\n+      <ng-container headerRowOutlet/>\n+      <ng-container rowOutlet/>\n+      <ng-container noDataRowOutlet/>\n+      <ng-container footerRowOutlet/>\n+    }\n+  `,\n   styleUrl: 'table.css',\n   host: {\n     'class': 'cdk-table',\ndiff --git a/src/material/table/table.ts b/src/material/table/table.ts\nindex 49685bf90b977c95ce718a12cae692a71703ef89..931b3f12257bd347268fa51f23c43648ed4c3a53 100644\n--- a/src/material/table/table.ts\n+++ b/src/material/table/table.ts\n@@ -39,7 +39,6 @@ export class MatRecycleRows {}\n   exportAs: 'matTable',\n   // Note that according to MDN, the `caption` element has to be projected as the **first**\n   // element in the table. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/caption\n-  // We can't reuse `CDK_TABLE_TEMPLATE` because it's incompatible with local compilation mode.\n   template: `\n     <ng-content select=\"caption\"/>\n     <ng-content select=\"colgroup, col\"/>\n",
+      "complete_original_paths": [
+        "goldens/cdk/table/index.api.md",
+        "src/cdk/table/public-api.ts",
+        "src/cdk/table/table.ts",
+        "src/material/table/table.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e25053ac5acd14808dc72884fcc396ae9c2eab5f809d30f1d2bcf0f10581016b",
+            "bytes": 6477
+          }
+        ],
+        "diff_sha256": "8bd9693e8b5e3c46717633ee5032139c8dab9a6eaffac7cd13348a04eb5786a3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler public entries and inlines the modern table template. Legacy Table supplies its own native/flex content, captions, outlets and SSR rendering and consumes public CDK Table classes. Preserve that ownership and the explicitly documented outlet bridge."
+      },
+      "previous_ledger_entry": {
+        "sha": "6ffe9c748ef85cea8c7af1018962d5807a78a8ee",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): remove private symbols from public API (#30956)",
+        "final_disposition": "do-not-adopt",
+        "reason": "The patch removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler exports, inlines the CDK table template and deletes a modern Material comment. Material 16 legacy table used CDK_TABLE_TEMPLATE; the current owned legacy table instead supplies its own caption, column, native/flex and server template and the owned outlet bridge. Do not reintroduce the removed template or sticky internals as peer imports. This decision does not qualify inherited CdkTable rendering or its private outlet hooks. The authorized November 8 table exception covers only the enumerated outlet bridge hooks and requires peer-bound lifecycle, nested, native/flex and no-data testing. Packed AOT, caption/colgroup projection, outlet ownership, server and hydration behavior remain open.",
+        "read_note_disposition": "source-reviewed",
+        "files": [
+          "src/cdk/table/public-api.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/6ffe9c748ef85cea8c7af1018962d5807a78a8ee.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "c04-small-cross-023-4903-source-v1",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+              "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+              "bytes": 3818
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts",
+              "sha256": "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e",
+              "bytes": 1216
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            }
+          ],
+          "diff_sha256": "2221199b3904dbef38a151b3efe85082d472209ef559b8cdd15ad21d7d0adfd5",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The patch removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler exports, inlines the CDK table template and deletes a modern Material comment. Material 16 legacy table used CDK_TABLE_TEMPLATE; the current owned legacy table instead supplies its own caption, column, native/flex and server template and the owned outlet bridge. Do not reintroduce the removed template or sticky internals as peer imports. This decision does not qualify inherited CdkTable rendering or its private outlet hooks. The authorized November 8 table exception covers only the enumerated outlet bridge hooks and requires peer-bound lifecycle, nested, native/flex and no-data testing. Packed AOT, caption/colgroup projection, outlet ownership, server and hydration behavior remain open."
+        }
+      }
+    },
+    {
+      "sha": "f260aa04c919d2906604fa7b66a3852e4d19a5ff",
+      "subject": "refactor(cdk/table): remove mixin function usages",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream patch replaces CDK mixin inputs and flag tracking with transformed inputs and explicit setters, then updates modern table declarations. The legacy row and column adapters keep historical input aliases and coercion in their own setters while forwarding resulting values to the public CDK definitions.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f776e04839e262bafafeaeb21c55eb7f30c0bfe0c8c18a89034f38a8db367598",
+      "diff": "diff --git a/src/cdk/table/can-stick.ts b/src/cdk/table/can-stick.ts\nindex 1d59286ba9590345b1469d23f294a78c28c7b40c..0e2333a620985c1a9491ec81b8a2c270237c7219 100644\n--- a/src/cdk/table/can-stick.ts\n+++ b/src/cdk/table/can-stick.ts\n@@ -21,9 +21,6 @@ export interface CanStick {\n   /** Whether sticky positioning should be applied. */\n   sticky: boolean;\n \n-  /** Whether the sticky input has changed since it was last checked. */\n-  _hasStickyChanged: boolean;\n-\n   /** Whether the sticky value has changed since this was last called. */\n   hasStickyChanged(): boolean;\n \ndiff --git a/src/cdk/table/cell.ts b/src/cdk/table/cell.ts\nindex 918178616b8926acb55dfc0ec75993a001d4f02a..19dd24f5266d7175da471a3fc02a9b309f1b7419 100644\n--- a/src/cdk/table/cell.ts\n+++ b/src/cdk/table/cell.ts\n@@ -16,7 +16,7 @@ import {\n   TemplateRef,\n   booleanAttribute,\n } from '@angular/core';\n-import {CanStick, CanStickCtor, mixinHasStickyInput} from './can-stick';\n+import {CanStick} from './can-stick';\n import {CDK_TABLE} from './tokens';\n \n /** Base interface for a cell definition. Captures a column's cell template definition. */\n@@ -60,23 +60,18 @@ export class CdkFooterCellDef implements CellDef {\n   constructor(/** @docs-private */ public template: TemplateRef<any>) {}\n }\n \n-// Boilerplate for applying mixins to CdkColumnDef.\n-/** @docs-private */\n-class CdkColumnDefBase {}\n-const _CdkColumnDefBase: CanStickCtor & typeof CdkColumnDefBase =\n-  mixinHasStickyInput(CdkColumnDefBase);\n-\n /**\n  * Column definition for the CDK table.\n  * Defines a set of cells available for a table column.\n  */\n @Directive({\n   selector: '[cdkColumnDef]',\n-  inputs: ['sticky'],\n   providers: [{provide: 'MAT_SORT_HEADER_COLUMN_DEF', useExisting: CdkColumnDef}],\n   standalone: true,\n })\n-export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n+export class CdkColumnDef implements CanStick {\n+  private _hasStickyChanged = false;\n+\n   /** Unique name for this column. */\n   @Input('cdkColumnDef')\n   get name(): string {\n@@ -87,6 +82,19 @@ export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n   }\n   protected _name: string;\n \n+  /** Whether the cell is sticky. */\n+  @Input({transform: booleanAttribute})\n+  get sticky(): boolean {\n+    return this._sticky;\n+  }\n+  set sticky(value: boolean) {\n+    if (value !== this._sticky) {\n+      this._sticky = value;\n+      this._hasStickyChanged = true;\n+    }\n+  }\n+  private _sticky = false;\n+\n   /**\n    * Whether this column should be sticky positioned on the end of the row. Should make sure\n    * that it mimics the `CanStick` mixin such that `_hasStickyChanged` is set to true if the value\n@@ -126,8 +134,18 @@ export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n    */\n   _columnCssClassName: string[];\n \n-  constructor(@Inject(CDK_TABLE) @Optional() public _table?: any) {\n-    super();\n+  constructor(@Inject(CDK_TABLE) @Optional() public _table?: any) {}\n+\n+  /** Whether the sticky state has changed. */\n+  hasStickyChanged(): boolean {\n+    const hasStickyChanged = this._hasStickyChanged;\n+    this.resetStickyChanged();\n+    return hasStickyChanged;\n+  }\n+\n+  /** Resets the sticky changed state. */\n+  resetStickyChanged(): void {\n+    this._hasStickyChanged = false;\n   }\n \n   /**\ndiff --git a/src/cdk/table/row.ts b/src/cdk/table/row.ts\nindex 780868a1812e28990e2984bc66c43b7fb4dc3843..017e88b7b4506d0339d3f2b04d1cb919ac906490 100644\n--- a/src/cdk/table/row.ts\n+++ b/src/cdk/table/row.ts\n@@ -21,8 +21,10 @@ import {\n   ViewEncapsulation,\n   Inject,\n   Optional,\n+  Input,\n+  booleanAttribute,\n } from '@angular/core';\n-import {CanStick, CanStickCtor, mixinHasStickyInput} from './can-stick';\n+import {CanStick} from './can-stick';\n import {CdkCellDef, CdkColumnDef} from './cell';\n import {CDK_TABLE} from './tokens';\n \n@@ -80,22 +82,31 @@ export abstract class BaseRowDef implements OnChanges {\n   }\n }\n \n-// Boilerplate for applying mixins to CdkHeaderRowDef.\n-/** @docs-private */\n-class CdkHeaderRowDefBase extends BaseRowDef {}\n-const _CdkHeaderRowDefBase: CanStickCtor & typeof CdkHeaderRowDefBase =\n-  mixinHasStickyInput(CdkHeaderRowDefBase);\n-\n /**\n  * Header row definition for the CDK table.\n  * Captures the header row's template and other header properties such as the columns to display.\n  */\n @Directive({\n   selector: '[cdkHeaderRowDef]',\n-  inputs: ['columns: cdkHeaderRowDef', 'sticky: cdkHeaderRowDefSticky'],\n+  inputs: [{name: 'columns', alias: 'cdkHeaderRowDef'}],\n   standalone: true,\n })\n-export class CdkHeaderRowDef extends _CdkHeaderRowDefBase implements CanStick, OnChanges {\n+export class CdkHeaderRowDef extends BaseRowDef implements CanStick, OnChanges {\n+  private _hasStickyChanged = false;\n+\n+  /** Whether the row is sticky. */\n+  @Input({alias: 'cdkHeaderRowDefSticky', transform: booleanAttribute})\n+  get sticky(): boolean {\n+    return this._sticky;\n+  }\n+  set sticky(value: boolean) {\n+    if (value !== this._sticky) {\n+      this._sticky = value;\n+      this._hasStickyChanged = true;\n+    }\n+  }\n+  private _sticky = false;\n+\n   constructor(\n     template: TemplateRef<any>,\n     _differs: IterableDiffers,\n@@ -109,13 +120,19 @@ export class CdkHeaderRowDef extends _CdkHeaderRowDefBase implements CanStick, O\n   override ngOnChanges(changes: SimpleChanges): void {\n     super.ngOnChanges(changes);\n   }\n-}\n \n-// Boilerplate for applying mixins to CdkFooterRowDef.\n-/** @docs-private */\n-class CdkFooterRowDefBase extends BaseRowDef {}\n-const _CdkFooterRowDefBase: CanStickCtor & typeof CdkFooterRowDefBase =\n-  mixinHasStickyInput(CdkFooterRowDefBase);\n+  /** Whether the sticky state has changed. */\n+  hasStickyChanged(): boolean {\n+    const hasStickyChanged = this._hasStickyChanged;\n+    this.resetStickyChanged();\n+    return hasStickyChanged;\n+  }\n+\n+  /** Resets the sticky changed state. */\n+  resetStickyChanged(): void {\n+    this._hasStickyChanged = false;\n+  }\n+}\n \n /**\n  * Footer row definition for the CDK table.\n@@ -123,10 +140,25 @@ const _CdkFooterRowDefBase: CanStickCtor & typeof CdkFooterRowDefBase =\n  */\n @Directive({\n   selector: '[cdkFooterRowDef]',\n-  inputs: ['columns: cdkFooterRowDef', 'sticky: cdkFooterRowDefSticky'],\n+  inputs: [{name: 'columns', alias: 'cdkFooterRowDef'}],\n   standalone: true,\n })\n-export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, OnChanges {\n+export class CdkFooterRowDef extends BaseRowDef implements CanStick, OnChanges {\n+  private _hasStickyChanged = false;\n+\n+  /** Whether the row is sticky. */\n+  @Input({alias: 'cdkFooterRowDefSticky', transform: booleanAttribute})\n+  get sticky(): boolean {\n+    return this._sticky;\n+  }\n+  set sticky(value: boolean) {\n+    if (value !== this._sticky) {\n+      this._sticky = value;\n+      this._hasStickyChanged = true;\n+    }\n+  }\n+  private _sticky = false;\n+\n   constructor(\n     template: TemplateRef<any>,\n     _differs: IterableDiffers,\n@@ -140,6 +172,18 @@ export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, O\n   override ngOnChanges(changes: SimpleChanges): void {\n     super.ngOnChanges(changes);\n   }\n+\n+  /** Whether the sticky state has changed. */\n+  hasStickyChanged(): boolean {\n+    const hasStickyChanged = this._hasStickyChanged;\n+    this.resetStickyChanged();\n+    return hasStickyChanged;\n+  }\n+\n+  /** Resets the sticky changed state. */\n+  resetStickyChanged(): void {\n+    this._hasStickyChanged = false;\n+  }\n }\n \n /**\n@@ -149,7 +193,10 @@ export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, O\n  */\n @Directive({\n   selector: '[cdkRowDef]',\n-  inputs: ['columns: cdkRowDefColumns', 'when: cdkRowDefWhen'],\n+  inputs: [\n+    {name: 'columns', alias: 'cdkRowDefColumns'},\n+    {name: 'when', alias: 'cdkRowDefWhen'},\n+  ],\n   standalone: true,\n })\n export class CdkRowDef<T> extends BaseRowDef {\ndiff --git a/src/material/table/cell.ts b/src/material/table/cell.ts\nindex bd34dbe5b5bf6fb9789e23d3010cfb6d7898b1c9..dd327a625b801e65b9be4b59bffe0396268eb73c 100644\n--- a/src/material/table/cell.ts\n+++ b/src/material/table/cell.ts\n@@ -56,7 +56,6 @@ export class MatFooterCellDef extends CdkFooterCellDef {}\n  */\n @Directive({\n   selector: '[matColumnDef]',\n-  inputs: ['sticky'],\n   providers: [\n     {provide: CdkColumnDef, useExisting: MatColumnDef},\n     {provide: 'MAT_SORT_HEADER_COLUMN_DEF', useExisting: MatColumnDef},\ndiff --git a/src/material/table/row.ts b/src/material/table/row.ts\nindex c08bee41afc6d1d5f30c88f2e835fe1db44ed226..7a26f125657975cf9b016257a7ba7d6782bd1a4f 100644\n--- a/src/material/table/row.ts\n+++ b/src/material/table/row.ts\n@@ -16,7 +16,13 @@ import {\n   CdkNoDataRow,\n   CdkCellOutlet,\n } from '@angular/cdk/table';\n-import {ChangeDetectionStrategy, Component, Directive, ViewEncapsulation} from '@angular/core';\n+import {\n+  ChangeDetectionStrategy,\n+  Component,\n+  Directive,\n+  ViewEncapsulation,\n+  booleanAttribute,\n+} from '@angular/core';\n \n // We can't reuse `CDK_ROW_TEMPLATE` because it's incompatible with local compilation mode.\n const ROW_TEMPLATE = `<ng-container cdkCellOutlet></ng-container>`;\n@@ -28,7 +34,10 @@ const ROW_TEMPLATE = `<ng-container cdkCellOutlet></ng-container>`;\n @Directive({\n   selector: '[matHeaderRowDef]',\n   providers: [{provide: CdkHeaderRowDef, useExisting: MatHeaderRowDef}],\n-  inputs: ['columns: matHeaderRowDef', 'sticky: matHeaderRowDefSticky'],\n+  inputs: [\n+    {name: 'columns', alias: 'matHeaderRowDef'},\n+    {name: 'sticky', alias: 'matHeaderRowDefSticky', transform: booleanAttribute},\n+  ],\n   standalone: true,\n })\n export class MatHeaderRowDef extends CdkHeaderRowDef {}\n@@ -40,7 +49,10 @@ export class MatHeaderRowDef extends CdkHeaderRowDef {}\n @Directive({\n   selector: '[matFooterRowDef]',\n   providers: [{provide: CdkFooterRowDef, useExisting: MatFooterRowDef}],\n-  inputs: ['columns: matFooterRowDef', 'sticky: matFooterRowDefSticky'],\n+  inputs: [\n+    {name: 'columns', alias: 'matFooterRowDef'},\n+    {name: 'sticky', alias: 'matFooterRowDefSticky', transform: booleanAttribute},\n+  ],\n   standalone: true,\n })\n export class MatFooterRowDef extends CdkFooterRowDef {}\n@@ -53,7 +65,10 @@ export class MatFooterRowDef extends CdkFooterRowDef {}\n @Directive({\n   selector: '[matRowDef]',\n   providers: [{provide: CdkRowDef, useExisting: MatRowDef}],\n-  inputs: ['columns: matRowDefColumns', 'when: matRowDefWhen'],\n+  inputs: [\n+    {name: 'columns', alias: 'matRowDefColumns'},\n+    {name: 'when', alias: 'matRowDefWhen'},\n+  ],\n   standalone: true,\n })\n export class MatRowDef<T> extends CdkRowDef<T> {}\ndiff --git a/tools/public_api_guard/cdk/table.md b/tools/public_api_guard/cdk/table.md\nindex 42f989d8753d8afd57fc3655b8d6fd03a50c186f..eeb39e1f507fc363c303533ad7db49d6b830f919 100644\n--- a/tools/public_api_guard/cdk/table.md\n+++ b/tools/public_api_guard/cdk/table.md\n@@ -61,7 +61,6 @@ export abstract class BaseRowDef implements OnChanges {\n // @public\n export interface CanStick {\n     hasStickyChanged(): boolean;\n-    _hasStickyChanged: boolean;\n     resetStickyChanged(): void;\n     sticky: boolean;\n }\n@@ -138,20 +137,26 @@ export interface CdkCellOutletRowContext<T> {\n }\n \n // @public\n-export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n+export class CdkColumnDef implements CanStick {\n     constructor(_table?: any);\n     cell: CdkCellDef;\n     _columnCssClassName: string[];\n     cssClassFriendlyName: string;\n     footerCell: CdkFooterCellDef;\n+    hasStickyChanged(): boolean;\n     headerCell: CdkHeaderCellDef;\n     get name(): string;\n     set name(name: string);\n     // (undocumented)\n     protected _name: string;\n     // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n+    // (undocumented)\n     static ngAcceptInputType_stickyEnd: unknown;\n+    resetStickyChanged(): void;\n     protected _setNameInput(value: string): void;\n+    get sticky(): boolean;\n+    set sticky(value: boolean);\n     get stickyEnd(): boolean;\n     set stickyEnd(value: boolean);\n     // (undocumented)\n@@ -160,7 +165,7 @@ export class CdkColumnDef extends _CdkColumnDefBase implements CanStick {\n     _table?: any;\n     protected _updateColumnCssClassName(): void;\n     // (undocumented)\n-    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkColumnDef, \"[cdkColumnDef]\", never, { \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"name\": { \"alias\": \"cdkColumnDef\"; \"required\": false; }; \"stickyEnd\": { \"alias\": \"stickyEnd\"; \"required\": false; }; }, {}, [\"cell\", \"headerCell\", \"footerCell\"], never, true, never>;\n+    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkColumnDef, \"[cdkColumnDef]\", never, { \"name\": { \"alias\": \"cdkColumnDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"stickyEnd\": { \"alias\": \"stickyEnd\"; \"required\": false; }; }, {}, [\"cell\", \"headerCell\", \"footerCell\"], never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<CdkColumnDef, [{ optional: true; }]>;\n }\n@@ -194,10 +199,16 @@ export class CdkFooterRow {\n }\n \n // @public\n-export class CdkFooterRowDef extends _CdkFooterRowDefBase implements CanStick, OnChanges {\n+export class CdkFooterRowDef extends BaseRowDef implements CanStick, OnChanges {\n     constructor(template: TemplateRef<any>, _differs: IterableDiffers, _table?: any);\n+    hasStickyChanged(): boolean;\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     ngOnChanges(changes: SimpleChanges): void;\n+    resetStickyChanged(): void;\n+    get sticky(): boolean;\n+    set sticky(value: boolean);\n     // (undocumented)\n     _table?: any;\n     // (undocumented)\n@@ -235,10 +246,16 @@ export class CdkHeaderRow {\n }\n \n // @public\n-export class CdkHeaderRowDef extends _CdkHeaderRowDefBase implements CanStick, OnChanges {\n+export class CdkHeaderRowDef extends BaseRowDef implements CanStick, OnChanges {\n     constructor(template: TemplateRef<any>, _differs: IterableDiffers, _table?: any);\n+    hasStickyChanged(): boolean;\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     ngOnChanges(changes: SimpleChanges): void;\n+    resetStickyChanged(): void;\n+    get sticky(): boolean;\n+    set sticky(value: boolean);\n     // (undocumented)\n     _table?: any;\n     // (undocumented)\ndiff --git a/tools/public_api_guard/material/table.md b/tools/public_api_guard/material/table.md\nindex 0d489310c84a7abcfde513f59f9ad846077f83d5..df5d004e5ae3419a5a15023d8f2349e6eaa5cf79 100644\n--- a/tools/public_api_guard/material/table.md\n+++ b/tools/public_api_guard/material/table.md\n@@ -51,7 +51,7 @@ export class MatColumnDef extends CdkColumnDef {\n     set name(name: string);\n     protected _updateColumnCssClassName(): void;\n     // (undocumented)\n-    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatColumnDef, \"[matColumnDef]\", never, { \"sticky\": { \"alias\": \"sticky\"; \"required\": false; }; \"name\": { \"alias\": \"matColumnDef\"; \"required\": false; }; }, {}, never, never, true, never>;\n+    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatColumnDef, \"[matColumnDef]\", never, { \"name\": { \"alias\": \"matColumnDef\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatColumnDef, never>;\n }\n@@ -82,6 +82,8 @@ export class MatFooterRow extends CdkFooterRow {\n \n // @public\n export class MatFooterRowDef extends CdkFooterRowDef {\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatFooterRowDef, \"[matFooterRowDef]\", never, { \"columns\": { \"alias\": \"matFooterRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matFooterRowDefSticky\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n@@ -114,6 +116,8 @@ export class MatHeaderRow extends CdkHeaderRow {\n \n // @public\n export class MatHeaderRowDef extends CdkHeaderRowDef {\n+    // (undocumented)\n+    static ngAcceptInputType_sticky: unknown;\n     // (undocumented)\n     static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatHeaderRowDef, \"[matHeaderRowDef]\", never, { \"columns\": { \"alias\": \"matHeaderRowDef\"; \"required\": false; }; \"sticky\": { \"alias\": \"matHeaderRowDefSticky\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n",
+      "complete_original_paths": [
+        "src/cdk/table/can-stick.ts",
+        "src/cdk/table/cell.ts",
+        "src/cdk/table/row.ts",
+        "src/material/table/cell.ts",
+        "src/material/table/row.ts",
+        "tools/public_api_guard/cdk/table.md",
+        "tools/public_api_guard/material/table.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/definition-owner.ts",
+            "sha256": "6a115eb4ae6c5d50814d1460fd4ba7c2a6cab2eab6d213af5964ab1e3aa6b5dc",
+            "bytes": 1422
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e25053ac5acd14808dc72884fcc396ae9c2eab5f809d30f1d2bcf0f10581016b",
+            "bytes": 6477
+          }
+        ],
+        "diff_sha256": "f776e04839e262bafafeaeb21c55eb7f30c0bfe0c8c18a89034f38a8db367598",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch replaces CDK mixin inputs and flag tracking with transformed inputs and explicit setters, then updates modern table declarations. The legacy row and column adapters keep historical input aliases and coercion in their own setters while forwarding resulting values to the public CDK definitions."
+      },
+      "previous_ledger_entry": {
+        "sha": "f260aa04c919d2906604fa7b66a3852e4d19a5ff",
+        "bucket": "needs-triage",
+        "subject": "refactor(cdk/table): remove mixin function usages",
+        "final_disposition": "do-not-adopt",
+        "reason": "The upstream patch replaces the CDK sticky mixin with transformed inputs and explicit changed-state tracking and updates modern Material metadata. Material 16 legacy row and column directives exposed historical sticky inputs; its CDK mixin and stickyEnd setters coerce on each assignment and reset the change flag to whether that assignment changed the value. Current owned legacy directives retain the historical input metadata and wrap peer setters with coerceBooleanProperty and resetStickyChanged. Retain these local adaptations rather than substitute the modern Material metadata. The peer still owns the underlying setters and sticky rendering; neither exact input/change-state behavior nor native/flex updates has been executed here. Test empty and false strings, direct and template writes, unchanged and successive sticky/stickyEnd writes, reset/read behavior, and rendered sticky updates.",
+        "batch_id": "c04-small-cross-023-4903-source-v1",
+        "files": [
+          "src/cdk/table/can-stick.ts",
+          "src/cdk/table/cell.ts",
+          "src/cdk/table/row.ts",
+          "src/material/table/cell.ts",
+          "src/material/table/row.ts",
+          "tools/public_api_guard/cdk/table.md",
+          "tools/public_api_guard/material/table.md"
+        ],
+        "patch_sha256": "ac2e1a482ff2493fd887b9c4869dfc44a1975b7b11e9658c7a97318724a043c3",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/f260aa04c919d2906604fa7b66a3852e4d19a5ff.json",
+        "read_note_disposition": "source-reviewed",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+              "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+              "bytes": 6940
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+              "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+              "bytes": 6510
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            }
+          ],
+          "diff_sha256": "ac2e1a482ff2493fd887b9c4869dfc44a1975b7b11e9658c7a97318724a043c3",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The upstream patch replaces the CDK sticky mixin with transformed inputs and explicit changed-state tracking and updates modern Material metadata. Material 16 legacy row and column directives exposed historical sticky inputs; its CDK mixin and stickyEnd setters coerce on each assignment and reset the change flag to whether that assignment changed the value. Current owned legacy directives retain the historical input metadata and wrap peer setters with coerceBooleanProperty and resetStickyChanged. Retain these local adaptations rather than substitute the modern Material metadata. The peer still owns the underlying setters and sticky rendering; neither exact input/change-state behavior nor native/flex updates has been executed here. Test empty and false strings, direct and template writes, unchanged and successive sticky/stickyEnd writes, reset/read behavior, and rendered sticky updates."
+        }
+      }
+    },
+    {
+      "sha": "c7cc0be0a0c65ccd1e00c02faafa54b2854a3d63",
+      "subject": "refactor: remove remaining NgClass usages (#32873)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The complete change adjusts upstream Drag Drop and Table test templates and drops an upstream Bazel Angular Common target dependency. It does not change CDK production code. The add-on has its own historical Table tests and npm entry point and retains their authored class and module decisions.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "6bc2b4f5ca3505f68ddcf4178bf74cf6a14f4ff6bd22d72fc3f0a06308285808",
+      "diff": "diff --git a/src/cdk/drag-drop/directives/drop-list-shared.spec.ts b/src/cdk/drag-drop/directives/drop-list-shared.spec.ts\nindex dda1b75b16c3b0f5e68faec9ec6c0c7f00d1a4d8..0a1fce1ec12b0a835af7774372931544ab7deddc 100644\n--- a/src/cdk/drag-drop/directives/drop-list-shared.spec.ts\n+++ b/src/cdk/drag-drop/directives/drop-list-shared.spec.ts\n@@ -31,7 +31,7 @@ import {DragRef, Point, PreviewContainer} from '../drag-ref';\n import {moveItemInArray} from '../drag-utils';\n \n import {provideFakeDirectionality} from '@angular/cdk/testing/private/fake-directionality';\n-import {NgClass, NgFor, NgIf, NgTemplateOutlet} from '@angular/common';\n+import {NgFor, NgIf, NgTemplateOutlet} from '@angular/common';\n import {CDK_DRAG_CONFIG, DragAxis, DragDropConfig, DropListOrientation} from './config';\n import {CdkDrag} from './drag';\n import {CdkDragPlaceholder} from './drag-placeholder';\n@@ -5402,7 +5402,7 @@ class DraggableInDropZoneWithCustomMultiNodePreview {\n           @if (renderPlaceholder) {\n             <div\n               class=\"custom-placeholder\"\n-              [ngClass]=\"extraPlaceholderClass\"\n+              [class]=\"extraPlaceholderClass\"\n               *cdkDragPlaceholder>Custom placeholder</div>\n           }\n         </div>\n@@ -5414,7 +5414,7 @@ class DraggableInDropZoneWithCustomMultiNodePreview {\n       height: ${ITEM_HEIGHT * 3}px;\n     }\n   `,\n-  imports: [CdkDropList, CdkDrag, CdkDragPlaceholder, NgClass],\n+  imports: [CdkDropList, CdkDrag, CdkDragPlaceholder],\n })\n class DraggableInDropZoneWithCustomPlaceholder {\n   @ViewChildren(CdkDrag) dragItems!: QueryList<CdkDrag>;\ndiff --git a/src/cdk/table/BUILD.bazel b/src/cdk/table/BUILD.bazel\nindex 99d3ea1a0f058bfbb6535737e4f4eb3e3e4b1f2c..8dc9a1d7bc8496d92d80267aae6a0d9f14481331 100644\n--- a/src/cdk/table/BUILD.bazel\n+++ b/src/cdk/table/BUILD.bazel\n@@ -16,7 +16,6 @@ ng_project(\n     ),\n     assets = [\":table.css\"],\n     deps = [\n-        \"//:node_modules/@angular/common\",\n         \"//:node_modules/@angular/core\",\n         \"//:node_modules/rxjs\",\n         \"//src:dev_mode_types\",\n@@ -42,7 +41,6 @@ ng_project(\n     ),\n     deps = [\n         \":table\",\n-        \"//:node_modules/@angular/common\",\n         \"//:node_modules/@angular/core\",\n         \"//:node_modules/@angular/platform-browser\",\n         \"//:node_modules/rxjs\",\ndiff --git a/src/cdk/table/table.spec.ts b/src/cdk/table/table.spec.ts\nindex 2bc5582bab80c3c85d80a716f685d355139aa1cd..7c87c32b0f921250862156c8fd945c26a0efc2a6 100644\n--- a/src/cdk/table/table.spec.ts\n+++ b/src/cdk/table/table.spec.ts\n@@ -43,7 +43,6 @@ import {\n   getTableUnknownColumnError,\n   getTableUnknownDataSourceError,\n } from './table-errors';\n-import {NgClass} from '@angular/common';\n import {CdkVirtualScrollViewport, ScrollingModule} from '../scrolling';\n import {dispatchFakeEvent} from '../testing/private';\n \n@@ -2977,7 +2976,7 @@ class UndefinedColumnsCdkTableApp {\n         <cdk-header-cell *cdkHeaderCellDef> Column A</cdk-header-cell>\n         <cdk-cell *cdkCellDef=\"let row; let first = first;\n                                let last = last; let even = even; let odd = odd\"\n-                  [ngClass]=\"{\n+                  [class]=\"{\n                     'custom-cell-class-first': enableCellContextClasses && first,\n                     'custom-cell-class-last': enableCellContextClasses && last,\n                     'custom-cell-class-even': enableCellContextClasses && even,\n@@ -2989,7 +2988,7 @@ class UndefinedColumnsCdkTableApp {\n       <cdk-header-row *cdkHeaderRowDef=\"columnsToRender\"></cdk-header-row>\n       <cdk-row *cdkRowDef=\"let row; columns: columnsToRender;\n                            let first = first; let last = last; let even = even; let odd = odd\"\n-               [ngClass]=\"{\n+               [class]=\"{\n                  'custom-row-class-first': enableRowContextClasses && first,\n                  'custom-row-class-last': enableRowContextClasses && last,\n                  'custom-row-class-even': enableRowContextClasses && even,\n@@ -2998,7 +2997,7 @@ class UndefinedColumnsCdkTableApp {\n       </cdk-row>\n     </cdk-table>\n   `,\n-  imports: [CdkTableModule, NgClass],\n+  imports: [CdkTableModule],\n })\n class RowContextCdkTableApp {\n   dataSource = new FakeDataSource();\n",
+      "complete_original_paths": [
+        "src/cdk/drag-drop/directives/drop-list-shared.spec.ts",
+        "src/cdk/table/BUILD.bazel",
+        "src/cdk/table/table.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
+          }
+        ],
+        "diff_sha256": "6bc2b4f5ca3505f68ddcf4178bf74cf6a14f4ff6bd22d72fc3f0a06308285808",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete change adjusts upstream Drag Drop and Table test templates and drops an upstream Bazel Angular Common target dependency. It does not change CDK production code. The add-on has its own historical Table tests and npm entry point and retains their authored class and module decisions."
+      },
+      "previous_ledger_entry": {
+        "sha": "c7cc0be0a0c65ccd1e00c02faafa54b2854a3d63",
+        "bucket": "needs-triage",
+        "subject": "refactor: remove remaining NgClass usages (#32873)",
+        "final_disposition": "not-applicable",
+        "reason": "The entire upstream change replaces NgClass in two upstream test fixtures with class bindings and removes Angular common from upstream CDK table Bazel dependencies; it changes no CDK production source. The add-on owns separate legacy table sources and tests and does not own those upstream test fixtures or Bazel targets. No production source transplant is indicated. This conclusion does not qualify the installed CDK table build, consumer-authored class behavior, or legacy table runtime tests.",
+        "batch_id": "c04-small-cross-023-source-2026-11-15",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-source-2026-11-15/c7cc0be0a0c65ccd1e00c02faafa54b2854a3d63.json",
+        "read_note_disposition": "source-reviewed",
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+              "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+              "bytes": 3818
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            }
+          ],
+          "diff_sha256": "307e83dfce48c504f3d425ba04aa5a0355cef1b7a1320dd56ef06b9e2bcbf95a",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The entire upstream change replaces NgClass in two upstream test fixtures with class bindings and removes Angular common from upstream CDK table Bazel dependencies; it changes no CDK production source. The add-on owns separate legacy table sources and tests and does not own those upstream test fixtures or Bazel targets. No production source transplant is indicated. This conclusion does not qualify the installed CDK table build, consumer-authored class behavior, or legacy table runtime tests."
+        }
+      }
+    },
+    {
+      "sha": "6315e790893d2efdfc802fb072feb165d37b9e25",
+      "subject": "refactor: create mixins for core classes (#29786)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original adds empty modern core extension mixins and includes them in upstream demo and universal styles. The finite legacy facade exports its own core themes. Material 16 app backgrounds and elevation styles come from the owned historical Sass. Retain those emitters and the historical public mixin surface.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f5e41c46e4812050fe2ed39a99798c6a74ca33c4afc46f7d48aa62b9f9827b05",
+      "diff": "diff --git a/src/dev-app/theme.scss b/src/dev-app/theme.scss\nindex 9a4eb8c6e9d3eae0e58cb2f762c19eece9d67f82..908d228b948c042dd5765829b6ead47b6c1da769 100644\n--- a/src/dev-app/theme.scss\n+++ b/src/dev-app/theme.scss\n@@ -25,6 +25,8 @@ $candy-app-theme: mat.m2-define-light-theme((\n // have to load a single css file for Angular Material in your app.\n // **Be sure that you only ever include this mixin once!**\n @include mat.core();\n+@include mat.app-background();\n+@include mat.elevation-classes();\n \n // Include the default theme styles.\n @include mat.all-component-themes($candy-app-theme);\ndiff --git a/src/material/_index.scss b/src/material/_index.scss\nindex b00dcc5996e6adc4a0a531efc55b58f2dca77b6d..36f1d45b193a826713f9dabbc0e8a9cb6cdf304a 100644\n--- a/src/material/_index.scss\n+++ b/src/material/_index.scss\n@@ -36,7 +36,7 @@\n @forward './core/style/validation' as private-*;\n \n // Structural\n-@forward './core/core' show core;\n+@forward './core/core' show core, app-background, elevation-classes;\n @forward './core/ripple/ripple' show ripple;\n @forward './core/focus-indicators/private' show strong-focus-indicators,\n   strong-focus-indicators-color, strong-focus-indicators-theme;\ndiff --git a/src/material/core/_core.scss b/src/material/core/_core.scss\nindex f0080ea547a85cddecfe2f27c3bc1d34258660a3..34484bdac4c965b4f055418c2439d9f910ba4ca6 100644\n--- a/src/material/core/_core.scss\n+++ b/src/material/core/_core.scss\n@@ -42,3 +42,9 @@\n     }\n   }\n }\n+\n+// Mixin that provides the .mat-app-background class.\n+@mixin app-background() {}\n+\n+// Mixin that provides the .mat-elevation-* classes.\n+@mixin elevation-classes() {}\ndiff --git a/src/universal-app/styles.scss b/src/universal-app/styles.scss\nindex 9e1af4470a0ef03112b475f286e52e8aa3796fa2..a043f31c880e240219536c866e84b20133f9cf23 100644\n--- a/src/universal-app/styles.scss\n+++ b/src/universal-app/styles.scss\n@@ -1,6 +1,7 @@\n @use '@angular/material' as mat;\n \n @include mat.core();\n+@include mat.app-background();\n \n $theme: mat.define-theme((\n   color: (\n",
+      "complete_original_paths": [
+        "src/dev-app/theme.scss",
+        "src/material/_index.scss",
+        "src/material/core/_core.scss",
+        "src/universal-app/styles.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+            "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+            "bytes": 3454
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "f5e41c46e4812050fe2ed39a99798c6a74ca33c4afc46f7d48aa62b9f9827b05",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds empty modern core extension mixins and includes them in upstream demo and universal styles. The finite legacy facade exports its own core themes. Material 16 app backgrounds and elevation styles come from the owned historical Sass. Retain those emitters and the historical public mixin surface."
+      },
+      "previous_ledger_entry": {
+        "sha": "6315e790893d2efdfc802fb072feb165d37b9e25",
+        "bucket": "needs-triage",
+        "subject": "refactor: create mixins for core classes (#29786)",
+        "files": [
+          "src/dev-app/theme.scss",
+          "src/material/_index.scss",
+          "src/material/core/_core.scss",
+          "src/universal-app/styles.scss"
+        ],
+        "diff_sha256": "52936b61375fee1e99188eaf8376473a1fd80db4142e172233cfa28029b24607",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-source-2026-11-15/6315e790893d2efdfc802fb072feb165d37b9e25.json",
+        "batch_id": "c04-small-cross-023-source-2026-11-15",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "source-reviewed",
+        "reason": "This patch adds app-background and elevation-classes as empty mixins in its then-current modern core and invokes them in two upstream applications. The owned facade retains core-theme and legacy-core-theme, and those historical theme files emit background and elevation classes as in the Material 16 reference. Do not insert the empty placeholder mixins into the historical facade. The installed 22.1.7 implementations are now nonempty, a distinct current peer behavior; compiled historical default and custom themes and mixed M2/M3 coexistence remain unverified.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/_index.scss",
+              "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+              "bytes": 14151
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+              "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+              "bytes": 524
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+              "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+              "bytes": 3454
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+              "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+              "bytes": 2621
+            }
+          ],
+          "diff_sha256": "e4d49425598472bf444c84d4bc64852489cbc19353ca863789abece1863c2ee2",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "This patch adds app-background and elevation-classes as empty mixins in its then-current modern core and invokes them in two upstream applications. The owned facade retains core-theme and legacy-core-theme, and those historical theme files emit background and elevation classes as in the Material 16 reference. Do not insert the empty placeholder mixins into the historical facade. The installed 22.1.7 implementations are now nonempty, a distinct current peer behavior; compiled historical default and custom themes and mixed M2/M3 coexistence remain unverified."
+        }
+      }
+    },
+    {
+      "sha": "605e2c9f6557b41f03ad3f9268d6c536433e1555",
+      "subject": "fix(material/core): rename utility-classes to system-classes (#31745)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The source hunk renames the modern utility-class mixin and its typography, corner, border and shadow selectors. Other hunks update upstream build and demo wiring. The legacy facade retains its historical Sass entry points and core class emitters, while current Material owns its modern system-class mixin.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "1cc1fd1658410466bd1f89947dfd6937774c78d0505656ec4904895ec441083c",
+      "diff": "diff --git a/src/dev-app/BUILD.bazel b/src/dev-app/BUILD.bazel\nindex 07966decf36664656b6ac95a537839e426caf907..a8aba0abbe3529146df157bc5985aef1201cede2 100644\n--- a/src/dev-app/BUILD.bazel\n+++ b/src/dev-app/BUILD.bazel\n@@ -85,6 +85,7 @@ ng_project(\n         \"//src/dev-app/snack-bar\",\n         \"//src/dev-app/stepper\",\n         \"//src/dev-app/system\",\n+        \"//src/dev-app/system-classes-demo\",\n         \"//src/dev-app/table\",\n         \"//src/dev-app/table-scroll-container\",\n         \"//src/dev-app/tabs\",\n@@ -94,7 +95,6 @@ ng_project(\n         \"//src/dev-app/tooltip\",\n         \"//src/dev-app/tree\",\n         \"//src/dev-app/typography\",\n-        \"//src/dev-app/utility-classes-demo\",\n         \"//src/dev-app/virtual-scroll\",\n         \"//src/dev-app/youtube-player\",\n         \"//src/material/core\",\ndiff --git a/src/dev-app/dev-app/dev-app-layout.ts b/src/dev-app/dev-app/dev-app-layout.ts\nindex 75127327fce4b8955c0818a07c050b9702a9241c..dcd3d2f2f2b8c557d4172b626603956d12d1b495 100644\n--- a/src/dev-app/dev-app/dev-app-layout.ts\n+++ b/src/dev-app/dev-app/dev-app-layout.ts\n@@ -116,6 +116,7 @@ export class DevAppLayout {\n     {name: 'Snack Bar', route: '/snack-bar'},\n     {name: 'Stepper', route: '/stepper'},\n     {name: 'System', route: '/system'},\n+    {name: 'System classes', route: '/system-classes'},\n     {name: 'Table Scroll Container', route: '/table-scroll-container'},\n     {name: 'Table', route: '/table'},\n     {name: 'Tabs', route: '/tabs'},\n@@ -125,7 +126,6 @@ export class DevAppLayout {\n     {name: 'Tooltip', route: '/tooltip'},\n     {name: 'Tree', route: '/tree'},\n     {name: 'Typography', route: '/typography'},\n-    {name: 'Utility', route: '/utility'},\n     {name: 'Virtual Scrolling', route: '/virtual-scroll'},\n     {name: 'YouTube Player', route: '/youtube-player'},\n   ];\ndiff --git a/src/dev-app/routes.ts b/src/dev-app/routes.ts\nindex 161d22e630225e97f15937b4a88c7acef8093b6a..03fcf6a3aed8e059a78437d78f277f642910d39b 100644\n--- a/src/dev-app/routes.ts\n+++ b/src/dev-app/routes.ts\n@@ -302,15 +302,15 @@ export const DEV_APP_ROUTES: Routes = [\n     loadComponent: () =>\n       import('./youtube-player/youtube-player-demo').then(m => m.YouTubePlayerDemo),\n   },\n-  {\n-    path: 'utility',\n-    loadComponent: () =>\n-      import('./utility-classes-demo/utility-classes-demo').then(m => m.UtilityClassesDemo),\n-  },\n   {\n     path: 'selection',\n     loadComponent: () => import('./selection/selection-demo').then(m => m.SelectionDemo),\n   },\n+  {\n+    path: 'system-classes',\n+    loadComponent: () =>\n+      import('./system-classes-demo/system-classes-demo').then(m => m.SystemClassesDemo),\n+  },\n   {\n     path: 'examples',\n     loadComponent: () => import('./examples-page/examples-page').then(m => m.ExamplesPage),\ndiff --git a/src/dev-app/system-classes-demo/BUILD.bazel b/src/dev-app/system-classes-demo/BUILD.bazel\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..758902fd37ff9280d8f84eea9ee279eb64ae0975\n--- /dev/null\n+++ b/src/dev-app/system-classes-demo/BUILD.bazel\n@@ -0,0 +1,20 @@\n+load(\"//tools:defaults.bzl\", \"ng_project\", \"sass_binary\")\n+\n+package(default_visibility = [\"//visibility:public\"])\n+\n+ng_project(\n+    name = \"system-classes-demo\",\n+    srcs = glob([\"**/*.ts\"]),\n+    assets = [\n+        \"system-classes-demo.html\",\n+        \":system_classes_demo_scss\",\n+    ],\n+    deps = [\n+        \"//:node_modules/@angular/core\",\n+    ],\n+)\n+\n+sass_binary(\n+    name = \"system_classes_demo_scss\",\n+    src = \"system-classes-demo.scss\",\n+)\ndiff --git a/src/dev-app/system-classes-demo/system-classes-demo.html b/src/dev-app/system-classes-demo/system-classes-demo.html\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..d5522c32c325c52a26d18128e4f9c06e7877527c\n--- /dev/null\n+++ b/src/dev-app/system-classes-demo/system-classes-demo.html\n@@ -0,0 +1,93 @@\n+<h1>Utility Classes</h1>\n+\n+<section>\n+  <h2>Color</h2>\n+  <div class=\"demo-grid\">\n+    <div class=\"mat-bg-primary demo-box\">mat-bg-primary</div>\n+    <div class=\"mat-bg-primary-container demo-box\">mat-bg-primary-container</div>\n+    <div class=\"mat-bg-secondary demo-box\">mat-bg-secondary</div>\n+    <div class=\"mat-bg-secondary-container demo-box\">mat-bg-secondary-container</div>\n+    <div class=\"mat-bg-error demo-box\">mat-bg-error</div>\n+    <div class=\"mat-bg-error-container demo-box\">mat-bg-error-container</div>\n+    <div class=\"mat-bg-surface demo-box\">mat-bg-surface</div>\n+    <div class=\"mat-bg-surface-variant demo-box\">mat-bg-surface-variant</div>\n+    <div class=\"mat-bg-surface-container-highest demo-box\">mat-bg-surface-container-highest</div>\n+    <div class=\"mat-bg-surface-container-high demo-box\">mat-bg-surface-container-high</div>\n+    <div class=\"mat-bg-surface-container demo-box\">mat-bg-surface-container</div>\n+    <div class=\"mat-bg-surface-container-low demo-box\">mat-bg-surface-container-low</div>\n+    <div class=\"mat-bg-surface-container-lowest demo-box\">mat-bg-surface-container-lowest</div>\n+    <div class=\"mat-bg-inverse-surface demo-box\">mat-bg-inverse-surface</div>\n+    <div class=\"mat-bg-disabled demo-box\">mat-bg-disabled</div>\n+  </div>\n+</section>\n+\n+<section>\n+  <h2>Text Color</h2>\n+  <div class=\"demo-grid\">\n+    <div class=\"mat-text-primary\">mat-text-primary</div>\n+    <div class=\"mat-text-secondary\">mat-text-secondary</div>\n+    <div class=\"mat-text-error\">mat-text-error</div>\n+    <div class=\"mat-text-disabled\">mat-text-disabled</div>\n+  </div>\n+</section>\n+\n+<section>\n+  <h2>Typography</h2>\n+  <div class=\"demo-typography\">\n+    <div class=\"mat-font-display-lg\">mat-font-display-lg (Display Large)</div>\n+    <div class=\"mat-font-display-md\">mat-font-display-md (Display Medium)</div>\n+    <div class=\"mat-font-display-sm\">mat-font-display-sm (Display Small)</div>\n+    <div class=\"mat-font-headline-lg\">mat-font-headline-lg (Headline Large)</div>\n+    <div class=\"mat-font-headline-md\">mat-font-headline-md (Headline Medium)</div>\n+    <div class=\"mat-font-headline-sm\">mat-font-headline-sm (Headline Small)</div>\n+    <div class=\"mat-font-title-lg\">mat-font-title-lg (Title Large)</div>\n+    <div class=\"mat-font-title-md\">mat-font-title-md (Title Medium)</div>\n+    <div class=\"mat-font-title-sm\">mat-font-title-sm (Title Small)</div>\n+    <div class=\"mat-font-body-lg\">mat-font-body-lg (Body Large)</div>\n+    <div class=\"mat-font-body-md\">mat-font-body-md (Body Medium)</div>\n+    <div class=\"mat-font-body-sm\">mat-font-body-sm (Body Small)</div>\n+  </div>\n+</section>\n+\n+<section>\n+  <h2>Shape</h2>\n+  <div class=\"demo-grid\">\n+    <div class=\"mat-corner-extra-sm demo-box mat-bg-primary-container\">\n+      mat-corner-extra-sm\n+    </div>\n+    <div class=\"mat-corner-sm demo-box mat-bg-primary-container\">mat-corner-sm</div>\n+    <div class=\"mat-corner-md demo-box mat-bg-primary-container\">mat-corner-md</div>\n+    <div class=\"mat-corner-lg demo-box mat-bg-primary-container\">mat-corner-lg</div>\n+    <div class=\"mat-corner-xl demo-box mat-bg-primary-container\">\n+      mat-corner-xl\n+    </div>\n+    <div class=\"mat-corner-full demo-box mat-bg-primary-container\">mat-corner-full</div>\n+  </div>\n+</section>\n+\n+<section>\n+  <h2>Elevation</h2>\n+  <div class=\"demo-grid\">\n+    <div class=\"mat-shadow-level-1 demo-box mat-bg-surface\">mat-shadow-level-1</div>\n+    <div class=\"mat-shadow-level-2 demo-box mat-bg-surface\">mat-shadow-level-2</div>\n+    <div class=\"mat-shadow-level-3 demo-box mat-bg-surface\">mat-shadow-level-3</div>\n+    <div class=\"mat-shadow-level-4 demo-box mat-bg-surface\">mat-shadow-level-4</div>\n+    <div class=\"mat-shadow-level-5 demo-box mat-bg-surface\">mat-shadow-level-5</div>\n+  </div>\n+</section>\n+\n+<section>\n+  <h2>Outline</h2>\n+  <div class=\"demo-grid\">\n+    <div class=\"mat-outline demo-box\">mat-outline</div>\n+    <div class=\"mat-outline-variant demo-box\">mat-outline-variant</div>\n+  </div>\n+</section>\n+\n+<section>\n+  <h2>Stateful</h2>\n+  <div class=\"demo-grid\">\n+    <div class=\"mat-stateful demo-box\">mat-stateful</div>\n+    <div class=\"mat-stateful-primary demo-box\">mat-stateful-primary</div>\n+  </div>\n+</section>\ndiff --git a/src/dev-app/system-classes-demo/system-classes-demo.scss b/src/dev-app/system-classes-demo/system-classes-demo.scss\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..8aef04fe6e8ce026a7709d1122fad91113b7708b\n--- /dev/null\n+++ b/src/dev-app/system-classes-demo/system-classes-demo.scss\n@@ -0,0 +1,18 @@\n+.demo-grid {\n+  display: grid;\n+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));\n+  gap: 16px;\n+}\n+\n+.demo-box {\n+  padding: 16px;\n+  display: flex;\n+  align-items: center;\n+  justify-content: center;\n+  min-height: 100px;\n+  text-align: center;\n+}\n+\n+.demo-typography > div {\n+  margin-bottom: 16px;\n+}\ndiff --git a/src/dev-app/system-classes-demo/system-classes-demo.ts b/src/dev-app/system-classes-demo/system-classes-demo.ts\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..8488eea1c9943e37552e69083441e73077d88d66\n--- /dev/null\n+++ b/src/dev-app/system-classes-demo/system-classes-demo.ts\n@@ -0,0 +1,9 @@\n+import {ChangeDetectionStrategy, Component} from '@angular/core';\n+\n+@Component({\n+  selector: 'app-system-classes-demo',\n+  templateUrl: './system-classes-demo.html',\n+  styleUrls: ['./system-classes-demo.scss'],\n+  changeDetection: ChangeDetectionStrategy.OnPush,\n+})\n+export class SystemClassesDemo {}\ndiff --git a/src/dev-app/theme-m3.scss b/src/dev-app/theme-m3.scss\nindex f475852ae3d5c1206082b6227359dac55428696c..c079d88b24d00df0adcfefe5d74a05b2ef7338c4 100644\n--- a/src/dev-app/theme-m3.scss\n+++ b/src/dev-app/theme-m3.scss\n@@ -53,7 +53,7 @@ html {\n     ));\n   }\n \n-  @include mat.utility-classes();\n+  @include mat.system-classes();\n }\n \n @include mat.typography-hierarchy($light-theme);\ndiff --git a/src/dev-app/theme.scss b/src/dev-app/theme.scss\nindex 7e63395ad3fec1657f9f6f6dd34b6dc12e6afa33..9d93f66522e0a3709f537cb86c0d817597a378a8 100644\n--- a/src/dev-app/theme.scss\n+++ b/src/dev-app/theme.scss\n@@ -24,7 +24,7 @@ $candy-app-theme: mat.m2-define-light-theme((\n @include mat.app-background();\n @include mat.elevation-classes();\n @include mat.m2-theme($candy-app-theme);\n-@include mat.utility-classes();\n+@include mat.system-classes();\n \n // Include the default theme styles.\n @include mat.all-component-themes($candy-app-theme);\ndiff --git a/src/dev-app/utility-classes-demo/BUILD.bazel b/src/dev-app/utility-classes-demo/BUILD.bazel\ndeleted file mode 100644\nindex d9343fe18b9c2c45acdc62c2d5ee9fc834d74d8d..0000000000000000000000000000000000000000\n--- a/src/dev-app/utility-classes-demo/BUILD.bazel\n+++ /dev/null\n@@ -1,20 +0,0 @@\n-load(\"//tools:defaults.bzl\", \"ng_project\", \"sass_binary\")\n-\n-package(default_visibility = [\"//visibility:public\"])\n-\n-ng_project(\n-    name = \"utility-classes-demo\",\n-    srcs = glob([\"**/*.ts\"]),\n-    assets = [\n-        \"utility-classes-demo.html\",\n-        \":utility_classes_demo_scss\",\n-    ],\n-    deps = [\n-        \"//:node_modules/@angular/core\",\n-    ],\n-)\n-\n-sass_binary(\n-    name = \"utility_classes_demo_scss\",\n-    src = \"utility-classes-demo.scss\",\n-)\ndiff --git a/src/dev-app/utility-classes-demo/utility-classes-demo.html b/src/dev-app/utility-classes-demo/utility-classes-demo.html\ndeleted file mode 100644\nindex dbdf7089882cc5ef51bb23f1b2502570ec253fa5..0000000000000000000000000000000000000000\n--- a/src/dev-app/utility-classes-demo/utility-classes-demo.html\n+++ /dev/null\n@@ -1,93 +0,0 @@\n-<h1>Utility Classes</h1>\n-\n-<section>\n-  <h2>Color</h2>\n-  <div class=\"demo-grid\">\n-    <div class=\"mat-bg-primary demo-box\">mat-bg-primary</div>\n-    <div class=\"mat-bg-primary-container demo-box\">mat-bg-primary-container</div>\n-    <div class=\"mat-bg-secondary demo-box\">mat-bg-secondary</div>\n-    <div class=\"mat-bg-secondary-container demo-box\">mat-bg-secondary-container</div>\n-    <div class=\"mat-bg-error demo-box\">mat-bg-error</div>\n-    <div class=\"mat-bg-error-container demo-box\">mat-bg-error-container</div>\n-    <div class=\"mat-bg-surface demo-box\">mat-bg-surface</div>\n-    <div class=\"mat-bg-surface-variant demo-box\">mat-bg-surface-variant</div>\n-    <div class=\"mat-bg-surface-container-highest demo-box\">mat-bg-surface-container-highest</div>\n-    <div class=\"mat-bg-surface-container-high demo-box\">mat-bg-surface-container-high</div>\n-    <div class=\"mat-bg-surface-container demo-box\">mat-bg-surface-container</div>\n-    <div class=\"mat-bg-surface-container-low demo-box\">mat-bg-surface-container-low</div>\n-    <div class=\"mat-bg-surface-container-lowest demo-box\">mat-bg-surface-container-lowest</div>\n-    <div class=\"mat-bg-inverse-surface demo-box\">mat-bg-inverse-surface</div>\n-    <div class=\"mat-bg-disabled demo-box\">mat-bg-disabled</div>\n-  </div>\n-</section>\n-\n-<section>\n-  <h2>Text Color</h2>\n-  <div class=\"demo-grid\">\n-    <div class=\"mat-text-primary\">mat-text-primary</div>\n-    <div class=\"mat-text-secondary\">mat-text-secondary</div>\n-    <div class=\"mat-text-error\">mat-text-error</div>\n-    <div class=\"mat-text-disabled\">mat-text-disabled</div>\n-  </div>\n-</section>\n-\n-<section>\n-  <h2>Typography</h2>\n-  <div class=\"demo-typography\">\n-    <div class=\"mat-font-display-large\">Display Large</div>\n-    <div class=\"mat-font-display-medium\">Display Medium</div>\n-    <div class=\"mat-font-display-small\">Display Small</div>\n-    <div class=\"mat-font-headline-large\">Headline Large</div>\n-    <div class=\"mat-font-headline-medium\">Headline Medium</div>\n-    <div class=\"mat-font-headline-small\">Headline Small</div>\n-    <div class=\"mat-font-title-large\">Title Large</div>\n-    <div class=\"mat-font-title-medium\">Title Medium</div>\n-    <div class=\"mat-font-title-small\">Title Small</div>\n-    <div class=\"mat-font-body-large\">Body Large</div>\n-    <div class=\"mat-font-body-medium\">Body Medium</div>\n-    <div class=\"mat-font-body-small\">Body Small</div>\n-  </div>\n-</section>\n-\n-<section>\n-  <h2>Shape</h2>\n-  <div class=\"demo-grid\">\n-    <div class=\"mat-corner-extra-small demo-box mat-bg-primary-container\">\n-      mat-corner-extra-small\n-    </div>\n-    <div class=\"mat-corner-small demo-box mat-bg-primary-container\">mat-corner-small</div>\n-    <div class=\"mat-corner-medium demo-box mat-bg-primary-container\">mat-corner-medium</div>\n-    <div class=\"mat-corner-large demo-box mat-bg-primary-container\">mat-corner-large</div>\n-    <div class=\"mat-corner-extra-large demo-box mat-bg-primary-container\">\n-      mat-corner-extra-large\n-    </div>\n-    <div class=\"mat-corner-full demo-box mat-bg-primary-container\">mat-corner-full</div>\n-  </div>\n-</section>\n-\n-<section>\n-  <h2>Elevation</h2>\n-  <div class=\"demo-grid\">\n-    <div class=\"mat-shadow-level-1 demo-box mat-bg-surface\">mat-shadow-level-1</div>\n-    <div class=\"mat-shadow-level-2 demo-box mat-bg-surface\">mat-shadow-level-2</div>\n-    <div class=\"mat-shadow-level-3 demo-box mat-bg-surface\">mat-shadow-level-3</div>\n-    <div class=\"mat-shadow-level-4 demo-box mat-bg-surface\">mat-shadow-level-4</div>\n-    <div class=\"mat-shadow-level-5 demo-box mat-bg-surface\">mat-shadow-level-5</div>\n-  </div>\n-</section>\n-\n-<section>\n-  <h2>Outline</h2>\n-  <div class=\"demo-grid\">\n-    <div class=\"mat-outline demo-box\">mat-outline</div>\n-    <div class=\"mat-outline-variant demo-box\">mat-outline-variant</div>\n-  </div>\n-</section>\n-\n-<section>\n-  <h2>Stateful</h2>\n-  <div class=\"demo-grid\">\n-    <div class=\"mat-stateful demo-box\">mat-stateful</div>\n-    <div class=\"mat-stateful-primary demo-box\">mat-stateful-primary</div>\n-  </div>\n-</section>\ndiff --git a/src/dev-app/utility-classes-demo/utility-classes-demo.scss b/src/dev-app/utility-classes-demo/utility-classes-demo.scss\ndeleted file mode 100644\nindex 8aef04fe6e8ce026a7709d1122fad91113b7708b..0000000000000000000000000000000000000000\n--- a/src/dev-app/utility-classes-demo/utility-classes-demo.scss\n+++ /dev/null\n@@ -1,18 +0,0 @@\n-.demo-grid {\n-  display: grid;\n-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));\n-  gap: 16px;\n-}\n-\n-.demo-box {\n-  padding: 16px;\n-  display: flex;\n-  align-items: center;\n-  justify-content: center;\n-  min-height: 100px;\n-  text-align: center;\n-}\n-\n-.demo-typography > div {\n-  margin-bottom: 16px;\n-}\ndiff --git a/src/dev-app/utility-classes-demo/utility-classes-demo.ts b/src/dev-app/utility-classes-demo/utility-classes-demo.ts\ndeleted file mode 100644\nindex 761375caa71ec8bcd086b22a4b6a47d6e397a974..0000000000000000000000000000000000000000\n--- a/src/dev-app/utility-classes-demo/utility-classes-demo.ts\n+++ /dev/null\n@@ -1,9 +0,0 @@\n-import {ChangeDetectionStrategy, Component} from '@angular/core';\n-\n-@Component({\n-  selector: 'app-utility-classes-demo',\n-  templateUrl: './utility-classes-demo.html',\n-  styleUrls: ['./utility-classes-demo.scss'],\n-  changeDetection: ChangeDetectionStrategy.OnPush,\n-})\n-export class UtilityClassesDemo {}\ndiff --git a/src/material/_index.scss b/src/material/_index.scss\nindex b4c205d4cce5b0a10035082ad3e569f4e82d4d3d..851e396540787a6eded343b9bf13f337822576b2 100644\n--- a/src/material/_index.scss\n+++ b/src/material/_index.scss\n@@ -20,7 +20,7 @@\n @forward 'core/tokens/system' show system-level-colors,\n     system-level-typography, system-level-elevation, system-level-shape,\n     system-level-motion, system-level-state, theme, theme-overrides, m2-theme;\n-@forward 'core/tokens/classes' show utility-classes;\n+@forward 'core/tokens/classes' show system-classes;\n \n // Private/Internal\n @forward './core/density/private/all-density' show all-component-densities;\ndiff --git a/src/material/core/tokens/_classes.scss b/src/material/core/tokens/_classes.scss\nindex f7207271b02b9f5af4773d02e55fbf2ddaee273e..8cadde8d5b2617e34f371c5cab8c8e51ac6da45c 100644\n--- a/src/material/core/tokens/_classes.scss\n+++ b/src/material/core/tokens/_classes.scss\n@@ -1,8 +1,6 @@\n-// Utility classes that can be used to style elements with the most commonly used tokens in\n+// Utility classes that can be used to style elements with the most commonly used system tokens in\n // Material Design. Includes color, typography, elevation, and shape.\n-// This API is experimental and may not release. Implemented for prototyping and testing.\n-// Use caution depending on this.\n-@mixin utility-classes() {\n+@mixin system-classes() {\n \n   // ***********************************************************************************************\n   // Background\n@@ -171,7 +169,7 @@\n \n   // Sets the font to the body small typeface. Use for small body text, such as captions. In Angular\n   // Material, this is used for the subscript text in a form field and the text in a paginator.\n-  .mat-font-body-small {\n+  .mat-font-body-sm {\n     font: var(--mat-sys-body-small);\n     letter-spacing: var(--mat-sys-body-small-tracking);\n   }\n@@ -179,7 +177,7 @@\n   // Sets the font to the body medium typeface. Use for medium body text, this is the default\n   // body font. In Angular Material, this is used for the text in a table row and the supporting\n   // text in a dialog.\n-  .mat-font-body-medium {\n+  .mat-font-body-md {\n     font: var(--mat-sys-body-medium);\n     letter-spacing: var(--mat-sys-body-medium-tracking);\n   }\n@@ -187,54 +185,54 @@\n   // Sets the font to the body large typeface. Use for large body text, such as an introductory\n   // paragraph. In Angular Material, this is used for the text in a list item and the text in a\n   // select trigger.\n-  .mat-font-body-large {\n+  .mat-font-body-lg {\n     font: var(--mat-sys-body-large);\n     letter-spacing: var(--mat-sys-body-large-tracking);\n   }\n \n   // Sets the font to the display small typeface. Use for small display text, such as a date.\n-  .mat-font-display-small {\n+  .mat-font-display-sm {\n     font: var(--mat-sys-display-small);\n     letter-spacing: var(--mat-sys-display-small-tracking);\n   }\n \n   // Sets the font to the display medium typeface. Use for medium display text, such as a hero\n   // title.\n-  .mat-font-display-medium {\n+  .mat-font-display-md {\n     font: var(--mat-sys-display-medium);\n     letter-spacing: var(--mat-sys-display-medium-tracking);\n   }\n \n   // Sets the font to the display large typeface. Use for large display text, such as a hero title.\n-  .mat-font-display-large {\n+  .mat-font-display-lg {\n     font: var(--mat-sys-display-large);\n     letter-spacing: var(--mat-sys-display-large-tracking);\n   }\n \n   // Sets the font to the headline small typeface. Use for small headlines, such as a page title. In\n   // Angular Material, this is used for the headline in a dialog.\n-  .mat-font-headline-small {\n+  .mat-font-headline-sm {\n     font: var(--mat-sys-headline-small);\n     letter-spacing: var(--mat-sys-headline-small-tracking);\n   }\n \n   // Sets the font to the headline medium typeface. Use for medium headlines, such as a section\n   // title.\n-  .mat-font-headline-medium {\n+  .mat-font-headline-md {\n     font: var(--mat-sys-headline-medium);\n     letter-spacing: var(--mat-sys-headline-medium-tracking);\n   }\n \n   // Sets the font to the headline large typeface. Use for large headlines, such as a page title on\n   // a large screen.\n-  .mat-font-headline-large {\n+  .mat-font-headline-lg {\n     font: var(--mat-sys-headline-large);\n     letter-spacing: var(--mat-sys-headline-large-tracking);\n   }\n \n   // Sets the font to the title small typeface. Use for small titles, such as a card title. In\n   // Angular Material, this is used for the header of a table and the label of an option group.\n-  .mat-font-title-small {\n+  .mat-font-title-sm {\n     font: var(--mat-sys-title-small);\n     letter-spacing: var(--mat-sys-title-small-tracking);\n   }\n@@ -242,7 +240,7 @@\n   // Sets the font to the title medium typeface. Use for medium titles, such as a dialog title\n   // or the primary text in a list item. In Angular Material, this is used for the subtitle\n   // of a card and the header of an expansion panel.\n-  .mat-font-title-medium {\n+  .mat-font-title-md {\n     font: var(--mat-sys-title-medium);\n     letter-spacing: var(--mat-sys-title-medium-tracking);\n   }\n@@ -250,7 +248,7 @@\n   // Sets the font to the title large typeface. Use for large titles, such as a page title on a\n   // small screen. In Angular Material, this is used for the title of a card and the title of a\n   // toolbar.\n-  .mat-font-title-large {\n+  .mat-font-title-lg {\n     font: var(--mat-sys-title-large);\n     letter-spacing: var(--mat-sys-title-large-tracking);\n   }\n@@ -262,39 +260,39 @@\n \n   // Sets the border radius to extra small. Use for components that need a small amount of rounding,\n   // such as a chip. In Angular Material, this is used for the shape of a snackbar and a tooltip.\n-  .mat-corner-extra-small {\n+  .mat-rounded-extra-sm {\n     border-radius: var(--mat-sys-corner-extra-small);\n   }\n \n   // Sets the border radius to small. Use for components that need a small amount of rounding, such\n   // as a text field.\n-  .mat-corner-small {\n+  .mat-rounded-sm {\n     border-radius: var(--mat-sys-corner-small);\n   }\n \n   // Sets the border radius to medium. Use for components that need a medium amount of rounding,\n   // such as a button. In Angular Material, this is used for the shape of a card.\n-  .mat-corner-medium {\n+  .mat-rounded-md {\n     border-radius: var(--mat-sys-corner-medium);\n   }\n \n   // Sets the border radius to large. Use for components that need a large amount of rounding, such\n   // as a card. In Angular Material, this is used for the shape of a floating action button and a\n   // datepicker.\n-  .mat-corner-large {\n+  .mat-rounded-lg {\n     border-radius: var(--mat-sys-corner-large);\n   }\n \n   // Sets the border radius to extra large. Use for components that need a large amount of\n   // rounding. In Angular Material, this is used for the shape of a button toggle and the shape of\n   // a dialog.\n-  .mat-corner-extra-large {\n+  .mat-rounded-xl {\n     border-radius: var(--mat-sys-corner-extra-large);\n   }\n \n   // Sets the border radius to full. Use for components that are circular, such as a user avatar.\n   // In Angular Material, this is used for the shape of a badge and the shape of a button.\n-  .mat-corner-full {\n+  .mat-rounded-full {\n     border-radius: var(--mat-sys-corner-full);\n   }\n \n@@ -305,14 +303,14 @@\n \n   // Adds an outline to an element. Use for components that need a visible boundary. In Angular\n   // Material, this is used for the outline of an outlined button.\n-  .mat-outline {\n+  .mat-border {\n     border: 1px solid var(--mat-sys-outline);\n   }\n \n   // Adds a less prominent outline to an element. Use for components that need a less obvious\n   // boundary. In Angular Material, this is used for the outline of an outlined card and the color\n   // of the divider\n-  .mat-outline-variant {\n+  .mat-border-subtle {\n     border: 1px solid var(--mat-sys-outline-variant);\n   }\n \n@@ -384,32 +382,32 @@\n \n   // Use to slightly raise the appearance of a surface. In Angular Material, this is used for the\n   // elevation of an elevated card and the handle of a slider.\n-  .mat-shadow-level-1 {\n+  .mat-shadow-1 {\n     box-shadow: var(--mat-sys-level1);\n   }\n \n   // Use to raise the appearance of a surface. In Angular Material, this is used for the\n   // elevation of a menu and a select panel.\n-  .mat-shadow-level-2 {\n+  .mat-shadow-2 {\n     box-shadow: var(--mat-sys-level2);\n   }\n \n   // Used to raise the appearance of a surface. In Angular Material, this is used for the elevation\n   // of a floating action button.\n-  .mat-shadow-level-3 {\n+  .mat-shadow-3 {\n     box-shadow: var(--mat-sys-level3);\n   }\n \n   // Used to raise the appearance of a surface. This is generally reserved for elevation changes\n   // due to interaction like focus and hover. In Angular Material, this is used for the elevation\n   // of a hovered floating action button.\n-  .mat-shadow-level-4 {\n+  .mat-shadow-4 {\n     box-shadow: var(--mat-sys-level4);\n   }\n \n   // Used to greatly raise the appearance of a surface. This is generally reserved for elevation\n   // changes due to interaction like focus and hover.\n-  .mat-shadow-level-5 {\n+  .mat-shadow-5 {\n     box-shadow: var(--mat-sys-level5);\n   }\n }\n",
+      "complete_original_paths": [
+        "src/dev-app/BUILD.bazel",
+        "src/dev-app/dev-app/dev-app-layout.ts",
+        "src/dev-app/routes.ts",
+        "src/dev-app/system-classes-demo/BUILD.bazel",
+        "src/dev-app/system-classes-demo/system-classes-demo.html",
+        "src/dev-app/system-classes-demo/system-classes-demo.scss",
+        "src/dev-app/system-classes-demo/system-classes-demo.ts",
+        "src/dev-app/theme-m3.scss",
+        "src/dev-app/theme.scss",
+        "src/dev-app/utility-classes-demo/BUILD.bazel",
+        "src/dev-app/utility-classes-demo/utility-classes-demo.html",
+        "src/dev-app/utility-classes-demo/utility-classes-demo.scss",
+        "src/dev-app/utility-classes-demo/utility-classes-demo.ts",
+        "src/material/_index.scss",
+        "src/material/core/tokens/_classes.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+            "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+            "bytes": 3454
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "1cc1fd1658410466bd1f89947dfd6937774c78d0505656ec4904895ec441083c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The source hunk renames the modern utility-class mixin and its typography, corner, border and shadow selectors. Other hunks update upstream build and demo wiring. The legacy facade retains its historical Sass entry points and core class emitters, while current Material owns its modern system-class mixin."
+      },
+      "previous_ledger_entry": {
+        "sha": "605e2c9f6557b41f03ad3f9268d6c536433e1555",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): rename utility-classes to system-classes (#31745)",
+        "files": [
+          "src/dev-app/BUILD.bazel",
+          "src/dev-app/dev-app/dev-app-layout.ts",
+          "src/dev-app/routes.ts",
+          "src/dev-app/system-classes-demo/BUILD.bazel",
+          "src/dev-app/system-classes-demo/system-classes-demo.html",
+          "src/dev-app/system-classes-demo/system-classes-demo.scss",
+          "src/dev-app/system-classes-demo/system-classes-demo.ts",
+          "src/dev-app/theme-m3.scss",
+          "src/dev-app/theme.scss",
+          "src/dev-app/utility-classes-demo/utility-classes-demo.ts",
+          "src/material/_index.scss",
+          "src/material/core/tokens/_classes.scss"
+        ],
+        "diff_sha256": "b7ee473677e56c0f63182e7add294e8d8dc258f0cf0430d283e0f22e53545a72",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-source-2026-11-15/605e2c9f6557b41f03ad3f9268d6c536433e1555.json",
+        "batch_id": "c04-small-cross-023-source-2026-11-15",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "source-reviewed",
+        "reason": "The product hunk renames the modern system-token class mixin and typography, corner, border and shadow selectors, while the other hunks update upstream demos and build files. The finite historical facade exports its owned core and core themes, not the newer system-classes entry; the Material 16 core/theme sources implement historical styling. Do not copy this modern API into the legacy facade. Verify historical core CSS and mixed M2/M3 inclusion in rendered consumer cases; no compiled or rendered equivalence is claimed.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/_index.scss",
+              "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+              "bytes": 14151
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+              "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+              "bytes": 524
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+              "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+              "bytes": 3454
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+              "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+              "bytes": 2621
+            }
+          ],
+          "diff_sha256": "701130abaa69ecb286b401ad12cec22c97856f80d42c3b57742b669c365067d4",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The product hunk renames the modern system-token class mixin and typography, corner, border and shadow selectors, while the other hunks update upstream demos and build files. The finite historical facade exports its owned core and core themes, not the newer system-classes entry; the Material 16 core/theme sources implement historical styling. Do not copy this modern API into the legacy facade. Verify historical core CSS and mixed M2/M3 inclusion in rendered consumer cases; no compiled or rendered equivalence is claimed."
+        }
+      }
+    },
+    {
+      "sha": "b6d81939c822684a4084b3081a2a42d885e1907d",
+      "subject": "fix(material/table): style no data row properly (#31895)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream patch distributes modern no-data row and cell classes through the CDK and adjusts modern harness selectors. The legacy no-data adapter supplies the historical row class and explicitly suppresses additional cell classes. Keep compatible native/flex structure, original harness selectors and the documented no-data bridge.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "b533af988a50c7ad1831bd52a9ebd6ee55bddcf8e950833ca06cadca61d6ccfc",
+      "diff": "diff --git a/goldens/cdk/table/index.api.md b/goldens/cdk/table/index.api.md\nindex f6c06e122fbad79379730d310886cd7568d64ce9..93a9abaafb671cf22c19e63f0f1e9dab59df6783 100644\n--- a/goldens/cdk/table/index.api.md\n+++ b/goldens/cdk/table/index.api.md\n@@ -249,7 +249,11 @@ export class CdkHeaderRowDef extends BaseRowDef implements CanStick, OnChanges {\n export class CdkNoDataRow {\n     constructor(...args: unknown[]);\n     // (undocumented)\n-    _contentClassName: string;\n+    _cellClassNames: string[];\n+    // (undocumented)\n+    _cellSelector: string;\n+    // (undocumented)\n+    _contentClassNames: string[];\n     // (undocumented)\n     templateRef: TemplateRef<any>;\n     // (undocumented)\ndiff --git a/goldens/material/table/index.api.md b/goldens/material/table/index.api.md\nindex 030ed971513f3c14cbe9bb357311c525a0c40655..a019f4778ae091474a8d757def1ce890d33847f3 100644\n--- a/goldens/material/table/index.api.md\n+++ b/goldens/material/table/index.api.md\n@@ -130,8 +130,9 @@ export class MatHeaderRowDef extends CdkHeaderRowDef {\n \n // @public\n export class MatNoDataRow extends CdkNoDataRow {\n+    constructor();\n     // (undocumented)\n-    _contentClassName: string;\n+    _cellSelector: string;\n     // (undocumented)\n     static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatNoDataRow, \"ng-template[matNoDataRow]\", never, {}, {}, never, never, true, never>;\n     // (undocumented)\ndiff --git a/src/cdk/table/row.ts b/src/cdk/table/row.ts\nindex 9d89438e02293fa3b15c400099d299912fc422fc..588c83eaf525bb4f6665634328418364670adc8f 100644\n--- a/src/cdk/table/row.ts\n+++ b/src/cdk/table/row.ts\n@@ -366,7 +366,9 @@ export class CdkRow {}\n export class CdkNoDataRow {\n   templateRef = inject<TemplateRef<any>>(TemplateRef);\n \n-  _contentClassName = 'cdk-no-data-row';\n+  _contentClassNames = ['cdk-no-data-row', 'cdk-row'];\n+  _cellClassNames = ['cdk-cell', 'cdk-no-data-cell'];\n+  _cellSelector = 'td, cdk-cell, [cdk-cell], .cdk-cell';\n \n   constructor(...args: unknown[]);\n   constructor() {}\ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex a8ffcfabcbeb8ce10c1602da8a52459648050141..c704690e11638fa482e3d89b9bad7f3c4fb1fd49 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -1419,7 +1419,13 @@ export class CdkTable<T>\n       // to figure out which one to add it to when there are multiple.\n       if (view.rootNodes.length === 1 && rootNode?.nodeType === this._document.ELEMENT_NODE) {\n         rootNode.setAttribute('role', 'row');\n-        rootNode.classList.add(noDataRow._contentClassName);\n+        rootNode.classList.add(...noDataRow._contentClassNames);\n+\n+        const cells = rootNode.querySelectorAll(noDataRow._cellSelector);\n+\n+        for (let i = 0; i < cells.length; i++) {\n+          cells[i].classList.add(...noDataRow._cellClassNames);\n+        }\n       }\n     } else {\n       container.clear();\ndiff --git a/src/material/table/row.ts b/src/material/table/row.ts\nindex 1f5a3042d0820521d1d27d417f4939cbc5ff97e1..1c0ac4b234c3ed97bec39535d5189fdde56ffcea 100644\n--- a/src/material/table/row.ts\n+++ b/src/material/table/row.ts\n@@ -130,5 +130,11 @@ export class MatRow extends CdkRow {}\n   providers: [{provide: CdkNoDataRow, useExisting: MatNoDataRow}],\n })\n export class MatNoDataRow extends CdkNoDataRow {\n-  override _contentClassName = 'mat-mdc-no-data-row';\n+  override _cellSelector = 'td, mat-cell, [mat-cell], .mat-cell';\n+\n+  constructor() {\n+    super();\n+    this._contentClassNames.push('mat-mdc-no-data-row', 'mat-mdc-row', 'mdc-data-table__row');\n+    this._cellClassNames.push('mat-mdc-cell', 'mdc-data-table__cell', 'mat-no-data-cell');\n+  }\n }\ndiff --git a/src/material/table/testing/cell-harness.ts b/src/material/table/testing/cell-harness.ts\nindex 420244fa3e1b650c8ea779b44889e2f310d4d254..47fa5ccc92f5b72c36e08e4bee628e4e4ed246fc 100644\n--- a/src/material/table/testing/cell-harness.ts\n+++ b/src/material/table/testing/cell-harness.ts\n@@ -56,7 +56,7 @@ export abstract class _MatCellHarnessBase extends ContentContainerComponentHarne\n /** Harness for interacting with an Angular Material table cell. */\n export class MatCellHarness extends _MatCellHarnessBase {\n   /** The selector for the host element of a `MatCellHarness` instance. */\n-  static hostSelector = '.mat-mdc-cell';\n+  static hostSelector = '.mat-mdc-cell:not(.mat-no-data-cell)';\n \n   /**\n    * Gets a `HarnessPredicate` that can be used to search for a table cell with specific attributes.\ndiff --git a/src/material/table/testing/row-harness.ts b/src/material/table/testing/row-harness.ts\nindex 70ad44a3c4998ddcb8a9de57273869c57cbf52f8..5db30792c7ce06f3e61a846bad7631b1cc5d01eb 100644\n--- a/src/material/table/testing/row-harness.ts\n+++ b/src/material/table/testing/row-harness.ts\n@@ -61,7 +61,7 @@ export abstract class _MatRowHarnessBase<\n /** Harness for interacting with an Angular Material table row. */\n export class MatRowHarness extends _MatRowHarnessBase<typeof MatCellHarness, MatCellHarness> {\n   /** The selector for the host element of a `MatRowHarness` instance. */\n-  static hostSelector = '.mat-mdc-row';\n+  static hostSelector = '.mat-mdc-row:not(.mat-mdc-no-data-row)';\n   protected _cellHarness = MatCellHarness;\n \n   /**\n",
+      "complete_original_paths": [
+        "goldens/cdk/table/index.api.md",
+        "goldens/material/table/index.api.md",
+        "src/cdk/table/row.ts",
+        "src/cdk/table/table.ts",
+        "src/material/table/row.ts",
+        "src/material/table/testing/cell-harness.ts",
+        "src/material/table/testing/row-harness.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.scss",
+            "sha256": "b44bf2db4265779e8f39ce8f2a1a61d8d527da2343655ba32af4b84bf7061b76",
+            "bytes": 1499
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/row-harness.ts",
+            "sha256": "9a3a71945411443c023d33f46ee0ee7a228e2c1308be0f5940d9bcc107e17b0f",
+            "bytes": 1992
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/testing/cell-harness.ts",
+            "sha256": "5b60ba3ce6a7b814fdf26334bd8791dccaccf9499cb0b206f9fc9a3a3207658f",
+            "bytes": 1553
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e25053ac5acd14808dc72884fcc396ae9c2eab5f809d30f1d2bcf0f10581016b",
+            "bytes": 6477
+          }
+        ],
+        "diff_sha256": "b533af988a50c7ad1831bd52a9ebd6ee55bddcf8e950833ca06cadca61d6ccfc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch distributes modern no-data row and cell classes through the CDK and adjusts modern harness selectors. The legacy no-data adapter supplies the historical row class and explicitly suppresses additional cell classes. Keep compatible native/flex structure, original harness selectors and the documented no-data bridge."
+      },
+      "previous_ledger_entry": {
+        "sha": "b6d81939c822684a4084b3081a2a42d885e1907d",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/table): style no data row properly (#31895)",
+        "files": [
+          "goldens/cdk/table/index.api.md",
+          "goldens/material/table/index.api.md",
+          "src/cdk/table/row.ts",
+          "src/cdk/table/table.ts",
+          "src/material/table/row.ts",
+          "src/material/table/testing/cell-harness.ts",
+          "src/material/table/testing/row-harness.ts"
+        ],
+        "diff_sha256": "4bd3224fc2f41c66ce9b4cdb206d9eb2b7d2a9e0b23ff43e8c3a212d90621bc4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/b6d81939c822684a4084b3081a2a42d885e1907d.json",
+        "batch_id": "c04-small-cross-023-4903-source-v1",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "do-not-adopt",
+        "read_note_disposition": "source-reviewed",
+        "reason": "The upstream patch changes CDK no-data row and cell class application, adds modern Material MDC classes, and excludes the modern no-data row and cells from harness selectors. Material 16 legacy row specifies mat-no-data-row; the owned adapter sets that row class, suppresses extra cell classes and uses legacy row/cell harness selectors. Retain that historical styling rather than copy the modern MDC classes. The current CDK still performs row creation and class application; the November 8 table exception specifically permits the existing no-data adapter fields but does not qualify their behavior. Native and flex transitions, exact class attributes including consumer-authored classes, and harness exclusion remain unexecuted and open.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "individual-contextual-source-review",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_members": [
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+              "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+              "bytes": 6940
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+              "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+              "bytes": 3818
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+              "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+              "bytes": 53676
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/testing/row-harness.ts",
+              "sha256": "9a3a71945411443c023d33f46ee0ee7a228e2c1308be0f5940d9bcc107e17b0f",
+              "bytes": 1992
+            },
+            {
+              "path": "projects/ngx-material-legacy/legacy-table/testing/cell-harness.ts",
+              "sha256": "5b60ba3ce6a7b814fdf26334bd8791dccaccf9499cb0b206f9fc9a3a3207658f",
+              "bytes": 1553
+            }
+          ],
+          "diff_sha256": "4d2b2e56eb1c9d9e6da1ed173a4e6058a26242ae8e7ba262fa4fbc15891adbb7",
+          "review_depth": "complete-first-parent-patch-and-owned-boundary",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "The upstream patch changes CDK no-data row and cell class application, adds modern Material MDC classes, and excludes the modern no-data row and cells from harness selectors. Material 16 legacy row specifies mat-no-data-row; the owned adapter sets that row class, suppresses extra cell classes and uses legacy row/cell harness selectors. Retain that historical styling rather than copy the modern MDC classes. The current CDK still performs row creation and class application; the November 8 table exception specifically permits the existing no-data adapter fields but does not qualify their behavior. Native and flex transitions, exact class attributes including consumer-authored classes, and harness exclusion remain unexecuted and open."
+        }
+      }
+    },
+    {
+      "sha": "18cedc7375bf0ab0590c9a984e5d380d52610ccc",
+      "subject": "fix(material/core): rename corner extra-small to xs (#32101)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The complete patch renames a corner selector in modern system classes and updates its upstream demo, with the same CSS variable in the rule. The packed legacy facade has no system-classes forwarding or corresponding selector, and its own core Sass emits only its historical class surface.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "513515ac03874c5d32f44f1fb789b1d74ea74add9705d3db84ac2e5da14b3c8e",
+      "diff": "diff --git a/src/dev-app/system-classes-demo/system-classes-demo.html b/src/dev-app/system-classes-demo/system-classes-demo.html\nindex 4c291191194269d2f75bd2e8079e10382febb9e8..c1eda95ae802a595f940e7633f8ffdca36577a1e 100644\n--- a/src/dev-app/system-classes-demo/system-classes-demo.html\n+++ b/src/dev-app/system-classes-demo/system-classes-demo.html\n@@ -115,9 +115,7 @@\n <section>\n   <h2>Shape</h2>\n   <div class=\"demo-section-container demo-grid\">\n-    <div class=\"mat-border mat-corner-extra-sm demo-box mat-bg-primary-container\">\n-      mat-corner-extra-sm\n-    </div>\n+    <div class=\"mat-border mat-corner-xs demo-box mat-bg-primary-container\">mat-corner-xs</div>\n     <div class=\"mat-border mat-corner-sm demo-box mat-bg-primary-container\">mat-corner-sm</div>\n     <div class=\"mat-border mat-corner-md demo-box mat-bg-primary-container\">mat-corner-md</div>\n     <div class=\"mat-border mat-corner-lg demo-box mat-bg-primary-container\">mat-corner-lg</div>\ndiff --git a/src/material/core/tokens/_classes.scss b/src/material/core/tokens/_classes.scss\nindex 83db3ca6ef84e9ad2779c884988e344126cfc417..128cb41f03f56eb1b113b1ad9deeb76482145709 100644\n--- a/src/material/core/tokens/_classes.scss\n+++ b/src/material/core/tokens/_classes.scss\n@@ -306,7 +306,7 @@\n \n   // Sets the border radius to extra small. Use for components that need a small amount of rounding,\n   // such as a chip. In Angular Material, this is used for the shape of a snackbar and a tooltip.\n-  .mat-corner-extra-sm {\n+  .mat-corner-xs {\n     border-radius: var(--mat-sys-corner-extra-small);\n   }\n \n",
+      "complete_original_paths": [
+        "src/dev-app/system-classes-demo/system-classes-demo.html",
+        "src/material/core/tokens/_classes.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+            "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+            "bytes": 3454
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "513515ac03874c5d32f44f1fb789b1d74ea74add9705d3db84ac2e5da14b3c8e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete patch renames a corner selector in modern system classes and updates its upstream demo, with the same CSS variable in the rule. The packed legacy facade has no system-classes forwarding or corresponding selector, and its own core Sass emits only its historical class surface."
+      },
+      "previous_ledger_entry": {
+        "sha": "18cedc7375bf0ab0590c9a984e5d380d52610ccc",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): rename corner extra-small to xs (#32101)",
+        "files": [
+          "src/dev-app/system-classes-demo/system-classes-demo.html",
+          "src/material/core/tokens/_classes.scss"
+        ],
+        "diff_sha256": "ae5fa892d0865dddfdf5ea64573b543e3f79a125cdd7b9b1343b9e1f9daff65a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-package-individual-review-proofs-v1.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "not-applicable",
+        "read_note_disposition": "not-applicable",
+        "reason": "Not applicable to this add-on: the complete upstream patch renames one selector emitted by the peer Material system-classes Sass mixin and updates only its demo. The legacy package ships its finite owned Sass facade and styles, does not ship or forward peer core/tokens/classes or system-classes, and has no matching old/new selector references. The CSS variable in the peer rule is unchanged. This is a source/package-boundary conclusion only; no packed output or runtime behavior is claimed.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        },
+        "individual_proof": {
+          "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+          "source_conclusion_only": true,
+          "execution_claim": "not-claimed",
+          "source_evidence_scope": "current",
+          "source_evidence": [
+            {
+              "path": "projects/ngx-material-legacy/ng-package.json",
+              "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
+              "bytes": 613
+            },
+            {
+              "path": "projects/ngx-material-legacy/_index.scss",
+              "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+              "bytes": 14151
+            },
+            {
+              "path": "projects/ngx-material-legacy/styles/core/tokens/m2/_index.scss",
+              "sha256": "a28e7498f3e8ee4c7f6644c2bcb3dce3f99710d11764e12a53a98b7a776f41d4",
+              "bytes": 4183
+            },
+            {
+              "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/package.json",
+              "sha256": "5d33c35b56f9834d36a3be0ce4dc37892e689bceb1727de0cf223f10ab8f28af",
+              "bytes": 11420
+            },
+            {
+              "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/_index.scss",
+              "sha256": "e3ad831c2e7679767b0c76d51cf37c455e8d14bf60c5920e53d95bcb762eb08b",
+              "bytes": 9712
+            },
+            {
+              "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/core/tokens/_classes.scss",
+              "sha256": "ad418d669c6f997ba08c971375750d2489a93ae06ddc678e9b20a85b9b8e056d",
+              "bytes": 15963
+            }
+          ],
+          "diff_sha256": "ae5fa892d0865dddfdf5ea64573b543e3f79a125cdd7b9b1343b9e1f9daff65a",
+          "review_depth": "individual-compatibility",
+          "affected_branches": [
+            "main"
+          ],
+          "decision": "Not applicable to this add-on: the complete upstream patch renames one selector emitted by the peer Material system-classes Sass mixin and updates only its demo. The legacy package ships its finite owned Sass facade and styles, does not ship or forward peer core/tokens/classes or system-classes, and has no matching old/new selector references. The CSS variable in the peer rule is unchanged. This is a source/package-boundary conclusion only; no packed output or runtime behavior is claimed."
+        },
+        "prior_dispositions": [
+          {
+            "sha": "18cedc7375bf0ab0590c9a984e5d380d52610ccc",
+            "bucket": "behavior-semantic",
+            "subject": "fix(material/core): rename corner extra-small to xs (#32101)",
+            "files": [
+              "src/dev-app/system-classes-demo/system-classes-demo.html",
+              "src/material/core/tokens/_classes.scss"
+            ],
+            "diff_sha256": "ae5fa892d0865dddfdf5ea64573b543e3f79a125cdd7b9b1343b9e1f9daff65a",
+            "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/18cedc7375bf0ab0590c9a984e5d380d52610ccc.json",
+            "batch_id": "unread-seed-content-review-2026-10-02",
+            "recorded_at_utc": "2026-10-02T18:49:16Z",
+            "g11_claim": "not-passed",
+            "final_disposition": "inherited",
+            "read_note_disposition": "inherited",
+            "reason": "The diff in src/material/core/tokens/_classes.scss changes `.mat-corner-extra-sm {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+            "peer_floor": {
+              "package": "@angular/material",
+              "installed": "22.1.7",
+              "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+              "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+            }
+          }
+        ],
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ]
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

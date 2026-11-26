@@ -60137,12 +60137,15 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): remove private symbols from public API (#30956)",
       "final_disposition": "do-not-adopt",
-      "reason": "The patch removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler exports, inlines the CDK table template and deletes a modern Material comment. Material 16 legacy table used CDK_TABLE_TEMPLATE; the current owned legacy table instead supplies its own caption, column, native/flex and server template and the owned outlet bridge. Do not reintroduce the removed template or sticky internals as peer imports. This decision does not qualify inherited CdkTable rendering or its private outlet hooks. The authorized November 8 table exception covers only the enumerated outlet bridge hooks and requires peer-bound lifecycle, nested, native/flex and no-data testing. Packed AOT, caption/colgroup projection, outlet ownership, server and hydration behavior remain open.",
-      "read_note_disposition": "source-reviewed",
+      "reason": "The upstream change removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler public entries and inlines the modern table template. Legacy Table supplies its own native/flex content, captions, outlets and SSR rendering and consumes public CDK Table classes. Preserve that ownership and the explicitly documented outlet bridge.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/table/public-api.ts"
+        "goldens/cdk/table/index.api.md",
+        "src/cdk/table/public-api.ts",
+        "src/cdk/table/table.ts",
+        "src/material/table/table.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/6ffe9c748ef85cea8c7af1018962d5807a78a8ee.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60156,37 +60159,48 @@
           "table"
         ]
       },
-      "batch_id": "c04-small-cross-023-4903-source-v1",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
-        "proof_kind": "individual-contextual-source-review",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "source_members": [
+        "source_evidence_scope": "current",
+        "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/legacy-table/table.ts",
             "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
             "bytes": 3818
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-table/internal/table-outlet.ts",
-            "sha256": "522c2133fd03d68e669c521a029e060754d1c2de92cf1a500b33993f7cd31a8e",
-            "bytes": 1216
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
-            "bytes": 53676
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/public-api.ts",
+            "sha256": "047a14920397974564d8d61976bb3fdd7088dff2465b24325fecf2546c9902e9",
+            "bytes": 1328
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e25053ac5acd14808dc72884fcc396ae9c2eab5f809d30f1d2bcf0f10581016b",
+            "bytes": 6477
           }
         ],
-        "diff_sha256": "2221199b3904dbef38a151b3efe85082d472209ef559b8cdd15ad21d7d0adfd5",
-        "review_depth": "complete-first-parent-patch-and-owned-boundary",
+        "diff_sha256": "8bd9693e8b5e3c46717633ee5032139c8dab9a6eaffac7cd13348a04eb5786a3",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The patch removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler exports, inlines the CDK table template and deletes a modern Material comment. Material 16 legacy table used CDK_TABLE_TEMPLATE; the current owned legacy table instead supplies its own caption, column, native/flex and server template and the owned outlet bridge. Do not reintroduce the removed template or sticky internals as peer imports. This decision does not qualify inherited CdkTable rendering or its private outlet hooks. The authorized November 8 table exception covers only the enumerated outlet bridge hooks and requires peer-bound lifecycle, nested, native/flex and no-data testing. Packed AOT, caption/colgroup projection, outlet ownership, server and hydration behavior remain open."
+        "decision": "The upstream change removes CDK_TABLE_TEMPLATE, CanStick and sticky-styler public entries and inlines the modern table template. Legacy Table supplies its own native/flex content, captions, outlets and SSR rendering and consumes public CDK Table classes. Preserve that ownership and the explicitly documented outlet bridge."
       }
     },
     {
@@ -104655,8 +104669,8 @@
       "bucket": "needs-triage",
       "subject": "refactor(cdk/table): remove mixin function usages",
       "final_disposition": "do-not-adopt",
-      "reason": "The upstream patch replaces the CDK sticky mixin with transformed inputs and explicit changed-state tracking and updates modern Material metadata. Material 16 legacy row and column directives exposed historical sticky inputs; its CDK mixin and stickyEnd setters coerce on each assignment and reset the change flag to whether that assignment changed the value. Current owned legacy directives retain the historical input metadata and wrap peer setters with coerceBooleanProperty and resetStickyChanged. Retain these local adaptations rather than substitute the modern Material metadata. The peer still owns the underlying setters and sticky rendering; neither exact input/change-state behavior nor native/flex updates has been executed here. Test empty and false strings, direct and template writes, unchanged and successive sticky/stickyEnd writes, reset/read behavior, and rendered sticky updates.",
-      "batch_id": "c04-small-cross-023-4903-source-v1",
+      "reason": "The upstream patch replaces CDK mixin inputs and flag tracking with transformed inputs and explicit setters, then updates modern table declarations. The legacy row and column adapters keep historical input aliases and coercion in their own setters while forwarding resulting values to the public CDK definitions.",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "files": [
         "src/cdk/table/can-stick.ts",
         "src/cdk/table/cell.ts",
@@ -104667,8 +104681,8 @@
         "tools/public_api_guard/material/table.md"
       ],
       "patch_sha256": "ac2e1a482ff2493fd887b9c4869dfc44a1975b7b11e9658c7a97318724a043c3",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/f260aa04c919d2906604fa7b66a3852e4d19a5ff.json",
-      "read_note_disposition": "source-reviewed",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+      "read_note_disposition": "owned-retained",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
@@ -104678,10 +104692,11 @@
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
       "individual_proof": {
-        "proof_kind": "individual-contextual-source-review",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "source_members": [
+        "source_evidence_scope": "current",
+        "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/legacy-table/row.ts",
             "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
@@ -104693,17 +104708,22 @@
             "bytes": 6510
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
-            "bytes": 53676
+            "path": "projects/ngx-material-legacy/legacy-table/internal/definition-owner.ts",
+            "sha256": "6a115eb4ae6c5d50814d1460fd4ba7c2a6cab2eab6d213af5964ab1e3aa6b5dc",
+            "bytes": 1422
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e25053ac5acd14808dc72884fcc396ae9c2eab5f809d30f1d2bcf0f10581016b",
+            "bytes": 6477
           }
         ],
-        "diff_sha256": "ac2e1a482ff2493fd887b9c4869dfc44a1975b7b11e9658c7a97318724a043c3",
-        "review_depth": "complete-first-parent-patch-and-owned-boundary",
+        "diff_sha256": "f776e04839e262bafafeaeb21c55eb7f30c0bfe0c8c18a89034f38a8db367598",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream patch replaces the CDK sticky mixin with transformed inputs and explicit changed-state tracking and updates modern Material metadata. Material 16 legacy row and column directives exposed historical sticky inputs; its CDK mixin and stickyEnd setters coerce on each assignment and reset the change flag to whether that assignment changed the value. Current owned legacy directives retain the historical input metadata and wrap peer setters with coerceBooleanProperty and resetStickyChanged. Retain these local adaptations rather than substitute the modern Material metadata. The peer still owns the underlying setters and sticky rendering; neither exact input/change-state behavior nor native/flex updates has been executed here. Test empty and false strings, direct and template writes, unchanged and successive sticky/stickyEnd writes, reset/read behavior, and rendered sticky updates."
+        "decision": "The upstream patch replaces CDK mixin inputs and flag tracking with transformed inputs and explicit setters, then updates modern table declarations. The legacy row and column adapters keep historical input aliases and coercion in their own setters while forwarding resulting values to the public CDK definitions."
       }
     },
     {
@@ -118854,8 +118874,8 @@
       "bucket": "needs-triage",
       "subject": "refactor: remove remaining NgClass usages (#32873)",
       "final_disposition": "not-applicable",
-      "reason": "The entire upstream change replaces NgClass in two upstream test fixtures with class bindings and removes Angular common from upstream CDK table Bazel dependencies; it changes no CDK production source. The add-on owns separate legacy table sources and tests and does not own those upstream test fixtures or Bazel targets. No production source transplant is indicated. This conclusion does not qualify the installed CDK table build, consumer-authored class behavior, or legacy table runtime tests.",
-      "batch_id": "c04-small-cross-023-source-2026-11-15",
+      "reason": "The complete change adjusts upstream Drag Drop and Table test templates and drops an upstream Bazel Angular Common target dependency. It does not change CDK production code. The add-on has its own historical Table tests and npm entry point and retains their authored class and module decisions.",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "peer_floor": {
         "package": "@angular/cdk",
@@ -118863,31 +118883,47 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-source-2026-11-15/c7cc0be0a0c65ccd1e00c02faafa54b2854a3d63.json",
-      "read_note_disposition": "source-reviewed",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+      "read_note_disposition": "owned-retained",
       "individual_proof": {
-        "proof_kind": "individual-contextual-source-review",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "source_members": [
-          {
-            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
-            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
-            "bytes": 3818
-          },
+        "source_evidence_scope": "current",
+        "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
             "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
             "bytes": 53676
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "package.json",
+            "sha256": "90ce2f7b0d8ab5e45193babb33648235db0cd230594624f753b88a8a8961db7b",
+            "bytes": 1815
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "432ad0ad980b234f351755b6f5fa6753d2f13bde43d377aac4a754d7bc6e3db0",
+            "bytes": 159994
           }
         ],
-        "diff_sha256": "307e83dfce48c504f3d425ba04aa5a0355cef1b7a1320dd56ef06b9e2bcbf95a",
-        "review_depth": "complete-first-parent-patch-and-owned-boundary",
+        "diff_sha256": "6bc2b4f5ca3505f68ddcf4178bf74cf6a14f4ff6bd22d72fc3f0a06308285808",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The entire upstream change replaces NgClass in two upstream test fixtures with class bindings and removes Angular common from upstream CDK table Bazel dependencies; it changes no CDK production source. The add-on owns separate legacy table sources and tests and does not own those upstream test fixtures or Bazel targets. No production source transplant is indicated. This conclusion does not qualify the installed CDK table build, consumer-authored class behavior, or legacy table runtime tests."
-      }
+        "decision": "The complete change adjusts upstream Drag Drop and Table test templates and drops an upstream Bazel Angular Common target dependency. It does not change CDK production code. The add-on has its own historical Table tests and npm entry point and retains their authored class and module decisions."
+      },
+      "files": [
+        "src/cdk/drag-drop/directives/drop-list-shared.spec.ts",
+        "src/cdk/table/BUILD.bazel",
+        "src/cdk/table/table.spec.ts"
+      ]
     },
     {
       "sha": "867ba993b3baf35868d7c898e77289870316bbb9",
@@ -137640,13 +137676,13 @@
         "src/universal-app/styles.scss"
       ],
       "diff_sha256": "52936b61375fee1e99188eaf8376473a1fd80db4142e172233cfa28029b24607",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-source-2026-11-15/6315e790893d2efdfc802fb072feb165d37b9e25.json",
-      "batch_id": "c04-small-cross-023-source-2026-11-15",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "source-reviewed",
-      "reason": "This patch adds app-background and elevation-classes as empty mixins in its then-current modern core and invokes them in two upstream applications. The owned facade retains core-theme and legacy-core-theme, and those historical theme files emit background and elevation classes as in the Material 16 reference. Do not insert the empty placeholder mixins into the historical facade. The installed 22.1.7 implementations are now nonempty, a distinct current peer behavior; compiled historical default and custom themes and mixed M2/M3 coexistence remain unverified.",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original adds empty modern core extension mixins and includes them in upstream demo and universal styles. The finite legacy facade exports its own core themes. Material 16 app backgrounds and elevation styles come from the owned historical Sass. Retain those emitters and the historical public mixin surface.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
@@ -137654,10 +137690,11 @@
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
       },
       "individual_proof": {
-        "proof_kind": "individual-contextual-source-review",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "source_members": [
+        "source_evidence_scope": "current",
+        "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/_index.scss",
             "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
@@ -137679,12 +137716,12 @@
             "bytes": 2621
           }
         ],
-        "diff_sha256": "e4d49425598472bf444c84d4bc64852489cbc19353ca863789abece1863c2ee2",
-        "review_depth": "complete-first-parent-patch-and-owned-boundary",
+        "diff_sha256": "f5e41c46e4812050fe2ed39a99798c6a74ca33c4afc46f7d48aa62b9f9827b05",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "This patch adds app-background and elevation-classes as empty mixins in its then-current modern core and invokes them in two upstream applications. The owned facade retains core-theme and legacy-core-theme, and those historical theme files emit background and elevation classes as in the Material 16 reference. Do not insert the empty placeholder mixins into the historical facade. The installed 22.1.7 implementations are now nonempty, a distinct current peer behavior; compiled historical default and custom themes and mixed M2/M3 coexistence remain unverified."
+        "decision": "The original adds empty modern core extension mixins and includes them in upstream demo and universal styles. The finite legacy facade exports its own core themes. Material 16 app backgrounds and elevation styles come from the owned historical Sass. Retain those emitters and the historical public mixin surface."
       }
     },
     {
@@ -157800,18 +157837,21 @@
         "src/dev-app/system-classes-demo/system-classes-demo.ts",
         "src/dev-app/theme-m3.scss",
         "src/dev-app/theme.scss",
+        "src/dev-app/utility-classes-demo/BUILD.bazel",
+        "src/dev-app/utility-classes-demo/utility-classes-demo.html",
+        "src/dev-app/utility-classes-demo/utility-classes-demo.scss",
         "src/dev-app/utility-classes-demo/utility-classes-demo.ts",
         "src/material/_index.scss",
         "src/material/core/tokens/_classes.scss"
       ],
       "diff_sha256": "b7ee473677e56c0f63182e7add294e8d8dc258f0cf0430d283e0f22e53545a72",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-source-2026-11-15/605e2c9f6557b41f03ad3f9268d6c536433e1555.json",
-      "batch_id": "c04-small-cross-023-source-2026-11-15",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "source-reviewed",
-      "reason": "The product hunk renames the modern system-token class mixin and typography, corner, border and shadow selectors, while the other hunks update upstream demos and build files. The finite historical facade exports its owned core and core themes, not the newer system-classes entry; the Material 16 core/theme sources implement historical styling. Do not copy this modern API into the legacy facade. Verify historical core CSS and mixed M2/M3 inclusion in rendered consumer cases; no compiled or rendered equivalence is claimed.",
+      "read_note_disposition": "owned-retained",
+      "reason": "The source hunk renames the modern utility-class mixin and its typography, corner, border and shadow selectors. Other hunks update upstream build and demo wiring. The legacy facade retains its historical Sass entry points and core class emitters, while current Material owns its modern system-class mixin.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
@@ -157819,10 +157859,11 @@
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
       },
       "individual_proof": {
-        "proof_kind": "individual-contextual-source-review",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "source_members": [
+        "source_evidence_scope": "current",
+        "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/_index.scss",
             "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
@@ -157844,12 +157885,12 @@
             "bytes": 2621
           }
         ],
-        "diff_sha256": "701130abaa69ecb286b401ad12cec22c97856f80d42c3b57742b669c365067d4",
-        "review_depth": "complete-first-parent-patch-and-owned-boundary",
+        "diff_sha256": "1cc1fd1658410466bd1f89947dfd6937774c78d0505656ec4904895ec441083c",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The product hunk renames the modern system-token class mixin and typography, corner, border and shadow selectors, while the other hunks update upstream demos and build files. The finite historical facade exports its owned core and core themes, not the newer system-classes entry; the Material 16 core/theme sources implement historical styling. Do not copy this modern API into the legacy facade. Verify historical core CSS and mixed M2/M3 inclusion in rendered consumer cases; no compiled or rendered equivalence is claimed."
+        "decision": "The source hunk renames the modern utility-class mixin and its typography, corner, border and shadow selectors. Other hunks update upstream build and demo wiring. The legacy facade retains its historical Sass entry points and core class emitters, while current Material owns its modern system-class mixin."
       }
     },
     {
@@ -160236,13 +160277,13 @@
         "src/material/table/testing/row-harness.ts"
       ],
       "diff_sha256": "4bd3224fc2f41c66ce9b4cdb206d9eb2b7d2a9e0b23ff43e8c3a212d90621bc4",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/c04-small-cross-023-4903-source-v1/b6d81939c822684a4084b3081a2a42d885e1907d.json",
-      "batch_id": "c04-small-cross-023-4903-source-v1",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
-      "read_note_disposition": "source-reviewed",
-      "reason": "The upstream patch changes CDK no-data row and cell class application, adds modern Material MDC classes, and excludes the modern no-data row and cells from harness selectors. Material 16 legacy row specifies mat-no-data-row; the owned adapter sets that row class, suppresses extra cell classes and uses legacy row/cell harness selectors. Retain that historical styling rather than copy the modern MDC classes. The current CDK still performs row creation and class application; the November 8 table exception specifically permits the existing no-data adapter fields but does not qualify their behavior. Native and flex transitions, exact class attributes including consumer-authored classes, and harness exclusion remain unexecuted and open.",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream patch distributes modern no-data row and cell classes through the CDK and adjusts modern harness selectors. The legacy no-data adapter supplies the historical row class and explicitly suppresses additional cell classes. Keep compatible native/flex structure, original harness selectors and the documented no-data bridge.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
@@ -160250,10 +160291,11 @@
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
       "individual_proof": {
-        "proof_kind": "individual-contextual-source-review",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
-        "source_members": [
+        "source_evidence_scope": "current",
+        "source_evidence": [
           {
             "path": "projects/ngx-material-legacy/legacy-table/row.ts",
             "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
@@ -160265,9 +160307,9 @@
             "bytes": 3818
           },
           {
-            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
-            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
-            "bytes": 53676
+            "path": "projects/ngx-material-legacy/legacy-table/table.scss",
+            "sha256": "b44bf2db4265779e8f39ce8f2a1a61d8d527da2343655ba32af4b84bf7061b76",
+            "bytes": 1499
           },
           {
             "path": "projects/ngx-material-legacy/legacy-table/testing/row-harness.ts",
@@ -160278,14 +160320,19 @@
             "path": "projects/ngx-material-legacy/legacy-table/testing/cell-harness.ts",
             "sha256": "5b60ba3ce6a7b814fdf26334bd8791dccaccf9499cb0b206f9fc9a3a3207658f",
             "bytes": 1553
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "e25053ac5acd14808dc72884fcc396ae9c2eab5f809d30f1d2bcf0f10581016b",
+            "bytes": 6477
           }
         ],
-        "diff_sha256": "4d2b2e56eb1c9d9e6da1ed173a4e6058a26242ae8e7ba262fa4fbc15891adbb7",
-        "review_depth": "complete-first-parent-patch-and-owned-boundary",
+        "diff_sha256": "b533af988a50c7ad1831bd52a9ebd6ee55bddcf8e950833ca06cadca61d6ccfc",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream patch changes CDK no-data row and cell class application, adds modern Material MDC classes, and excludes the modern no-data row and cells from harness selectors. Material 16 legacy row specifies mat-no-data-row; the owned adapter sets that row class, suppresses extra cell classes and uses legacy row/cell harness selectors. Retain that historical styling rather than copy the modern MDC classes. The current CDK still performs row creation and class application; the November 8 table exception specifically permits the existing no-data adapter fields but does not qualify their behavior. Native and flex transitions, exact class attributes including consumer-authored classes, and harness exclusion remain unexecuted and open."
+        "decision": "The upstream patch distributes modern no-data row and cell classes through the CDK and adjusts modern harness selectors. The legacy no-data adapter supplies the historical row class and explicitly suppresses additional cell classes. Keep compatible native/flex structure, original harness selectors and the documented no-data bridge."
       }
     },
     {
@@ -166583,13 +166630,13 @@
         "src/material/core/tokens/_classes.scss"
       ],
       "diff_sha256": "ae5fa892d0865dddfdf5ea64573b543e3f79a125cdd7b9b1343b9e1f9daff65a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-package-individual-review-proofs-v1.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-and-sass-boundaries-source-v1.json",
+      "batch_id": "main-current-table-and-sass-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "not-applicable",
-      "read_note_disposition": "not-applicable",
-      "reason": "Not applicable to this add-on: the complete upstream patch renames one selector emitted by the peer Material system-classes Sass mixin and updates only its demo. The legacy package ships its finite owned Sass facade and styles, does not ship or forward peer core/tokens/classes or system-classes, and has no matching old/new selector references. The CSS variable in the peer rule is unchanged. This is a source/package-boundary conclusion only; no packed output or runtime behavior is claimed.",
+      "read_note_disposition": "owned-retained",
+      "reason": "The complete patch renames a corner selector in modern system classes and updates its upstream demo, with the same CSS variable in the rule. The packed legacy facade has no system-classes forwarding or corresponding selector, and its own core Sass emits only its historical class surface.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
@@ -166597,48 +166644,38 @@
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
       },
       "individual_proof": {
-        "proof_kind": "whole-sha-unshipped-source-and-package-closure",
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_evidence_scope": "current",
         "source_evidence": [
-          {
-            "path": "projects/ngx-material-legacy/ng-package.json",
-            "sha256": "f26bbea83bb2ec035370a931d825b7a4db77f260692dc8885d39b86170e86c89",
-            "bytes": 613
-          },
           {
             "path": "projects/ngx-material-legacy/_index.scss",
             "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
             "bytes": 14151
           },
           {
-            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/_index.scss",
-            "sha256": "a28e7498f3e8ee4c7f6644c2bcb3dce3f99710d11764e12a53a98b7a776f41d4",
-            "bytes": 4183
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
           },
           {
-            "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/package.json",
-            "sha256": "5d33c35b56f9834d36a3be0ce4dc37892e689bceb1727de0cf223f10ab8f28af",
-            "bytes": 11420
+            "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+            "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+            "bytes": 3454
           },
           {
-            "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/_index.scss",
-            "sha256": "e3ad831c2e7679767b0c76d51cf37c455e8d14bf60c5920e53d95bcb762eb08b",
-            "bytes": 9712
-          },
-          {
-            "path": "node_modules/.pnpm/@angular+material@22.1.7_94bd345d55a01d565780699f5d2b5992/node_modules/@angular/material/core/tokens/_classes.scss",
-            "sha256": "ad418d669c6f997ba08c971375750d2489a93ae06ddc678e9b20a85b9b8e056d",
-            "bytes": 15963
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
           }
         ],
-        "diff_sha256": "ae5fa892d0865dddfdf5ea64573b543e3f79a125cdd7b9b1343b9e1f9daff65a",
+        "diff_sha256": "513515ac03874c5d32f44f1fb789b1d74ea74add9705d3db84ac2e5da14b3c8e",
         "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Not applicable to this add-on: the complete upstream patch renames one selector emitted by the peer Material system-classes Sass mixin and updates only its demo. The legacy package ships its finite owned Sass facade and styles, does not ship or forward peer core/tokens/classes or system-classes, and has no matching old/new selector references. The CSS variable in the peer rule is unchanged. This is a source/package-boundary conclusion only; no packed output or runtime behavior is claimed."
+        "decision": "The complete patch renames a corner selector in modern system classes and updates its upstream demo, with the same CSS variable in the rule. The packed legacy facade has no system-classes forwarding or corresponding selector, and its own core Sass emits only its historical class surface."
       },
       "prior_dispositions": [
         {
