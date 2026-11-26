@@ -149966,18 +149966,47 @@
         "src/material/progress-bar/progress-bar.ts"
       ],
       "diff_sha256": "1403c7377f9a7a842452a65af6b4e37a5b58a87182f76bafe7c41edbd6325b2a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9507900574159279e15e4c00cbec20826f42fadd.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/progress-bar/progress-bar.scss changes `--mat-progress-bar-animation-multiplier: 1;`. That line is not in the legacy sources. @angular/material/progress-bar is exercised by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern progress bar separates DI-disabled and reduced motion, doubles buffering and indeterminate animation durations for reduced motion, and keeps DI-disabled motion suppressed. The legacy adapter maps the historical mode and accessibility decision into its no-op host class. It keeps the finite SVG, static reduced-motion presentation and legacy event handling.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/progress-bar imported by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.scss",
+            "sha256": "9072277ad7c923e98433ee109a83eb412bd85571dda1dd90c3be5db0f6d5d6b6",
+            "bytes": 9704
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          }
+        ],
+        "diff_sha256": "fe838fa056a90e3c0218279c5b16334119631bdbc06056ace6c6f67f97e3fd8c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern progress bar separates DI-disabled and reduced motion, doubles buffering and indeterminate animation durations for reduced motion, and keeps DI-disabled motion suppressed. The legacy adapter maps the historical mode and accessibility decision into its no-op host class. It keeps the finite SVG, static reduced-motion presentation and legacy event handling."
       }
     },
     {
@@ -149989,18 +150018,47 @@
         "src/material/progress-spinner/progress-spinner.ts"
       ],
       "diff_sha256": "7ec879b5831fd84e5ac2675b7ae3a986b0b1192d82d70f74cc38596871343e02",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/062c5eb9d3521b25f3e519e7fe160c3a949b73c2.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/progress-spinner/progress-spinner.scss changes `--mat-progress-spinner-animation-multiplier: 1;`. That line is not in the legacy sources. @angular/material/progress-spinner is exercised by projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern spinner uses a reduced-motion host class and a 1.25 duration multiplier for circular rotation and arcs. The legacy spinner retains its historical SVG and its no-op class, with the explicitly supplied forceAnimations option still governing whether suppression applies. Preserve this constructor and motion policy.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/progress-spinner imported by projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.scss",
+            "sha256": "c49e724b39ca30c472b418b644cd4c9da6893c74a0b0fa45518555b4672142f3",
+            "bytes": 3867
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          }
+        ],
+        "diff_sha256": "1638b6e2bd4b55055469f738a18760a04e3e695c3d4fdf4f073152f70dc9e8cc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern spinner uses a reduced-motion host class and a 1.25 duration multiplier for circular rotation and arcs. The legacy spinner retains its historical SVG and its no-op class, with the explicitly supplied forceAnimations option still governing whether suppression applies. Preserve this constructor and motion policy."
       }
     },
     {
@@ -155384,18 +155442,47 @@
         "src/material/radio/_radio-common.scss"
       ],
       "diff_sha256": "b57695da0ef72c25a494a6bc035c0e933b3938c56f308640fea226e457ae6831",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/471d3237e247a2cac939624adf4ef757bcaf214d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/radio/_radio-common.scss changes `@use '@angular/cdk';`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The modern Radio patch introduces a filled inner circle with background-color transitions and a forced-colors override, and adds the Sass build dependency. The owned radio already paints an animated background inside a separate outer border. It hides the tiny unchecked transform with opacity and gives the checked circle a border fallback in forced colors.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+            "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+            "bytes": 6022
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/_radio-theme.scss",
+            "sha256": "63c5ba554e0e4c07ba47da69554e9898e4ada8bb2c32b070955531bc963fe969",
+            "bytes": 3414
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          }
+        ],
+        "diff_sha256": "3c1d6f286a338cb0928f2e4a1f36adaf61c952ce516fb364da6a7cf0bcf25c71",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Radio patch introduces a filled inner circle with background-color transitions and a forced-colors override, and adds the Sass build dependency. The owned radio already paints an animated background inside a separate outer border. It hides the tiny unchecked transform with opacity and gives the checked circle a border fallback in forced colors."
       }
     },
     {
@@ -155919,18 +156006,42 @@
         "src/material/autocomplete/autocomplete-trigger.ts"
       ],
       "diff_sha256": "2cd04f9bf0347a42565f70c38ab84cbd42b4cf206eaeb6f26da7da6af4c25865",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/845a6910a60a652dd7d171ee026ee8a8887a2459.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `backdropClass: this._defaults?.backdropClass,`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern patch supplies a transparent default for the configured backdrop class. The historical trigger opens its flexible connected overlay with the retained width, scroll strategy, direction and pane class. It handles outside interaction without adding a backdrop in that config, and tracks pointer ownership on the hidden pane itself.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
+            "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
+            "bytes": 1596
+          }
+        ],
+        "diff_sha256": "02dc02150b22d55817f9cd9e999c38ceb64a3effba214596578d53b183e3482e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch supplies a transparent default for the configured backdrop class. The historical trigger opens its flexible connected overlay with the retained width, scroll strategy, direction and pane class. It handles outside interaction without adding a backdrop in that config, and tracks pointer ownership on the hidden pane itself."
       }
     },
     {
@@ -156993,18 +157104,47 @@
         "src/material/core/tokens/_classes.scss"
       ],
       "diff_sha256": "5733e548711974763d91e1691dcaaf7b0ff059be1b22fc475f2b125d1524af58",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/870433501c9435128f14b40d478803c477fd5a50.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/_classes.scss changes `.mat-rounded-extra-sm {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original renames modern system border, corner, interactive and shadow utility classes and updates their example. The add-on owns the Material 16 core layout mixins, application background and numeric elevation class inventory. Current system utilities are emitted by the Material peer.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "12916156c7468a16407e282a44955fb63f7c3c2d4ca4b74eb66e89b73b24d5a7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original renames modern system border, corner, interactive and shadow utility classes and updates their example. The add-on owns the Material 16 core layout mixins, application background and numeric elevation class inventory. Current system utilities are emitted by the Material peer."
       }
     },
     {
@@ -157820,18 +157960,42 @@
         "src/material/core/datetime/date-adapter.ts"
       ],
       "diff_sha256": "2c35ad77734f30e8b9a0c9378779d2a6ae4a886fc772274438972ea88fa23a3a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/24932b6e23a3f1ebb6759e228bdcdda9ef77de73.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/datetime/date-adapter.ts changes `factory: MAT_DATE_LOCALE_FACTORY,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern DateAdapter inlines its LOCALE_ID factory and removes the old named factory from its API baseline. The add-on deliberately retains MAT_LEGACY_DATE_LOCALE_FACTORY as an independently owned named compatibility export and still re-exports the public peer locale token by identity.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/date-locale.ts",
+            "sha256": "82e40a57157919c44fe1bdc46bbe45758565a8c889fd256c87079ec70d99d837",
+            "bytes": 492
+          }
+        ],
+        "diff_sha256": "853c1d65349739b5ec0e68a767f49c8e536f5cf1dc229ae9b789e2576086d22f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern DateAdapter inlines its LOCALE_ID factory and removes the old named factory from its API baseline. The add-on deliberately retains MAT_LEGACY_DATE_LOCALE_FACTORY as an independently owned named compatibility export and still re-exports the public peer locale token by identity."
       }
     },
     {
@@ -159499,18 +159663,47 @@
         "src/material/select/select.ts"
       ],
       "diff_sha256": "8cdf3c1244afb54d49c55b8b037b0155d9ae6e3d8d528899a1dad859c01756ff",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6fba2049c36b86659a1713baf965da8651b6aae4.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-motion-and-core-style-source-v1.json",
+      "batch_id": "main-current-overlay-motion-and-core-style-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/select/select.scss changes `.mat-select-open & {`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern Select patch toggles a host class and rotates its indicator when the panel opens. The legacy arrow remains a CSS border triangle. Its wrapper translates for the historical form field appearances and transition policy. Preserve the arrow direction and the consumer-facing legacy class structure.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+            "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+            "bytes": 6064
+          }
+        ],
+        "diff_sha256": "91d12045248e2b26205577e488ce4aa5fbd07060b0e650e279212720ae5261c6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Select patch toggles a host class and rotates its indicator when the panel opens. The legacy arrow remains a CSS border triangle. Its wrapper translates for the historical form field appearances and transition policy. Preserve the arrow direction and the consumer-facing legacy class structure."
       }
     },
     {

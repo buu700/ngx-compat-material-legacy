@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy overlay motion and core style source scope",
+  "status": "reviewed",
+  "source_checkpoint": "685ddfb1202477a23cb6112709d79da5dcd5f77b",
+  "review_count": 7,
+  "reviews": [
+    {
+      "sha": "845a6910a60a652dd7d171ee026ee8a8887a2459",
+      "subject": "fix(material/autocomplete): default to transparent backdrop (#31647)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern patch supplies a transparent default for the configured backdrop class. The historical trigger opens its flexible connected overlay with the retained width, scroll strategy, direction and pane class. It handles outside interaction without adding a backdrop in that config, and tracks pointer ownership on the hidden pane itself.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "02dc02150b22d55817f9cd9e999c38ceb64a3effba214596578d53b183e3482e",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete-trigger.ts b/src/material/autocomplete/autocomplete-trigger.ts\nindex 7ddf9fc79ef4de8fde7e305bb87ed7fd8e4d0996..942637ca6c4ec53e8011e563d76d81c837637b69 100644\n--- a/src/material/autocomplete/autocomplete-trigger.ts\n+++ b/src/material/autocomplete/autocomplete-trigger.ts\n@@ -912,7 +912,7 @@ export class MatAutocompleteTrigger\n       width: this._getPanelWidth(),\n       direction: this._dir ?? undefined,\n       hasBackdrop: this._defaults?.hasBackdrop,\n-      backdropClass: this._defaults?.backdropClass,\n+      backdropClass: this._defaults?.backdropClass || 'cdk-overlay-transparent-backdrop',\n       panelClass: this._overlayPanelClass,\n       disableAnimations: this._animationsDisabled,\n     });\n",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete-trigger.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
+            "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
+            "bytes": 1596
+          }
+        ],
+        "diff_sha256": "02dc02150b22d55817f9cd9e999c38ceb64a3effba214596578d53b183e3482e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch supplies a transparent default for the configured backdrop class. The historical trigger opens its flexible connected overlay with the retained width, scroll strategy, direction and pane class. It handles outside interaction without adding a backdrop in that config, and tracks pointer ownership on the hidden pane itself."
+      },
+      "previous_ledger_entry": {
+        "sha": "845a6910a60a652dd7d171ee026ee8a8887a2459",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/autocomplete): default to transparent backdrop (#31647)",
+        "files": [
+          "src/material/autocomplete/autocomplete-trigger.ts"
+        ],
+        "diff_sha256": "2cd04f9bf0347a42565f70c38ab84cbd42b4cf206eaeb6f26da7da6af4c25865",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/845a6910a60a652dd7d171ee026ee8a8887a2459.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `backdropClass: this._defaults?.backdropClass,`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "6fba2049c36b86659a1713baf965da8651b6aae4",
+      "subject": "fix(material/select): rotate arrow while open (#31936)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Select patch toggles a host class and rotates its indicator when the panel opens. The legacy arrow remains a CSS border triangle. Its wrapper translates for the historical form field appearances and transition policy. Preserve the arrow direction and the consumer-facing legacy class structure.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "91d12045248e2b26205577e488ce4aa5fbd07060b0e650e279212720ae5261c6",
+      "diff": "diff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex dcab8aa62662f7ed830ad9c4f658970ad1c5444c..960356863fc3faa4ae7983438985f4f94bb07112 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -120,6 +120,14 @@ div.mat-mdc-select-panel {\n     color: token-utils.slot(select-disabled-arrow-color, $fallbacks);\n   }\n \n+  .mat-select-open & {\n+    transform: rotate(180deg);\n+  }\n+\n+  .mat-form-field-animations-enabled & {\n+    transition: transform variables.$swift-linear-duration variables.$swift-linear-timing-function;\n+  }\n+\n   svg {\n     fill: currentColor;\n     position: absolute;\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex 1252711bb9d6e47d026db568d73fc72e03218ceb..b05f7f8b6e3a296bb361dc642c845fabf2dc7679 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -177,6 +177,7 @@ export class MatSelectChange<T = any> {\n     '[class.mat-mdc-select-required]': 'required',\n     '[class.mat-mdc-select-empty]': 'empty',\n     '[class.mat-mdc-select-multiple]': 'multiple',\n+    '[class.mat-select-open]': 'panelOpen',\n     '(keydown)': '_handleKeydown($event)',\n     '(focus)': '_onFocus()',\n     '(blur)': '_onBlur()',\n",
+      "complete_original_paths": [
+        "src/material/select/select.scss",
+        "src/material/select/select.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+            "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+            "bytes": 6064
+          }
+        ],
+        "diff_sha256": "91d12045248e2b26205577e488ce4aa5fbd07060b0e650e279212720ae5261c6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Select patch toggles a host class and rotates its indicator when the panel opens. The legacy arrow remains a CSS border triangle. Its wrapper translates for the historical form field appearances and transition policy. Preserve the arrow direction and the consumer-facing legacy class structure."
+      },
+      "previous_ledger_entry": {
+        "sha": "6fba2049c36b86659a1713baf965da8651b6aae4",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/select): rotate arrow while open (#31936)",
+        "files": [
+          "src/material/select/select.scss",
+          "src/material/select/select.ts"
+        ],
+        "diff_sha256": "8cdf3c1244afb54d49c55b8b037b0155d9ae6e3d8d528899a1dad859c01756ff",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6fba2049c36b86659a1713baf965da8651b6aae4.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/select/select.scss changes `.mat-select-open & {`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "24932b6e23a3f1ebb6759e228bdcdda9ef77de73",
+      "subject": "fix(material/core): remove deprecated factory functions",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern DateAdapter inlines its LOCALE_ID factory and removes the old named factory from its API baseline. The add-on deliberately retains MAT_LEGACY_DATE_LOCALE_FACTORY as an independently owned named compatibility export and still re-exports the public peer locale token by identity.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "853c1d65349739b5ec0e68a767f49c8e536f5cf1dc229ae9b789e2576086d22f",
+      "diff": "diff --git a/goldens/material/core/index.api.md b/goldens/material/core/index.api.md\nindex cc5512058715eeb7ddbf99e25619837f5fc2f784..eb428010e16e30ac75e2950b3daefc9ea03b2449 100644\n--- a/goldens/material/core/index.api.md\n+++ b/goldens/material/core/index.api.md\n@@ -154,9 +154,6 @@ export const MAT_DATE_FORMATS: InjectionToken<MatDateFormats>;\n // @public\n export const MAT_DATE_LOCALE: InjectionToken<{}>;\n \n-// @public @deprecated\n-export function MAT_DATE_LOCALE_FACTORY(): {};\n-\n // @public (undocumented)\n export const MAT_NATIVE_DATE_FORMATS: MatDateFormats;\n \ndiff --git a/src/material/core/datetime/date-adapter.ts b/src/material/core/datetime/date-adapter.ts\nindex fd995894afbd31f5015624a758d20e292bae6c38..de4837c62083964c43dde78bfe4c0b3892ee5a94 100644\n--- a/src/material/core/datetime/date-adapter.ts\n+++ b/src/material/core/datetime/date-adapter.ts\n@@ -12,18 +12,9 @@ import {Observable, Subject} from 'rxjs';\n /** InjectionToken for datepicker that can be used to override default locale code. */\n export const MAT_DATE_LOCALE = new InjectionToken<{}>('MAT_DATE_LOCALE', {\n   providedIn: 'root',\n-  factory: MAT_DATE_LOCALE_FACTORY,\n+  factory: () => inject(LOCALE_ID),\n });\n \n-/**\n- * @docs-private\n- * @deprecated No longer used, will be removed.\n- * @breaking-change 21.0.0\n- */\n-export function MAT_DATE_LOCALE_FACTORY(): {} {\n-  return inject(LOCALE_ID);\n-}\n-\n const NOT_IMPLEMENTED = 'Method not implemented';\n \n /** Adapts type `D` to be usable as a date by cdk-based components that work with dates. */\n",
+      "complete_original_paths": [
+        "goldens/material/core/index.api.md",
+        "src/material/core/datetime/date-adapter.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/date-locale.ts",
+            "sha256": "82e40a57157919c44fe1bdc46bbe45758565a8c889fd256c87079ec70d99d837",
+            "bytes": 492
+          }
+        ],
+        "diff_sha256": "853c1d65349739b5ec0e68a767f49c8e536f5cf1dc229ae9b789e2576086d22f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern DateAdapter inlines its LOCALE_ID factory and removes the old named factory from its API baseline. The add-on deliberately retains MAT_LEGACY_DATE_LOCALE_FACTORY as an independently owned named compatibility export and still re-exports the public peer locale token by identity."
+      },
+      "previous_ledger_entry": {
+        "sha": "24932b6e23a3f1ebb6759e228bdcdda9ef77de73",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): remove deprecated factory functions",
+        "files": [
+          "goldens/material/core/index.api.md",
+          "src/material/core/datetime/date-adapter.ts"
+        ],
+        "diff_sha256": "2c35ad77734f30e8b9a0c9378779d2a6ae4a886fc772274438972ea88fa23a3a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/24932b6e23a3f1ebb6759e228bdcdda9ef77de73.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/datetime/date-adapter.ts changes `factory: MAT_DATE_LOCALE_FACTORY,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "870433501c9435128f14b40d478803c477fd5a50",
+      "subject": "fix(material/core): rename some utility classes (#31795)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original renames modern system border, corner, interactive and shadow utility classes and updates their example. The add-on owns the Material 16 core layout mixins, application background and numeric elevation class inventory. Current system utilities are emitted by the Material peer.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "12916156c7468a16407e282a44955fb63f7c3c2d4ca4b74eb66e89b73b24d5a7",
+      "diff": "diff --git a/src/dev-app/system-classes-demo/system-classes-demo.html b/src/dev-app/system-classes-demo/system-classes-demo.html\nindex d5522c32c325c52a26d18128e4f9c06e7877527c..02e2965060545e6c9c82ead40ebe4b2170ba7848 100644\n--- a/src/dev-app/system-classes-demo/system-classes-demo.html\n+++ b/src/dev-app/system-classes-demo/system-classes-demo.html\n@@ -68,26 +68,26 @@\n <section>\n   <h2>Elevation</h2>\n   <div class=\"demo-grid\">\n-    <div class=\"mat-shadow-level-1 demo-box mat-bg-surface\">mat-shadow-level-1</div>\n-    <div class=\"mat-shadow-level-2 demo-box mat-bg-surface\">mat-shadow-level-2</div>\n-    <div class=\"mat-shadow-level-3 demo-box mat-bg-surface\">mat-shadow-level-3</div>\n-    <div class=\"mat-shadow-level-4 demo-box mat-bg-surface\">mat-shadow-level-4</div>\n-    <div class=\"mat-shadow-level-5 demo-box mat-bg-surface\">mat-shadow-level-5</div>\n+    <div class=\"mat-shadow-1 demo-box mat-bg-surface\">mat-shadow-1</div>\n+    <div class=\"mat-shadow-2 demo-box mat-bg-surface\">mat-shadow-2</div>\n+    <div class=\"mat-shadow-3 demo-box mat-bg-surface\">mat-shadow-3</div>\n+    <div class=\"mat-shadow-4 demo-box mat-bg-surface\">mat-shadow-4</div>\n+    <div class=\"mat-shadow-5 demo-box mat-bg-surface\">mat-shadow-5</div>\n   </div>\n </section>\n \n <section>\n   <h2>Outline</h2>\n   <div class=\"demo-grid\">\n-    <div class=\"mat-outline demo-box\">mat-outline</div>\n-    <div class=\"mat-outline-variant demo-box\">mat-outline-variant</div>\n+    <div class=\"mat-border demo-box\">mat-border</div>\n+    <div class=\"mat-border-subtle demo-box\">mat-border-subtle</div>\n   </div>\n </section>\n \n <section>\n   <h2>Stateful</h2>\n   <div class=\"demo-grid\">\n-    <div class=\"mat-stateful demo-box\">mat-stateful</div>\n-    <div class=\"mat-stateful-primary demo-box\">mat-stateful-primary</div>\n+    <div class=\"mat-interactive demo-box\">mat-interactive</div>\n+    <div class=\"mat-interactive-primary demo-box\">mat-interactive-primary</div>\n   </div>\n </section>\ndiff --git a/src/material/core/tokens/_classes.scss b/src/material/core/tokens/_classes.scss\nindex 8cadde8d5b2617e34f371c5cab8c8e51ac6da45c..2097919edb5644c7c547dcd9f3efda9033b9d39f 100644\n--- a/src/material/core/tokens/_classes.scss\n+++ b/src/material/core/tokens/_classes.scss\n@@ -1,9 +1,10 @@\n // Utility classes that can be used to style elements with the most commonly used system tokens in\n-// Material Design. Includes color, typography, elevation, and shape.\n+// Material Design. Includes color, typography, elevation, state, and shape.\n @mixin system-classes() {\n \n   // ***********************************************************************************************\n-  // Background\n+  // Background - Apply background color and a contrastful corresponding text color\n+  // See https://m3.material.io/styles/color/roles for guidance.\n   // ***********************************************************************************************\n \n   // Styles an element with a primary color background and applies an accessible contrasting\n@@ -135,7 +136,7 @@\n \n \n   // ***********************************************************************************************\n-  // Text\n+  // Text - Apply colors to text\n   // ***********************************************************************************************\n \n   // Styles the text of an element with the primary color. Use for text that needs to stand out.\n@@ -164,7 +165,8 @@\n \n \n   // ***********************************************************************************************\n-  // Font\n+  // Font - Apply typography styles\n+  // See https://m3.material.io/styles/typography/applying-type for guidance.\n   // ***********************************************************************************************\n \n   // Sets the font to the body small typeface. Use for small body text, such as captions. In Angular\n@@ -255,50 +257,51 @@\n \n \n   // ***********************************************************************************************\n-  // Corner\n+  // Corner - Apply varying amounts of a border radius\n+  // See https://m3.material.io/styles/shape/corner-radius-scale for guidance.\n   // ***********************************************************************************************\n \n   // Sets the border radius to extra small. Use for components that need a small amount of rounding,\n   // such as a chip. In Angular Material, this is used for the shape of a snackbar and a tooltip.\n-  .mat-rounded-extra-sm {\n+  .mat-corner-extra-sm {\n     border-radius: var(--mat-sys-corner-extra-small);\n   }\n \n   // Sets the border radius to small. Use for components that need a small amount of rounding, such\n   // as a text field.\n-  .mat-rounded-sm {\n+  .mat-corner-sm {\n     border-radius: var(--mat-sys-corner-small);\n   }\n \n   // Sets the border radius to medium. Use for components that need a medium amount of rounding,\n   // such as a button. In Angular Material, this is used for the shape of a card.\n-  .mat-rounded-md {\n+  .mat-corner-md {\n     border-radius: var(--mat-sys-corner-medium);\n   }\n \n   // Sets the border radius to large. Use for components that need a large amount of rounding, such\n   // as a card. In Angular Material, this is used for the shape of a floating action button and a\n   // datepicker.\n-  .mat-rounded-lg {\n+  .mat-corner-lg {\n     border-radius: var(--mat-sys-corner-large);\n   }\n \n   // Sets the border radius to extra large. Use for components that need a large amount of\n   // rounding. In Angular Material, this is used for the shape of a button toggle and the shape of\n   // a dialog.\n-  .mat-rounded-xl {\n+  .mat-corner-xl {\n     border-radius: var(--mat-sys-corner-extra-large);\n   }\n \n   // Sets the border radius to full. Use for components that are circular, such as a user avatar.\n   // In Angular Material, this is used for the shape of a badge and the shape of a button.\n-  .mat-rounded-full {\n+  .mat-corner-full {\n     border-radius: var(--mat-sys-corner-full);\n   }\n \n \n   // ***********************************************************************************************\n-  // Border\n+  // Border - Applies a 1px solid border\n   // ***********************************************************************************************\n \n   // Adds an outline to an element. Use for components that need a visible boundary. In Angular\n@@ -316,12 +319,12 @@\n \n \n   // ***********************************************************************************************\n-  // State\n+  // Interactive - Adds interaction colors for hover, active, and focus\n   // ***********************************************************************************************\n \n   // Adds hover, focus, and active states to an element by applying varying shades of the surface\n   // color. Use for interactive components that are not based on a primary color.\n-  .mat-stateful {\n+  .mat-interactive {\n     &:hover {\n       background: color-mix(\n         in srgb,\n@@ -349,7 +352,7 @@\n \n   // Adds hover, focus, and active states to an element by applying varying shades of the primary\n   // color. Use for interactive components that are not based on a primary color.\n-  .mat-stateful-primary {\n+  .mat-interactive-primary {\n     &:hover {\n       background: color-mix(\n         in srgb,\n@@ -377,7 +380,8 @@\n \n \n   // ***********************************************************************************************\n-  // Elevation\n+  // Shadow - Applies elevation levels through box-shadow\n+  // See https://m3.material.io/styles/elevation/applying-elevation for guidance.\n   // ***********************************************************************************************\n \n   // Use to slightly raise the appearance of a surface. In Angular Material, this is used for the\n",
+      "complete_original_paths": [
+        "src/dev-app/system-classes-demo/system-classes-demo.html",
+        "src/material/core/tokens/_classes.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "12916156c7468a16407e282a44955fb63f7c3c2d4ca4b74eb66e89b73b24d5a7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original renames modern system border, corner, interactive and shadow utility classes and updates their example. The add-on owns the Material 16 core layout mixins, application background and numeric elevation class inventory. Current system utilities are emitted by the Material peer."
+      },
+      "previous_ledger_entry": {
+        "sha": "870433501c9435128f14b40d478803c477fd5a50",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): rename some utility classes (#31795)",
+        "files": [
+          "src/dev-app/system-classes-demo/system-classes-demo.html",
+          "src/material/core/tokens/_classes.scss"
+        ],
+        "diff_sha256": "5733e548711974763d91e1691dcaaf7b0ff059be1b22fc475f2b125d1524af58",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/870433501c9435128f14b40d478803c477fd5a50.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/tokens/_classes.scss changes `.mat-rounded-extra-sm {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "9507900574159279e15e4c00cbec20826f42fadd",
+      "subject": "fix(material/progress-bar): slow down animations instead of fully stopping them",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern progress bar separates DI-disabled and reduced motion, doubles buffering and indeterminate animation durations for reduced motion, and keeps DI-disabled motion suppressed. The legacy adapter maps the historical mode and accessibility decision into its no-op host class. It keeps the finite SVG, static reduced-motion presentation and legacy event handling.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "fe838fa056a90e3c0218279c5b16334119631bdbc06056ace6c6f67f97e3fd8c",
+      "diff": "diff --git a/src/material/progress-bar/progress-bar.scss b/src/material/progress-bar/progress-bar.scss\nindex 228019f64469ab2a5a5544732f5661ce2d6f78db..235cb73664da3d928246de667ac26071208bc36f 100644\n--- a/src/material/progress-bar/progress-bar.scss\n+++ b/src/material/progress-bar/progress-bar.scss\n@@ -6,6 +6,8 @@\n $fallbacks: m3-progress-bar.get-tokens();\n \n .mat-mdc-progress-bar {\n+  --mat-progress-bar-animation-multiplier: 1;\n+\n   // Explicitly set to `block` since the browser defaults custom elements to `inline`.\n   display: block;\n \n@@ -35,6 +37,12 @@ $fallbacks: m3-progress-bar.get-tokens();\n   }\n }\n \n+// Slow down the animation by 100% when the user configured their OS to reduce\n+// motion since some animations like the indeterminate one can be quite dynamic.\n+.mat-progress-bar-reduced-motion {\n+  --mat-progress-bar-animation-multiplier: 2;\n+}\n+\n .mdc-linear-progress {\n   position: relative;\n   width: 100%;\n@@ -105,7 +113,8 @@ $fallbacks: m3-progress-bar.get-tokens();\n   background-repeat: repeat-x;\n   flex: auto;\n   transform: rotate(180deg);\n-  animation: mdc-linear-progress-buffering 250ms infinite linear;\n+  animation: mdc-linear-progress-buffering\n+    calc(250ms * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n   background-color: token-utils.slot(progress-bar-track-color, $fallbacks);\n \n   @include cdk.high-contrast {\n@@ -113,7 +122,8 @@ $fallbacks: m3-progress-bar.get-tokens();\n   }\n \n   [dir='rtl'] & {\n-    animation: mdc-linear-progress-buffering-reverse 250ms infinite linear;\n+    animation: mdc-linear-progress-buffering-reverse\n+      calc(250ms * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n     transform: rotate(0);\n   }\n }\n@@ -132,12 +142,14 @@ $fallbacks: m3-progress-bar.get-tokens();\n   }\n \n   .mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready & {\n-    animation: mdc-linear-progress-primary-indeterminate-translate 2s infinite linear;\n+    animation: mdc-linear-progress-primary-indeterminate-translate\n+      calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n   }\n \n   .mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready & {\n     > .mdc-linear-progress__bar-inner {\n-      animation: mdc-linear-progress-primary-indeterminate-scale 2s infinite linear;\n+      animation: mdc-linear-progress-primary-indeterminate-scale\n+        calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n     }\n   }\n \n@@ -160,12 +172,14 @@ $fallbacks: m3-progress-bar.get-tokens();\n   }\n \n   .mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready & {\n-    animation: mdc-linear-progress-secondary-indeterminate-translate 2s infinite linear;\n+    animation: mdc-linear-progress-secondary-indeterminate-translate\n+      calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n   }\n \n   .mdc-linear-progress--indeterminate.mdc-linear-progress--animation-ready & {\n     > .mdc-linear-progress__bar-inner {\n-      animation: mdc-linear-progress-secondary-indeterminate-scale 2s infinite linear;\n+      animation: mdc-linear-progress-secondary-indeterminate-scale\n+        calc(2s * var(--mat-progress-bar-animation-multiplier)) infinite linear;\n     }\n   }\n \ndiff --git a/src/material/progress-bar/progress-bar.ts b/src/material/progress-bar/progress-bar.ts\nindex 5c94e128205c73fd7fa1e3a01d31ecf591bdeba3..190eeac642ff745420dc0ae86981b976f312b2f1 100644\n--- a/src/material/progress-bar/progress-bar.ts\n+++ b/src/material/progress-bar/progress-bar.ts\n@@ -25,7 +25,7 @@ import {\n   DOCUMENT,\n } from '@angular/core';\n \n-import {_animationsDisabled, ThemePalette} from '../core';\n+import {_getAnimationsState, ThemePalette} from '../core';\n \n /** Last animation end data. */\n export interface ProgressAnimationEnd {\n@@ -121,10 +121,18 @@ export class MatProgressBar implements AfterViewInit, OnDestroy {\n   constructor(...args: unknown[]);\n \n   constructor() {\n+    const animationsState = _getAnimationsState();\n+\n     const defaults = inject<MatProgressBarDefaultOptions>(MAT_PROGRESS_BAR_DEFAULT_OPTIONS, {\n       optional: true,\n     });\n \n+    this._isNoopAnimation = animationsState === 'di-disabled';\n+\n+    if (animationsState === 'reduced-motion') {\n+      this._elementRef.nativeElement.classList.add('mat-progress-bar-reduced-motion');\n+    }\n+\n     if (defaults) {\n       if (defaults.color) {\n         this.color = this._defaultColor = defaults.color;\n@@ -135,7 +143,7 @@ export class MatProgressBar implements AfterViewInit, OnDestroy {\n   }\n \n   /** Flag that indicates whether NoopAnimations mode is set to true. */\n-  _isNoopAnimation = _animationsDisabled();\n+  _isNoopAnimation: boolean;\n \n   // TODO: should be typed as `ThemePalette` but internal apps pass in arbitrary strings.\n   /**\n",
+      "complete_original_paths": [
+        "src/material/progress-bar/progress-bar.scss",
+        "src/material/progress-bar/progress-bar.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.ts",
+            "sha256": "3afb3707feec6143378e060d1e2b9501d7d0512984919d1f237702340ca4a6b7",
+            "bytes": 7735
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-bar/progress-bar.scss",
+            "sha256": "9072277ad7c923e98433ee109a83eb412bd85571dda1dd90c3be5db0f6d5d6b6",
+            "bytes": 9704
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          }
+        ],
+        "diff_sha256": "fe838fa056a90e3c0218279c5b16334119631bdbc06056ace6c6f67f97e3fd8c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern progress bar separates DI-disabled and reduced motion, doubles buffering and indeterminate animation durations for reduced motion, and keeps DI-disabled motion suppressed. The legacy adapter maps the historical mode and accessibility decision into its no-op host class. It keeps the finite SVG, static reduced-motion presentation and legacy event handling."
+      },
+      "previous_ledger_entry": {
+        "sha": "9507900574159279e15e4c00cbec20826f42fadd",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/progress-bar): slow down animations instead of fully stopping them",
+        "files": [
+          "src/material/progress-bar/progress-bar.scss",
+          "src/material/progress-bar/progress-bar.ts"
+        ],
+        "diff_sha256": "1403c7377f9a7a842452a65af6b4e37a5b58a87182f76bafe7c41edbd6325b2a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9507900574159279e15e4c00cbec20826f42fadd.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/progress-bar/progress-bar.scss changes `--mat-progress-bar-animation-multiplier: 1;`. That line is not in the legacy sources. @angular/material/progress-bar is exercised by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/progress-bar imported by projects/ngx-material-legacy/legacy-progress-bar/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "062c5eb9d3521b25f3e519e7fe160c3a949b73c2",
+      "subject": "fix(material/progress-spinner): slow down animations instead of fully stopping them",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern spinner uses a reduced-motion host class and a 1.25 duration multiplier for circular rotation and arcs. The legacy spinner retains its historical SVG and its no-op class, with the explicitly supplied forceAnimations option still governing whether suppression applies. Preserve this constructor and motion policy.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "1638b6e2bd4b55055469f738a18760a04e3e695c3d4fdf4f073152f70dc9e8cc",
+      "diff": "diff --git a/src/material/progress-spinner/progress-spinner.scss b/src/material/progress-spinner/progress-spinner.scss\nindex b0992804873f65c4cc34625b7ff385669ea78a13..e27428fdf46d5108677ded9d4560629c7945f7c6 100644\n--- a/src/material/progress-spinner/progress-spinner.scss\n+++ b/src/material/progress-spinner/progress-spinner.scss\n@@ -5,6 +5,8 @@\n $fallbacks: m3-progress-spinner.get-tokens();\n \n .mat-mdc-progress-spinner {\n+  --mat-progress-spinner-animation-multiplier: 1;\n+\n   // Explicitly set to `block` since the browser defaults custom elements to `inline`.\n   display: block;\n \n@@ -54,6 +56,11 @@ $fallbacks: m3-progress-spinner.get-tokens();\n   }\n }\n \n+// Slow down the animation by 25% when the user configured their OS to reduce motion.\n+.mat-progress-spinner-reduced-motion {\n+  --mat-progress-spinner-animation-multiplier: 1.25;\n+}\n+\n .mdc-circular-progress__determinate-container,\n .mdc-circular-progress__indeterminate-circle-graphic,\n .mdc-circular-progress__indeterminate-container,\n@@ -79,7 +86,8 @@ $fallbacks: m3-progress-spinner.get-tokens();\n \n   .mdc-circular-progress--indeterminate & {\n     opacity: 1;\n-    animation: mdc-circular-progress-container-rotate 1568.2352941176ms linear infinite;\n+    animation: mdc-circular-progress-container-rotate\n+      calc(1568.2352941176ms * var(--mat-progress-spinner-animation-multiplier)) linear infinite;\n   }\n }\n \n@@ -127,11 +135,15 @@ $fallbacks: m3-progress-spinner.get-tokens();\n   }\n \n   .mdc-circular-progress--indeterminate .mdc-circular-progress__circle-left & {\n-    animation: mdc-circular-progress-left-spin 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both;\n+    animation: mdc-circular-progress-left-spin\n+      calc(1333ms * var(--mat-progress-spinner-animation-multiplier))\n+      cubic-bezier(0.4, 0, 0.2, 1) infinite both;\n   }\n \n   .mdc-circular-progress--indeterminate .mdc-circular-progress__circle-right & {\n-    animation: mdc-circular-progress-right-spin 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both;\n+    animation: mdc-circular-progress-right-spin\n+      calc(1333ms * var(--mat-progress-spinner-animation-multiplier))\n+      cubic-bezier(0.4, 0, 0.2, 1) infinite both;\n   }\n }\n \n@@ -145,7 +157,8 @@ $fallbacks: m3-progress-spinner.get-tokens();\n \n .mdc-circular-progress__spinner-layer {\n   .mdc-circular-progress--indeterminate & {\n-    animation: mdc-circular-progress-spinner-layer-rotate 5332ms cubic-bezier(0.4, 0, 0.2, 1)\n+    animation: mdc-circular-progress-spinner-layer-rotate\n+      calc(5332ms * var(--mat-progress-spinner-animation-multiplier)) cubic-bezier(0.4, 0, 0.2, 1)\n       infinite both;\n   }\n }\ndiff --git a/src/material/progress-spinner/progress-spinner.ts b/src/material/progress-spinner/progress-spinner.ts\nindex d24223ead811e10a03dc3a19eaffdb894e3d2221..ecec729e465a664a797bd7d410415d0709688266 100644\n--- a/src/material/progress-spinner/progress-spinner.ts\n+++ b/src/material/progress-spinner/progress-spinner.ts\n@@ -17,7 +17,7 @@ import {\n   numberAttribute,\n   inject,\n } from '@angular/core';\n-import {_animationsDisabled, ThemePalette} from '../core';\n+import {_getAnimationsState, ThemePalette} from '../core';\n import {NgTemplateOutlet} from '@angular/common';\n \n /** Possible mode for a progress spinner. */\n@@ -128,12 +128,16 @@ export class MatProgressSpinner {\n \n   constructor() {\n     const defaults = inject<MatProgressSpinnerDefaultOptions>(MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS);\n+    const animationsState = _getAnimationsState();\n+    const element = this._elementRef.nativeElement;\n \n-    this._noopAnimations = _animationsDisabled() && !!defaults && !defaults._forceAnimations;\n-    this.mode =\n-      this._elementRef.nativeElement.nodeName.toLowerCase() === 'mat-spinner'\n-        ? 'indeterminate'\n-        : 'determinate';\n+    this._noopAnimations =\n+      animationsState === 'di-disabled' && !!defaults && !defaults._forceAnimations;\n+    this.mode = element.nodeName.toLowerCase() === 'mat-spinner' ? 'indeterminate' : 'determinate';\n+\n+    if (!this._noopAnimations && animationsState === 'reduced-motion') {\n+      element.classList.add('mat-progress-spinner-reduced-motion');\n+    }\n \n     if (defaults) {\n       if (defaults.color) {\n",
+      "complete_original_paths": [
+        "src/material/progress-spinner/progress-spinner.scss",
+        "src/material/progress-spinner/progress-spinner.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.ts",
+            "sha256": "2b9b0ef22f95d54e1d4f4b1baf8cffe626f7552b40025935cb448006cb790275",
+            "bytes": 12896
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-progress-spinner/progress-spinner.scss",
+            "sha256": "c49e724b39ca30c472b418b644cd4c9da6893c74a0b0fa45518555b4672142f3",
+            "bytes": 3867
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/legacy-animations.ts",
+            "sha256": "97a730e6ecbc37b34e526cd202162049b4c2639a8f7c0dc4f3250d028f7e7b8b",
+            "bytes": 3909
+          }
+        ],
+        "diff_sha256": "1638b6e2bd4b55055469f738a18760a04e3e695c3d4fdf4f073152f70dc9e8cc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern spinner uses a reduced-motion host class and a 1.25 duration multiplier for circular rotation and arcs. The legacy spinner retains its historical SVG and its no-op class, with the explicitly supplied forceAnimations option still governing whether suppression applies. Preserve this constructor and motion policy."
+      },
+      "previous_ledger_entry": {
+        "sha": "062c5eb9d3521b25f3e519e7fe160c3a949b73c2",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/progress-spinner): slow down animations instead of fully stopping them",
+        "files": [
+          "src/material/progress-spinner/progress-spinner.scss",
+          "src/material/progress-spinner/progress-spinner.ts"
+        ],
+        "diff_sha256": "7ec879b5831fd84e5ac2675b7ae3a986b0b1192d82d70f74cc38596871343e02",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/062c5eb9d3521b25f3e519e7fe160c3a949b73c2.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/progress-spinner/progress-spinner.scss changes `--mat-progress-spinner-animation-multiplier: 1;`. That line is not in the legacy sources. @angular/material/progress-spinner is exercised by projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/progress-spinner imported by projects/ngx-material-legacy/legacy-progress-spinner/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "471d3237e247a2cac939624adf4ef757bcaf214d",
+      "subject": "fix(material/radio): rendering artifacts at some zoom levels (#31612)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The modern Radio patch introduces a filled inner circle with background-color transitions and a forced-colors override, and adds the Sass build dependency. The owned radio already paints an animated background inside a separate outer border. It hides the tiny unchecked transform with opacity and gives the checked circle a border fallback in forced colors.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "3c1d6f286a338cb0928f2e4a1f36adaf61c952ce516fb364da6a7cf0bcf25c71",
+      "diff": "diff --git a/src/material/radio/BUILD.bazel b/src/material/radio/BUILD.bazel\nindex 63b3aa9b60dc5d0faf9c52b29fa1dddaef4ea87d..a56d47629d139d88c2cfe1e6e13277ffe72378c5 100644\n--- a/src/material/radio/BUILD.bazel\n+++ b/src/material/radio/BUILD.bazel\n@@ -56,6 +56,7 @@ sass_library(\n     srcs = [\"_radio-common.scss\"],\n     deps = [\n         \":m2\",\n+        \"//src/cdk:sass_lib\",\n         \"//src/material/core/tokens:token_utils\",\n     ],\n )\ndiff --git a/src/material/radio/_radio-common.scss b/src/material/radio/_radio-common.scss\nindex b96ef04c50933f7f9a497461279bd1930e4b0bbc..517a2f3cc734227b216b477b06186b2e818e846c 100644\n--- a/src/material/radio/_radio-common.scss\n+++ b/src/material/radio/_radio-common.scss\n@@ -1,3 +1,4 @@\n+@use '@angular/cdk';\n @use './m3-radio';\n @use '../core/tokens/token-utils';\n \n@@ -47,9 +48,14 @@ $fallbacks: m3-radio.get-tokens();\n       }\n \n       &:hover > .mdc-radio__native-control:enabled:checked + .mdc-radio__background {\n-        > .mdc-radio__outer-circle,\n+        $token: 'radio-selected-hover-icon-color';\n+\n+        > .mdc-radio__outer-circle {\n+          border-color: token-utils.slot($token, $fallbacks);\n+        }\n+\n         > .mdc-radio__inner-circle {\n-          border-color: token-utils.slot(radio-selected-hover-icon-color, $fallbacks);\n+          background-color: token-utils.slot($token, $fallbacks, currentColor);\n         }\n       }\n \n@@ -60,9 +66,14 @@ $fallbacks: m3-radio.get-tokens();\n       }\n \n       &:active > .mdc-radio__native-control:enabled:checked + .mdc-radio__background {\n-        > .mdc-radio__outer-circle,\n+        $token: 'radio-selected-pressed-icon-color';\n+\n+        > .mdc-radio__outer-circle {\n+          border-color: token-utils.slot($token, $fallbacks);\n+        }\n+\n         > .mdc-radio__inner-circle {\n-          border-color: token-utils.slot(radio-selected-pressed-icon-color, $fallbacks);\n+          background-color: token-utils.slot($token, $fallbacks, currentColor);\n         }\n       }\n     }\n@@ -113,11 +124,16 @@ $fallbacks: m3-radio.get-tokens();\n     box-sizing: border-box;\n     width: 100%;\n     height: 100%;\n-    transform: scale(0, 0);\n-    border-width: 10px;\n-    border-style: solid;\n+    transform: scale(0);\n     border-radius: 50%;\n-    transition: _exit-transition(transform), _exit-transition(border-color);\n+    transition: _exit-transition(transform), _exit-transition(background-color);\n+\n+    @include cdk.high-contrast {\n+      // Override the color, because solid colors don't show up by default in\n+      // high contrast mode. We need !important here, because the various state\n+      // selectors are really specific and duplicating them will be brittle.\n+      background-color: CanvasText !important;\n+    }\n   }\n \n   .mdc-radio__native-control {\n@@ -142,7 +158,7 @@ $fallbacks: m3-radio.get-tokens();\n         }\n \n         > .mdc-radio__inner-circle {\n-          transition: _enter-transition(transform), _enter-transition(border-color);\n+          transition: _enter-transition(transform), _enter-transition(background-color);\n         }\n       }\n     }\n@@ -162,12 +178,18 @@ $fallbacks: m3-radio.get-tokens();\n       }\n \n       + .mdc-radio__background {\n+        $color-token: 'radio-disabled-selected-icon-color';\n+        $opacity-token: token-utils.slot(radio-disabled-selected-icon-opacity, $fallbacks);\n         cursor: default;\n \n-        > .mdc-radio__inner-circle,\n         > .mdc-radio__outer-circle {\n-          border-color: token-utils.slot(radio-disabled-selected-icon-color, $fallbacks);\n-          opacity: token-utils.slot(radio-disabled-selected-icon-opacity, $fallbacks);\n+          border-color: token-utils.slot($color-token, $fallbacks);\n+          opacity: $opacity-token;\n+        }\n+\n+        > .mdc-radio__inner-circle {\n+          background-color: token-utils.slot($color-token, $fallbacks, currentColor);\n+          opacity: $opacity-token;\n         }\n       }\n     }\n@@ -178,17 +200,27 @@ $fallbacks: m3-radio.get-tokens();\n       }\n \n       &:checked + .mdc-radio__background {\n-        > .mdc-radio__outer-circle,\n+        $token: 'radio-selected-icon-color';\n+\n+        > .mdc-radio__outer-circle {\n+          border-color: token-utils.slot($token, $fallbacks);\n+        }\n+\n         > .mdc-radio__inner-circle {\n-          border-color: token-utils.slot(radio-selected-icon-color, $fallbacks);\n+          background-color: token-utils.slot($token, $fallbacks, currentColor);\n         }\n       }\n \n       @if ($is-interactive) {\n         &:focus:checked + .mdc-radio__background {\n-          > .mdc-radio__inner-circle,\n+          $token: 'radio-selected-focus-icon-color';\n+\n           > .mdc-radio__outer-circle {\n-            border-color: token-utils.slot(radio-selected-focus-icon-color, $fallbacks);\n+            border-color: token-utils.slot($token, $fallbacks);\n+          }\n+\n+          > .mdc-radio__inner-circle {\n+            background-color: token-utils.slot($token, $fallbacks, currentColor);\n           }\n         }\n       }\n@@ -196,7 +228,7 @@ $fallbacks: m3-radio.get-tokens();\n \n     &:checked + .mdc-radio__background > .mdc-radio__inner-circle {\n       transform: scale(0.5);\n-      transition: _enter-transition(transform), _enter-transition(border-color);\n+      transition: _enter-transition(transform), _enter-transition(background-color);\n     }\n   }\n \n@@ -215,10 +247,17 @@ $fallbacks: m3-radio.get-tokens();\n       &:hover .mdc-radio__native-control:checked + .mdc-radio__background,\n       .mdc-radio__native-control:checked:focus + .mdc-radio__background,\n       .mdc-radio__native-control + .mdc-radio__background {\n-        > .mdc-radio__inner-circle,\n+        $color-token: 'radio-disabled-selected-icon-color';\n+        $opacity-token: token-utils.slot(radio-disabled-selected-icon-opacity, $fallbacks);\n+\n         > .mdc-radio__outer-circle {\n-          border-color: token-utils.slot(radio-disabled-selected-icon-color, $fallbacks);\n-          opacity: token-utils.slot(radio-disabled-selected-icon-opacity, $fallbacks);\n+          border-color: token-utils.slot($color-token, $fallbacks);\n+          opacity: $opacity-token;\n+        }\n+\n+        > .mdc-radio__inner-circle {\n+          background-color: token-utils.slot($color-token, $fallbacks, currentColor);\n+          opacity: $opacity-token;\n         }\n       }\n     }\n",
+      "complete_original_paths": [
+        "src/material/radio/BUILD.bazel",
+        "src/material/radio/_radio-common.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.scss",
+            "sha256": "54e67218650eec5eb13b866d19bdbd9c1067204bea58fb5e4e1cfeb20d4eb718",
+            "bytes": 6022
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/_radio-theme.scss",
+            "sha256": "63c5ba554e0e4c07ba47da69554e9898e4ada8bb2c32b070955531bc963fe969",
+            "bytes": 3414
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          }
+        ],
+        "diff_sha256": "3c1d6f286a338cb0928f2e4a1f36adaf61c952ce516fb364da6a7cf0bcf25c71",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Radio patch introduces a filled inner circle with background-color transitions and a forced-colors override, and adds the Sass build dependency. The owned radio already paints an animated background inside a separate outer border. It hides the tiny unchecked transform with opacity and gives the checked circle a border fallback in forced colors."
+      },
+      "previous_ledger_entry": {
+        "sha": "471d3237e247a2cac939624adf4ef757bcaf214d",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/radio): rendering artifacts at some zoom levels (#31612)",
+        "files": [
+          "src/material/radio/BUILD.bazel",
+          "src/material/radio/_radio-common.scss"
+        ],
+        "diff_sha256": "b57695da0ef72c25a494a6bc035c0e933b3938c56f308640fea226e457ae6831",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/471d3237e247a2cac939624adf4ef757bcaf214d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/_radio-common.scss changes `@use '@angular/cdk';`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
