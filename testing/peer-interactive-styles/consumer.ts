@@ -11,6 +11,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatListModule} from '@angular/material/list';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {MatSortModule} from '@angular/material/sort';
 import {MatLegacyRadioModule} from '@ngx-compat/material-legacy/legacy-radio';
 import {MatLegacySlideToggleModule} from '@ngx-compat/material-legacy/legacy-slide-toggle';
 
@@ -21,7 +22,7 @@ class Capture implements ErrorHandler {
 
 @Component({
   selector: 'lab-root',
-  imports: [MatFormFieldModule, MatInputModule, MatListModule, MatRadioModule, MatSlideToggleModule],
+  imports: [MatFormFieldModule, MatInputModule, MatListModule, MatRadioModule, MatSlideToggleModule, MatSortModule],
   template: `
     <section id="current">
       <mat-radio-button id="current-radio">Named radio</mat-radio-button>
@@ -35,10 +36,18 @@ class Capture implements ErrorHandler {
       <mat-form-field appearance="outline" id="current-field">
         <mat-label>Search phrase</mat-label><input matInput type="search" value="filled">
       </mat-form-field>
+      @for (group of sortGroups; track group) {
+        <section [id]="'sort-' + group" matSort>
+          <button type="button">Before sort header</button>
+          <table><thead><tr><th mat-sort-header="column">Column</th></tr></thead></table>
+        </section>
+      }
     </section>
   `,
 })
-class CurrentProbes {}
+class CurrentProbes {
+  readonly sortGroups = ['plain', 'legacy-strong', 'peer-strong', 'mixed-strong'];
+}
 
 @Component({
   selector: 'legacy-probes',

@@ -95,7 +95,7 @@ try {
   const bundle = readEvidenceMember(consumer, 'dist/app.js');
   assert.equal(build.bundle_sha256,hash(bundle));
   for (const path of [
-    ...['radio','list','slide-toggle'].map(name=>'node_modules/@angular/material/fesm2022/' + name + '.mjs'),
+    ...['radio','list','slide-toggle','sort'].map(name=>'node_modules/@angular/material/fesm2022/' + name + '.mjs'),
     ...['legacy-radio','legacy-slide-toggle'].map(name=>'node_modules/@ngx-compat/material-legacy/fesm2022/ngx-compat-material-legacy-' + name + '.mjs'),
   ]) {
     assert.ok(build.inputs.some(item=>item.path===path), 'The linked fixture did not consume ' + path);

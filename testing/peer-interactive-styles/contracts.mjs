@@ -3,6 +3,11 @@
  * Copyright (c) 2026 Ryan Lester.
  * Use of this source code is governed by the MIT license in LICENSE.
  */
+const keyboardFocused = style => style.focused === true && style.keyboard === true;
+const strongSortFocus = style => keyboardFocused(style) &&
+  style.fallback === 'none' && style.underline === 'none' &&
+  style.outlineDisplay === 'block' && style.outline === '3px solid' && style.margin === '-7px';
+
 const rules = Object.freeze({
   'radio-label-pointer': row => row.current.radioLabel === 'pointer' && row.current.radioClickable,
   'radio-hidden-label': row => row.current.emptyRadioLabel === 'none' && row.current.radioLabelDisplay !== 'none' &&
@@ -19,6 +24,10 @@ const rules = Object.freeze({
   'switch-touch-size': row => row.current.switchTouch === '61px' && row.current.defaultSwitchTouch === '48px',
   'switch-touch-density': row => row.current.defaultSwitchTouchDisplay === 'block' &&
     row.current.compactSwitchTouchDisplay === 'none',
+  'sort-strong-focus-borders': ({sort}) => keyboardFocused(sort.plain) &&
+    sort.plain.underline === 'solid' && sort.plain.underlineWidth === '1px' &&
+    sort.plain.outlineDisplay === 'none' &&
+    ['legacy-strong', 'peer-strong', 'mixed-strong'].every(id => strongSortFocus(sort[id])),
 });
 
 export const peerStyleIds = Object.freeze(Object.keys(rules));

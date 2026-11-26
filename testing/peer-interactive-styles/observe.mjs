@@ -16,6 +16,8 @@ const mutations = {
   'radio-touch-size': '#current-radio .mat-mdc-radio-touch-target { width:48px !important; height:48px !important }',
   'switch-touch-size': '#current-toggle .mat-mdc-slide-toggle-touch-target {height:48px !important}',
   'switch-touch-density': '#compact-toggle .mat-mdc-slide-toggle-touch-target {display:block !important}',
+  'sort-strong-focus-borders':
+    '#sort-legacy-strong {--mat-focus-indicator-fallback-border-style:solid !important}',
 };
 
 export async function observePeerInteractiveStyles({evaluate,send,browser}, mode) {
@@ -82,7 +84,37 @@ export async function observePeerInteractiveStyles({evaluate,send,browser}, mode
         left:notch.borderLeftStyle,leftColor:notch.borderLeftColor,right:notch.borderRightStyle},
     };
   })()`);
-  const baseline = await measure();
+  async function measureSortFocus() {
+    const groups = ['plain', 'legacy-strong', 'peer-strong', 'mixed-strong'];
+    const styles = {};
+    for (const group of groups) {
+      const selector = JSON.stringify('#sort-' + group);
+      await evaluate(`document.querySelector(${selector} + ' button').focus(); true`);
+      for (const type of ['rawKeyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {
+          type, key:'Tab', code:'Tab', windowsVirtualKeyCode:9, nativeVirtualKeyCode:9,
+        });
+      }
+      styles[group] = await evaluate(`(() => {
+        const header = document.querySelector(${selector} + ' th');
+        const target = header.querySelector('.mat-sort-header-container');
+        const style = getComputedStyle(target);
+        const outline = getComputedStyle(target, '::before');
+        return {
+          focused:document.activeElement === target,
+          keyboard:header.classList.contains('cdk-keyboard-focused'),
+          fallback:style.getPropertyValue('--mat-focus-indicator-fallback-border-style').trim(),
+          underline:style.borderBottomStyle,
+          underlineWidth:style.borderBottomWidth,
+          outlineDisplay:outline.display,
+          outline:outline.borderTopWidth + ' ' + outline.borderTopStyle,
+          margin:outline.marginTop,
+        };
+      })()`);
+    }
+    return styles;
+  }
+  const baseline = {...await measure(), sort:await measureSortFocus()};
   await send('Accessibility.enable', {});
   const document = await send('DOM.getDocument', {});
   async function accessibleNode(selector) {
@@ -137,10 +169,11 @@ export async function observePeerInteractiveStyles({evaluate,send,browser}, mode
   for (const [name, css] of Object.entries(mutations)) {
     await evaluate('window.fixtureMutation.textContent = ' + JSON.stringify(css));
     const changed = await measure();
+    if (name === 'sort-strong-focus-borders') changed.sort = await measureSortFocus();
     negatives[name] = changed;
   }
   await evaluate('window.fixtureMutation.remove(); true');
-  assert.deepEqual(await measure(), baseline);
+  assert.deepEqual({...await measure(), sort:await measureSortFocus()}, baseline);
   await evaluate('window.styleFixture.destroy(); true');
   assert.equal(await evaluate('document.querySelector("#current") === null'), true);
   return {browser, mode, baseline, negatives, ax, switchTarget, touchResult};
