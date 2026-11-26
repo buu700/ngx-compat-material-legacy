@@ -653,6 +653,8 @@ class CurrentSassToolReferences:
                 sha256='1decc8563b6bd5d4566ec20340742a5726f990b0f6c4ed3c4d4dad41da367d19', bytes=1550)
             current_combobox_modal_and_dialog_focus_ref = dict(path='compatibility/rc/main-current-combobox-modal-and-dialog-focus-ledger-source-v1.json',
                 sha256='2fa90743d13a256d390a5816ca57cf29a12d019924a97a3d43329b9e476aa050', bytes=1576)
+            current_table_virtual_assembly_ref = dict(path='compatibility/rc/main-current-table-virtual-assembly-ledger-source-v1.json',
+                sha256='d47b34dc45c3291c44ea58a85177ebc15cebf4f1d8fdbf79d5680bc43a602101', bytes=1562)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1627,6 +1629,7 @@ class CurrentSassToolReferences:
                 (current_standalone_and_outline_boundaries_ref,'main-current-standalone-and-outline-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_table_fixed_layout_ref,'main-current-table-fixed-layout-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_combobox_modal_and_dialog_focus_ref,'main-current-combobox-modal-and-dialog-focus-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_table_virtual_assembly_ref,'main-current-table-virtual-assembly-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1638,6 +1641,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json',

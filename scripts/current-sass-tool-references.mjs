@@ -582,6 +582,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'1decc8563b6bd5d4566ec20340742a5726f990b0f6c4ed3c4d4dad41da367d19',bytes:1550};
   const currentComboboxModalAndDialogFocusRef={path:'compatibility/rc/main-current-combobox-modal-and-dialog-focus-ledger-source-v1.json',
    sha256:'2fa90743d13a256d390a5816ca57cf29a12d019924a97a3d43329b9e476aa050',bytes:1576};
+  const currentTableVirtualAssemblyRef={path:'compatibility/rc/main-current-table-virtual-assembly-ledger-source-v1.json',
+   sha256:'d47b34dc45c3291c44ea58a85177ebc15cebf4f1d8fdbf79d5680bc43a602101',bytes:1562};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1547,6 +1549,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentStandaloneAndOutlineBoundariesRef,'main-current-standalone-and-outline-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentTableFixedLayoutRef,'main-current-table-fixed-layout-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentComboboxModalAndDialogFocusRef,'main-current-combobox-modal-and-dialog-focus-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentTableVirtualAssemblyRef,'main-current-table-virtual-assembly-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1558,6 +1561,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-combobox-modal-and-dialog-focus-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-fixed-layout-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json',
