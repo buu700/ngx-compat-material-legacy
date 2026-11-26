@@ -21069,31 +21069,47 @@
       "sha": "1dac6cea9347e031a090de002f179b1c384dfc53",
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/a11y): switch to input transforms",
-      "final_disposition": "inherited",
-      "reason": "The patch replaces coerceBooleanProperty setters on CdkConnectedOverlay with booleanAttribute transforms for backdrop, lock position, flexible dimensions, grow after open, and push. This package does not define that directive. No source was changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The original changes the peer CdkConnectedOverlay directive boolean setters into Angular input transforms while retaining template aliases and defaults. Legacy Select binds the peer public template directive. The package neither redeclares these inputs nor replaces the upstream transform.",
+      "read_note_disposition": "owned-retained",
       "files": [
         "src/cdk/overlay/overlay-directives.ts",
         "tools/public_api_guard/cdk/overlay.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/1dac6cea9347e031a090de002f179b1c384dfc53.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "overlay"
-        ],
-        "owned_import_intersection": [
-          "overlay"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json",
+      "batch_id": "main-current-form-initialization-and-focus-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.d.ts",
+            "sha256": "8f6af024f02ebd819c54fa1e5568d6992f4be9cda2f17b331cd7a765f04568ae",
+            "bytes": 45138
+          }
+        ],
+        "diff_sha256": "bc1dd2b1d09051493f6ff406f4d3e215fd0ad48219f4e2d8abb585bbe06d43f6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original changes the peer CdkConnectedOverlay directive boolean setters into Angular input transforms while retaining template aliases and defaults. Legacy Select binds the peer public template directive. The package neither redeclares these inputs nor replaces the upstream transform."
+      }
     },
     {
       "sha": "31187abae619cf76e7f0a7771ca6e5900a50e90c",
@@ -26485,30 +26501,53 @@
       "sha": "10fbe362cac0d59a6e78d155eb17f02a53350421",
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/a11y): resolve hydration error in focus trap",
-      "final_disposition": "inherited",
-      "reason": "The patch creates the CDK focus trap only in the browser and guards later calls when the trap is missing. The package does not define CdkTrapFocus. That guard was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "final_disposition": "already-adapted",
+      "reason": "The peer trap directive suppresses creation and anchor operations during SSR to prevent hydration issues. Owned legacy Dialog already guards its manual focus-trap creation on the actual browser platform and keeps its historical dialog container and focus cleanup. The package does not add a replacement trap directive.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/a11y/focus-trap/focus-trap.ts"
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/universal-app/kitchen-sink/kitchen-sink.html",
+        "src/universal-app/kitchen-sink/kitchen-sink.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/10fbe362cac0d59a6e78d155eb17f02a53350421.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "a11y"
-        ],
-        "owned_import_intersection": [
-          "a11y"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json",
+      "batch_id": "main-current-form-initialization-and-focus-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
+            "sha256": "cefcbfb0ad5bb9e695fcfac03afa66d59c2f89709d686b59ee3edd3005812141",
+            "bytes": 3193
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          }
+        ],
+        "diff_sha256": "9067fc50f94078c59401158860803699904b4e62352b9dbf77dd8c7afc6c8483",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer trap directive suppresses creation and anchor operations during SSR to prevent hydration issues. Owned legacy Dialog already guards its manual focus-trap creation on the actual browser platform and keeps its historical dialog container and focus cleanup. The package does not add a replacement trap directive."
+      }
     },
     {
       "sha": "e43c059ac313fca732443c6c73cf397f0cf446f3",
@@ -67216,32 +67255,89 @@
       "sha": "f4a02adb779968ab1e696aa93dc69b62e7a18929",
       "bucket": "behavior-semantic",
       "subject": "feat(cdk/a11y): use native media query for high contrast detection (#29678)",
-      "final_disposition": "inherited",
-      "reason": "The patch retargets the CDK high-contrast mixin and HighContrastModeDetector to the forced-colors media query. Owned SCSS includes cdk.high-contrast from the installed peer; installed @angular/cdk@22.1.7 a11y/_index.scss emits @media (forced-colors: ...) and HighContrastModeDetector observes (forced-colors: active). MatLegacy does not reimplement that detector. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "final_disposition": "already-adapted",
+      "reason": "Current CDK uses the forced-colors media query for high contrast. The owned Sass bridges include the peer native query and retain the historical selector contexts for legacy consumers. Legacy Core continues to initialize the public CDK accessibility service without requiring its deprecated contrast class behavior.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/cdk/a11y/_index.scss",
-        "src/material/core/option/option.scss"
+        "src/cdk/a11y/a11y.md",
+        "src/material-experimental/popover-edit/_popover-edit-theme.scss",
+        "src/material/autocomplete/autocomplete.scss",
+        "src/material/badge/badge.scss",
+        "src/material/bottom-sheet/bottom-sheet-container.scss",
+        "src/material/button-toggle/button-toggle.scss",
+        "src/material/button/button-high-contrast.scss",
+        "src/material/checkbox/_checkbox-common.scss",
+        "src/material/chips/chip.scss",
+        "src/material/core/focus-indicators/_private.scss",
+        "src/material/core/option/option.scss",
+        "src/material/core/ripple/_ripple.scss",
+        "src/material/core/style/_menu-common.scss",
+        "src/material/datepicker/calendar-body.scss",
+        "src/material/datepicker/calendar.scss",
+        "src/material/datepicker/date-range-input.scss",
+        "src/material/datepicker/datepicker-toggle.scss",
+        "src/material/dialog/dialog.scss",
+        "src/material/expansion/expansion-panel-header.scss",
+        "src/material/expansion/expansion-panel.scss",
+        "src/material/form-field/_form-field-high-contrast.scss",
+        "src/material/form-field/_mdc-text-field-structure.scss",
+        "src/material/list/_list-inherited-structure.scss",
+        "src/material/list/_list-item-hcm-indicator.scss",
+        "src/material/menu/menu.scss",
+        "src/material/paginator/paginator.scss",
+        "src/material/progress-bar/progress-bar.scss",
+        "src/material/progress-spinner/progress-spinner.scss",
+        "src/material/select/select.scss",
+        "src/material/sidenav/drawer.scss",
+        "src/material/slide-toggle/slide-toggle.scss",
+        "src/material/slider/slider.scss",
+        "src/material/snack-bar/snack-bar-container.scss",
+        "src/material/sort/sort-header.scss",
+        "src/material/stepper/step-header.scss",
+        "src/material/stepper/stepper.scss",
+        "src/material/tabs/tab-header.scss",
+        "src/material/toolbar/toolbar.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f4a02adb779968ab1e696aa93dc69b62e7a18929.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "a11y"
-        ],
-        "owned_import_intersection": [
-          "a11y"
-        ],
-        "source_check": "node_modules/@angular/cdk/a11y/_index.scss high-contrast mixin uses forced-colors; HighContrastModeDetector observes forced-colors: active"
-      },
-      "batch_id": "sensitive-owned-retain-2026-10-01-h",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json",
+      "batch_id": "main-current-form-initialization-and-focus-source-v1",
       "recorded_at_utc": "2026-10-01T17:05:21Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_high-contrast.scss",
+            "sha256": "4f0ad55bfd3c94ff7567bd602b185b81f1b99a37530264c84bd45aafa9ee73ea",
+            "bytes": 772
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_component-high-contrast.scss",
+            "sha256": "0468c17876aaf5a54a48a3f47eb084c83be5ee1a0a4e01ccdbd396ad905fb4cb",
+            "bytes": 1400
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          }
+        ],
+        "diff_sha256": "097ac828fe3babbbc942141a69d2fef50ded0a3cc55ef9a15b3dfb4e36845877",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Current CDK uses the forced-colors media query for high contrast. The owned Sass bridges include the peer native query and retain the historical selector contexts for legacy consumers. Legacy Core continues to initialize the public CDK accessibility service without requiring its deprecated contrast class behavior."
+      }
     },
     {
       "sha": "fead293e907f40a37e478779c6b0b3b50992262b",
@@ -140814,18 +140910,41 @@
         "src/material/autocomplete/autocomplete.ts"
       ],
       "diff_sha256": "f38d3876551ccc63e8e289a3d37918d9e90354b517730e7ba9217f39eae96b86",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/febc0eb4384cf539cdc9d7ba525cad1be49e2d8e.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json",
+      "batch_id": "main-current-form-initialization-and-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `const optionChanges = this.autocomplete.options.changes.pipe(`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+      "reason": "The upstream makes options optional during initialization and closing. The owned legacy panel checks optional options while updating visibility, and its trigger can subscribe after rendering if the options query was initially absent. Historical Autocomplete cases cover closing without options and subsequent visibility changes.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          }
+        ],
+        "diff_sha256": "a36eb3818020a8fff6056ce69ac754319ad699333c4b917574545571a39ee10d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream makes options optional during initialization and closing. The owned legacy panel checks optional options while updating visibility, and its trigger can subscribe after rendering if the options query was initially absent. Historical Autocomplete cases cover closing without options and subsequent visibility changes."
       }
     },
     {
@@ -181481,18 +181600,41 @@
         "src/material/input/testing/native-select-harness.spec.ts"
       ],
       "diff_sha256": "77c7d8cab863f536b173acbc181e4599eb7707dcc732d1f520bc7b5c82efb6bc",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a4c89e6c24ca61acfb74c58bf98db3c6bb7e8ba0.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json",
+      "batch_id": "main-current-form-initialization-and-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/input/input.spec.ts changes `required: boolean;`. That line is not in the legacy sources. @angular/material/input is exercised by projects/ngx-material-legacy/legacy-input/input.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/input imported by projects/ngx-material-legacy/legacy-input/input.ts"
+      "reason": "Modern Input explicitly initializes its previous-placeholder cache and native element flags. Legacy Input keeps its first-check removal for a promoted placeholder in a legacy field, while inheriting other input initialization from its public peer. The native historical group verifies the placeholder, select and textarea paths.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          }
+        ],
+        "diff_sha256": "111d36a92234b94941ed83f62d45ced473faab6ef12f897c8a89686077f74355",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Input explicitly initializes its previous-placeholder cache and native element flags. Legacy Input keeps its first-check removal for a promoted placeholder in a legacy field, while inheriting other input initialization from its public peer. The native historical group verifies the placeholder, select and textarea paths."
       }
     },
     {
@@ -191322,18 +191464,46 @@
         "src/cdk/a11y/public-api.ts"
       ],
       "diff_sha256": "e7f9d9f9fa29a10c4f10474b701f52853313cb4e3125016f51b6ff8b31569fe2",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/7426334c5efb76ac3f359e26a7f6e48e29d4ec78.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-form-initialization-and-focus-source-v1.json",
+      "batch_id": "main-current-form-initialization-and-focus-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk-experimental/popover-edit/focus-escape-notifier.ts changes `injector: Injector,`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original removes deprecated peer aria-describer exports and tightens low-level focus-trap creation APIs. Legacy Dialog calls the public FocusTrapFactory within its owned browser scheduling and does not use the removed constructor overload. Legacy Tooltip consumes the public AriaDescriber service rather than the former constants.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          }
+        ],
+        "diff_sha256": "7d365f92fee28b950e06c89ca3c50eda16bc3323e14fc71263000c493734bc2d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes deprecated peer aria-describer exports and tightens low-level focus-trap creation APIs. Legacy Dialog calls the public FocusTrapFactory within its owned browser scheduling and does not use the removed constructor overload. Legacy Tooltip consumes the public AriaDescriber service rather than the former constants."
       }
     },
     {

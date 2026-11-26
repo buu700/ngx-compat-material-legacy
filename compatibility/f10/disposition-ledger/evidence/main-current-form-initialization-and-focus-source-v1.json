@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current form initialization, browser focus and contrast boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "9d41521c543c7b3b65e133cb32cd95bff848984c",
+  "review_count": 6,
+  "reviews": [
+    {
+      "sha": "a4c89e6c24ca61acfb74c58bf98db3c6bb7e8ba0",
+      "subject": "refactor(material/input): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "Modern Input explicitly initializes its previous-placeholder cache and native element flags. Legacy Input keeps its first-check removal for a promoted placeholder in a legacy field, while inheriting other input initialization from its public peer. The native historical group verifies the placeholder, select and textarea paths.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "111d36a92234b94941ed83f62d45ced473faab6ef12f897c8a89686077f74355",
+      "diff": "diff --git a/src/material/input/input.spec.ts b/src/material/input/input.spec.ts\nindex ec85a54598e2e6a8da98deb6ee1eddb2c1181b8a..381f2ce52ddefbf84ed244550d86f3ee8e43688c 100644\n--- a/src/material/input/input.spec.ts\n+++ b/src/material/input/input.spec.ts\n@@ -1758,7 +1758,7 @@ class MatInputWithDisabled {\n   imports: [MatInputModule],\n })\n class MatInputWithRequired {\n-  required: boolean;\n+  required = false;\n }\n \n @Component({\n@@ -1766,7 +1766,7 @@ class MatInputWithRequired {\n   imports: [MatInputModule],\n })\n class MatInputWithType {\n-  type: string;\n+  type!: string;\n }\n \n @Component({\n@@ -1868,8 +1868,8 @@ class MatInputInvalidHintTestController {}\n   imports: [MatInputModule],\n })\n class MatInputMultipleHintTestController {\n-  startId: string;\n-  endId: string;\n+  startId!: string;\n+  endId!: string;\n }\n \n @Component({\n@@ -2036,7 +2036,7 @@ class MatInputMissingMatInputTestController {}\n   imports: [MatInputModule, ReactiveFormsModule, FormsModule],\n })\n class MatInputWithFormErrorMessages {\n-  @ViewChild('form') form: NgForm;\n+  @ViewChild('form') form!: NgForm;\n   formControl = new FormControl('incorrect', [\n     Validators.required,\n     Validators.pattern(/valid value/),\n@@ -2083,7 +2083,7 @@ class InputInFormGroup {\n   imports: [MatInputModule, ReactiveFormsModule],\n })\n class MatInputWithFormGroupErrorMessages {\n-  @ViewChild(FormGroupDirective) formGroupDirective: FormGroupDirective;\n+  @ViewChild(FormGroupDirective) formGroupDirective!: FormGroupDirective;\n   formGroup = new FormGroup({\n     name: new FormControl('incorrect', [Validators.required, Validators.pattern(/valid value/)]),\n   });\n@@ -2152,8 +2152,8 @@ class MatInputWithLabel {}\n   imports: [MatInputModule],\n })\n class MatInputWithLabelAndPlaceholder {\n-  floatLabel: FloatLabelType;\n-  appearance: MatFormFieldAppearance;\n+  floatLabel!: FloatLabelType;\n+  appearance!: MatFormFieldAppearance;\n }\n \n @Component({\n@@ -2166,8 +2166,8 @@ class MatInputWithLabelAndPlaceholder {\n   imports: [MatInputModule],\n })\n class MatInputWithAppearance {\n-  @ViewChild(MatFormField) formField: MatFormField;\n-  appearance: MatFormFieldAppearance;\n+  @ViewChild(MatFormField) formField!: MatFormField;\n+  appearance!: MatFormFieldAppearance;\n }\n \n @Component({\n@@ -2180,8 +2180,8 @@ class MatInputWithAppearance {\n   imports: [MatInputModule],\n })\n class MatInputWithSubscriptSizing {\n-  @ViewChild(MatFormField) formField: MatFormField;\n-  sizing: SubscriptSizing;\n+  @ViewChild(MatFormField) formField!: MatFormField;\n+  sizing!: SubscriptSizing;\n }\n \n @Component({\n@@ -2208,8 +2208,8 @@ class MatInputWithoutPlaceholder {}\n   imports: [MatInputModule],\n })\n class MatInputSelect {\n-  disabled: boolean;\n-  required: boolean;\n+  disabled: boolean = false;\n+  required: boolean = false;\n }\n \n @Component({\n@@ -2302,7 +2302,7 @@ class MatInputSelectWithoutOptions {}\n   imports: [MatInputModule],\n })\n class MatInputWithColor {\n-  color: ThemePalette;\n+  color!: ThemePalette;\n }\n \n @Component({\ndiff --git a/src/material/input/input.ts b/src/material/input/input.ts\nindex 5b45db32da37bcd289bacc6fdf14829d1135aa54..41f116828a170ed3ed1ec8852ddacf782fb5263b 100644\n--- a/src/material/input/input.ts\n+++ b/src/material/input/input.ts\n@@ -106,25 +106,25 @@ export class MatInput\n \n   protected _uid = inject(_IdGenerator).getId('mat-input-');\n   protected _previousNativeValue: any;\n-  private _inputValueAccessor: {value: any};\n+  private _inputValueAccessor!: {value: any};\n   private _signalBasedValueAccessor?: {value: WritableSignal<any>};\n-  private _previousPlaceholder: string | null;\n+  private _previousPlaceholder: string | null = null;\n   private _errorStateTracker: _ErrorStateTracker;\n   private _config = inject(MAT_INPUT_CONFIG, {optional: true});\n   private _cleanupIosKeyup: (() => void) | undefined;\n   private _cleanupWebkitWheel: (() => void) | undefined;\n \n   /** Whether the component is being rendered on the server. */\n-  readonly _isServer: boolean;\n+  readonly _isServer: boolean = false;\n \n   /** Whether the component is a native html select. */\n-  readonly _isNativeSelect: boolean;\n+  readonly _isNativeSelect: boolean = false;\n \n   /** Whether the component is a textarea. */\n-  readonly _isTextarea: boolean;\n+  readonly _isTextarea: boolean = false;\n \n   /** Whether the input is inside of a form field. */\n-  readonly _isInFormField: boolean;\n+  readonly _isInFormField: boolean = false;\n \n   /**\n    * Implemented as part of MatFormFieldControl.\n@@ -181,19 +181,19 @@ export class MatInput\n   set id(value: string) {\n     this._id = value || this._uid;\n   }\n-  protected _id: string;\n+  protected _id!: string;\n \n   /**\n    * Implemented as part of MatFormFieldControl.\n    * @docs-private\n    */\n-  @Input() placeholder: string;\n+  @Input() placeholder!: string;\n \n   /**\n    * Name of the input.\n    * @docs-private\n    */\n-  @Input() name: string;\n+  @Input() name!: string;\n \n   /**\n    * Implemented as part of MatFormFieldControl.\n@@ -239,7 +239,7 @@ export class MatInput\n    * Implemented as part of MatFormFieldControl.\n    * @docs-private\n    */\n-  @Input('aria-describedby') userAriaDescribedBy: string;\n+  @Input('aria-describedby') userAriaDescribedBy!: string;\n \n   /**\n    * Implemented as part of MatFormFieldControl.\ndiff --git a/src/material/input/testing/native-select-harness.spec.ts b/src/material/input/testing/native-select-harness.spec.ts\nindex 49e05b57c37de80ec453beddf567fc5935184098..37184605485e3ec48e4e719cdb6be11738d2215d 100644\n--- a/src/material/input/testing/native-select-harness.spec.ts\n+++ b/src/material/input/testing/native-select-harness.spec.ts\n@@ -225,7 +225,7 @@ describe('MatNativeSelectHarness', () => {\n   imports: [MatInputModule, FormsModule],\n })\n class SelectHarnessTest {\n-  favoriteFood: string;\n+  favoriteFood!: string;\n   favoriteDrink: string[] = [];\n   favoriteFoodRequired = signal(false);\n   favoriteDrinkDisabled = signal(false);\n",
+      "complete_original_paths": [
+        "src/material/input/input.spec.ts",
+        "src/material/input/input.ts",
+        "src/material/input/testing/native-select-harness.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+            "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+            "bytes": 4476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          }
+        ],
+        "diff_sha256": "111d36a92234b94941ed83f62d45ced473faab6ef12f897c8a89686077f74355",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Input explicitly initializes its previous-placeholder cache and native element flags. Legacy Input keeps its first-check removal for a promoted placeholder in a legacy field, while inheriting other input initialization from its public peer. The native historical group verifies the placeholder, select and textarea paths."
+      },
+      "previous_ledger_entry": {
+        "sha": "a4c89e6c24ca61acfb74c58bf98db3c6bb7e8ba0",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/input): fix strict property initialization errors",
+        "files": [
+          "src/material/input/input.spec.ts",
+          "src/material/input/input.ts",
+          "src/material/input/testing/native-select-harness.spec.ts"
+        ],
+        "diff_sha256": "77c7d8cab863f536b173acbc181e4599eb7707dcc732d1f520bc7b5c82efb6bc",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a4c89e6c24ca61acfb74c58bf98db3c6bb7e8ba0.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/input/input.spec.ts changes `required: boolean;`. That line is not in the legacy sources. @angular/material/input is exercised by projects/ngx-material-legacy/legacy-input/input.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/input imported by projects/ngx-material-legacy/legacy-input/input.ts"
+        }
+      }
+    },
+    {
+      "sha": "febc0eb4384cf539cdc9d7ba525cad1be49e2d8e",
+      "subject": "Add a null check to autocomplete options (#30734)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The upstream makes options optional during initialization and closing. The owned legacy panel checks optional options while updating visibility, and its trigger can subscribe after rendering if the options query was initially absent. Historical Autocomplete cases cover closing without options and subsequent visibility changes.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "a36eb3818020a8fff6056ce69ac754319ad699333c4b917574545571a39ee10d",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete-trigger.ts b/src/material/autocomplete/autocomplete-trigger.ts\nindex c7e4fd4579343c77631c8b5f4bb9ffc6a5495cc6..b8e2eb7c9bc24f37cd406db1cd62918d2442cf07 100644\n--- a/src/material/autocomplete/autocomplete-trigger.ts\n+++ b/src/material/autocomplete/autocomplete-trigger.ts\n@@ -625,12 +625,12 @@ export class MatAutocompleteTrigger\n         {injector: this._environmentInjector},\n       );\n     });\n-    const optionChanges = this.autocomplete.options.changes.pipe(\n+    const optionChanges = this.autocomplete.options?.changes.pipe(\n       tap(() => this._positionStrategy.reapplyLastPosition()),\n       // Defer emitting to the stream until the next tick, because changing\n       // bindings in here will cause \"changed after checked\" errors.\n       delay(0),\n-    );\n+    ) ?? observableOf();\n \n     // When the options are initially rendered, and when the option list changes...\n     return (\ndiff --git a/src/material/autocomplete/autocomplete.spec.ts b/src/material/autocomplete/autocomplete.spec.ts\nindex 9a27005487f9f116cbe898e04b12261ce51f8230..112899f571244a4f9e293a417efb8ec7769cb54d 100644\n--- a/src/material/autocomplete/autocomplete.spec.ts\n+++ b/src/material/autocomplete/autocomplete.spec.ts\n@@ -3252,6 +3252,17 @@ describe('MatAutocomplete', () => {\n     });\n   });\n \n+  it('should not throw errors when closing without options', fakeAsync(() => {\n+    const fixture = createComponent(AutocompleteWithoutOptions);\n+    const trigger = fixture.componentInstance.trigger;\n+\n+    trigger.openPanel();\n+    fixture.detectChanges();\n+    fixture.destroy();\n+\n+    expect(() => trigger.closePanel()).not.toThrow();\n+  }));\n+\n   describe('automatically selecting the active option', () => {\n     let fixture: ComponentFixture<SimpleAutocomplete>;\n \n@@ -4496,3 +4507,20 @@ class AutocompleteInsideAModal {\n   @ViewChildren(MatOption) options: QueryList<MatOption>;\n   @ViewChild('modal') modal: ElementRef;\n }\n+\n+@Component({\n+  selector: 'autocomplete-without-options',\n+  template: `\n+    <mat-form-field>\n+      <input matInput [matAutocomplete]=\"auto\">\n+    </mat-form-field>\n+\n+    <mat-autocomplete #auto=\"matAutocomplete\">\n+    </mat-autocomplete>\n+  `,\n+  standalone: false,\n+})\n+class AutocompleteWithoutOptions {\n+  @ViewChild(MatAutocompleteTrigger, { static: true }) trigger: MatAutocompleteTrigger;\n+}\n+\ndiff --git a/src/material/autocomplete/autocomplete.ts b/src/material/autocomplete/autocomplete.ts\nindex 475023b30661cc7c482a45935e25e11e44db4614..54078571d1f01e1acd7ac95355948dd27006f969 100644\n--- a/src/material/autocomplete/autocomplete.ts\n+++ b/src/material/autocomplete/autocomplete.ts\n@@ -307,7 +307,7 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n \n   /** Panel should hide itself when the option list is empty. */\n   _setVisibility() {\n-    this.showPanel = !!this.options.length;\n+    this.showPanel = !!this.options?.length;\n     this._changeDetectorRef.markForCheck();\n   }\n \n",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete-trigger.ts",
+        "src/material/autocomplete/autocomplete.spec.ts",
+        "src/material/autocomplete/autocomplete.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          }
+        ],
+        "diff_sha256": "a36eb3818020a8fff6056ce69ac754319ad699333c4b917574545571a39ee10d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream makes options optional during initialization and closing. The owned legacy panel checks optional options while updating visibility, and its trigger can subscribe after rendering if the options query was initially absent. Historical Autocomplete cases cover closing without options and subsequent visibility changes."
+      },
+      "previous_ledger_entry": {
+        "sha": "febc0eb4384cf539cdc9d7ba525cad1be49e2d8e",
+        "bucket": "needs-triage",
+        "subject": "Add a null check to autocomplete options (#30734)",
+        "files": [
+          "src/material/autocomplete/autocomplete-trigger.ts",
+          "src/material/autocomplete/autocomplete.spec.ts",
+          "src/material/autocomplete/autocomplete.ts"
+        ],
+        "diff_sha256": "f38d3876551ccc63e8e289a3d37918d9e90354b517730e7ba9217f39eae96b86",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/febc0eb4384cf539cdc9d7ba525cad1be49e2d8e.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `const optionChanges = this.autocomplete.options.changes.pipe(`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "1dac6cea9347e031a090de002f179b1c384dfc53",
+      "subject": "refactor(cdk/a11y): switch to input transforms",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original changes the peer CdkConnectedOverlay directive boolean setters into Angular input transforms while retaining template aliases and defaults. Legacy Select binds the peer public template directive. The package neither redeclares these inputs nor replaces the upstream transform.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "bc1dd2b1d09051493f6ff406f4d3e215fd0ad48219f4e2d8abb585bbe06d43f6",
+      "diff": "diff --git a/src/cdk/overlay/overlay-directives.ts b/src/cdk/overlay/overlay-directives.ts\nindex 1e310def7d73c26b8d3a68e194d591eb742974c3..9bc9749597acc7100f262a9323067249470d4415 100644\n--- a/src/cdk/overlay/overlay-directives.ts\n+++ b/src/cdk/overlay/overlay-directives.ts\n@@ -7,7 +7,6 @@\n  */\n \n import {Direction, Directionality} from '@angular/cdk/bidi';\n-import {BooleanInput, coerceBooleanProperty} from '@angular/cdk/coercion';\n import {ESCAPE, hasModifierKey} from '@angular/cdk/keycodes';\n import {TemplatePortal} from '@angular/cdk/portal';\n import {\n@@ -100,11 +99,6 @@ export class CdkOverlayOrigin {\n export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n   private _overlayRef: OverlayRef;\n   private _templatePortal: TemplatePortal;\n-  private _hasBackdrop = false;\n-  private _lockPosition = false;\n-  private _growAfterOpen = false;\n-  private _flexibleDimensions = false;\n-  private _push = false;\n   private _backdropSubscription = Subscription.EMPTY;\n   private _attachSubscription = Subscription.EMPTY;\n   private _detachSubscription = Subscription.EMPTY;\n@@ -188,49 +182,23 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n   @Input('cdkConnectedOverlayTransformOriginOn') transformOriginSelector: string;\n \n   /** Whether or not the overlay should attach a backdrop. */\n-  @Input('cdkConnectedOverlayHasBackdrop')\n-  get hasBackdrop(): boolean {\n-    return this._hasBackdrop;\n-  }\n-  set hasBackdrop(value: BooleanInput) {\n-    this._hasBackdrop = coerceBooleanProperty(value);\n-  }\n+  @Input({alias: 'cdkConnectedOverlayHasBackdrop', transform: booleanAttribute})\n+  hasBackdrop: boolean = false;\n \n   /** Whether or not the overlay should be locked when scrolling. */\n-  @Input('cdkConnectedOverlayLockPosition')\n-  get lockPosition(): boolean {\n-    return this._lockPosition;\n-  }\n-  set lockPosition(value: BooleanInput) {\n-    this._lockPosition = coerceBooleanProperty(value);\n-  }\n+  @Input({alias: 'cdkConnectedOverlayLockPosition', transform: booleanAttribute})\n+  lockPosition: boolean = false;\n \n   /** Whether the overlay's width and height can be constrained to fit within the viewport. */\n-  @Input('cdkConnectedOverlayFlexibleDimensions')\n-  get flexibleDimensions(): boolean {\n-    return this._flexibleDimensions;\n-  }\n-  set flexibleDimensions(value: BooleanInput) {\n-    this._flexibleDimensions = coerceBooleanProperty(value);\n-  }\n+  @Input({alias: 'cdkConnectedOverlayFlexibleDimensions', transform: booleanAttribute})\n+  flexibleDimensions: boolean = false;\n \n   /** Whether the overlay can grow after the initial open when flexible positioning is turned on. */\n-  @Input('cdkConnectedOverlayGrowAfterOpen')\n-  get growAfterOpen(): boolean {\n-    return this._growAfterOpen;\n-  }\n-  set growAfterOpen(value: BooleanInput) {\n-    this._growAfterOpen = coerceBooleanProperty(value);\n-  }\n+  @Input({alias: 'cdkConnectedOverlayGrowAfterOpen', transform: booleanAttribute})\n+  growAfterOpen: boolean = false;\n \n   /** Whether the overlay can be pushed on-screen if none of the provided positions fit. */\n-  @Input('cdkConnectedOverlayPush')\n-  get push(): boolean {\n-    return this._push;\n-  }\n-  set push(value: BooleanInput) {\n-    this._push = coerceBooleanProperty(value);\n-  }\n+  @Input({alias: 'cdkConnectedOverlayPush', transform: booleanAttribute}) push: boolean = false;\n \n   /** Whether the overlay should be disposed of when the user goes backwards/forwards in history. */\n   @Input({alias: 'cdkConnectedOverlayDisposeOnNavigation', transform: booleanAttribute})\ndiff --git a/tools/public_api_guard/cdk/overlay.md b/tools/public_api_guard/cdk/overlay.md\nindex 9c2cb14aa122c94bbded84b1072cadfb29901c7d..6138afdbd384653e7665ad7d3c98bf543ddd65b0 100644\n--- a/tools/public_api_guard/cdk/overlay.md\n+++ b/tools/public_api_guard/cdk/overlay.md\n@@ -4,7 +4,6 @@\n \n ```ts\n \n-import { BooleanInput } from '@angular/cdk/coercion';\n import { CdkScrollable } from '@angular/cdk/scrolling';\n import { ComponentFactoryResolver } from '@angular/core';\n import { ComponentPortal } from '@angular/cdk/portal';\n@@ -55,20 +54,26 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     disableClose: boolean;\n     get disposeOnNavigation(): boolean;\n     set disposeOnNavigation(value: boolean);\n-    get flexibleDimensions(): boolean;\n-    set flexibleDimensions(value: BooleanInput);\n-    get growAfterOpen(): boolean;\n-    set growAfterOpen(value: BooleanInput);\n-    get hasBackdrop(): boolean;\n-    set hasBackdrop(value: BooleanInput);\n+    flexibleDimensions: boolean;\n+    growAfterOpen: boolean;\n+    hasBackdrop: boolean;\n     height: number | string;\n-    get lockPosition(): boolean;\n-    set lockPosition(value: BooleanInput);\n+    lockPosition: boolean;\n     minHeight: number | string;\n     minWidth: number | string;\n     // (undocumented)\n     static ngAcceptInputType_disposeOnNavigation: unknown;\n     // (undocumented)\n+    static ngAcceptInputType_flexibleDimensions: unknown;\n+    // (undocumented)\n+    static ngAcceptInputType_growAfterOpen: unknown;\n+    // (undocumented)\n+    static ngAcceptInputType_hasBackdrop: unknown;\n+    // (undocumented)\n+    static ngAcceptInputType_lockPosition: unknown;\n+    // (undocumented)\n+    static ngAcceptInputType_push: unknown;\n+    // (undocumented)\n     ngOnChanges(changes: SimpleChanges): void;\n     // (undocumented)\n     ngOnDestroy(): void;\n@@ -85,8 +90,7 @@ export class CdkConnectedOverlay implements OnDestroy, OnChanges {\n     readonly positionChange: EventEmitter<ConnectedOverlayPositionChange>;\n     positions: ConnectedPosition[];\n     positionStrategy: FlexibleConnectedPositionStrategy;\n-    get push(): boolean;\n-    set push(value: BooleanInput);\n+    push: boolean;\n     scrollStrategy: ScrollStrategy;\n     transformOriginSelector: string;\n     viewportMargin: number;\n",
+      "complete_original_paths": [
+        "src/cdk/overlay/overlay-directives.ts",
+        "tools/public_api_guard/cdk/overlay.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-_overlay-module-chunk.d.ts",
+            "sha256": "8f6af024f02ebd819c54fa1e5568d6992f4be9cda2f17b331cd7a765f04568ae",
+            "bytes": 45138
+          }
+        ],
+        "diff_sha256": "bc1dd2b1d09051493f6ff406f4d3e215fd0ad48219f4e2d8abb585bbe06d43f6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original changes the peer CdkConnectedOverlay directive boolean setters into Angular input transforms while retaining template aliases and defaults. Legacy Select binds the peer public template directive. The package neither redeclares these inputs nor replaces the upstream transform."
+      },
+      "previous_ledger_entry": {
+        "sha": "1dac6cea9347e031a090de002f179b1c384dfc53",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): switch to input transforms",
+        "final_disposition": "inherited",
+        "reason": "The patch replaces coerceBooleanProperty setters on CdkConnectedOverlay with booleanAttribute transforms for backdrop, lock position, flexible dimensions, grow after open, and push. This package does not define that directive. No source was changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/overlay/overlay-directives.ts",
+          "tools/public_api_guard/cdk/overlay.md"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/1dac6cea9347e031a090de002f179b1c384dfc53.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "overlay"
+          ],
+          "owned_import_intersection": [
+            "overlay"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    },
+    {
+      "sha": "10fbe362cac0d59a6e78d155eb17f02a53350421",
+      "subject": "fix(cdk/a11y): resolve hydration error in focus trap",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The peer trap directive suppresses creation and anchor operations during SSR to prevent hydration issues. Owned legacy Dialog already guards its manual focus-trap creation on the actual browser platform and keeps its historical dialog container and focus cleanup. The package does not add a replacement trap directive.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "9067fc50f94078c59401158860803699904b4e62352b9dbf77dd8c7afc6c8483",
+      "diff": "diff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 09e570b164d2fd4a801ca6309b0199002cd01470..cb7726f8d48d838399fc9a4adc62c13a42bd2875 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {_getFocusedElementPierceShadowDom} from '@angular/cdk/platform';\n+import {Platform, _getFocusedElementPierceShadowDom} from '@angular/cdk/platform';\n import {DOCUMENT} from '@angular/common';\n import {\n   AfterContentInit,\n@@ -21,6 +21,7 @@ import {\n   SimpleChanges,\n   OnChanges,\n   booleanAttribute,\n+  inject,\n } from '@angular/core';\n import {take} from 'rxjs/operators';\n import {InteractivityChecker} from '../interactivity-checker/interactivity-checker';\n@@ -416,10 +417,12 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n   /** Whether the focus trap is active. */\n   @Input({alias: 'cdkTrapFocus', transform: booleanAttribute})\n   get enabled(): boolean {\n-    return this.focusTrap.enabled;\n+    return this.focusTrap?.enabled || false;\n   }\n   set enabled(value: boolean) {\n-    this.focusTrap.enabled = value;\n+    if (this.focusTrap) {\n+      this.focusTrap.enabled = value;\n+    }\n   }\n \n   /**\n@@ -437,11 +440,15 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n      */\n     @Inject(DOCUMENT) _document: any,\n   ) {\n-    this.focusTrap = this._focusTrapFactory.create(this._elementRef.nativeElement, true);\n+    const platform = inject(Platform);\n+\n+    if (platform.isBrowser) {\n+      this.focusTrap = this._focusTrapFactory.create(this._elementRef.nativeElement, true);\n+    }\n   }\n \n   ngOnDestroy() {\n-    this.focusTrap.destroy();\n+    this.focusTrap?.destroy();\n \n     // If we stored a previously focused element when using autoCapture, return focus to that\n     // element now that the trapped region is being destroyed.\n@@ -452,7 +459,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n   }\n \n   ngAfterContentInit() {\n-    this.focusTrap.attachAnchors();\n+    this.focusTrap?.attachAnchors();\n \n     if (this.autoCapture) {\n       this._captureFocus();\n@@ -460,7 +467,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n   }\n \n   ngDoCheck() {\n-    if (!this.focusTrap.hasAttached()) {\n+    if (this.focusTrap && !this.focusTrap.hasAttached()) {\n       this.focusTrap.attachAnchors();\n     }\n   }\n@@ -472,7 +479,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n       autoCaptureChange &&\n       !autoCaptureChange.firstChange &&\n       this.autoCapture &&\n-      this.focusTrap.hasAttached()\n+      this.focusTrap?.hasAttached()\n     ) {\n       this._captureFocus();\n     }\n@@ -480,6 +487,6 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n \n   private _captureFocus() {\n     this._previouslyFocusedElement = _getFocusedElementPierceShadowDom();\n-    this.focusTrap.focusInitialElementWhenReady();\n+    this.focusTrap?.focusInitialElementWhenReady();\n   }\n }\ndiff --git a/src/universal-app/kitchen-sink/kitchen-sink.html b/src/universal-app/kitchen-sink/kitchen-sink.html\nindex 727c97babba7a4475d7fa9c264786dc1719714fb..35a25eec146fdc8398f9e3c9832af596d94484b0 100644\n--- a/src/universal-app/kitchen-sink/kitchen-sink.html\n+++ b/src/universal-app/kitchen-sink/kitchen-sink.html\n@@ -449,7 +449,7 @@\n \n <h2>Focus trap</h2>\n \n-<div cdkTrapFocus cdkTrapFocusAutoCapture>\n+<div cdkTrapFocus [cdkTrapFocusAutoCapture]=\"isAutomated\">\n   <button>Oh no, I'm trapped!</button>\n </div>\n \ndiff --git a/src/universal-app/kitchen-sink/kitchen-sink.ts b/src/universal-app/kitchen-sink/kitchen-sink.ts\nindex 28851396891936a2c433a0b9028ab0f3394ce329..b41e1d8d36dc330f04a6cc79cd9c413032349336 100644\n--- a/src/universal-app/kitchen-sink/kitchen-sink.ts\n+++ b/src/universal-app/kitchen-sink/kitchen-sink.ts\n@@ -1,4 +1,4 @@\n-import {FocusMonitor} from '@angular/cdk/a11y';\n+import {A11yModule, FocusMonitor} from '@angular/cdk/a11y';\n import {DragDropModule} from '@angular/cdk/drag-drop';\n import {ScrollingModule, ViewportRuler} from '@angular/cdk/scrolling';\n import {CdkTableModule, DataSource} from '@angular/cdk/table';\n@@ -122,6 +122,7 @@ export class TestEntryComponent {}\n     // CDK Modules\n     CdkTableModule,\n     DragDropModule,\n+    A11yModule,\n \n     // Other modules\n     YouTubePlayer,\n",
+      "complete_original_paths": [
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/universal-app/kitchen-sink/kitchen-sink.html",
+        "src/universal-app/kitchen-sink/kitchen-sink.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-state.ts",
+            "sha256": "cefcbfb0ad5bb9e695fcfac03afa66d59c2f89709d686b59ee3edd3005812141",
+            "bytes": 3193
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          }
+        ],
+        "diff_sha256": "9067fc50f94078c59401158860803699904b4e62352b9dbf77dd8c7afc6c8483",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer trap directive suppresses creation and anchor operations during SSR to prevent hydration issues. Owned legacy Dialog already guards its manual focus-trap creation on the actual browser platform and keeps its historical dialog container and focus cleanup. The package does not add a replacement trap directive."
+      },
+      "previous_ledger_entry": {
+        "sha": "10fbe362cac0d59a6e78d155eb17f02a53350421",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): resolve hydration error in focus trap",
+        "final_disposition": "inherited",
+        "reason": "The patch creates the CDK focus trap only in the browser and guards later calls when the trap is missing. The package does not define CdkTrapFocus. That guard was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/focus-trap/focus-trap.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/10fbe362cac0d59a6e78d155eb17f02a53350421.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    },
+    {
+      "sha": "7426334c5efb76ac3f359e26a7f6e48e29d4ec78",
+      "subject": "fix(cdk/a11y): breaking changes for v22",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original removes deprecated peer aria-describer exports and tightens low-level focus-trap creation APIs. Legacy Dialog calls the public FocusTrapFactory within its owned browser scheduling and does not use the removed constructor overload. Legacy Tooltip consumes the public AriaDescriber service rather than the former constants.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "7d365f92fee28b950e06c89ca3c50eda16bc3323e14fc71263000c493734bc2d",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex 0219011a0edfff6ead9dc23188eb162edfbf4f60..3459b6d58d3805a00b618aa0505d6b2ec83d281c 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -61,12 +61,6 @@ export class AriaDescriber implements OnDestroy {\n // @public\n export type AriaLivePoliteness = 'off' | 'polite' | 'assertive';\n \n-// @public @deprecated\n-export const CDK_DESCRIBEDBY_HOST_ATTRIBUTE = \"cdk-describedby-host\";\n-\n-// @public @deprecated\n-export const CDK_DESCRIBEDBY_ID_PREFIX = \"cdk-describedby-message\";\n-\n // @public\n export class CdkAriaLive implements OnDestroy {\n     constructor();\n@@ -124,7 +118,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n \n // @public\n export class ConfigurableFocusTrap extends FocusTrap implements ManagedFocusTrap {\n-    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, _focusTrapManager: FocusTrapManager, _inertStrategy: FocusTrapInertStrategy, config: ConfigurableFocusTrapConfig, injector?: Injector);\n+    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, _focusTrapManager: FocusTrapManager, _inertStrategy: FocusTrapInertStrategy, config: ConfigurableFocusTrapConfig, injector: Injector);\n     destroy(): void;\n     _disable(): void;\n     _enable(): void;\n@@ -141,8 +135,6 @@ export interface ConfigurableFocusTrapConfig {\n export class ConfigurableFocusTrapFactory {\n     constructor();\n     create(element: HTMLElement, config?: ConfigurableFocusTrapConfig): ConfigurableFocusTrap;\n-    // @deprecated (undocumented)\n-    create(element: HTMLElement, deferCaptureElements: boolean): ConfigurableFocusTrap;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<ConfigurableFocusTrapFactory, never>;\n     // (undocumented)\n@@ -216,8 +208,7 @@ export type FocusOrigin = 'touch' | 'mouse' | 'keyboard' | 'program' | null;\n \n // @public\n export class FocusTrap {\n-    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, deferAnchors?: boolean,\n-    _injector?: Injector | undefined);\n+    constructor(_element: HTMLElement, _checker: InteractivityChecker, _ngZone: NgZone, _document: Document, deferAnchors: boolean | undefined, _injector: Injector);\n     attachAnchors(): boolean;\n     destroy(): void;\n     // (undocumented)\n@@ -237,7 +228,8 @@ export class FocusTrap {\n     focusLastTabbableElement(options?: FocusOptions): boolean;\n     focusLastTabbableElementWhenReady(options?: FocusOptions): Promise<boolean>;\n     hasAttached(): boolean;\n-    readonly _injector?: Injector | undefined;\n+    // (undocumented)\n+    readonly _injector: Injector;\n     // (undocumented)\n     readonly _ngZone: NgZone;\n     // (undocumented)\n@@ -425,9 +417,6 @@ export interface LiveAnnouncerDefaultOptions {\n // @public\n export type LiveAnnouncerMessage = string | SafeHtml;\n \n-// @public @deprecated\n-export const MESSAGES_CONTAINER_ID = \"cdk-describedby-message-container\";\n-\n // @public @deprecated\n export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER: Provider;\n \ndiff --git a/src/cdk-experimental/popover-edit/focus-escape-notifier.ts b/src/cdk-experimental/popover-edit/focus-escape-notifier.ts\nindex 37c29b3ae753907ae24f0a73ced5bfc4c5d10de9..f6bf344f0ca0d2e6b05957971ae93debe3e1a849 100644\n--- a/src/cdk-experimental/popover-edit/focus-escape-notifier.ts\n+++ b/src/cdk-experimental/popover-edit/focus-escape-notifier.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {Service, NgZone, inject, DOCUMENT} from '@angular/core';\n+import {Service, NgZone, inject, DOCUMENT, Injector} from '@angular/core';\n \n import {FocusTrap, InteractivityChecker} from '@angular/cdk/a11y';\n import {Observable, Subject} from 'rxjs';\n@@ -29,8 +29,9 @@ export class FocusEscapeNotifier extends FocusTrap {\n     checker: InteractivityChecker,\n     ngZone: NgZone,\n     document: Document,\n+    injector: Injector,\n   ) {\n-    super(element, checker, ngZone, document, true /* deferAnchors */);\n+    super(element, checker, ngZone, document, true /* deferAnchors */, injector);\n \n     // The focus trap adds \"anchors\" at the beginning and end of a trapped region that redirect\n     // focus. We override that redirect behavior here with simply emitting on a stream.\n@@ -57,6 +58,7 @@ export class FocusEscapeNotifierFactory {\n   private _checker = inject(InteractivityChecker);\n   private _ngZone = inject(NgZone);\n   private _document = inject(DOCUMENT);\n+  private _injector = inject(Injector);\n \n   /**\n    * Creates a focus escape notifier region around the given element.\n@@ -64,6 +66,12 @@ export class FocusEscapeNotifierFactory {\n    * @returns The created focus escape notifier instance.\n    */\n   create(element: HTMLElement): FocusEscapeNotifier {\n-    return new FocusEscapeNotifier(element, this._checker, this._ngZone, this._document);\n+    return new FocusEscapeNotifier(\n+      element,\n+      this._checker,\n+      this._ngZone,\n+      this._document,\n+      this._injector,\n+    );\n   }\n }\ndiff --git a/src/cdk/a11y/aria-describer/aria-describer.spec.ts b/src/cdk/a11y/aria-describer/aria-describer.spec.ts\nindex 56cf5212b69d7eb4f72442838826d767e382018c..2dc7403287e8f60977d75a32479f2755786af537 100644\n--- a/src/cdk/a11y/aria-describer/aria-describer.spec.ts\n+++ b/src/cdk/a11y/aria-describer/aria-describer.spec.ts\n@@ -1,5 +1,4 @@\n-import {A11yModule, CDK_DESCRIBEDBY_HOST_ATTRIBUTE} from '../index';\n-import {AriaDescriber} from './aria-describer';\n+import {AriaDescriber, CDK_DESCRIBEDBY_HOST_ATTRIBUTE} from './aria-describer';\n import {ComponentFixture, TestBed} from '@angular/core/testing';\n import {Component, ElementRef, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';\n \n@@ -395,7 +394,6 @@ function expectMessage(el: Element, message: string) {\n     <div id=\"description-with-existing-id\">Hello</div>\n     <div description-without-id>Hey</div>\n   `,\n-  imports: [A11yModule],\n   changeDetection: ChangeDetectionStrategy.Eager,\n })\n class TestApp {\ndiff --git a/src/cdk/a11y/aria-describer/aria-describer.ts b/src/cdk/a11y/aria-describer/aria-describer.ts\nindex fa34bcff3315365feeca3702a19be01776ca78fb..82782cbb7c6bac30062e8f417469bba9eb8e0165 100644\n--- a/src/cdk/a11y/aria-describer/aria-describer.ts\n+++ b/src/cdk/a11y/aria-describer/aria-describer.ts\n@@ -23,25 +23,10 @@ export interface RegisteredMessage {\n   referenceCount: number;\n }\n \n-/**\n- * ID used for the body container where all messages are appended.\n- * @deprecated No longer being used. To be removed.\n- * @breaking-change 14.0.0\n- */\n-export const MESSAGES_CONTAINER_ID = 'cdk-describedby-message-container';\n+/** ID prefix used for each created message element. */\n+const CDK_DESCRIBEDBY_ID_PREFIX = 'cdk-describedby-message';\n \n-/**\n- * ID prefix used for each created message element.\n- * @deprecated To be turned into a private variable.\n- * @breaking-change 14.0.0\n- */\n-export const CDK_DESCRIBEDBY_ID_PREFIX = 'cdk-describedby-message';\n-\n-/**\n- * Attribute given to each host element that is described by a message element.\n- * @deprecated To be turned into a private variable.\n- * @breaking-change 14.0.0\n- */\n+/** Attribute given to each host element that is described by a message element. */\n export const CDK_DESCRIBEDBY_HOST_ATTRIBUTE = 'cdk-describedby-host';\n \n /** Global incremental identifier for each registered message element. */\ndiff --git a/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts b/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\nindex c23a7582236ffef811d4f7730a9c0a26d6905731..b165956ef2ee8c29b2ac8ade8290811b1aed966d 100644\n--- a/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\n+++ b/src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts\n@@ -41,22 +41,10 @@ export class ConfigurableFocusTrapFactory {\n    */\n   create(element: HTMLElement, config?: ConfigurableFocusTrapConfig): ConfigurableFocusTrap;\n \n-  /**\n-   * @deprecated Pass a config object instead of the `deferCaptureElements` flag.\n-   * @breaking-change 11.0.0\n-   */\n-  create(element: HTMLElement, deferCaptureElements: boolean): ConfigurableFocusTrap;\n-\n   create(\n     element: HTMLElement,\n-    config: ConfigurableFocusTrapConfig | boolean = {defer: false},\n+    config: ConfigurableFocusTrapConfig = {defer: false},\n   ): ConfigurableFocusTrap {\n-    let configObject: ConfigurableFocusTrapConfig;\n-    if (typeof config === 'boolean') {\n-      configObject = {defer: config};\n-    } else {\n-      configObject = config;\n-    }\n     return new ConfigurableFocusTrap(\n       element,\n       this._checker,\n@@ -64,7 +52,7 @@ export class ConfigurableFocusTrapFactory {\n       this._document,\n       this._focusTrapManager,\n       this._inertStrategy,\n-      configObject,\n+      config,\n       this._injector,\n     );\n   }\ndiff --git a/src/cdk/a11y/focus-trap/configurable-focus-trap.ts b/src/cdk/a11y/focus-trap/configurable-focus-trap.ts\nindex e95a81b6a7dc021c3cee0da4b1a6a8080553f460..26b817879e4e33e64b877b9e12381f563a924257 100644\n--- a/src/cdk/a11y/focus-trap/configurable-focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/configurable-focus-trap.ts\n@@ -41,7 +41,7 @@ export class ConfigurableFocusTrap extends FocusTrap implements ManagedFocusTrap\n     private _focusTrapManager: FocusTrapManager,\n     private _inertStrategy: FocusTrapInertStrategy,\n     config: ConfigurableFocusTrapConfig,\n-    injector?: Injector,\n+    injector: Injector,\n   ) {\n     super(_element, _checker, _ngZone, _document, config.defer, injector);\n     this._focusTrapManager.register(this);\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex abe0dae50c02e6a7f108f3bdb8f980afeaf2528b..18567653f3e622cfb790ddcf0db84e1ff1653762 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -64,8 +64,7 @@ export class FocusTrap {\n     readonly _ngZone: NgZone,\n     readonly _document: Document,\n     deferAnchors = false,\n-    /** @breaking-change 20.0.0 param to become required */\n-    readonly _injector?: Injector,\n+    readonly _injector: Injector,\n   ) {\n     if (!deferAnchors) {\n       this.attachAnchors();\n@@ -359,12 +358,7 @@ export class FocusTrap {\n \n   /** Executes a function when the zone is stable. */\n   private _executeOnStable(fn: () => any): void {\n-    // TODO: remove this conditional when injector is required in the constructor.\n-    if (this._injector) {\n-      afterNextRender(fn, {injector: this._injector});\n-    } else {\n-      setTimeout(fn);\n-    }\n+    afterNextRender(fn, {injector: this._injector});\n   }\n }\n \ndiff --git a/src/cdk/a11y/public-api.ts b/src/cdk/a11y/public-api.ts\nindex df192ec2c339f7b5edbaab2a322b5e1dddd5c946..9b0534690742aeb3ace597e9d1a2130083af03d2 100644\n--- a/src/cdk/a11y/public-api.ts\n+++ b/src/cdk/a11y/public-api.ts\n@@ -5,7 +5,7 @@\n  * Use of this source code is governed by an MIT-style license that can be\n  * found in the LICENSE file at https://angular.dev/license\n  */\n-export * from './aria-describer/aria-describer';\n+export {AriaDescriber, RegisteredMessage} from './aria-describer/aria-describer';\n export * from './aria-describer/aria-reference';\n export * from './key-manager/activedescendant-key-manager';\n export * from './key-manager/focus-key-manager';\n",
+      "complete_original_paths": [
+        "goldens/cdk/a11y/index.api.md",
+        "src/cdk-experimental/popover-edit/focus-escape-notifier.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/cdk/a11y/public-api.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-initial-focus.ts",
+            "sha256": "f76cb1c58f73a4c00d57f6e92278e339dd1739e4f27a794790a8e74f8c0bec0f",
+            "bytes": 5780
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip.ts",
+            "sha256": "f3913888f304ef75667d307ec8b085db02890bd7c67313098da60b9b3a655911",
+            "bytes": 4056
+          }
+        ],
+        "diff_sha256": "7d365f92fee28b950e06c89ca3c50eda16bc3323e14fc71263000c493734bc2d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes deprecated peer aria-describer exports and tightens low-level focus-trap creation APIs. Legacy Dialog calls the public FocusTrapFactory within its owned browser scheduling and does not use the removed constructor overload. Legacy Tooltip consumes the public AriaDescriber service rather than the former constants."
+      },
+      "previous_ledger_entry": {
+        "sha": "7426334c5efb76ac3f359e26a7f6e48e29d4ec78",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): breaking changes for v22",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "src/cdk-experimental/popover-edit/focus-escape-notifier.ts",
+          "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+          "src/cdk/a11y/aria-describer/aria-describer.ts",
+          "src/cdk/a11y/focus-trap/configurable-focus-trap-factory.ts",
+          "src/cdk/a11y/focus-trap/configurable-focus-trap.ts",
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "src/cdk/a11y/public-api.ts"
+        ],
+        "diff_sha256": "e7f9d9f9fa29a10c4f10474b701f52853313cb4e3125016f51b6ff8b31569fe2",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/7426334c5efb76ac3f359e26a7f6e48e29d4ec78.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk-experimental/popover-edit/focus-escape-notifier.ts changes `injector: Injector,`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      }
+    },
+    {
+      "sha": "f4a02adb779968ab1e696aa93dc69b62e7a18929",
+      "subject": "feat(cdk/a11y): use native media query for high contrast detection (#29678)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "Current CDK uses the forced-colors media query for high contrast. The owned Sass bridges include the peer native query and retain the historical selector contexts for legacy consumers. Legacy Core continues to initialize the public CDK accessibility service without requiring its deprecated contrast class behavior.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "097ac828fe3babbbc942141a69d2fef50ded0a3cc55ef9a15b3dfb4e36845877",
+      "diff": "diff --git a/src/cdk/a11y/_index.scss b/src/cdk/a11y/_index.scss\nindex f102614966ea64893d558c20fca5fa15e3aa449b..10c3d8402490422e481a72b15ff7ba2a702d5be3 100644\n--- a/src/cdk/a11y/_index.scss\n+++ b/src/cdk/a11y/_index.scss\n@@ -40,63 +40,21 @@\n   @include a11y-visually-hidden;\n }\n \n-/// Emits the mixin's content nested under `$selector-context` if `$selector-context`\n-/// is non-empty.\n-/// @param {String} selector-context The selector under which to nest the mixin's content.\n-@mixin _optionally-nest-content($selector-context) {\n-  @if ($selector-context == '') {\n-    @content;\n-  }\n-  @else {\n-    #{$selector-context} {\n-      @content;\n-    }\n-  }\n-}\n-\n-/// Applies styles for users in high contrast mode. Note that this only applies\n-/// to Microsoft browsers. Chrome can be included by checking for the `html[hc]`\n-/// attribute, however Chrome handles high contrast differently.\n+/// Applies styles for users in high contrast mode.\n ///\n-/// @param {String} target Type of high contrast setting to target. Defaults to `active`, can be\n-///     `white-on-black` or `black-on-white`.\n-/// @param {String} encapsulation Whether to emit styles for view encapsulation. Values are:\n-///     * `on` - works for `Emulated`, `Native`, and `ShadowDom`\n-///     * `off` - works for `None`\n-///     * `any` - works for all encapsulation modes by emitting the CSS twice (default).\n-@mixin high-contrast($target: active, $encapsulation: 'any') {\n-  @if ($target != 'active' and $target != 'black-on-white' and $target != 'white-on-black') {\n+/// @param {String} target Type of high contrast setting to target. Can be `active` or `none`.\n+///   Defaults to `active`.\n+/// @param {String} encapsulation No longer used and will be removed.\n+@mixin high-contrast($target: active, $encapsulation: null) {\n+  // Historically we used to support `black-on-white` and `white-on-black` so we\n+  // allow them here anyway. They'll be coerced to `active` below.\n+  @if ($target != 'active' and $target != 'none' and $target != 'black-on-white' and\n+    $target != 'white-on-black') {\n     @error 'Unknown cdk-high-contrast value \"#{$target}\" provided. ' +\n-           'Allowed values are \"active\", \"black-on-white\", and \"white-on-black\"';\n+           'Allowed values are \"active\" and \"none\"';\n   }\n \n-  @if ($encapsulation != 'on' and $encapsulation != 'off' and $encapsulation != 'any') {\n-    @error 'Unknown cdk-high-contrast encapsulation \"#{$encapsulation}\" provided. ' +\n-           'Allowed values are \"on\", \"off\", and \"any\"';\n-  }\n-\n-  // If the selector context has multiple parts, such as `.section, .region`, just doing\n-  // `.cdk-high-contrast-xxx #{&}` will only apply the parent selector to the first part of the\n-  // context. We address this by nesting the selector context under .cdk-high-contrast.\n-  @at-root {\n-    $selector-context: #{&};\n-\n-    @if ($encapsulation != 'on') {\n-      // Note that if this selector is updated, the same change has to be made inside\n-      // `_overlay.scss` which can't depend on this mixin due to some infrastructure limitations.\n-      .cdk-high-contrast-#{$target} {\n-        @include _optionally-nest-content($selector-context) {\n-          @content;\n-        }\n-      }\n-    }\n-\n-    @if ($encapsulation != 'off') {\n-      .cdk-high-contrast-#{$target} :host {\n-        @include _optionally-nest-content($selector-context) {\n-          @content;\n-        }\n-      }\n-    }\n+  @media (forced-colors: #{if($target == none, none, active)}) {\n+    @content;\n   }\n }\ndiff --git a/src/cdk/a11y/a11y.md b/src/cdk/a11y/a11y.md\nindex 2c9b89570e68b9e675ea84a13c7e7143c54a672b..82c1df7c46499727937ddd71c6026be6f2697673 100644\n--- a/src/cdk/a11y/a11y.md\n+++ b/src/cdk/a11y/a11y.md\n@@ -229,36 +229,21 @@ system. Otherwise, you can include this mixin in a global stylesheet.\n \n #### Targeting high contrast users\n \n-Microsoft Windows includes an accessibility feature called [Windows High Contrast Mode][]. The\n+Some operating systems include an accessibility feature called High Contrast Mode. The\n `cdk/a11y` package provides a Sass mixin that lets you define styles that only apply in high\n contrast mode. To create a high contrast style, define your style inside the `high-contrast` mixin.\n \n-The mixin works by targeting a CSS class which is added to the `body` by the CDK when high contrast\n-mode is detected at runtime, via the `HighContrastModeDetector` service.\n+The mixin works by targeting the `forced-colors` media query.\n \n ```scss\n @use '@angular/cdk';\n \n button {\n-  @include cdk.high-contrast() {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n }\n ```\n \n-The `high-contrast` mixin accepts two optional parameters, `$target` and `$encapsulation`.\n-\n-The `$target` parameter allows you to specify which variation of high contrast mode your style\n-targets. The accepted values are `active` (default), `black-on-white`, and `white-on-black`. These\n-values correspond to the supported values for the\n-[`-ms-high-contrast` media query][ms-high-contrast].\n-\n-The `$encapsulation` parameter affects how the emitted styles interact with style encapsulation.\n-The supported values are `on`, `off`, and `any`. The default value is `any`, which works for any\n-encapsulation scenario by emitting two selectors. Specifying either `on` or `off` slightly reduces\n-the amount of CSS emitted by limiting the styles to components with encapsulation enabled or\n-disabled, respectively. The styles emitted for encapsulated components work for both Angular's\n-emulated style encapsulation and for native Shadow DOM encapsulation.\n-\n-[Windows High Contrast Mode]: https://support.microsoft.com/en-us/windows/use-high-contrast-mode-in-windows-10-fedc744c-90ac-69df-aed5-c8a90125e696\n-[ms-high-contrast]: https://blogs.windows.com/msedgedev/2020/09/17/styling-for-windows-high-contrast-with-new-standards-for-forced-colors/\n+The `high-contrast` mixin accepts the optional `$target` parameter which allows you to specify\n+the value of the `forced-color` media query. Its value can be either `active` or `none`.\ndiff --git a/src/material-experimental/popover-edit/_popover-edit-theme.scss b/src/material-experimental/popover-edit/_popover-edit-theme.scss\nindex a5ca15aac76a957e841463b898a22eb951f0b4c5..f5478b376faaa5c990317763f2ac7249348f3fbe 100644\n--- a/src/material-experimental/popover-edit/_popover-edit-theme.scss\n+++ b/src/material-experimental/popover-edit/_popover-edit-theme.scss\n@@ -82,7 +82,7 @@\n     display: block;\n     padding: 16px 24px;\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       // Note that normally we use 1px for high contrast outline, however here we use 3,\n       // because the popover is rendered on top of a table which already has some borders\n       // and doesn't have a backdrop. The thicker outline makes it easier to differentiate.\ndiff --git a/src/material/autocomplete/autocomplete.scss b/src/material/autocomplete/autocomplete.scss\nindex 09cf50fcf1ed440db06164680d044b6b26ac4c9a..0bd237c70422bb387bf4ee305e3434ae7ba08d04 100644\n--- a/src/material/autocomplete/autocomplete.scss\n+++ b/src/material/autocomplete/autocomplete.scss\n@@ -24,7 +24,7 @@ div.mat-mdc-autocomplete-panel {\n     @include token-utils.create-token-slot(background-color, background-color);\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \ndiff --git a/src/material/badge/badge.scss b/src/material/badge/badge.scss\nindex cdab2b58a360b6355006c700a4b06d9d3af67d88..14b62fa60612743b695baedd0f26cb7abc8dc8b4 100644\n--- a/src/material/badge/badge.scss\n+++ b/src/material/badge/badge.scss\n@@ -97,7 +97,7 @@ $large-size: $default-size + 6;\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n     border-radius: 0;\n   }\ndiff --git a/src/material/bottom-sheet/bottom-sheet-container.scss b/src/material/bottom-sheet/bottom-sheet-container.scss\nindex 2b623d1b1b30fac65ef7c2c700620a0ff36f4697..c76039aa1c3b5d6efd77091516bc8007afe2208d 100644\n--- a/src/material/bottom-sheet/bottom-sheet-container.scss\n+++ b/src/material/bottom-sheet/bottom-sheet-container.scss\n@@ -32,7 +32,7 @@ $container-horizontal-padding: 16px !default;\n     @include token-utils.create-token-slot(letter-spacing, container-text-tracking);\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: 1px solid;\n   }\n }\ndiff --git a/src/material/button-toggle/button-toggle.scss b/src/material/button-toggle/button-toggle.scss\nindex 09080f5f20370745459c3ffb509a91b0affde89c..4df361e165f355708e854440ccee7b19904bba99 100644\n--- a/src/material/button-toggle/button-toggle.scss\n+++ b/src/material/button-toggle/button-toggle.scss\n@@ -44,7 +44,7 @@ $_standard-tokens: (\n \n   @include elevation.overridable-elevation(2);\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n }\n@@ -65,7 +65,7 @@ $_standard-tokens: (\n     box-shadow: none;\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: 0;\n   }\n }\n@@ -255,7 +255,7 @@ $_standard-tokens: (\n   }\n }\n \n-@include cdk.high-contrast(active, off) {\n+@include cdk.high-contrast {\n   // Changing the background color for the selected item won't be visible in high contrast mode.\n   // We fall back to using the overlay to draw a brighter, semi-transparent tint on top instead.\n   // It uses a border, because the browser will render it using a brighter color.\ndiff --git a/src/material/button/button-high-contrast.scss b/src/material/button/button-high-contrast.scss\nindex dffac18307658c01a26ae46bcd50494b3abaed5f..881365eb537a31139f53f38ce3f4017b3feb9a4c 100644\n--- a/src/material/button/button-high-contrast.scss\n+++ b/src/material/button/button-high-contrast.scss\n@@ -6,8 +6,8 @@\n .mat-mdc-unelevated-button:not(.mdc-button--outlined),\n .mat-mdc-raised-button:not(.mdc-button--outlined),\n .mat-mdc-outlined-button:not(.mdc-button--outlined),\n-.mat-mdc-icon-button {\n-  @include cdk.high-contrast(active, off) {\n+.mat-mdc-icon-button.mat-mdc-icon-button {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n }\ndiff --git a/src/material/checkbox/_checkbox-common.scss b/src/material/checkbox/_checkbox-common.scss\nindex 730f3ee659d9073125e1714255b89921fdd43f87..221c116ef439b84fb97b97a3db4beefebb1803cc 100644\n--- a/src/material/checkbox/_checkbox-common.scss\n+++ b/src/material/checkbox/_checkbox-common.scss\n@@ -66,7 +66,7 @@ $_fallback-size: 40px;\n     cursor: default;\n     pointer-events: none;\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       opacity: 0.5;\n     }\n   }\n@@ -177,7 +177,7 @@ $_fallback-size: 40px;\n       @include token-utils.create-token-slot(color, selected-checkmark-color);\n     }\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       color: CanvasText;\n     }\n   }\n@@ -188,7 +188,7 @@ $_fallback-size: 40px;\n         .mdc-checkbox__checkmark {\n           @include token-utils.create-token-slot(color, disabled-selected-checkmark-color);\n \n-          @include cdk.high-contrast(active, off) {\n+          @include cdk.high-contrast {\n             color: CanvasText;\n           }\n         }\n@@ -220,7 +220,7 @@ $_fallback-size: 40px;\n       @include token-utils.create-token-slot(border-color, selected-checkmark-color);\n     }\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       margin: 0 1px;\n     }\n   }\ndiff --git a/src/material/chips/chip.scss b/src/material/chips/chip.scss\nindex 9568b85be15105b7a4909757655cb6bd7a49813a..7e99bacad768e7aef91f16045cba2dd8022e7c7a 100644\n--- a/src/material/chips/chip.scss\n+++ b/src/material/chips/chip.scss\n@@ -351,7 +351,7 @@ $_avatar-trailing-padding: 8px;\n     stroke-dashoffset: 0;\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     // SVG colors won't be changed in high contrast mode and since the checkmark is white\n     // by default, it'll blend in with the background in black-on-white mode. Override the\n     // color to ensure that it's visible. We need !important, because the theme styles are\n@@ -411,7 +411,7 @@ $_avatar-trailing-padding: 8px;\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n }\n@@ -721,7 +721,7 @@ $_avatar-trailing-padding: 8px;\n // Single-selection chips show their selected state using a background color which won't be visible\n // in high contrast mode. This isn't necessary in multi-selection since there's a checkmark.\n .mat-mdc-chip-selected:not(.mat-mdc-chip-multiple) {\n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline-width: 3px;\n   }\n }\ndiff --git a/src/material/core/focus-indicators/_private.scss b/src/material/core/focus-indicators/_private.scss\nindex b27376a9ee091b139f8b816dc27e49a7777bafe5..3370f75d348f84e542dab1555d86b1c04bbda0b7 100644\n--- a/src/material/core/focus-indicators/_private.scss\n+++ b/src/material/core/focus-indicators/_private.scss\n@@ -35,7 +35,7 @@ $default-border-radius: 4px;\n   }\n \n   // Enable the indicator in high contrast mode.\n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     @include _customize-focus-indicators((display: block));\n   }\n }\ndiff --git a/src/material/core/option/option.scss b/src/material/core/option/option.scss\nindex 3d4ac4d719baaa334994733d92eeb7fc24134ef4..6d4641a635af2859c7bfeab8c6ca6271dcf5e384 100644\n--- a/src/material/core/option/option.scss\n+++ b/src/material/core/option/option.scss\n@@ -153,7 +153,7 @@ $_side-padding: 16px;\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     // In single selection mode, the selected option is indicated by changing its\n     // background color, but that doesn't work in high contrast mode. We add an\n     // alternate indication by rendering out a circle.\ndiff --git a/src/material/core/ripple/_ripple.scss b/src/material/core/ripple/_ripple.scss\nindex aab4329f33d490644735eb58104a4d1cfedc8c9e..6e5289422eee1accb132552c53b408f26e13754e 100644\n--- a/src/material/core/ripple/_ripple.scss\n+++ b/src/material/core/ripple/_ripple.scss\n@@ -44,7 +44,7 @@\n     }\n \n     // In high contrast mode the ripple is opaque, causing it to obstruct the content.\n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       display: none;\n     }\n \ndiff --git a/src/material/core/style/_menu-common.scss b/src/material/core/style/_menu-common.scss\nindex 58ce104ce9d0663a8d3ade708a509b13173d6d0d..72082a71e066c40bcb79b126e0fc0f7d8bd58d58 100644\n--- a/src/material/core/style/_menu-common.scss\n+++ b/src/material/core/style/_menu-common.scss\n@@ -79,7 +79,7 @@ $icon-margin: 16px !default;\n   }\n \n   // Fix for Chromium-based browsers blending in the `currentColor` with the background.\n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     fill: CanvasText;\n   }\n }\ndiff --git a/src/material/datepicker/calendar-body.scss b/src/material/datepicker/calendar-body.scss\nindex e71068c1c9150a634f5a1e4eb7a306027df7f0ed..46d5ad63a5af550dbec0eeaf27e82064141db790 100644\n--- a/src/material/datepicker/calendar-body.scss\n+++ b/src/material/datepicker/calendar-body.scss\n@@ -237,7 +237,7 @@ $_tokens: (tokens-mat-datepicker.$prefix, tokens-mat-datepicker.get-token-slots(\n   // Fade out the disabled cells so that they can be distinguished from the enabled ones. Note that\n   // ideally we'd use `color: GreyText` here which is what the browser uses for disabled buttons,\n   // but we can't because Firefox doesn't recognize it.\n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     opacity: 0.5;\n   }\n }\n@@ -276,7 +276,7 @@ $_tokens: (tokens-mat-datepicker.$prefix, tokens-mat-datepicker.get-token-slots(\n     position: absolute;\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     border: none;\n   }\n }\n@@ -361,7 +361,7 @@ $_tokens: (tokens-mat-datepicker.$prefix, tokens-mat-datepicker.get-token-slots(\n   }\n }\n \n-@include cdk.high-contrast(active, off) {\n+@include cdk.high-contrast {\n   $main-range-border: solid 1px;\n   $comparison-range-border: dashed 1px;\n \ndiff --git a/src/material/datepicker/calendar.scss b/src/material/datepicker/calendar.scss\nindex 627b4c2c5b1e1e36201a7b68f5fb8fa2fe79cbec..2d45a130b15fddab0f493c3ec1b2af99462826d6 100644\n--- a/src/material/datepicker/calendar.scss\n+++ b/src/material/datepicker/calendar.scss\n@@ -83,7 +83,7 @@ $_tokens: tokens-mat-datepicker.$prefix, tokens-mat-datepicker.get-token-slots()\n     margin: 0 $calendar-arrow-size 0 0;\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     // Setting the fill to `currentColor` doesn't work on Chromium browsers.\n     fill: CanvasText;\n   }\ndiff --git a/src/material/datepicker/date-range-input.scss b/src/material/datepicker/date-range-input.scss\nindex 4326cc08160f6633bf69bd2d78ea744c56209e71..49f652f4892031e0ce78d449eeef4916bd4e5f01 100644\n--- a/src/material/datepicker/date-range-input.scss\n+++ b/src/material/datepicker/date-range-input.scss\n@@ -121,7 +121,7 @@ $_tokens: tokens-mat-datepicker.$prefix, tokens-mat-datepicker.get-token-slots()\n       -webkit-text-fill-color: transparent;\n       transition: none;\n \n-      @include cdk.high-contrast(active, off) {\n+      @include cdk.high-contrast {\n         // In high contrast mode the browser will render the\n         // placeholder despite the `color: transparent` above.\n         opacity: 0;\ndiff --git a/src/material/datepicker/datepicker-toggle.scss b/src/material/datepicker/datepicker-toggle.scss\nindex af61dd5d31735e6e16a2c7a7770349da0af874dd..7263655e329f2ebf96bb38a0f55599876383eeef 100644\n--- a/src/material/datepicker/datepicker-toggle.scss\n+++ b/src/material/datepicker/datepicker-toggle.scss\n@@ -20,7 +20,7 @@ $_tokens: (tokens-mat-datepicker.$prefix, tokens-mat-datepicker.get-token-slots(\n   }\n }\n \n-@include cdk.high-contrast(active, off) {\n+@include cdk.high-contrast {\n   .mat-datepicker-toggle-default-icon {\n     // On Chromium-based browsers the icon doesn't appear to inherit the text color in high\n     // contrast mode so we have to set it explicitly. This is a no-op on IE and Firefox.\ndiff --git a/src/material/dialog/dialog.scss b/src/material/dialog/dialog.scss\nindex 13072c7aee188dcb3133e5065113100c01351aa6..98ebb7dd78aa44e8ee4b48d45c37df6242c5a90b 100644\n--- a/src/material/dialog/dialog.scss\n+++ b/src/material/dialog/dialog.scss\n@@ -254,7 +254,7 @@ $_emit-fallbacks: true;\n     @include token-utils.create-token-slot(justify-content, actions-alignment, $_emit-fallbacks);\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     border-top-color: CanvasText;\n   }\n \ndiff --git a/src/material/expansion/expansion-panel-header.scss b/src/material/expansion/expansion-panel-header.scss\nindex 9cf896fa6e194a0b652aa3547da310e4537b1c86..24108e4c2d0d8fae8cd3a4b5b4d3ec547e511b11 100644\n--- a/src/material/expansion/expansion-panel-header.scss\n+++ b/src/material/expansion/expansion-panel-header.scss\n@@ -178,7 +178,7 @@\n   }\n }\n \n-@include cdk.high-contrast(active, off) {\n+@include cdk.high-contrast {\n   .mat-expansion-panel-content {\n     border-top: 1px solid;\n     border-top-left-radius: 0;\ndiff --git a/src/material/expansion/expansion-panel.scss b/src/material/expansion/expansion-panel.scss\nindex 1c5f8e029730ac81cf07a058ff8f942d875bbb3e..fc8f348802f03051e8c5e748805a906886ab36ff 100644\n--- a/src/material/expansion/expansion-panel.scss\n+++ b/src/material/expansion/expansion-panel.scss\n@@ -45,7 +45,7 @@\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \ndiff --git a/src/material/form-field/_form-field-high-contrast.scss b/src/material/form-field/_form-field-high-contrast.scss\nindex 33e4eb589f03baef5819c61f693ba0982cdaa1c1..40ea6551c28a093d320482ef52a85a0c5e2f9b99 100644\n--- a/src/material/form-field/_form-field-high-contrast.scss\n+++ b/src/material/form-field/_form-field-high-contrast.scss\n@@ -8,14 +8,14 @@\n     // The outline of the `fill` appearance is achieved through a background color\n     // which won't be visible in high contrast mode. Add an outline to replace it.\n     .mat-mdc-text-field-wrapper {\n-      @include cdk.high-contrast(active, off) {\n+      @include cdk.high-contrast {\n         outline: solid 1px;\n       }\n     }\n \n     // Use GreyText for the disabled outline color which will account for the user's configuration.\n     &.mat-form-field-disabled .mat-mdc-text-field-wrapper {\n-      @include cdk.high-contrast(active, off) {\n+      @include cdk.high-contrast {\n         outline-color: GrayText;\n       }\n     }\n@@ -24,7 +24,7 @@\n   // If a form field with fill appearance is focused, update the outline to be\n   // dashed and thicker to indicate focus.\n   .mat-form-field-appearance-fill.mat-focused .mat-mdc-text-field-wrapper {\n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       outline: $focus-indicator-style $focus-indicator-width;\n     }\n   }\n@@ -32,7 +32,7 @@\n   // For form fields with outline appearance, we show a dashed thick border on top\n   // of the solid notched-outline border to indicate focus.\n   .mat-mdc-form-field.mat-focused .mdc-notched-outline {\n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       border: $focus-indicator-style $focus-indicator-width;\n     }\n   }\ndiff --git a/src/material/form-field/_mdc-text-field-structure.scss b/src/material/form-field/_mdc-text-field-structure.scss\nindex 536dd9f1a2803b385c6f6354ef42e7d0bdd3e70a..96744b786bf6b1bf723a0ce6fc277c8b52980b96 100644\n--- a/src/material/form-field/_mdc-text-field-structure.scss\n+++ b/src/material/form-field/_mdc-text-field-structure.scss\n@@ -101,7 +101,7 @@\n       @include _input-tokens('.mdc-text-field--outlined');\n     }\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       .mdc-text-field--disabled & {\n         background-color: Window;\n       }\n@@ -201,7 +201,7 @@\n     .mdc-text-field--disabled & {\n       cursor: default;\n \n-      @include cdk.high-contrast(active, off) {\n+      @include cdk.high-contrast {\n         z-index: 1;\n       }\n     }\ndiff --git a/src/material/list/_list-inherited-structure.scss b/src/material/list/_list-inherited-structure.scss\nindex f8dea90da71df81063e02ac5f9e053b76a04c51c..b6c06010042558e5dcdd7bb96774d94f870ea04d 100644\n--- a/src/material/list/_list-inherited-structure.scss\n+++ b/src/material/list/_list-inherited-structure.scss\n@@ -108,7 +108,7 @@\n       content: '';\n       pointer-events: none;\n \n-      @include cdk.high-contrast(active, off) {\n+      @include cdk.high-contrast {\n         border-color: CanvasText;\n       }\n     }\ndiff --git a/src/material/list/_list-item-hcm-indicator.scss b/src/material/list/_list-item-hcm-indicator.scss\nindex 90e80eb1384606017ee96a3e33c182f517de7df3..86fafc2ddccf4a5b13405a214f000be596255281 100644\n--- a/src/material/list/_list-item-hcm-indicator.scss\n+++ b/src/material/list/_list-item-hcm-indicator.scss\n@@ -5,7 +5,7 @@\n // its background color. Since that doesn't work in HCM, this mixin provides an alternative by\n // rendering a circle.\n @mixin private-high-contrast-list-item-indicator() {\n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     &::after {\n       $size: 10px;\n       content: '';\ndiff --git a/src/material/menu/menu.scss b/src/material/menu/menu.scss\nindex 49b460b8c90dacffcc58515aa375f3042d1c9ee1..bb3c77431ac4c5f6058091935a9a1268a806d2d9 100644\n--- a/src/material/menu/menu.scss\n+++ b/src/material/menu/menu.scss\n@@ -65,7 +65,7 @@ mat-menu {\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \n@@ -201,7 +201,7 @@ mat-menu {\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     $outline-width: 1px;\n \n     // We need to move the item 1px down, because Firefox seems to have\ndiff --git a/src/material/paginator/paginator.scss b/src/material/paginator/paginator.scss\nindex f2488a36d07e0cfd5c2cc06c0760b46325d06500..f9c6ec8bedfae256f77774f08f59c29ed94e03e0 100644\n--- a/src/material/paginator/paginator.scss\n+++ b/src/material/paginator/paginator.scss\n@@ -129,7 +129,7 @@ $button-icon-size: 28px;\n   }\n }\n \n-@include cdk.high-contrast(active, off) {\n+@include cdk.high-contrast {\n   // The disabled button icon has to be set explicitly since the selector is too specific.\n   .mat-mdc-icon-button[disabled] .mat-mdc-paginator-icon,\n   .mat-mdc-paginator-icon {\ndiff --git a/src/material/progress-bar/progress-bar.scss b/src/material/progress-bar/progress-bar.scss\nindex 62cb5bb77b7207be11bc0c6ca01fa62db9e3298d..4e5c61a57dd796cde9ee5961313d3c0ca914a460 100644\n--- a/src/material/progress-bar/progress-bar.scss\n+++ b/src/material/progress-bar/progress-bar.scss\n@@ -50,7 +50,7 @@\n     height: max(#{$track-variable}, #{$indicator-height-variable});\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline-color: CanvasText;\n   }\n }\n@@ -135,7 +135,7 @@\n     @include token-utils.create-token-slot(background-color, track-color);\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     background-color: ButtonBorder;\n   }\n \ndiff --git a/src/material/progress-spinner/progress-spinner.scss b/src/material/progress-spinner/progress-spinner.scss\nindex 3651d178509a327a5f7f9a4969415fc5ce8ee59a..fe43cdee532c48b18eac97623856a64c1015e744 100644\n--- a/src/material/progress-spinner/progress-spinner.scss\n+++ b/src/material/progress-spinner/progress-spinner.scss\n@@ -44,7 +44,7 @@\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     .mdc-circular-progress__indeterminate-circle-graphic,\n     .mdc-circular-progress__determinate-circle {\n       // SVG colors aren't inverted automatically in high contrast mode. Set the\n@@ -100,7 +100,7 @@\n     @include token-utils.create-token-slot(stroke, active-indicator-color);\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     stroke: CanvasText;\n   }\n }\ndiff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex 4654f3a06172d7ca096e1e230350728ef3dd38af..9f8e740fd283c6b10d57b3a973a73af11e4f2485 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -113,7 +113,7 @@ $scale: 0.75 !default;\n     left: 50%;\n     transform: translate(-50%, -50%);\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       // On Chromium browsers the `currentColor` blends in with the\n       // background for SVGs so we have to fall back to `CanvasText`.\n       fill: CanvasText;\n@@ -145,7 +145,7 @@ div.mat-mdc-select-panel {\n     @include token-utils.create-token-slot(background-color, panel-background-color);\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \ndiff --git a/src/material/sidenav/drawer.scss b/src/material/sidenav/drawer.scss\nindex 1877ef8a22238bbf2afdb441fe10e574b1b8e4b4..f7e89895a8735f255eb1794d9e6feb1b82640b7e 100644\n--- a/src/material/sidenav/drawer.scss\n+++ b/src/material/sidenav/drawer.scss\n@@ -97,7 +97,7 @@ $drawer-over-drawer-z-index: 4;\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     opacity: 0.5;\n   }\n }\n@@ -145,13 +145,13 @@ $drawer-over-drawer-z-index: 4;\n \n \n   &, [dir='rtl'] &.mat-drawer-end {\n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       border-right: $high-contrast-border;\n     }\n   }\n \n   [dir='rtl'] &, &.mat-drawer-end {\n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       border-left: $high-contrast-border;\n       border-right: none;\n     }\ndiff --git a/src/material/slide-toggle/slide-toggle.scss b/src/material/slide-toggle/slide-toggle.scss\nindex a58e44e98095f47b80fcb5a0f7694caa7241fb33..c9754e7b04ad049f1686ecd2f3d451f3c9c84788 100644\n--- a/src/material/slide-toggle/slide-toggle.scss\n+++ b/src/material/slide-toggle/slide-toggle.scss\n@@ -79,7 +79,7 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     border-color: currentColor;\n   }\n \n@@ -303,7 +303,7 @@ $_interactive-disabled-selector: '.mat-mdc-slide-toggle-disabled-interactive.mdc\n       border-color 75ms 0ms cubic-bezier(0.4, 0, 0.2, 1);\n     z-index: -1;\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       border-color: currentColor;\n     }\n   }\ndiff --git a/src/material/slider/slider.scss b/src/material/slider/slider.scss\nindex cd3c5a3b636ee2475378d2e8db153ea2802e3a09..0e282262ca1ab7bba55a15151a581a061b4effd8 100644\n--- a/src/material/slider/slider.scss\n+++ b/src/material/slider/slider.scss\n@@ -93,7 +93,7 @@ $_mat-slots: (tokens-mat-slider.$prefix, tokens-mat-slider.get-token-slots());\n     content: '';\n     pointer-events: none;\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       border-color: CanvasText;\n     }\n   }\n@@ -181,7 +181,7 @@ $_mat-slots: (tokens-mat-slider.$prefix, tokens-mat-slider.get-token-slots());\n     content: '';\n     pointer-events: none;\n \n-    @include cdk.high-contrast(active, off) {\n+    @include cdk.high-contrast {\n       border-color: CanvasText;\n     }\n   }\ndiff --git a/src/material/snack-bar/snack-bar-container.scss b/src/material/snack-bar/snack-bar-container.scss\nindex d06b0af9cf04d884ff0a2b959b85c587cc08847b..6e1f29084cd0c191ae33818e0a887c8766e25d93 100644\n--- a/src/material/snack-bar/snack-bar-container.scss\n+++ b/src/material/snack-bar/snack-bar-container.scss\n@@ -45,7 +45,7 @@ $_side-padding: 8px;\n     min-width: 0;\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \ndiff --git a/src/material/sort/sort-header.scss b/src/material/sort/sort-header.scss\nindex 204b76ee66d4279f0414619bb23c374076d96214..0e1818717f6926839069b640a197263710e05a00 100644\n--- a/src/material/sort/sort-header.scss\n+++ b/src/material/sort/sort-header.scss\n@@ -85,7 +85,7 @@ $header-arrow-hint-opacity: 0.38;\n   display: flex;\n   align-items: center;\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     width: 0;\n     border-left: solid $header-arrow-thickness;\n   }\n@@ -108,7 +108,7 @@ $header-arrow-hint-opacity: 0.38;\n   background: currentColor;\n   transform: rotate(45deg);\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     width: 0;\n     height: 0;\n     border-top: solid $header-arrow-thickness;\n@@ -124,7 +124,7 @@ $header-arrow-hint-opacity: 0.38;\n   position: absolute;\n   top: 0;\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     width: 0;\n     height: 0;\n     border-left: solid $header-arrow-pointer-length;\ndiff --git a/src/material/stepper/step-header.scss b/src/material/stepper/step-header.scss\nindex 0597692d5098d6f04d07f03685a38f9ec64100ad..deb5c063c0af8b6e0b8d53799f67f3b74d7a6ea5 100644\n--- a/src/material/stepper/step-header.scss\n+++ b/src/material/stepper/step-header.scss\n@@ -47,7 +47,7 @@\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n \n     &[aria-selected='true'] {\ndiff --git a/src/material/stepper/stepper.scss b/src/material/stepper/stepper.scss\nindex 3ae896c55f3ada034fd24b2347169e2d6cd62c91..20537d4d55c677061b9085d736615d4c4db61ede 100644\n--- a/src/material/stepper/stepper.scss\n+++ b/src/material/stepper/stepper.scss\n@@ -199,7 +199,7 @@\n   overflow: hidden;\n   padding: 0 stepper-variables.$side-gap stepper-variables.$side-gap stepper-variables.$side-gap;\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \n@@ -213,7 +213,7 @@\n   border: 0;\n   position: relative;\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \ndiff --git a/src/material/tabs/tab-header.scss b/src/material/tabs/tab-header.scss\nindex 2dfe19723a02db880321ecabe46d12196c7bee9c..05c2a61c79e1015acaee852876d2ca24e5334a2c 100644\n--- a/src/material/tabs/tab-header.scss\n+++ b/src/material/tabs/tab-header.scss\n@@ -18,7 +18,7 @@\n     margin: 5px;\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     // When a tab is disabled in high contrast mode, set the text color to the disabled\n     // color, which is (unintuitively) named \"GrayText\".\n     &[aria-disabled='true'] {\ndiff --git a/src/material/toolbar/toolbar.scss b/src/material/toolbar/toolbar.scss\nindex c632d61759d09bc444e1d6349d4a0c8619c9338e..2078816fbe09260b4395917c37e6050f4c98f8f4 100644\n--- a/src/material/toolbar/toolbar.scss\n+++ b/src/material/toolbar/toolbar.scss\n@@ -27,7 +27,7 @@ $height-mobile-portrait: 56px !default;\n     }\n   }\n \n-  @include cdk.high-contrast(active, off) {\n+  @include cdk.high-contrast {\n     outline: solid 1px;\n   }\n \n",
+      "complete_original_paths": [
+        "src/cdk/a11y/_index.scss",
+        "src/cdk/a11y/a11y.md",
+        "src/material-experimental/popover-edit/_popover-edit-theme.scss",
+        "src/material/autocomplete/autocomplete.scss",
+        "src/material/badge/badge.scss",
+        "src/material/bottom-sheet/bottom-sheet-container.scss",
+        "src/material/button-toggle/button-toggle.scss",
+        "src/material/button/button-high-contrast.scss",
+        "src/material/checkbox/_checkbox-common.scss",
+        "src/material/chips/chip.scss",
+        "src/material/core/focus-indicators/_private.scss",
+        "src/material/core/option/option.scss",
+        "src/material/core/ripple/_ripple.scss",
+        "src/material/core/style/_menu-common.scss",
+        "src/material/datepicker/calendar-body.scss",
+        "src/material/datepicker/calendar.scss",
+        "src/material/datepicker/date-range-input.scss",
+        "src/material/datepicker/datepicker-toggle.scss",
+        "src/material/dialog/dialog.scss",
+        "src/material/expansion/expansion-panel-header.scss",
+        "src/material/expansion/expansion-panel.scss",
+        "src/material/form-field/_form-field-high-contrast.scss",
+        "src/material/form-field/_mdc-text-field-structure.scss",
+        "src/material/list/_list-inherited-structure.scss",
+        "src/material/list/_list-item-hcm-indicator.scss",
+        "src/material/menu/menu.scss",
+        "src/material/paginator/paginator.scss",
+        "src/material/progress-bar/progress-bar.scss",
+        "src/material/progress-spinner/progress-spinner.scss",
+        "src/material/select/select.scss",
+        "src/material/sidenav/drawer.scss",
+        "src/material/slide-toggle/slide-toggle.scss",
+        "src/material/slider/slider.scss",
+        "src/material/snack-bar/snack-bar-container.scss",
+        "src/material/sort/sort-header.scss",
+        "src/material/stepper/step-header.scss",
+        "src/material/stepper/stepper.scss",
+        "src/material/tabs/tab-header.scss",
+        "src/material/toolbar/toolbar.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_high-contrast.scss",
+            "sha256": "4f0ad55bfd3c94ff7567bd602b185b81f1b99a37530264c84bd45aafa9ee73ea",
+            "bytes": 772
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_component-high-contrast.scss",
+            "sha256": "0468c17876aaf5a54a48a3f47eb084c83be5ee1a0a4e01ccdbd396ad905fb4cb",
+            "bytes": 1400
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/focus-indicators/_private.scss",
+            "sha256": "308b728b247ebfa673527ab6a3023e26fc818f40eb0e0d65b134eda97d6ccd8f",
+            "bytes": 5481
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          }
+        ],
+        "diff_sha256": "097ac828fe3babbbc942141a69d2fef50ded0a3cc55ef9a15b3dfb4e36845877",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Current CDK uses the forced-colors media query for high contrast. The owned Sass bridges include the peer native query and retain the historical selector contexts for legacy consumers. Legacy Core continues to initialize the public CDK accessibility service without requiring its deprecated contrast class behavior."
+      },
+      "previous_ledger_entry": {
+        "sha": "f4a02adb779968ab1e696aa93dc69b62e7a18929",
+        "bucket": "behavior-semantic",
+        "subject": "feat(cdk/a11y): use native media query for high contrast detection (#29678)",
+        "final_disposition": "inherited",
+        "reason": "The patch retargets the CDK high-contrast mixin and HighContrastModeDetector to the forced-colors media query. Owned SCSS includes cdk.high-contrast from the installed peer; installed @angular/cdk@22.1.7 a11y/_index.scss emits @media (forced-colors: ...) and HighContrastModeDetector observes (forced-colors: active). MatLegacy does not reimplement that detector. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/cdk/a11y/_index.scss",
+          "src/material/core/option/option.scss"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/f4a02adb779968ab1e696aa93dc69b62e7a18929.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ],
+          "source_check": "node_modules/@angular/cdk/a11y/_index.scss high-contrast mixin uses forced-colors; HighContrastModeDetector observes forced-colors: active"
+        },
+        "batch_id": "sensitive-owned-retain-2026-10-01-h",
+        "recorded_at_utc": "2026-10-01T17:05:21Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
