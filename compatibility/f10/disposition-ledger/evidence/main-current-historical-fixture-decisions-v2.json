@@ -1,0 +1,1054 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current admitted historical fixture source decisions",
+  "status": "reviewed",
+  "source_checkpoint": "1f738f284ace5938f41808e84e0218ee1da19bdd",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "209176990ce1d70e904a3169460d18f081e26b76",
+      "subject": "test(multiple): clean up standalone flags (#30189)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The 175 upstream spec changes remove explicit standalone metadata where the newer Angular default makes it redundant. The retained legacy Table and Dialog fixtures still include declarations that explicitly set standalone to false and are installed through the historical runner. The current inventory preserves all 57 paths and appends the two previous Dialog and Select identities to their histories. Keep the existing fixture metadata and enforce the current case inventory.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "f6e83309cae1f6214c26b2834f39726066676bce9f542a90ea30cf2c0bbf6aac",
+      "patch_file": "compatibility/rc/spec-wide-fixture-source-209176990ce1d70e904a3169460d18f081e26b76.patch",
+      "complete_original_paths": [
+        "src/cdk-experimental/combobox/combobox.spec.ts",
+        "src/cdk-experimental/scrolling/virtual-scroll-viewport.spec.ts",
+        "src/cdk-experimental/selection/selection.spec.ts",
+        "src/cdk-experimental/table-scroll-container/table-scroll-container.spec.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.zone.spec.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.spec.ts",
+        "src/cdk/a11y/key-manager/list-key-manager.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/accordion/accordion-item.spec.ts",
+        "src/cdk/accordion/accordion.spec.ts",
+        "src/cdk/bidi/directionality.spec.ts",
+        "src/cdk/clipboard/copy-to-clipboard.spec.ts",
+        "src/cdk/dialog/dialog.spec.ts",
+        "src/cdk/drag-drop/directives/drop-list-shared.spec.ts",
+        "src/cdk/drag-drop/directives/mixed-drop-list.spec.ts",
+        "src/cdk/drag-drop/directives/standalone-drag.spec.ts",
+        "src/cdk/drag-drop/directives/standalone-drag.zone.spec.ts",
+        "src/cdk/drag-drop/drag-drop-registry.spec.ts",
+        "src/cdk/drag-drop/drag-drop.spec.ts",
+        "src/cdk/menu/menu-bar.spec.ts",
+        "src/cdk/menu/menu-group.spec.ts",
+        "src/cdk/menu/menu-item-checkbox.spec.ts",
+        "src/cdk/menu/menu-item-radio.spec.ts",
+        "src/cdk/menu/menu-item.spec.ts",
+        "src/cdk/menu/menu-stack.spec.ts",
+        "src/cdk/menu/menu.spec.ts",
+        "src/cdk/menu/pointer-focus-tracker.spec.ts",
+        "src/cdk/observers/observe-content.spec.ts",
+        "src/cdk/observers/private/shared-resize-observer.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts",
+        "src/cdk/overlay/fullscreen-overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-directives.spec.ts",
+        "src/cdk/overlay/overlay-directives.zone.spec.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "src/cdk/overlay/scroll/block-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.zone.spec.ts",
+        "src/cdk/overlay/scroll/reposition-scroll-strategy.spec.ts",
+        "src/cdk/portal/portal.spec.ts",
+        "src/cdk/scrolling/scroll-dispatcher.spec.ts",
+        "src/cdk/scrolling/scroll-dispatcher.zone.spec.ts",
+        "src/cdk/scrolling/scrollable.spec.ts",
+        "src/cdk/scrolling/virtual-scroll-viewport.spec.ts",
+        "src/cdk/scrolling/virtual-scroll-viewport.zone.spec.ts",
+        "src/cdk/table/text-column.spec.ts",
+        "src/cdk/text-field/autofill.spec.ts",
+        "src/cdk/text-field/autofill.zone.spec.ts",
+        "src/cdk/text-field/autosize.spec.ts",
+        "src/google-maps/deprecated-map-marker-clusterer/deprecated-map-marker-clusterer.spec.ts",
+        "src/google-maps/google-map/google-map.spec.ts",
+        "src/google-maps/map-advanced-marker/map-advanced-marker.spec.ts",
+        "src/google-maps/map-bicycling-layer/map-bicycling-layer.spec.ts",
+        "src/google-maps/map-circle/map-circle.spec.ts",
+        "src/google-maps/map-directions-renderer/map-directions-renderer.spec.ts",
+        "src/google-maps/map-ground-overlay/map-ground-overlay.spec.ts",
+        "src/google-maps/map-heatmap-layer/map-heatmap-layer.spec.ts",
+        "src/google-maps/map-info-window/map-info-window.spec.ts",
+        "src/google-maps/map-kml-layer/map-kml-layer.spec.ts",
+        "src/google-maps/map-marker-clusterer/map-marker-clusterer.spec.ts",
+        "src/google-maps/map-marker/map-marker.spec.ts",
+        "src/google-maps/map-polygon/map-polygon.spec.ts",
+        "src/google-maps/map-polyline/map-polyline.spec.ts",
+        "src/google-maps/map-rectangle/map-rectangle.spec.ts",
+        "src/google-maps/map-traffic-layer/map-traffic-layer.spec.ts",
+        "src/google-maps/map-transit-layer/map-transit-layer.spec.ts",
+        "src/material-experimental/menubar/menubar-item.spec.ts",
+        "src/material-experimental/menubar/menubar.spec.ts",
+        "src/material/autocomplete/testing/autocomplete-harness.spec.ts",
+        "src/material/badge/badge.spec.ts",
+        "src/material/badge/testing/badge-harness.spec.ts",
+        "src/material/bottom-sheet/bottom-sheet.spec.ts",
+        "src/material/bottom-sheet/testing/bottom-sheet-harness.spec.ts",
+        "src/material/button-toggle/button-toggle.spec.ts",
+        "src/material/button-toggle/testing/button-toggle-group.spec.ts",
+        "src/material/button-toggle/testing/button-toggle-harness.spec.ts",
+        "src/material/button/button.spec.ts",
+        "src/material/button/testing/button-harness.spec.ts",
+        "src/material/card/card.spec.ts",
+        "src/material/card/testing/card-harness.spec.ts",
+        "src/material/checkbox/checkbox.spec.ts",
+        "src/material/checkbox/testing/checkbox-harness.spec.ts",
+        "src/material/chips/chip-edit-input.spec.ts",
+        "src/material/chips/chip-remove.spec.ts",
+        "src/material/chips/chip-row.spec.ts",
+        "src/material/chips/chip-set.spec.ts",
+        "src/material/chips/chip.spec.ts",
+        "src/material/chips/testing/chip-grid-harness.spec.ts",
+        "src/material/chips/testing/chip-harness.spec.ts",
+        "src/material/chips/testing/chip-input-harness.spec.ts",
+        "src/material/chips/testing/chip-listbox-harness.spec.ts",
+        "src/material/chips/testing/chip-option-harness.spec.ts",
+        "src/material/chips/testing/chip-row-harness.spec.ts",
+        "src/material/chips/testing/chip-set-harness.spec.ts",
+        "src/material/core/option/option.spec.ts",
+        "src/material/core/ripple/ripple.spec.ts",
+        "src/material/core/ripple/ripple.zone.spec.ts",
+        "src/material/core/testing/optgroup-harness.spec.ts",
+        "src/material/core/testing/option-harness.spec.ts",
+        "src/material/datepicker/calendar-body.spec.ts",
+        "src/material/datepicker/calendar-header.spec.ts",
+        "src/material/datepicker/date-range-input.spec.ts",
+        "src/material/datepicker/month-view.spec.ts",
+        "src/material/datepicker/multi-year-view.spec.ts",
+        "src/material/datepicker/testing/calendar-harness.spec.ts",
+        "src/material/datepicker/testing/date-range-input-harness.spec.ts",
+        "src/material/datepicker/testing/datepicker-input-harness.spec.ts",
+        "src/material/datepicker/testing/datepicker-toggle-harness.spec.ts",
+        "src/material/datepicker/year-view.spec.ts",
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/dialog/dialog.zone.spec.ts",
+        "src/material/dialog/testing/dialog-harness.spec.ts",
+        "src/material/dialog/testing/dialog-opener.spec.ts",
+        "src/material/divider/divider.spec.ts",
+        "src/material/divider/testing/divider-harness.spec.ts",
+        "src/material/expansion/accordion.spec.ts",
+        "src/material/expansion/expansion.spec.ts",
+        "src/material/expansion/testing/expansion-harness.spec.ts",
+        "src/material/form-field/testing/form-field-harness.spec.ts",
+        "src/material/grid-list/testing/grid-list-harness.spec.ts",
+        "src/material/icon/icon.spec.ts",
+        "src/material/icon/testing/icon-harness.spec.ts",
+        "src/material/input/testing/input-harness.spec.ts",
+        "src/material/input/testing/native-select-harness.spec.ts",
+        "src/material/list/list.spec.ts",
+        "src/material/list/selection-list.spec.ts",
+        "src/material/list/testing/list-harness.spec.ts",
+        "src/material/menu/testing/menu-harness.spec.ts",
+        "src/material/paginator/testing/paginator-harness.spec.ts",
+        "src/material/progress-bar/progress-bar.spec.ts",
+        "src/material/progress-bar/testing/progress-bar-harness.spec.ts",
+        "src/material/progress-spinner/progress-spinner.spec.ts",
+        "src/material/progress-spinner/testing/progress-spinner-harness.spec.ts",
+        "src/material/radio/radio.spec.ts",
+        "src/material/radio/testing/radio-harness.spec.ts",
+        "src/material/select/testing/select-harness.spec.ts",
+        "src/material/sidenav/drawer.spec.ts",
+        "src/material/sidenav/sidenav.spec.ts",
+        "src/material/sidenav/testing/sidenav-harness.spec.ts",
+        "src/material/slide-toggle/slide-toggle.spec.ts",
+        "src/material/slide-toggle/testing/slide-toggle-harness.spec.ts",
+        "src/material/slider/testing/slider-harness.spec.ts",
+        "src/material/snack-bar/snack-bar.spec.ts",
+        "src/material/snack-bar/snack-bar.zone.spec.ts",
+        "src/material/snack-bar/testing/snack-bar-harness.spec.ts",
+        "src/material/sort/sort.spec.ts",
+        "src/material/sort/testing/sort-harness.spec.ts",
+        "src/material/stepper/stepper.spec.ts",
+        "src/material/stepper/testing/stepper-harness.spec.ts",
+        "src/material/table/table.spec.ts",
+        "src/material/table/testing/table-harness.spec.ts",
+        "src/material/tabs/tab-body.spec.ts",
+        "src/material/tabs/tab-group.spec.ts",
+        "src/material/tabs/tab-header.spec.ts",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.spec.ts",
+        "src/material/tabs/testing/tab-group-harness.spec.ts",
+        "src/material/tabs/testing/tab-nav-bar-harness.spec.ts",
+        "src/material/timepicker/testing/timepicker-harness.spec.ts",
+        "src/material/timepicker/testing/timepicker-input-harness.spec.ts",
+        "src/material/timepicker/testing/timepicker-toggle-harness.spec.ts",
+        "src/material/timepicker/timepicker.spec.ts",
+        "src/material/toolbar/testing/toolbar-harness.spec.ts",
+        "src/material/toolbar/toolbar.spec.ts",
+        "src/material/tooltip/testing/tooltip-harness.spec.ts",
+        "src/material/tooltip/tooltip.spec.ts",
+        "src/material/tooltip/tooltip.zone.spec.ts",
+        "src/material/tree/testing/tree-harness.spec.ts",
+        "src/youtube-player/youtube-player.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-semantics-source-v1.json",
+        "sha256": "48a65d28e44a93f167f9bf63b0884bfd1351654889a212b2e173b6e5f6a07fbc",
+        "bytes": 177059
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          "historical_source_commit": "5c463f947662d438a70eddb67537b808bfdf6c29"
+        },
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+            "bytes": 100431
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          "historical_source_commit": "fdb32c2dd48e489c1cfeec297cb791a87169069a"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "f6e83309cae1f6214c26b2834f39726066676bce9f542a90ea30cf2c0bbf6aac",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The 175 upstream spec changes remove explicit standalone metadata where the newer Angular default makes it redundant. The retained legacy Table and Dialog fixtures still include declarations that explicitly set standalone to false and are installed through the historical runner. The current inventory preserves all 57 paths and appends the two previous Dialog and Select identities to their histories. Keep the existing fixture metadata and enforce the current case inventory.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-209176990ce1d70e904a3169460d18f081e26b76.json",
+            "sha256": "321aa2e11b1b592a5e4ad44705fd396853c3025d4ddab3d028d78bc92865108a",
+            "bytes": 510953
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-209176990ce1d70e904a3169460d18f081e26b76.patch",
+            "sha256": "f6e83309cae1f6214c26b2834f39726066676bce9f542a90ea30cf2c0bbf6aac",
+            "bytes": 188004
+          },
+          {
+            "path": "testing/legacy-runner/adapt-spec.mjs",
+            "sha256": "668f2a08a004a9ba0b97a1738df051dcb9f81eb50a98672155c83c842b0cc6b3",
+            "bytes": 13813
+          },
+          {
+            "path": "testing/legacy-runner/build.mjs",
+            "sha256": "d2ad861fa584e7d0ba57aab60101cef46dfe2be5828f0f3df1dc8cd0e3bebb94",
+            "bytes": 8080
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "testing/legacy-runner/historical-specs.json",
+            "sha256": "520d88c578fb20393b45e4ab7d98be0c9b4953707cd84f093a3fae1ce262ed8d",
+            "bytes": 15304
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          {
+            "path": "scripts/spec-wide-fixture-source-review.mjs",
+            "sha256": "0555144c22434a3e8cafdbe2bf7c0e412d7501b8db424ba15558f591eddecc1f",
+            "bytes": 21267
+          },
+          {
+            "path": "tests/spec_wide_fixture_source_probe.mjs",
+            "sha256": "b572af3b69cd69d43e386e0f355f2869c43c2e5bde52a9fa89598fcf27d9df55",
+            "bytes": 6995
+          },
+          {
+            "path": "tests/test_spec_wide_fixture_source.py",
+            "sha256": "3e7051c68cb61939b653ebefaffe0ab44cc734b00016e58fa8d077e28516e302",
+            "bytes": 2234
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-wide-fixture-originals.py",
+            "sha256": "b44054599c79a0981bced031374033b121339709e9315989e6dbf7b1ba8f3dda",
+            "bytes": 9696
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-subjects.json.gz",
+            "sha256": "9f410ef6bc9a5f8ca57807f005c23e5affc56656a9722459ecf0a02de688f0a8",
+            "bytes": 1451122
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-acquisition.json.gz",
+            "sha256": "2b86157c3f075e7d24072124ba578880ccab2e33345b7764c49b85b8e85bd3b1",
+            "bytes": 62935
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-prior.json.gz",
+            "sha256": "d969694b947106f3babea2d3799a44565c8c94c8ada3dcd1886b41105518b352",
+            "bytes": 3514
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-review.json.gz",
+            "sha256": "992d6811ca9e0b9eb6c65e41fc306c7bbc5e377b56e1819823e5043b6a2e0f90",
+            "bytes": 2453279
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-controls.json",
+            "sha256": "749fca485b612855263677e961a70cba23b7458ea1e4c50ce0fa24e6993141e2",
+            "bytes": 4676
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-adapter-checkpoint.json",
+            "sha256": "700b09010cf26630ee658f0f7180535b94c956a2deddaf763b1dee55d5815782",
+            "bytes": 2885
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-adapter-proof.json",
+            "sha256": "0cec5e2cf1b3a762218be1d53d1bb7692405772f7b3f275333e432092fd277be",
+            "bytes": 11813
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-adapter-replay-checkpoint.json",
+            "sha256": "8ee0ccc4507043d0412bd6dfefe5a10b20c653af315302196a545706ce21a99a",
+            "bytes": 1860
+          },
+          {
+            "path": "compatibility/rc/spec-wide-fixture-source-cyph-sanity.json",
+            "sha256": "c5b119a4cfb10a65ed2e8038df8e90ac52efddaeef946dfa8f7a2b104fb1b1fe",
+            "bytes": 721
+          }
+        ]
+      }
+    },
+    {
+      "sha": "d33deadf7ab3abc61eae1ea524def317120503d7",
+      "subject": "test(multiple): remove usage of deprecated API",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The two upstream fixture files replace createNgModuleRef with createNgModule. The owned legacy Dialog fixture already calls createNgModule with its parent injector and passes the returned module injector to dialog.open. The current Dialog fixture adds the ARIA-disabled close-button assertion in a separate case and the inventory keeps both fixture identities. Preserve the existing API adaptation and injector test. This decision verifies the source wiring.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "48db89a0869ed15e9b52b27844b630c8919ac1c6d5873357b958ad27f6d5519f",
+      "diff": "diff --git a/src/material/bottom-sheet/bottom-sheet.spec.ts b/src/material/bottom-sheet/bottom-sheet.spec.ts\nindex 0893cbfe41a9fef0a8949e10b3a5c99306480804..1f9c7d226ee543303456ca079945c95cdd56cfa9 100644\n--- a/src/material/bottom-sheet/bottom-sheet.spec.ts\n+++ b/src/material/bottom-sheet/bottom-sheet.spec.ts\n@@ -13,7 +13,7 @@ import {SpyLocation} from '@angular/common/testing';\n import {\n   Component,\n   ComponentRef,\n-  createNgModuleRef,\n+  createNgModule,\n   Directive,\n   Injectable,\n   Injector,\n@@ -1098,7 +1098,7 @@ class ModuleBoundBottomSheetParentComponent {\n   private _bottomSheet = inject(MatBottomSheet);\n \n   openBottomSheet(): void {\n-    const ngModuleRef = createNgModuleRef(\n+    const ngModuleRef = createNgModule(\n       ModuleBoundBottomSheetModule,\n       /* parentInjector */ this._injector,\n     );\ndiff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex 5aeb7b9e8ba446cb8f1cc5884d855ee31cbab6f4..42e5bd65d00c555516e80bcd253ec6a7e1281888 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -16,7 +16,7 @@ import {SpyLocation} from '@angular/common/testing';\n import {\n   ChangeDetectionStrategy,\n   Component,\n-  createNgModuleRef,\n+  createNgModule,\n   Directive,\n   Injectable,\n   Injector,\n@@ -2445,7 +2445,7 @@ class ModuleBoundDialogParentComponent {\n   private _dialog = inject(MatDialog);\n \n   openDialog(): void {\n-    const ngModuleRef = createNgModuleRef(\n+    const ngModuleRef = createNgModule(\n       ModuleBoundDialogModule,\n       /* parentInjector */ this._injector,\n     );\n",
+      "complete_original_paths": [
+        "src/material/bottom-sheet/bottom-sheet.spec.ts",
+        "src/material/dialog/dialog.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-semantics-source-v1.json",
+        "sha256": "48a65d28e44a93f167f9bf63b0884bfd1351654889a212b2e173b6e5f6a07fbc",
+        "bytes": 177059
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+            "bytes": 100431
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          "historical_source_commit": "fdb32c2dd48e489c1cfeec297cb791a87169069a"
+        },
+        {
+          "before": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          "historical_source_commit": "5c463f947662d438a70eddb67537b808bfdf6c29"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "48db89a0869ed15e9b52b27844b630c8919ac1c6d5873357b958ad27f6d5519f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two upstream fixture files replace createNgModuleRef with createNgModule. The owned legacy Dialog fixture already calls createNgModule with its parent injector and passes the returned module injector to dialog.open. The current Dialog fixture adds the ARIA-disabled close-button assertion in a separate case and the inventory keeps both fixture identities. Preserve the existing API adaptation and injector test. This decision verifies the source wiring.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/spec-wide-fixture-adapter-d33deadf7ab3abc61eae1ea524def317120503d7.json",
+            "sha256": "bcaf0f16a26d0be4e66ef727a4d380d0fa2b5d1eda0a80f723ca806051934f91",
+            "bytes": 16814
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "testing/legacy-runner/adapt-spec.mjs",
+            "sha256": "668f2a08a004a9ba0b97a1738df051dcb9f81eb50a98672155c83c842b0cc6b3",
+            "bytes": 13813
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/spec-render-setup-source-review.mjs",
+            "sha256": "614c451308b71a21b7208097f8034eaea0769c4d02b2fc43f22675d9d83eb846",
+            "bytes": 17602
+          },
+          {
+            "path": "tests/spec_render_setup_source_probe.mjs",
+            "sha256": "a945e0f1b49a08049155738258dd13110e57eb0fd57bfb7032b9f2f6d422df7b",
+            "bytes": 7892
+          },
+          {
+            "path": "compatibility/rc/spec-render-setup-source-subjects.json.gz",
+            "sha256": "790eee4edcd29a7d0d6e84002ddcf99398de9d8259f4b1fba9e514406ee2d5cf",
+            "bytes": 207375
+          },
+          {
+            "path": "compatibility/rc/spec-render-setup-source-acquisition.json.gz",
+            "sha256": "72dd57980b92c1094273deff03b4c73140317391bf2740bd3442301c9f53ddca",
+            "bytes": 3276
+          },
+          {
+            "path": "compatibility/rc/spec-render-setup-source-controls.json",
+            "sha256": "351711f8b0013ac17346ce7e2c58dd060adb9d9dcd146163b9a531cddf817d80",
+            "bytes": 16751
+          },
+          {
+            "path": "compatibility/rc/spec-render-setup-source-review.json",
+            "sha256": "6e7df6f9dfc75268f3c5f93a02aa4bc3da40aafbe4b28bb0a7585b5aa49f8140",
+            "bytes": 10101
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "compatibility/rc/material-public-subjects.json",
+            "sha256": "f4e494ce1f71c068e801d086e4017fc86ea721c842d5e7ac161d3d08d1434ae3",
+            "bytes": 481700
+          },
+          {
+            "path": "compatibility/rc/autocomplete-landscape-cdk-sources/identities.json",
+            "sha256": "6d7675f22f6b93c4a8ed00f9a8de5c814944f5685e965bb7046fa4b957c1aa3d",
+            "bytes": 7146
+          },
+          {
+            "path": "compatibility/rc/framework-enum-sources/22.1.7/types/core.d.ts",
+            "sha256": "7d9eea93a0ccb308851fe7b50af8b8d894e8f0ae456e339fe8dcd87bf3fcfd84",
+            "bytes": 379836
+          },
+          {
+            "path": "compatibility/rc/autocomplete-landscape-cdk-sources/22.1.7/fesm2022/_overlay-module-chunk.mjs.gz",
+            "sha256": "664062571b7ab43c4bec8d80595fc055fe0e7587bd4133debd91a92ad39d28fa",
+            "bytes": 17141
+          },
+          {
+            "path": "compatibility/rc/framework-enum-sources/21.2.23/types/core.d.ts",
+            "sha256": "b5bad26c29a5dc40bf2c0fefc94574dc0c5a2e158c47e56040c7bd5c7b3334df",
+            "bytes": 369830
+          },
+          {
+            "path": "compatibility/rc/autocomplete-landscape-cdk-sources/21.2.14/fesm2022/_overlay-module-chunk.mjs.gz",
+            "sha256": "e926a3c082f478550b9a68dd72addd8f101bf393d4323c3ed505f5cce39b6ba0",
+            "bytes": 17180
+          }
+        ]
+      }
+    },
+    {
+      "sha": "307ad0c8abf346232796e17ca7b05e4673ef9ac5",
+      "subject": "fix(material/table): add missing sort tests (#30876)",
+      "status": "reviewed",
+      "final_disposition": "adapt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream data-source spec adds the mixed strings and numbers regression that includes a leading-zero value. The current owned table data-source suite feeds the corresponding input through MatLegacyTableDataSource with MatSort, including 001, 2, 3 and 4, and checks ordering through its existing sort helper. The named case remains in the exact historical inventory alongside the separate Dialog and Select fixture updates. Keep the adapted case and the legacy data-source and sort hookup.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "0940276e602c06b02a2f47c2608627bde7386a1d955f79679232a92dbc1b4978",
+      "diff": "diff --git a/src/material/table/table-data-source.spec.ts b/src/material/table/table-data-source.spec.ts\nnew file mode 100644\nindex 0000000000000000000000000000000000000000..a3bb5b0129964020b6fdaab7644772930bb89668\n--- /dev/null\n+++ b/src/material/table/table-data-source.spec.ts\n@@ -0,0 +1,99 @@\n+import {MatTableDataSource} from './table-data-source';\n+import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';\n+import {MatSort, MatSortModule} from '@angular/material/sort';\n+import {NoopAnimationsModule} from '@angular/platform-browser/animations';\n+import {Component, ViewChild} from '@angular/core';\n+\n+describe('MatTableDataSource', () => {\n+  beforeEach(waitForAsync(() => {\n+    TestBed.configureTestingModule({\n+      imports: [MatSortModule, NoopAnimationsModule, MatSortApp],\n+    });\n+  }));\n+\n+  describe('sort', () => {\n+    let dataSource: MatTableDataSource<any>;\n+    let fixture: ComponentFixture<MatSortApp>;\n+    let sort: MatSort;\n+\n+    beforeEach(() => {\n+      fixture = TestBed.createComponent(MatSortApp);\n+      fixture.detectChanges();\n+      dataSource = new MatTableDataSource();\n+      sort = fixture.componentInstance.sort;\n+      dataSource.sort = sort;\n+    });\n+\n+    /** Test the data source's `sortData` function. */\n+    function testSortWithValues(values: any[]) {\n+      // The data source and MatSort expect the list to contain objects with values, where\n+      // the sort should be performed over a particular key.\n+      // Map the values into an array of objects where each value is keyed by \"prop\"\n+      // e.g. [0, 1, 2] -> [{prop: 0}, {prop: 1}, {prop: 2}]\n+      const data = values.map(v => ({'prop': v}));\n+\n+      // Set the active sort to be on the \"prop\" key\n+      sort.active = 'prop';\n+\n+      const reversedData = data.slice().reverse();\n+      const sortedData = dataSource.sortData(reversedData, sort);\n+      expect(sortedData).toEqual(data);\n+    }\n+\n+    it('should be able to correctly sort an array of numbers', () => {\n+      testSortWithValues([-2, -1, 0, 1, 2]);\n+    });\n+\n+    it('should be able to correctly sort an array of string', () => {\n+      testSortWithValues(['apples', 'bananas', 'cherries', 'lemons', 'strawberries']);\n+    });\n+\n+    it('should be able to correctly sort an array of strings and numbers', () => {\n+      testSortWithValues([3, 'apples', 'bananas', 'cherries', 'lemons', 'strawberries']);\n+    });\n+\n+    it('should be able to correctly sort an array of strings and numbers with left zero', () => {\n+      testSortWithValues([\n+        '001',\n+        '2',\n+        3,\n+        4,\n+        'apples',\n+        'bananas',\n+        'cherries',\n+        'lemons',\n+        'strawberries',\n+      ]);\n+    });\n+\n+    it('should unsubscribe from the re-render stream when disconnected', () => {\n+      const spy = spyOn(dataSource._renderChangesSubscription!, 'unsubscribe');\n+      dataSource.disconnect();\n+      expect(spy).toHaveBeenCalledTimes(1);\n+    });\n+\n+    it('should re-subscribe to the sort stream when re-connecting after being disconnected', () => {\n+      dataSource.disconnect();\n+      const spy = spyOn(fixture.componentInstance.sort.sortChange, 'subscribe');\n+      dataSource.connect();\n+      expect(spy).toHaveBeenCalledTimes(1);\n+    });\n+\n+    it('should update filteredData even if the data source is disconnected', () => {\n+      dataSource.data = [1, 2, 3, 4, 5];\n+      expect(dataSource.filteredData).toEqual([1, 2, 3, 4, 5]);\n+\n+      dataSource.disconnect();\n+      dataSource.data = [5, 4, 3, 2, 1];\n+      expect(dataSource.filteredData).toEqual([5, 4, 3, 2, 1]);\n+    });\n+  });\n+});\n+\n+@Component({\n+  template: `<div matSort matSortDirection=\"asc\"></div>`,\n+  imports: [MatSortModule],\n+})\n+class MatSortApp {\n+  @ViewChild(MatSort, {static: true}) sort: MatSort;\n+}\n",
+      "complete_original_paths": [
+        "src/material/table/table-data-source.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-semantics-source-v1.json",
+        "sha256": "48a65d28e44a93f167f9bf63b0884bfd1351654889a212b2e173b6e5f6a07fbc",
+        "bytes": 177059
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          "historical_source_commit": "5c463f947662d438a70eddb67537b808bfdf6c29"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "0940276e602c06b02a2f47c2608627bde7386a1d955f79679232a92dbc1b4978",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream data-source spec adds the mixed strings and numbers regression that includes a leading-zero value. The current owned table data-source suite feeds the corresponding input through MatLegacyTableDataSource with MatSort, including 001, 2, 3 and 4, and checks ordering through its existing sort helper. The named case remains in the exact historical inventory alongside the separate Dialog and Select fixture updates. Keep the adapted case and the legacy data-source and sort hookup.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/spec-control-test-307ad0c8abf346232796e17ca7b05e4673ef9ac5.json",
+            "sha256": "a806e33fa68dc9341ecf1fbcc8dc343b6f92e737fd8229e48e01e278335c65ca",
+            "bytes": 16922
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.spec.ts",
+            "sha256": "69cf9ee2662c3c7ef95d07dbf4fe1ac4db574ae48ae9297c3668e2db64a55bd5",
+            "bytes": 3464
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-data-source.ts",
+            "sha256": "b8c35487e4234549a48563b64665b9d38e0ac0f90310d3957b7f31e8084f7904",
+            "bytes": 1231
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/spec-control-test-source-review.mjs",
+            "sha256": "6817b81d6446f99ddc66127a3f4a3169c16452c292d21d2684f52e55339b8d9d",
+            "bytes": 18855
+          },
+          {
+            "path": "tests/spec_control_test_source_probe.mjs",
+            "sha256": "da9152519b7509679433a41902319ed7678ba05d5d09eb2a58737191128a037e",
+            "bytes": 8061
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-source-subjects.json.gz",
+            "sha256": "3333b248abb4429d8ff74c7293365141e4f93ee077a9835c001e8821c1e115da",
+            "bytes": 89127
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-source-acquisition.json.gz",
+            "sha256": "fb0626d0ed27ef4c7c87787aa99a4f7bff863c99b2cb956cdcf8d494791f263a",
+            "bytes": 2819
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-source-controls.json",
+            "sha256": "23c071f0024ff520ed7c922128e7612f056059b8966aff6750e94a74971f5ade",
+            "bytes": 14681
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-source-review.json",
+            "sha256": "ec3a9e55bc14d33c8c52fe8b13d85abf4e4c140c0a95e134997e2f4c9fa8986d",
+            "bytes": 8876
+          },
+          {
+            "path": "scripts/spec-control-test-repair.mjs",
+            "sha256": "836346b15c9337c4a325f4a28fb8d292b4ec18db125472bc67a6e9cb476069a0",
+            "bytes": 6568
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-repair-source-proof.json",
+            "sha256": "4ea480a640c26b5e30c93aad4cc80d9860566f236b93a77c9bc5902f7a3078cd",
+            "bytes": 3433
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-repair-checkpoint.json",
+            "sha256": "9a77739909104db1f1ac990836b403bf3d5972a91b8d6b77d7eefdc8ee9f7be2",
+            "bytes": 6747
+          },
+          {
+            "path": "compatibility/rc/spec-control-context-proof.json",
+            "sha256": "f947f053ac5ac48f92962a590de9ca2c2dd4c8dc6c127ce8a7c9fcb6ae94700e",
+            "bytes": 4280
+          },
+          {
+            "path": "compatibility/rc/spec-control-context-checkpoint.json",
+            "sha256": "170b779af283e415aa66b69d2659e27b4d1574bb8fd0823346436d601415450f",
+            "bytes": 4520
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "tests/spec_control_sort_probe.mjs",
+            "sha256": "723e80caf09c517691040f52ff72b31e92b319cf6e10f30dec3fa34679d6c50d",
+            "bytes": 6376
+          },
+          {
+            "path": "compatibility/rc/spec-control-test-repair-sort-diagnostic.json",
+            "sha256": "d2a6ce0b08d7f58aded086707c8f64b9ca106ad14c057ca5eebee4fe30a7925d",
+            "bytes": 2109
+          }
+        ]
+      }
+    },
+    {
+      "sha": "1597a2d85049e53e67eabdaa7f37efd1cfaad93e",
+      "subject": "refactor(material/select): move tests away from fakeAsync (#32901)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The single upstream modern Select spec changes its scheduler and updates the injection-default fixture to assign the initial value and open again. The current legacy Select case also checks the modal reference after an ID change, a modified Escape, an interrupted exit, cleanup and destruction. The inventory preserves the earlier fixture digest. Keep the current legacy scheduler and its form, focus and overlay lifetime assertions.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "276538b5c1742faefe6126db2fbcd7de2f90afde923268d94e58d058735058d6",
+      "patch_file": "compatibility/rc/spec-overlay-async-source-1597a2d85049e53e67eabdaa7f37efd1cfaad93e.patch",
+      "complete_original_paths": [
+        "src/material/select/select.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-semantics-source-v1.json",
+        "sha256": "48a65d28e44a93f167f9bf63b0884bfd1351654889a212b2e173b6e5f6a07fbc",
+        "bytes": 177059
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "b35fc6da6600a6f178964a1ab3352b9f742e9b1f75e2cfcaced1b55d22900478",
+            "bytes": 238667
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          },
+          "historical_source_commit": "bb12252e5cecfabe00ad4a293a3730a5d1085717"
+        },
+        {
+          "before": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          "historical_source_commit": "5c463f947662d438a70eddb67537b808bfdf6c29"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "276538b5c1742faefe6126db2fbcd7de2f90afde923268d94e58d058735058d6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The single upstream modern Select spec changes its scheduler and updates the injection-default fixture to assign the initial value and open again. The current legacy Select case also checks the modal reference after an ID change, a modified Escape, an interrupted exit, cleanup and destruction. The inventory preserves the earlier fixture digest. Keep the current legacy scheduler and its form, focus and overlay lifetime assertions.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-1597a2d85049e53e67eabdaa7f37efd1cfaad93e.json",
+            "sha256": "dbd9771167b0da76c7f77cf470361802b7f299a90af67325912bb99b98862637",
+            "bytes": 256758
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-1597a2d85049e53e67eabdaa7f37efd1cfaad93e.patch",
+            "sha256": "276538b5c1742faefe6126db2fbcd7de2f90afde923268d94e58d058735058d6",
+            "bytes": 118523
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "testing/legacy-runner/adapt-spec.mjs",
+            "sha256": "668f2a08a004a9ba0b97a1738df051dcb9f81eb50a98672155c83c842b0cc6b3",
+            "bytes": 13813
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "tests/spec_overlay_async_source_probe.mjs",
+            "sha256": "c2dd8dd8c37a4ad33a81c36ca10dbd70ae2f7d263053c6c2129efdd9a7fddd12",
+            "bytes": 10207
+          },
+          {
+            "path": "tests/test_spec_overlay_async_source.py",
+            "sha256": "ece4130ce60cfb24c86e6434c4e2c16dbc889bca437b4f563b1b7b1f7a086175",
+            "bytes": 2212
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-subjects.json.gz",
+            "sha256": "ff42e181d3c553fe6f45d14e4fdcbed2cda692810aa2bfa8ad75423994a3e5ee",
+            "bytes": 191061
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-acquisition.json.gz",
+            "sha256": "c484db19b240967864116e8ef2d337767d473a2c7bfa5079ed6471818fc85716",
+            "bytes": 3908
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-observation-pins.json",
+            "sha256": "5b5ba370822ab24025bab59cb727088709af8229b9e1ff2dbcb9cd786331be9a",
+            "bytes": 11691
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-prior.json.gz",
+            "sha256": "e81464f53b30fd4378eb317cdb8ef32be726e3383a81274bd92c761872794916",
+            "bytes": 1371
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-review.json.gz",
+            "sha256": "2250796844306b41420093440c6f02fc7c0641a839325677a71f7755e45536d7",
+            "bytes": 232412
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-controls.json",
+            "sha256": "ee1ef704c069fdcf7c5b3c735d29257d4a2b799d28454980bfdc0ef3edb07341",
+            "bytes": 9110
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-cyph-sanity.json",
+            "sha256": "d00600bc9c4c8a50c2e45b8ecbfe7d9d68502e81f5894694d4cb6c56750ec6bc",
+            "bytes": 3517
+          },
+          {
+            "path": "compatibility/rc/historical-roster-reconciliation-checkpoint.json",
+            "sha256": "f844012ccac23f5470f06e20edf2d1045e724e12baa1ee8362f294741a48cfc0",
+            "bytes": 2975
+          },
+          {
+            "path": "compatibility/rc/historical-roster-reconciliation-replay-checkpoint.json",
+            "sha256": "9bbdd2228aef04387e2148727fb4bc1eb99a3e796af70a0cc1580dad138d2b05",
+            "bytes": 3517
+          }
+        ]
+      }
+    },
+    {
+      "sha": "42eb7044ca2f27fe81b9b402a6ae3baae73662f7",
+      "subject": "refactor(material/dialog): switch tests away from fakeAsync (#32914)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The three upstream modern Dialog specs switch waits, add first-input focus coverage and remove an immediate focus-restoration negative. The historical set still contains the first-tabbable case and its half-duration CLOSING assertion. The current legacy suite separately tests the ARIA-disabled close button and retains its prior fixture identity in the inventory. Keep the historic focus and closing assertions with the owned dialog motion policy.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "bccd4c6b6eb6c8a09d64090156c56362787f4844d1da6a09ceb60d9077fc8603",
+      "patch_file": "compatibility/rc/spec-overlay-async-source-42eb7044ca2f27fe81b9b402a6ae3baae73662f7.patch",
+      "complete_original_paths": [
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/dialog/dialog.zone.spec.ts",
+        "src/material/dialog/testing/dialog-opener.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-semantics-source-v1.json",
+        "sha256": "48a65d28e44a93f167f9bf63b0884bfd1351654889a212b2e173b6e5f6a07fbc",
+        "bytes": 177059
+      },
+      "changed_support": [
+        {
+          "before": {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+            "bytes": 100431
+          },
+          "current": {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          "historical_source_commit": "fdb32c2dd48e489c1cfeec297cb791a87169069a"
+        },
+        {
+          "before": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "f3c069619441c3f5a230c3f3279500aed06863fd0df4e6ee5ec32b0d33ed206e",
+            "bytes": 121630
+          },
+          "current": {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          "historical_source_commit": "5c463f947662d438a70eddb67537b808bfdf6c29"
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-complete-spec-source-applicability",
+        "diff_sha256": "bccd4c6b6eb6c8a09d64090156c56362787f4844d1da6a09ceb60d9077fc8603",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The three upstream modern Dialog specs switch waits, add first-input focus coverage and remove an immediate focus-restoration negative. The historical set still contains the first-tabbable case and its half-duration CLOSING assertion. The current legacy suite separately tests the ARIA-disabled close button and retains its prior fixture identity in the inventory. Keep the historic focus and closing assertions with the owned dialog motion policy.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-42eb7044ca2f27fe81b9b402a6ae3baae73662f7.json",
+            "sha256": "df5f2eec8d1bb10bbfdc79e7e34f816deac1e1c1ede3fe37fce1669862ac6208",
+            "bytes": 175158
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-42eb7044ca2f27fe81b9b402a6ae3baae73662f7.patch",
+            "sha256": "bccd4c6b6eb6c8a09d64090156c56362787f4844d1da6a09ceb60d9077fc8603",
+            "bytes": 73200
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "testing/legacy-runner/adapt-spec.mjs",
+            "sha256": "668f2a08a004a9ba0b97a1738df051dcb9f81eb50a98672155c83c842b0cc6b3",
+            "bytes": 13813
+          },
+          {
+            "path": "testing/legacy-runner/historical-inventory.json",
+            "sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+            "bytes": 122726
+          },
+          {
+            "path": "scripts/spec-overlay-async-source-review.mjs",
+            "sha256": "aac40828833dd41be945ecb74a88c012b27f2b5f2020f1e4725314a74f3bc723",
+            "bytes": 28098
+          },
+          {
+            "path": "tests/spec_overlay_async_source_probe.mjs",
+            "sha256": "c2dd8dd8c37a4ad33a81c36ca10dbd70ae2f7d263053c6c2129efdd9a7fddd12",
+            "bytes": 10207
+          },
+          {
+            "path": "tests/test_spec_overlay_async_source.py",
+            "sha256": "ece4130ce60cfb24c86e6434c4e2c16dbc889bca437b4f563b1b7b1f7a086175",
+            "bytes": 2212
+          },
+          {
+            "path": "scripts/authenticated-single-spec-review.mjs",
+            "sha256": "001ff69797a4c85027cec3b2ee06fac31e8eb64e59dcf4b41872631b1e09421c",
+            "bytes": 3190
+          },
+          {
+            "path": "scripts/acquire-upstream-spec-originals.py",
+            "sha256": "f3aaeddf694d07b9fc9f96615d6d46e1ae56e29b5b6a4f2e44d11a0ed2d9dac4",
+            "bytes": 9173
+          },
+          {
+            "path": "scripts/spec-stability-chip-repair.mjs",
+            "sha256": "f5f44a7225d5d2b5706aee56b039e4d886a13a06a697c604a6c51fd4127ff1a9",
+            "bytes": 8647
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-subjects.json.gz",
+            "sha256": "ff42e181d3c553fe6f45d14e4fdcbed2cda692810aa2bfa8ad75423994a3e5ee",
+            "bytes": 191061
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-acquisition.json.gz",
+            "sha256": "c484db19b240967864116e8ef2d337767d473a2c7bfa5079ed6471818fc85716",
+            "bytes": 3908
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-observation-pins.json",
+            "sha256": "5b5ba370822ab24025bab59cb727088709af8229b9e1ff2dbcb9cd786331be9a",
+            "bytes": 11691
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-prior.json.gz",
+            "sha256": "e81464f53b30fd4378eb317cdb8ef32be726e3383a81274bd92c761872794916",
+            "bytes": 1371
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-review.json.gz",
+            "sha256": "2250796844306b41420093440c6f02fc7c0641a839325677a71f7755e45536d7",
+            "bytes": 232412
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-controls.json",
+            "sha256": "ee1ef704c069fdcf7c5b3c735d29257d4a2b799d28454980bfdc0ef3edb07341",
+            "bytes": 9110
+          },
+          {
+            "path": "compatibility/rc/spec-overlay-async-source-cyph-sanity.json",
+            "sha256": "d00600bc9c4c8a50c2e45b8ecbfe7d9d68502e81f5894694d4cb6c56750ec6bc",
+            "bytes": 3517
+          },
+          {
+            "path": "compatibility/rc/historical-roster-reconciliation-checkpoint.json",
+            "sha256": "f844012ccac23f5470f06e20edf2d1045e724e12baa1ee8362f294741a48cfc0",
+            "bytes": 2975
+          },
+          {
+            "path": "compatibility/rc/historical-roster-reconciliation-replay-checkpoint.json",
+            "sha256": "9bbdd2228aef04387e2148727fb4bc1eb99a3e796af70a0cc1580dad138d2b05",
+            "bytes": 3517
+          }
+        ]
+      }
+    }
+  ],
+  "current_historical_roster": {
+    "inventory_sha256": "c7a24bddfbee40f56ee78d4580c17da7021b2d8ad171c968a32ea3b6424f1b39",
+    "rows": 57,
+    "changes": [
+      "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+      "projects/ngx-material-legacy/legacy-select/select.spec.ts"
+    ],
+    "required_cases": 2347,
+    "matched_cases": [
+      {
+        "name": "MatTableDataSource > sort > should be able to correctly sort an array of strings and numbers with left zero",
+        "case_id": "historical-legacy-artifact/original-and-shared-cases/src/material/legacy-table/table-data-source.spec.ts#6"
+      },
+      {
+        "name": "MatDialog > focus management > should focus the first tabbable element of the dialog on open (the default)",
+        "case_id": "historical-legacy-artifact/original-and-shared-cases/src/material/legacy-dialog/dialog.spec.ts#71"
+      },
+      {
+        "name": "MatDialog > dialog content elements > inside component dialog > should close the dialog when clicking on the close button",
+        "case_id": "historical-legacy-artifact/original-and-shared-cases/src/material/legacy-dialog/dialog.spec.ts#87"
+      },
+      {
+        "name": "MatDialog > dialog content elements > inside template portal > should close the dialog when clicking on the close button",
+        "case_id": "historical-legacy-artifact/original-and-shared-cases/src/material/legacy-dialog/dialog.spec.ts#95"
+      }
+    ],
+    "execution_claim": "not-claimed"
+  },
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
