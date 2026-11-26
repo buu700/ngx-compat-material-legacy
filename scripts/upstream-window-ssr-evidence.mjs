@@ -17,7 +17,7 @@ import {parseCspSsrStdout,serverObservation} from './csp-ssr-run.mjs';
 
 const SHA='5c75bbecb24f49779baf86203a7e626d34e39f8c',PATCH='2b31e6ee1fdc01542447af016839614bf703cd142d165b96f80727ea98425c40';
 const CASE='csp-ssr/main/server/dom-free-server-and-leaks/render/table-window-scroll',KIND='main-window-table-ssr-inherited';
-const SCOPE='compatibility/rc/window-table-ssr-inherited-scope-main.json',SCOPE_SHA='d9953360d7d278d1285d88ff645ac715548e68e95005cb7276f4db98e3653f73';
+const SCOPE='compatibility/rc/window-table-ssr-inherited-scope-main.json',SCOPE_SHA='eb5094275f4bfc0b4b9583069138ddf3cfa3a915e316eb11a5cd6e69d683992a';
 const hash=b=>createHash('sha256').update(b).digest('hex'),need=(x,m)=>{if(!x)throw Error(m)};
 const SELF='scripts/upstream-window-ssr-evidence.mjs',LOADED_IMAGE=readFileSync(fileURLToPath(import.meta.url));
 export function windowSsrRequirements(sha,line){return sha===SHA&&line==='main'?{sha,patch:PATCH,kind:KIND,case_id:CASE}:null;}
