@@ -682,6 +682,7 @@ PEER_INTERACTIVE_STYLE_SHAS = frozenset({
     "a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed",
     "fe865b12ce52f3469e7749b81dc3fc2a3206d3dc",
     "4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76",
+    "14d896a9366bca6df253af2aade8de4c09f98ba7",
 })
 
 
@@ -690,7 +691,7 @@ def validate_peer_interactive_style_outputs(snapshot, root, run_path, run, repor
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Interactive Material styles", stage="peer-interactive-styles", proof_kind="main-peer-interactive-styles-native",
         subject_shas=PEER_INTERACTIVE_STYLE_SHAS, checker="scripts/upstream-peer-interactive-style-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json",
         staged_count=11, case_passed=lambda case: case.get("passed") is True,
     )
 

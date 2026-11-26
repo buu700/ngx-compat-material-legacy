@@ -4,9 +4,10 @@
  * Use of this source code is governed by the MIT license in LICENSE.
  */
 const keyboardFocused = style => style.focused === true && style.keyboard === true;
-const strongSortFocus = style => keyboardFocused(style) &&
-  style.fallback === 'none' && style.underline === 'none' &&
+const visibleSortOutline = style => keyboardFocused(style) &&
   style.outlineDisplay === 'block' && style.outline === '3px solid' && style.margin === '-7px';
+const strongSortFocus = style => visibleSortOutline(style) &&
+  style.fallback === 'none' && style.underline === 'none';
 
 const rules = Object.freeze({
   'radio-label-pointer': row => row.current.radioLabel === 'pointer' && row.current.radioClickable,
@@ -53,6 +54,12 @@ export function evaluatePeerStyleModes(modes) {
         touchResult.checked === 'false' && touchResult.events.some(event =>
           event.type === 'click' && event.eventTarget === 'mat-mdc-slide-toggle-touch-target' && event.trusted === true);
     }
-    return [mode,{baseline:baselinePassed,negative:!rule(negatives[id])}];
+    let negativePassed = !rule(negatives[id]);
+    if (id === 'sort-strong-focus-borders') {
+      const mutated = negatives[id].sort['legacy-strong'];
+      negativePassed &&= visibleSortOutline(mutated) && mutated.fallback === 'solid' &&
+        mutated.underline === 'solid' && mutated.underlineWidth === '1px';
+    }
+    return [mode,{baseline:baselinePassed,negative:negativePassed}];
   }))]));
 }

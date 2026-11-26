@@ -22,8 +22,8 @@ const invocationPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,191}$/;
 const producer = 'scripts/peer-interactive-style-native-run.mjs';
 const image = readFileSync(fileURLToPath(import.meta.url));
 const self = 'scripts/upstream-peer-interactive-style-evidence.mjs';
-const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v1.json';
-const reviewDigest = 'a37af263190bef718c72a54767019bb57691a40a2d5636c79d7dd3fc2146f3af';
+const reviewPath = 'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json';
+const reviewDigest = 'bb7c26bc83523dc20952051d9c91a018c0dd85d9c99eb279c5f237af0cdb7a5c';
 const proofKind = 'main-peer-interactive-styles-native';
 const execution = 'live-packed-native-peer-interactive-styles';
 const fileName = nonce => 'peer-interactive-styles-live-' + nonce + '.json';
@@ -38,6 +38,7 @@ const casesBySha = new Map([
   ['a31f6eeaab3e0f952b76c7f1efa1a11ef2eb39ed','radio-touch-size'],
   ['fe865b12ce52f3469e7749b81dc3fc2a3206d3dc','switch-touch-size'],
   ['4f96ef3e64fd4d420bcfc2c5e4841b53fa299a76','switch-touch-density'],
+  ['14d896a9366bca6df253af2aade8de4c09f98ba7','sort-strong-focus-borders'],
 ]);
 const stageFiles = ['consumer.ts','theme.scss','build.json',
   ...['zoneless','zoneful'].flatMap(mode=>['app.js','legacy.css','peer.css','index.html'].map(file=>mode+'/'+file))];
@@ -115,6 +116,10 @@ function inspect({root, runDir, directory, archive, library, nonce, observation,
     }
   };
   for (const input of [...build.inputs,...sassInputs,peerCss]) verifyDependency(input);
+  const focusMixin = review.packed_focus_mixin;
+  assert.ok(sassInputs.some(item =>
+    item.path === 'node_modules/@ngx-compat/material-legacy/' + focusMixin.path &&
+    item.sha256 === focusMixin.sha256), 'The compiled fixture did not use the packed focus mixin');
   for (const item of scope) {
     const prefix = 'node_modules/@angular/material/';
     assert.equal(hash(readEvidenceMember(material,item.path)),item.sha256);
