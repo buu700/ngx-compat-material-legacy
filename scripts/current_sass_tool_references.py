@@ -607,6 +607,8 @@ class CurrentSassToolReferences:
                 sha256='565779e0a1490841df9fa735a7e434bf9ad8660ed0942942209d7ada65546ebe', bytes=5223)
             current_style_and_token_boundaries_ref = dict(path='compatibility/rc/main-current-style-and-token-boundaries-ledger-source-v1.json',
                 sha256='77acde3fa577c93ed96d98da271efd66fe5dbded49c88ca308d10220ac3acfb0', bytes=1550)
+            current_m2_system_token_ref = dict(path='compatibility/rc/main-current-m2-system-token-ledger-source-v1.json',
+                sha256='fa9389214115841e0be2124fde5e36835d52aaaa5c93838d23ef0bcea43b1d8f', bytes=1535)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1558,6 +1560,7 @@ class CurrentSassToolReferences:
                 (current_components_and_theme_boundaries_ref,'main-current-components-and-theme-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_early_table_ref,'main early Table render and sticky footer acceptance source review',[['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-table-sticky-layout-evidence.mjs','testing/table-sticky-layout/assertions.mjs','testing/table-sticky-layout/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v17.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_style_and_token_boundaries_ref,'main-current-style-and-token-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-style-and-token-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_m2_system_token_ref,'main-current-m2-system-token-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1569,6 +1572,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-style-and-token-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json',
