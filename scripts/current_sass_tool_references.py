@@ -541,6 +541,8 @@ class CurrentSassToolReferences:
                 sha256='625926beea0bd6af14a7b166cfae6eb0118d5e430f90683c89fc2eb2f114c190', bytes=1766)
             current_example_boundaries_ref = dict(path='compatibility/rc/main-current-example-boundaries-ledger-source-v1.json',
                 sha256='6558096c7874edcc3300930097352094b46fb3043d598d8fe85bdc7b12a999d8', bytes=1527)
+            current_navigation_scheduler_ref = dict(path='compatibility/rc/main-current-retained-navigation-fixtures-ledger-source-v1.json',
+                sha256='97f30f8557c40938a9f0ff56b67fe83fbe582e2f7c11f486a218b040585f4aa4', bytes=1583)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1459,6 +1461,7 @@ class CurrentSassToolReferences:
                 (current_sort_inventory_ref,'main Sort focused-disable current inventory owner',[['scripts/current-inventory-source-subject.mjs']]),
                 (current_overlay_select_modal_ref,'main overlay structure source review after Select modal ownership changes',[['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json','scripts/upstream-overlay-structure-evidence.mjs']]),
                 (current_example_boundaries_ref,'main current example and package boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_navigation_scheduler_ref,'main current retained navigation fixture scheduler source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-navigation-scheduler-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1471,6 +1474,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-retained-navigation-scheduler-boundaries-v1.json',
                 'compatibility/rc/sort-focused-disable-main-rc0-exception.json',
                 'scripts/sort-focused-disable-release-exception.mjs',
                 'tests/sort-focused-disable-release-exception.test.mjs',
