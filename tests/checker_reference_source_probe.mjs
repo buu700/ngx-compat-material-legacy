@@ -6,7 +6,8 @@
  */
 /** Complete source transition proof only;never executes the historical checker. */
 import assert from 'node:assert/strict';
-import {checkerOwnerSourceSubject} from '../scripts/checker-owner-source.mjs';
+import {checkerOwnerSourceSubject,readCheckerOwnerMember} from '../scripts/checker-owner-source.mjs';
+import {createSourceReaderPreflight} from '../scripts/source-reader-preflight.mjs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdtempSync,mkdirSync,symlinkSync,rmSync,lstatSync} from 'node:fs';
@@ -22,12 +23,14 @@ const CHECKER='scripts/check-upstream-audit-disposition.mjs';
 const PINS={"main":"5ed5add16c5c6e547ec3005c6d3d4c627464ec6be2fb2512050354217fe962b5","21.x":"f3baffebad455da6add898ca103f2994b61a99c049099b4d23bbfe913334179d"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
 const disk=path=>readFileSync(join(ROOT,path));
+const readerPreflight=createSourceReaderPreflight(readCheckerOwnerMember);
 function original(parent,path){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
  return execFileSync('git',['--no-replace-objects','-c','gc.auto=0','-c','maintenance.auto=0','show',parent+':'+path],{cwd:ROOT,env,maxBuffer:8*1024*1024});
 }
 export async function inspectCheckerSourceMetadata({read=disk}={}){
+ readerPreflight.assertPhysical(ROOT,read);
  const version=JSON.parse(read('projects/ngx-material-legacy/package.json')).version,line=version.startsWith('21.')?'21.x':version.startsWith('22.')?'main':null;assert.ok(line);
  const tools=checkerOwnerSourceSubject({root:ROOT,read});
  const bound=new Map(tools.bound.map(ref=>[ref.path,{...ref}])),member=(path,digest,bytes)=>{
@@ -115,6 +118,7 @@ export async function inspectCheckerSourceMetadata({read=disk}={}){
   assert.throws(()=>reader('folder'),error=>error.message==='source member is not a regular file');readerCases++;
  }finally{rmSync(fixture,{recursive:true,force:true});}
  assertCurrent();assert.ok(disk(LEDGER).equals(ledgerRaw));
+ readerPreflight.remember(ROOT,read,[...bound.values()]);
  return {bound:structuredClone([...bound.values()]),assertCurrent,protected_canonical_before:{...packet.protected_ledger},report:{schema_version:1,line,result:'pass',canonical_frame_admission_granted:false,current_ledger_sha256:hash(ledgerRaw),current_ledger_bytes:ledgerRaw.length,analysis_node:process.version,analysis_typescript:ts.version,old_checker_sha256:packet.old_checker.sha256,current_checker_sha256:packet.current_checker.sha256,physical_checker_sha256:hash(physicalCurrent),historical_checker_comparison_only:true,
   complete_hunks:packet.hunk_reviews.length,original_functions_preserved:oldFns.size-2,changed_original_functions:changed,new_functions:['readRegularRepoBytes'],structural_policy_sets_preserved:5,
   selected_references:derived.length,per_row_guard_exclusions:exclusions,actual_guard_exclusion_checks:derived.length*predicates.length,positive_scope_routing_checks:positive.length,actual_current_reader_cases:readerCases,

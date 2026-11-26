@@ -14,6 +14,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {readCheckerOwnerMember} from './checker-owner-source.mjs';
+import {createSourceReaderPreflight} from './source-reader-preflight.mjs';
 import {browserZoneSourceSuccessor} from './browser-zone-source-successor.mjs';
 import {browserSurfaceSourceSuccessor} from './browser-surface-source-successor.mjs';
 import {inventoryFiniteToolSuccessor} from './inventory-finite-tool-successor.mjs';
@@ -22,6 +23,7 @@ import {replaceHistoricalConsumerEntries} from './historical-consumer-wrapper-me
 const SELF='scripts/browser-reference-source.mjs',INPUT='compatibility/rc/c04-browser-reference-source-inputs.json';
 const PINS={"main":"4b0167af85263a3fb652806e25186e8500e02424749adb860610519d28817e6c","21.x":"5a8bd910e0d9a64a73558b5da0f48abdf8546b455d8db0fcb921678a0ee0a5ae"};
 const image=readFileSync(fileURLToPath(import.meta.url)),hash=raw=>createHash('sha256').update(raw).digest('hex');
+const readerPreflight=createSourceReaderPreflight(readCheckerOwnerMember);
 function original(root,commit,path){
  const env={...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'};
  for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[key];
@@ -363,7 +365,10 @@ function finishOwner(){
 }
 
 export function inspectBrowserReferenceSource({root,read=path=>readCheckerOwnerMember(root,path)}={}){
- return constructBrowserOperations(root,read,'inspection');
+ readerPreflight.assertPhysical(root,read);
+ const result=constructBrowserOperations(root,read,'inspection');
+ readerPreflight.remember(root,read,result.bound);
+ return result;
 }
 export function prepareBrowserReferenceSourceMetadata({root,read=path=>readCheckerOwnerMember(root,path)}={}){
  return constructBrowserOperations(root,read,'producer');
