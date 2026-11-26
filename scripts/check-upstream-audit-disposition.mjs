@@ -47,6 +47,7 @@ import {peerCollectionsOutputs} from './upstream-peer-collections-evidence.mjs';
 import {tableOutputRecords} from './table-inherited-live-evidence.mjs';
 import {tableCellRolesOutputs} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsOutputs} from './upstream-key-manager-signals-evidence.mjs';
+import {inputInheritedOutputs} from './upstream-input-inherited-evidence.mjs';
 import {focusTrapsOutputs} from './upstream-focus-traps-evidence.mjs';
 import {treeFocusOutputs} from './upstream-tree-roving-focus-evidence.mjs';
 import {tableStickyOutputs} from './upstream-table-sticky-layout-evidence.mjs';
@@ -820,6 +821,7 @@ function writeAcceptance(request) {
     ...peerCollectionsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableCellRolesOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...keyManagerSignalsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
+    ...inputInheritedOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...focusTrapsOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...treeFocusOutputs(report.inherited_execution_evidence, request.runId, request.invocation),
     ...tableStickyOutputs(report.inherited_execution_evidence, request.runId, request.invocation),

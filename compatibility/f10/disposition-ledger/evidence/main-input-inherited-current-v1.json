@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "status": "reviewed",
+  "role": "current inherited Input behavior",
+  "source_checkpoint": "08ce30dc5bd650eef7e2101a7ad646ab31ca6c23",
+  "reviewed_sources": [
+    {
+      "path": "scripts/input-inherited-native-run.mjs",
+      "sha256": "5510670fe515d9d037938c5d3d7e8e8af1453b06576b7d1f31f9d149c61fffbf",
+      "bytes": 7722
+    },
+    {
+      "path": "testing/input-inherited/consumer.mjs",
+      "sha256": "3798c4e4e0c6aa1ebf53a4f0006c90933d518187c9e934dd2d3820b4bbec81f6",
+      "bytes": 5998
+    },
+    {
+      "path": "testing/input-inherited/assertions.mjs",
+      "sha256": "31e95f6d51b84788efba961755251f08ea2983ba2a65a7e6f483928e030e42fa",
+      "bytes": 2429
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "scripts/upstream-packed-run-evidence.mjs",
+      "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+      "bytes": 9092
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-input/input.ts",
+      "sha256": "73732c15c8e968f6e13138cc3b045114035cce5ef13f2eabded100f267c02dd7",
+      "bytes": 4476
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-input/public-api.ts",
+      "sha256": "5ce856d19a74938e10ba1f6828074ce3226e6bd070e954d009c325113e5027a5",
+      "bytes": 552
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+      "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+      "bytes": 4072
+    }
+  ],
+  "installed_peer": {
+    "package": "@angular/material",
+    "version": "22.1.7",
+    "path": "fesm2022/input.mjs",
+    "sha256": "8310dfca1200ffd7e426ff64641e1794a2af9a4f1c1860a44a51ac8c6d638b69"
+  },
+  "installed_graph_sha256": "d60caa0181cbf9e396f82be3e733586118b55bf01916ebb37aaafbaa8514ec76",
+  "staged_bundle_inputs": [
+    "consumer.mjs",
+    "package/fesm2022/ngx-compat-material-legacy-legacy-core.mjs",
+    "package/fesm2022/ngx-compat-material-legacy-legacy-form-field.mjs",
+    "package/fesm2022/ngx-compat-material-legacy-legacy-input.mjs"
+  ],
+  "page_sha256": "369c896af4a2b339032e5669bb9c17117c5fa6379ff4ebf91b76ba3b6fed0f66",
+  "reviews": [
+    {
+      "sha": "54ae0b2aef8cfdece2f63d0e2bee62fbbe3c14ac",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Legacy Input subclasses the installed peer and exports the same writable-accessor token. Native packed tests verify signal reads, a single state notification on external updates, writes through both directives, and preservation of the plain native value path. Direct DOM writes are observed separately and leave the accessor value unchanged.",
+      "diff_sha256": "d437fd1996cacd1ae2065b753f9db269d59ff0d118adc6ccaa83a4c1987d71bf",
+      "diff": "diff --git a/src/material/input/input-value-accessor.ts b/src/material/input/input-value-accessor.ts\nindex e010053e51b5d690f827c01941282757eb4b7780..4d00b96a48ec66a202ba0d36feda2ef2ad18c929 100644\n--- a/src/material/input/input-value-accessor.ts\n+++ b/src/material/input/input-value-accessor.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {InjectionToken} from '@angular/core';\n+import {InjectionToken, WritableSignal} from '@angular/core';\n \n /**\n  * This token is used to inject the object whose value should be set into `MatInput`. If none is\n@@ -14,6 +14,6 @@ import {InjectionToken} from '@angular/core';\n  * themselves for this token, in order to make `MatInput` delegate the getting and setting of the\n  * value to them.\n  */\n-export const MAT_INPUT_VALUE_ACCESSOR = new InjectionToken<{value: any}>(\n+export const MAT_INPUT_VALUE_ACCESSOR = new InjectionToken<{value: any | WritableSignal<any>}>(\n   'MAT_INPUT_VALUE_ACCESSOR',\n );\ndiff --git a/src/material/input/input.ts b/src/material/input/input.ts\nindex c12eac1b537f8c8d5cbf12f85ac12956116798e2..9b334064e90a05013e848682d1b036a95d2a1aa0 100644\n--- a/src/material/input/input.ts\n+++ b/src/material/input/input.ts\n@@ -14,13 +14,16 @@ import {\n   booleanAttribute,\n   Directive,\n   DoCheck,\n+  effect,\n   ElementRef,\n   inject,\n   InjectionToken,\n   Input,\n+  isSignal,\n   NgZone,\n   OnChanges,\n   OnDestroy,\n+  WritableSignal,\n } from '@angular/core';\n import {FormGroupDirective, NgControl, NgForm, Validators} from '@angular/forms';\n import {ErrorStateMatcher, _ErrorStateTracker} from '@angular/material/core';\n@@ -104,6 +107,7 @@ export class MatInput\n   protected _uid = `mat-input-${nextUniqueId++}`;\n   protected _previousNativeValue: any;\n   private _inputValueAccessor: {value: any};\n+  private _signalBasedValueAccessor?: {value: WritableSignal<any>};\n   private _previousPlaceholder: string | null;\n   private _errorStateTracker: _ErrorStateTracker;\n   private _webkitBlinkWheelListenerAttached = false;\n@@ -244,11 +248,18 @@ export class MatInput\n    */\n   @Input()\n   get value(): string {\n-    return this._inputValueAccessor.value;\n+    return this._signalBasedValueAccessor\n+      ? this._signalBasedValueAccessor.value()\n+      : this._inputValueAccessor.value;\n   }\n   set value(value: any) {\n     if (value !== this.value) {\n-      this._inputValueAccessor.value = value;\n+      if (this._signalBasedValueAccessor) {\n+        this._signalBasedValueAccessor.value.set(value);\n+      } else {\n+        this._inputValueAccessor.value = value;\n+      }\n+\n       this.stateChanges.next();\n     }\n   }\n@@ -290,14 +301,22 @@ export class MatInput\n     const parentForm = inject(NgForm, {optional: true});\n     const parentFormGroup = inject(FormGroupDirective, {optional: true});\n     const defaultErrorStateMatcher = inject(ErrorStateMatcher);\n-    const inputValueAccessor = inject(MAT_INPUT_VALUE_ACCESSOR, {optional: true, self: true});\n+    const accessor = inject(MAT_INPUT_VALUE_ACCESSOR, {optional: true, self: true});\n \n     const element = this._elementRef.nativeElement;\n     const nodeName = element.nodeName.toLowerCase();\n \n-    // If no input value accessor was explicitly specified, use the element as the input value\n-    // accessor.\n-    this._inputValueAccessor = inputValueAccessor || element;\n+    if (accessor) {\n+      if (isSignal(accessor.value)) {\n+        this._signalBasedValueAccessor = accessor;\n+      } else {\n+        this._inputValueAccessor = accessor;\n+      }\n+    } else {\n+      // If no input value accessor was explicitly specified, use the element as the input value\n+      // accessor.\n+      this._inputValueAccessor = element;\n+    }\n \n     this._previousNativeValue = this.value;\n \n@@ -331,6 +350,14 @@ export class MatInput\n         ? 'mat-native-select-multiple'\n         : 'mat-native-select';\n     }\n+\n+    if (this._signalBasedValueAccessor) {\n+      effect(() => {\n+        // Read the value so the effect can register the dependency.\n+        this._signalBasedValueAccessor!.value();\n+        this.stateChanges.next();\n+      });\n+    }\n   }\n \n   ngAfterViewInit() {\ndiff --git a/tools/public_api_guard/material/input.md b/tools/public_api_guard/material/input.md\nindex 7ca0e414552a4e4e65ac0fdffb2c40990eaf2734..98fc6612dd512c335f16940e76cd2468738fda02 100644\n--- a/tools/public_api_guard/material/input.md\n+++ b/tools/public_api_guard/material/input.md\n@@ -26,6 +26,7 @@ import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { Platform } from '@angular/cdk/platform';\n import { Subject } from 'rxjs';\n+import { WritableSignal } from '@angular/core';\n \n // @public\n export function getMatInputUnsupportedTypeError(type: string): Error;\n@@ -35,7 +36,7 @@ export const MAT_INPUT_CONFIG: InjectionToken<MatInputConfig>;\n \n // @public\n export const MAT_INPUT_VALUE_ACCESSOR: InjectionToken<{\n-    value: any;\n+    value: any | WritableSignal<any>;\n }>;\n \n export { MatError }\n",
+      "upstream_parent": "e7eb56f32943cc1394e71ecf5f430e164ab9af48",
+      "complete_original_paths": [
+        "src/material/input/input-value-accessor.ts",
+        "src/material/input/input.ts",
+        "tools/public_api_guard/material/input.md"
+      ],
+      "prior_ledger_entry": {
+        "sha": "54ae0b2aef8cfdece2f63d0e2bee62fbbe3c14ac",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/input): support signal-based input accessor",
+        "files": [
+          "src/material/input/input-value-accessor.ts",
+          "src/material/input/input.ts",
+          "tools/public_api_guard/material/input.md"
+        ],
+        "diff_sha256": "42ffe655080b9cb07eb257bd391f67bc05e459b49339a24d97a31f30ab934f2c",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/54ae0b2aef8cfdece2f63d0e2bee62fbbe3c14ac.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/input/input-value-accessor.ts changes `export const MAT_INPUT_VALUE_ACCESSOR = new InjectionToken<{value: any}>(`. That line is not in the legacy sources. @angular/material/input is exercised by projects/ngx-material-legacy/legacy-input/input.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/input imported by projects/ngx-material-legacy/legacy-input/input.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-input-inherited-native",
+        "diff_sha256": "d437fd1996cacd1ae2065b753f9db269d59ff0d118adc6ccaa83a4c1987d71bf",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Legacy Input subclasses the installed peer and exports the same writable-accessor token. Native packed tests verify signal reads, a single state notification on external updates, writes through both directives, and preservation of the plain native value path. Direct DOM writes are observed separately and leave the accessor value unchanged.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/input.mjs",
+          "sha256": "8310dfca1200ffd7e426ff64641e1794a2af9a4f1c1860a44a51ac8c6d638b69"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "input-inherited-native/writable-signal-value-accessor"
+        }
+      },
+      "contract": "writable-signal-value-accessor"
+    },
+    {
+      "sha": "43d58eb2018dd30acd2005dd9ff8e7b2052dfca5",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed Material Input generates automatic IDs through the CDK generator. The packed native fixture renders both legacy and peer Input in the same application, checks automatic and explicit IDs, and resolves each actual label target to its own input. An intentional duplicate breaks the peer label target and is rejected.",
+      "diff_sha256": "7986296d2607956f349642499224b647efb02eedaec4aff91acc7171452fe0f4",
+      "diff": "diff --git a/src/material/input/input.spec.ts b/src/material/input/input.spec.ts\nindex 1921d48a1e387a7024ccfe65d08eaf411330ec9a..93ed2c7a723a3ad9e709ca70760280e41ddb51f5 100644\n--- a/src/material/input/input.spec.ts\n+++ b/src/material/input/input.spec.ts\n@@ -607,7 +607,7 @@ describe('MatMdcInput without forms', () => {\n     fixture.componentInstance.formControl.markAsTouched();\n     fixture.componentInstance.formControl.setErrors({invalid: true});\n     fixture.detectChanges();\n-    expect(input.getAttribute('aria-describedby')).toMatch(/^custom-error mat-mdc-error-\\d+$/);\n+    expect(input.getAttribute('aria-describedby')).toMatch(/^custom-error mat-mdc-error-\\w+\\d+$/);\n \n     fixture.componentInstance.label = '';\n     fixture.componentInstance.userDescribedByValue = '';\ndiff --git a/src/material/input/input.ts b/src/material/input/input.ts\nindex f1b4f340d7f3cc90afdd2668e1996758f7f29125..568b49c6e7bfb1f4fde0aa90d4a8a23c66c8a5e8 100644\n--- a/src/material/input/input.ts\n+++ b/src/material/input/input.ts\n@@ -25,6 +25,7 @@ import {\n   OnDestroy,\n   WritableSignal,\n } from '@angular/core';\n+import {_IdGenerator} from '@angular/cdk/a11y';\n import {FormGroupDirective, NgControl, NgForm, Validators} from '@angular/forms';\n import {ErrorStateMatcher, _ErrorStateTracker} from '@angular/material/core';\n import {MatFormFieldControl, MatFormField, MAT_FORM_FIELD} from '@angular/material/form-field';\n@@ -45,8 +46,6 @@ const MAT_INPUT_INVALID_TYPES = [\n   'submit',\n ];\n \n-let nextUniqueId = 0;\n-\n /** Object that can be used to configure the default options for the input. */\n export interface MatInputConfig {\n   /** Whether disabled inputs should be interactive. */\n@@ -103,7 +102,7 @@ export class MatInput\n   private _ngZone = inject(NgZone);\n   protected _formField? = inject<MatFormField>(MAT_FORM_FIELD, {optional: true});\n \n-  protected _uid = `mat-input-${nextUniqueId++}`;\n+  protected _uid = inject(_IdGenerator).getId('mat-input-');\n   protected _previousNativeValue: any;\n   private _inputValueAccessor: {value: any};\n   private _signalBasedValueAccessor?: {value: WritableSignal<any>};\ndiff --git a/src/material/input/testing/input-harness.spec.ts b/src/material/input/testing/input-harness.spec.ts\nindex 0224d6dc25003d744d32440397571627e8f40e0a..49232e69ae0208b6d76c9c9d4499db178e03e9e1 100644\n--- a/src/material/input/testing/input-harness.spec.ts\n+++ b/src/material/input/testing/input-harness.spec.ts\n@@ -66,11 +66,11 @@ describe('MatInputHarness', () => {\n   it('should be able to get id of input', async () => {\n     const inputs = await loader.getAllHarnesses(MatInputHarness);\n     expect(inputs.length).toBe(7);\n-    expect(await inputs[0].getId()).toMatch(/mat-input-\\d+/);\n-    expect(await inputs[1].getId()).toMatch(/mat-input-\\d+/);\n+    expect(await inputs[0].getId()).toMatch(/mat-input-\\w+\\d+/);\n+    expect(await inputs[1].getId()).toMatch(/mat-input-\\w+\\d+/);\n     expect(await inputs[2].getId()).toBe('myTextarea');\n     expect(await inputs[3].getId()).toBe('nativeControl');\n-    expect(await inputs[4].getId()).toMatch(/mat-input-\\d+/);\n+    expect(await inputs[4].getId()).toMatch(/mat-input-\\w+\\d+/);\n     expect(await inputs[5].getId()).toBe('has-ng-model');\n   });\n \n",
+      "upstream_parent": "89300e67015dde8410556e131b799c442e505781",
+      "complete_original_paths": [
+        "src/material/input/input.spec.ts",
+        "src/material/input/input.ts",
+        "src/material/input/testing/input-harness.spec.ts"
+      ],
+      "prior_ledger_entry": {
+        "sha": "43d58eb2018dd30acd2005dd9ff8e7b2052dfca5",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/input): use ID generator",
+        "files": [
+          "src/material/input/input.spec.ts",
+          "src/material/input/input.ts",
+          "src/material/input/testing/input-harness.spec.ts"
+        ],
+        "diff_sha256": "ea81b2015d528602096582f921c588ddb50320f5bd67fe9997be8b6af28396f1",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/43d58eb2018dd30acd2005dd9ff8e7b2052dfca5.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/input/input.spec.ts changes `expect(input.getAttribute('aria-describedby')).toMatch(/^custom-error mat-mdc-error-\\d+$/);`. That line is not in the legacy sources. @angular/material/input is exercised by projects/ngx-material-legacy/legacy-input/input.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/input imported by projects/ngx-material-legacy/legacy-input/input.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-input-inherited-native",
+        "diff_sha256": "7986296d2607956f349642499224b647efb02eedaec4aff91acc7171452fe0f4",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed Material Input generates automatic IDs through the CDK generator. The packed native fixture renders both legacy and peer Input in the same application, checks automatic and explicit IDs, and resolves each actual label target to its own input. An intentional duplicate breaks the peer label target and is rejected.",
+        "installed_member": {
+          "package": "@angular/material",
+          "version": "22.1.7",
+          "path": "fesm2022/input.mjs",
+          "sha256": "8310dfca1200ffd7e426ff64641e1794a2af9a4f1c1860a44a51ac8c6d638b69"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "input-inherited-native/unique-input-identity-and-label-target"
+        }
+      },
+      "contract": "unique-input-identity-and-label-target"
+    }
+  ],
+  "focused_precheck": {
+    "artifact_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "receipt": {
+      "path": "main-input-inherited-native-08ce30dc5.json",
+      "sha256": "6742d08bf290c5f46fbf4a4831902d4c5bab4e1a9fbf8e565ec80becc1556f3a",
+      "bytes": 64507
+    },
+    "coordinator_admission": false
+  },
+  "g11_claim": "not-passed"
+}

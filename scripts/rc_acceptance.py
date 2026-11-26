@@ -638,6 +638,22 @@ def validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, 
         staged_count=7, stage_directory="key-manager", case_passed=lambda case: case.get("passed") is True,
     )
 
+INPUT_INHERITED_SHAS = frozenset({
+    "54ae0b2aef8cfdece2f63d0e2bee62fbbe3c14ac",
+    "43d58eb2018dd30acd2005dd9ff8e7b2052dfca5",
+})
+
+
+def validate_input_inherited_outputs(snapshot, root, run_path, run, report, binding, invocation, library):
+    return _validate_inherited_browser_outputs(
+        snapshot, root, run_path, run, report, binding, invocation, library,
+        label="Inherited Input", stage="input-inherited", proof_kind="main-input-inherited-native",
+        subject_shas=INPUT_INHERITED_SHAS, checker="scripts/upstream-input-inherited-evidence.mjs",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-input-inherited-current-v1.json",
+        staged_count=6, case_passed=lambda case: case.get("passed") is True,
+    )
+
+
 FOCUS_TRAPS_SHAS = frozenset({
     "70d416fe3f04c0088419d64c8f4d7465f80be281",
     "02c668cdb196bec0a1ce09e0ab817fd371a4fb8b",
@@ -1165,6 +1181,8 @@ def evaluate_run(
                 captured = validate_table_cell_roles_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
+                assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
+                captured = validate_input_inherited_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)
                 captured = validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding, invocation, artifacts["library"])
                 assertion_paths.extend((cid, path) for path in captured if (cid, path) not in assertion_paths)

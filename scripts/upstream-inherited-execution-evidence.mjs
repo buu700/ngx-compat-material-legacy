@@ -25,6 +25,7 @@ import {peerCollectionsRequirements, validatePeerCollectionsInherited} from './u
 import {tableInheritedRequirements, validateTableInherited} from './upstream-table-inherited-evidence.mjs';
 import {tableCellRolesRequirements, validateTableCellRolesInherited} from './upstream-table-cell-roles-evidence.mjs';
 import {keyManagerSignalsRequirements, validateKeyManagerSignalsInherited} from './upstream-key-manager-signals-evidence.mjs';
+import {inputInheritedRequirements, validateInputInherited} from './upstream-input-inherited-evidence.mjs';
 import {focusTrapsRequirements, validateFocusTrapsInherited} from './upstream-focus-traps-evidence.mjs';
 import {treeFocusRequirements, validateTreeFocusInherited} from './upstream-tree-roving-focus-evidence.mjs';
 import {tableStickyRequirements, validateTableStickyInherited} from './upstream-table-sticky-layout-evidence.mjs';
@@ -66,6 +67,7 @@ export function validateInheritedExecution({root, entry, proof, request, line}) 
     if (tableInheritedRequirements(entry?.sha, line)) return validateTableInherited({root, entry, proof, request, line});
     if (tableCellRolesRequirements(entry?.sha, line)) return validateTableCellRolesInherited({root, entry, proof, request, line});
     if (keyManagerSignalsRequirements(entry?.sha, line)) return validateKeyManagerSignalsInherited({root, entry, proof, request, line});
+    if (inputInheritedRequirements(entry?.sha, line)) return validateInputInherited({root, entry, proof, request, line});
     if (focusTrapsRequirements(entry?.sha, line)) return validateFocusTrapsInherited({root, entry, proof, request, line});
     if (treeFocusRequirements(entry?.sha, line)) return validateTreeFocusInherited({root, entry, proof, request, line});
     if (tableStickyRequirements(entry?.sha, line)) return validateTableStickyInherited({root, entry, proof, request, line});

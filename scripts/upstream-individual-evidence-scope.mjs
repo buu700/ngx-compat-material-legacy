@@ -87,6 +87,7 @@ const KNOWN_INDIVIDUAL_PROOF_KINDS = new Set([
   "main-table-inherited-native",
   "main-table-cell-roles-native",
   "main-key-manager-signals-native",
+  "main-input-inherited-native",
   "main-focus-traps-native",
   "main-tree-roving-focus-native",
   "main-table-sticky-layout-native",
