@@ -8177,27 +8177,45 @@
       "bucket": "behavior-semantic",
       "subject": "Toggle aria-modal attribute in parent modal when autocomplete panel opens / closes (#27663)",
       "final_disposition": "already-adapted",
-      "reason": "openPanel/closePanel already add/remove aria-owns on the tracked parent modal for the panel id.",
+      "reason": "The full patch adds and removes the tracked parent modal ownership token as Autocomplete opens and closes. The owned open and close paths use the panel id to update the existing aria-owns set, and the detach and destruction paths clear tracked ownership. The trigger owns its separate combobox relationship.",
       "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f6c5ea4c5d41a25ea4500999250d8e5f60fd2c20.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json",
       "source_check": "autocomplete-trigger-base.ts aria-owns add/remove",
       "files": [
         "src/material/autocomplete/autocomplete-trigger.ts",
         "src/material/autocomplete/autocomplete.spec.ts"
       ],
-      "batch_id": "security-already-present-2026-10-01-b",
+      "batch_id": "main-current-retained-aria-source-v1",
       "recorded_at_utc": "2026-10-01T16:30:02Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete-trigger.ts",
+            "sha256": "6b9c00dbf365e6b6ea9b2b65eb7e67911775322c78848b996d3590f8fded3d58",
+            "bytes": 1975
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.spec.ts",
+            "sha256": "f4e466e6054d23a3786ba3714afa33926eda5747709a3b1306cf720105d33732",
+            "bytes": 168129
+          }
+        ],
         "diff_sha256": "74b464f8501b44ecb59fd0406eea75bcb590cfd3ace6529306ebcec829855231",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch f6c5ea4c5d41a25ea4500999250d8e5f60fd2c20 (Toggle aria-modal attribute in parent modal when autocomplete panel opens / closes (#27663)). The owned autocomplete trigger removes aria-owns when the panel is no longer visible, matching the upstream autocomplete-trigger hunk. Compared that owned file with the patch bytes sha256 74b464f8501b44ecb59fd0406eea75bcb590cfd3ace6529306ebcec829855231. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts"
+        "decision": "The full patch adds and removes the tracked parent modal ownership token as Autocomplete opens and closes. The owned open and close paths use the panel id to update the existing aria-owns set, and the detach and destruction paths clear tracked ownership. The trigger owns its separate combobox relationship."
       }
     },
     {
@@ -67161,27 +67179,45 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/select): remove incompatible aria-autocomplete attribute (#29645)",
       "final_disposition": "already-adapted",
-      "reason": "Removed host aria-autocomplete from owned select (invalid with combobox/listbox usage) and updated the historical expectation.",
+      "reason": "The one-line change removes the aria-autocomplete attribute from a select-only combobox. The owned Select host exposes the listbox control and active descendant relationship, and the retained host accessibility regression checks that aria-autocomplete is absent.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/select/select.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/60776637ee78cd942a3527402e3e8f9f25d871c1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json",
       "source_check": "legacy-select/select.ts host no longer sets aria-autocomplete",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "batch_id": "main-current-retained-aria-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "product_adaptation": true,
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
         "diff_sha256": "12c884036ca17c64b229bf49bd809b933a831ed1572ceb22ec164de80e7d1bc4",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch 60776637ee78cd942a3527402e3e8f9f25d871c1 (fix(material/select): remove incompatible aria-autocomplete attribute (#29645)). Owned select has no aria-autocomplete host binding, and select.spec.ts expects the attribute to be absent. That is the removal in the upstream select hunk. Compared that owned file with the patch bytes sha256 12c884036ca17c64b229bf49bd809b933a831ed1572ceb22ec164de80e7d1bc4. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-select/select.spec.ts"
+        "decision": "The one-line change removes the aria-autocomplete attribute from a select-only combobox. The owned Select host exposes the listbox control and active descendant relationship, and the retained host accessibility regression checks that aria-autocomplete is absent."
       }
     },
     {
@@ -67189,27 +67225,47 @@
       "bucket": "behavior-semantic",
       "subject": " fix(material/select): remove value from aria-labelledby (#30374)",
       "final_disposition": "already-adapted",
-      "reason": "Trigger aria-labelledby uses the form-field label and aria-labelledby only. An empty result removes the attribute instead of substituting the value id.",
+      "reason": "The owned Select trigger computes its accessible name from the parent form-field label id and caller-supplied labelledby values, with an explicit aria-label taking precedence. A trigger without a label removes the attribute, so the value element is excluded even in the fallback case. The upstream paginator spec adds a label to its modern Select fixture, which the add-on delegates to Material.",
       "read_note_disposition": "owned-retained",
       "files": [
+        "src/material/paginator/paginator.spec.ts",
+        "src/material/select/select.spec.ts",
         "src/material/select/select.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f573ce8aff4fa2b25889b973c4a0282c0b1ad932.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json",
       "source_check": "legacy-select/internal/select-base.ts _getTriggerAriaLabelledby; select.spec.ts unlabeled and no-form-field regressions",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "batch_id": "main-current-retained-aria-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "product_adaptation": true,
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.spec.ts",
+            "sha256": "0b6aa6dcfccce4a7ad3e995c9920ddeae6c940441a8be4a8a9c735e1227abd03",
+            "bytes": 240235
+          }
+        ],
         "diff_sha256": "9c73395799395290fb6cac691e61bf4281a807334f76b717a08026d96d54c048",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch f573ce8aff4fa2b25889b973c4a0282c0b1ad932 (fix(material/select): remove value from aria-labelledby (#30374)), patch sha256 9c73395799395290fb6cac691e61bf4281a807334f76b717a08026d96d54c048. The landed function stops concatenating the value id when a label or aria-labelledby is present, and its comment says the value should not be the trigger name. Owned _getTriggerAriaLabelledby in legacy-select/internal/select-base.ts still substituted _valueId when both were empty. That fallback is removed, so an unlabeled select drops aria-labelledby instead of pointing it at the value element. select.spec.ts asserts the unlabeled trigger and the no-form-field select do not contain the value id; those assertions fail while the fallback remains. Disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts"
+        "decision": "The owned Select trigger computes its accessible name from the parent form-field label id and caller-supplied labelledby values, with an explicit aria-label taking precedence. A trigger without a label removes the attribute, so the value element is excluded even in the fallback case. The upstream paginator spec adds a label to its modern Select fixture, which the add-on delegates to Material."
       }
     },
     {
@@ -67217,27 +67273,41 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): add aria-hidden to inactive tabs (#27742)",
       "final_disposition": "already-adapted",
-      "reason": "Inactive tab panels now bind aria-hidden when selectedIndex !== i.",
+      "reason": "The owned tab group binds inactive tabpanel aria-hidden to selectedIndex. Its active panel remains accessible, and preserving the inactive body DOM does not remove the panel-level accessibility binding.",
       "read_note_disposition": "not-applied",
       "files": [
-        "src/material/tabs/tab-group.html"
+        "src/material/tabs/tab-group.html",
+        "src/material/tabs/tab-group.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/726fc069e3bed2fcbc9b53de02ee7ce18c2fce5d.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json",
       "source_check": "legacy-tabs/tab-group.html [attr.aria-hidden]",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "batch_id": "main-current-retained-aria-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "product_adaptation": true,
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.html",
+            "sha256": "c2357fd60f548fb15f4a347be322b6ec36279c5bcd5729124962f7fcf03d2161",
+            "bytes": 2476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.spec.ts",
+            "sha256": "fbe51f8fd03841b2dbef0f5b814148edd97a7188a2de803835ce17064afc1145",
+            "bytes": 45434
+          }
+        ],
         "diff_sha256": "397d433d34a4ae5d325f0d9a872168fc57374b2a00f780e28ce13d495706251f",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch 726fc069e3bed2fcbc9b53de02ee7ce18c2fce5d (fix(material/tabs): add aria-hidden to inactive tabs (#27742)). Owned tab-group.html sets [attr.aria-hidden] from selectedIndex !== i, the same binding the upstream tab-group template added. Compared that owned file with the patch bytes sha256 397d433d34a4ae5d325f0d9a872168fc57374b2a00f780e28ce13d495706251f. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-tabs/tab-group.html"
+        "decision": "The owned tab group binds inactive tabpanel aria-hidden to selectedIndex. Its active panel remains accessible, and preserving the inactive body DOM does not remove the panel-level accessibility binding."
       }
     },
     {
@@ -67276,27 +67346,41 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/checkbox): add aria-checked (#27970)",
       "final_disposition": "already-adapted",
-      "reason": "Indeterminate checkbox input now sets aria-checked=mixed.",
+      "reason": "The owned native checkbox exposes aria-checked=mixed while indeterminate and clears the explicit attribute for determinate states. Its input continues to expose the ordinary checked and indeterminate properties directly.",
       "read_note_disposition": "not-applied",
       "files": [
-        "src/material/checkbox/checkbox.html"
+        "src/material/checkbox/checkbox.html",
+        "src/material/checkbox/checkbox.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/cc2f2c5ed5cd6692af516db1a47eb047149f1194.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json",
       "source_check": "legacy-checkbox/checkbox.html [attr.aria-checked]",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "batch_id": "main-current-retained-aria-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "product_adaptation": true,
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.spec.ts",
+            "sha256": "c6c9f1bed9f75472644efa00d2e51a18f3bf85c461286b335ba35abe8bece7b7",
+            "bytes": 54168
+          }
+        ],
         "diff_sha256": "c8bc9c085ba5bb38c0b472b955af5ed6ed2a87530651552e592f97a4a7c41dc0",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch cc2f2c5ed5cd6692af516db1a47eb047149f1194 (fix(material/checkbox): add aria-checked (#27970)). Owned checkbox.html sets aria-checked to mixed while indeterminate, the binding added by the upstream checkbox template. Compared that owned file with the patch bytes sha256 c8bc9c085ba5bb38c0b472b955af5ed6ed2a87530651552e592f97a4a7c41dc0. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html"
+        "decision": "The owned native checkbox exposes aria-checked=mixed while indeterminate and clears the explicit attribute for determinate states. Its input continues to expose the ordinary checked and indeterminate properties directly."
       }
     },
     {
@@ -71893,28 +71977,63 @@
       "sha": "e9b015737ca86eabd18e1ce2411dd4e5c8882dc4",
       "bucket": "behavior-semantic",
       "subject": "fix(material/form-field): move error aria-live to parent container (#30678)",
-      "final_disposition": "already-adapted",
-      "reason": "Permanent subscript wrapper carries aria-live; mat-error no longer sets it on itself.",
-      "read_note_disposition": "owned-retained",
+      "final_disposition": "do-not-adopt",
+      "reason": "The modern change consolidates hints and errors into a permanent live region and changes the related internal method and modern test expectations. The retained Material 16 error directive gives the error element a polite default while preserving an authored aria-live value. Keep the element-level policy and legacy subscript layout for this candidate. The retained Input fixture explicitly expects aria-live on mat-error.",
+      "read_note_disposition": "not-needed",
       "files": [
-        "src/material/form-field/form-field.html"
+        "goldens/material/form-field/index.api.md",
+        "goldens/material/input/index.api.md",
+        "goldens/material/select/index.api.md",
+        "src/material/chips/chip-grid.spec.ts",
+        "src/material/form-field/directives/error.ts",
+        "src/material/form-field/form-field.html",
+        "src/material/form-field/form-field.ts",
+        "src/material/input/input.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/e9b015737ca86eabd18e1ce2411dd4e5c8882dc4.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json",
       "source_check": "legacy-form-field/form-field.html aria-live wrapper + error.ts",
-      "batch_id": "product-adapt-residual-2026-10-01-k",
+      "batch_id": "main-current-retained-aria-source-v1",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "product_adaptation": true,
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/error.ts",
+            "sha256": "e61d7f50c3656786383cd2b56cbb8be3ee500b5634e3429b22f066e023bda22e",
+            "bytes": 1145
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-input/input.spec.ts",
+            "sha256": "765d5e2a391029d8284d6fe0c46964bba0af2d7e1311497e43b2d2a0158792b4",
+            "bytes": 95952
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-chips/chip-list.spec.ts",
+            "sha256": "0493c16b0d5cf24ec65916b109df2ea7823b3ab3472c2f1de4d4498fbc42108b",
+            "bytes": 72118
+          }
+        ],
         "diff_sha256": "894c36d72a5b07cb35e899dc471c66b05bfd7fa7708d7e9e868f377cef41724c",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch e9b015737ca86eabd18e1ce2411dd4e5c8882dc4 (fix(material/form-field): move error aria-live to parent container (#30678)). Owned form-field.html keeps a polite aria-live wrapper around hints and errors, the container move in the upstream template. Compared that owned file with the patch bytes sha256 894c36d72a5b07cb35e899dc471c66b05bfd7fa7708d7e9e868f377cef41724c. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-form-field/form-field.html"
+        "decision": "The modern change consolidates hints and errors into a permanent live region and changes the related internal method and modern test expectations. The retained Material 16 error directive gives the error element a polite default while preserving an authored aria-live value. Keep the element-level policy and legacy subscript layout for this candidate. The retained Input fixture explicitly expects aria-live on mat-error."
       }
     },
     {
