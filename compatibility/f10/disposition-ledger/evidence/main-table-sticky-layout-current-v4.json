@@ -1,0 +1,871 @@
+{
+  "schema_version": 1,
+  "role": "main individual inherited sticky Table review",
+  "line": "main",
+  "status": "reviewed",
+  "source_checkpoint": "578ad8a251e0c2f5abece43caf4e40e6a496fc46",
+  "asserted_types": [
+    {
+      "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/table.d.ts",
+      "sha256": "f1981ed3da13cccefbc8ad12a197d27fdbbe1d1712de3a00007224518fb841b5",
+      "bytes": 48156,
+      "type": "BaseRowDef",
+      "member": "getColumnsDiff",
+      "signature": "getColumnsDiff(): IterableChanges<any> | null;"
+    },
+    {
+      "path": "node_modules/.pnpm/@angular+cdk@22.1.7_506c899cb52967ef73296071e7e2b29a/node_modules/@angular/cdk/types/table.d.ts",
+      "sha256": "f1981ed3da13cccefbc8ad12a197d27fdbbe1d1712de3a00007224518fb841b5",
+      "bytes": 48156,
+      "type": "CdkTable",
+      "member": "updateStickyHeaderRowStyles",
+      "signature": "updateStickyHeaderRowStyles(): void;"
+    }
+  ],
+  "reviewed_sources": [
+    {
+      "path": "testing/table-sticky-layout/consumer.mjs",
+      "sha256": "b95e567f76092fbff3dd6f448fa0890b6ef8b3a41c5a8e9d779ce127f33a27ca",
+      "bytes": 16501
+    },
+    {
+      "path": "testing/table-sticky-layout/assertions.mjs",
+      "sha256": "554542f5fd7d78ce564a5198996f45ebdb2fc2144ed1d07276be283045a09522",
+      "bytes": 9236
+    },
+    {
+      "path": "scripts/table-sticky-layout-native-run.mjs",
+      "sha256": "1f8b59edda3f94f15689c63d7fcb7d39e485556142ca88beacc6145a81dad1b6",
+      "bytes": 8379
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "scripts/upstream-packed-run-evidence.mjs",
+      "sha256": "4ca01cf54f88ddd557556955ce987986a53ad21f95adfaed3fb3686d31bbd5ac",
+      "bytes": 9092
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    }
+  ],
+  "installed_modules": [
+    {
+      "package": "@angular/cdk",
+      "version": "22.1.7",
+      "path": "fesm2022/table.mjs",
+      "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+    }
+  ],
+  "installed_graph_sha256": "2cda78f158810523cca2137ceba1162aa88ac92a65e7e405b9113f3af1d9a33e",
+  "staged_bundle_inputs": [
+    "consumer.mjs",
+    "package/fesm2022/ngx-compat-material-legacy-legacy-core.mjs",
+    "package/fesm2022/ngx-compat-material-legacy-legacy-table.mjs"
+  ],
+  "page_sha256": "6b28e27b8d874503c16d143e9c21a212da5cf5a979551ffee2a17a9c918452cd",
+  "reviews": [
+    {
+      "sha": "f1c417353964c6bb7f22cee4376595931615de5d",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The legacy CDK-backed tables inherit the current reducer that reads every row definition before combining results. The packed application changes both header definitions in each rendered table and confirms every differ returns a change on the first check. Body and footer sections render their own new column lists.",
+      "diff_sha256": "02f2c01d383f2b3c01c218b21b88a2a95ec3a3fff8d29ba075d16984c3b6af2a",
+      "diff": "diff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex 7d0b5141a200de2919a515c01bfefaca81d5cc59..56c416ab560ddc445c97d971a25c5f602c7e25ef 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -1085,7 +1085,12 @@ export class CdkTable<T>\n    * re-render that section.\n    */\n   private _renderUpdatedColumns(): boolean {\n-    const columnsDiffReducer = (acc: boolean, def: BaseRowDef) => acc || !!def.getColumnsDiff();\n+    const columnsDiffReducer = (acc: boolean, def: BaseRowDef) => {\n+      // The differ should be run for every column, even if `acc` is already\n+      // true (see #29922)\n+      const diff = !!def.getColumnsDiff();\n+      return acc || diff;\n+    };\n \n     // Force re-render data rows if the list of column definitions have changed.\n     const dataColumnsChanged = this._rowDefs.reduce(columnsDiffReducer, false);\n",
+      "upstream_parent": "7078e653268f70ab373a0be6d51a17274a4369e6",
+      "upstream_files": [
+        {
+          "path": "src/cdk/table/table.ts",
+          "hunks": [
+            "@@ -1085,7 +1085,12 @@ export class CdkTable<T>\n    * re-render that section.\n    */\n   private _renderUpdatedColumns(): boolean {\n-    const columnsDiffReducer = (acc: boolean, def: BaseRowDef) => acc || !!def.getColumnsDiff();\n+    const columnsDiffReducer = (acc: boolean, def: BaseRowDef) => {\n+      // The differ should be run for every column, even if `acc` is already\n+      // true (see #29922)\n+      const diff = !!def.getColumnsDiff();\n+      return acc || diff;\n+    };\n \n     // Force re-render data rows if the list of column definitions have changed.\n     const dataColumnsChanged = this._rowDefs.reduce(columnsDiffReducer, false);\n"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "path": "src/cdk/table/table.ts",
+          "floor": {
+            "path": "src/cdk/table/table.ts",
+            "sha256": "dfc5e7016a3c4ccd61913fdf5dbd4b2bbb5d51531cc7ef38d617dd3b89ed4499",
+            "bytes": 62535
+          },
+          "newest": {
+            "path": "src/cdk/table/table.ts",
+            "sha256": "dfc5e7016a3c4ccd61913fdf5dbd4b2bbb5d51531cc7ef38d617dd3b89ed4499",
+            "bytes": 62535
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "f1c417353964c6bb7f22cee4376595931615de5d",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): run differ for all columns (#30012)",
+        "final_disposition": "inherited",
+        "reason": "The patch always runs each CDK table row's column differ, even after an earlier row already has a diff. This package does not define CdkTable. That differ was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/table/table.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "02f2c01d383f2b3c01c218b21b88a2a95ec3a3fff8d29ba075d16984c3b6af2a",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The legacy CDK-backed tables inherit the current reducer that reads every row definition before combining results. The packed application changes both header definitions in each rendered table and confirms every differ returns a change on the first check. Body and footer sections render their own new column lists.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/check-every-column-definition"
+        }
+      },
+      "verified_contract": "allColumnDefinitionsChecked",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "bf94082f818eae53a75d5aaa319a03e7e55d5d4a",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The peer StickyStyler returns from the inactive column path before enqueueing a replay, and disconnects the observer on destroy. The packed and raw tables register zero resize targets in their initially inactive state. Each active table observes size changes and disconnects its own observer once after the host removes it.",
+      "diff_sha256": "ec7d999cfe57beaa14d195e613e027d18a978d7bd037268808e860cb30431bdc",
+      "diff": "diff --git a/src/cdk/table/sticky-styler.ts b/src/cdk/table/sticky-styler.ts\nindex eebe0b8ec3eadb8d66758a7496a9f804afb7e435..0651e76dd91f9ad652427e29dc530a84a2c41da1 100644\n--- a/src/cdk/table/sticky-styler.ts\n+++ b/src/cdk/table/sticky-styler.ts\n@@ -39,7 +39,7 @@ export class StickyStyler {\n     ? new globalThis.ResizeObserver(entries => this._updateCachedSizes(entries))\n     : null;\n   private _updatedStickyColumnsParamsToReplay: UpdateStickyColumnsParams[] = [];\n-  private _stickyColumnsReplayTimeout: number | null = null;\n+  private _stickyColumnsReplayTimeout: ReturnType<typeof setTimeout> | null = null;\n   private _cachedCellWidths: number[] = [];\n   private readonly _borderCellCss: Readonly<{[d in StickyDirection]: string}>;\n   private _destroyed = false;\n@@ -128,24 +128,14 @@ export class StickyStyler {\n     recalculateCellWidths = true,\n     replay = true,\n   ) {\n-    if (replay) {\n-      this._updateStickyColumnReplayQueue({\n-        rows: [...rows],\n-        stickyStartStates: [...stickyStartStates],\n-        stickyEndStates: [...stickyEndStates],\n-      });\n-    }\n-\n+    // Don't cache any state if none of the columns are sticky.\n     if (\n       !rows.length ||\n       !this._isBrowser ||\n       !(stickyStartStates.some(state => state) || stickyEndStates.some(state => state))\n     ) {\n-      if (this._positionListener) {\n-        this._positionListener.stickyColumnsUpdated({sizes: []});\n-        this._positionListener.stickyEndColumnsUpdated({sizes: []});\n-      }\n-\n+      this._positionListener?.stickyColumnsUpdated({sizes: []});\n+      this._positionListener?.stickyEndColumnsUpdated({sizes: []});\n       return;\n     }\n \n@@ -164,6 +154,14 @@ export class StickyStyler {\n     let startPositions: number[];\n     let endPositions: number[];\n \n+    if (replay) {\n+      this._updateStickyColumnReplayQueue({\n+        rows: [...rows],\n+        stickyStartStates: [...stickyStartStates],\n+        stickyEndStates: [...stickyEndStates],\n+      });\n+    }\n+\n     this._afterNextRender({\n       earlyRead: () => {\n         cellWidths = this._getCellWidths(firstRow, recalculateCellWidths);\n@@ -321,6 +319,7 @@ export class StickyStyler {\n       clearTimeout(this._stickyColumnsReplayTimeout);\n     }\n \n+    this._resizeObserver?.disconnect();\n     this._destroyed = true;\n   }\n \n@@ -493,11 +492,9 @@ export class StickyStyler {\n     this._removeFromStickyColumnReplayQueue(params.rows);\n \n     // No need to replay if a flush is pending.\n-    if (this._stickyColumnsReplayTimeout) {\n-      return;\n+    if (!this._stickyColumnsReplayTimeout) {\n+      this._updatedStickyColumnsParamsToReplay.push(params);\n     }\n-\n-    this._updatedStickyColumnsParamsToReplay.push(params);\n   }\n \n   /** Remove updates for the specified rows from the queue. */\n",
+      "upstream_parent": "622152de761b629a426b744ec2ff3e4e79d18889",
+      "upstream_files": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "hunks": [
+            "@@ -39,7 +39,7 @@ export class StickyStyler {\n     ? new globalThis.ResizeObserver(entries => this._updateCachedSizes(entries))\n     : null;\n   private _updatedStickyColumnsParamsToReplay: UpdateStickyColumnsParams[] = [];\n-  private _stickyColumnsReplayTimeout: number | null = null;\n+  private _stickyColumnsReplayTimeout: ReturnType<typeof setTimeout> | null = null;\n   private _cachedCellWidths: number[] = [];\n   private readonly _borderCellCss: Readonly<{[d in StickyDirection]: string}>;\n   private _destroyed = false;\n",
+            "@@ -128,24 +128,14 @@ export class StickyStyler {\n     recalculateCellWidths = true,\n     replay = true,\n   ) {\n-    if (replay) {\n-      this._updateStickyColumnReplayQueue({\n-        rows: [...rows],\n-        stickyStartStates: [...stickyStartStates],\n-        stickyEndStates: [...stickyEndStates],\n-      });\n-    }\n-\n+    // Don't cache any state if none of the columns are sticky.\n     if (\n       !rows.length ||\n       !this._isBrowser ||\n       !(stickyStartStates.some(state => state) || stickyEndStates.some(state => state))\n     ) {\n-      if (this._positionListener) {\n-        this._positionListener.stickyColumnsUpdated({sizes: []});\n-        this._positionListener.stickyEndColumnsUpdated({sizes: []});\n-      }\n-\n+      this._positionListener?.stickyColumnsUpdated({sizes: []});\n+      this._positionListener?.stickyEndColumnsUpdated({sizes: []});\n       return;\n     }\n \n",
+            "@@ -164,6 +154,14 @@ export class StickyStyler {\n     let startPositions: number[];\n     let endPositions: number[];\n \n+    if (replay) {\n+      this._updateStickyColumnReplayQueue({\n+        rows: [...rows],\n+        stickyStartStates: [...stickyStartStates],\n+        stickyEndStates: [...stickyEndStates],\n+      });\n+    }\n+\n     this._afterNextRender({\n       earlyRead: () => {\n         cellWidths = this._getCellWidths(firstRow, recalculateCellWidths);\n",
+            "@@ -321,6 +319,7 @@ export class StickyStyler {\n       clearTimeout(this._stickyColumnsReplayTimeout);\n     }\n \n+    this._resizeObserver?.disconnect();\n     this._destroyed = true;\n   }\n \n",
+            "@@ -493,11 +492,9 @@ export class StickyStyler {\n     this._removeFromStickyColumnReplayQueue(params.rows);\n \n     // No need to replay if a flush is pending.\n-    if (this._stickyColumnsReplayTimeout) {\n-      return;\n+    if (!this._stickyColumnsReplayTimeout) {\n+      this._updatedStickyColumnsParamsToReplay.push(params);\n     }\n-\n-    this._updatedStickyColumnsParamsToReplay.push(params);\n   }\n \n   /** Remove updates for the specified rows from the queue. */\n"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "floor": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          },
+          "newest": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "bf94082f818eae53a75d5aaa319a03e7e55d5d4a",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): memory leak when no rows are sticky (#30461)",
+        "final_disposition": "inherited",
+        "reason": "The patch skips the sticky-column replay queue when no columns are sticky and disconnects the resize observer on destroy. This package does not define the CDK sticky styler. That cleanup was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/table/sticky-styler.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "ec7d999cfe57beaa14d195e613e027d18a978d7bd037268808e860cb30431bdc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer StickyStyler returns from the inactive column path before enqueueing a replay, and disconnects the observer on destroy. The packed and raw tables register zero resize targets in their initially inactive state. Each active table observes size changes and disconnects its own observer once after the host removes it.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/skip-unneeded-observers-and-disconnect"
+        }
+      },
+      "verified_contract": "resizeObservationCleanup",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "8c52b6d8f14516db3873b6626902ffdf348c006a",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Legacy Table delegates sticky positioning through the public CdkTable. The installed styler measures geometry before the observer has a cached value. Its optional observer updates widths automatically, and browsers without it use a fresh measurement when the public refresh is invoked. The packed native and flex tables exercise both conditions and compare actual offsets to measured column widths. The original guard change concerns the peer\u2019s internal styler method.",
+      "diff_sha256": "3652f33f812d6468e8168d5c3a095023ed3a2cd36934e0a047f8900290881afc",
+      "diff": "diff --git a/src/cdk/table/sticky-styler.ts b/src/cdk/table/sticky-styler.ts\nindex 144db5883cca78dac7970423c21e7a42667233a2..286cabacc6bedf7a55d1451068d15a46174b890e 100644\n--- a/src/cdk/table/sticky-styler.ts\n+++ b/src/cdk/table/sticky-styler.ts\n@@ -16,6 +16,12 @@ import {StickyPositioningListener} from './sticky-position-listener';\n \n export type StickyDirection = 'top' | 'bottom' | 'left' | 'right';\n \n+interface UpdateStickyColumnsParams {\n+  rows: HTMLElement[];\n+  stickyStartStates: boolean[];\n+  stickyEndStates: boolean[];\n+}\n+\n /**\n  * List of all possible directions that can be used for sticky positioning.\n  * @docs-private\n@@ -27,6 +33,12 @@ export const STICKY_DIRECTIONS: StickyDirection[] = ['top', 'bottom', 'left', 'r\n  * @docs-private\n  */\n export class StickyStyler {\n+  private _elemSizeCache = new WeakMap<HTMLElement, {width: number; height: number}>();\n+  private _resizeObserver = globalThis?.ResizeObserver\n+    ? new globalThis.ResizeObserver(entries => this._updateCachedSizes(entries))\n+    : null;\n+  private _updatedStickyColumnsParamsToReplay: UpdateStickyColumnsParams[] = [];\n+  private _stickyColumnsReplayTimeout: number | null = null;\n   private _cachedCellWidths: number[] = [];\n   private readonly _borderCellCss: Readonly<{[d in StickyDirection]: string}>;\n \n@@ -68,6 +80,10 @@ export class StickyStyler {\n    * @param stickyDirections The directions that should no longer be set as sticky on the rows.\n    */\n   clearStickyPositioning(rows: HTMLElement[], stickyDirections: StickyDirection[]) {\n+    if (stickyDirections.includes('left') || stickyDirections.includes('right')) {\n+      this._removeFromStickyColumnReplayQueue(rows);\n+    }\n+\n     const elementsToClear: HTMLElement[] = [];\n     for (const row of rows) {\n       // If the row isn't an element (e.g. if it's an `ng-container`),\n@@ -100,13 +116,23 @@ export class StickyStyler {\n    *     in this index position should be stuck to the end of the row.\n    * @param recalculateCellWidths Whether the sticky styler should recalculate the width of each\n    *     column cell. If `false` cached widths will be used instead.\n+   * @param replay Whether to enqueue this call for replay after a ResizeObserver update.\n    */\n   updateStickyColumns(\n     rows: HTMLElement[],\n     stickyStartStates: boolean[],\n     stickyEndStates: boolean[],\n     recalculateCellWidths = true,\n+    replay = true,\n   ) {\n+    if (replay) {\n+      this._updateStickyColumnReplayQueue({\n+        rows: [...rows],\n+        stickyStartStates: [...stickyStartStates],\n+        stickyEndStates: [...stickyEndStates],\n+      });\n+    }\n+\n     if (\n       !rows.length ||\n       !this._isBrowser ||\n@@ -213,7 +239,7 @@ export class StickyStyler {\n           ? (Array.from(row.children) as HTMLElement[])\n           : [row];\n \n-        const height = row.getBoundingClientRect().height;\n+        const height = this._retrieveElementSize(row).height;\n         stickyOffset += height;\n         stickyCellHeights[rowIndex] = height;\n       }\n@@ -366,8 +392,8 @@ export class StickyStyler {\n     const cellWidths: number[] = [];\n     const firstRowCells = row.children;\n     for (let i = 0; i < firstRowCells.length; i++) {\n-      let cell: HTMLElement = firstRowCells[i] as HTMLElement;\n-      cellWidths.push(cell.getBoundingClientRect().width);\n+      const cell = firstRowCells[i] as HTMLElement;\n+      cellWidths.push(this._retrieveElementSize(cell).width);\n     }\n \n     this._cachedCellWidths = cellWidths;\n@@ -411,4 +437,103 @@ export class StickyStyler {\n \n     return positions;\n   }\n+\n+  /**\n+   * Retreives the most recently observed size of the specified element from the cache, or\n+   * meaures it directly if not yet cached.\n+   */\n+  private _retrieveElementSize(element: HTMLElement): {width: number; height: number} {\n+    const cachedSize = this._elemSizeCache.get(element);\n+    if (cachedSize) {\n+      return cachedSize;\n+    }\n+\n+    const clientRect = element.getBoundingClientRect();\n+    const size = {width: clientRect.width, height: clientRect.height};\n+\n+    if (!this._resizeObserver) {\n+      return size;\n+    }\n+\n+    this._elemSizeCache.set(element, size);\n+    this._resizeObserver.observe(element, {box: 'border-box'});\n+    return size;\n+  }\n+\n+  /**\n+   * Conditionally enqueue the requested sticky update and clear previously queued updates\n+   * for the same rows.\n+   */\n+  private _updateStickyColumnReplayQueue(params: UpdateStickyColumnsParams) {\n+    this._removeFromStickyColumnReplayQueue(params.rows);\n+\n+    // No need to replay if a flush is pending.\n+    if (this._stickyColumnsReplayTimeout) {\n+      return;\n+    }\n+\n+    this._updatedStickyColumnsParamsToReplay.push(params);\n+  }\n+\n+  /** Remove updates for the specified rows from the queue. */\n+  private _removeFromStickyColumnReplayQueue(rows: HTMLElement[]) {\n+    const rowsSet = new Set(rows);\n+    for (const update of this._updatedStickyColumnsParamsToReplay) {\n+      update.rows = update.rows.filter(row => !rowsSet.has(row));\n+    }\n+    this._updatedStickyColumnsParamsToReplay = this._updatedStickyColumnsParamsToReplay.filter(\n+      update => !!update.rows.length,\n+    );\n+  }\n+\n+  /** Update _elemSizeCache with the observed sizes. */\n+  private _updateCachedSizes(entries: ResizeObserverEntry[]) {\n+    let needsColumnUpdate = false;\n+    for (const entry of entries) {\n+      const newEntry = entry.borderBoxSize?.length\n+        ? {\n+            width: entry.borderBoxSize[0].inlineSize,\n+            height: entry.borderBoxSize[0].blockSize,\n+          }\n+        : {\n+            width: entry.contentRect.width,\n+            height: entry.contentRect.height,\n+          };\n+\n+      if (\n+        newEntry.width !== this._elemSizeCache.get(entry.target as HTMLElement)?.width &&\n+        isCell(entry.target)\n+      ) {\n+        needsColumnUpdate = true;\n+      }\n+\n+      this._elemSizeCache.set(entry.target as HTMLElement, newEntry);\n+    }\n+\n+    if (needsColumnUpdate && this._updatedStickyColumnsParamsToReplay.length) {\n+      if (this._stickyColumnsReplayTimeout) {\n+        clearTimeout(this._stickyColumnsReplayTimeout);\n+      }\n+\n+      this._stickyColumnsReplayTimeout = setTimeout(() => {\n+        for (const update of this._updatedStickyColumnsParamsToReplay) {\n+          this.updateStickyColumns(\n+            update.rows,\n+            update.stickyStartStates,\n+            update.stickyEndStates,\n+            true,\n+            false,\n+          );\n+        }\n+        this._updatedStickyColumnsParamsToReplay = [];\n+        this._stickyColumnsReplayTimeout = null;\n+      }, 0);\n+    }\n+  }\n+}\n+\n+function isCell(element: Element) {\n+  return ['cdk-cell', 'cdk-header-cell', 'cdk-footer-cell'].some(klass =>\n+    element.classList.contains(klass),\n+  );\n }\ndiff --git a/tools/public_api_guard/cdk/table.md b/tools/public_api_guard/cdk/table.md\nindex 6b32402b128abe32b82997170577d29e29dd7b40..21da470d629ac5278e324e39a3df3ab2508e680b 100644\n--- a/tools/public_api_guard/cdk/table.md\n+++ b/tools/public_api_guard/cdk/table.md\n@@ -565,7 +565,7 @@ export class StickyStyler {\n     _getStickyStartColumnPositions(widths: number[], stickyStates: boolean[]): number[];\n     _removeStickyStyle(element: HTMLElement, stickyDirections: StickyDirection[]): void;\n     stickRows(rowsToStick: HTMLElement[], stickyStates: boolean[], position: 'top' | 'bottom'): void;\n-    updateStickyColumns(rows: HTMLElement[], stickyStartStates: boolean[], stickyEndStates: boolean[], recalculateCellWidths?: boolean): void;\n+    updateStickyColumns(rows: HTMLElement[], stickyStartStates: boolean[], stickyEndStates: boolean[], recalculateCellWidths?: boolean, replay?: boolean): void;\n     updateStickyFooterContainer(tableElement: Element, stickyStates: boolean[]): void;\n }\n \n",
+      "upstream_parent": "1c19be52ac154ca82e283d3965f0c61178d61fef",
+      "upstream_files": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "hunks": [
+            "@@ -16,6 +16,12 @@ import {StickyPositioningListener} from './sticky-position-listener';\n \n export type StickyDirection = 'top' | 'bottom' | 'left' | 'right';\n \n+interface UpdateStickyColumnsParams {\n+  rows: HTMLElement[];\n+  stickyStartStates: boolean[];\n+  stickyEndStates: boolean[];\n+}\n+\n /**\n  * List of all possible directions that can be used for sticky positioning.\n  * @docs-private\n",
+            "@@ -27,6 +33,12 @@ export const STICKY_DIRECTIONS: StickyDirection[] = ['top', 'bottom', 'left', 'r\n  * @docs-private\n  */\n export class StickyStyler {\n+  private _elemSizeCache = new WeakMap<HTMLElement, {width: number; height: number}>();\n+  private _resizeObserver = globalThis?.ResizeObserver\n+    ? new globalThis.ResizeObserver(entries => this._updateCachedSizes(entries))\n+    : null;\n+  private _updatedStickyColumnsParamsToReplay: UpdateStickyColumnsParams[] = [];\n+  private _stickyColumnsReplayTimeout: number | null = null;\n   private _cachedCellWidths: number[] = [];\n   private readonly _borderCellCss: Readonly<{[d in StickyDirection]: string}>;\n \n",
+            "@@ -68,6 +80,10 @@ export class StickyStyler {\n    * @param stickyDirections The directions that should no longer be set as sticky on the rows.\n    */\n   clearStickyPositioning(rows: HTMLElement[], stickyDirections: StickyDirection[]) {\n+    if (stickyDirections.includes('left') || stickyDirections.includes('right')) {\n+      this._removeFromStickyColumnReplayQueue(rows);\n+    }\n+\n     const elementsToClear: HTMLElement[] = [];\n     for (const row of rows) {\n       // If the row isn't an element (e.g. if it's an `ng-container`),\n",
+            "@@ -100,13 +116,23 @@ export class StickyStyler {\n    *     in this index position should be stuck to the end of the row.\n    * @param recalculateCellWidths Whether the sticky styler should recalculate the width of each\n    *     column cell. If `false` cached widths will be used instead.\n+   * @param replay Whether to enqueue this call for replay after a ResizeObserver update.\n    */\n   updateStickyColumns(\n     rows: HTMLElement[],\n     stickyStartStates: boolean[],\n     stickyEndStates: boolean[],\n     recalculateCellWidths = true,\n+    replay = true,\n   ) {\n+    if (replay) {\n+      this._updateStickyColumnReplayQueue({\n+        rows: [...rows],\n+        stickyStartStates: [...stickyStartStates],\n+        stickyEndStates: [...stickyEndStates],\n+      });\n+    }\n+\n     if (\n       !rows.length ||\n       !this._isBrowser ||\n",
+            "@@ -213,7 +239,7 @@ export class StickyStyler {\n           ? (Array.from(row.children) as HTMLElement[])\n           : [row];\n \n-        const height = row.getBoundingClientRect().height;\n+        const height = this._retrieveElementSize(row).height;\n         stickyOffset += height;\n         stickyCellHeights[rowIndex] = height;\n       }\n",
+            "@@ -366,8 +392,8 @@ export class StickyStyler {\n     const cellWidths: number[] = [];\n     const firstRowCells = row.children;\n     for (let i = 0; i < firstRowCells.length; i++) {\n-      let cell: HTMLElement = firstRowCells[i] as HTMLElement;\n-      cellWidths.push(cell.getBoundingClientRect().width);\n+      const cell = firstRowCells[i] as HTMLElement;\n+      cellWidths.push(this._retrieveElementSize(cell).width);\n     }\n \n     this._cachedCellWidths = cellWidths;\n",
+            "@@ -411,4 +437,103 @@ export class StickyStyler {\n \n     return positions;\n   }\n+\n+  /**\n+   * Retreives the most recently observed size of the specified element from the cache, or\n+   * meaures it directly if not yet cached.\n+   */\n+  private _retrieveElementSize(element: HTMLElement): {width: number; height: number} {\n+    const cachedSize = this._elemSizeCache.get(element);\n+    if (cachedSize) {\n+      return cachedSize;\n+    }\n+\n+    const clientRect = element.getBoundingClientRect();\n+    const size = {width: clientRect.width, height: clientRect.height};\n+\n+    if (!this._resizeObserver) {\n+      return size;\n+    }\n+\n+    this._elemSizeCache.set(element, size);\n+    this._resizeObserver.observe(element, {box: 'border-box'});\n+    return size;\n+  }\n+\n+  /**\n+   * Conditionally enqueue the requested sticky update and clear previously queued updates\n+   * for the same rows.\n+   */\n+  private _updateStickyColumnReplayQueue(params: UpdateStickyColumnsParams) {\n+    this._removeFromStickyColumnReplayQueue(params.rows);\n+\n+    // No need to replay if a flush is pending.\n+    if (this._stickyColumnsReplayTimeout) {\n+      return;\n+    }\n+\n+    this._updatedStickyColumnsParamsToReplay.push(params);\n+  }\n+\n+  /** Remove updates for the specified rows from the queue. */\n+  private _removeFromStickyColumnReplayQueue(rows: HTMLElement[]) {\n+    const rowsSet = new Set(rows);\n+    for (const update of this._updatedStickyColumnsParamsToReplay) {\n+      update.rows = update.rows.filter(row => !rowsSet.has(row));\n+    }\n+    this._updatedStickyColumnsParamsToReplay = this._updatedStickyColumnsParamsToReplay.filter(\n+      update => !!update.rows.length,\n+    );\n+  }\n+\n+  /** Update _elemSizeCache with the observed sizes. */\n+  private _updateCachedSizes(entries: ResizeObserverEntry[]) {\n+    let needsColumnUpdate = false;\n+    for (const entry of entries) {\n+      const newEntry = entry.borderBoxSize?.length\n+        ? {\n+            width: entry.borderBoxSize[0].inlineSize,\n+            height: entry.borderBoxSize[0].blockSize,\n+          }\n+        : {\n+            width: entry.contentRect.width,\n+            height: entry.contentRect.height,\n+          };\n+\n+      if (\n+        newEntry.width !== this._elemSizeCache.get(entry.target as HTMLElement)?.width &&\n+        isCell(entry.target)\n+      ) {\n+        needsColumnUpdate = true;\n+      }\n+\n+      this._elemSizeCache.set(entry.target as HTMLElement, newEntry);\n+    }\n+\n+    if (needsColumnUpdate && this._updatedStickyColumnsParamsToReplay.length) {\n+      if (this._stickyColumnsReplayTimeout) {\n+        clearTimeout(this._stickyColumnsReplayTimeout);\n+      }\n+\n+      this._stickyColumnsReplayTimeout = setTimeout(() => {\n+        for (const update of this._updatedStickyColumnsParamsToReplay) {\n+          this.updateStickyColumns(\n+            update.rows,\n+            update.stickyStartStates,\n+            update.stickyEndStates,\n+            true,\n+            false,\n+          );\n+        }\n+        this._updatedStickyColumnsParamsToReplay = [];\n+        this._stickyColumnsReplayTimeout = null;\n+      }, 0);\n+    }\n+  }\n+}\n+\n+function isCell(element: Element) {\n+  return ['cdk-cell', 'cdk-header-cell', 'cdk-footer-cell'].some(klass =>\n+    element.classList.contains(klass),\n+  );\n }\n"
+          ]
+        },
+        {
+          "path": "tools/public_api_guard/cdk/table.md",
+          "hunks": [
+            "@@ -565,7 +565,7 @@ export class StickyStyler {\n     _getStickyStartColumnPositions(widths: number[], stickyStates: boolean[]): number[];\n     _removeStickyStyle(element: HTMLElement, stickyDirections: StickyDirection[]): void;\n     stickRows(rowsToStick: HTMLElement[], stickyStates: boolean[], position: 'top' | 'bottom'): void;\n-    updateStickyColumns(rows: HTMLElement[], stickyStartStates: boolean[], stickyEndStates: boolean[], recalculateCellWidths?: boolean): void;\n+    updateStickyColumns(rows: HTMLElement[], stickyStartStates: boolean[], stickyEndStates: boolean[], recalculateCellWidths?: boolean, replay?: boolean): void;\n     updateStickyFooterContainer(tableElement: Element, stickyStates: boolean[]): void;\n }\n \n"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "floor": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          },
+          "newest": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          }
+        },
+        {
+          "path": "tools/public_api_guard/cdk/table.md",
+          "floor": {
+            "path": "goldens/cdk/table/index.api.md",
+            "sha256": "e156913e720ffce58456e5d0ffc92ba0d2e365ecd3c09367ad64e543eedc761b",
+            "bytes": 20338
+          },
+          "newest": {
+            "path": "goldens/cdk/table/index.api.md",
+            "sha256": "e156913e720ffce58456e5d0ffc92ba0d2e365ecd3c09367ad64e543eedc761b",
+            "bytes": 20338
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "8c52b6d8f14516db3873b6626902ffdf348c006a",
+        "bucket": "needs-triage",
+        "subject": "perf(cdk/table): Use ResizeObservers instead of dom measurement to reduce layout thrashing (where possible) (#29814)",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=2978309a7ff9328ebb56d847d070f37d283c3235dc9b8029fb8b0e15e14ee058, bytes=7651). Changed paths: src/cdk/table/sticky-styler.ts, tools/public_api_guard/cdk/table.md. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8c52b6d8f14516db3873b6626902ffdf348c006a.json"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "3652f33f812d6468e8168d5c3a095023ed3a2cd36934e0a047f8900290881afc",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Legacy Table delegates sticky positioning through the public CdkTable. The installed styler measures geometry before the observer has a cached value. Its optional observer updates widths automatically, and browsers without it use a fresh measurement when the public refresh is invoked. The packed native and flex tables exercise both conditions and compare actual offsets to measured column widths. The original guard change concerns the peer\u2019s internal styler method.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/sticky-dom-measurement-fallback"
+        }
+      },
+      "verified_contract": "domMeasurementWithoutObserver",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed peer checks the sticky class before clearing positioning. The packed native and flex tables and raw peer tables preserve caller-supplied left and right offsets on ordinary nonsticky cells through a public sticky-style update. The same fixture verifies genuine sticky offsets are cleared when stickiness is disabled.",
+      "diff_sha256": "25bb210e45d145fed7a2d3dbcfd9b113fa181b026137ddaa71ec76cabd3e1c5f",
+      "diff": "diff --git a/src/cdk/table/sticky-styler.ts b/src/cdk/table/sticky-styler.ts\nindex 0651e76dd91f9ad652427e29dc530a84a2c41da1..8592a9278aa75c0d2da23938af58ab3188bef5bc 100644\n--- a/src/cdk/table/sticky-styler.ts\n+++ b/src/cdk/table/sticky-styler.ts\n@@ -329,6 +329,10 @@ export class StickyStyler {\n    * sticky position if there are no more directions.\n    */\n   _removeStickyStyle(element: HTMLElement, stickyDirections: StickyDirection[]) {\n+    if (!element.classList.contains(this._stickCellCss)) {\n+      return;\n+    }\n+\n     for (const dir of stickyDirections) {\n       element.style[dir] = '';\n       element.classList.remove(this._borderCellCss[dir]);\n",
+      "upstream_parent": "48058ff832d133078ca10c64f7674900e9769526",
+      "upstream_files": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "hunks": [
+            "@@ -329,6 +329,10 @@ export class StickyStyler {\n    * sticky position if there are no more directions.\n    */\n   _removeStickyStyle(element: HTMLElement, stickyDirections: StickyDirection[]) {\n+    if (!element.classList.contains(this._stickCellCss)) {\n+      return;\n+    }\n+\n     for (const dir of stickyDirections) {\n       element.style[dir] = '';\n       element.classList.remove(this._borderCellCss[dir]);\n"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "floor": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          },
+          "newest": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5",
+        "bucket": "needs-triage",
+        "subject": "perf(cdk/table): Short circuit _removeStickyStyle calls against elements with no sticky styles (#30471)",
+        "final_disposition": "inherited",
+        "reason": "Inspected upstream patch content (sha256=cf7420617986dce0238bd152bf557ba289ebf701a5f406618a8be08dadd349d2, bytes=597). Changed paths: src/cdk/table/sticky-styler.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
+        "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+        },
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7f9970fb1880d498e6dfe0edbe35e2e31b3a12d5.json"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "25bb210e45d145fed7a2d3dbcfd9b113fa181b026137ddaa71ec76cabd3e1c5f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed peer checks the sticky class before clearing positioning. The packed native and flex tables and raw peer tables preserve caller-supplied left and right offsets on ordinary nonsticky cells through a public sticky-style update. The same fixture verifies genuine sticky offsets are cleared when stickiness is disabled.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/preserve-ordinary-caller-offsets"
+        }
+      },
+      "verified_contract": "ordinaryOffsetsPreserved",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "8950ec3720e4220b830a591261f4579e7fea42c2",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "Both installed peers skip sticky column notifications when the measured widths are all zero. The packed native and flex tables and the raw CDK controls stay silent while hidden and publish measured start and end widths after reveal. The original patch also clears an explicit width in experimental column resize. The packed legacy library has no CDK experimental import to that route.",
+      "diff_sha256": "b0e5caacfa313c81c01f171d9bcf705fec4a5a47c535bd5581b15fc067f5576d",
+      "diff": "diff --git a/src/cdk-experimental/column-resize/resize-strategy.ts b/src/cdk-experimental/column-resize/resize-strategy.ts\nindex a37ea5db0b43f0517dfa30f0457091ea12e1485f..372e35baa659c049227e5e826f552660fac465ba 100644\n--- a/src/cdk-experimental/column-resize/resize-strategy.ts\n+++ b/src/cdk-experimental/column-resize/resize-strategy.ts\n@@ -65,6 +65,11 @@ export abstract class ResizeStrategy implements OnDestroy {\n       });\n \n       this.styleScheduler.scheduleEnd(() => {\n+        // Once the column sizes have updated, we unset the table width so that\n+        // it does not have unwanted side effects on future changes in the table\n+        // such as columns being added or removed.\n+        tableElement.style.width = '';\n+\n         this.table.updateStickyColumnStyles();\n       });\n     }\ndiff --git a/src/cdk/table/sticky-styler.ts b/src/cdk/table/sticky-styler.ts\nindex cdf8a95698035fcdfa022f50f83dffadeb2fb4cc..eebe0b8ec3eadb8d66758a7496a9f804afb7e435 100644\n--- a/src/cdk/table/sticky-styler.ts\n+++ b/src/cdk/table/sticky-styler.ts\n@@ -185,7 +185,7 @@ export class StickyStyler {\n           }\n         }\n \n-        if (this._positionListener) {\n+        if (this._positionListener && cellWidths.some(w => !!w)) {\n           this._positionListener.stickyColumnsUpdated({\n             sizes:\n               lastStickyStart === -1\n",
+      "upstream_parent": "e91d5091bbf3d44cc168be458269d260a0c22c27",
+      "upstream_files": [
+        {
+          "path": "src/cdk-experimental/column-resize/resize-strategy.ts",
+          "hunks": [
+            "@@ -65,6 +65,11 @@ export abstract class ResizeStrategy implements OnDestroy {\n       });\n \n       this.styleScheduler.scheduleEnd(() => {\n+        // Once the column sizes have updated, we unset the table width so that\n+        // it does not have unwanted side effects on future changes in the table\n+        // such as columns being added or removed.\n+        tableElement.style.width = '';\n+\n         this.table.updateStickyColumnStyles();\n       });\n     }\n"
+          ]
+        },
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "hunks": [
+            "@@ -185,7 +185,7 @@ export class StickyStyler {\n           }\n         }\n \n-        if (this._positionListener) {\n+        if (this._positionListener && cellWidths.some(w => !!w)) {\n           this._positionListener.stickyColumnsUpdated({\n             sizes:\n               lastStickyStart === -1\n"
+          ]
+        }
+      ],
+      "installed_peer_source_refs": [
+        {
+          "path": "src/cdk-experimental/column-resize/resize-strategy.ts",
+          "floor": {
+            "path": "src/cdk-experimental/column-resize/resize-strategy.ts",
+            "sha256": "4b02bbcae403cf1a117ca83da5b870d39562471c5159a887d87b501bf5323c73",
+            "bytes": 10994
+          },
+          "newest": {
+            "path": "src/cdk-experimental/column-resize/resize-strategy.ts",
+            "sha256": "4b02bbcae403cf1a117ca83da5b870d39562471c5159a887d87b501bf5323c73",
+            "bytes": 10994
+          }
+        },
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "floor": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          },
+          "newest": {
+            "path": "src/cdk/table/sticky-styler.ts",
+            "sha256": "ef565a41f1c0f4a554987e61504cabb4d6dc53e9df63ab3309316ad4be6b7e24",
+            "bytes": 21289
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "8950ec3720e4220b830a591261f4579e7fea42c2",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): Column sizing and scrolling bug when number of columns in table changes (#30378)",
+        "final_disposition": "inherited",
+        "reason": "The patch clears the table width after a column resize and skips a sticky-column update when every cell width is empty. This package does not define the CDK sticky styler or column resize strategy. That sizing was not changed. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/table/sticky-styler.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "b0e5caacfa313c81c01f171d9bcf705fec4a5a47c535bd5581b15fc067f5576d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Both installed peers skip sticky column notifications when the measured widths are all zero. The packed native and flex tables and the raw CDK controls stay silent while hidden and publish measured start and end widths after reveal. The original patch also clears an explicit width in experimental column resize. The packed legacy library has no CDK experimental import to that route.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/skip-zero-width-column-notifications"
+        }
+      },
+      "verified_contract": "hiddenSizesNotPublished",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "d3e8a28389dd77b865feaef0160911fd2c41f496",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The minimum CDK peer schedules sticky row and column geometry reads in the render phase. The packed native and flex Legacy Tables delegate to that implementation. In the no-ResizeObserver path, queue public sticky updates, change row height and column width in the same turn, and verify the rendered offsets against that new geometry in Zone.js and zoneless mode. Existing observer-based measurement, refresh and cleanup controls stay in the same fixture.",
+      "diff": "diff --git a/src/cdk/table/sticky-styler.ts b/src/cdk/table/sticky-styler.ts\nindex 4760d50142281df0355ccade8e1b84a222142732..0355eebe6144210167827a6bdae355ac8a97f46d 100644\n--- a/src/cdk/table/sticky-styler.ts\n+++ b/src/cdk/table/sticky-styler.ts\n@@ -120,18 +120,18 @@ export class StickyStyler {\n       return;\n     }\n \n-    const firstRow = rows[0];\n-    const numCells = firstRow.children.length;\n-    const cellWidths: number[] = this._getCellWidths(firstRow, recalculateCellWidths);\n+    // Coalesce with sticky row updates (and potentially other changes like column resize).\n+    this._coalescedStyleScheduler.schedule(() => {\n+      const firstRow = rows[0];\n+      const numCells = firstRow.children.length;\n+      const cellWidths: number[] = this._getCellWidths(firstRow, recalculateCellWidths);\n \n-    const startPositions = this._getStickyStartColumnPositions(cellWidths, stickyStartStates);\n-    const endPositions = this._getStickyEndColumnPositions(cellWidths, stickyEndStates);\n+      const startPositions = this._getStickyStartColumnPositions(cellWidths, stickyStartStates);\n+      const endPositions = this._getStickyEndColumnPositions(cellWidths, stickyEndStates);\n \n-    const lastStickyStart = stickyStartStates.lastIndexOf(true);\n-    const firstStickyEnd = stickyEndStates.indexOf(true);\n+      const lastStickyStart = stickyStartStates.lastIndexOf(true);\n+      const firstStickyEnd = stickyEndStates.indexOf(true);\n \n-    // Coalesce with sticky row updates (and potentially other changes like column resize).\n-    this._coalescedStyleScheduler.schedule(() => {\n       const isRtl = this.direction === 'rtl';\n       const start = isRtl ? 'right' : 'left';\n       const end = isRtl ? 'left' : 'right';\n@@ -188,37 +188,38 @@ export class StickyStyler {\n       return;\n     }\n \n-    // If positioning the rows to the bottom, reverse their order when evaluating the sticky\n-    // position such that the last row stuck will be \"bottom: 0px\" and so on. Note that the\n-    // sticky states need to be reversed as well.\n-    const rows = position === 'bottom' ? rowsToStick.slice().reverse() : rowsToStick;\n-    const states = position === 'bottom' ? stickyStates.slice().reverse() : stickyStates;\n-\n-    // Measure row heights all at once before adding sticky styles to reduce layout thrashing.\n-    const stickyOffsets: number[] = [];\n-    const stickyCellHeights: (number | undefined)[] = [];\n-    const elementsToStick: HTMLElement[][] = [];\n-    for (let rowIndex = 0, stickyOffset = 0; rowIndex < rows.length; rowIndex++) {\n-      if (!states[rowIndex]) {\n-        continue;\n-      }\n+    // Coalesce with other sticky row updates (top/bottom), sticky columns updates\n+    // (and potentially other changes like column resize).\n+    this._coalescedStyleScheduler.schedule(() => {\n+      // If positioning the rows to the bottom, reverse their order when evaluating the sticky\n+      // position such that the last row stuck will be \"bottom: 0px\" and so on. Note that the\n+      // sticky states need to be reversed as well.\n+      const rows = position === 'bottom' ? rowsToStick.slice().reverse() : rowsToStick;\n+      const states = position === 'bottom' ? stickyStates.slice().reverse() : stickyStates;\n+\n+      // Measure row heights all at once before adding sticky styles to reduce layout thrashing.\n+      const stickyOffsets: number[] = [];\n+      const stickyCellHeights: (number | undefined)[] = [];\n+      const elementsToStick: HTMLElement[][] = [];\n+\n+      for (let rowIndex = 0, stickyOffset = 0; rowIndex < rows.length; rowIndex++) {\n+        if (!states[rowIndex]) {\n+          continue;\n+        }\n \n-      stickyOffsets[rowIndex] = stickyOffset;\n-      const row = rows[rowIndex];\n-      elementsToStick[rowIndex] = this._isNativeHtmlTable\n-        ? (Array.from(row.children) as HTMLElement[])\n-        : [row];\n+        stickyOffsets[rowIndex] = stickyOffset;\n+        const row = rows[rowIndex];\n+        elementsToStick[rowIndex] = this._isNativeHtmlTable\n+          ? (Array.from(row.children) as HTMLElement[])\n+          : [row];\n \n-      const height = row.getBoundingClientRect().height;\n-      stickyOffset += height;\n-      stickyCellHeights[rowIndex] = height;\n-    }\n+        const height = row.getBoundingClientRect().height;\n+        stickyOffset += height;\n+        stickyCellHeights[rowIndex] = height;\n+      }\n \n-    const borderedRowIndex = states.lastIndexOf(true);\n+      const borderedRowIndex = states.lastIndexOf(true);\n \n-    // Coalesce with other sticky row updates (top/bottom), sticky columns updates\n-    // (and potentially other changes like column resize).\n-    this._coalescedStyleScheduler.schedule(() => {\n       for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {\n         if (!states[rowIndex]) {\n           continue;\n",
+      "diff_sha256": "fc5ea40bdc64f3ae3f680c3527069e06498bbf6071a410ba223795ed320fc5b6",
+      "upstream_parent": "da80fda39b9df3edf041ccbc12a2d9b4238d7f62",
+      "upstream_files": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "hunks": [
+            "@@ -120,18 +120,18 @@ export class StickyStyler {\n       return;\n     }\n \n-    const firstRow = rows[0];\n-    const numCells = firstRow.children.length;\n-    const cellWidths: number[] = this._getCellWidths(firstRow, recalculateCellWidths);\n+    // Coalesce with sticky row updates (and potentially other changes like column resize).\n+    this._coalescedStyleScheduler.schedule(() => {\n+      const firstRow = rows[0];\n+      const numCells = firstRow.children.length;\n+      const cellWidths: number[] = this._getCellWidths(firstRow, recalculateCellWidths);\n \n-    const startPositions = this._getStickyStartColumnPositions(cellWidths, stickyStartStates);\n-    const endPositions = this._getStickyEndColumnPositions(cellWidths, stickyEndStates);\n+      const startPositions = this._getStickyStartColumnPositions(cellWidths, stickyStartStates);\n+      const endPositions = this._getStickyEndColumnPositions(cellWidths, stickyEndStates);\n \n-    const lastStickyStart = stickyStartStates.lastIndexOf(true);\n-    const firstStickyEnd = stickyEndStates.indexOf(true);\n+      const lastStickyStart = stickyStartStates.lastIndexOf(true);\n+      const firstStickyEnd = stickyEndStates.indexOf(true);\n \n-    // Coalesce with sticky row updates (and potentially other changes like column resize).\n-    this._coalescedStyleScheduler.schedule(() => {\n       const isRtl = this.direction === 'rtl';\n       const start = isRtl ? 'right' : 'left';\n       const end = isRtl ? 'left' : 'right';\n",
+            "@@ -188,37 +188,38 @@ export class StickyStyler {\n       return;\n     }\n \n-    // If positioning the rows to the bottom, reverse their order when evaluating the sticky\n-    // position such that the last row stuck will be \"bottom: 0px\" and so on. Note that the\n-    // sticky states need to be reversed as well.\n-    const rows = position === 'bottom' ? rowsToStick.slice().reverse() : rowsToStick;\n-    const states = position === 'bottom' ? stickyStates.slice().reverse() : stickyStates;\n-\n-    // Measure row heights all at once before adding sticky styles to reduce layout thrashing.\n-    const stickyOffsets: number[] = [];\n-    const stickyCellHeights: (number | undefined)[] = [];\n-    const elementsToStick: HTMLElement[][] = [];\n-    for (let rowIndex = 0, stickyOffset = 0; rowIndex < rows.length; rowIndex++) {\n-      if (!states[rowIndex]) {\n-        continue;\n-      }\n+    // Coalesce with other sticky row updates (top/bottom), sticky columns updates\n+    // (and potentially other changes like column resize).\n+    this._coalescedStyleScheduler.schedule(() => {\n+      // If positioning the rows to the bottom, reverse their order when evaluating the sticky\n+      // position such that the last row stuck will be \"bottom: 0px\" and so on. Note that the\n+      // sticky states need to be reversed as well.\n+      const rows = position === 'bottom' ? rowsToStick.slice().reverse() : rowsToStick;\n+      const states = position === 'bottom' ? stickyStates.slice().reverse() : stickyStates;\n+\n+      // Measure row heights all at once before adding sticky styles to reduce layout thrashing.\n+      const stickyOffsets: number[] = [];\n+      const stickyCellHeights: (number | undefined)[] = [];\n+      const elementsToStick: HTMLElement[][] = [];\n+\n+      for (let rowIndex = 0, stickyOffset = 0; rowIndex < rows.length; rowIndex++) {\n+        if (!states[rowIndex]) {\n+          continue;\n+        }\n \n-      stickyOffsets[rowIndex] = stickyOffset;\n-      const row = rows[rowIndex];\n-      elementsToStick[rowIndex] = this._isNativeHtmlTable\n-        ? (Array.from(row.children) as HTMLElement[])\n-        : [row];\n+        stickyOffsets[rowIndex] = stickyOffset;\n+        const row = rows[rowIndex];\n+        elementsToStick[rowIndex] = this._isNativeHtmlTable\n+          ? (Array.from(row.children) as HTMLElement[])\n+          : [row];\n \n-      const height = row.getBoundingClientRect().height;\n-      stickyOffset += height;\n-      stickyCellHeights[rowIndex] = height;\n-    }\n+        const height = row.getBoundingClientRect().height;\n+        stickyOffset += height;\n+        stickyCellHeights[rowIndex] = height;\n+      }\n \n-    const borderedRowIndex = states.lastIndexOf(true);\n+      const borderedRowIndex = states.lastIndexOf(true);\n \n-    // Coalesce with other sticky row updates (top/bottom), sticky columns updates\n-    // (and potentially other changes like column resize).\n-    this._coalescedStyleScheduler.schedule(() => {\n       for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {\n         if (!states[rowIndex]) {\n           continue;\n"
+          ]
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "d3e8a28389dd77b865feaef0160911fd2c41f496",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): measuring sticky row too early (#28393)",
+        "final_disposition": "inherited",
+        "reason": "The patch measures CDK sticky columns and rows inside the coalesced style scheduler instead of before it. The package does not define StickyStyler. That measurement was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/table/sticky-styler.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "fc5ea40bdc64f3ae3f680c3527069e06498bbf6071a410ba223795ed320fc5b6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The minimum CDK peer schedules sticky row and column geometry reads in the render phase. The packed native and flex Legacy Tables delegate to that implementation. In the no-ResizeObserver path, queue public sticky updates, change row height and column width in the same turn, and verify the rendered offsets against that new geometry in Zone.js and zoneless mode. Existing observer-based measurement, refresh and cleanup controls stay in the same fixture.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/measure-sticky-geometry-after-update-is-queued"
+        }
+      },
+      "verified_contract": "measuresAfterTheStickyUpdateIsQueued",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "add3cd4a94ea9e10aef8c932fac478cbb5b08641",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The complete original patch waits for both the four outlets and content initialization and guards an absent native footer in the deferred sticky write. In the current packed fixture, real CDK outlets and the owned outlet bridge call the original dispatcher before the original content hook is released. The dispatcher leaves the rows empty until initialization. Both native tables also run the sticky write against a removed footer, then retain normal row rendering after reattachment.",
+      "diff": "diff --git a/src/cdk/table/sticky-styler.ts b/src/cdk/table/sticky-styler.ts\nindex 0355eebe6144210167827a6bdae355ac8a97f46d..d1d43426eac8209cb51bf43dab3cdbd6ff0a4d96 100644\n--- a/src/cdk/table/sticky-styler.ts\n+++ b/src/cdk/table/sticky-styler.ts\n@@ -263,10 +263,12 @@ export class StickyStyler {\n     this._coalescedStyleScheduler.schedule(() => {\n       const tfoot = tableElement.querySelector('tfoot')!;\n \n-      if (stickyStates.some(state => !state)) {\n-        this._removeStickyStyle(tfoot, ['bottom']);\n-      } else {\n-        this._addStickyStyle(tfoot, 'bottom', 0, false);\n+      if (tfoot) {\n+        if (stickyStates.some(state => !state)) {\n+          this._removeStickyStyle(tfoot, ['bottom']);\n+        } else {\n+          this._addStickyStyle(tfoot, 'bottom', 0, false);\n+        }\n       }\n     });\n   }\ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex 21a93949c1522d0efa5b37a4e555c1b7e8bcfb68..2d6d8576a39d55910dedf14e35b22dcf2d0b4054 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -24,6 +24,7 @@ import {ViewportRuler} from '@angular/cdk/scrolling';\n import {DOCUMENT} from '@angular/common';\n import {\n   AfterContentChecked,\n+  AfterContentInit,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n@@ -285,7 +286,9 @@ export interface RenderRow<T> {\n   standalone: true,\n   imports: [HeaderRowOutlet, DataRowOutlet, NoDataRowOutlet, FooterRowOutlet],\n })\n-export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDestroy, OnInit {\n+export class CdkTable<T>\n+  implements AfterContentInit, AfterContentChecked, CollectionViewer, OnDestroy, OnInit\n+{\n   private _document: Document;\n \n   /** Latest data provided by the data source. */\n@@ -433,7 +436,10 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n   private _isShowingNoDataRow = false;\n \n   /** Whether the table has rendered out all the outlets for the first time. */\n-  private _hasRendered = false;\n+  private _hasAllOutlets = false;\n+\n+  /** Whether the table is done initializing. */\n+  private _hasInitialized = false;\n \n   /** Aria role to apply to the table's cells based on the table's own role. */\n   _getCellRole(): string | null {\n@@ -641,9 +647,13 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n       });\n   }\n \n+  ngAfterContentInit() {\n+    this._hasInitialized = true;\n+  }\n+\n   ngAfterContentChecked() {\n     // Only start re-rendering in `ngAfterContentChecked` after the first render.\n-    if (this._hasRendered) {\n+    if (this._canRender()) {\n       this._render();\n     }\n   }\n@@ -902,17 +912,27 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n     // Also we can't use queries to resolve the outlets, because they're wrapped in a\n     // conditional, so we have to rely on them being assigned via DI.\n     if (\n-      !this._hasRendered &&\n+      !this._hasAllOutlets &&\n       this._rowOutlet &&\n       this._headerRowOutlet &&\n       this._footerRowOutlet &&\n       this._noDataRowOutlet\n     ) {\n-      this._hasRendered = true;\n-      this._render();\n+      this._hasAllOutlets = true;\n+\n+      // In some setups this may fire before `ngAfterContentInit`\n+      // so we need a check here. See #28538.\n+      if (this._canRender()) {\n+        this._render();\n+      }\n     }\n   }\n \n+  /** Whether the table has all the information to start rendering. */\n+  private _canRender(): boolean {\n+    return this._hasAllOutlets && this._hasInitialized;\n+  }\n+\n   /** Renders the table if its state has changed. */\n   private _render(): void {\n     // Cache the row and column definitions gathered by ContentChildren and programmatic injection.\ndiff --git a/tools/public_api_guard/cdk/table.md b/tools/public_api_guard/cdk/table.md\nindex 55c88f6f360dcc607aafc94a9f3ad2d021405bde..42f989d8753d8afd57fc3655b8d6fd03a50c186f 100644\n--- a/tools/public_api_guard/cdk/table.md\n+++ b/tools/public_api_guard/cdk/table.md\n@@ -5,6 +5,7 @@\n ```ts\n \n import { AfterContentChecked } from '@angular/core';\n+import { AfterContentInit } from '@angular/core';\n import { BehaviorSubject } from 'rxjs';\n import { ChangeDetectorRef } from '@angular/core';\n import { CollectionViewer } from '@angular/cdk/collections';\n@@ -288,7 +289,7 @@ export class CdkRowDef<T> extends BaseRowDef {\n }\n \n // @public\n-export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDestroy, OnInit {\n+export class CdkTable<T> implements AfterContentInit, AfterContentChecked, CollectionViewer, OnDestroy, OnInit {\n     constructor(_differs: IterableDiffers, _changeDetectorRef: ChangeDetectorRef, _elementRef: ElementRef, role: string, _dir: Directionality, _document: any, _platform: Platform, _viewRepeater: _ViewRepeater<T, RenderRow<T>, RowContext<T>>, _coalescedStyleScheduler: _CoalescedStyleScheduler, _viewportRuler: ViewportRuler,\n     _stickyPositioningListener: StickyPositioningListener,\n     _ngZone?: NgZone | undefined);\n@@ -337,6 +338,8 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n     // (undocumented)\n     ngAfterContentChecked(): void;\n     // (undocumented)\n+    ngAfterContentInit(): void;\n+    // (undocumented)\n     ngOnDestroy(): void;\n     // (undocumented)\n     ngOnInit(): void;\n",
+      "diff_sha256": "625e50335c96de1a33490a024874b269bac857c163bb38d1d3d519d78774b539",
+      "upstream_parent": "f1e82da40e9a05edd4af8c65a18ab56c92783a8a",
+      "upstream_files": [
+        {
+          "path": "src/cdk/table/sticky-styler.ts",
+          "hunks": [
+            "@@ -263,10 +263,12 @@ export class StickyStyler {\n     this._coalescedStyleScheduler.schedule(() => {\n       const tfoot = tableElement.querySelector('tfoot')!;\n \n-      if (stickyStates.some(state => !state)) {\n-        this._removeStickyStyle(tfoot, ['bottom']);\n-      } else {\n-        this._addStickyStyle(tfoot, 'bottom', 0, false);\n+      if (tfoot) {\n+        if (stickyStates.some(state => !state)) {\n+          this._removeStickyStyle(tfoot, ['bottom']);\n+        } else {\n+          this._addStickyStyle(tfoot, 'bottom', 0, false);\n+        }\n       }\n     });\n   }\n"
+          ]
+        },
+        {
+          "path": "src/cdk/table/table.ts",
+          "hunks": [
+            "@@ -24,6 +24,7 @@ import {ViewportRuler} from '@angular/cdk/scrolling';\n import {DOCUMENT} from '@angular/common';\n import {\n   AfterContentChecked,\n+  AfterContentInit,\n   Attribute,\n   ChangeDetectionStrategy,\n   ChangeDetectorRef,\n",
+            "@@ -285,7 +286,9 @@ export interface RenderRow<T> {\n   standalone: true,\n   imports: [HeaderRowOutlet, DataRowOutlet, NoDataRowOutlet, FooterRowOutlet],\n })\n-export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDestroy, OnInit {\n+export class CdkTable<T>\n+  implements AfterContentInit, AfterContentChecked, CollectionViewer, OnDestroy, OnInit\n+{\n   private _document: Document;\n \n   /** Latest data provided by the data source. */\n",
+            "@@ -433,7 +436,10 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n   private _isShowingNoDataRow = false;\n \n   /** Whether the table has rendered out all the outlets for the first time. */\n-  private _hasRendered = false;\n+  private _hasAllOutlets = false;\n+\n+  /** Whether the table is done initializing. */\n+  private _hasInitialized = false;\n \n   /** Aria role to apply to the table's cells based on the table's own role. */\n   _getCellRole(): string | null {\n",
+            "@@ -641,9 +647,13 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n       });\n   }\n \n+  ngAfterContentInit() {\n+    this._hasInitialized = true;\n+  }\n+\n   ngAfterContentChecked() {\n     // Only start re-rendering in `ngAfterContentChecked` after the first render.\n-    if (this._hasRendered) {\n+    if (this._canRender()) {\n       this._render();\n     }\n   }\n",
+            "@@ -902,17 +912,27 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n     // Also we can't use queries to resolve the outlets, because they're wrapped in a\n     // conditional, so we have to rely on them being assigned via DI.\n     if (\n-      !this._hasRendered &&\n+      !this._hasAllOutlets &&\n       this._rowOutlet &&\n       this._headerRowOutlet &&\n       this._footerRowOutlet &&\n       this._noDataRowOutlet\n     ) {\n-      this._hasRendered = true;\n-      this._render();\n+      this._hasAllOutlets = true;\n+\n+      // In some setups this may fire before `ngAfterContentInit`\n+      // so we need a check here. See #28538.\n+      if (this._canRender()) {\n+        this._render();\n+      }\n     }\n   }\n \n+  /** Whether the table has all the information to start rendering. */\n+  private _canRender(): boolean {\n+    return this._hasAllOutlets && this._hasInitialized;\n+  }\n+\n   /** Renders the table if its state has changed. */\n   private _render(): void {\n     // Cache the row and column definitions gathered by ContentChildren and programmatic injection.\n"
+          ]
+        },
+        {
+          "path": "tools/public_api_guard/cdk/table.md",
+          "hunks": [
+            "@@ -5,6 +5,7 @@\n ```ts\n \n import { AfterContentChecked } from '@angular/core';\n+import { AfterContentInit } from '@angular/core';\n import { BehaviorSubject } from 'rxjs';\n import { ChangeDetectorRef } from '@angular/core';\n import { CollectionViewer } from '@angular/cdk/collections';\n",
+            "@@ -288,7 +289,7 @@ export class CdkRowDef<T> extends BaseRowDef {\n }\n \n // @public\n-export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDestroy, OnInit {\n+export class CdkTable<T> implements AfterContentInit, AfterContentChecked, CollectionViewer, OnDestroy, OnInit {\n     constructor(_differs: IterableDiffers, _changeDetectorRef: ChangeDetectorRef, _elementRef: ElementRef, role: string, _dir: Directionality, _document: any, _platform: Platform, _viewRepeater: _ViewRepeater<T, RenderRow<T>, RowContext<T>>, _coalescedStyleScheduler: _CoalescedStyleScheduler, _viewportRuler: ViewportRuler,\n     _stickyPositioningListener: StickyPositioningListener,\n     _ngZone?: NgZone | undefined);\n",
+            "@@ -337,6 +338,8 @@ export class CdkTable<T> implements AfterContentChecked, CollectionViewer, OnDes\n     // (undocumented)\n     ngAfterContentChecked(): void;\n     // (undocumented)\n+    ngAfterContentInit(): void;\n+    // (undocumented)\n     ngOnDestroy(): void;\n     // (undocumented)\n     ngOnInit(): void;\n"
+          ]
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "add3cd4a94ea9e10aef8c932fac478cbb5b08641",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): error if outlets are assigned too early (#28551)",
+        "final_disposition": "inherited",
+        "reason": "The patch waits until the CDK table has initialized and all outlets exist before rendering rows. The package does not define CdkTable. The owned table extends the peer table. The outlet guard was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/table/table.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "625e50335c96de1a33490a024874b269bac857c163bb38d1d3d519d78774b539",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete original patch waits for both the four outlets and content initialization and guards an absent native footer in the deferred sticky write. In the current packed fixture, real CDK outlets and the owned outlet bridge call the original dispatcher before the original content hook is released. The dispatcher leaves the rows empty until initialization. Both native tables also run the sticky write against a removed footer, then retain normal row rendering after reattachment.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/wait-for-table-content-and-handle-missing-footer"
+        }
+      },
+      "verified_contract": "waitsForContentInitializationAndSkipsMissingFooter",
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "b1cc0501e969362d8c051568eee98767442cc3fd",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The original patch sets up the differ during construction, returns an empty row list before data exists, and adds a declaration and test. The current packed fixture invokes public renderRows through the co-located CDK token in a directive constructor, before data binding, content initialization and all outlets. The owned native and flex tables and raw CDK controls remain empty during that invocation and render the subsequent initial and updated rows in both Angular modes.",
+      "diff": "diff --git a/goldens/cdk/table/index.api.md b/goldens/cdk/table/index.api.md\nindex 383619d2f929269df4b720df97ac80741512e3dd..51e26ef8295b109fab503b980cb6c00b9e7f51b6 100644\n--- a/goldens/cdk/table/index.api.md\n+++ b/goldens/cdk/table/index.api.md\n@@ -313,7 +313,7 @@ export class CdkTable<T> implements AfterContentInit, AfterContentChecked, Colle\n     _contentFooterRowDefs: QueryList<CdkFooterRowDef>;\n     _contentHeaderRowDefs: QueryList<CdkHeaderRowDef>;\n     _contentRowDefs: QueryList<CdkRowDef<T>>;\n-    protected _data: readonly T[];\n+    protected _data: readonly T[] | undefined;\n     get dataSource(): CdkTableDataSourceInput<T>;\n     set dataSource(dataSource: CdkTableDataSourceInput<T>);\n     // (undocumented)\ndiff --git a/src/cdk/table/BUILD.bazel b/src/cdk/table/BUILD.bazel\nindex 3fe75c79237055038b36f048118e3dfd6fca05a6..818a24085c6baf982b1a9c6f3285d94af97545e4 100644\n--- a/src/cdk/table/BUILD.bazel\n+++ b/src/cdk/table/BUILD.bazel\n@@ -43,6 +43,7 @@ ts_project(\n     deps = [\n         \":table\",\n         \"//:node_modules/@angular/core\",\n+        \"//:node_modules/@angular/platform-browser\",\n         \"//:node_modules/rxjs\",\n         \"//src/cdk/bidi\",\n         \"//src/cdk/collections\",\ndiff --git a/src/cdk/table/table.spec.ts b/src/cdk/table/table.spec.ts\nindex 095d08513354124f45e9aee95a89cabed492abb6..534e4e146b11de6fab4b84f072901ffd2de0f029 100644\n--- a/src/cdk/table/table.spec.ts\n+++ b/src/cdk/table/table.spec.ts\n@@ -14,6 +14,7 @@ import {\n   ViewChild,\n   inject,\n } from '@angular/core';\n+import {By} from '@angular/platform-browser';\n import {ComponentFixture, TestBed, fakeAsync, flush, waitForAsync} from '@angular/core/testing';\n import {BehaviorSubject, Observable, combineLatest, of as observableOf} from 'rxjs';\n import {map} from 'rxjs/operators';\n@@ -376,6 +377,15 @@ describe('CdkTable', () => {\n     expect(colgroupsAndCols.map(e => e.nodeName.toLowerCase())).toEqual(['colgroup', 'col', 'col']);\n   }));\n \n+  it('should not throw if `renderRows` is called too early', () => {\n+    // Note that we don't call `detectChanges` here, because we're testing specifically\n+    // what happens when `renderRows` is called before the first change detection run.\n+    const fixture = createComponent(SimpleCdkTableApp);\n+    const table = fixture.debugElement.query(By.directive(CdkTable))\n+      .componentInstance as CdkTable<unknown>;\n+    expect(() => table.renderRows()).not.toThrow();\n+  });\n+\n   describe('with different data inputs other than data source', () => {\n     let baseData: TestData[] = [\n       {a: 'a_1', b: 'b_1', c: 'c_1'},\ndiff --git a/src/cdk/table/table.ts b/src/cdk/table/table.ts\nindex e19f32a8c21357005679cd6a1d5c656052adfacc..4134d2f8a35c103e41343463ecf9f1e6129e90b2 100644\n--- a/src/cdk/table/table.ts\n+++ b/src/cdk/table/table.ts\n@@ -307,7 +307,7 @@ export class CdkTable<T>\n   private _document = inject(DOCUMENT);\n \n   /** Latest data provided by the data source. */\n-  protected _data: readonly T[];\n+  protected _data: readonly T[] | undefined;\n \n   /** Subject that emits when the component has been destroyed. */\n   private readonly _onDestroy = new Subject<void>();\n@@ -621,10 +621,6 @@ export class CdkTable<T>\n \n     this._isServer = !this._platform.isBrowser;\n     this._isNativeHtmlTable = this._elementRef.nativeElement.nodeName === 'TABLE';\n-  }\n-\n-  ngOnInit() {\n-    this._setupStickyStyler();\n \n     // Set up the trackBy function so that it uses the `RenderRow` as its identity by default. If\n     // the user has provided a custom trackBy, return the result of that function as evaluated\n@@ -632,6 +628,10 @@ export class CdkTable<T>\n     this._dataDiffer = this._differs.find([]).create((_i: number, dataRow: RenderRow<T>) => {\n       return this.trackBy ? this.trackBy(dataRow.dataIndex, dataRow.data) : dataRow;\n     });\n+  }\n+\n+  ngOnInit() {\n+    this._setupStickyStyler();\n \n     this._viewportRuler\n       .change()\n@@ -981,6 +981,10 @@ export class CdkTable<T>\n     const prevCachedRenderRows = this._cachedRenderRowsMap;\n     this._cachedRenderRowsMap = new Map();\n \n+    if (!this._data) {\n+      return renderRows;\n+    }\n+\n     // For each data object, get the list of rows that should be rendered, represented by the\n     // respective `RenderRow` object which is the pair of `data` and `CdkRowDef`.\n     for (let i = 0; i < this._data.length; i++) {\n",
+      "diff_sha256": "89873cbe11f6c48f7906b33694978223da053a14b0199b01ad495f9e3c329b0e",
+      "upstream_parent": "0d1c8482e6c3ffd2770baadbb09c123e03678800",
+      "upstream_files": [
+        {
+          "path": "goldens/cdk/table/index.api.md",
+          "hunks": [
+            "@@ -313,7 +313,7 @@ export class CdkTable<T> implements AfterContentInit, AfterContentChecked, Colle\n     _contentFooterRowDefs: QueryList<CdkFooterRowDef>;\n     _contentHeaderRowDefs: QueryList<CdkHeaderRowDef>;\n     _contentRowDefs: QueryList<CdkRowDef<T>>;\n-    protected _data: readonly T[];\n+    protected _data: readonly T[] | undefined;\n     get dataSource(): CdkTableDataSourceInput<T>;\n     set dataSource(dataSource: CdkTableDataSourceInput<T>);\n     // (undocumented)\n"
+          ]
+        },
+        {
+          "path": "src/cdk/table/BUILD.bazel",
+          "hunks": [
+            "@@ -43,6 +43,7 @@ ts_project(\n     deps = [\n         \":table\",\n         \"//:node_modules/@angular/core\",\n+        \"//:node_modules/@angular/platform-browser\",\n         \"//:node_modules/rxjs\",\n         \"//src/cdk/bidi\",\n         \"//src/cdk/collections\",\n"
+          ]
+        },
+        {
+          "path": "src/cdk/table/table.spec.ts",
+          "hunks": [
+            "@@ -14,6 +14,7 @@ import {\n   ViewChild,\n   inject,\n } from '@angular/core';\n+import {By} from '@angular/platform-browser';\n import {ComponentFixture, TestBed, fakeAsync, flush, waitForAsync} from '@angular/core/testing';\n import {BehaviorSubject, Observable, combineLatest, of as observableOf} from 'rxjs';\n import {map} from 'rxjs/operators';\n",
+            "@@ -376,6 +377,15 @@ describe('CdkTable', () => {\n     expect(colgroupsAndCols.map(e => e.nodeName.toLowerCase())).toEqual(['colgroup', 'col', 'col']);\n   }));\n \n+  it('should not throw if `renderRows` is called too early', () => {\n+    // Note that we don't call `detectChanges` here, because we're testing specifically\n+    // what happens when `renderRows` is called before the first change detection run.\n+    const fixture = createComponent(SimpleCdkTableApp);\n+    const table = fixture.debugElement.query(By.directive(CdkTable))\n+      .componentInstance as CdkTable<unknown>;\n+    expect(() => table.renderRows()).not.toThrow();\n+  });\n+\n   describe('with different data inputs other than data source', () => {\n     let baseData: TestData[] = [\n       {a: 'a_1', b: 'b_1', c: 'c_1'},\n"
+          ]
+        },
+        {
+          "path": "src/cdk/table/table.ts",
+          "hunks": [
+            "@@ -307,7 +307,7 @@ export class CdkTable<T>\n   private _document = inject(DOCUMENT);\n \n   /** Latest data provided by the data source. */\n-  protected _data: readonly T[];\n+  protected _data: readonly T[] | undefined;\n \n   /** Subject that emits when the component has been destroyed. */\n   private readonly _onDestroy = new Subject<void>();\n",
+            "@@ -621,10 +621,6 @@ export class CdkTable<T>\n \n     this._isServer = !this._platform.isBrowser;\n     this._isNativeHtmlTable = this._elementRef.nativeElement.nodeName === 'TABLE';\n-  }\n-\n-  ngOnInit() {\n-    this._setupStickyStyler();\n \n     // Set up the trackBy function so that it uses the `RenderRow` as its identity by default. If\n     // the user has provided a custom trackBy, return the result of that function as evaluated\n",
+            "@@ -632,6 +628,10 @@ export class CdkTable<T>\n     this._dataDiffer = this._differs.find([]).create((_i: number, dataRow: RenderRow<T>) => {\n       return this.trackBy ? this.trackBy(dataRow.dataIndex, dataRow.data) : dataRow;\n     });\n+  }\n+\n+  ngOnInit() {\n+    this._setupStickyStyler();\n \n     this._viewportRuler\n       .change()\n",
+            "@@ -981,6 +981,10 @@ export class CdkTable<T>\n     const prevCachedRenderRows = this._cachedRenderRowsMap;\n     this._cachedRenderRowsMap = new Map();\n \n+    if (!this._data) {\n+      return renderRows;\n+    }\n+\n     // For each data object, get the list of rows that should be rendered, represented by the\n     // respective `RenderRow` object which is the pair of `data` and `CdkRowDef`.\n     for (let i = 0; i < this._data.length; i++) {\n"
+          ]
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "b1cc0501e969362d8c051568eee98767442cc3fd",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/table): error if data is accessed too early (#30817)",
+        "final_disposition": "inherited",
+        "reason": "The patch makes CDK table data optional and returns from renderRows before data exists. This package does not define CdkTable. MatLegacyTable extends the current CDK table. That early return was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/table/table.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "table"
+          ],
+          "owned_import_intersection": [
+            "table"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "89873cbe11f6c48f7906b33694978223da053a14b0199b01ad495f9e3c329b0e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch sets up the differ during construction, returns an empty row list before data exists, and adds a declaration and test. The current packed fixture invokes public renderRows through the co-located CDK token in a directive constructor, before data binding, content initialization and all outlets. The owned native and flex tables and raw CDK controls remain empty during that invocation and render the subsequent initial and updated rows in both Angular modes.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/render-rows-before-data-assignment"
+        }
+      },
+      "verified_contract": "renderBeforeDataAssigned",
+      "g11_claim": "not-passed"
+    }
+  ],
+  "floor": "e950f29dcfbda93c13bff0d1a632465364488249",
+  "newest": "5c7b286a7684599f275a0f7b4b77752ae751b6bd",
+  "focused_native_scope": {
+    "sha256": "c30e0a8239663967f911d18e625a7353dcb6fe6dfa24f285120dd744af4b228a",
+    "bytes": 214841,
+    "profile": "linux-x64-nix-node24.22.3-chromium151",
+    "browser": "Chrome/151.0.7922.108"
+  },
+  "g11_claim": "not-passed",
+  "measurement_fallback_observations": {
+    "candidate_sha256": "fc9f7e8a60d98ada49e069d26db33ab4ccf8b94e82bdcc4eabc7b52bdd4efe10",
+    "native_fixture": {
+      "path": "main-native-current-verifier-96g/output/main-663e498f0-table-sticky-fallback-native.json",
+      "sha256": "265e84bcb6903a3da600d93350b65d01b46edc4538faf032dd22e6b2be8f77b8",
+      "bytes": 417003
+    },
+    "two_peer_observations": {
+      "path": "c04-main-e6da670aa-table-sticky-observer-fallback-reviewed.json",
+      "sha256": "bb261af197b3cb800f6466bdcc38800309a7907575c0fdfc7322ebb90b0cf4a9",
+      "bytes": 11324
+    },
+    "release_admission": false
+  },
+  "prior_source_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+    "sha256": "6836ad59ee39216dbcda87f1e79f6806c47212457b9fb3f39fbed2135b2a5753",
+    "bytes": 66493
+  },
+  "current_edge_evidence": {
+    "candidate_sha256": "fc9f7e8a60d98ada49e069d26db33ab4ccf8b94e82bdcc4eabc7b52bdd4efe10",
+    "native_fixture": {
+      "path": "main-native-current-verifier-96g/output/main-d66ba4b5f-table-hidden-native.json",
+      "sha256": "03d743f52091990506e53e42c4271f18274b11a072ab06c30d9947c06e1d2a1a",
+      "bytes": 421426
+    },
+    "two_peer_scope": {
+      "path": "c04-main-e6da670aa-table-hidden-sticky-listener-review.json",
+      "sha256": "4a21042336b1969336261abbb9b0b69dbc76ea7e1208e437a7addf1e281e5eec",
+      "bytes": 1705
+    },
+    "mutated_fixture": {
+      "path": "c04-main-e6da670aa-table-hidden-sticky-listener-negative-reviewed.json",
+      "sha256": "614f21eb217903ed87b57e8cf9bb40fcad1cf22172193dbe8b80d2cc772653fd",
+      "bytes": 1286
+    },
+    "release_admission": false
+  },
+  "current_scheduled_measurement_evidence": {
+    "candidate_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "fixture_evidence": {
+      "path": "main-native-guest-96g/output/main-sticky-render-measurement-native-no-observer.json",
+      "sha256": "d3a6e4c25a281779f0d123f233013d9014db130f87799da435a9addd08f44c9d",
+      "bytes": 445185
+    },
+    "qualified_observations": "Two Angular scheduling modes, each with native and flex owned and peer tables without ResizeObserver.",
+    "provides_coordinator_admission": false
+  },
+  "current_table_initialization_evidence": {
+    "candidate_sha256": "3bb3e21401039b3467c9a6ecc4a80d8321c4f5bf31df285b403b0faf22cc9189",
+    "fixture_evidence": {
+      "path": "main-native-guest-96g/output/main-early-table-qualification-native-v3.json",
+      "sha256": "80d809ba680c82da3fd6174f12ea5d02eacde68b062b3e028074944781f77ed8",
+      "bytes": 450968
+    },
+    "focused_peer_comparison": [
+      {
+        "path": "c04-main-early-table-hooks-22.1.7-browser-v4.json",
+        "sha256": "0d89f3fe420e3f1da4c41b775736283441c681c0aec1f2e841edb2ba76f82be7",
+        "bytes": 18660
+      },
+      {
+        "path": "c04-main-early-table-hooks-22.3.0-browser-v5.json",
+        "sha256": "d24b450c3677d37498c3e4fe7f69598606efc1d6e107c5c362ec16958df00e75",
+        "bytes": 18660
+      }
+    ],
+    "qualified_observations": "Native and flex packed legacy and raw CDK tables with Zone.js and zoneless scheduling. Includes an explicit deferred hook control and a temporarily missing native footer.",
+    "provides_coordinator_admission": false
+  }
+}

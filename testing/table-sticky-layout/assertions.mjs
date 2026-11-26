@@ -61,6 +61,23 @@ export function verifyTableStickyLayout(observations, nonce) {
     assert.equal(firstDifferenceCheck.filter(entry => entry.owned === false).length, 4);
     for (const {calls} of firstDifferenceCheck) assert.deepEqual(calls, [true]);
 
+    assert.deepEqual(Object.keys(row.initialization).sort(), [...layouts].sort());
+    for (const [name, init] of Object.entries(row.initialization)) {
+      const native = name.endsWith('native');
+      assert.equal(init.legacy, !name.startsWith('peer-'));
+      assert.equal(init.dataUnassigned, true);
+      assert.equal(init.initializedBeforeRender, false);
+      assert.equal(init.initialOutlets, 0);
+      assert.equal(init.earlyRenderRows, 0);
+      assert.deepEqual(init.beforeContentInitialization, {rows: 0, initialized: false, outlets: 4});
+      assert.equal(init.initializedAfterRelease, true);
+      assert.deepEqual(init.initialRows, ['before a']);
+      assert.deepEqual(init.updatedRows, ['after a']);
+      assert.equal(init.stickyFooter, native ? '0px' : null);
+      assert.equal(init.footerRestored, native ? true : null);
+      assert.equal(init.missingFooterReads > 0, native);
+    }
+
     for (const name of layouts) {
       const initial = row.initial[name], resized = row.resized[name], scrolled = row.scrolled[name];
       const refreshed = row.explicitlyRefreshed[name], replaced = row.replaced[name];
@@ -112,6 +129,8 @@ export function verifyTableStickyLayout(observations, nonce) {
     domMeasurementWithoutObserver: true,
     ordinaryOffsetsPreserved: true,
     hiddenSizesNotPublished: true,
+    renderBeforeDataAssigned: true,
+    waitsForContentInitializationAndSkipsMissingFooter: true,
   };
 }
 
@@ -127,6 +146,10 @@ export function verifyTableStickyControls(observations, nonce) {
     'hidden-sticky-sizes-published': row => {row.positioning.hidden.native.start.push([0, 0]);},
     'sticky-offset-retained-on-deactivation': row => {row.unstuck.flex.second.cells[0].left = '0px';},
     'missed-footer-column-update': row => {row.replaced.native.last.cells[1].key = 'c';},
+    'rows-rendered-before-content-init': row => {row.initialization.native.beforeContentInitialization.rows = 1;},
+    'rows-rendered-before-data': row => {row.initialization.flex.earlyRenderRows = 1;},
+    'missing-footer-write-skipped-by-fixture': row => {row.initialization['peer-native'].missingFooterReads = 0;},
+    'lost-rows-after-content-init': row => {row.initialization['peer-flex'].initialRows = [];},
   };
   const controls = Object.entries(mutations).map(([id, mutate]) => {
     const changed = structuredClone(observations);

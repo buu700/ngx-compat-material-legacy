@@ -38,7 +38,7 @@ window.ResizeObserver = observer === 'unavailable' ? undefined : class extends o
   }
 };
 
-const table = (name, flex, prefix) => {
+const table = (name, flex, prefix, attributes = '') => {
   const tag = (nativeTag, flexTag) => flex ? prefix + '-' + flexTag : nativeTag;
   const cells = ['a','b','c','d'].map(key => `
     <ng-container ${prefix}ColumnDef="${key}" [sticky]="sticky() && ('${key}' === 'a' || '${key}' === 'b')"
@@ -50,7 +50,7 @@ const table = (name, flex, prefix) => {
   const row = (kind, classes, binding) => `<${tag('tr',kind)} ${prefix}-${kind} class="${classes}" ${binding}></${tag('tr',kind)}>`;
   return `
     <div class="scroll" id="${name}" [style.--a-width]="aWidth()+'px'" [style.--first-height]="height()+'px'">
-      <${tag('table','table')} ${prefix}-table [dataSource]="rows()" data-table-layout="${name}">
+      <${tag('table','table')} ${prefix}-table [dataSource]="rows()" data-table-layout="${name}" ${attributes}>
         ${cells}
         ${row('header-row','first',`*${prefix}HeaderRowDef="firstColumns(); sticky: sticky()"`)}
         ${row('header-row','second',`*${prefix}HeaderRowDef="columns(); sticky: sticky()"`)}
@@ -85,7 +85,7 @@ Directive({
     };
   }}],
 })(ObservePositions);
-class TableHost {
+class TableState {
   live = signal(true);
   sticky = signal(false);
   columns = signal(['a','b','c','d']);
@@ -95,6 +95,7 @@ class TableHost {
   height = signal(30);
   rows = signal(Array.from({length:18},(_,i) => 'row-'+i));
 }
+class TableHost extends TableState {}
 Component({
   imports:[MatLegacyTableModule, CdkTableModule, ObserveHeaderDefinition, ObservePositions],
   template: `@if(live()) { ${table('native',false,'mat')} ${table('flex',true,'mat')} ${table('peer-native',false,'cdk')} ${table('peer-flex',true,'cdk')} }`,
@@ -142,6 +143,114 @@ const both = () => Object.fromEntries(['native','flex','peer-native','peer-flex'
 const observers=()=>usedObservers.filter(entry=>entry.seen.size).map(record=>({
   targets:record.seen.size,sizes:record.sizes,disconnects:record.disconnects,
 }));
+
+const earlyTables = new Map();
+class ObserveEarlyTable {
+  constructor() {
+    const table = inject(CdkTable, {self: true});
+    const element = inject(ElementRef).nativeElement;
+    const record = {
+      legacy: table instanceof MatLegacyTable,
+      dataUnassigned: table.dataSource == null,
+      initializedBeforeRender: table._hasInitialized,
+      initialOutlets: outlets(table),
+    };
+    earlyTables.set(table, {element, record});
+    table.renderRows();
+    record.earlyRenderRows = table.renderedRows.length;
+  }
+}
+Directive({selector: '[observeEarlyTable]'})(ObserveEarlyTable);
+
+const outlets = table => [
+  table._headerRowOutlet, table._rowOutlet, table._footerRowOutlet, table._noDataRowOutlet,
+].filter(Boolean).length;
+class EarlyTableHost extends TableState {}
+Component({
+  imports: [MatLegacyTableModule, CdkTableModule, ObserveEarlyTable],
+  template: [
+    table('native', false, 'mat', 'observeEarlyTable'),
+    table('flex', true, 'mat', 'observeEarlyTable'),
+    table('peer-native', false, 'cdk', 'observeEarlyTable'),
+    table('peer-flex', true, 'cdk', 'observeEarlyTable'),
+  ].join(''),
+})(EarlyTableHost);
+
+const firstColumnRows = element => [...element.querySelectorAll('.body [data-column="a"]')]
+  .map(cell => cell.textContent.trim());
+
+async function observeEarlyTableInitialization() {
+  const init = CdkTable.prototype.ngAfterContentInit;
+  const assign = CdkTable.prototype._outletAssigned;
+  // Defer only the observed fixtures' original hook until all outlets have been assigned.
+  const pending = new Set();
+  CdkTable.prototype.ngAfterContentInit = function() {
+    if (earlyTables.has(this)) pending.add(this);
+    else return init.call(this);
+  };
+  CdkTable.prototype._outletAssigned = function() {
+    const result = assign.call(this);
+    if (pending.has(this) && outlets(this) === 4) {
+      const {record} = earlyTables.get(this);
+      record.beforeContentInitialization = {
+        rows: this.renderedRows.length, initialized: this._hasInitialized, outlets: outlets(this),
+      };
+      pending.delete(this);
+      init.call(this);
+      record.initializedAfterRelease = this._hasInitialized;
+    }
+    return result;
+  };
+
+  let fixture;
+  try {
+    fixture = TestBed.createComponent(EarlyTableHost);
+    const host = fixture.componentInstance;
+    host.rows.set(['before']);
+    host.sticky.set(true);
+    fixture.detectChanges();
+    for (const table of earlyTables.keys()) table.ngAfterContentChecked();
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await tick();
+    };
+    await settle();
+    for (const [table, {element, record}] of earlyTables) {
+      record.initialRows = firstColumnRows(element);
+      const footer = element.querySelector('tfoot');
+      record.stickyFooter = footer?.style.bottom ?? null;
+      record.missingFooterReads = 0;
+      if (footer) {
+        const query = element.querySelector;
+        footer.remove();
+        element.querySelector = function(selector) {
+          const result = query.call(this, selector);
+          if (selector === 'tfoot' && result === null) record.missingFooterReads++;
+          return result;
+        };
+        try {
+          table.updateStickyFooterRowStyles();
+          await settle();
+        } finally {
+          delete element.querySelector;
+          element.appendChild(footer);
+        }
+      }
+      record.footerRestored = footer?.isConnected ?? null;
+    }
+    host.rows.set(['after']);
+    await settle();
+    return Object.fromEntries([...earlyTables.values()].map(({element, record}) => [
+      element.dataset.tableLayout, {...record, updatedRows: firstColumnRows(element)},
+    ]));
+  } finally {
+    CdkTable.prototype.ngAfterContentInit = init;
+    CdkTable.prototype._outletAssigned = assign;
+    fixture?.destroy();
+    earlyTables.clear();
+  }
+}
 
 async function run() {
   const fixture=TestBed.createComponent(TableHost);
@@ -273,10 +382,11 @@ async function run() {
   await tick();
   const positioning = {hidden, visible: positions()};
   fixture.destroy();
+  const initialization = await observeEarlyTableInitialization();
   return {id,mode,observer,activeZone:TestBed.inject(NgZone).run(()=>NgZone.isInAngularZone()),
     plain,plainObservers,untouched,initial,initialObservers,resized,resizedObservers,explicitlyResized,
     scrolled,explicitlyRefreshed,firstDifferenceCheck,replaced,unstuck,destroyed,positioning,
-    afterScheduledMeasurement};
+    afterScheduledMeasurement, initialization};
 }
 run().then(value=>window.tableStickyObservation=value,
   error=>window.tableStickyObservation={id,mode,error:String(error.stack||error)});

@@ -26612,7 +26612,7 @@
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26706,12 +26706,14 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): error if outlets are assigned too early (#28551)",
       "final_disposition": "inherited",
-      "reason": "The patch waits until the CDK table has initialized and all outlets exist before rendering rows. The package does not define CdkTable. The owned table extends the peer table. The outlet guard was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The complete original patch waits for both the four outlets and content initialization and guards an absent native footer in the deferred sticky write. In the current packed fixture, real CDK outlets and the owned outlet bridge call the original dispatcher before the original content hook is released. The dispatcher leaves the rows empty until initialization. Both native tables also run the sticky write against a removed footer, then retain normal row rendering after reattachment.",
       "read_note_disposition": "not-owned",
       "files": [
-        "src/cdk/table/table.ts"
+        "src/cdk/table/sticky-styler.ts",
+        "src/cdk/table/table.ts",
+        "tools/public_api_guard/cdk/table.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26725,10 +26727,30 @@
           "table"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-table-sticky-layout-current-v4",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "625e50335c96de1a33490a024874b269bac857c163bb38d1d3d519d78774b539",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "625e50335c96de1a33490a024874b269bac857c163bb38d1d3d519d78774b539",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete original patch waits for both the four outlets and content initialization and guards an absent native footer in the deferred sticky write. In the current packed fixture, real CDK outlets and the owned outlet bridge call the original dispatcher before the original content hook is released. The dispatcher leaves the rows empty until initialization. Both native tables also run the sticky write against a removed footer, then retain normal row rendering after reattachment.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/wait-for-table-content-and-handle-missing-footer"
+        }
+      }
     },
     {
       "sha": "01cc6f3265903cc6c3a58ea4ae5e03c917597e8f",
@@ -48567,7 +48589,7 @@
       "files": [
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48961,7 +48983,7 @@
         "src/cdk-experimental/column-resize/resize-strategy.ts",
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -54129,7 +54151,7 @@
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -59892,12 +59914,15 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): error if data is accessed too early (#30817)",
       "final_disposition": "inherited",
-      "reason": "The patch makes CDK table data optional and returns from renderRows before data exists. This package does not define CdkTable. MatLegacyTable extends the current CDK table. That early return was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The original patch sets up the differ during construction, returns an empty row list before data exists, and adds a declaration and test. The current packed fixture invokes public renderRows through the co-located CDK token in a directive constructor, before data binding, content initialization and all outlets. The owned native and flex tables and raw CDK controls remain empty during that invocation and render the subsequent initial and updated rows in both Angular modes.",
       "read_note_disposition": "not-owned",
       "files": [
+        "goldens/cdk/table/index.api.md",
+        "src/cdk/table/BUILD.bazel",
+        "src/cdk/table/table.spec.ts",
         "src/cdk/table/table.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -59911,10 +59936,30 @@
           "table"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-table-sticky-layout-current-v4",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "89873cbe11f6c48f7906b33694978223da053a14b0199b01ad495f9e3c329b0e",
+      "individual_proof": {
+        "proof_kind": "main-table-sticky-layout-native",
+        "diff_sha256": "89873cbe11f6c48f7906b33694978223da053a14b0199b01ad495f9e3c329b0e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch sets up the differ during construction, returns an empty row list before data exists, and adds a declaration and test. The current packed fixture invokes public renderRows through the co-located CDK token in a directive constructor, before data binding, content initialization and all outlets. The owned native and flex tables and raw CDK controls remain empty during that invocation and render the subsequent initial and updated rows in both Angular modes.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/table.mjs",
+          "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "table-sticky-layout-native/render-rows-before-data-assignment"
+        }
+      }
     },
     {
       "sha": "91a0cf9b02ba34d3775ba7ec73a88a1a1624cc7f",
@@ -107855,7 +107900,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "files": [
         "src/cdk/table/sticky-styler.ts",
         "tools/public_api_guard/cdk/table.md"
@@ -108003,7 +108048,7 @@
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json",
       "files": [
         "src/cdk/table/sticky-styler.ts"
       ],
