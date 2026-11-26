@@ -176,7 +176,37 @@ const {browser, observations} = await withChromium(dist, async ({send, evaluate,
     await key('Enter', 13);
     await evaluate('window.keyManagerFixture.settle()');
     const afterEnter = {...await tabState(), selectedIndex: await evaluate('window.keyManagerFixture.tabSelection()')};
-    observations.push({...observation, packedTab: {before, afterArrow, afterEnter}});
+    const listbox = {};
+    for (const strategy of ['roving', 'descendant']) {
+      const defaultFocus = strategy === 'roving' ? 'roving-first' : 'descendant';
+      const configure = (index, disabled) => evaluate(
+        'window.keyManagerFixture.configureListbox(' + index + ',' + disabled + ')');
+      const state = () => evaluate(`(() => {
+        const list = document.getElementById(${JSON.stringify(strategy)});
+        const options = [...list.querySelectorAll('[role="option"]')];
+        return {
+          focused:document.activeElement.id, active:list.getAttribute('aria-activedescendant'),
+          listTabIndex:list.tabIndex, optionTabIndexes:options.map(option => option.tabIndex),
+          optionDisabled:options.map(option => option.getAttribute('aria-disabled')),
+          selected:options.map(option => option.getAttribute('aria-selected')),
+        };
+      })()`);
+      await configure(2, false);
+      await evaluate('document.getElementById(' + JSON.stringify(defaultFocus) + ').focus()');
+      await evaluate('window.keyManagerFixture.settle()');
+      const initial = await state();
+      await key('ArrowDown', 40);
+      if (strategy === 'descendant') await key('ArrowDown', 40);
+      await evaluate('window.keyManagerFixture.settle()');
+      const moved = await state();
+      await configure(4, false);
+      const configured = await state();
+      await configure(4, true);
+      await key('Enter', 13);
+      await evaluate('window.keyManagerFixture.settle()');
+      listbox[strategy] = {initial,moved,configured,disabled:await state()};
+    }
+    observations.push({...observation, packedTab: {before, afterArrow, afterEnter}, listbox});
   }
   return {browser, observations};
 }, {debugPort: 0, requireAnnouncedEndpoint: true});

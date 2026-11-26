@@ -8,6 +8,22 @@ import assert from 'node:assert/strict';
 
 export const keyManagerModes = Object.freeze(['zoneful', 'zoneless']);
 
+function verifyListbox(listbox) {
+  const {roving,descendant} = listbox;
+  const snapshot = (focused, active, listTabIndex, optionTabIndexes, disabled = false) => ({
+    focused, active, listTabIndex, optionTabIndexes,
+    optionDisabled:['false', String(disabled)], selected:['false', 'false'],
+  });
+  assert.deepEqual(roving.initial, snapshot('roving-first', null, -1, [3,-1]));
+  assert.deepEqual(roving.moved, snapshot('roving-second', null, -1, [-1,2]));
+  assert.deepEqual(roving.configured, snapshot('roving-second', null, -1, [-1,4]));
+  assert.deepEqual(roving.disabled, snapshot('roving-second', null, -1, [-1,-1], true));
+  assert.deepEqual(descendant.initial, snapshot('descendant', null, 3, [-1,-1]));
+  assert.deepEqual(descendant.moved, snapshot('descendant', 'descendant-second', 3, [-1,-1]));
+  assert.deepEqual(descendant.configured, descendant.moved);
+  assert.deepEqual(descendant.disabled, snapshot('descendant', 'descendant-second', 3, [-1,-1], true));
+}
+
 export function verifyKeyManagerObservations(rows, nonce) {
   assert.equal(rows.length, keyManagerModes.length);
   return rows.map((row, index) => {
@@ -33,7 +49,9 @@ export function verifyKeyManagerObservations(rows, nonce) {
     assert.deepEqual(row.packedTab.before, {activeElement: 'Alpha', selected: ['Alpha']});
     assert.deepEqual(row.packedTab.afterArrow, {activeElement: 'Beta', selected: ['Alpha']});
     assert.deepEqual(row.packedTab.afterEnter, {activeElement: 'Beta', selected: ['Beta'], selectedIndex: 1});
-    return {mode, signalReorder: true, lastItem: true, activeIndex: true, mixedItemOrIndex: true};
+    verifyListbox(row.listbox);
+    return {mode, signalReorder: true, lastItem: true, activeIndex: true, mixedItemOrIndex: true,
+      liveListboxTabIndex: true};
   });
 }
 
@@ -44,6 +62,8 @@ export function verifyKeyManagerControls(rows, nonce) {
     ['stale-typeahead-options', row => {row[0].typeahead = {index: -1, label: null};}],
     ['object-activation-dropped', row => {row[1].focusLog.shift();}],
     ['packed-activation-dropped', row => {row[1].packedTab.afterEnter.selected = ['Alpha'];}],
+    ['stale-listbox-tabindex', row => {row[1].listbox.roving.configured.optionTabIndexes[1] = 2;}],
+    ['disabled-listbox-option-tabbable', row => {row[0].listbox.roving.disabled.optionTabIndexes[1] = 4;}],
   ];
   return controls.map(([name, mutate]) => {
     const altered = structuredClone(rows);

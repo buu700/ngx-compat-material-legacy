@@ -13,20 +13,33 @@ import {
 import {getTestBed, TestBed} from '@angular/core/testing';
 import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
 import {ActiveDescendantKeyManager, FocusKeyManager, ListKeyManager} from '@angular/cdk/a11y';
+import {CdkListboxModule} from '@angular/cdk/listbox';
 import {MatLegacyTabGroup, MatLegacyTabsModule} from '@ngx-compat/material-legacy/legacy-tabs';
 
 const {id, mode} = Object.fromEntries(new URL(location.href).searchParams);
 class Host {
   injector = inject(Injector);
+  listboxIndex = signal(2);
+  listboxDisabled = signal(false);
 }
 ViewChild(MatLegacyTabGroup)(Host.prototype, 'tabs');
 Component({
-  imports: [MatLegacyTabsModule],
+  imports: [MatLegacyTabsModule, CdkListboxModule],
   template: `<mat-tab-group animationDuration="0ms">
     <mat-tab label="Alpha">Alpha pane</mat-tab>
     <mat-tab label="Beta">Beta pane</mat-tab>
     <mat-tab label="Gamma">Gamma pane</mat-tab>
-  </mat-tab-group>`,
+  </mat-tab-group>
+  <ul id="roving" cdkListbox [tabindex]="3">
+    <li id="roving-first" [cdkOption]="1">First</li>
+    <li id="roving-second" [cdkOption]="2" [tabindex]="listboxIndex()"
+      [cdkOptionDisabled]="listboxDisabled()">Second</li>
+  </ul>
+  <ul id="descendant" cdkListbox [cdkListboxUseActiveDescendant]="true" [tabindex]="3">
+    <li id="descendant-first" [cdkOption]="1">First</li>
+    <li id="descendant-second" [cdkOption]="2" [tabindex]="listboxIndex()"
+      [cdkOptionDisabled]="listboxDisabled()">Second</li>
+  </ul>`,
 })(Host);
 getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 TestBed.configureTestingModule({providers: [
@@ -44,6 +57,11 @@ async function run() {
   const injector = host.componentInstance.injector;
   window.keyManagerFixture = {
     settle,
+    async configureListbox(index, disabled) {
+      host.componentInstance.listboxIndex.set(index);
+      host.componentInstance.listboxDisabled.set(disabled);
+      await settle();
+    },
     tabSelection: () => {
       const tabs = host.componentInstance.tabs;
       return tabs.selectedIndex;
