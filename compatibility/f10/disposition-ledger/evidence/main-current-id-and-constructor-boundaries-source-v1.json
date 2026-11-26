@@ -1,0 +1,636 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current retained IDs and constructor source scope",
+  "status": "reviewed",
+  "source_checkpoint": "4ac344aa7a4ca15a5d9d31aceaf01b693b0336e9",
+  "review_count": 9,
+  "reviews": [
+    {
+      "sha": "b5226c2422f85f11ef8dd9b2f4e48473f8a2cac0",
+      "subject": "refactor(material/autocomplete): use ID generator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Autocomplete replaces its counter with the private peer ID generator. The owned legacy panel keeps its counter-based default with the legacy suffix. Its trigger uses that value for the live overlay and ARIA reference, and the preserved suffix distinguishes it from a modern panel in the same application.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "1272fb766b9afe127fdd3f4fb16567b96b21d0df1d8ef0fbeca5d5790831be43",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete.ts b/src/material/autocomplete/autocomplete.ts\nindex 4565f4e18a4fd37eda420799e17e65122f535a7d..d9a1af93344d97c63cd316d754129da9d8e33cc3 100644\n--- a/src/material/autocomplete/autocomplete.ts\n+++ b/src/material/autocomplete/autocomplete.ts\n@@ -33,17 +33,11 @@ import {\n   MatOption,\n   ThemePalette,\n } from '@angular/material/core';\n-import {ActiveDescendantKeyManager} from '@angular/cdk/a11y';\n+import {_IdGenerator, ActiveDescendantKeyManager} from '@angular/cdk/a11y';\n import {Platform} from '@angular/cdk/platform';\n import {panelAnimation} from './animations';\n import {Subscription} from 'rxjs';\n \n-/**\n- * Autocomplete IDs need to be unique across components, so this counter exists outside of\n- * the component definition.\n- */\n-let _uniqueAutocompleteIdCounter = 0;\n-\n /** Event object that is emitted when an autocomplete option is selected. */\n export class MatAutocompleteSelectedEvent {\n   constructor(\n@@ -247,7 +241,7 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n   }\n \n   /** Unique ID to be used by autocomplete trigger's \"aria-owns\" property. */\n-  id: string = `mat-autocomplete-${_uniqueAutocompleteIdCounter++}`;\n+  id: string = inject(_IdGenerator).getId('mat-autocomplete-');\n \n   /**\n    * Tells any descendant `mat-optgroup` to use the inert a11y pattern.\n",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.html",
+            "sha256": "8fae4afdffea376599d694a16698ee1a9502097cc9819ec2766a4a5d55b418ae",
+            "bytes": 325
+          }
+        ],
+        "diff_sha256": "1272fb766b9afe127fdd3f4fb16567b96b21d0df1d8ef0fbeca5d5790831be43",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Autocomplete replaces its counter with the private peer ID generator. The owned legacy panel keeps its counter-based default with the legacy suffix. Its trigger uses that value for the live overlay and ARIA reference, and the preserved suffix distinguishes it from a modern panel in the same application."
+      },
+      "previous_ledger_entry": {
+        "sha": "b5226c2422f85f11ef8dd9b2f4e48473f8a2cac0",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/autocomplete): use ID generator",
+        "files": [
+          "src/material/autocomplete/autocomplete.ts"
+        ],
+        "diff_sha256": "2c19715b66dab3d96aaa6e93111b9feb9a0597d1aa47d0f7b9531ad8454d8484",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b5226c2422f85f11ef8dd9b2f4e48473f8a2cac0.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/autocomplete/autocomplete.ts changes `let _uniqueAutocompleteIdCounter = 0;`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "3f46ec4da1cf4d29c3e959ca559dd4728f5f2198",
+      "subject": "refactor(material/checkbox): use ID generator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Checkbox switches to injected IDs and broadens its test patterns. The legacy class supplies its original mat-checkbox prefix to the owned counter. The native input and label target derive the same -input ID from the consumer ID or the generated fallback.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "31efae457187c3810ce6b7826fc3bd13e5c91edbbecf9eff25d61f849b76910b",
+      "diff": "diff --git a/src/material/checkbox/checkbox.spec.ts b/src/material/checkbox/checkbox.spec.ts\nindex 35fb4441d91e81dd5ee0dde6ad7128e31a283780..9b2c2aa5b4f4d95463429f33a08bf60dea56ad00 100644\n--- a/src/material/checkbox/checkbox.spec.ts\n+++ b/src/material/checkbox/checkbox.spec.ts\n@@ -298,7 +298,7 @@ describe('MatCheckbox', () => {\n       fixture.changeDetectorRef.markForCheck();\n       fixture.detectChanges();\n \n-      expect(checkboxInstance.inputId).toMatch(/mat-mdc-checkbox-\\d+/);\n+      expect(checkboxInstance.inputId).toMatch(/mat-mdc-checkbox-\\w+\\d+/);\n       expect(inputElement.id).toBe(checkboxInstance.inputId);\n     }));\n \n@@ -965,8 +965,8 @@ describe('MatCheckbox', () => {\n         .queryAll(By.directive(MatCheckbox))\n         .map(debugElement => debugElement.nativeElement.querySelector('input').id);\n \n-      expect(firstId).toMatch(/mat-mdc-checkbox-\\d+-input/);\n-      expect(secondId).toMatch(/mat-mdc-checkbox-\\d+-input/);\n+      expect(firstId).toMatch(/mat-mdc-checkbox-\\w+\\d+-input/);\n+      expect(secondId).toMatch(/mat-mdc-checkbox-\\w+\\d+-input/);\n       expect(firstId).not.toEqual(secondId);\n     }));\n   });\ndiff --git a/src/material/checkbox/checkbox.ts b/src/material/checkbox/checkbox.ts\nindex 4f029f8fe5e6e4544e76bbbb7d0a8bddb48a0622..a4cad5036e7670fd118fdef8ca76ae63d464965e 100644\n--- a/src/material/checkbox/checkbox.ts\n+++ b/src/material/checkbox/checkbox.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {FocusableOption} from '@angular/cdk/a11y';\n+import {_IdGenerator, FocusableOption} from '@angular/cdk/a11y';\n import {\n   ANIMATION_MODULE_TYPE,\n   AfterViewInit,\n@@ -77,9 +77,6 @@ export class MatCheckboxChange {\n   checked: boolean;\n }\n \n-// Increasing integer for generating unique ids for checkbox components.\n-let nextUniqueId = 0;\n-\n // Default checkbox configuration.\n const defaults = MAT_CHECKBOX_DEFAULT_OPTIONS_FACTORY();\n \n@@ -255,7 +252,7 @@ export class MatCheckbox\n     this._options = this._options || defaults;\n     this.color = this._options.color || defaults.color;\n     this.tabIndex = tabIndex == null ? 0 : parseInt(tabIndex) || 0;\n-    this.id = this._uniqueId = `mat-mdc-checkbox-${++nextUniqueId}`;\n+    this.id = this._uniqueId = inject(_IdGenerator).getId('mat-mdc-checkbox-');\n     this.disabledInteractive = this._options?.disabledInteractive ?? false;\n   }\n \n",
+      "complete_original_paths": [
+        "src/material/checkbox/checkbox.spec.ts",
+        "src/material/checkbox/checkbox.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.ts",
+            "sha256": "072e0061972bde4529ba5151444f6ec3f69de326ee9f56941b229fe06366807f",
+            "bytes": 5636
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+            "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+            "bytes": 16642
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          }
+        ],
+        "diff_sha256": "31efae457187c3810ce6b7826fc3bd13e5c91edbbecf9eff25d61f849b76910b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Checkbox switches to injected IDs and broadens its test patterns. The legacy class supplies its original mat-checkbox prefix to the owned counter. The native input and label target derive the same -input ID from the consumer ID or the generated fallback."
+      },
+      "previous_ledger_entry": {
+        "sha": "3f46ec4da1cf4d29c3e959ca559dd4728f5f2198",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/checkbox): use ID generator",
+        "files": [
+          "src/material/checkbox/checkbox.spec.ts",
+          "src/material/checkbox/checkbox.ts"
+        ],
+        "diff_sha256": "2474d88152c6ada06d3c50ed14bb11ed5c07c20c4804237e5498c32e98ae7734",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3f46ec4da1cf4d29c3e959ca559dd4728f5f2198.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/checkbox/checkbox.spec.ts changes `expect(checkboxInstance.inputId).toMatch(/mat-mdc-checkbox-\\d+/);`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "bc17e72d7ea29f4dedb4e1a20dfb3439c4770973",
+      "subject": "refactor(material/core): use ID generator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The patch switches modern Option and Optgroup generated IDs to the private peer generator. The owned option and group-label counters keep separate historical prefixes and the legacy suffix. Their templates and ARIA bindings use the actual assigned IDs, preserving the legacy and current component coexistence boundary.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "cb668e54d2f24b180e6b1b18e70a3ef8aa5715d3d036fdc60f145086496e44d9",
+      "diff": "diff --git a/src/material/core/option/optgroup.ts b/src/material/core/option/optgroup.ts\nindex 9a55b679cdfaf61bbdb0158fda463b86430dab6d..4e7b7fe154e6d02fbb4c732c89688a33b61bde9c 100644\n--- a/src/material/core/option/optgroup.ts\n+++ b/src/material/core/option/optgroup.ts\n@@ -15,6 +15,7 @@ import {\n   booleanAttribute,\n   inject,\n } from '@angular/core';\n+import {_IdGenerator} from '@angular/cdk/a11y';\n import {MatOptionParentComponent, MAT_OPTION_PARENT_COMPONENT} from './option-parent';\n \n // Notes on the accessibility pattern used for `mat-optgroup`.\n@@ -37,9 +38,6 @@ import {MatOptionParentComponent, MAT_OPTION_PARENT_COMPONENT} from './option-pa\n // 3. `<mat-option aria-labelledby=\"optionLabel groupLabel\"` - This works on Chrome, but Safari\n //     doesn't read out the text at all. Furthermore, on\n \n-// Counter for unique group ids.\n-let _uniqueOptgroupIdCounter = 0;\n-\n /**\n  * Injection token that can be used to reference instances of `MatOptgroup`. It serves as\n  * alternative token to the actual `MatOptgroup` class which could cause unnecessary\n@@ -73,7 +71,7 @@ export class MatOptgroup {\n   @Input({transform: booleanAttribute}) disabled: boolean = false;\n \n   /** Unique id for the underlying label. */\n-  _labelId: string = `mat-optgroup-label-${_uniqueOptgroupIdCounter++}`;\n+  _labelId: string = inject(_IdGenerator).getId('mat-optgroup-label-');\n \n   /** Whether the group is in inert a11y mode. */\n   _inert: boolean;\ndiff --git a/src/material/core/option/option.ts b/src/material/core/option/option.ts\nindex 987bccfcbde64b988014fabe1a05b458f9d0944a..3b5b211f206c61470efa4dccfbb8915036b71ea3 100644\n--- a/src/material/core/option/option.ts\n+++ b/src/material/core/option/option.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {FocusableOption, FocusOrigin} from '@angular/cdk/a11y';\n+import {_IdGenerator, FocusableOption, FocusOrigin} from '@angular/cdk/a11y';\n import {ENTER, hasModifierKey, SPACE} from '@angular/cdk/keycodes';\n import {\n   Component,\n@@ -34,12 +34,6 @@ import {MatPseudoCheckbox} from '../selection/pseudo-checkbox/pseudo-checkbox';\n import {_StructuralStylesLoader} from '../focus-indicators/structural-styles';\n import {_CdkPrivateStyleLoader, _VisuallyHiddenLoader} from '@angular/cdk/private';\n \n-/**\n- * Option IDs need to be unique across components, so this counter exists outside of\n- * the component definition.\n- */\n-let _uniqueIdCounter = 0;\n-\n /** Event object emitted by MatOption when selected or deselected. */\n export class MatOptionSelectionChange<T = any> {\n   constructor(\n@@ -110,7 +104,7 @@ export class MatOption<T = any> implements FocusableOption, AfterViewChecked, On\n   @Input() value: T;\n \n   /** The unique ID of the option. */\n-  @Input() id: string = `mat-option-${_uniqueIdCounter++}`;\n+  @Input() id: string = inject(_IdGenerator).getId('mat-option-');\n \n   /** Whether the option is disabled. */\n   @Input({transform: booleanAttribute})\n",
+      "complete_original_paths": [
+        "src/material/core/option/optgroup.ts",
+        "src/material/core/option/option.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.ts",
+            "sha256": "fc4bb9db4bbfb5ede0680b572cab060ad23b6f91d84791f69c09706dfd57db31",
+            "bytes": 1783
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option-base.ts",
+            "sha256": "ec787fa20e331afb90856d2f413ca3551396f3f6954b30cc6de762a6864c931c",
+            "bytes": 8353
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/optgroup.ts",
+            "sha256": "f9a203ff1766b9ef0e4f67a68e3cd7c92d55b980066e0aab761d1de590f72727",
+            "bytes": 1125
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/optgroup-base.ts",
+            "sha256": "e3a31d60c8ab4215bd4ee8db280fc1c3b1c2820444102664f70019f4b51f0519",
+            "bytes": 3622
+          }
+        ],
+        "diff_sha256": "cb668e54d2f24b180e6b1b18e70a3ef8aa5715d3d036fdc60f145086496e44d9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch switches modern Option and Optgroup generated IDs to the private peer generator. The owned option and group-label counters keep separate historical prefixes and the legacy suffix. Their templates and ARIA bindings use the actual assigned IDs, preserving the legacy and current component coexistence boundary."
+      },
+      "previous_ledger_entry": {
+        "sha": "bc17e72d7ea29f4dedb4e1a20dfb3439c4770973",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/core): use ID generator",
+        "files": [
+          "src/material/core/option/optgroup.ts",
+          "src/material/core/option/option.ts"
+        ],
+        "diff_sha256": "df3ed0ad47565422533377e189991f929e0523621bf689d25a434771c087df35",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bc17e72d7ea29f4dedb4e1a20dfb3439c4770973.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/option/optgroup.ts changes `let _uniqueOptgroupIdCounter = 0;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "557d55f6ea1d99ded4e8e4a217605b6cb33b6658",
+      "subject": "refactor(material/radio): use ID generator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The patch gives the modern Radio group name and button ID to the injected peer generator. The legacy group and individual controls retain their shared counter, distinct group and button prefixes and legacy suffix. User-supplied names and the native input ID are still owned by the original public bindings.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "56e3a0ebcaa40c901b029814b9fec5e108c6266285ca62566b139a182be5414c",
+      "diff": "diff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex d569a1e311dac3a4f4283eaaf0e52b8ec9c805b1..97d26cb3dec5f9754cb8fe5101b8dcae0534ba04 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {FocusMonitor, FocusOrigin} from '@angular/cdk/a11y';\n+import {_IdGenerator, FocusMonitor, FocusOrigin} from '@angular/cdk/a11y';\n import {UniqueSelectionDispatcher} from '@angular/cdk/collections';\n import {\n   ANIMATION_MODULE_TYPE,\n@@ -47,9 +47,6 @@ import {\n import {Subscription} from 'rxjs';\n import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n \n-// Increasing integer for generating unique ids for radio components.\n-let nextUniqueId = 0;\n-\n /** Change event object emitted by radio button and radio group. */\n export class MatRadioChange {\n   constructor(\n@@ -129,7 +126,7 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n   private _value: any = null;\n \n   /** The HTML name attribute applied to radio buttons in this group. */\n-  private _name: string = `mat-radio-group-${nextUniqueId++}`;\n+  private _name: string = inject(_IdGenerator).getId('mat-radio-group-');\n \n   /** The currently selected radio button. Should match value. */\n   private _selected: MatRadioButton | null = null;\n@@ -422,7 +419,7 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   });\n \n   private _ngZone = inject(NgZone);\n-  private _uniqueId: string = `mat-radio-${++nextUniqueId}`;\n+  private _uniqueId: string = inject(_IdGenerator).getId('mat-radio-');\n \n   /** The unique ID for the radio button. */\n   @Input() id: string = this._uniqueId;\n",
+      "complete_original_paths": [
+        "src/material/radio/radio.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          }
+        ],
+        "diff_sha256": "56e3a0ebcaa40c901b029814b9fec5e108c6266285ca62566b139a182be5414c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch gives the modern Radio group name and button ID to the injected peer generator. The legacy group and individual controls retain their shared counter, distinct group and button prefixes and legacy suffix. User-supplied names and the native input ID are still owned by the original public bindings."
+      },
+      "previous_ledger_entry": {
+        "sha": "557d55f6ea1d99ded4e8e4a217605b6cb33b6658",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/radio): use ID generator",
+        "files": [
+          "src/material/radio/radio.ts"
+        ],
+        "diff_sha256": "ea42450b74eb9ceab5c300efaf847e9209847a67cbef5b0f9ae6f9dd811f9f1d",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/557d55f6ea1d99ded4e8e4a217605b6cb33b6658.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/radio.ts changes `let nextUniqueId = 0;`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "7f220900e5ba120474acec98ca204574d4ec00ba",
+      "subject": "refactor(material/select): use ID generator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Select patch moves both trigger and value IDs to the private generator and broadens the generated-ID test. The legacy class keeps both historical prefixes and the legacy suffix, restores its default trigger ID when an explicit value is cleared, and uses the retained IDs in its panel and ARIA relations.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "8fa317d58a26d752bc1e09b278f12441c84d03f4cdb9b1d6028b1dada3cef048",
+      "diff": "diff --git a/src/material/select/select.spec.ts b/src/material/select/select.spec.ts\nindex 9fce7d326cbaa12dedf2e3fab4f2014f0a17dbe7..c865d3f74dcffb9c2eecf4e6d862f8d4b4546e52 100644\n--- a/src/material/select/select.spec.ts\n+++ b/src/material/select/select.spec.ts\n@@ -220,7 +220,7 @@ describe('MatSelect', () => {\n           fixture.detectChanges();\n           const hint = fixture.debugElement.query(By.css('mat-hint')).nativeElement;\n           expect(select.getAttribute('aria-describedby')).toBe(hint.getAttribute('id'));\n-          expect(select.getAttribute('aria-describedby')).toMatch(/^mat-mdc-hint-\\d+$/);\n+          expect(select.getAttribute('aria-describedby')).toMatch(/^mat-mdc-hint-\\w+\\d+$/);\n         });\n \n         it('should support user binding to `aria-describedby`', () => {\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex c0fb76b45e10fdbb95553f0984fa9d26ccde6777..c81a601a895450546275cec0d768281a38a91961 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -7,6 +7,7 @@\n  */\n \n import {\n+  _IdGenerator,\n   ActiveDescendantKeyManager,\n   addAriaReferencedId,\n   LiveAnnouncer,\n@@ -96,8 +97,6 @@ import {\n } from './select-errors';\n import {NgClass} from '@angular/common';\n \n-let nextUniqueId = 0;\n-\n /** Injection token that determines the scroll handling while a select is open. */\n export const MAT_SELECT_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrategy>(\n   'mat-select-scroll-strategy',\n@@ -215,6 +214,7 @@ export class MatSelect\n   protected _changeDetectorRef = inject(ChangeDetectorRef);\n   readonly _elementRef = inject(ElementRef);\n   private _dir = inject(Directionality, {optional: true});\n+  private _idGenerator = inject(_IdGenerator);\n   protected _parentFormField = inject<MatFormField>(MAT_FORM_FIELD, {optional: true});\n   ngControl = inject(NgControl, {self: true, optional: true})!;\n   private _liveAnnouncer = inject(LiveAnnouncer);\n@@ -312,7 +312,7 @@ export class MatSelect\n   private _compareWith = (o1: any, o2: any) => o1 === o2;\n \n   /** Unique id for this input. */\n-  private _uid = `mat-select-${nextUniqueId++}`;\n+  private _uid = this._idGenerator.getId('mat-select-');\n \n   /** Current `aria-labelledby` value for the select trigger. */\n   private _triggerAriaLabelledBy: string | null = null;\n@@ -367,7 +367,7 @@ export class MatSelect\n   _onTouched = () => {};\n \n   /** ID for the DOM node containing the select's value. */\n-  _valueId = `mat-select-value-${nextUniqueId++}`;\n+  _valueId = this._idGenerator.getId('mat-select-value-');\n \n   /** Emits when the panel element is finished transforming in. */\n   readonly _panelDoneAnimatingStream = new Subject<string>();\n",
+      "complete_original_paths": [
+        "src/material/select/select.spec.ts",
+        "src/material/select/select.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          }
+        ],
+        "diff_sha256": "8fa317d58a26d752bc1e09b278f12441c84d03f4cdb9b1d6028b1dada3cef048",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Select patch moves both trigger and value IDs to the private generator and broadens the generated-ID test. The legacy class keeps both historical prefixes and the legacy suffix, restores its default trigger ID when an explicit value is cleared, and uses the retained IDs in its panel and ARIA relations."
+      },
+      "previous_ledger_entry": {
+        "sha": "7f220900e5ba120474acec98ca204574d4ec00ba",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/select): use ID generator",
+        "files": [
+          "src/material/select/select.spec.ts",
+          "src/material/select/select.ts"
+        ],
+        "diff_sha256": "94ab88bdd80cf0d4e4c7762a6cf74e3f514620c2c7e99d5edac92983b26daf69",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7f220900e5ba120474acec98ca204574d4ec00ba.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/select/select.spec.ts changes `expect(select.getAttribute('aria-describedby')).toMatch(/^mat-mdc-hint-\\d+$/);`. That line is not in the legacy sources. @angular/material/select is exercised by projects/ngx-material-legacy/legacy-select/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/select imported by projects/ngx-material-legacy/legacy-select/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "621ec01d8ebc1d37c522645b7b2b347904f6469a",
+      "subject": "refactor(material/slide-toggle): use ID generator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Slide Toggle uses the injected generator and adjusts ID assertions for its button. The owned legacy component uses a native input with its historical counter and prefix. The input and label share the derived identifier and the constructor continues to accept the legacy arguments.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "2f6e305f08187f45c7fc3683635d289cbfc2afeb9a8a7b04fdf80bdce984f2ea",
+      "diff": "diff --git a/src/material/slide-toggle/slide-toggle.spec.ts b/src/material/slide-toggle/slide-toggle.spec.ts\nindex 1433026fadc4fea70c8b2081aa0488ad57e472f3..8a775f2f66f8612ce9d0d7178a7185d1a2044eb6 100644\n--- a/src/material/slide-toggle/slide-toggle.spec.ts\n+++ b/src/material/slide-toggle/slide-toggle.spec.ts\n@@ -173,7 +173,7 @@ describe('MatSlideToggle without forms', () => {\n       fixture.detectChanges();\n \n       // Once the id binding is set to null, the id property should auto-generate a unique id.\n-      expect(buttonElement.id).toMatch(/mat-mdc-slide-toggle-\\d+-button/);\n+      expect(buttonElement.id).toMatch(/mat-mdc-slide-toggle-\\w+\\d+-button/);\n     });\n \n     it('should forward the tabIndex to the underlying element', () => {\n@@ -235,7 +235,7 @@ describe('MatSlideToggle without forms', () => {\n \n       // We fall back to pointing to the label if a value isn't provided.\n       expect(buttonElement.getAttribute('aria-labelledby')).toMatch(\n-        /mat-mdc-slide-toggle-\\d+-label/,\n+        /mat-mdc-slide-toggle-\\w+\\d+-label/,\n       );\n     });\n \ndiff --git a/src/material/slide-toggle/slide-toggle.ts b/src/material/slide-toggle/slide-toggle.ts\nindex b5969838eea4915da9d2e1ded73d8f71bc8b065f..b1fe596d1bb049967f0f5355f6d5e221c86f5dc7 100644\n--- a/src/material/slide-toggle/slide-toggle.ts\n+++ b/src/material/slide-toggle/slide-toggle.ts\n@@ -35,7 +35,7 @@ import {\n   ValidationErrors,\n   Validator,\n } from '@angular/forms';\n-import {FocusMonitor} from '@angular/cdk/a11y';\n+import {_IdGenerator, FocusMonitor} from '@angular/cdk/a11y';\n import {\n   MAT_SLIDE_TOGGLE_DEFAULT_OPTIONS,\n   MatSlideToggleDefaultOptions,\n@@ -63,9 +63,6 @@ export class MatSlideToggleChange {\n   ) {}\n }\n \n-// Increasing integer for generating unique ids for slide-toggle components.\n-let nextUniqueId = 0;\n-\n @Component({\n   selector: 'mat-slide-toggle',\n   templateUrl: 'slide-toggle.html',\n@@ -220,7 +217,7 @@ export class MatSlideToggle\n     this.tabIndex = tabIndex == null ? 0 : parseInt(tabIndex) || 0;\n     this.color = defaults.color || 'accent';\n     this._noopAnimations = animationMode === 'NoopAnimations';\n-    this.id = this._uniqueId = `mat-mdc-slide-toggle-${++nextUniqueId}`;\n+    this.id = this._uniqueId = inject(_IdGenerator).getId('mat-mdc-slide-toggle-');\n     this.hideIcon = defaults.hideIcon ?? false;\n     this.disabledInteractive = defaults.disabledInteractive ?? false;\n     this._labelId = this._uniqueId + '-label';\n",
+      "complete_original_paths": [
+        "src/material/slide-toggle/slide-toggle.spec.ts",
+        "src/material/slide-toggle/slide-toggle.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/internal/slide-toggle-base.ts",
+            "sha256": "567257c64fec60ccf3dc277f3bc9e446b8cba61d2b25b9a31049d3e35b3ae07b",
+            "bytes": 7137
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          }
+        ],
+        "diff_sha256": "2f6e305f08187f45c7fc3683635d289cbfc2afeb9a8a7b04fdf80bdce984f2ea",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Slide Toggle uses the injected generator and adjusts ID assertions for its button. The owned legacy component uses a native input with its historical counter and prefix. The input and label share the derived identifier and the constructor continues to accept the legacy arguments."
+      },
+      "previous_ledger_entry": {
+        "sha": "621ec01d8ebc1d37c522645b7b2b347904f6469a",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/slide-toggle): use ID generator",
+        "files": [
+          "src/material/slide-toggle/slide-toggle.spec.ts",
+          "src/material/slide-toggle/slide-toggle.ts"
+        ],
+        "diff_sha256": "bd638b2ec8a345edbea8d811754450872c76700c1c23ccf1bd2d8a1530eccb15",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/621ec01d8ebc1d37c522645b7b2b347904f6469a.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/slide-toggle/slide-toggle.spec.ts changes `expect(buttonElement.id).toMatch(/mat-mdc-slide-toggle-\\d+-button/);`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "53608997645cc51c4f526cd6563640e41d8b7561",
+      "subject": "refactor(material/paginator): switch to inject function (#30253)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern Paginator moves the internationalization service, change detector and optional defaults into inject calls, and changes its constructor and generated factory declarations. The legacy component and base still accept the original positional dependencies and actually use the supplied instances. They preserve the distinct legacy defaults token, optional appearance and internationalization subscription.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "a6b8d97911886a81991f68b362af620e096f9fe50c0fee231ecf405ca339a529",
+      "diff": "diff --git a/src/material/paginator/paginator.ts b/src/material/paginator/paginator.ts\nindex f774e7882f86fb9543cf00fbf276213c0bdd4a70..cfa0aeeca3eb3bd20abbf785506811f92ffa3cb2 100644\n--- a/src/material/paginator/paginator.ts\n+++ b/src/material/paginator/paginator.ts\n@@ -11,12 +11,10 @@ import {\n   ChangeDetectorRef,\n   Component,\n   EventEmitter,\n-  Inject,\n   InjectionToken,\n   Input,\n   OnDestroy,\n   OnInit,\n-  Optional,\n   Output,\n   ViewEncapsulation,\n   booleanAttribute,\n@@ -111,6 +109,9 @@ export const MAT_PAGINATOR_DEFAULT_OPTIONS = new InjectionToken<MatPaginatorDefa\n   imports: [MatFormField, MatSelect, MatOption, MatIconButton, MatTooltip],\n })\n export class MatPaginator implements OnInit, OnDestroy {\n+  _intl = inject(MatPaginatorIntl);\n+  private _changeDetectorRef = inject(ChangeDetectorRef);\n+\n   /** If set, styles the \"page size\" form field with the designated style. */\n   _formFieldAppearance?: MatFormFieldAppearance;\n \n@@ -198,11 +199,15 @@ export class MatPaginator implements OnInit, OnDestroy {\n   /** Emits when the paginator is initialized. */\n   initialized: Observable<void> = this._initializedStream;\n \n-  constructor(\n-    public _intl: MatPaginatorIntl,\n-    private _changeDetectorRef: ChangeDetectorRef,\n-    @Optional() @Inject(MAT_PAGINATOR_DEFAULT_OPTIONS) defaults?: MatPaginatorDefaultOptions,\n-  ) {\n+  /** Inserted by Angular inject() migration for backwards compatibility */\n+  constructor(...args: unknown[]);\n+\n+  constructor() {\n+    const _intl = this._intl;\n+    const defaults = inject<MatPaginatorDefaultOptions>(MAT_PAGINATOR_DEFAULT_OPTIONS, {\n+      optional: true,\n+    });\n+\n     this._intlChanges = _intl.changes.subscribe(() => this._changeDetectorRef.markForCheck());\n \n     if (defaults) {\ndiff --git a/tools/public_api_guard/material/paginator.md b/tools/public_api_guard/material/paginator.md\nindex 26cc3875d2bbb37a6a26e90f92f3e70519b7ba86..078b87634a497315fd4c4e2317d5974091c2b79d 100644\n--- a/tools/public_api_guard/material/paginator.md\n+++ b/tools/public_api_guard/material/paginator.md\n@@ -4,7 +4,6 @@\n \n ```ts\n \n-import { ChangeDetectorRef } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n import * as i0 from '@angular/core';\n import * as i1 from '@angular/material/button';\n@@ -34,7 +33,7 @@ export function MAT_PAGINATOR_INTL_PROVIDER_FACTORY(parentIntl: MatPaginatorIntl\n \n // @public\n export class MatPaginator implements OnInit, OnDestroy {\n-    constructor(_intl: MatPaginatorIntl, _changeDetectorRef: ChangeDetectorRef, defaults?: MatPaginatorDefaultOptions);\n+    constructor(...args: unknown[]);\n     protected _buttonClicked(targetIndex: number, isDisabled: boolean): void;\n     _changePageSize(pageSize: number): void;\n     color: ThemePalette;\n@@ -85,7 +84,7 @@ export class MatPaginator implements OnInit, OnDestroy {\n     // (undocumented)\n     static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatPaginator, \"mat-paginator\", [\"matPaginator\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"pageIndex\": { \"alias\": \"pageIndex\"; \"required\": false; }; \"length\": { \"alias\": \"length\"; \"required\": false; }; \"pageSize\": { \"alias\": \"pageSize\"; \"required\": false; }; \"pageSizeOptions\": { \"alias\": \"pageSizeOptions\"; \"required\": false; }; \"hidePageSize\": { \"alias\": \"hidePageSize\"; \"required\": false; }; \"showFirstLastButtons\": { \"alias\": \"showFirstLastButtons\"; \"required\": false; }; \"selectConfig\": { \"alias\": \"selectConfig\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; }, { \"page\": \"page\"; }, never, never, true, never>;\n     // (undocumented)\n-    static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatPaginator, [null, null, { optional: true; }]>;\n+    static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatPaginator, never>;\n }\n \n // @public\n",
+      "complete_original_paths": [
+        "src/material/paginator/paginator.ts",
+        "tools/public_api_guard/material/paginator.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/paginator.ts",
+            "sha256": "4f050bc5f5818f13d33c7428bdd9d7a8a36b4bf70dbb77ac12e088002bbd9540",
+            "bytes": 4639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/internal/paginator-base.ts",
+            "sha256": "e4d141cb81e6133ce23446afb3a74f13a3f827684517b224e1426796ed5a97e7",
+            "bytes": 9453
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-paginator/public-api.ts",
+            "sha256": "de4896e1ea794f2b0a9e4928e52343b13abb3ace1525e55b7ded779a94a0ce87",
+            "bytes": 867
+          }
+        ],
+        "diff_sha256": "a6b8d97911886a81991f68b362af620e096f9fe50c0fee231ecf405ca339a529",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Paginator moves the internationalization service, change detector and optional defaults into inject calls, and changes its constructor and generated factory declarations. The legacy component and base still accept the original positional dependencies and actually use the supplied instances. They preserve the distinct legacy defaults token, optional appearance and internationalization subscription."
+      },
+      "previous_ledger_entry": {
+        "sha": "53608997645cc51c4f526cd6563640e41d8b7561",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/paginator): switch to inject function (#30253)",
+        "files": [
+          "src/material/paginator/paginator.ts",
+          "tools/public_api_guard/material/paginator.md"
+        ],
+        "diff_sha256": "750061c8ad0b7c20e48c738fe9b4cd83b789939953a16e9239e693115c758f06",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/53608997645cc51c4f526cd6563640e41d8b7561.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/paginator/paginator.ts changes `Inject,`. That line is not in the legacy sources. @angular/material/paginator is exercised by projects/ngx-material-legacy/legacy-paginator/paginator.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/paginator imported by projects/ngx-material-legacy/legacy-paginator/paginator.ts"
+        }
+      }
+    },
+    {
+      "sha": "be74ffeab87b838b6086951250b37cf589c32f08",
+      "subject": "refactor(cdk/a11y): explicitly add `Provider` type (#30393)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The original adds the public Angular Provider annotation to a CDK no-op tree key manager factory declaration. The change affects the TypeScript type of the provider. The add-on uses public CDK key managers for its own controls. Tree runtime comes from the peer, and the add-on has no factory alias or owned counterpart for this annotation.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "e68756b81ab230f3ef60f42585c52efe4b63f10a7c4a3b65bfc08ba7d25e3219",
+      "diff": "diff --git a/src/cdk/a11y/key-manager/noop-tree-key-manager.ts b/src/cdk/a11y/key-manager/noop-tree-key-manager.ts\nindex b8a243d0ae9911768e7bb7f85e9aab5be6ac9802..e58e397e1e9e364ddf5e37e01d3ac12b7a8a9dfa 100644\n--- a/src/cdk/a11y/key-manager/noop-tree-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/noop-tree-key-manager.ts\n@@ -13,6 +13,7 @@ import {\n   TreeKeyManagerItem,\n   TreeKeyManagerStrategy,\n } from './tree-key-manager-strategy';\n+import {Provider} from '@angular/core';\n \n // NoopTreeKeyManager is a \"noop\" implementation of TreeKeyMangerStrategy. Methods are noops. Does\n // not emit to streams.\n@@ -102,7 +103,7 @@ export function NOOP_TREE_KEY_MANAGER_FACTORY<\n  *\n  * @breaking-change 21.0.0\n  */\n-export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER = {\n+export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER: Provider = {\n   provide: TREE_KEY_MANAGER,\n   useFactory: NOOP_TREE_KEY_MANAGER_FACTORY,\n };\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex d447dca237d1e4b44b9808aa975daa912a355197..ce3629d5b8704129a12b459ee1880510a6e38eb8 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -17,6 +17,7 @@ import { NgZone } from '@angular/core';\n import { Observable } from 'rxjs';\n import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n+import { Provider } from '@angular/core';\n import { QueryList } from '@angular/core';\n import { Signal } from '@angular/core';\n import { SimpleChanges } from '@angular/core';\n@@ -430,10 +431,7 @@ export const MESSAGES_CONTAINER_ID = \"cdk-describedby-message-container\";\n export function NOOP_TREE_KEY_MANAGER_FACTORY<T extends TreeKeyManagerItem>(): TreeKeyManagerFactory<T>;\n \n // @public @deprecated\n-export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER: {\n-    provide: InjectionToken<TreeKeyManagerFactory<any>>;\n-    useFactory: typeof NOOP_TREE_KEY_MANAGER_FACTORY;\n-};\n+export const NOOP_TREE_KEY_MANAGER_FACTORY_PROVIDER: Provider;\n \n // @public @deprecated\n export class NoopTreeKeyManager<T extends TreeKeyManagerItem> implements TreeKeyManagerStrategy<T> {\n",
+      "complete_original_paths": [
+        "src/cdk/a11y/key-manager/noop-tree-key-manager.ts",
+        "tools/public_api_guard/cdk/a11y.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "e68756b81ab230f3ef60f42585c52efe4b63f10a7c4a3b65bfc08ba7d25e3219",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds the public Angular Provider annotation to a CDK no-op tree key manager factory declaration. The change affects the TypeScript type of the provider. The add-on uses public CDK key managers for its own controls. Tree runtime comes from the peer, and the add-on has no factory alias or owned counterpart for this annotation."
+      },
+      "previous_ledger_entry": {
+        "sha": "be74ffeab87b838b6086951250b37cf589c32f08",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): explicitly add `Provider` type (#30393)",
+        "final_disposition": "inherited",
+        "reason": "The patch types the noop tree key manager factory provider as Provider. This package does not define NoopTreeKeyManager or that factory. That type was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/key-manager/noop-tree-key-manager.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/be74ffeab87b838b6086951250b37cf589c32f08.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    },
+    {
+      "sha": "fc36e668fb72aa4f4798ea5fb09acdbce9c906c4",
+      "subject": "fix(material/radio): updating required value should mark for check (#31109)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The original modern Radio setter marks OnPush state after a required-value change, alongside test import cleanup. The legacy input setter coerces the new value, compares it with the stored one, and marks its detector after a real change. Required group assignment separately notifies its owned child radios.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "d02f3ecfe8e24b28bd460836919e5d9ffe7fcc8cbe3348860bd35c6ab08cab72",
+      "diff": "diff --git a/src/material/radio/radio.spec.ts b/src/material/radio/radio.spec.ts\nindex 94f5f98d422f2a1e661cd4baaf1fc5712c0347e2..0d2e0ccb5af46b02f5353d6ab3c420a2a2b7a392 100644\n--- a/src/material/radio/radio.spec.ts\n+++ b/src/material/radio/radio.spec.ts\n@@ -1,5 +1,5 @@\n import {dispatchFakeEvent} from '@angular/cdk/testing/private';\n-import {Component, DebugElement, provideCheckNoChangesConfig, ViewChild} from '@angular/core';\n+import {Component, DebugElement, ViewChild} from '@angular/core';\n import {ComponentFixture, TestBed, fakeAsync, tick, waitForAsync} from '@angular/core/testing';\n import {FormControl, FormsModule, NgModel, ReactiveFormsModule} from '@angular/forms';\n import {By} from '@angular/platform-browser';\n@@ -14,7 +14,6 @@ import {\n describe('MatRadio', () => {\n   beforeEach(waitForAsync(() => {\n     TestBed.configureTestingModule({\n-      providers: [provideCheckNoChangesConfig({exhaustive: false})],\n       imports: [\n         MatRadioModule,\n         FormsModule,\ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 61e2df4c60fbd35d56fe4d9ba20a3a8c1bf57091..7a545cdd0f33ac35756d40ab8b3860dfdf299294 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -523,6 +523,9 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n     return this._required || (this.radioGroup && this.radioGroup.required);\n   }\n   set required(value: boolean) {\n+    if (value !== this._required) {\n+      this._changeDetector.markForCheck();\n+    }\n     this._required = value;\n   }\n \n",
+      "complete_original_paths": [
+        "src/material/radio/radio.spec.ts",
+        "src/material/radio/radio.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.html",
+            "sha256": "61b57e78e7c25bdae14c33027de26348f7238cc413405f65afdce84e2b5d6bbe",
+            "bytes": 1697
+          }
+        ],
+        "diff_sha256": "d02f3ecfe8e24b28bd460836919e5d9ffe7fcc8cbe3348860bd35c6ab08cab72",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original modern Radio setter marks OnPush state after a required-value change, alongside test import cleanup. The legacy input setter coerces the new value, compares it with the stored one, and marks its detector after a real change. Required group assignment separately notifies its owned child radios."
+      },
+      "previous_ledger_entry": {
+        "sha": "fc36e668fb72aa4f4798ea5fb09acdbce9c906c4",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/radio): updating required value should mark for check (#31109)",
+        "files": [
+          "src/material/radio/radio.spec.ts",
+          "src/material/radio/radio.ts"
+        ],
+        "diff_sha256": "53f189bfddd98876fd93e86c08b971c7dd1f6492393bced65a8c9a1bd7b9d7be",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fc36e668fb72aa4f4798ea5fb09acdbce9c906c4.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/radio.spec.ts changes `providers: [provideCheckNoChangesConfig({exhaustive: false})],`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
