@@ -516,6 +516,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'b049107a0bd8ad9b2d1a7d153bcdee9d12e6a937aa1aafce70772e8289db5ffb',bytes:1563};
   const currentRetainedOwnedStyleRef={path:'compatibility/rc/main-current-owned-style-ledger-source-v1.json',
    sha256:'d6006ad88bfc98e48686abcf848fe9262505738f49d72010121754be44c3d731',bytes:1532};
+  const currentPanelOffsetAndInputRef={path:'compatibility/rc/main-current-panel-offset-and-input-search-ledger-source-v1.json',
+   sha256:'516797f7deef6d4cd28698eaa4ba5398637467eb069f6d4731af6142f521cab9',bytes:1559};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1448,6 +1450,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentEmptyFocusRootRef,'main empty focus-trap root browser and acceptance source review',[['compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-focus-traps-evidence.mjs','testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v15.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentBuildAndModernChipRef,'main current build modern Chips and typed lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentRetainedOwnedStyleRef,'main current retained owned style source review',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentPanelOffsetAndInputRef,'main current panel offset and input search source review',[['compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1459,6 +1462,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json',
