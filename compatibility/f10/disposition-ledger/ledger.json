@@ -13253,7 +13253,7 @@
       "bucket": "docs-build-batch-candidate",
       "subject": "docs: switch datepicker examples to Luxon (#32008)",
       "final_disposition": "do-not-adopt",
-      "reason": "Complete twenty-one-path scope reviewed: every nonlock hunk read; full StackBlitz lock documents parsed and all149 changed package records retained for structured dependency-scope review, plus all upstream pnpm importer hunks read. Datepicker demos switch Moment to Luxon providers/date values/format strings, remove locale side-effect imports, and month/year selection constructs a new immutable DateTime rather than mutating the existing date. Docs/build/example manifests and path mappings move optional adapter edges. The StackBlitz graph independently refreshes Angular20/CLI/TypeScript/tool transitive dependencies, not only Luxon. No owned LegacyNativeDateAdapter, legacy format map, package peer or lock change is authorized. docs package/StackBlitz assets/components-examples are absent from both maintained closures. The retained root pkg-externals.bzl exists, but its moment locale entries are archival Bazel externals, outside the active pinned ng-packagr pack-library path; keep them unchanged. Do not adopt this demo/provider/tool graph refresh. No execution, installer, vulnerability or arbitrary optional-adapter qualification is claimed.",
+      "reason": "The full upstream patch changes 21 paths belonging to the Angular Material documentation site, Datepicker demonstrations and their asset, build and dependency tooling. It switches example providers and dates from Moment to Luxon, adjusts locales and format tokens, and rewrites the examples that select a month or year for immutable DateTime values. Main owns the legacy Datepicker theme and compatibility styles and directs consumers to the installed Angular Material Datepicker. The main library package has neither adapter as a dependency, a provider or a Datepicker entry point, and the packaged source does not contain the upstream example application. Adopting the documentation changes would introduce an example stack and adapter choice outside the legacy package contract. Keep the upstream examples out of the main release.",
       "read_note_disposition": "whole-patch-example-and-tool-graph-source-scope-review",
       "files": [
         "docs/BUILD.bazel",
@@ -13278,7 +13278,7 @@
         "src/components-examples/tsconfig.json",
         "src/material/datepicker/datepicker.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-virtual-table-and-luxon-demos-source-review.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json",
       "batch_id": "closeout-virtual-table-and-luxon-demos-source-review",
       "recorded_at_utc": "2026-10-07T03:53:38.848058+00:00",
       "g11_claim": "not-passed",
@@ -13300,12 +13300,19 @@
           "recorded_at_utc": "2026-10-01T16:46:41Z",
           "g11_claim": "not-passed",
           "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+        },
+        {
+          "source_parent": "04c844617309c66f4b2447e5ceb3ecc1e3d71a4e",
+          "source_entry_sha256": "9e16abb09b819db37a744ae8f310752c526076291b5c2bd76d1dcca01091f40c",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-virtual-table-and-luxon-demos-source-review.json",
+          "review_depth": "individual-compatibility"
         }
       ],
       "review_depth": "individual-compatibility",
       "affected_branches": [
-        "main",
-        "21.x"
+        "main"
       ],
       "source_check": {
         "diff_sha256": "73cf54cb79c21e11c73d081febbbef2ad1481034de2b961abe602df87122ed4c",
@@ -13313,14 +13320,50 @@
         "review_membership": "f6e8a02091a9fc7e02f8c3d723afeee4ef732e48"
       },
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
         "diff_sha256": "73cf54cb79c21e11c73d081febbbef2ad1481034de2b961abe602df87122ed4c",
         "review_depth": "individual-compatibility",
         "affected_branches": [
-          "main",
-          "21.x"
+          "main"
         ],
-        "decision": "Complete twenty-one-path scope reviewed: every nonlock hunk read; full StackBlitz lock documents parsed and all149 changed package records retained for structured dependency-scope review, plus all upstream pnpm importer hunks read. Datepicker demos switch Moment to Luxon providers/date values/format strings, remove locale side-effect imports, and month/year selection constructs a new immutable DateTime rather than mutating the existing date. Docs/build/example manifests and path mappings move optional adapter edges. The StackBlitz graph independently refreshes Angular20/CLI/TypeScript/tool transitive dependencies, not only Luxon. No owned LegacyNativeDateAdapter, legacy format map, package peer or lock change is authorized. docs package/StackBlitz assets/components-examples are absent from both maintained closures. The retained root pkg-externals.bzl exists, but its moment locale entries are archival Bazel externals, outside the active pinned ng-packagr pack-library path; keep them unchanged. Do not adopt this demo/provider/tool graph refresh. No execution, installer, vulnerability or arbitrary optional-adapter qualification is claimed."
-      }
+        "decision": "The full upstream patch changes 21 paths belonging to the Angular Material documentation site, Datepicker demonstrations and their asset, build and dependency tooling. It switches example providers and dates from Moment to Luxon, adjusts locales and format tokens, and rewrites the examples that select a month or year for immutable DateTime values. Main owns the legacy Datepicker theme and compatibility styles and directs consumers to the installed Angular Material Datepicker. The main library package has neither adapter as a dependency, a provider or a Datepicker entry point, and the packaged source does not contain the upstream example application. Adopting the documentation changes would introduce an example stack and adapter choice outside the legacy package contract. Keep the upstream examples out of the main release.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/README.md",
+            "sha256": "958b7937f3e09a200a708903e816b6229f89b749e924caba53d2685cb3593aa6",
+            "bytes": 1645
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/date-locale.ts",
+            "sha256": "82e40a57157919c44fe1bdc46bbe45758565a8c889fd256c87079ec70d99d837",
+            "bytes": 492
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-theme.scss",
+            "sha256": "eb040074a9659058b64e4594018400e855a546d0d94ef040fff6e9e8fc77b948",
+            "bytes": 5472
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/datepicker/_datepicker-legacy-compat.scss",
+            "sha256": "a2a43eb85c21c0f592aa7d770a89d0d68227d90b0616e5fff587825c8ec70acc",
+            "bytes": 1871
+          }
+        ]
+      },
+      "source_conclusion_only": true,
+      "diff_sha256": "73cf54cb79c21e11c73d081febbbef2ad1481034de2b961abe602df87122ed4c"
     },
     {
       "sha": "dfbdec0bf7702913b4ef42c9d721a7dc0521552f",
@@ -90680,7 +90723,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "docs(material/dialog): use standalone imports in docs (#28110)",
       "final_disposition": "do-not-adopt",
-      "reason": "The upstream modern examples and their harness use direct standalone dialog directives. The maintained legacy directives remain NgModule declarations, and the legacy dialog module still provides the service and scroll strategy. Its historical harness exercises the module and alias providers. Keep the module-based legacy contract and preserve the caller templates and styles.",
+      "reason": "The 13 paths switch modern documentation, dev-app and kitchen-sink consumers to direct standalone dialog directives and update the modern harness capability check. Main continues to declare, export and provide the legacy dialog through its NgModule. The retained harness creates that module with its aliases. The only later delta in its reviewed directive file adds an aria-disabled click guard to the close-button directive, with the module and title contract intact. Keep the existing NgModule-based examples and fixture contract.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/components-examples/material/dialog/dialog-animations/dialog-animations-example.ts",
@@ -90697,7 +90740,7 @@
         "src/material/dialog/testing/dialog-harness.spec.ts",
         "src/universal-app/kitchen-sink/kitchen-sink.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-component-examples-and-stepper-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json",
       "batch_id": "needs-triage-companion-docs-examples-spec-2026-10-01",
       "recorded_at_utc": "2026-11-23T14:56:31Z",
       "g11_claim": "not-passed",
@@ -90709,7 +90752,7 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream modern examples and their harness use direct standalone dialog directives. The maintained legacy directives remain NgModule declarations, and the legacy dialog module still provides the service and scroll strategy. Its historical harness exercises the module and alias providers. Keep the module-based legacy contract and preserve the caller templates and styles.",
+        "decision": "The 13 paths switch modern documentation, dev-app and kitchen-sink consumers to direct standalone dialog directives and update the modern harness capability check. Main continues to declare, export and provide the legacy dialog through its NgModule. The retained harness creates that module with its aliases. The only later delta in its reviewed directive file adds an aria-disabled click guard to the close-button directive, with the module and title contract intact. Keep the existing NgModule-based examples and fixture contract.",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_evidence_scope": "current",
@@ -90731,8 +90774,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-harness.spec.ts",
@@ -90770,6 +90813,14 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-487c4537847c68638811063adff7c59d8a5d6f7a.json",
           "review_depth": null
+        },
+        {
+          "source_parent": "04c844617309c66f4b2447e5ceb3ecc1e3d71a4e",
+          "source_entry_sha256": "9cff4d20b9d185e1ed6f4864a4a33e9ab097f1a4b4e86b453ece49ae872e27dc",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-component-examples-and-stepper-source-v1.json",
+          "review_depth": "individual-compatibility"
         }
       ]
     },
@@ -90877,7 +90928,7 @@
       "bucket": "test-only-batch-candidate",
       "subject": "docs(material/dialog): use h2 for dialog title (#28519)",
       "final_disposition": "do-not-adopt",
-      "reason": "The modern examples promote h2 in the dialog title and align their test queries with that tag. The maintained legacy title directive matches its attribute and owns the historical title class. The historical focus test uses its class with tabindex and retains an h1 fixture. Keep that fixture and allow consumers to choose their heading semantics without changing their markup or styles.",
+      "reason": "The seven upstream paths use h2 in example headings and align the modern CDK and Material fixture queries. The legacy title directive uses the mat-dialog-title attribute and class and registers its generated ID with the dialog title queue regardless of heading level. The legacy autofocus fixture still verifies the title class with tabindex on its historical h1. Later legacy source changes add a close-button click guard and extend the matching close-button test while leaving heading selectors, focus targets and ARIA title registration intact. Keep consumer control of heading levels and retain the historical fixture.",
       "read_note_disposition": "individual-source-judgment-only",
       "files": [
         "src/cdk/dialog/dialog.spec.ts",
@@ -90888,7 +90939,7 @@
         "src/dev-app/slider/slider-demo.ts",
         "src/material/dialog/dialog.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-component-examples-and-stepper-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json",
       "batch_id": "needs-triage-companion-docs-examples-spec-2026-10-01",
       "recorded_at_utc": "2026-11-23T14:56:31Z",
       "g11_claim": "not-passed",
@@ -90905,7 +90956,7 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The modern examples promote h2 in the dialog title and align their test queries with that tag. The maintained legacy title directive matches its attribute and owns the historical title class. The historical focus test uses its class with tabindex and retains an h1 fixture. Keep that fixture and allow consumers to choose their heading semantics without changing their markup or styles.",
+        "decision": "The seven upstream paths use h2 in example headings and align the modern CDK and Material fixture queries. The legacy title directive uses the mat-dialog-title attribute and class and registers its generated ID with the dialog title queue regardless of heading level. The legacy autofocus fixture still verifies the title class with tabindex on its historical h1. Later legacy source changes add a close-button click guard and extend the matching close-button test while leaving heading selectors, focus targets and ARIA title registration intact. Keep consumer control of heading levels and retain the historical fixture.",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_evidence_scope": "current",
@@ -90922,8 +90973,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-content-directives.ts",
-            "sha256": "07b539ec15bdf207e3db563651f2c0e4875bb63f44f90963c304ca0dcc6eac2a",
-            "bytes": 6651
+            "sha256": "c04d65e32ec9bc90c92d6208458617b0d9ce215bd915cbbcbf0aac28fe7cb26d",
+            "bytes": 6845
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
@@ -90932,8 +90983,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/testing/dialog-harness-base.ts",
@@ -90956,6 +91007,14 @@
           "final_disposition": "do-not-adopt",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-historical-consumer-wrapper-14d5de1f2f4d262df9c7afd1e1a1677f7886ec85.json",
           "review_depth": null
+        },
+        {
+          "source_parent": "04c844617309c66f4b2447e5ceb3ecc1e3d71a4e",
+          "source_entry_sha256": "2c9e6a23b844dedd09bf77e313a561fbd57e6627f34f0a00d502ce5cfe8c531e",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-component-examples-and-stepper-source-v1.json",
+          "review_depth": "individual-compatibility"
         }
       ]
     },
