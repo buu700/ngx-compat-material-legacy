@@ -16171,9 +16171,9 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/select): switch away from animations module",
       "final_disposition": "do-not-adopt",
-      "reason": "The native MDC Select patch adds native enter and exit keyframes and moves overlay removal to its animation-flow handler. The owned legacy Select already manages its own CSS animations with a scoped exit listener, cancellation and overlay detach fallback. Preserve the historical options, panel layout, and owned open and close behavior.",
+      "reason": "The upstream modern Select installs native enter and exit keyframes and gives its animation handler the job of removing an overlay. Main already owns the legacy panel animation, scoped listener, cancellation and detach fallback. The current exit holds modal ownership during interruption and clears it on final removal. Preserve that legacy lifecycle, panel layout and option contract.",
       "read_note_disposition": "individual source and package review",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/a44b34794b129ba127206f7cf74c7c0a8a54be88.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json",
       "source_check": "Owned select already uses mat-legacy-select-enter and mat-legacy-select-exit and listens for animationend (legacy-select/select",
       "files": [
         "src/material/select/select-animations.ts",
@@ -16209,8 +16209,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
@@ -16224,8 +16224,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The native MDC Select patch adds native enter and exit keyframes and moves overlay removal to its animation-flow handler. The owned legacy Select already manages its own CSS animations with a scoped exit listener, cancellation and overlay detach fallback. Preserve the historical options, panel layout, and owned open and close behavior."
-      }
+        "decision": "The upstream modern Select installs native enter and exit keyframes and gives its animation handler the job of removing an overlay. Main already owns the legacy panel animation, scoped listener, cancellation and detach fallback. The current exit holds modal ownership during interruption and clears it on final removal. Preserve that legacy lifecycle, panel layout and option contract."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "3987b40b32a9115228d347ea6227aefc522c83bb",
+          "source_entry_sha256": "ce16d405651fb6001f72ce9774747646525f380528760fdac3add30df974baeb",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/a44b34794b129ba127206f7cf74c7c0a8a54be88.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "eb8e998c6967a29a09531771f908c7fc3fcffaae",
@@ -168581,13 +168591,13 @@
         "src/material/dialog/dialog.spec.ts"
       ],
       "diff_sha256": "382c4f8ab35d00d0131ba6717b1d4a1004d174e649d45224cfc28adba1306cc2",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-dialog-32211-hot-stream-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json",
       "batch_id": "closeout-dialog-32211-hot-stream-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "individual-historical-contract",
-      "reason": "Retain the Material 16 hot Subject streams: do not adopt either upstream ReplaySubject conversion, which changes late afterOpened and beforeClosed subscribers. The initial disabled-animation OnPush AsyncPipe symptom is addressed in the specific packed 22.1.7 Chromium observations through the owned queued-opening path; this is not a claim of replay equivalence or complete dialog lifecycle qualification. Preserve the original ledger reason as historical provenance.",
+      "reason": "The upstream change converts the open and close notifications to replaying subjects. The legacy ref keeps the Material 16 hot subjects. Its disabled-animation open queues completion so an immediate subscriber can observe it. The later container change selects an effective focus-trap factory for inert targets. Keep the queued opening and legacy notification behavior for current and late subscribers.",
       "individual_proof": {
         "proof_kind": "individual-source-scope",
         "source_conclusion_only": true,
@@ -168606,8 +168616,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
-            "sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
-            "bytes": 21797
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
           },
           {
             "path": "reference/material-16.2.14/dialog-focus-sources/material-dialog-ref.ts",
@@ -168760,7 +168770,7 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "Retain the Material 16 hot Subject streams: do not adopt either upstream ReplaySubject conversion, which changes late afterOpened and beforeClosed subscribers. The initial disabled-animation OnPush AsyncPipe symptom is addressed in the specific packed 22.1.7 Chromium observations through the owned queued-opening path; this is not a claim of replay equivalence or complete dialog lifecycle qualification. Preserve the original ledger reason as historical provenance."
+        "decision": "The upstream change converts the open and close notifications to replaying subjects. The legacy ref keeps the Material 16 hot subjects. Its disabled-animation open queues completion so an immediate subscriber can observe it. The later container change selects an effective focus-trap factory for inert targets. Keep the queued opening and legacy notification behavior for current and late subscribers."
       },
       "prior_dispositions": [
         {
@@ -168779,6 +168789,14 @@
           "final_disposition": "adapt",
           "read_note_disposition": "owned-retained",
           "reason": "Upstream MatDialogRef switches _afterOpened and _beforeClosed from Subject to ReplaySubject(1) so a subscriber that arrives after the disabled-animation open still receives the event. legacy-dialog/dialog-ref.ts had the same Subject fields and the same _animationStateChanged subscription. Those two fields are now ReplaySubject(1). dialog.spec.ts still expects afterOpened to emit when the open animation completes."
+        },
+        {
+          "source_parent": "3987b40b32a9115228d347ea6227aefc522c83bb",
+          "source_entry_sha256": "d3a53b2ddcb359ac03e4c2a71b4e94b7be67484ec3d7a8728dc055f34a2356d6",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/closeout-dialog-32211-hot-stream-v1.json",
+          "review_depth": "individual-semantic"
         }
       ]
     },
@@ -184715,13 +184733,13 @@
         "src/material/dialog/dialog.ts"
       ],
       "diff_sha256": "0bf0eabfca659a925c564cc7b6e06000cd7991ccbb01ecd0f497db122764e9da",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-services-and-peer-metadata-source-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-11-23T15:40:48Z",
       "g11_claim": "not-passed",
       "final_disposition": "do-not-adopt",
       "read_note_disposition": "inherited",
-      "reason": "The upstream Dialog service switches its root Injectable metadata to Service and explicitly opts its module-bound test injectable out of auto-provision. The legacy Dialog remains explicitly provided by MatLegacyDialogModule, has its own container type, and keeps its module-bound fixture and scroll strategy. Preserve those provider boundaries.",
+      "reason": "The upstream Dialog adopts Service metadata and opts a module-bound test injectable out of auto-provision. The owned legacy service still uses Injectable with an explicit module provider, owned container and scroll strategy. The module-bound fixture still passes the injector returned by createNgModule. The later close-button test covers a separate ARIA behavior. Keep the legacy provider and injector boundaries.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
@@ -184739,7 +184757,7 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The upstream Dialog service switches its root Injectable metadata to Service and explicitly opts its module-bound test injectable out of auto-provision. The legacy Dialog remains explicitly provided by MatLegacyDialogModule, has its own container type, and keeps its module-bound fixture and scroll strategy. Preserve those provider boundaries.",
+        "decision": "The upstream Dialog adopts Service metadata and opts a module-bound test injectable out of auto-provision. The owned legacy service still uses Injectable with an explicit module provider, owned container and scroll strategy. The module-bound fixture still passes the injector returned by createNgModule. The later close-button test covers a separate ARIA behavior. Keep the legacy provider and injector boundaries.",
         "source_conclusion_only": true,
         "execution_claim": "not-claimed",
         "source_evidence_scope": "current",
@@ -184756,8 +184774,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
-            "sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
-            "bytes": 100431
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
           },
           {
             "path": "compatibility/f10/disposition-ledger/evidence/mechanical/d870135dce6152376321eec7652a09e72f8923ba.json",
@@ -184778,6 +184796,14 @@
           "final_disposition": "inherited",
           "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d870135dce6152376321eec7652a09e72f8923ba.json",
           "source_entry_sha256": "fb7d6b95222c86a11664d9ea05bbaee93f48ab3be7e967ca7873566c3463ad63"
+        },
+        {
+          "source_parent": "3987b40b32a9115228d347ea6227aefc522c83bb",
+          "source_entry_sha256": "df09947f04a2cd1c49e3193ab5068bac2419b121eb61947ebb19120e8209ffb5",
+          "source_line": "main",
+          "final_disposition": "do-not-adopt",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-services-and-peer-metadata-source-v1.json",
+          "review_depth": "individual-compatibility"
         }
       ]
     },
@@ -187305,13 +187331,13 @@
         "src/cdk/overlay/overlay.ts"
       ],
       "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
       "final_disposition": "not-applicable",
       "read_note_disposition": "individual source and package review",
-      "reason": "The three upstream files add guidance for the existing CDK popover configuration, decorate the existing usePopover member with a doc comment, and remove the corresponding undocumented marker in the golden. There is no source change to the runtime overlay defaults, location strategy or directive inputs. The authored callers delegate to CDK and need no implementation change for the documentation patch.",
+      "reason": "The upstream documentation and API comment describe the existing CDK popover default, fallback and configurable placement. The authored legacy consumers still delegate those mechanics to CDK. Current legacy Select owns logical close, final detach and modal ARIA ownership over that overlay. The README separately covers Sort and observable Table behavior. Retain the current runtime calls and use the packed Overlay checks for actual rendered placement.",
       "individual_proof": {
         "proof_kind": "individual-source-scope",
         "source_conclusion_only": true,
@@ -187319,8 +187345,8 @@
         "source_evidence": [
           {
             "path": "README.md",
-            "sha256": "768e9211450681ba5fd7a93ae9c4eb610960670e6d2bc3b2d5a2fb987637d55c",
-            "bytes": 7527
+            "sha256": "6033fd07a074312eb51471d75a5bb6d1c1649db17964fcbb26a083d5ad127cdd",
+            "bytes": 8855
           },
           {
             "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
@@ -187329,8 +187355,8 @@
           },
           {
             "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
-            "sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
-            "bytes": 47471
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
           },
           {
             "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
@@ -187344,8 +187370,18 @@
         "affected_branches": [
           "main"
         ],
-        "decision": "The three upstream files add guidance for the existing CDK popover configuration, decorate the existing usePopover member with a doc comment, and remove the corresponding undocumented marker in the golden. There is no source change to the runtime overlay defaults, location strategy or directive inputs. The authored callers delegate to CDK and need no implementation change for the documentation patch."
-      }
+        "decision": "The upstream documentation and API comment describe the existing CDK popover default, fallback and configurable placement. The authored legacy consumers still delegate those mechanics to CDK. Current legacy Select owns logical close, final detach and modal ARIA ownership over that overlay. The README separately covers Sort and observable Table behavior. Retain the current runtime calls and use the packed Overlay checks for actual rendered placement."
+      },
+      "prior_dispositions": [
+        {
+          "source_parent": "3987b40b32a9115228d347ea6227aefc522c83bb",
+          "source_entry_sha256": "4f220896b78d4e6aeafc6bb93722c70d0a01ff7f91940dae0ba4381d45ceb283",
+          "source_line": "main",
+          "final_disposition": "not-applicable",
+          "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json",
+          "review_depth": "individual-compatibility"
+        }
+      ]
     },
     {
       "sha": "9184787277cccc1da93026bfc549d2c7b073c99c",

@@ -1,0 +1,664 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current Dialog Select and Overlay source scope decisions",
+  "status": "reviewed",
+  "source_checkpoint": "3987b40b32a9115228d347ea6227aefc522c83bb",
+  "review_count": 4,
+  "reviews": [
+    {
+      "sha": "a44b34794b129ba127206f7cf74c7c0a8a54be88",
+      "subject": "fix(material/select): switch away from animations module",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream modern Select installs native enter and exit keyframes and gives its animation handler the job of removing an overlay. Main already owns the legacy panel animation, scoped listener, cancellation and detach fallback. The current exit holds modal ownership during interruption and clears it on final removal. Preserve that legacy lifecycle, panel layout and option contract.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "03c9878ff1b5cbcb1f0cb91f114d5bf9f6e3dc91533a3232730139b92330a8c1",
+      "diff": "diff --git a/src/material/select/select-animations.ts b/src/material/select/select-animations.ts\nindex a2837ef3a716ec9d420665e1d6263cdcb47197b8..f66b260d6ef6fe5abe463180e6feb13bd9e62f8a 100644\n--- a/src/material/select/select-animations.ts\n+++ b/src/material/select/select-animations.ts\n@@ -23,6 +23,8 @@ import {\n  *\n  * The values below match the implementation of the AngularJS Material mat-select animation.\n  * @docs-private\n+ * @deprecated No longer used, will be removed.\n+ * @breaking-change 21.0.0\n  */\n export const matSelectAnimations: {\n   /**\ndiff --git a/src/material/select/select.html b/src/material/select/select.html\nindex 44d4f11e40670b1faf5a094c4d3e472737e6e045..748c459c526dfaf04f710cbce9e9c0f4a809a6f9 100644\n--- a/src/material/select/select.html\n+++ b/src/material/select/select.html\n@@ -33,27 +33,26 @@\n   cdkConnectedOverlayLockPosition\n   cdkConnectedOverlayHasBackdrop\n   cdkConnectedOverlayBackdropClass=\"cdk-overlay-transparent-backdrop\"\n+  [cdkConnectedOverlayDisableClose]=\"true\"\n   [cdkConnectedOverlayPanelClass]=\"_overlayPanelClass\"\n   [cdkConnectedOverlayScrollStrategy]=\"_scrollStrategy\"\n   [cdkConnectedOverlayOrigin]=\"_preferredOverlayOrigin || fallbackOverlayOrigin\"\n-  [cdkConnectedOverlayOpen]=\"panelOpen\"\n   [cdkConnectedOverlayPositions]=\"_positions\"\n   [cdkConnectedOverlayWidth]=\"_overlayWidth\"\n   (backdropClick)=\"close()\"\n-  (attach)=\"_onAttached()\"\n-  (detach)=\"close()\">\n+  (detach)=\"openedChange.emit(false)\">\n   <div\n     #panel\n     role=\"listbox\"\n     tabindex=\"-1\"\n     class=\"mat-mdc-select-panel mdc-menu-surface mdc-menu-surface--open {{ _getPanelTheme() }}\"\n+    [class.mat-select-panel-animations-enabled]=\"!_animationsDisabled\"\n     [attr.id]=\"id + '-panel'\"\n     [attr.aria-multiselectable]=\"multiple\"\n     [attr.aria-label]=\"ariaLabel || null\"\n     [attr.aria-labelledby]=\"_getPanelAriaLabelledby()\"\n     [ngClass]=\"panelClass\"\n-    [@transformPanel]=\"'showing'\"\n-    (@transformPanel.done)=\"_panelDoneAnimatingStream.next($event.toState)\"\n+    (animationend)=\"_handleAnimationEndEvent($event)\"\n     (keydown)=\"_handleKeydown($event)\">\n     <ng-content></ng-content>\n   </div>\ndiff --git a/src/material/select/select.scss b/src/material/select/select.scss\nindex aeb1247b0f7761cba8be2299c504be3b021cd42f..7636c4b2e152e67a8e818063dd931c144a1c1b70 100644\n--- a/src/material/select/select.scss\n+++ b/src/material/select/select.scss\n@@ -13,6 +13,27 @@ $mat-select-placeholder-arrow-space: 2 *\n $leading-width: 12px !default;\n $scale: 0.75 !default;\n \n+@keyframes _mat-select-enter {\n+  from {\n+    opacity: 0;\n+    transform: scaleY(0.8);\n+  }\n+\n+  to {\n+    opacity: 1;\n+    transform: none;\n+  }\n+}\n+\n+@keyframes _mat-select-exit {\n+  from {\n+    opacity: 1;\n+  }\n+\n+  to {\n+    opacity: 0;\n+  }\n+}\n \n .mat-mdc-select {\n   display: inline-block;\n@@ -173,6 +194,14 @@ div.mat-mdc-select-panel {\n   }\n }\n \n+.mat-select-panel-animations-enabled {\n+  animation: _mat-select-enter 120ms cubic-bezier(0, 0, 0.2, 1);\n+\n+  &.mat-select-panel-exit {\n+    animation: _mat-select-exit 100ms linear;\n+  }\n+}\n+\n .mat-mdc-select-placeholder {\n   // Delay the transition until the label has animated about a third of the way through, in\n   // order to prevent the placeholder from overlapping for a split second.\ndiff --git a/src/material/select/select.ts b/src/material/select/select.ts\nindex e99ce6b7d40b96605ce35fa1ae023ea6be4c04d5..495413db9f92e5a419842abec48ee05731490028 100644\n--- a/src/material/select/select.ts\n+++ b/src/material/select/select.ts\n@@ -19,6 +19,7 @@ import {\n   A,\n   DOWN_ARROW,\n   ENTER,\n+  ESCAPE,\n   hasModifierKey,\n   LEFT_ARROW,\n   RIGHT_ARROW,\n@@ -58,6 +59,9 @@ import {\n   ViewChild,\n   ViewEncapsulation,\n   HostAttributeToken,\n+  ANIMATION_MODULE_TYPE,\n+  Renderer2,\n+  NgZone,\n } from '@angular/core';\n import {\n   AbstractControl,\n@@ -80,16 +84,7 @@ import {\n } from '@angular/material/core';\n import {MAT_FORM_FIELD, MatFormField, MatFormFieldControl} from '@angular/material/form-field';\n import {defer, merge, Observable, Subject} from 'rxjs';\n-import {\n-  distinctUntilChanged,\n-  filter,\n-  map,\n-  startWith,\n-  switchMap,\n-  take,\n-  takeUntil,\n-} from 'rxjs/operators';\n-import {matSelectAnimations} from './select-animations';\n+import {filter, map, startWith, switchMap, take, takeUntil} from 'rxjs/operators';\n import {\n   getMatSelectDynamicMultipleError,\n   getMatSelectNonArrayValueError,\n@@ -199,7 +194,6 @@ export class MatSelectChange {\n     '(focus)': '_onFocus()',\n     '(blur)': '_onBlur()',\n   },\n-  animations: [matSelectAnimations.transformPanel],\n   providers: [\n     {provide: MatFormFieldControl, useExisting: MatSelect},\n     {provide: MAT_OPTION_PARENT_COMPONENT, useExisting: MatSelect},\n@@ -221,11 +215,16 @@ export class MatSelect\n   readonly _elementRef = inject(ElementRef);\n   private _dir = inject(Directionality, {optional: true});\n   private _idGenerator = inject(_IdGenerator);\n+  private _renderer = inject(Renderer2);\n+  private _ngZone = inject(NgZone);\n   protected _parentFormField = inject<MatFormField>(MAT_FORM_FIELD, {optional: true});\n   ngControl = inject(NgControl, {self: true, optional: true})!;\n   private _liveAnnouncer = inject(LiveAnnouncer);\n   protected _defaultOptions = inject(MAT_SELECT_CONFIG, {optional: true});\n+  protected _animationsDisabled =\n+    inject(ANIMATION_MODULE_TYPE, {optional: true}) === 'NoopAnimations';\n   private _initialized = new Subject();\n+  private _cleanupDetach: (() => void) | undefined;\n \n   /** All of the defined select options. */\n   @ContentChildren(MatOption, {descendants: true}) options: QueryList<MatOption>;\n@@ -375,9 +374,6 @@ export class MatSelect\n   /** ID for the DOM node containing the select's value. */\n   _valueId = this._idGenerator.getId('mat-select-value-');\n \n-  /** Emits when the panel element is finished transforming in. */\n-  readonly _panelDoneAnimatingStream = new Subject<string>();\n-\n   /** Strategy that will be used to handle scrolling while the select panel is open. */\n   _scrollStrategy: ScrollStrategy;\n \n@@ -643,14 +639,6 @@ export class MatSelect\n   ngOnInit() {\n     this._selectionModel = new SelectionModel<MatOption>(this.multiple);\n     this.stateChanges.next();\n-\n-    // We need `distinctUntilChanged` here, because some browsers will\n-    // fire the animation end event twice for the same animation. See:\n-    // https://github.com/angular/angular/issues/24084\n-    this._panelDoneAnimatingStream\n-      .pipe(distinctUntilChanged(), takeUntil(this._destroy))\n-      .subscribe(() => this._panelDoneAnimating(this.panelOpen));\n-\n     this._viewportRuler\n       .change()\n       .pipe(takeUntil(this._destroy))\n@@ -727,6 +715,7 @@ export class MatSelect\n   }\n \n   ngOnDestroy() {\n+    this._cleanupDetach?.();\n     this._keyManager?.destroy();\n     this._destroy.next();\n     this._destroy.complete();\n@@ -752,15 +741,27 @@ export class MatSelect\n       this._preferredOverlayOrigin = this._parentFormField.getConnectedOverlayOrigin();\n     }\n \n+    this._cleanupDetach?.();\n     this._overlayWidth = this._getOverlayWidth(this._preferredOverlayOrigin);\n     this._applyModalPanelOwnership();\n     this._panelOpen = true;\n+    this._overlayDir.positionChange.pipe(take(1)).subscribe(() => {\n+      this._changeDetectorRef.detectChanges();\n+      this._positioningSettled();\n+    });\n+    this._overlayDir.attachOverlay();\n     this._keyManager.withHorizontalOrientation(null);\n     this._highlightCorrectOption();\n     this._changeDetectorRef.markForCheck();\n \n     // Required for the MDC form field to pick up when the overlay has been opened.\n     this.stateChanges.next();\n+\n+    // This usually fires at the end of the animation,\n+    // but that won't happen if animations are disabled.\n+    if (this._animationsDisabled) {\n+      this.openedChange.emit(true);\n+    }\n   }\n \n   /**\n@@ -832,6 +833,7 @@ export class MatSelect\n   close(): void {\n     if (this._panelOpen) {\n       this._panelOpen = false;\n+      this._exitAndDetach();\n       this._keyManager.withHorizontalOrientation(this._isRtl() ? 'rtl' : 'ltr');\n       this._changeDetectorRef.markForCheck();\n       this._onTouched();\n@@ -840,6 +842,40 @@ export class MatSelect\n     }\n   }\n \n+  /** Triggers the exit animation and detaches the overlay at the end. */\n+  private _exitAndDetach() {\n+    if (this._animationsDisabled) {\n+      this._overlayDir.detachOverlay();\n+      return;\n+    }\n+\n+    this._ngZone.runOutsideAngular(() => {\n+      this._cleanupDetach?.();\n+      this._cleanupDetach = () => {\n+        cleanupEvent();\n+        clearTimeout(exitFallbackTimer);\n+        this._cleanupDetach = undefined;\n+      };\n+\n+      const panel: HTMLElement = this.panel.nativeElement;\n+      const cleanupEvent = this._renderer.listen(panel, 'animationend', (event: AnimationEvent) => {\n+        if (event.animationName === '_mat-select-exit') {\n+          this._cleanupDetach?.();\n+          this._overlayDir.detachOverlay();\n+        }\n+      });\n+\n+      // Since closing the overlay depends on the animation, we have a fallback in case the panel\n+      // doesn't animate. This can happen in some internal tests that do `* {animation: none}`.\n+      const exitFallbackTimer = setTimeout(() => {\n+        this._cleanupDetach?.();\n+        this._overlayDir.detachOverlay();\n+      }, 200);\n+\n+      panel.classList.add('mat-select-panel-exit');\n+    });\n+  }\n+\n   /**\n    * Sets the select's value. Part of the ControlValueAccessor interface\n    * required to integrate with Angular's core forms API.\n@@ -970,7 +1006,7 @@ export class MatSelect\n     const isArrowKey = keyCode === DOWN_ARROW || keyCode === UP_ARROW;\n     const isTyping = manager.isTyping();\n \n-    if (isArrowKey && event.altKey) {\n+    if ((isArrowKey && event.altKey) || (keyCode === ESCAPE && !hasModifierKey(event))) {\n       // Close the select on ALT + arrow key to match the native <select>\n       event.preventDefault();\n       this.close();\n@@ -1032,16 +1068,6 @@ export class MatSelect\n     }\n   }\n \n-  /**\n-   * Callback that is invoked when the overlay panel has been attached.\n-   */\n-  _onAttached(): void {\n-    this._overlayDir.positionChange.pipe(take(1)).subscribe(() => {\n-      this._changeDetectorRef.detectChanges();\n-      this._positioningSettled();\n-    });\n-  }\n-\n   /** Returns the theme to be used on the panel. */\n   _getPanelTheme(): string {\n     return this._parentFormField ? `mat-${this._parentFormField.color}` : '';\n@@ -1052,6 +1078,13 @@ export class MatSelect\n     return !this._selectionModel || this._selectionModel.isEmpty();\n   }\n \n+  /** Handles animation events from the panel. */\n+  protected _handleAnimationEndEvent(event: AnimationEvent) {\n+    if (event.target === this.panel.nativeElement && event.animationName === '_mat-select-enter') {\n+      this.openedChange.emit(true);\n+    }\n+  }\n+\n   private _initializeSelection(): void {\n     // Defer setting the value in order to avoid the \"Expression\n     // has changed after it was checked\" errors from Angular.\n@@ -1356,7 +1389,7 @@ export class MatSelect\n \n   /** Whether the panel is allowed to open. */\n   protected _canOpen(): boolean {\n-    return !this._panelOpen && !this.disabled && this.options?.length > 0;\n+    return !this._panelOpen && !this.disabled && this.options?.length > 0 && !!this._overlayDir;\n   }\n \n   /** Focuses the select element. */\n@@ -1400,11 +1433,6 @@ export class MatSelect\n     return value;\n   }\n \n-  /** Called when the overlay panel is done animating. */\n-  protected _panelDoneAnimating(isOpen: boolean) {\n-    this.openedChange.emit(isOpen);\n-  }\n-\n   /**\n    * Implemented as part of MatFormFieldControl.\n    * @docs-private\ndiff --git a/tools/public_api_guard/material/select.md b/tools/public_api_guard/material/select.md\nindex a39d47dbd3d6d26f18e066ff39a486ddda33866a..948bf2615ee33fc7747b8ffd4348089392b56a2b 100644\n--- a/tools/public_api_guard/material/select.md\n+++ b/tools/public_api_guard/material/select.md\n@@ -81,6 +81,8 @@ export { MatPrefix }\n // @public (undocumented)\n export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit, DoCheck, ControlValueAccessor, MatFormFieldControl<any> {\n     constructor(...args: unknown[]);\n+    // (undocumented)\n+    protected _animationsDisabled: boolean;\n     ariaLabel: string;\n     ariaLabelledby: string;\n     protected _canOpen(): boolean;\n@@ -112,6 +114,7 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     _getAriaActiveDescendant(): string | null;\n     _getPanelAriaLabelledby(): string | null;\n     _getPanelTheme(): string;\n+    protected _handleAnimationEndEvent(event: AnimationEvent): void;\n     _handleKeydown(event: KeyboardEvent): void;\n     get hideSingleSelectionIndicator(): boolean;\n     set hideSingleSelectionIndicator(value: boolean);\n@@ -151,7 +154,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     ngOnDestroy(): void;\n     // (undocumented)\n     ngOnInit(): void;\n-    _onAttached(): void;\n     _onBlur(): void;\n     _onChange: (value: any) => void;\n     onContainerClick(): void;\n@@ -172,8 +174,6 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     panelClass: string | string[] | Set<string> | {\n         [key: string]: any;\n     };\n-    protected _panelDoneAnimating(isOpen: boolean): void;\n-    readonly _panelDoneAnimatingStream: Subject<string>;\n     get panelOpen(): boolean;\n     panelWidth: string | number | null;\n     // (undocumented)\n@@ -217,7 +217,7 @@ export class MatSelect implements AfterContentInit, OnChanges, OnDestroy, OnInit\n     static ɵfac: i0.ɵɵFactoryDeclaration<MatSelect, never>;\n }\n \n-// @public\n+// @public @deprecated\n export const matSelectAnimations: {\n     readonly transformPanelWrap: AnimationTriggerMetadata;\n     readonly transformPanel: AnimationTriggerMetadata;\n",
+      "complete_original_paths": [
+        "src/material/select/select-animations.ts",
+        "src/material/select/select.html",
+        "src/material/select/select.scss",
+        "src/material/select/select.ts",
+        "tools/public_api_guard/material/select.md"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-legacy-motion-scope-v1/a44b34794b129ba127206f7cf74c7c0a8a54be88.json",
+        "sha256": "9e078459d52b33354237c7dcab4d21d5088f78df3ba8f12e49cc08570a63ecf8",
+        "bytes": 22664
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "reviewed_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+          "current_sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "current_bytes": 47440
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+          "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+          "bytes": 20032
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.html",
+          "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+          "bytes": 2843
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+          "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+          "bytes": 6064
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+          "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+          "bytes": 969
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.ts",
+            "sha256": "8fa3a142a8c70b69300896a96e56a031798ad27feb0d84db22f9fd5083408739",
+            "bytes": 20032
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.scss",
+            "sha256": "7f8269121e0d449b08966ea8fcb2544e0866243851317f429cea745caa96a45f",
+            "bytes": 6064
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/public-api.ts",
+            "sha256": "2aa2c6b377d8bcdb6fb635293e53fdf723a48c1dd107d8487c148ddd9a806889",
+            "bytes": 969
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "03c9878ff1b5cbcb1f0cb91f114d5bf9f6e3dc91533a3232730139b92330a8c1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream modern Select installs native enter and exit keyframes and gives its animation handler the job of removing an overlay. Main already owns the legacy panel animation, scoped listener, cancellation and detach fallback. The current exit holds modal ownership during interruption and clears it on final removal. Preserve that legacy lifecycle, panel layout and option contract."
+      }
+    },
+    {
+      "sha": "3362836779d5b87400bcdce513f0c3d016294014",
+      "subject": "fix(material/dialog): afterOpened emitting too early when animations are disabled (#32211)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-semantic",
+      "decision": "The upstream change converts the open and close notifications to replaying subjects. The legacy ref keeps the Material 16 hot subjects. Its disabled-animation open queues completion so an immediate subscriber can observe it. The later container change selects an effective focus-trap factory for inert targets. Keep the queued opening and legacy notification behavior for current and late subscribers.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "382c4f8ab35d00d0131ba6717b1d4a1004d174e649d45224cfc28adba1306cc2",
+      "patch_file": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/recorded.diff",
+      "complete_original_paths": [
+        "src/material/dialog/dialog-ref.ts",
+        "src/material/dialog/dialog.spec.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/closeout-dialog-32211-hot-stream-v1.json",
+        "sha256": "70d616d4f7cf007a102abf852d7af1aba6a1da9031da6b678a94887e8c4ddeea",
+        "bytes": 10294
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+          "reviewed_sha256": "1e48dbcc48eb84b84f7721802d9d2d52549b5efe3fb1662c2f5045fd7a7c3c8e",
+          "current_sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+          "current_bytes": 22147
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-ref.ts",
+          "sha256": "5807dd454c82b5b328166da9dbf1a165dc7c2743c6c15737571694e2fe475b3c",
+          "bytes": 9377
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+          "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+          "bytes": 10390
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+          "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+          "bytes": 22147
+        },
+        {
+          "path": "reference/material-16.2.14/dialog-focus-sources/material-dialog-ref.ts",
+          "sha256": "381c4255f6329e44e015949bf14da4cb2e51985b4ae9a5e5e25716ff6c5ea336",
+          "bytes": 8239
+        },
+        {
+          "path": "tests/dialog_ref_runtime_probe.mjs",
+          "sha256": "9858c337cc51af54b458e2895a15bd81e3a34ce5bac5a8cbdf7708fa6e80d022",
+          "bytes": 21614
+        },
+        {
+          "path": "tests/dialog_caller_owned_contract_subject.mjs",
+          "sha256": "8fa3b55b2fa4f5879f1127382e38e534c075ff9cdff4adac456635a92888badb",
+          "bytes": 21129
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/REVIEW.md",
+          "sha256": "2625165aa8dd648dfbba5acc19108f905865079ee56deb08ffd513725e1c2de3",
+          "bytes": 5836
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/closure.json",
+          "sha256": "9614e45f3b7331cec36b52e62aa72bfb54f170dd44a4b42501dfd38ff0b33c57",
+          "bytes": 3701
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/full-index.diff",
+          "sha256": "67a365925bbd839ce7ff46bde6039c42d09fa3452154adbb649b5317e95badc5",
+          "bytes": 3234
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/mapping-receipt.json",
+          "sha256": "3f9a45471dffc02af9b71115320673d8933709665f392d51048bc1c67a310bb7",
+          "bytes": 8223
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/microtask-native.mjs",
+          "sha256": "22d2b616c0261a5be44bdcc6ea43ad5208175ab8b947d345afe023c437d81fd5",
+          "bytes": 24192
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/microtask-normal-zoneful.json",
+          "sha256": "e4efb81db5347fd6b3dbd6bb766b964d47f975f8980ad2fa3de938f977b38439",
+          "bytes": 3280
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/microtask-normal-zoneless.json",
+          "sha256": "ec7de92c53081348234fc80d44752003f1fd94f7c58996c719925277abd244d3",
+          "bytes": 3290
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/mutant-before-normal-zoneful.json",
+          "sha256": "5abb2cfe410e6c2a7b49a61db9584ce4c4ed05f064836027d25336169b2b2769",
+          "bytes": 3284
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/mutant-open-normal-zoneful.json",
+          "sha256": "f6d58b16b30f3415bb5381e437e822a6d51cc6bc0512cab914bd1b832a119af9",
+          "bytes": 3304
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-delayed-zoneful.json",
+          "sha256": "1064040b6e210cc072dbcd92ac72792e3bab9c6751b6d828926d718791570352",
+          "bytes": 3256
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-delayed-zoneless.json",
+          "sha256": "99ae9265a4efc79aa808c108e6cf1ab0f7b67e3fb6061e5a283e8c398f3be093",
+          "bytes": 3253
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-normal-zoneful.json",
+          "sha256": "ee339ea89acea2ff94a102f225913a819e4c06ea9b323015ec2f75c8a6c0a724",
+          "bytes": 3257
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-normal-zoneless.json",
+          "sha256": "b192fdbbd5ce572c1558424b2a766dca2ddfd2a4d9bc0855b509fd0f262dbcf0",
+          "bytes": 3242
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/onpush-mutant.mjs",
+          "sha256": "1125a674629e4e5344a635a020fbcef306fc1a1c8ff5b867fb8e536b31a55c4a",
+          "bytes": 24689
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/onpush-native.mjs",
+          "sha256": "e1937b773fcacc92b2d4dc33eceb9039acb3bf365ae9b3a1e99e5698a7d96e75",
+          "bytes": 23972
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/prior-assessment.md",
+          "sha256": "3f2d96255d49d34e723c7aeed9535fd0e971a2c1cbb642077e2b11fa3f9844eb",
+          "bytes": 3898
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/prior-open-replay-mutant.json",
+          "sha256": "f076fcb21f4be7cc2c5c81a4cfb9e752401c5fbaca3ec88b8f5dd8537bd5ccd8",
+          "bytes": 12200
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/prior-ref-baseline.json",
+          "sha256": "53ce28b578b96d51e9afd5899e39153307e080012e49873bb5e757cd5ac453ce",
+          "bytes": 12031
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/producers.json",
+          "sha256": "21d6e20592c2bdbd519b754d4cf0af38949f32d8bc627ae612f928c6d2aaa1c2",
+          "bytes": 3050
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/recorded.diff",
+          "sha256": "382c4f8ab35d00d0131ba6717b1d4a1004d174e649d45224cfc28adba1306cc2",
+          "bytes": 2000
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/tagged-dialog-ref.ts",
+          "sha256": "381c4255f6329e44e015949bf14da4cb2e51985b4ae9a5e5e25716ff6c5ea336",
+          "bytes": 8239
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/tagged-legacy-dialog-ref.ts",
+          "sha256": "fd0d9c49c183b452420d52b1cfc73ce66ace01e98641fc0fdc28b15554a62403",
+          "bytes": 603
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/v7-image-controls.json",
+          "sha256": "ff6eccef801ba968175687132cb3200485b99962979edd30cacf4d828035a737",
+          "bytes": 2831
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/v7-image-controls.py",
+          "sha256": "d6d0ae5d16f18c6fa2b6ac20303c512a43ba5784a02ff362de91b711718ada45",
+          "bytes": 3190
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/v7-member-diff.json",
+          "sha256": "1e154f094a120b2f969d6096275c0bc5662ce2d52da6bab383b7e8eae0adc361",
+          "bytes": 3825
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/verify-results.py",
+          "sha256": "476e8a69c4df312b9a7dc1c2dd83d8d4f662ab6865a7722e14c42466a8302dfb",
+          "bytes": 2394
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-ref.ts",
+            "sha256": "5807dd454c82b5b328166da9dbf1a165dc7c2743c6c15737571694e2fe475b3c",
+            "bytes": 9377
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-container-base.ts",
+            "sha256": "9108cc71d86cbcf207886d99259dbc4ac8c7766d02305d19641da3f52a9f4bd8",
+            "bytes": 22147
+          },
+          {
+            "path": "reference/material-16.2.14/dialog-focus-sources/material-dialog-ref.ts",
+            "sha256": "381c4255f6329e44e015949bf14da4cb2e51985b4ae9a5e5e25716ff6c5ea336",
+            "bytes": 8239
+          },
+          {
+            "path": "tests/dialog_ref_runtime_probe.mjs",
+            "sha256": "9858c337cc51af54b458e2895a15bd81e3a34ce5bac5a8cbdf7708fa6e80d022",
+            "bytes": 21614
+          },
+          {
+            "path": "tests/dialog_caller_owned_contract_subject.mjs",
+            "sha256": "8fa3b55b2fa4f5879f1127382e38e534c075ff9cdff4adac456635a92888badb",
+            "bytes": 21129
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/REVIEW.md",
+            "sha256": "2625165aa8dd648dfbba5acc19108f905865079ee56deb08ffd513725e1c2de3",
+            "bytes": 5836
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/closure.json",
+            "sha256": "9614e45f3b7331cec36b52e62aa72bfb54f170dd44a4b42501dfd38ff0b33c57",
+            "bytes": 3701
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/full-index.diff",
+            "sha256": "67a365925bbd839ce7ff46bde6039c42d09fa3452154adbb649b5317e95badc5",
+            "bytes": 3234
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/mapping-receipt.json",
+            "sha256": "3f9a45471dffc02af9b71115320673d8933709665f392d51048bc1c67a310bb7",
+            "bytes": 8223
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/microtask-native.mjs",
+            "sha256": "22d2b616c0261a5be44bdcc6ea43ad5208175ab8b947d345afe023c437d81fd5",
+            "bytes": 24192
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/microtask-normal-zoneful.json",
+            "sha256": "e4efb81db5347fd6b3dbd6bb766b964d47f975f8980ad2fa3de938f977b38439",
+            "bytes": 3280
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/microtask-normal-zoneless.json",
+            "sha256": "ec7de92c53081348234fc80d44752003f1fd94f7c58996c719925277abd244d3",
+            "bytes": 3290
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/mutant-before-normal-zoneful.json",
+            "sha256": "5abb2cfe410e6c2a7b49a61db9584ce4c4ed05f064836027d25336169b2b2769",
+            "bytes": 3284
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/mutant-open-normal-zoneful.json",
+            "sha256": "f6d58b16b30f3415bb5381e437e822a6d51cc6bc0512cab914bd1b832a119af9",
+            "bytes": 3304
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-delayed-zoneful.json",
+            "sha256": "1064040b6e210cc072dbcd92ac72792e3bab9c6751b6d828926d718791570352",
+            "bytes": 3256
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-delayed-zoneless.json",
+            "sha256": "99ae9265a4efc79aa808c108e6cf1ab0f7b67e3fb6061e5a283e8c398f3be093",
+            "bytes": 3253
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-normal-zoneful.json",
+            "sha256": "ee339ea89acea2ff94a102f225913a819e4c06ea9b323015ec2f75c8a6c0a724",
+            "bytes": 3257
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/native-normal-zoneless.json",
+            "sha256": "b192fdbbd5ce572c1558424b2a766dca2ddfd2a4d9bc0855b509fd0f262dbcf0",
+            "bytes": 3242
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/onpush-mutant.mjs",
+            "sha256": "1125a674629e4e5344a635a020fbcef306fc1a1c8ff5b867fb8e536b31a55c4a",
+            "bytes": 24689
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/onpush-native.mjs",
+            "sha256": "e1937b773fcacc92b2d4dc33eceb9039acb3bf365ae9b3a1e99e5698a7d96e75",
+            "bytes": 23972
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/prior-assessment.md",
+            "sha256": "3f2d96255d49d34e723c7aeed9535fd0e971a2c1cbb642077e2b11fa3f9844eb",
+            "bytes": 3898
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/prior-open-replay-mutant.json",
+            "sha256": "f076fcb21f4be7cc2c5c81a4cfb9e752401c5fbaca3ec88b8f5dd8537bd5ccd8",
+            "bytes": 12200
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/prior-ref-baseline.json",
+            "sha256": "53ce28b578b96d51e9afd5899e39153307e080012e49873bb5e757cd5ac453ce",
+            "bytes": 12031
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/producers.json",
+            "sha256": "21d6e20592c2bdbd519b754d4cf0af38949f32d8bc627ae612f928c6d2aaa1c2",
+            "bytes": 3050
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/recorded.diff",
+            "sha256": "382c4f8ab35d00d0131ba6717b1d4a1004d174e649d45224cfc28adba1306cc2",
+            "bytes": 2000
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/tagged-dialog-ref.ts",
+            "sha256": "381c4255f6329e44e015949bf14da4cb2e51985b4ae9a5e5e25716ff6c5ea336",
+            "bytes": 8239
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/tagged-legacy-dialog-ref.ts",
+            "sha256": "fd0d9c49c183b452420d52b1cfc73ce66ace01e98641fc0fdc28b15554a62403",
+            "bytes": 603
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/v7-image-controls.json",
+            "sha256": "ff6eccef801ba968175687132cb3200485b99962979edd30cacf4d828035a737",
+            "bytes": 2831
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/v7-image-controls.py",
+            "sha256": "d6d0ae5d16f18c6fa2b6ac20303c512a43ba5784a02ff362de91b711718ada45",
+            "bytes": 3190
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/v7-member-diff.json",
+            "sha256": "1e154f094a120b2f969d6096275c0bc5662ce2d52da6bab383b7e8eae0adc361",
+            "bytes": 3825
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/dialog-32211-historical-v1/verify-results.py",
+            "sha256": "476e8a69c4df312b9a7dc1c2dd83d8d4f662ab6865a7722e14c42466a8302dfb",
+            "bytes": 2394
+          }
+        ],
+        "diff_sha256": "382c4f8ab35d00d0131ba6717b1d4a1004d174e649d45224cfc28adba1306cc2",
+        "review_depth": "individual-semantic",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream change converts the open and close notifications to replaying subjects. The legacy ref keeps the Material 16 hot subjects. Its disabled-animation open queues completion so an immediate subscriber can observe it. The later container change selects an effective focus-trap factory for inert targets. Keep the queued opening and legacy notification behavior for current and late subscribers."
+      }
+    },
+    {
+      "sha": "d870135dce6152376321eec7652a09e72f8923ba",
+      "subject": "refactor(material/dialog): switch to service decorator",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream Dialog adopts Service metadata and opts a module-bound test injectable out of auto-provision. The owned legacy service still uses Injectable with an explicit module provider, owned container and scroll strategy. The module-bound fixture still passes the injector returned by createNgModule. The later close-button test covers a separate ARIA behavior. Keep the legacy provider and injector boundaries.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "0bf0eabfca659a925c564cc7b6e06000cd7991ccbb01ecd0f497db122764e9da",
+      "diff": "diff --git a/src/material/dialog/dialog.spec.ts b/src/material/dialog/dialog.spec.ts\nindex 2279305fcf8e68361ca1e79b692bd54b5aa13e58..aaeeecf4ff2d34a603568c7653b7f72ffd6362d2 100644\n--- a/src/material/dialog/dialog.spec.ts\n+++ b/src/material/dialog/dialog.spec.ts\n@@ -18,7 +18,7 @@ import {\n   Component,\n   createNgModule,\n   Directive,\n-  Injectable,\n+  Service,\n   Injector,\n   Input,\n   NgModule,\n@@ -2478,7 +2478,7 @@ class ModuleBoundDialogParentComponent {\n   }\n }\n \n-@Injectable()\n+@Service({autoProvided: false})\n class ModuleBoundDialogService {\n   name = 'Pasta';\n }\ndiff --git a/src/material/dialog/dialog.ts b/src/material/dialog/dialog.ts\nindex 9cea4c095a0d7c1e1d7d453105745f88a285c7f6..3e14184ebb3fed848dfe503b800296dd8de9c4ef 100644\n--- a/src/material/dialog/dialog.ts\n+++ b/src/material/dialog/dialog.ts\n@@ -14,7 +14,7 @@ import {\n } from '@angular/cdk/overlay';\n import {\n   ComponentRef,\n-  Injectable,\n+  Service,\n   InjectionToken,\n   Injector,\n   OnDestroy,\n@@ -54,7 +54,7 @@ export const MAT_DIALOG_SCROLL_STRATEGY = new InjectionToken<() => ScrollStrateg\n /**\n  * Service to open Material Design modal dialogs.\n  */\n-@Injectable({providedIn: 'root'})\n+@Service()\n export class MatDialog implements OnDestroy {\n   private _defaultOptions = inject<MatDialogConfig>(MAT_DIALOG_DEFAULT_OPTIONS, {optional: true});\n   private _scrollStrategy = inject(MAT_DIALOG_SCROLL_STRATEGY);\n",
+      "complete_original_paths": [
+        "src/material/dialog/dialog.spec.ts",
+        "src/material/dialog/dialog.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-current-services-and-peer-metadata-source-v1.json",
+        "sha256": "f843257cc3bf970b410e5b31b11c8adc22eca5f51fe29403ea598090e566130b",
+        "bytes": 31224
+      },
+      "changed_support": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+          "reviewed_sha256": "d1938bb0ab51a94fc7dc1e4d0f28d9e08f5280492565a9577f0db08b39b4b985",
+          "current_sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+          "current_bytes": 100736
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+          "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+          "bytes": 3028
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+          "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+          "bytes": 1364
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+          "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+          "bytes": 100736
+        },
+        {
+          "path": "compatibility/f10/disposition-ledger/evidence/mechanical/d870135dce6152376321eec7652a09e72f8923ba.json",
+          "sha256": "214be7c7c10cbdcd2a590e805ec993ec72898964ae7974e31390a9a61c3d8cbc",
+          "bytes": 2573
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "diff_sha256": "0bf0eabfca659a925c564cc7b6e06000cd7991ccbb01ecd0f497db122764e9da",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream Dialog adopts Service metadata and opts a module-bound test injectable out of auto-provision. The owned legacy service still uses Injectable with an explicit module provider, owned container and scroll strategy. The module-bound fixture still passes the injector returned by createNgModule. The later close-button test covers a separate ARIA behavior. Keep the legacy provider and injector boundaries.",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.ts",
+            "sha256": "f61dfeed66de6b3f52507fa6876fa6d7cf32f1786b3cf45486586d5bb18391a0",
+            "bytes": 3028
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+            "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+            "bytes": 1364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog.spec.ts",
+            "sha256": "d061329c48e4ca089fadb060d60d3e780f28a5c4ec6008ab818ccfd2168f9eb7",
+            "bytes": 100736
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/mechanical/d870135dce6152376321eec7652a09e72f8923ba.json",
+            "sha256": "214be7c7c10cbdcd2a590e805ec993ec72898964ae7974e31390a9a61c3d8cbc",
+            "bytes": 2573
+          }
+        ]
+      }
+    },
+    {
+      "sha": "f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8",
+      "subject": "docs(cdk/overlay): add popover to docs (#33434)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "affected_branches": [
+        "main"
+      ],
+      "review_depth": "individual-compatibility",
+      "decision": "The upstream documentation and API comment describe the existing CDK popover default, fallback and configurable placement. The authored legacy consumers still delegate those mechanics to CDK. Current legacy Select owns logical close, final detach and modal ARIA ownership over that overlay. The README separately covers Sort and observable Table behavior. Retain the current runtime calls and use the packed Overlay checks for actual rendered placement.",
+      "source_conclusion_only": true,
+      "execution_claim": "not-claimed",
+      "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
+      "diff": "diff --git a/goldens/cdk/overlay/index.api.md b/goldens/cdk/overlay/index.api.md\nindex d310084625c499ea438229e5ee5dd2a8f829361c..2a4176493bbe61ceb225496b7aab4a3603473fd2 100644\n--- a/goldens/cdk/overlay/index.api.md\n+++ b/goldens/cdk/overlay/index.api.md\n@@ -437,7 +437,6 @@ export class OverlayContainer implements OnDestroy {\n \n // @public\n export interface OverlayDefaultConfig {\n-    // (undocumented)\n     usePopover?: boolean;\n }\n \ndiff --git a/src/cdk/overlay/overlay.md b/src/cdk/overlay/overlay.md\nindex 0483fab5801b564bda19cb0b4bbb06b5dc29b188..1d0863b4766928bc2e54ab2b62fdc0263e833e53 100644\n--- a/src/cdk/overlay/overlay.md\n+++ b/src/cdk/overlay/overlay.md\n@@ -89,8 +89,57 @@ on how scroll events are detected and dispatched.\n \n ### The overlay container\n The `OverlayContainer` provides a handle to the container element in which all individual overlay\n-elements are rendered. By default, the overlay container is appended directly to the document body\n-so that an overlay is never clipped by an `overflow: hidden` parent.\n+elements are rendered. By default, the overlay container is appended directly to the document body.\n+\n+In supported browsers, the CDK renders overlays as native\n+[Popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) elements.\n+The `OverlayContainer` acts as the default insertion point for these elements, but because they are\n+rendered as popovers, the browser automatically promotes them to the top layer. This natively\n+bypasses `z-index` and `overflow: hidden` clipping issues without needing complex DOM stacking\n+workarounds.\n+\n+If a browser does not support the Popover API, the CDK falls back to the traditional\n+behavior where appending to the `OverlayContainer` is the only way to avoid clipping.\n+\n+You can explicitly configure the popover behavior using the `usePopover` option when creating an\n+overlay. If you need to globally disable the popover behavior, you can provide the\n+`OVERLAY_DEFAULT_CONFIG` injection token:\n+\n+```ts\n+import {OVERLAY_DEFAULT_CONFIG} from '@angular/cdk/overlay';\n+\n+bootstrapApplication(MyApp, {\n+  providers: [\n+    {provide: OVERLAY_DEFAULT_CONFIG, useValue: {usePopover: false}}\n+  ]\n+});\n+```\n+\n+#### Popover DOM location\n+When an overlay is rendered as a native popover, it doesn't strictly need to be placed inside the\n+`OverlayContainer` to escape `overflow: hidden` containers. The `FlexibleConnectedPositionStrategy`\n+allows you to change where the popover is inserted in the DOM via the `withPopoverLocation()` method.\n+\n+This is particularly beneficial for accessibility. By injecting the popover directly next to its\n+trigger element in the DOM structure, the DOM sequence naturally follows the visual logical order,\n+while the browser continues to render the popover on top of everything.\n+\n+If you are using the `cdkConnectedOverlay` directive, you can configure this using the\n+`cdkConnectedOverlayUsePopover` input. The supported locations are:\n+- `'global'` (default): Inserts the popover inside the `OverlayContainer`.\n+- `'inline'`: Inserts the popover in the DOM immediately following its trigger element.\n+- `{type: 'parent', element: HTMLElement}`: Inserts the popover as a child of a specific custom element.\n+\n+```html\n+<!-- Inserts the overlay popover right next to the trigger button in the DOM -->\n+<button cdkOverlayOrigin #trigger=\"cdkOverlayOrigin\">Open Menu</button>\n+<ng-template cdkConnectedOverlay\n+             [cdkConnectedOverlayOrigin]=\"trigger\"\n+             [cdkConnectedOverlayOpen]=\"isOpen\"\n+             cdkConnectedOverlayUsePopover=\"inline\">\n+  <div class=\"menu-panel\">Menu content</div>\n+</ng-template>\n+```\n \n #### Full-screen overlays\n The `FullscreenOverlayContainer` is an alternative to `OverlayContainer` that supports correct\ndiff --git a/src/cdk/overlay/overlay.ts b/src/cdk/overlay/overlay.ts\nindex 6584da5817634f6072ae0c7fbd8be752e618ecc4..77c061fac1cfd177f719ff3950dbfd752b6b1312 100644\n--- a/src/cdk/overlay/overlay.ts\n+++ b/src/cdk/overlay/overlay.ts\n@@ -34,6 +34,7 @@ import {ScrollStrategyOptions} from './scroll/index';\n \n /** Object used to configure the default options for overlays. */\n export interface OverlayDefaultConfig {\n+  /** Whether overlays should be rendered inside popovers by default. */\n   usePopover?: boolean;\n }\n \n",
+      "complete_original_paths": [
+        "goldens/cdk/overlay/index.api.md",
+        "src/cdk/overlay/overlay.md",
+        "src/cdk/overlay/overlay.ts"
+      ],
+      "previous_evidence": {
+        "path": "compatibility/f10/disposition-ledger/evidence/main-retired-animations-and-overlay-docs-v1/f7da3f2eb42705a3ff4297bea95d0cda3c78e6f8.json",
+        "sha256": "97dd1d47a735a38bc1aeaf85520b95b45330ee901fe0c97ab7ce581f4c2720e7",
+        "bytes": 10299
+      },
+      "changed_support": [
+        {
+          "path": "README.md",
+          "reviewed_sha256": "768e9211450681ba5fd7a93ae9c4eb610960670e6d2bc3b2d5a2fb987637d55c",
+          "current_sha256": "6033fd07a074312eb51471d75a5bb6d1c1649db17964fcbb26a083d5ad127cdd",
+          "current_bytes": 8855
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "reviewed_sha256": "66e8e28ad78a5bf18cb2563f95fe8df48be821dddc9e124d13fe821ef0734c00",
+          "current_sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "current_bytes": 47440
+        }
+      ],
+      "source_evidence": [
+        {
+          "path": "README.md",
+          "sha256": "6033fd07a074312eb51471d75a5bb6d1c1649db17964fcbb26a083d5ad127cdd",
+          "bytes": 8855
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+          "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+          "bytes": 43286
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+          "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+          "bytes": 47440
+        },
+        {
+          "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+          "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+          "bytes": 35876
+        }
+      ],
+      "individual_proof": {
+        "proof_kind": "individual-source-scope",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence": [
+          {
+            "path": "README.md",
+            "sha256": "6033fd07a074312eb51471d75a5bb6d1c1649db17964fcbb26a083d5ad127cdd",
+            "bytes": 8855
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/internal/tooltip-base.ts",
+            "sha256": "129840095601268daff0ef401a35841ff2cf84ba4cc89c676bbaeee46048abe9",
+            "bytes": 35876
+          }
+        ],
+        "source_evidence_scope": "current",
+        "diff_sha256": "21e9f67ba1419aa35290c6441e3a9e681ff5e8b4d8b9e029c41a7d46a024a5d1",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream documentation and API comment describe the existing CDK popover default, fallback and configurable placement. The authored legacy consumers still delegate those mechanics to CDK. Current legacy Select owns logical close, final detach and modal ARIA ownership over that overlay. The README separately covers Sort and observable Table behavior. Retain the current runtime calls and use the packed Overlay checks for actual rendered placement."
+      }
+    }
+  ],
+  "execution_claim": "not-claimed",
+  "g11_claim": "not-passed"
+}
