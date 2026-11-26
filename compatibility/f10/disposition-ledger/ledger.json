@@ -26278,35 +26278,83 @@
       "sha": "91d73e6d311cf58bc3485b1990f00b12ae0cf311",
       "bucket": "behavior-semantic",
       "subject": "refactor(multiple): convert CDK test components to standalone and reformat",
-      "final_disposition": "inherited",
-      "reason": "The patch marks CDK test components standalone and gives CDK_CONNECTED_OVERLAY_SCROLL_STRATEGY a root factory that calls overlay.scrollStrategies.reposition. That token and the CDK specs are not defined in this package. The factory was not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The original migrates peer CDK tests to standalone, reformats constructor declarations and supplies a root default for the connected overlay scroll strategy. Legacy Select binds its own public scroll strategy explicitly. Legacy Autocomplete and Dialog configure the peer Overlay service directly and do not declare the peer default factory.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/overlay/overlay-directives.ts",
         "src/cdk/dialog/dialog.spec.ts",
-        "src/cdk/drag-drop/drag-drop-registry.ts"
+        "src/cdk/drag-drop/directives/drag.spec.ts",
+        "src/cdk/drag-drop/drag-drop-registry.spec.ts",
+        "src/cdk/drag-drop/drag-drop-registry.ts",
+        "src/cdk/drag-drop/drag-drop.spec.ts",
+        "src/cdk/layout/breakpoints-observer.spec.ts",
+        "src/cdk/layout/breakpoints-observer.ts",
+        "src/cdk/menu/menu-bar.spec.ts",
+        "src/cdk/menu/menu-group.spec.ts",
+        "src/cdk/menu/menu-item-checkbox.spec.ts",
+        "src/cdk/menu/menu-item-radio.spec.ts",
+        "src/cdk/menu/menu-item.spec.ts",
+        "src/cdk/menu/menu-stack.spec.ts",
+        "src/cdk/menu/menu.spec.ts",
+        "src/cdk/menu/pointer-focus-tracker.spec.ts",
+        "src/cdk/observers/private/shared-resize-observer.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-keyboard-dispatcher.spec.ts",
+        "src/cdk/overlay/dispatchers/overlay-outside-click-dispatcher.spec.ts",
+        "src/cdk/overlay/fullscreen-overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-container.spec.ts",
+        "src/cdk/overlay/overlay-container.ts",
+        "src/cdk/overlay/overlay-directives.spec.ts",
+        "src/cdk/overlay/overlay-directives.ts",
+        "src/cdk/overlay/overlay.spec.ts",
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
+        "src/cdk/overlay/position/global-position-strategy.spec.ts",
+        "src/cdk/overlay/scroll/block-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/block-scroll-strategy.ts",
+        "src/cdk/overlay/scroll/close-scroll-strategy.spec.ts",
+        "src/cdk/overlay/scroll/reposition-scroll-strategy.spec.ts",
+        "src/cdk/scrolling/scroll-dispatcher.spec.ts",
+        "src/cdk/scrolling/scrollable.spec.ts",
+        "src/cdk/scrolling/virtual-scroll-viewport.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "dialog",
-          "drag-drop",
-          "overlay"
-        ],
-        "owned_import_intersection": [
-          "dialog",
-          "overlay"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json",
+      "batch_id": "main-current-overlay-module-and-native-scroll-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select.html",
+            "sha256": "9d895bf6cbf1b2da7063acedc1fed7ee4cf7f10ce25bc7a797e8ee32875feec2",
+            "bytes": 2843
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/internal/select-base.ts",
+            "sha256": "3e7d77991fbef900e0e21feaa6b7a3943fc6cc7bf583bfa19cf60ad83f3367de",
+            "bytes": 47440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/internal/dialog-base.ts",
+            "sha256": "4926702c9f5aaafa17c7489692da5b67dcdde261d79cafd0628f95a4134ea61a",
+            "bytes": 8226
+          }
+        ],
+        "diff_sha256": "15133aee653b72fb04837fe6cd95c34dd8e588009e02bf3f9e8ea99241efd29b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original migrates peer CDK tests to standalone, reformats constructor declarations and supplies a root default for the connected overlay scroll strategy. Legacy Select binds its own public scroll strategy explicitly. Legacy Autocomplete and Dialog configure the peer Overlay service directly and do not declare the peer default factory."
+      }
     },
     {
       "sha": "199e8d833e5d0fd8850d662a808f4bc3e474129d",
@@ -59874,59 +59922,112 @@
       "sha": "cb3b0a87a7528aa2f3525f951a021398821df970",
       "bucket": "behavior-semantic",
       "subject": "fix(multiple): ensure re-exported module symbols can be imported (#30667)",
-      "final_disposition": "inherited",
-      "reason": "The patch re-exports CDK portal and overlay symbols from the CDK dialog, drag-drop, overlay, and scrolling modules so the compiler can import them. This package does not define those CDK modules. Those re-exports were not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The peer adds compiler-facing aliases for directives re-exported by the CDK module graph. Legacy Dialog and Select consume the public modules. The installed CDK declarations bind the compiler aliases. The compatibility package does not use those names as its own public or private imports.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/dialog/dialog-module.ts"
+        "integration/module-tests/BUILD.bazel",
+        "integration/module-tests/find-all-modules.mts",
+        "integration/module-tests/index.bzl",
+        "integration/module-tests/index.mts",
+        "integration/module-tests/tsconfig.json",
+        "src/cdk/dialog/dialog-module.ts",
+        "src/cdk/drag-drop/drag-drop-module.ts",
+        "src/cdk/overlay/overlay-module.ts",
+        "src/cdk/scrolling/scrolling-module.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "dialog"
-        ],
-        "owned_import_intersection": [
-          "dialog"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json",
+      "batch_id": "main-current-overlay-module-and-native-scroll-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-overlay.d.ts",
+            "sha256": "0b85f5bf55a586129ab50acaf40d6c38616f84e49f6c1b73fb0b09600596b879",
+            "bytes": 14509
+          },
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-dialog.d.ts",
+            "sha256": "8dd71a94aa0b86f248133bbc5855fea745edc5531dd616758824f9914a01e3d0",
+            "bytes": 19947
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-module.ts",
+            "sha256": "faf1d0b557fb0292e375f6c7cce8ed5e5bec3f455417de47ace52d9520946eec",
+            "bytes": 1364
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          }
+        ],
+        "diff_sha256": "a687d3f44dd978a1676f9398857178ef9287d5a638c893fdde11fa668b5013b2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer adds compiler-facing aliases for directives re-exported by the CDK module graph. Legacy Dialog and Select consume the public modules. The installed CDK declarations bind the compiler aliases. The compatibility package does not use those names as its own public or private imports."
+      }
     },
     {
       "sha": "1e5082dd5a47af38e3716bd384d89195ecdd09d7",
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): ensure re-exported transitive `Dir` directive can be imported (#30679)",
-      "final_disposition": "inherited",
-      "reason": "The patch re-exports Dir as \u0275\u0275Dir from the CDK overlay module so the compiler can import it. This package does not define OverlayModule. That re-export was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The peer Overlay module adds the Dir alias for the Angular compiler and updates the upstream module compatibility test. The published CDK declaration exports the alias. Legacy Core and modules consume BidiModule and OverlayModule publicly, with no local compiler-facing alias needed.",
+      "read_note_disposition": "owned-retained",
       "files": [
+        "integration/module-tests/BUILD.bazel",
+        "integration/module-tests/index.bzl",
+        "integration/module-tests/index.mts",
         "src/cdk/overlay/overlay-module.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "overlay"
-        ],
-        "owned_import_intersection": [
-          "overlay"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json",
+      "batch_id": "main-current-overlay-module-and-native-scroll-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "compatibility/rc/dialog-public-container-peer-sources/cdk-22.1.7-overlay.d.ts",
+            "sha256": "0b85f5bf55a586129ab50acaf40d6c38616f84e49f6c1b73fb0b09600596b879",
+            "bytes": 14509
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-select/select-module.ts",
+            "sha256": "2934c344b72d6cbddb0356dfcd28b452909c657349c6e9156dd9bc6c25ac81cc",
+            "bytes": 1261
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+            "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+            "bytes": 1075
+          }
+        ],
+        "diff_sha256": "6ffd9107a4f7cb659413611584d903986e212d21e0ecc049de351bbfada36819",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer Overlay module adds the Dir alias for the Angular compiler and updates the upstream module compatibility test. The published CDK declaration exports the alias. Legacy Core and modules consume BidiModule and OverlayModule publicly, with no local compiler-facing alias needed."
+      }
     },
     {
       "sha": "f9973ee231166e02bb176f5c6172f1d4a1e0bfef",
@@ -137236,18 +137337,46 @@
         "tslint.json"
       ],
       "diff_sha256": "b345a893ab7a4e47d07dfe7c307264cc055fc35065a2e0a8c6fc27a08ada731e",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d38adb9d3a1bebc3edc2e834cf7d79225d46ddfd.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json",
+      "batch_id": "main-current-overlay-module-and-native-scroll-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/menu/menu-base.ts changes `standalone: true,`. That line is not in the legacy sources. @angular/cdk/testing is exercised by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/testing imported by projects/ngx-material-legacy/legacy-menu/testing/menu-harness-base.ts"
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream patch makes the peer CDK menu bases and Material List markers standalone and reorganizes internal harness example components. Legacy List and Menu retain their original NgModule declarations, owned selectors and historical consumer import paths. The upstream testing application is outside the package surface.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu-module.ts",
+            "sha256": "b6abee38aef5338433dd6c6e009f8adce40b7316a9c4fa1bf2d2a6482e2599ad",
+            "bytes": 1310
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-module.ts",
+            "sha256": "572b01d580e4a9c12c72278bbe11d111faafbd6a5534c1fafec0cd77a9ab5208",
+            "bytes": 1679
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list.ts",
+            "sha256": "6c358d9985e677d5ba8037f3b9aa471d35f657a172ab789f754f41952ebd0d7e",
+            "bytes": 6980
+          }
+        ],
+        "diff_sha256": "f98b3d3771bb259b3955492857d3ccdf3b758da3c11eef505643ab88d7de943e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch makes the peer CDK menu bases and Material List markers standalone and reorganizes internal harness example components. Legacy List and Menu retain their original NgModule declarations, owned selectors and historical consumer import paths. The upstream testing application is outside the package surface."
       }
     },
     {
@@ -161691,18 +161820,41 @@
         "src/cdk/platform/features/scrolling.ts"
       ],
       "diff_sha256": "3ff0fb6e3c814ff202fb0389c0e8669798254a1cbeb33ad9dc1ed3e01b99ac67",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/667a007d0d4017d14eadb2db4b5c0665efa1c2b9.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-overlay-module-and-native-scroll-source-v1.json",
+      "batch_id": "main-current-overlay-module-and-native-scroll-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/platform/features/scrolling.ts changes `if ('scrollBehavior' in document.documentElement!.style) {`. That line is not in the legacy sources. @angular/cdk/platform is exercised by projects/ngx-material-legacy/legacy-slider/slider.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/platform imported by projects/ngx-material-legacy/legacy-slider/slider.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream private smooth-scroll feature check now tolerates a document element with no style object. Legacy Tabs owns direct scroll offsets for its tab viewport and delegates other scrolling services publicly. The package does not import or implement the peer style capability function.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/owned-header-resize.ts",
+            "sha256": "1eba9ce3f5595998227e3cd938ccae6aa1428f07d6fc7b1231666e50a9543033",
+            "bytes": 709
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          }
+        ],
+        "diff_sha256": "209fd685441240f01642ff84ff7fb84cbd37d763f95dd821514d5413311a3415",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream private smooth-scroll feature check now tolerates a document element with no style object. Legacy Tabs owns direct scroll offsets for its tab viewport and delegates other scrolling services publicly. The package does not import or implement the peer style capability function."
       }
     },
     {
