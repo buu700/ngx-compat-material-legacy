@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "role": "main current CDK key manager signal peer review",
+  "line": "main",
+  "status": "reviewed",
+  "installed_peer": {
+    "package": "@angular/cdk",
+    "version": "22.1.7",
+    "path": "fesm2022/_list-key-manager-chunk.mjs",
+    "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+  },
+  "source_checkpoint": "31831d3bcf7b025154d6204bf30f62746264dde1",
+  "focused_precheck": {
+    "receipt": {
+      "path": "main-listbox-native-31831d3bc.json",
+      "sha256": "fda012f83fbe0a1309d18469aa600506f2b9f9bbbff1d062c72d58a5b4316aa8",
+      "bytes": 118124
+    },
+    "modes": [
+      "zoneful",
+      "zoneless"
+    ],
+    "controls_rejected": 7,
+    "scope": "exact packed current artifact and node-bound CDK Listbox inputs",
+    "coordinator_admission": false
+  },
+  "reviewed_sources": [
+    {
+      "path": "scripts/key-manager-native-run.mjs",
+      "sha256": "c6a37eff6c5685b921e5850a8a40ff75e56bf85e1e846c1e14af7b0ccf22a85c",
+      "bytes": 12288
+    },
+    {
+      "path": "testing/key-manager-inherited/assertions.mjs",
+      "sha256": "2c9dd98e6737e8ca283993f332da5b7a56c9dfa5ff12bb1bb704cb0ce8b51b60",
+      "bytes": 4113
+    },
+    {
+      "path": "testing/key-manager-inherited/consumer.mjs",
+      "sha256": "850e99d436f904db163f987873fdefd0ed933d8da2e622e4d72c03fa6fc0c0e1",
+      "bytes": 5549
+    },
+    {
+      "path": "testing/key-manager-inherited/public-types.mts",
+      "sha256": "fc9c2aead50b8cb9df0e050c25c8c67f18d6ed1fc013d9cbe9ecf865b3776945",
+      "bytes": 1586
+    },
+    {
+      "path": "scripts/check-companion-computed-styles.mjs",
+      "sha256": "bcc2808b58064868e366c8cdcb7cbb4d80724e178579b924a1062b7e688b561c",
+      "bytes": 61815
+    },
+    {
+      "path": "scripts/inherited-native-profiles.mjs",
+      "sha256": "428e745572706118c892b6a298d483943baa112ccb291168105d9eca321110f4",
+      "bytes": 2781
+    },
+    {
+      "path": "scripts/overlay-inherited-archive.mjs",
+      "sha256": "5d88db99d9c6580003d9e3398035a85d4cb333e455203cfee0c2025bfe16c4f4",
+      "bytes": 1669
+    },
+    {
+      "path": "scripts/overlay-inherited-toolchain.mjs",
+      "sha256": "a5d79febfefe4d3ea92aa33895f4460f48fd7593c147521dbd1ba5a8f498062d",
+      "bytes": 3053
+    },
+    {
+      "path": "compatibility/rc/inherited-native-profiles.json",
+      "sha256": "c7cbff2d8694dcfcf279ed31b72d9e9390b5ed81aedbd2033507224a98ee98a2",
+      "bytes": 3150
+    },
+    {
+      "path": "compatibility/rc/overlay-inherited-toolchain-main-x64-current.json",
+      "sha256": "9bea706e15623e1af2f539a73140618286e5e83ab119ec6543cdf122b26d52ad",
+      "bytes": 16639
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+      "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+      "bytes": 27321
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+      "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+      "bytes": 2212
+    },
+    {
+      "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+      "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+      "bytes": 1900
+    }
+  ],
+  "reviews": [
+    {
+      "sha": "da980a80b8775dac782eae0df468de4157550ca6",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The current CDK constructor accepts signal-backed options with an injector and keeps the active option across reordering. Destroying the manager ends the signal subscription. Typeahead reads labels from the current signal-backed options.",
+      "diff_sha256": "094ccd2108e641b28a2b68306450719d3a53f3ab15249e80c96daa2b07829004",
+      "diff": "diff --git a/src/cdk/a11y/key-manager/list-key-manager.spec.ts b/src/cdk/a11y/key-manager/list-key-manager.spec.ts\nindex 8dd47c94db2af26165e79559a4705c956b84517e..7fdc53380b902fafe2f8c305ca5af0e730ce2e0c 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.spec.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.spec.ts\n@@ -1,7 +1,7 @@\n import {DOWN_ARROW, END, HOME, LEFT_ARROW, RIGHT_ARROW, TAB, UP_ARROW} from '@angular/cdk/keycodes';\n import {createKeyboardEvent} from '../../testing/private';\n-import {QueryList} from '@angular/core';\n-import {fakeAsync, tick} from '@angular/core/testing';\n+import {Component, QueryList, signal} from '@angular/core';\n+import {TestBed, fakeAsync, tick} from '@angular/core/testing';\n import {take} from 'rxjs/operators';\n import {FocusOrigin} from '../focus-monitor/focus-monitor';\n import {ActiveDescendantKeyManager} from './activedescendant-key-manager';\n@@ -106,6 +106,33 @@ describe('Key managers', () => {\n       expect(keyManager.activeItem).toBeNull();\n     });\n \n+    it('should maintain the active item when the signal-based items change', () => {\n+      keyManager.destroy();\n+\n+      @Component({template: '', standalone: true})\n+      class App {}\n+\n+      const fixture = TestBed.createComponent(App);\n+      fixture.detectChanges();\n+      const items = signal([\n+        new FakeFocusable('one'),\n+        new FakeFocusable('two'),\n+        new FakeFocusable('three'),\n+      ]);\n+\n+      keyManager = new ListKeyManager<FakeFocusable>(items, fixture.componentRef.injector);\n+      keyManager.setFirstItemActive();\n+      spyOn(keyManager, 'setActiveItem').and.callThrough();\n+\n+      expect(keyManager.activeItemIndex).toBe(0);\n+      expect(keyManager.activeItem!.getLabel()).toBe('one');\n+      items.update(current => [new FakeFocusable('zero'), ...current]);\n+      fixture.detectChanges();\n+\n+      expect(keyManager.activeItemIndex).toBe(1);\n+      expect(keyManager.activeItem!.getLabel()).toBe('one');\n+    });\n+\n     describe('Key events', () => {\n       it('should emit tabOut when the tab key is pressed', () => {\n         const spy = jasmine.createSpy('tabOut spy');\ndiff --git a/src/cdk/a11y/key-manager/list-key-manager.ts b/src/cdk/a11y/key-manager/list-key-manager.ts\nindex 49522b7d82ab0a393ef8c6fde2aeab88f8632cf8..1792c2945f1d71c0f2db2b36a10b677f411d0806 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.ts\n@@ -6,7 +6,7 @@\n  * found in the LICENSE file at https://angular.io/license\n  */\n \n-import {QueryList} from '@angular/core';\n+import {EffectRef, Injector, QueryList, Signal, effect, isSignal} from '@angular/core';\n import {Subject, Subscription} from 'rxjs';\n import {\n   UP_ARROW,\n@@ -54,6 +54,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   private _allowedModifierKeys: ListKeyManagerModifierKey[] = [];\n   private _homeAndEnd = false;\n   private _pageUpAndDown = {enabled: false, delta: 10};\n+  private _effectRef: EffectRef | undefined;\n \n   /**\n    * Predicate function that can be used to check whether an item should be skipped\n@@ -64,21 +65,25 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   // Buffer for the letters that the user has pressed when the typeahead option is turned on.\n   private _pressedLetters: string[] = [];\n \n-  constructor(private _items: QueryList<T> | T[]) {\n+  constructor(items: QueryList<T> | T[] | readonly T[]);\n+  constructor(items: Signal<T[]> | Signal<readonly T[]>, injector: Injector);\n+  constructor(\n+    private _items: QueryList<T> | T[] | readonly T[] | Signal<T[]> | Signal<readonly T[]>,\n+    injector?: Injector,\n+  ) {\n     // We allow for the items to be an array because, in some cases, the consumer may\n     // not have access to a QueryList of the items they want to manage (e.g. when the\n     // items aren't being collected via `ViewChildren` or `ContentChildren`).\n     if (_items instanceof QueryList) {\n-      this._itemChangesSubscription = _items.changes.subscribe((newItems: QueryList<T>) => {\n-        if (this._activeItem) {\n-          const itemArray = newItems.toArray();\n-          const newIndex = itemArray.indexOf(this._activeItem);\n+      this._itemChangesSubscription = _items.changes.subscribe((newItems: QueryList<T>) =>\n+        this._itemsChanged(newItems.toArray()),\n+      );\n+    } else if (isSignal(_items)) {\n+      if (!injector && (typeof ngDevMode === 'undefined' || ngDevMode)) {\n+        throw new Error('ListKeyManager constructed with a signal must receive an injector');\n+      }\n \n-          if (newIndex > -1 && newIndex !== this._activeItemIndex) {\n-            this._activeItemIndex = newIndex;\n-          }\n-        }\n-      });\n+      this._effectRef = effect(() => this._itemsChanged(_items()), {injector});\n     }\n   }\n \n@@ -144,12 +149,11 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n    * @param debounceInterval Time to wait after the last keystroke before setting the active item.\n    */\n   withTypeAhead(debounceInterval: number = 200): this {\n-    if (\n-      (typeof ngDevMode === 'undefined' || ngDevMode) &&\n-      this._items.length &&\n-      this._items.some(item => typeof item.getLabel !== 'function')\n-    ) {\n-      throw Error('ListKeyManager items in typeahead mode must implement the `getLabel` method.');\n+    if (typeof ngDevMode === 'undefined' || ngDevMode) {\n+      const items = this._getItemsArray();\n+      if (items.length > 0 && items.some(item => typeof item.getLabel !== 'function')) {\n+        throw Error('ListKeyManager items in typeahead mode must implement the `getLabel` method.');\n+      }\n     }\n \n     this._typeaheadSubscription.unsubscribe();\n@@ -403,6 +407,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   destroy() {\n     this._typeaheadSubscription.unsubscribe();\n     this._itemChangesSubscription?.unsubscribe();\n+    this._effectRef?.destroy();\n     this._letterKeyStream.complete();\n     this.tabOut.complete();\n     this.change.complete();\n@@ -470,7 +475,22 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   }\n \n   /** Returns the items as an array. */\n-  private _getItemsArray(): T[] {\n+  private _getItemsArray(): T[] | readonly T[] {\n+    if (isSignal(this._items)) {\n+      return this._items();\n+    }\n+\n     return this._items instanceof QueryList ? this._items.toArray() : this._items;\n   }\n+\n+  /** Callback for when the items have changed. */\n+  private _itemsChanged(newItems: T[] | readonly T[]) {\n+    if (this._activeItem) {\n+      const newIndex = newItems.indexOf(this._activeItem);\n+\n+      if (newIndex > -1 && newIndex !== this._activeItemIndex) {\n+        this._activeItemIndex = newIndex;\n+      }\n+    }\n+  }\n }\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex b7e6a0677b3cbf22ff11c1e7f8a601547a0192ac..c54465c9f897085906713cdc6aa24a288a9aa1e4 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -13,12 +13,14 @@ import { EventEmitter } from '@angular/core';\n import * as i0 from '@angular/core';\n import * as i1 from '@angular/cdk/observers';\n import { InjectionToken } from '@angular/core';\n+import { Injector } from '@angular/core';\n import { NgZone } from '@angular/core';\n import { Observable } from 'rxjs';\n import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n import { Platform } from '@angular/cdk/platform';\n import { QueryList } from '@angular/core';\n+import { Signal } from '@angular/core';\n import { SimpleChanges } from '@angular/core';\n import { Subject } from 'rxjs';\n \n@@ -347,7 +349,8 @@ export class IsFocusableConfig {\n \n // @public\n export class ListKeyManager<T extends ListKeyManagerOption> {\n-    constructor(_items: QueryList<T> | T[]);\n+    constructor(items: QueryList<T> | T[] | readonly T[]);\n+    constructor(items: Signal<T[]> | Signal<readonly T[]>, injector: Injector);\n     get activeItem(): T | null;\n     get activeItemIndex(): number | null;\n     cancelTypeahead(): this;\n",
+      "upstream_parent": "ba32b9f1789b893d65e040ad642ab31544107e46",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/key-manager/list-key-manager.spec.ts",
+          "hunks": 2
+        },
+        {
+          "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "hunks": 6
+        },
+        {
+          "path": "tools/public_api_guard/cdk/a11y.md",
+          "hunks": 2
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "da980a80b8775dac782eae0df468de4157550ca6",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): support signals in ListKeyManager (#28757)",
+        "final_disposition": "inherited",
+        "reason": "The patch lets the CDK list key manager take a signal of items and track changes with an effect. The package does not define ListKeyManager. The signal constructor was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/key-manager/list-key-manager.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/da980a80b8775dac782eae0df468de4157550ca6.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "094ccd2108e641b28a2b68306450719d3a53f3ab15249e80c96daa2b07829004",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK constructor accepts signal-backed options with an injector and keeps the active option across reordering. Destroying the manager ends the signal subscription. Typeahead reads labels from the current signal-backed options.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/signal-options"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "d9c8813ca1478374cb2b8113467b50faf63752ac",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed manager reads the resolved signal-backed array length before selecting its last entry. The last-item call selects Gamma at index two after the signal list has reordered.",
+      "diff_sha256": "f1dadf8d96a5b1f9a6fffaf5d3f00021d9ee08ab64d3c4882107fa26579454b6",
+      "diff": "diff --git a/src/cdk/a11y/key-manager/list-key-manager.ts b/src/cdk/a11y/key-manager/list-key-manager.ts\nindex 1792c2945f1d71c0f2db2b36a10b677f411d0806..78295d135f8ff7a2f837793b95679b0d052814ab 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.ts\n@@ -366,7 +366,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n   /** Sets the active item to the last enabled item in the list. */\n   setLastItemActive(): void {\n-    this._setActiveItemByIndex(this._items.length - 1, -1);\n+    this._setActiveItemByIndex(this._getItemsArray().length - 1, -1);\n   }\n \n   /** Sets the active item to the next enabled item in the list. */\n",
+      "upstream_parent": "fca6d7ad4fdea48577d3c7e4b854c125fbe5872f",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "hunks": 1
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "d9c8813ca1478374cb2b8113467b50faf63752ac",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): handle signal based items in list key manager (#28854)",
+        "final_disposition": "inherited",
+        "reason": "The patch sets the last list-key-manager item from the items array so a signal of items has a length. The package does not define ListKeyManager. The array lookup was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/key-manager/list-key-manager.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/d9c8813ca1478374cb2b8113467b50faf63752ac.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "f1dadf8d96a5b1f9a6fffaf5d3f00021d9ee08ab64d3c4882107fa26579454b6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed manager reads the resolved signal-backed array length before selecting its last entry. The last-item call selects Gamma at index two after the signal list has reordered.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/last-signal-item"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "ddae8770496849327f73142733b42fa4fdae1bf6",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The current CDK keeps the active index in a signal. A consumer computed value follows selection and option reordering while the active option identity stays stable during reorder.",
+      "diff_sha256": "ae6c5262c4f8124daa1344bd8edfe8a925bc9268b9e563481bc5990571eab1b8",
+      "diff": "diff --git a/src/cdk/a11y/key-manager/list-key-manager.ts b/src/cdk/a11y/key-manager/list-key-manager.ts\nindex 55796cbe1d01e76d85c6d661b6e06b9d8cab9978..c52ebb9697e80ce92540b074a4aa77ed637f7fd4 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.ts\n@@ -39,7 +39,7 @@ export type ListKeyManagerModifierKey = 'altKey' | 'ctrlKey' | 'metaKey' | 'shif\n  * of items, it will set the active item correctly when arrow events occur.\n  */\n export class ListKeyManager<T extends ListKeyManagerOption> {\n-  private _activeItemIndex = -1;\n+  private _activeItemIndex = signal(-1);\n   private _activeItem = signal<T | null>(null);\n   private _wrap = false;\n   private _typeaheadSubscription = Subscription.EMPTY;\n@@ -209,7 +209,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n     this.updateActiveItem(item);\n \n     if (this._activeItem() !== previousActiveItem) {\n-      this.change.next(this._activeItemIndex);\n+      this.change.next(this._activeItemIndex());\n     }\n   }\n \n@@ -279,7 +279,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n       case PAGE_UP:\n         if (this._pageUpAndDown.enabled && isModifierAllowed) {\n-          const targetIndex = this._activeItemIndex - this._pageUpAndDown.delta;\n+          const targetIndex = this._activeItemIndex() - this._pageUpAndDown.delta;\n           this._setActiveItemByIndex(targetIndex > 0 ? targetIndex : 0, 1);\n           break;\n         } else {\n@@ -288,7 +288,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n       case PAGE_DOWN:\n         if (this._pageUpAndDown.enabled && isModifierAllowed) {\n-          const targetIndex = this._activeItemIndex + this._pageUpAndDown.delta;\n+          const targetIndex = this._activeItemIndex() + this._pageUpAndDown.delta;\n           const itemsLength = this._getItemsArray().length;\n           this._setActiveItemByIndex(targetIndex < itemsLength ? targetIndex : itemsLength - 1, -1);\n           break;\n@@ -312,7 +312,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n   /** Index of the currently active item. */\n   get activeItemIndex(): number | null {\n-    return this._activeItemIndex;\n+    return this._activeItemIndex();\n   }\n \n   /** The active item. */\n@@ -337,12 +337,12 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n   /** Sets the active item to the next enabled item in the list. */\n   setNextItemActive(): void {\n-    this._activeItemIndex < 0 ? this.setFirstItemActive() : this._setActiveItemByDelta(1);\n+    this._activeItemIndex() < 0 ? this.setFirstItemActive() : this._setActiveItemByDelta(1);\n   }\n \n   /** Sets the active item to a previous enabled item in the list. */\n   setPreviousItemActive(): void {\n-    this._activeItemIndex < 0 && this._wrap\n+    this._activeItemIndex() < 0 && this._wrap\n       ? this.setLastItemActive()\n       : this._setActiveItemByDelta(-1);\n   }\n@@ -366,7 +366,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n     // Explicitly check for `null` and `undefined` because other falsy values are valid.\n     this._activeItem.set(activeItem == null ? null : activeItem);\n-    this._activeItemIndex = index;\n+    this._activeItemIndex.set(index);\n     this._typeahead?.setCurrentSelectedItemIndex(index);\n   }\n \n@@ -398,7 +398,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n     const items = this._getItemsArray();\n \n     for (let i = 1; i <= items.length; i++) {\n-      const index = (this._activeItemIndex + delta * i + items.length) % items.length;\n+      const index = (this._activeItemIndex() + delta * i + items.length) % items.length;\n       const item = items[index];\n \n       if (!this._skipPredicateFn(item)) {\n@@ -414,7 +414,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n    * it encounters either end of the list, it will stop and not wrap.\n    */\n   private _setActiveInDefaultMode(delta: -1 | 1): void {\n-    this._setActiveItemByIndex(this._activeItemIndex + delta, delta);\n+    this._setActiveItemByIndex(this._activeItemIndex() + delta, delta);\n   }\n \n   /**\n@@ -456,8 +456,8 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n     if (activeItem) {\n       const newIndex = newItems.indexOf(activeItem);\n \n-      if (newIndex > -1 && newIndex !== this._activeItemIndex) {\n-        this._activeItemIndex = newIndex;\n+      if (newIndex > -1 && newIndex !== this._activeItemIndex()) {\n+        this._activeItemIndex.set(newIndex);\n         this._typeahead?.setCurrentSelectedItemIndex(newIndex);\n       }\n     }\n",
+      "upstream_parent": "eb9abc366fcda8057d5b958231f518435f965e1e",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "hunks": 10
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "ddae8770496849327f73142733b42fa4fdae1bf6",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): switch active index to signal internally",
+        "files": [
+          "src/cdk/a11y/key-manager/list-key-manager.ts"
+        ],
+        "diff_sha256": "068fd78b5d2b93d70f383621f1e0d6a3595b2762cad8acb2ea9946387a5875ce",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/ddae8770496849327f73142733b42fa4fdae1bf6.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/key-manager/list-key-manager.ts changes `private _activeItemIndex = -1;`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "ae6c5262c4f8124daa1344bd8edfe8a925bc9268b9e563481bc5990571eab1b8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK keeps the active index in a signal. A consumer computed value follows selection and option reordering while the active option identity stays stable during reorder.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/reactive-active-index"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The installed ListKeyManager, FocusKeyManager and ActiveDescendantKeyManager declarations accept an option or numeric index. Native observations confirm the selection, focus origin and active-style transitions. Packed legacy Tabs still focuses and selects through its supported keyboard route.",
+      "diff_sha256": "235a025dd90fce589982669d01e7bfd50a78c06c471c585eea644a60f2a52ce3",
+      "diff": "diff --git a/goldens/cdk/a11y/index.api.md b/goldens/cdk/a11y/index.api.md\nindex ecd9b76544035183fe26231c22a6b3f71a466706..b084dded37e2d2a38564b87f0a4aefc931d7bec5 100644\n--- a/goldens/cdk/a11y/index.api.md\n+++ b/goldens/cdk/a11y/index.api.md\n@@ -37,6 +37,7 @@ export class A11yModule {\n export class ActiveDescendantKeyManager<T> extends ListKeyManager<Highlightable & T> {\n     setActiveItem(index: number): void;\n     setActiveItem(item: T): void;\n+    setActiveItem(item: T | number): void;\n }\n \n // @public\n@@ -169,6 +170,7 @@ export interface FocusableOption extends ListKeyManagerOption {\n export class FocusKeyManager<T> extends ListKeyManager<FocusableOption & T> {\n     setActiveItem(index: number): void;\n     setActiveItem(item: T): void;\n+    setActiveItem(item: T | number): void;\n     setFocusOrigin(origin: FocusOrigin): this;\n }\n \n@@ -366,6 +368,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n     onKeydown(event: KeyboardEvent): void;\n     setActiveItem(index: number): void;\n     setActiveItem(item: T): void;\n+    setActiveItem(item: T | number): void;\n     setFirstItemActive(): void;\n     setLastItemActive(): void;\n     setNextItemActive(): void;\ndiff --git a/src/cdk/a11y/key-manager/activedescendant-key-manager.ts b/src/cdk/a11y/key-manager/activedescendant-key-manager.ts\nindex 3bc4d85606c046d49fc4f26e8da7bd605827170d..d02fb120e58b36ae5896b79374d454cebf108512 100644\n--- a/src/cdk/a11y/key-manager/activedescendant-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/activedescendant-key-manager.ts\n@@ -37,6 +37,13 @@ export class ActiveDescendantKeyManager<T> extends ListKeyManager<Highlightable\n    * @param item Item to be set as active.\n    */\n   override setActiveItem(item: T): void;\n+  /**\n+   * Sets the active item to the item to the specified one and adds the\n+   * active styles to the it. Also removes active styles from the\n+   * previously active item.\n+   * @param item Item to be set as active.\n+   */\n+  override setActiveItem(item: T | number): void;\n \n   override setActiveItem(index: any): void {\n     if (this.activeItem) {\ndiff --git a/src/cdk/a11y/key-manager/focus-key-manager.ts b/src/cdk/a11y/key-manager/focus-key-manager.ts\nindex 609ff9604607abf9dc6485b15065976855cae6b2..4e2a25f6422634db5b683f8c0715ade05a124a53 100644\n--- a/src/cdk/a11y/key-manager/focus-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/focus-key-manager.ts\n@@ -44,6 +44,12 @@ export class FocusKeyManager<T> extends ListKeyManager<FocusableOption & T> {\n    */\n   override setActiveItem(item: T): void;\n \n+  /**\n+   * Sets the active item to the item that is specified and focuses it.\n+   * @param item Item to be set as active.\n+   */\n+  override setActiveItem(item: T | number): void;\n+\n   override setActiveItem(item: any): void {\n     super.setActiveItem(item);\n \ndiff --git a/src/cdk/a11y/key-manager/list-key-manager.ts b/src/cdk/a11y/key-manager/list-key-manager.ts\nindex c52ebb9697e80ce92540b074a4aa77ed637f7fd4..f2f9b398e46291978919a440f4fbf6a05cfa43a1 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.ts\n@@ -203,6 +203,12 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n    */\n   setActiveItem(item: T): void;\n \n+  /**\n+   * Sets the active item to the specified item.\n+   * @param item The item to be set as active.\n+   */\n+  setActiveItem(item: T | number): void;\n+\n   setActiveItem(item: any): void {\n     const previousActiveItem = this._activeItem();\n \ndiff --git a/src/cdk/menu/menu-base.ts b/src/cdk/menu/menu-base.ts\nindex 7b0184c6ed9ed0861f72c774ece5901dadd2710c..3fbe591977cd410c6049400c8b90813129e2b027 100644\n--- a/src/cdk/menu/menu-base.ts\n+++ b/src/cdk/menu/menu-base.ts\n@@ -146,13 +146,7 @@ export abstract class CdkMenuBase\n    * @param item The index of the item to be set as active, or the CdkMenuItem instance.\n    */\n   setActiveMenuItem(item: number | CdkMenuItem) {\n-    if (this.keyManager) {\n-      if (typeof item === 'number') {\n-        this.keyManager.setActiveItem(item);\n-      } else {\n-        this.keyManager.setActiveItem(item);\n-      }\n-    }\n+    this.keyManager?.setActiveItem(item);\n   }\n \n   /** Gets the tabindex for this menu. */\n",
+      "upstream_parent": "464adf010ca94f504e2f5c920c1cc2b5c6495826",
+      "upstream_files": [
+        {
+          "path": "goldens/cdk/a11y/index.api.md",
+          "hunks": 3
+        },
+        {
+          "path": "src/cdk/a11y/key-manager/activedescendant-key-manager.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/a11y/key-manager/focus-key-manager.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "hunks": 1
+        },
+        {
+          "path": "src/cdk/menu/menu-base.ts",
+          "hunks": 1
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/a11y): allow mixed types to be passed into setActiveItem (#31462)",
+        "files": [
+          "goldens/cdk/a11y/index.api.md",
+          "src/cdk/a11y/key-manager/activedescendant-key-manager.ts",
+          "src/cdk/a11y/key-manager/focus-key-manager.ts",
+          "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "src/cdk/menu/menu-base.ts"
+        ],
+        "diff_sha256": "60e6ee42e21e0ab1d3055dfead10322deda23442793addcf4c2d6d7dbc04be6f",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/cdk/a11y/key-manager/activedescendant-key-manager.ts changes `override setActiveItem(item: T | number): void;`. That line is not in the legacy sources. @angular/cdk/a11y is exercised by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/cdk/a11y imported by projects/ngx-material-legacy/legacy-snack-bar/snack-bar-config.ts"
+        }
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "235a025dd90fce589982669d01e7bfd50a78c06c471c585eea644a60f2a52ce3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The installed ListKeyManager, FocusKeyManager and ActiveDescendantKeyManager declarations accept an option or numeric index. Native observations confirm the selection, focus origin and active-style transitions. Packed legacy Tabs still focuses and selects through its supported keyboard route.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_list-key-manager-chunk.mjs",
+          "sha256": "63042ad0a8264bfedfaac1c03d2b0eee450bcd7890a09792dc83256195e00057"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/mixed-item-or-index"
+        }
+      },
+      "g11_claim": "not-passed"
+    },
+    {
+      "sha": "17ff5befb6f7d94f0f56c0c20ee10310cf986a10",
+      "status": "reviewed",
+      "final_disposition": "inherited",
+      "affected_branches": [
+        "main"
+      ],
+      "decision": "The current CDK Listbox updates both its roving tabindex and active-descendant mode with the shared reactive key manager. Packed Chromium observes native ArrowDown focus, a configured second-option tabindex changing from two to four, and removal from the tab order when its disabled input changes. The exact stale-tabindex and disabled tab-stop controls are rejected in the same fixture. The packed legacy Tabs still consumes the public key manager.",
+      "diff_sha256": "28e6b69ebb57cc8c6cffaf61e623937b01da0e1535fe273a817458cacb586121",
+      "diff": "diff --git a/src/cdk/a11y/key-manager/list-key-manager.ts b/src/cdk/a11y/key-manager/list-key-manager.ts\nindex 63fbc268c0e9d25e320975fcc5d1c8b3a522d30f..ef40642b7f2507fa45fd8b3ecb0ea75b6b34baa9 100644\n--- a/src/cdk/a11y/key-manager/list-key-manager.ts\n+++ b/src/cdk/a11y/key-manager/list-key-manager.ts\n@@ -6,20 +6,20 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n \n-import {EffectRef, Injector, QueryList, Signal, effect, isSignal} from '@angular/core';\n-import {Subject, Subscription} from 'rxjs';\n import {\n-  UP_ARROW,\n   DOWN_ARROW,\n+  END,\n+  HOME,\n   LEFT_ARROW,\n+  PAGE_DOWN,\n+  PAGE_UP,\n   RIGHT_ARROW,\n   TAB,\n+  UP_ARROW,\n   hasModifierKey,\n-  HOME,\n-  END,\n-  PAGE_UP,\n-  PAGE_DOWN,\n } from '@angular/cdk/keycodes';\n+import {EffectRef, Injector, QueryList, Signal, effect, isSignal, signal} from '@angular/core';\n+import {Subject, Subscription} from 'rxjs';\n import {Typeahead} from './typeahead';\n \n /** This interface is for items that can be passed to a ListKeyManager. */\n@@ -40,7 +40,7 @@ export type ListKeyManagerModifierKey = 'altKey' | 'ctrlKey' | 'metaKey' | 'shif\n  */\n export class ListKeyManager<T extends ListKeyManagerOption> {\n   private _activeItemIndex = -1;\n-  private _activeItem: T | null = null;\n+  private _activeItem = signal<T | null>(null);\n   private _wrap = false;\n   private _typeaheadSubscription = Subscription.EMPTY;\n   private _itemChangesSubscription?: Subscription;\n@@ -204,11 +204,11 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   setActiveItem(item: T): void;\n \n   setActiveItem(item: any): void {\n-    const previousActiveItem = this._activeItem;\n+    const previousActiveItem = this._activeItem();\n \n     this.updateActiveItem(item);\n \n-    if (this._activeItem !== previousActiveItem) {\n+    if (this._activeItem() !== previousActiveItem) {\n       this.change.next(this._activeItemIndex);\n     }\n   }\n@@ -317,7 +317,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n \n   /** The active item. */\n   get activeItem(): T | null {\n-    return this._activeItem;\n+    return this._activeItem();\n   }\n \n   /** Gets whether the user is currently typing into the manager using the typeahead feature. */\n@@ -365,7 +365,7 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n     const activeItem = itemArray[index];\n \n     // Explicitly check for `null` and `undefined` because other falsy values are valid.\n-    this._activeItem = activeItem == null ? null : activeItem;\n+    this._activeItem.set(activeItem == null ? null : activeItem);\n     this._activeItemIndex = index;\n     this._typeahead?.setCurrentSelectedItemIndex(index);\n   }\n@@ -452,8 +452,9 @@ export class ListKeyManager<T extends ListKeyManagerOption> {\n   /** Callback for when the items have changed. */\n   private _itemsChanged(newItems: T[] | readonly T[]) {\n     this._typeahead?.setItems(newItems);\n-    if (this._activeItem) {\n-      const newIndex = newItems.indexOf(this._activeItem);\n+    const activeItem = this._activeItem();\n+    if (activeItem) {\n+      const newIndex = newItems.indexOf(activeItem);\n \n       if (newIndex > -1 && newIndex !== this._activeItemIndex) {\n         this._activeItemIndex = newIndex;\ndiff --git a/src/cdk/listbox/listbox.ts b/src/cdk/listbox/listbox.ts\nindex 8a342736674f3d16c5f5a9b4b49e8c708f7815fe..6ab6a87595ec7000b4822b8a1509a5a23285aec3 100644\n--- a/src/cdk/listbox/listbox.ts\n+++ b/src/cdk/listbox/listbox.ts\n@@ -42,6 +42,7 @@ import {\n   OnDestroy,\n   Output,\n   QueryList,\n+  signal,\n } from '@angular/core';\n import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';\n import {defer, fromEvent, merge, Observable, Subject} from 'rxjs';\n@@ -120,24 +121,24 @@ export class CdkOption<T = unknown> implements ListKeyManagerOption, Highlightab\n   /** Whether this option is disabled. */\n   @Input({alias: 'cdkOptionDisabled', transform: booleanAttribute})\n   get disabled(): boolean {\n-    return this.listbox.disabled || this._disabled;\n+    return this.listbox.disabled || this._disabled();\n   }\n   set disabled(value: boolean) {\n-    this._disabled = value;\n+    this._disabled.set(value);\n   }\n-  private _disabled: boolean = false;\n+  private _disabled = signal(false);\n \n   /** The tabindex of the option when it is enabled. */\n   @Input('tabindex')\n   get enabledTabIndex() {\n-    return this._enabledTabIndex === undefined\n+    return this._enabledTabIndex() === undefined\n       ? this.listbox.enabledTabIndex\n-      : this._enabledTabIndex;\n+      : this._enabledTabIndex();\n   }\n   set enabledTabIndex(value) {\n-    this._enabledTabIndex = value;\n+    this._enabledTabIndex.set(value);\n   }\n-  private _enabledTabIndex?: number | null;\n+  private _enabledTabIndex = signal<number | null | undefined>(undefined);\n \n   /** The option's host element */\n   readonly element: HTMLElement = inject(ElementRef).nativeElement;\n@@ -269,12 +270,12 @@ export class CdkListbox<T = unknown> implements AfterContentInit, OnDestroy, Con\n   /** The tabindex to use when the listbox is enabled. */\n   @Input('tabindex')\n   get enabledTabIndex() {\n-    return this._enabledTabIndex === undefined ? 0 : this._enabledTabIndex;\n+    return this._enabledTabIndex() === undefined ? 0 : this._enabledTabIndex();\n   }\n   set enabledTabIndex(value) {\n-    this._enabledTabIndex = value;\n+    this._enabledTabIndex.set(value);\n   }\n-  private _enabledTabIndex?: number | null;\n+  private _enabledTabIndex = signal<number | null | undefined>(undefined);\n \n   /** The value selected in the listbox, represented as an array of option values. */\n   @Input('cdkListboxValue')\n@@ -303,11 +304,23 @@ export class CdkListbox<T = unknown> implements AfterContentInit, OnDestroy, Con\n \n   /** Whether the listbox is disabled. */\n   @Input({alias: 'cdkListboxDisabled', transform: booleanAttribute})\n-  disabled: boolean = false;\n+  get disabled() {\n+    return this._disabled();\n+  }\n+  set disabled(value: boolean) {\n+    this._disabled.set(value);\n+  }\n+  private _disabled = signal(false);\n \n   /** Whether the listbox will use active descendant or will move focus onto the options. */\n   @Input({alias: 'cdkListboxUseActiveDescendant', transform: booleanAttribute})\n-  useActiveDescendant: boolean = false;\n+  get useActiveDescendant() {\n+    return this._useActiveDescendant();\n+  }\n+  set useActiveDescendant(value: boolean) {\n+    this._useActiveDescendant.set(value);\n+  }\n+  private _useActiveDescendant = signal(false);\n \n   /** The orientation of the listbox. Only affects keyboard interaction, not visual layout. */\n   @Input('cdkListboxOrientation')\ndiff --git a/tools/public_api_guard/cdk/listbox.md b/tools/public_api_guard/cdk/listbox.md\nindex 8855be392fb94689a4a91b7ca9f64bfb584423f1..e3d0e1b391fdf27858989c76fc58727f6bc1801b 100644\n--- a/tools/public_api_guard/cdk/listbox.md\n+++ b/tools/public_api_guard/cdk/listbox.md\n@@ -26,13 +26,14 @@ export class CdkListbox<T = unknown> implements AfterContentInit, OnDestroy, Con\n     deselect(option: CdkOption<T>): void;\n     deselectValue(value: T): void;\n     protected readonly destroyed: Subject<void>;\n-    disabled: boolean;\n+    get disabled(): boolean;\n+    set disabled(value: boolean);\n     protected readonly element: HTMLElement;\n-    get enabledTabIndex(): number | null;\n-    set enabledTabIndex(value: number | null);\n+    get enabledTabIndex(): number | null | undefined;\n+    set enabledTabIndex(value: number | null | undefined);\n     focus(): void;\n     protected _getAriaActiveDescendant(): string | null | undefined;\n-    protected _getTabIndex(): number | null;\n+    protected _getTabIndex(): number | null | undefined;\n     protected _handleFocus(): void;\n     protected _handleFocusIn(): void;\n     protected _handleFocusOut(event: FocusEvent): void;\n@@ -79,7 +80,8 @@ export class CdkListbox<T = unknown> implements AfterContentInit, OnDestroy, Con\n     toggleValue(value: T): void;\n     protected triggerOption(option: CdkOption<T> | null): void;\n     protected triggerRange(trigger: CdkOption<T> | null, from: number, to: number, on: boolean): void;\n-    useActiveDescendant: boolean;\n+    get useActiveDescendant(): boolean;\n+    set useActiveDescendant(value: boolean);\n     get value(): readonly T[];\n     set value(value: readonly T[]);\n     readonly valueChange: Subject<ListboxValueChangeEvent<T>>;\n@@ -108,11 +110,11 @@ export class CdkOption<T = unknown> implements ListKeyManagerOption, Highlightab\n     get disabled(): boolean;\n     set disabled(value: boolean);\n     readonly element: HTMLElement;\n-    get enabledTabIndex(): number | null;\n-    set enabledTabIndex(value: number | null);\n+    get enabledTabIndex(): number | null | undefined;\n+    set enabledTabIndex(value: number | null | undefined);\n     focus(): void;\n     getLabel(): string;\n-    protected _getTabIndex(): number | null;\n+    protected _getTabIndex(): number | null | undefined;\n     protected _handleFocus(): void;\n     get id(): string;\n     set id(value: string);\n",
+      "upstream_parent": "b043a3576c51d1d05b6805a744fe5250b5e9ec70",
+      "upstream_files": [
+        {
+          "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+          "before": {
+            "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+            "sha256": "abd8f2d9616ef6966451430f3be00602c27f54681f750ce0c0d5b9387280ef2e",
+            "bytes": 14903
+          },
+          "after": {
+            "path": "src/cdk/a11y/key-manager/list-key-manager.ts",
+            "sha256": "93c0af689b73622989a30f5a299002cefc19a91e7e6519593cc2d35ac8660026",
+            "bytes": 14959
+          }
+        },
+        {
+          "path": "src/cdk/listbox/listbox.ts",
+          "before": {
+            "path": "src/cdk/listbox/listbox.ts",
+            "sha256": "710b36d75f87a307e3e4fda7dfa4c73652620db9e26bb6aa8fc216f6597b65a1",
+            "bytes": 32539
+          },
+          "after": {
+            "path": "src/cdk/listbox/listbox.ts",
+            "sha256": "6f8a3d2a954df61146de52473210aceb2fbd2907a76471f3bc73c0771e4a16bc",
+            "bytes": 32929
+          }
+        },
+        {
+          "path": "tools/public_api_guard/cdk/listbox.md",
+          "before": {
+            "path": "tools/public_api_guard/cdk/listbox.md",
+            "sha256": "08e274095c87186d82d6c35f951cd6ad1ad8c3cbf3f91348e3e6c2a4b493eea3",
+            "bytes": 6853
+          },
+          "after": {
+            "path": "tools/public_api_guard/cdk/listbox.md",
+            "sha256": "d215d7808ee07e4bdb754b3597791e3085b6990e403f8579345795c34139f995",
+            "bytes": 7016
+          }
+        }
+      ],
+      "prior_ledger_entry": {
+        "sha": "17ff5befb6f7d94f0f56c0c20ee10310cf986a10",
+        "bucket": "behavior-semantic",
+        "subject": "fix(cdk/listbox): make tabindex zoneless compatible (#29970)",
+        "final_disposition": "inherited",
+        "reason": "The patch stores the CDK listbox disabled state, tabindex, and active item in signals so they update without Zone.js. This package does not define CdkListbox or ListKeyManager. Those fields were not converted. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/listbox/listbox.ts",
+          "src/cdk/a11y/key-manager/list-key-manager.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/17ff5befb6f7d94f0f56c0c20ee10310cf986a10.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y",
+            "listbox"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      },
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "28e6b69ebb57cc8c6cffaf61e623937b01da0e1535fe273a817458cacb586121",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK Listbox updates both its roving tabindex and active-descendant mode with the shared reactive key manager. Packed Chromium observes native ArrowDown focus, a configured second-option tabindex changing from two to four, and removal from the tab order when its disabled input changes. The exact stale-tabindex and disabled tab-stop controls are rejected in the same fixture. The packed legacy Tabs still consumes the public key manager.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/listbox.mjs",
+          "sha256": "a6a5b7e33377584e74a8237fefdad256bdc9bb95fd9c01be87f739974da8fece"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/listbox-reactive-tabindex"
+        }
+      },
+      "g11_claim": "not-passed"
+    }
+  ],
+  "g11_claim": "not-passed",
+  "previous_review": {
+    "path": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+    "sha256": "da1eea940b5f7bf4c37e8b5596fec0f1538bb2aba55c1dccf966e0bcd83904b1",
+    "bytes": 34592
+  },
+  "listbox_peer": {
+    "package": "@angular/cdk",
+    "version": "22.1.7",
+    "path": "fesm2022/listbox.mjs",
+    "sha256": "a6a5b7e33377584e74a8237fefdad256bdc9bb95fd9c01be87f739974da8fece"
+  }
+}

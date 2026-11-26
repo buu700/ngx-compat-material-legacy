@@ -23,9 +23,9 @@ const fixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
   fileURLToPath(new URL('../testing/key-manager-inherited/consumer.mjs', import.meta.url)),
 );
-const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json';
-const reviewDigest = 'da1eea940b5f7bf4c37e8b5596fec0f1538bb2aba55c1dccf966e0bcd83904b1';
-const graphDigest = '712d7289b35f5ca2e878224f3516cc204f62f5140bcce36cae4d579d2e54ee30';
+const sourceReview = 'compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json';
+const reviewDigest = '04bbde15599ed68daa91a2431a4db0ffcfd0b1c370b76a63dc87998086544687';
+const graphDigest = '5b9549de485aa62367e35af7c5d555310380cfbd6c3f090838b5dc00d3659b82';
 const typeGraphDigest = '92b10f056eaa89384df799de4bb8cbfe8513085dd4234915ed60593124c552fe';
 const typesFixture = relative(
   fileURLToPath(new URL('../', import.meta.url)),
@@ -42,6 +42,7 @@ const shaToContract = new Map([
   ['d9c8813ca1478374cb2b8113467b50faf63752ac', 'last-signal-item'],
   ['ddae8770496849327f73142733b42fa4fdae1bf6', 'reactive-active-index'],
   ['6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa', 'mixed-item-or-index'],
+  ['17ff5befb6f7d94f0f56c0c20ee10310cf986a10', 'listbox-reactive-tabindex'],
 ]);
 const packedInputs = ['legacy-core', 'legacy-tabs'].map(
   name => 'package/fesm2022/ngx-compat-material-legacy-' + name + '.mjs',
@@ -128,6 +129,10 @@ function inspect({root, runDir, directory, archive, library, nonce, observation,
   }
   const installed = observation.bundle_inputs.filter(row => row.path.startsWith('node_modules/'));
   assert.equal(hash(JSON.stringify(installed)), graphDigest);
+
+  const listbox = review.listbox_peer;
+  assert.ok(installed.some(row => row.path.endsWith('/' + listbox.package + '/' + listbox.path) &&
+    row.sha256 === listbox.sha256), 'missing verified CDK Listbox member');
   for (const {path, sha256} of installed) {
     assert.equal(hash(readEvidenceMember(root, path)), sha256, 'Key manager bundle input changed ' + path);
     members.delete(path);

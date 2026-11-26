@@ -625,6 +625,7 @@ KEY_MANAGER_SIGNALS_SHAS = frozenset({
     "d9c8813ca1478374cb2b8113467b50faf63752ac",
     "ddae8770496849327f73142733b42fa4fdae1bf6",
     "6dc2f3ba50ba4a42708b32c8ae67461bdf982eaa",
+    "17ff5befb6f7d94f0f56c0c20ee10310cf986a10",
 })
 
 
@@ -633,7 +634,7 @@ def validate_key_manager_signals_outputs(snapshot, root, run_path, run, report, 
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Key manager signals", stage="key-manager-signals", proof_kind="main-key-manager-signals-native",
         subject_shas=KEY_MANAGER_SIGNALS_SHAS, checker="scripts/upstream-key-manager-signals-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json",
         staged_count=7, stage_directory="key-manager", case_passed=lambda case: case.get("passed") is True,
     )
 

@@ -27217,7 +27217,7 @@
         "src/cdk/a11y/key-manager/list-key-manager.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -37550,7 +37550,7 @@
       "files": [
         "src/cdk/a11y/key-manager/list-key-manager.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48963,13 +48963,14 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/listbox): make tabindex zoneless compatible (#29970)",
       "final_disposition": "inherited",
-      "reason": "The patch stores the CDK listbox disabled state, tabindex, and active item in signals so they update without Zone.js. This package does not define CdkListbox or ListKeyManager. Those fields were not converted. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "The current CDK Listbox updates both its roving tabindex and active-descendant mode with the shared reactive key manager. Packed Chromium observes native ArrowDown focus, a configured second-option tabindex changing from two to four, and removal from the tab order when its disabled input changes. The exact stale-tabindex and disabled tab-stop controls are rejected in the same fixture. The packed legacy Tabs still consumes the public key manager.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/a11y/key-manager/list-key-manager.ts",
         "src/cdk/listbox/listbox.ts",
-        "src/cdk/a11y/key-manager/list-key-manager.ts"
+        "tools/public_api_guard/cdk/listbox.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/17ff5befb6f7d94f0f56c0c20ee10310cf986a10.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -48987,7 +48988,27 @@
       "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "28e6b69ebb57cc8c6cffaf61e623937b01da0e1535fe273a817458cacb586121",
+      "individual_proof": {
+        "proof_kind": "main-key-manager-signals-native",
+        "diff_sha256": "28e6b69ebb57cc8c6cffaf61e623937b01da0e1535fe273a817458cacb586121",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The current CDK Listbox updates both its roving tabindex and active-descendant mode with the shared reactive key manager. Packed Chromium observes native ArrowDown focus, a configured second-option tabindex changing from two to four, and removal from the tab order when its disabled input changes. The exact stale-tabindex and disabled tab-stop controls are rejected in the same fixture. The packed legacy Tabs still consumes the public key manager.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/listbox.mjs",
+          "sha256": "a6a5b7e33377584e74a8237fefdad256bdc9bb95fd9c01be87f739974da8fece"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "key-manager-signals-native/listbox-reactive-tabindex"
+        }
+      }
     },
     {
       "sha": "80fdf19c5a46ee82f869ab429ef2b42d2fd34d6f",
@@ -149035,7 +149056,7 @@
         "src/cdk/a11y/key-manager/list-key-manager.ts"
       ],
       "diff_sha256": "ae6c5262c4f8124daa1344bd8edfe8a925bc9268b9e563481bc5990571eab1b8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -152287,7 +152308,7 @@
         "src/cdk/menu/menu-base.ts"
       ],
       "diff_sha256": "235a025dd90fce589982669d01e7bfd50a78c06c471c585eea644a60f2a52ce3",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-key-manager-signals-current-v2.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
