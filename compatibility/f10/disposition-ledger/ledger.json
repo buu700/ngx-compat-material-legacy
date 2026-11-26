@@ -146014,18 +146014,47 @@
         "src/material/sort/_m2-sort.scss"
       ],
       "diff_sha256": "84b0d2137aba13d95cdff5d09909b4145ec1ad436d110703b4669734fb9a113a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/d22191a61907bff5d01c1278a38382af5236f7c2.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/sort/_m2-sort.scss changes `@use 'sass:color';`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The old modern patch replaces the mixed arrow color with foreground text. The retained Sort Sass still specifies its historical mixed color as the CSS variable fallback. The main companion bridge gives the actual peer arrow the M2 on-surface text color through the public sort-overrides token.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "8a149fd431ecf5a09f35023dcf0bf233ca9f992e51986eabc58aba3726035aa7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The old modern patch replaces the mixed arrow color with foreground text. The retained Sort Sass still specifies its historical mixed color as the CSS variable fallback. The main companion bridge gives the actual peer arrow the M2 on-surface text color through the public sort-overrides token."
       }
     },
     {
@@ -146968,18 +146997,47 @@
         "src/material/tooltip/_m2-tooltip.scss"
       ],
       "diff_sha256": "d9e4d01b58f95c3ac2de90884fa3bf7b61cdefbe1a5eead9f78c4f320afad4af",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/3b3a9b4c502449428fdcf2e61a79f3dfb81c14a5.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/m2/_theming.scss changes `inverse-surface: map.get(palette.$grey-palette, 800),`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original adds inverse surface and text roles and applies them to modern Snackbar and Tooltip. The companion input map includes those roles for supported peers. The owned legacy Snackbar and Tooltip continue to use their historical background and text formulas, including the Tooltip palette opacity, independently of the modern token change.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-tooltip/_tooltip-theme.scss",
+            "sha256": "54937c2a741816f0c8547b6855b0ab5d3ef05f8aee5188469515d38401079098",
+            "bytes": 2205
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-snack-bar/_snack-bar-theme.scss",
+            "sha256": "b9a6613433a84b02035c6252dd226d31cc74eb71c5dcb68ce76e012579a848bf",
+            "bytes": 2506
+          }
+        ],
+        "diff_sha256": "558974d5757cd4f19bc89a6ba2ea4668bfc46911c94447d3d285554a6f9c5fc0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds inverse surface and text roles and applies them to modern Snackbar and Tooltip. The companion input map includes those roles for supported peers. The owned legacy Snackbar and Tooltip continue to use their historical background and text formulas, including the Tooltip palette opacity, independently of the modern token change."
       }
     },
     {
@@ -148796,18 +148854,47 @@
         "src/material/slide-toggle/slide-toggle.scss"
       ],
       "diff_sha256": "5123e791ac7e9e2d556be1db1d2d3bf48f145e861455f68eeb5dfd5f007a45b6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/c10f376a5fce0e88f41364e1507da13441eff754.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/slide-toggle/_m2-slide-toggle.scss changes `slide-toggle-disabled-label-text-color:`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original moves disabled label color to a modern Slide Toggle M2/M3 token and removes inline MDC variable declarations. The owned legacy control uses whole-host disabled opacity and its existing label and thumb structure. Preserve those historical selectors and opacity semantics.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+            "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+            "bytes": 6572
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/_slide-toggle-theme.scss",
+            "sha256": "394431d47c92d56d2e0769a46797d0c44877e50f6233e963352729b3423ccba2",
+            "bytes": 4261
+          }
+        ],
+        "diff_sha256": "e40e35521524c39d48145717c8eaa539e5634bffe82d145e2f668c907ef63c21",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original moves disabled label color to a modern Slide Toggle M2/M3 token and removes inline MDC variable declarations. The owned legacy control uses whole-host disabled opacity and its existing label and thumb structure. Preserve those historical selectors and opacity semantics."
       }
     },
     {
@@ -155107,18 +155194,52 @@
         "src/material/core/tokens/m2/_md-sys-state.scss"
       ],
       "diff_sha256": "88779ef6df7e29eedd50aacb9d85dfb93c36b8646f89d44cf2a5e5d5e20dd369",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/993a9a39301f757b78a97641f5863b8fa1f83f8c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/m2/_md-sys-color.scss changes `error-container: null,`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original fills null modern M2 system roles for palette colors, elevation levels and motion durations and curves. The owned historical Sass facade uses its palette maps, elevation rules and component CSS motion. The finite companion helper derives the necessary role values for public overrides. Keep that mapped scope and the historical elevation and motion declarations.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_elevation.scss",
+            "sha256": "0aa55745059deed5316f9e1eafbb0c908636dfb3511ab7a273272235f550b594",
+            "bytes": 3775
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/style/_variables.scss",
+            "sha256": "e1d31a9d70e9b2d0d7e67800e5e01900aef9c15d61304839cf2214952180eb1d",
+            "bytes": 1700
+          }
+        ],
+        "diff_sha256": "9960e035c2a787664e14c8c62e3bc7da1320cce08a4edc65c7af72afec6322e2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original fills null modern M2 system roles for palette colors, elevation levels and motion durations and curves. The owned historical Sass facade uses its palette maps, elevation rules and component CSS motion. The finite companion helper derives the necessary role values for public overrides. Keep that mapped scope and the historical elevation and motion declarations."
       }
     },
     {
@@ -155129,18 +155250,47 @@
         "src/material/core/tokens/_system.scss"
       ],
       "diff_sha256": "1c69728e71a2f2d33ebd4a301a740e42f40cc452ded4cf43c044983db3933896",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5d681219f29c350378ebaec32c64b3fbce10fcd4.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/_system.scss changes `--#{definition.$system-level-prefix}-#{$name}: #{map.get($overrides, $name) or $value};`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The change renames the CSS property prefix in the current Material m2-theme system emitter. The owned historical facade has no such emitter. Its companion mapping computes Sass values and passes selected tokens through public component overrides, so any system-prefix deployment remains with the peer.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "4ab91e5a00d2d82384068d151b173d3838db5c49d5938feb716d484be6e19730",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The change renames the CSS property prefix in the current Material m2-theme system emitter. The owned historical facade has no such emitter. Its companion mapping computes Sass values and passes selected tokens through public component overrides, so any system-prefix deployment remains with the peer."
       }
     },
     {
@@ -155152,18 +155302,47 @@
         "src/material/core/tokens/_system.scss"
       ],
       "diff_sha256": "3d3c8fc0ac4f35b777ce55b6114743164dae8b16c1a7dd8090449f42e5f9d8f7",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7674e5872c627998bd093994e8ef3f94427417c8.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/theme.scss changes `@include mat.m2-theme($candy-app-theme);`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The original validation and example changes cover the modern m2-theme API, which this facade does not expose. Its rendering hunk preserves color inheritance for enabled MDC icon buttons when a system fallback is defined. The historical owned icon-button rule already uses color inherit directly and retains its separate color and disabled-state selectors.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          }
+        ],
+        "diff_sha256": "119d1b7e1903dfb652edd5d00b835696324bd7fb734de6cd400e97d0df97c7ad",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original validation and example changes cover the modern m2-theme API, which this facade does not expose. Its rendering hunk preserves color inheritance for enabled MDC icon buttons when a system fallback is defined. The historical owned icon-button rule already uses color inherit directly and retains its separate color and disabled-state selectors."
       }
     },
     {
@@ -155395,18 +155574,47 @@
         "src/material/core/tokens/_system.scss"
       ],
       "diff_sha256": "1194320b3043589c0f2eb18e0afea0e84796bb3721944f19b8032e5978855c5f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/b2c7abfbadb5d12900c4bf9705b871183d4b2af7.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/_system.scss changes `@use 'sass:list';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original m2-theme starts rejecting override keys outside the modern _mat-system map. The historical facade has no public system override argument. Its bridge filters a fixed per-component token set and passes those values through each public Material override mixin.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "7ffebceec4da743fac94e139d7f059e614bb147cb8380f00a44de65aba1b2a20",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original m2-theme starts rejecting override keys outside the modern _mat-system map. The historical facade has no public system override argument. Its bridge filters a fixed per-component token set and passes those values through each public Material override mixin."
       }
     },
     {
@@ -164875,18 +165083,47 @@
         "src/material/core/tokens/m2/_md-sys-color.scss"
       ],
       "diff_sha256": "483ba8b69aed49eb5c31fdfd332c8f6f4a24d2f2cd6820beafaa4dfc7d65496f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/83d9b02bbfd9f59b6e681c574deb0c0b3451b87b.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json",
+      "batch_id": "main-current-m2-system-token-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
+      "final_disposition": "already-adapted",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/m2/_md-sys-color.scss changes `@use 'sass:map';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "reason": "The source replaces default and contrast color pairs with distinct palette hues for primary, secondary, tertiary and error containers. The current companion input map derives the same 900/50 dark and 50/700 light pairs. Each bridge emits only its allowed public component tokens, preserving the independent historical palette CSS.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_m2-system.scss",
+            "sha256": "6c9da785ea2449d2629af75e3078fde08631c59db87a3f423198444dc5b8b84d",
+            "bytes": 8191
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_palette.scss",
+            "sha256": "86fcb97f4fe3c1c005edc4840c48ebe7a677d35fa558988db62fb268b0aef300",
+            "bytes": 17386
+          }
+        ],
+        "diff_sha256": "3a983ab44610faf4eb46576fb5e8660ed604acb5a600da5b44d82d6860a2a1fb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The source replaces default and contrast color pairs with distinct palette hues for primary, secondary, tertiary and error containers. The current companion input map derives the same 900/50 dark and 50/700 light pairs. Each bridge emits only its allowed public component tokens, preserving the independent historical palette CSS."
       }
     },
     {
