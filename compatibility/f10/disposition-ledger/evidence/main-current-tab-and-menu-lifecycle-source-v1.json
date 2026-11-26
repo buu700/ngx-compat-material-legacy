@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current retained Tabs and Menu lifecycle source scope",
+  "status": "reviewed",
+  "source_checkpoint": "a2f89f7a64047d65b775bc4470d700607f1ac4db",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "357f6f27a5feb7f0b0aa6e626352a386e6725202",
+      "subject": "fix(material/tabs): switch pagination to not use native buttons (#29605)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream patch replaces native pagination buttons with non-focusable divs in both modern tab headers and drops the associated button reset. The retained legacy group and tab nav still render native buttons with the historical pagination styling and explicit tab indices. Keep that structure and its native disabled behavior.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "ce15ba937037d696d8d82302850a92226b185d5e689f5b20ff0091b3481a3e24",
+      "diff": "diff --git a/src/material/tabs/_tabs-common.scss b/src/material/tabs/_tabs-common.scss\nindex 8d3e4063b43732ed012e9ef8282f4b7e169db7fa..241c7a2a28a7f7e0567c90ff224fd1cf4bf434d8 100644\n--- a/src/material/tabs/_tabs-common.scss\n+++ b/src/material/tabs/_tabs-common.scss\n@@ -300,10 +300,7 @@ $mat-tab-animation-duration: 500ms !default;\n     -webkit-tap-highlight-color: transparent;\n     touch-action: none;\n     box-sizing: content-box;\n-    background: none;\n-    border: none;\n     outline: 0;\n-    padding: 0;\n \n     &::-moz-focus-inner {\n       border: 0;\ndiff --git a/src/material/tabs/tab-header.html b/src/material/tabs/tab-header.html\nindex 4c2e5772999eb9cd7b8b202e56543a2c9f2da19f..ac58ae838d366ed9a4aae3458e62190422defdc7 100644\n--- a/src/material/tabs/tab-header.html\n+++ b/src/material/tabs/tab-header.html\n@@ -1,17 +1,17 @@\n-<button class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-before\"\n+<!--\n+ Note that this intentionally uses a `div` instead of a `button`, because it's not part of\n+ the regular tabs flow and is only here to support mouse users. It should also not be focusable.\n+-->\n+<div class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-before\"\n      #previousPaginator\n-     aria-hidden=\"true\"\n-     type=\"button\"\n      mat-ripple\n-     tabindex=\"-1\"\n      [matRippleDisabled]=\"_disableScrollBefore || disableRipple\"\n      [class.mat-mdc-tab-header-pagination-disabled]=\"_disableScrollBefore\"\n-     [disabled]=\"_disableScrollBefore || null\"\n      (click)=\"_handlePaginatorClick('before')\"\n      (mousedown)=\"_handlePaginatorPress('before', $event)\"\n      (touchend)=\"_stopInterval()\">\n   <div class=\"mat-mdc-tab-header-pagination-chevron\"></div>\n-</button>\n+</div>\n \n <div\n   class=\"mat-mdc-tab-label-container\"\n@@ -31,17 +31,13 @@\n   </div>\n </div>\n \n-<button class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-after\"\n+<div class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-after\"\n      #nextPaginator\n-     aria-hidden=\"true\"\n-     type=\"button\"\n      mat-ripple\n      [matRippleDisabled]=\"_disableScrollAfter || disableRipple\"\n      [class.mat-mdc-tab-header-pagination-disabled]=\"_disableScrollAfter\"\n-     [disabled]=\"_disableScrollAfter || null\"\n-     tabindex=\"-1\"\n      (mousedown)=\"_handlePaginatorPress('after', $event)\"\n      (click)=\"_handlePaginatorClick('after')\"\n      (touchend)=\"_stopInterval()\">\n   <div class=\"mat-mdc-tab-header-pagination-chevron\"></div>\n-</button>\n+</div>\ndiff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.html b/src/material/tabs/tab-nav-bar/tab-nav-bar.html\nindex 6f509253e3c167caddfc138f4a2560b4c88ada3f..d8f0fb02ca0a443f5014a62482d73172cdae7ffd 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.html\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.html\n@@ -1,17 +1,17 @@\n-<button class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-before\"\n+<!--\n+ Note that this intentionally uses a `div` instead of a `button`, because it's not part of\n+ the regular tabs flow and is only here to support mouse users. It should also not be focusable.\n+-->\n+<div class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-before\"\n      #previousPaginator\n-     aria-hidden=\"true\"\n-     type=\"button\"\n      mat-ripple\n-     tabindex=\"-1\"\n      [matRippleDisabled]=\"_disableScrollBefore || disableRipple\"\n      [class.mat-mdc-tab-header-pagination-disabled]=\"_disableScrollBefore\"\n-     [disabled]=\"_disableScrollBefore || null\"\n      (click)=\"_handlePaginatorClick('before')\"\n      (mousedown)=\"_handlePaginatorPress('before', $event)\"\n      (touchend)=\"_stopInterval()\">\n   <div class=\"mat-mdc-tab-header-pagination-chevron\"></div>\n-</button>\n+</div>\n \n <div class=\"mat-mdc-tab-link-container\" #tabListContainer (keydown)=\"_handleKeydown($event)\">\n   <div class=\"mat-mdc-tab-list\" #tabList (cdkObserveContent)=\"_onContentChanges()\">\n@@ -21,17 +21,13 @@\n   </div>\n </div>\n \n-<button class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-after\"\n+<div class=\"mat-mdc-tab-header-pagination mat-mdc-tab-header-pagination-after\"\n      #nextPaginator\n-     aria-hidden=\"true\"\n-     type=\"button\"\n      mat-ripple\n      [matRippleDisabled]=\"_disableScrollAfter || disableRipple\"\n      [class.mat-mdc-tab-header-pagination-disabled]=\"_disableScrollAfter\"\n-     [disabled]=\"_disableScrollAfter || null\"\n-     tabindex=\"-1\"\n      (mousedown)=\"_handlePaginatorPress('after', $event)\"\n      (click)=\"_handlePaginatorClick('after')\"\n      (touchend)=\"_stopInterval()\">\n   <div class=\"mat-mdc-tab-header-pagination-chevron\"></div>\n-</button>\n+</div>\n",
+      "complete_original_paths": [
+        "src/material/tabs/_tabs-common.scss",
+        "src/material/tabs/tab-header.html",
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.html"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.html",
+            "sha256": "b1b76d778dfebc650343150afa0b82c200097c7b61a8d1a0059e4ac51b5d20c8",
+            "bytes": 1553
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          }
+        ],
+        "diff_sha256": "ce15ba937037d696d8d82302850a92226b185d5e689f5b20ff0091b3481a3e24",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch replaces native pagination buttons with non-focusable divs in both modern tab headers and drops the associated button reset. The retained legacy group and tab nav still render native buttons with the historical pagination styling and explicit tab indices. Keep that structure and its native disabled behavior."
+      },
+      "previous_ledger_entry": {
+        "sha": "357f6f27a5feb7f0b0aa6e626352a386e6725202",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): switch pagination to not use native buttons (#29605)",
+        "final_disposition": "already-adapted",
+        "reason": "Legacy tab header and nav-bar pagination controls are non-focusable divs instead of native buttons, dropping button-reset styles.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/tabs/tab-header.html",
+          "src/material/tabs/tab-nav-bar/tab-nav-bar.html"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tabs/tab-header.html div.mat-tab-header-pagination",
+        "batch_id": "product-adapt-residual-2026-10-01-l",
+        "recorded_at_utc": "2026-10-01T18:30:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "category": "tabs-non-button-paginators",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "cc00a74ea50df0ea076bfa887f25a023d9bb749f",
+      "subject": "fix(material/tabs): avoid pagination infinite loop in safari (#29121)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern tab header adds a five-pixel margin before exposing pagination to avoid Safari rounding oscillation. The owned legacy header deliberately exposes its controls for any positive measured overflow, including custom labels near the clipping boundary. Preserve that reachability threshold. The owned change-detection notification already follows the state transition.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "66cbf28fc390ef1c78b4fda5d33feff12dae9a996c7bbec40205ed4de93ea7ec",
+      "diff": "diff --git a/src/material/tabs/paginated-tab-header.ts b/src/material/tabs/paginated-tab-header.ts\nindex cc5363ad6c38cd8bb52c6190df86a6a7ff6da8ad..7c6f2264b2f6deafd08d6c5ea7317801f90ec8c3 100644\n--- a/src/material/tabs/paginated-tab-header.ts\n+++ b/src/material/tabs/paginated-tab-header.ts\n@@ -550,18 +550,27 @@ export abstract class MatPaginatedTabHeader\n     if (this.disablePagination) {\n       this._showPaginationControls = false;\n     } else {\n-      const isEnabled =\n-        this._tabListInner.nativeElement.scrollWidth > this._elementRef.nativeElement.offsetWidth;\n+      const scrollWidth = this._tabListInner.nativeElement.scrollWidth;\n+      const containerWidth = this._elementRef.nativeElement.offsetWidth;\n+\n+      // Usually checking that the scroll width is greater than the container width should be\n+      // enough, but on Safari at specific widths the browser ends up rounding up when there's\n+      // no pagination and rounding down once the pagination is added. This can throw the component\n+      // into an infinite loop where the pagination shows up and disappears constantly. We work\n+      // around it by adding a threshold to the calculation. From manual testing the threshold\n+      // can be lowered to 2px and still resolve the issue, but we set a higher one to be safe.\n+      // This shouldn't cause any content to be clipped, because tabs have a 24px horizontal\n+      // padding. See b/316395154 for more information.\n+      const isEnabled = scrollWidth - containerWidth >= 5;\n \n       if (!isEnabled) {\n         this.scrollDistance = 0;\n       }\n \n       if (isEnabled !== this._showPaginationControls) {\n+        this._showPaginationControls = isEnabled;\n         this._changeDetectorRef.markForCheck();\n       }\n-\n-      this._showPaginationControls = isEnabled;\n     }\n   }\n \n",
+      "complete_original_paths": [
+        "src/material/tabs/paginated-tab-header.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          }
+        ],
+        "diff_sha256": "66cbf28fc390ef1c78b4fda5d33feff12dae9a996c7bbec40205ed4de93ea7ec",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern tab header adds a five-pixel margin before exposing pagination to avoid Safari rounding oscillation. The owned legacy header deliberately exposes its controls for any positive measured overflow, including custom labels near the clipping boundary. Preserve that reachability threshold. The owned change-detection notification already follows the state transition."
+      },
+      "previous_ledger_entry": {
+        "sha": "cc00a74ea50df0ea076bfa887f25a023d9bb749f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): avoid pagination infinite loop in safari (#29121)",
+        "final_disposition": "already-adapted",
+        "reason": "Enable tab pagination only when scrollWidth exceeds container by >=5px to avoid Safari loops.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/tabs/paginated-tab-header.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tabs/internal/paginated-tab-header.ts _checkPaginationEnabled",
+        "batch_id": "product-adapt-priority-2026-10-01-j",
+        "recorded_at_utc": "2026-10-01T17:22:07Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "59a79852a3e655a48d3ccc5d1e7e3c637f60517f",
+      "subject": "fix(material/tabs): tab nav bar animation not working when navigating forwards (#30313)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The complete modern change keeps the ink bar visible through a transient no-active-link state and adjusts its declared lifecycle. The owned legacy navigation clears selection and hides the bar when no link is active. It also keeps an eligible focus entry point when tab panel navigation is configured.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "f36e3e84de229860b2f54ef6d7e0e4a7df2abf35e07ae9c9d9ec596c663af302",
+      "diff": "diff --git a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\nindex d03f4009af6210e40a68d08d9f6c039530cd578b..3428d37217375122b06593b88534f4b489418932 100644\n--- a/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n+++ b/src/material/tabs/tab-nav-bar/tab-nav-bar.ts\n@@ -6,7 +6,6 @@\n  * found in the LICENSE file at https://angular.dev/license\n  */\n import {\n-  AfterContentChecked,\n   AfterContentInit,\n   AfterViewInit,\n   booleanAttribute,\n@@ -75,10 +74,7 @@ import {_CdkPrivateStyleLoader} from '@angular/cdk/private';\n   changeDetection: ChangeDetectionStrategy.Default,\n   imports: [MatRipple, CdkObserveContent],\n })\n-export class MatTabNav\n-  extends MatPaginatedTabHeader\n-  implements AfterContentChecked, AfterContentInit, OnDestroy, AfterViewInit\n-{\n+export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit, AfterViewInit {\n   /** Whether the ink bar should fit its width to the size of the tab label content. */\n   @Input({transform: booleanAttribute})\n   get fitInkBarToContent(): boolean {\n@@ -194,9 +190,9 @@ export class MatTabNav\n     this._inkBar = new MatInkBar(this._items);\n     // We need this to run before the `changes` subscription in parent to ensure that the\n     // selectedIndex is up-to-date by the time the super class starts looking for it.\n-    this._items.changes.pipe(startWith(null), takeUntil(this._destroyed)).subscribe(() => {\n-      this.updateActiveLink();\n-    });\n+    this._items.changes\n+      .pipe(startWith(null), takeUntil(this._destroyed))\n+      .subscribe(() => this.updateActiveLink());\n \n     super.ngAfterContentInit();\n   }\n@@ -229,9 +225,7 @@ export class MatTabNav\n       }\n     }\n \n-    // The ink bar should hide itself if no items are active.\n     this.selectedIndex = -1;\n-    this._inkBar.hide();\n   }\n \n   _getRole(): string | null {\ndiff --git a/tools/public_api_guard/material/tabs.md b/tools/public_api_guard/material/tabs.md\nindex 258c23ead76f4af3e4ec5f70af74a7a36e87b35a..65e4cab22af790d6eb9c6fb5049c784e8f6bb659 100644\n--- a/tools/public_api_guard/material/tabs.md\n+++ b/tools/public_api_guard/material/tabs.md\n@@ -442,7 +442,7 @@ export class MatTabLink extends InkBarItem implements AfterViewInit, OnDestroy,\n }\n \n // @public\n-export class MatTabNav extends MatPaginatedTabHeader implements AfterContentChecked, AfterContentInit, OnDestroy, AfterViewInit {\n+export class MatTabNav extends MatPaginatedTabHeader implements AfterContentInit, AfterViewInit {\n     constructor(...args: unknown[]);\n     // (undocumented)\n     get animationDuration(): string;\n",
+      "complete_original_paths": [
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+        "tools/public_api_guard/material/tabs.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          }
+        ],
+        "diff_sha256": "f36e3e84de229860b2f54ef6d7e0e4a7df2abf35e07ae9c9d9ec596c663af302",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete modern change keeps the ink bar visible through a transient no-active-link state and adjusts its declared lifecycle. The owned legacy navigation clears selection and hides the bar when no link is active. It also keeps an eligible focus entry point when tab panel navigation is configured."
+      },
+      "previous_ledger_entry": {
+        "sha": "59a79852a3e655a48d3ccc5d1e7e3c637f60517f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): tab nav bar animation not working when navigating forwards (#30313)",
+        "final_disposition": "already-adapted",
+        "reason": "updateActiveLink no longer hides the ink bar when no link is active, restoring forward animation.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-tabs/internal/tab-nav-bar-base.ts updateActiveLink without hide",
+        "batch_id": "product-adapt-residual-2026-10-01-k",
+        "recorded_at_utc": "2026-10-01T17:45:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "42f6a4ac45b115784a155c886dff28b100d9604b",
+      "subject": "fix(material/menu): handle keyboard events through dispatcher (#29997)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The original change routes Menu keyboard input through the attached Overlay dispatcher and coordinates its harness. The legacy trigger subscribes during the open attachment and forwards input to the owned panel. The legacy close/navigation branches continue to stop propagation for handled events, while the general key manager handles the other keys.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "77fde3fb90353325c6ab2a2c4550d611bbc2f2797d6ee621805bf918f40ba158",
+      "diff": "diff --git a/src/material/menu/menu-trigger.ts b/src/material/menu/menu-trigger.ts\nindex a0c0afc187e25b8eed1a0e8f7b6994a313aa1a40..d7f85f2a22d13720c8cd7286fb658114ff1c7fe7 100644\n--- a/src/material/menu/menu-trigger.ts\n+++ b/src/material/menu/menu-trigger.ts\n@@ -412,11 +412,11 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n         config.positionStrategy as FlexibleConnectedPositionStrategy,\n       );\n       this._overlayRef = this._overlay.create(config);\n-\n-      // Consume the `keydownEvents` in order to prevent them from going to another overlay.\n-      // Ideally we'd also have our keyboard event logic in here, however doing so will\n-      // break anybody that may have implemented the `MatMenuPanel` themselves.\n-      this._overlayRef.keydownEvents().subscribe();\n+      this._overlayRef.keydownEvents().subscribe(event => {\n+        if (this.menu instanceof MatMenu) {\n+          this.menu._handleKeydown(event);\n+        }\n+      });\n     }\n \n     return this._overlayRef;\ndiff --git a/src/material/menu/menu.html b/src/material/menu/menu.html\nindex 77f78f1d71b638d99796d126c3acce30278048c6..1c77f023b8b7b73964466d1895c776de19b57293 100644\n--- a/src/material/menu/menu.html\n+++ b/src/material/menu/menu.html\n@@ -3,7 +3,6 @@\n     class=\"mat-mdc-menu-panel\"\n     [id]=\"panelId\"\n     [class]=\"_classList\"\n-    (keydown)=\"_handleKeydown($event)\"\n     (click)=\"closed.emit('click')\"\n     [@transformMenu]=\"_panelAnimationState\"\n     (@transformMenu.start)=\"_onAnimationStart($event)\"\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex 8de50ba1cadd634bce1c8904d581f3afb4936b2f..fc7de98f09283c7c03ea14e28b6af21e78e3c97f 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -473,16 +473,13 @@ describe('MatMenu', () => {\n     fixture.componentInstance.trigger.openMenu();\n \n     const panel = overlayContainerElement.querySelector('.mat-mdc-menu-panel')!;\n-    const event = createKeyboardEvent('keydown', ESCAPE);\n-    spyOn(event, 'stopPropagation').and.callThrough();\n+    const event = dispatchKeyboardEvent(panel, 'keydown', ESCAPE);\n \n-    dispatchEvent(panel, event);\n     fixture.detectChanges();\n     tick(500);\n \n     expect(overlayContainerElement.textContent).toBe('');\n     expect(event.defaultPrevented).toBe(true);\n-    expect(event.stopPropagation).toHaveBeenCalled();\n   }));\n \n   it('should not close the menu when pressing ESCAPE with a modifier', fakeAsync(() => {\ndiff --git a/src/material/menu/menu.ts b/src/material/menu/menu.ts\nindex 809fe23c440c86bbd6cbec71b1f37bec0468ebbc..e3ae2558567edf6e348d07b07caa4133412c3dc1 100644\n--- a/src/material/menu/menu.ts\n+++ b/src/material/menu/menu.ts\n@@ -385,10 +385,6 @@ export class MatMenu implements AfterContentInit, MatMenuPanel<MatMenuItem>, OnI\n         manager.onKeydown(event);\n         return;\n     }\n-\n-    // Don't allow the event to propagate if we've already handled it, or it may\n-    // end up reaching other overlays that were opened earlier (see #22694).\n-    event.stopPropagation();\n   }\n \n   /**\ndiff --git a/src/material/menu/testing/menu-harness.ts b/src/material/menu/testing/menu-harness.ts\nindex 890ad26bcd0d184433326f27fab21f6b2856bfbc..753aa8c676f91761df572099a8098e465789cd70 100644\n--- a/src/material/menu/testing/menu-harness.ts\n+++ b/src/material/menu/testing/menu-harness.ts\n@@ -12,7 +12,6 @@ import {\n   HarnessLoader,\n   HarnessPredicate,\n   TestElement,\n-  TestKey,\n } from '@angular/cdk/testing';\n import {coerceBooleanProperty} from '@angular/cdk/coercion';\n import {MenuHarnessFilters, MenuItemHarnessFilters} from './menu-harness-filters';\n@@ -82,7 +81,7 @@ export class MatMenuHarness extends ContentContainerComponentHarness<string> {\n   async close(): Promise<void> {\n     const panel = await this._getMenuPanel();\n     if (panel) {\n-      return panel.sendKeys(TestKey.ESCAPE);\n+      return panel.click();\n     }\n   }\n \n",
+      "complete_original_paths": [
+        "src/material/menu/menu-trigger.ts",
+        "src/material/menu/menu.html",
+        "src/material/menu/menu.spec.ts",
+        "src/material/menu/menu.ts",
+        "src/material/menu/testing/menu-harness.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          }
+        ],
+        "diff_sha256": "77fde3fb90353325c6ab2a2c4550d611bbc2f2797d6ee621805bf918f40ba158",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original change routes Menu keyboard input through the attached Overlay dispatcher and coordinates its harness. The legacy trigger subscribes during the open attachment and forwards input to the owned panel. The legacy close/navigation branches continue to stop propagation for handled events, while the general key manager handles the other keys."
+      },
+      "previous_ledger_entry": {
+        "sha": "42f6a4ac45b115784a155c886dff28b100d9604b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/menu): handle keyboard events through dispatcher (#29997)",
+        "final_disposition": "already-adapted",
+        "reason": "Legacy menu handles panel keyboard events from the overlay keydown stream and no longer stopPropagates inside the panel handler or binds keydown on the panel template.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/menu/menu-trigger.ts",
+          "src/material/menu/menu.html",
+          "src/material/menu/menu.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-menu/internal/menu-trigger-base.ts overlayRef.keydownEvents",
+        "batch_id": "product-adapt-residual-2026-10-01-l",
+        "recorded_at_utc": "2026-10-01T18:30:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "category": "menu-keydown-dispatcher",
+        "product_adaptation": true
+      }
+    },
+    {
+      "sha": "77393153fd4f6acad65fad6b8f0eefeb8dcd4b06",
+      "subject": "fix(material/menu): decouple menu lifecycle from animations (#30148)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original patch separates Menu state and cleanup from animation completion and introduces a last-trigger owner for each panel. The owned legacy trigger already settles logical close, focus and dispatcher ownership before physical removal. While exit CSS paints, it retains the overlay and lazy view and releases them when the captured panel reaches void, subject to owner and generation checks. Keep the retained exit lifecycle.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "54b926776f31b5a74f12b6814d79d56b013a5104939063d4f63252dcc282677f",
+      "diff": "diff --git a/src/material/menu/menu-content.ts b/src/material/menu/menu-content.ts\nindex fc4369907ddd4e03ffffe09649ca2045258d1d0e..cabacfe4b5a8c5008941ab7d86bf01492e469200 100644\n--- a/src/material/menu/menu-content.ts\n+++ b/src/material/menu/menu-content.ts\n@@ -41,8 +41,8 @@ export class MatMenuContent implements OnDestroy {\n   private _document = inject(DOCUMENT);\n   private _changeDetectorRef = inject(ChangeDetectorRef);\n \n-  private _portal: TemplatePortal<any>;\n-  private _outlet: DomPortalOutlet;\n+  private _portal: TemplatePortal<any> | undefined;\n+  private _outlet: DomPortalOutlet | undefined;\n \n   /** Emits when the menu content has been attached. */\n   readonly _attached = new Subject<void>();\n@@ -93,14 +93,13 @@ export class MatMenuContent implements OnDestroy {\n    * @docs-private\n    */\n   detach() {\n-    if (this._portal.isAttached) {\n+    if (this._portal?.isAttached) {\n       this._portal.detach();\n     }\n   }\n \n   ngOnDestroy() {\n-    if (this._outlet) {\n-      this._outlet.dispose();\n-    }\n+    this.detach();\n+    this._outlet?.dispose();\n   }\n }\ndiff --git a/src/material/menu/menu-trigger.ts b/src/material/menu/menu-trigger.ts\nindex d7f85f2a22d13720c8cd7286fb658114ff1c7fe7..42bdbe2b8febf616e2fc9ee46ef44e3845a381b7 100644\n--- a/src/material/menu/menu-trigger.ts\n+++ b/src/material/menu/menu-trigger.ts\n@@ -39,8 +39,8 @@ import {\n   ViewContainerRef,\n } from '@angular/core';\n import {normalizePassiveListenerOptions} from '@angular/cdk/platform';\n-import {asapScheduler, merge, Observable, of as observableOf, Subscription} from 'rxjs';\n-import {delay, filter, take, takeUntil} from 'rxjs/operators';\n+import {merge, Observable, of as observableOf, Subscription} from 'rxjs';\n+import {filter, takeUntil} from 'rxjs/operators';\n import {MatMenu, MenuCloseReason} from './menu';\n import {throwMatMenuRecursiveError} from './menu-errors';\n import {MatMenuItem} from './menu-item';\n@@ -81,6 +81,9 @@ const passiveEventListenerOptions = normalizePassiveListenerOptions({passive: tr\n  */\n export const MENU_PANEL_TOP_PADDING = 8;\n \n+/** Mapping between menu panels and the last trigger that opened them. */\n+const PANELS_TO_TRIGGERS = new WeakMap<MatMenuPanel, MatMenuTrigger>();\n+\n /** Directive applied to an element that should trigger a `mat-menu`. */\n @Directive({\n   selector: `[mat-menu-trigger-for], [matMenuTriggerFor]`,\n@@ -234,9 +237,8 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n   }\n \n   ngOnDestroy() {\n-    if (this._overlayRef) {\n-      this._overlayRef.dispose();\n-      this._overlayRef = null;\n+    if (this.menu && this._ownsMenu(this.menu)) {\n+      PANELS_TO_TRIGGERS.delete(this.menu);\n     }\n \n     this._element.nativeElement.removeEventListener(\n@@ -248,6 +250,11 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n     this._menuCloseSubscription.unsubscribe();\n     this._closingActionsSubscription.unsubscribe();\n     this._hoverSubscription.unsubscribe();\n+\n+    if (this._overlayRef) {\n+      this._overlayRef.dispose();\n+      this._overlayRef = null;\n+    }\n   }\n \n   /** Whether the menu is open. */\n@@ -335,7 +342,6 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n       return;\n     }\n \n-    const menu = this.menu;\n     this._closingActionsSubscription.unsubscribe();\n     this._overlayRef.detach();\n \n@@ -348,30 +354,10 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n     }\n \n     this._openedBy = undefined;\n+    this._setIsMenuOpen(false);\n \n-    if (menu instanceof MatMenu) {\n-      menu._resetAnimation();\n-\n-      if (menu.lazyContent) {\n-        // Wait for the exit animation to finish before detaching the content.\n-        menu._animationDone\n-          .pipe(\n-            filter(event => event.toState === 'void'),\n-            take(1),\n-            // Interrupt if the content got re-attached.\n-            takeUntil(menu.lazyContent._attached),\n-          )\n-          .subscribe({\n-            next: () => menu.lazyContent!.detach(),\n-            // No matter whether the content got re-attached, reset the menu.\n-            complete: () => this._setIsMenuOpen(false),\n-          });\n-      } else {\n-        this._setIsMenuOpen(false);\n-      }\n-    } else {\n-      this._setIsMenuOpen(false);\n-      menu?.lazyContent?.detach();\n+    if (this.menu && this._ownsMenu(this.menu)) {\n+      PANELS_TO_TRIGGERS.delete(this.menu);\n     }\n   }\n \n@@ -380,6 +366,15 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n    * the menu was opened via the keyboard.\n    */\n   private _initMenu(menu: MatMenuPanel): void {\n+    const previousTrigger = PANELS_TO_TRIGGERS.get(menu);\n+\n+    // If the same menu is currently attached to another trigger,\n+    // we need to close it so it doesn't end up in a broken state.\n+    if (previousTrigger && previousTrigger !== this) {\n+      previousTrigger.closeMenu();\n+    }\n+\n+    PANELS_TO_TRIGGERS.set(menu, this);\n     menu.parentMenu = this.triggersSubmenu() ? this._parentMaterialMenu : undefined;\n     menu.direction = this.dir;\n     menu.focusFirstItem(this._openedBy || 'program');\n@@ -520,10 +515,9 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n     const detachments = this._overlayRef!.detachments();\n     const parentClose = this._parentMaterialMenu ? this._parentMaterialMenu.closed : observableOf();\n     const hover = this._parentMaterialMenu\n-      ? this._parentMaterialMenu._hovered().pipe(\n-          filter(active => active !== this._menuItemInstance),\n-          filter(() => this._menuOpen),\n-        )\n+      ? this._parentMaterialMenu\n+          ._hovered()\n+          .pipe(filter(active => this._menuOpen && active !== this._menuItemInstance))\n       : observableOf();\n \n     return merge(backdrop, parentClose as Observable<MenuCloseReason>, hover, detachments);\n@@ -578,35 +572,14 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n   /** Handles the cases where the user hovers over the trigger. */\n   private _handleHover() {\n     // Subscribe to changes in the hovered item in order to toggle the panel.\n-    if (!this.triggersSubmenu() || !this._parentMaterialMenu) {\n-      return;\n-    }\n-\n-    this._hoverSubscription = this._parentMaterialMenu\n-      ._hovered()\n-      // Since we might have multiple competing triggers for the same menu (e.g. a sub-menu\n-      // with different data and triggers), we have to delay it by a tick to ensure that\n-      // it won't be closed immediately after it is opened.\n-      .pipe(\n-        filter(active => active === this._menuItemInstance && !active.disabled),\n-        delay(0, asapScheduler),\n-      )\n-      .subscribe(() => {\n-        this._openedBy = 'mouse';\n-\n-        // If the same menu is used between multiple triggers, it might still be animating\n-        // while the new trigger tries to re-open it. Wait for the animation to finish\n-        // before doing so. Also interrupt if the user moves to another item.\n-        if (this.menu instanceof MatMenu && this.menu._isAnimating) {\n-          // We need the `delay(0)` here in order to avoid\n-          // 'changed after checked' errors in some cases. See #12194.\n-          this.menu._animationDone\n-            .pipe(take(1), delay(0, asapScheduler), takeUntil(this._parentMaterialMenu!._hovered()))\n-            .subscribe(() => this.openMenu());\n-        } else {\n+    if (this.triggersSubmenu() && this._parentMaterialMenu) {\n+      this._hoverSubscription = this._parentMaterialMenu._hovered().subscribe(active => {\n+        if (active === this._menuItemInstance && !active.disabled) {\n+          this._openedBy = 'mouse';\n           this.openMenu();\n         }\n       });\n+    }\n   }\n \n   /** Gets the portal that should be attached to the overlay. */\n@@ -620,4 +593,13 @@ export class MatMenuTrigger implements AfterContentInit, OnDestroy {\n \n     return this._portal;\n   }\n+\n+  /**\n+   * Determines whether the trigger owns a specific menu panel, at the current point in time.\n+   * This allows us to distinguish the case where the same panel is passed into multiple triggers\n+   * and multiple are open at a time.\n+   */\n+  private _ownsMenu(menu: MatMenuPanel): boolean {\n+    return PANELS_TO_TRIGGERS.get(menu) === this;\n+  }\n }\ndiff --git a/src/material/menu/menu.spec.ts b/src/material/menu/menu.spec.ts\nindex fc7de98f09283c7c03ea14e28b6af21e78e3c97f..d25a6c9713b110d3965012f22187d94e0c99dfc2 100644\n--- a/src/material/menu/menu.spec.ts\n+++ b/src/material/menu/menu.spec.ts\n@@ -1219,49 +1219,6 @@ describe('MatMenu', () => {\n         .toBe(true);\n     }));\n \n-    it('should detach the lazy content when the menu is closed', fakeAsync(() => {\n-      const fixture = createComponent(SimpleLazyMenu);\n-\n-      fixture.detectChanges();\n-      fixture.componentInstance.trigger.openMenu();\n-      fixture.detectChanges();\n-      tick(500);\n-\n-      expect(fixture.componentInstance.items.length).toBeGreaterThan(0);\n-\n-      fixture.componentInstance.trigger.closeMenu();\n-      fixture.detectChanges();\n-      tick(500);\n-      fixture.detectChanges();\n-\n-      expect(fixture.componentInstance.items.length).toBe(0);\n-    }));\n-\n-    it('should wait for the close animation to finish before considering the panel as closed', fakeAsync(() => {\n-      const fixture = createComponent(SimpleLazyMenu);\n-      fixture.detectChanges();\n-      const trigger = fixture.componentInstance.trigger;\n-\n-      expect(trigger.menuOpen).withContext('Expected menu to start off closed').toBe(false);\n-\n-      trigger.openMenu();\n-      fixture.detectChanges();\n-      tick(500);\n-\n-      expect(trigger.menuOpen).withContext('Expected menu to be open').toBe(true);\n-\n-      trigger.closeMenu();\n-      fixture.detectChanges();\n-\n-      expect(trigger.menuOpen)\n-        .withContext('Expected menu to be considered open while the close animation is running')\n-        .toBe(true);\n-      tick(500);\n-      fixture.detectChanges();\n-\n-      expect(trigger.menuOpen).withContext('Expected menu to be closed').toBe(false);\n-    }));\n-\n     it('should focus the first menu item when opening a lazy menu via keyboard', async () => {\n       const fixture = createComponent(SimpleLazyMenu);\n       fixture.autoDetectChanges();\n@@ -1741,15 +1698,12 @@ describe('MatMenu', () => {\n     }));\n \n     it('should complete the callback when the menu is destroyed', fakeAsync(() => {\n-      const emitCallback = jasmine.createSpy('emit callback');\n       const completeCallback = jasmine.createSpy('complete callback');\n \n-      fixture.componentInstance.menu.closed.subscribe(emitCallback, null, completeCallback);\n+      fixture.componentInstance.menu.closed.subscribe(null, null, completeCallback);\n       fixture.destroy();\n       tick(500);\n \n-      expect(emitCallback).toHaveBeenCalledWith(undefined);\n-      expect(emitCallback).toHaveBeenCalledTimes(1);\n       expect(completeCallback).toHaveBeenCalled();\n     }));\n   });\n",
+      "complete_original_paths": [
+        "src/material/menu/menu-content.ts",
+        "src/material/menu/menu-trigger.ts",
+        "src/material/menu/menu.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          }
+        ],
+        "diff_sha256": "54b926776f31b5a74f12b6814d79d56b013a5104939063d4f63252dcc282677f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch separates Menu state and cleanup from animation completion and introduces a last-trigger owner for each panel. The owned legacy trigger already settles logical close, focus and dispatcher ownership before physical removal. While exit CSS paints, it retains the overlay and lazy view and releases them when the captured panel reaches void, subject to owner and generation checks. Keep the retained exit lifecycle."
+      },
+      "previous_ledger_entry": {
+        "sha": "77393153fd4f6acad65fad6b8f0eefeb8dcd4b06",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/menu): decouple menu lifecycle from animations (#30148)",
+        "final_disposition": "already-adapted",
+        "reason": "Legacy menu close detaches lazy content immediately without waiting for exit animation; submenu hover opens without waiting while _isAnimating.",
+        "read_note_disposition": "owned-retained",
+        "files": [
+          "src/material/menu/menu-trigger.ts"
+        ],
+        "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+        "source_check": "legacy-menu/internal/menu-trigger-base.ts _destroyMenu/_handleHover",
+        "batch_id": "product-adapt-residual-2026-10-01-l",
+        "recorded_at_utc": "2026-10-01T18:30:00Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+        "category": "menu-lifecycle-animation",
+        "product_adaptation": true
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}

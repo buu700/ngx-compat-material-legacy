@@ -69614,19 +69614,42 @@
       "sha": "cc00a74ea50df0ea076bfa887f25a023d9bb749f",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): avoid pagination infinite loop in safari (#29121)",
-      "final_disposition": "already-adapted",
-      "reason": "Enable tab pagination only when scrollWidth exceeds container by >=5px to avoid Safari loops.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The modern tab header adds a five-pixel margin before exposing pagination to avoid Safari rounding oscillation. The owned legacy header deliberately exposes its controls for any positive measured overflow, including custom labels near the clipping boundary. Preserve that reachability threshold. The owned change-detection notification already follows the state transition.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/tabs/paginated-tab-header.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-tabs/internal/paginated-tab-header.ts _checkPaginationEnabled",
-      "batch_id": "product-adapt-priority-2026-10-01-j",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json",
+      "batch_id": "main-current-tab-and-menu-lifecycle-source-v1",
       "recorded_at_utc": "2026-10-01T17:22:07Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          }
+        ],
+        "diff_sha256": "66cbf28fc390ef1c78b4fda5d33feff12dae9a996c7bbec40205ed4de93ea7ec",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern tab header adds a five-pixel margin before exposing pagination to avoid Safari rounding oscillation. The owned legacy header deliberately exposes its controls for any positive measured overflow, including custom labels near the clipping boundary. Preserve that reachability threshold. The owned change-detection notification already follows the state transition."
+      }
     },
     {
       "sha": "c63b1fe7b340796d21492b9ccc28e91df6464f37",
@@ -70801,19 +70824,43 @@
       "sha": "59a79852a3e655a48d3ccc5d1e7e3c637f60517f",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): tab nav bar animation not working when navigating forwards (#30313)",
-      "final_disposition": "already-adapted",
-      "reason": "updateActiveLink no longer hides the ink bar when no link is active, restoring forward animation.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The complete modern change keeps the ink bar visible through a transient no-active-link state and adjusts its declared lifecycle. The owned legacy navigation clears selection and hides the bar when no link is active. It also keeps an eligible focus entry point when tab panel navigation is configured.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
+        "src/material/tabs/tab-nav-bar/tab-nav-bar.ts",
+        "tools/public_api_guard/material/tabs.md"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-tabs/internal/tab-nav-bar-base.ts updateActiveLink without hide",
-      "batch_id": "product-adapt-residual-2026-10-01-k",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json",
+      "batch_id": "main-current-tab-and-menu-lifecycle-source-v1",
       "recorded_at_utc": "2026-10-01T17:45:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.ts",
+            "sha256": "4613064c4a0b05cc3551407512252d9f4f485f1ee0db4334b4f2c3e549ecf2fb",
+            "bytes": 5364
+          }
+        ],
+        "diff_sha256": "f36e3e84de229860b2f54ef6d7e0e4a7df2abf35e07ae9c9d9ec596c663af302",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete modern change keeps the ink bar visible through a transient no-active-link state and adjusts its declared lifecycle. The owned legacy navigation clears selection and hides the bar when no link is active. It also keeps an eligible focus entry point when tab panel navigation is configured."
+      }
     },
     {
       "sha": "0064b4218b375b30b65bf1c13530d8620f20d980",
@@ -73037,21 +73084,50 @@
       "sha": "357f6f27a5feb7f0b0aa6e626352a386e6725202",
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): switch pagination to not use native buttons (#29605)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy tab header and nav-bar pagination controls are non-focusable divs instead of native buttons, dropping button-reset styles.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The upstream patch replaces native pagination buttons with non-focusable divs in both modern tab headers and drops the associated button reset. The retained legacy group and tab nav still render native buttons with the historical pagination styling and explicit tab indices. Keep that structure and its native disabled behavior.",
       "read_note_disposition": "owned-retained",
       "files": [
+        "src/material/tabs/_tabs-common.scss",
         "src/material/tabs/tab-header.html",
         "src/material/tabs/tab-nav-bar/tab-nav-bar.html"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-tabs/tab-header.html div.mat-tab-header-pagination",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json",
+      "batch_id": "main-current-tab-and-menu-lifecycle-source-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "tabs-non-button-paginators",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.html",
+            "sha256": "b1b76d778dfebc650343150afa0b82c200097c7b61a8d1a0059e4ac51b5d20c8",
+            "bytes": 1553
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          }
+        ],
+        "diff_sha256": "ce15ba937037d696d8d82302850a92226b185d5e689f5b20ff0091b3481a3e24",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch replaces native pagination buttons with non-focusable divs in both modern tab headers and drops the associated button reset. The retained legacy group and tab nav still render native buttons with the historical pagination styling and explicit tab indices. Keep that structure and its native disabled behavior."
+      }
     },
     {
       "sha": "b3a9062edf8863250ddd462e5abe009fbc46243b",
@@ -73508,40 +73584,110 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/menu): handle keyboard events through dispatcher (#29997)",
       "final_disposition": "already-adapted",
-      "reason": "Legacy menu handles panel keyboard events from the overlay keydown stream and no longer stopPropagates inside the panel handler or binds keydown on the panel template.",
+      "reason": "The original change routes Menu keyboard input through the attached Overlay dispatcher and coordinates its harness. The legacy trigger subscribes during the open attachment and forwards input to the owned panel. The legacy close/navigation branches continue to stop propagation for handled events, while the general key manager handles the other keys.",
       "read_note_disposition": "owned-retained",
       "files": [
         "src/material/menu/menu-trigger.ts",
         "src/material/menu/menu.html",
-        "src/material/menu/menu.ts"
+        "src/material/menu/menu.spec.ts",
+        "src/material/menu/menu.ts",
+        "src/material/menu/testing/menu-harness.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-menu/internal/menu-trigger-base.ts overlayRef.keydownEvents",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json",
+      "batch_id": "main-current-tab-and-menu-lifecycle-source-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "menu-keydown-dispatcher",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.html",
+            "sha256": "c0de05010295b38649dec59fa3c54b9aa6dc4c88f20d18ea78053e0f7e102a47",
+            "bytes": 710
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          }
+        ],
+        "diff_sha256": "77fde3fb90353325c6ab2a2c4550d611bbc2f2797d6ee621805bf918f40ba158",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original change routes Menu keyboard input through the attached Overlay dispatcher and coordinates its harness. The legacy trigger subscribes during the open attachment and forwards input to the owned panel. The legacy close/navigation branches continue to stop propagation for handled events, while the general key manager handles the other keys."
+      }
     },
     {
       "sha": "77393153fd4f6acad65fad6b8f0eefeb8dcd4b06",
       "bucket": "behavior-semantic",
       "subject": "fix(material/menu): decouple menu lifecycle from animations (#30148)",
-      "final_disposition": "already-adapted",
-      "reason": "Legacy menu close detaches lazy content immediately without waiting for exit animation; submenu hover opens without waiting while _isAnimating.",
+      "final_disposition": "do-not-adopt",
+      "reason": "The original patch separates Menu state and cleanup from animation completion and introduces a last-trigger owner for each panel. The owned legacy trigger already settles logical close, focus and dispatcher ownership before physical removal. While exit CSS paints, it retains the overlay and lazy view and releases them when the captured panel reaches void, subject to owner and generation checks. Keep the retained exit lifecycle.",
       "read_note_disposition": "owned-retained",
       "files": [
-        "src/material/menu/menu-trigger.ts"
+        "src/material/menu/menu-content.ts",
+        "src/material/menu/menu-trigger.ts",
+        "src/material/menu/menu.spec.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "source_check": "legacy-menu/internal/menu-trigger-base.ts _destroyMenu/_handleHover",
-      "batch_id": "product-adapt-residual-2026-10-01-l",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-tab-and-menu-lifecycle-source-v1.json",
+      "batch_id": "main-current-tab-and-menu-lifecycle-source-v1",
       "recorded_at_utc": "2026-10-01T18:30:00Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "category": "menu-lifecycle-animation",
-      "product_adaptation": true
+      "product_adaptation": true,
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-trigger-base.ts",
+            "sha256": "5f9b5fbe09d5bdc50bcb937e458ffb83bd49dddca1b0c0c64fadb5d267cfe6a3",
+            "bytes": 30731
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-content-base.ts",
+            "sha256": "f5da44d00af909e5da4dc80453796857d22ab4f323c5db5d793d002d8e72cfd8",
+            "bytes": 3038
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/internal/menu-base.ts",
+            "sha256": "a498fd55553577bc81f285f36cf2822866d17b9bed8bb572c14bf78df21eed0d",
+            "bytes": 21858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-menu/menu.spec.ts",
+            "sha256": "1618f102fbd28b4d8c8eeb1b2d71e10e409f2ad103ebf8082e2b0d27517d6d65",
+            "bytes": 144775
+          }
+        ],
+        "diff_sha256": "54b926776f31b5a74f12b6814d79d56b013a5104939063d4f63252dcc282677f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original patch separates Menu state and cleanup from animation completion and introduces a last-trigger owner for each panel. The owned legacy trigger already settles logical close, focus and dispatcher ownership before physical removal. While exit CSS paints, it retains the overlay and lazy view and releases them when the captured panel reaches void, subject to owner and generation checks. Keep the retained exit lifecycle."
+      }
     },
     {
       "sha": "306e437d213f3ace7b3ee294ef1dd82f5e8e2fab",
