@@ -572,6 +572,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'3a781993919f023c07d1243ec120f52ab2df22856d6157929b4527533505581e',bytes:5413};
   const currentSupersededOverlayPlacementRef={path:'compatibility/rc/main-current-superseded-overlay-placement-ledger-source-v1.json',
    sha256:'b25f0f899a794726c23b5b12038adb078c59b34988ee34a0bb8b5caab3a11989',bytes:1566};
+  const currentOverlayPopoverDirectInsertionRef={path:'compatibility/rc/main-current-overlay-popover-direct-insertion-source-v1.json',
+   sha256:'100e4fbca9b33af0bef940768edc8b09751e9d159354e1381da0d6f20bb3e363',bytes:5415};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1532,6 +1534,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentComponentInitializationRef,'main-current-component-initialization-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-component-initialization-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentOverlayPopoverOwnershipRef,'main explicit overlay popover selection and global host ownership',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v22.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentSupersededOverlayPlacementRef,'main-current-superseded-overlay-placement-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentOverlayPopoverDirectInsertionRef,'main cross-document overlay nodes and direct popover insertion',[['testing/overlay-inherited/structure-assertions.mjs','testing/overlay-inherited/structure-consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-overlay-structure-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v23.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1544,6 +1547,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-superseded-overlay-placement-source-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json',
+   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v23.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-component-initialization-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v4.json',
    'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v22.json',
