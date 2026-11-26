@@ -589,6 +589,8 @@ class CurrentSassToolReferences:
                 sha256='d6006ad88bfc98e48686abcf848fe9262505738f49d72010121754be44c3d731', bytes=1532)
             current_panel_offset_and_input_ref = dict(path='compatibility/rc/main-current-panel-offset-and-input-search-ledger-source-v1.json',
                 sha256='516797f7deef6d4cd28698eaa4ba5398637467eb069f6d4731af6142f521cab9', bytes=1559)
+            current_sticky_render_measurement_ref = dict(path='compatibility/rc/main-sticky-render-measurement-coordinator-source-v1.json',
+                sha256='d96a1407a4284ba7743c66b1c35d0c6c0c58ca5b459b60401be3a9582d769f1c', bytes=5219)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1531,6 +1533,7 @@ class CurrentSassToolReferences:
                 (current_build_and_modern_chip_ref,'main current build modern Chips and typed lifecycle source review',[['compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_retained_owned_style_ref,'main current retained owned style source review',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_panel_offset_and_input_ref,'main current panel offset and input search source review',[['compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_sticky_render_measurement_ref,'main scheduled sticky Table browser and acceptance source review',[['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-table-sticky-layout-evidence.mjs','testing/table-sticky-layout/assertions.mjs','testing/table-sticky-layout/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v16.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1543,6 +1546,8 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v16.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-owned-style-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-build-and-modern-chip-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json',
