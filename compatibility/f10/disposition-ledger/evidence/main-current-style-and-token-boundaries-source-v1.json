@@ -1,0 +1,755 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current legacy CSS and Sass token boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "f2e95d4148d33940794cad10dfaeaef6bfd9c4e3",
+  "review_count": 11,
+  "reviews": [
+    {
+      "sha": "21df04e78743ac961bdb8d8e309417a80842238b",
+      "subject": "fix(material/core): output tokens from theme under same selector (#31295)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "All six changed M3 system emitters move CSS custom properties under the caller selector or the root. The historical add-on exposes M2 theming and finite companion overrides. A mixed application continues to use the current Material peer for its M3 emitter, which has no owned implementation or alias here.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "488ffb642ccc9195d7a6321f11badd1b2c63f96ac4a6c66c6055b1227f65c6c7",
+      "diff": "diff --git a/src/material/core/tokens/_m3-system.scss b/src/material/core/tokens/_m3-system.scss\nindex b1d09c9e4f531c9f786000fe8d22f37d4a0ef140..ed6c040a5a7e93b95a6c1af833f3e7abc9da0447 100644\n--- a/src/material/core/tokens/_m3-system.scss\n+++ b/src/material/core/tokens/_m3-system.scss\n@@ -19,6 +19,7 @@\n @use '../theming/config-validation';\n @use '../theming/definition';\n @use '../theming/palettes';\n+@use '../style/sass-utils';\n @use './m3';\n @use 'sass:map';\n @use 'sass:meta';\n@@ -196,7 +197,7 @@\n       m3.md-sys-shape-values(),\n       m3.md-sys-state-values());\n \n-  & {\n+  @include sass-utils.current-selector-or-root {\n     @each $name, $value in $overrides {\n       @if (map.has-key($sys-names, $name)) {\n         --#{$prefix}-#{$name}: #{map.get($overrides, $name)};\n@@ -222,7 +223,7 @@\n   $sys-colors: map.set($sys-colors, neutral-variant20, map.get($palettes, neutral-variant, 20));\n   $sys-colors: map.set($sys-colors, neutral10, map.get($palettes, neutral, 10));\n \n-  & {\n+  @include sass-utils.current-selector-or-root {\n     @each $name, $value in $sys-colors {\n       --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n     }\n@@ -261,7 +262,7 @@\n         typography-system-variables-prefix) or definition.$system-level-prefix;\n   }\n \n-  & {\n+  @include sass-utils.current-selector-or-root {\n     @each $name, $value in m3.md-sys-typescale-values($font-definition) {\n       --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n     }\n@@ -272,17 +273,18 @@\n   $shadow-color: map.get(\n       $theme, definition.$internals, palettes, neutral, 0);\n \n-  @each $name, $value in m3.md-sys-elevation-values() {\n-    $level: map.get($overrides, $name) or $value;\n-    $value: elevation.get-box-shadow($level, $shadow-color);\n-    & {\n+\n+  @include sass-utils.current-selector-or-root {\n+    @each $name, $value in m3.md-sys-elevation-values() {\n+      $level: map.get($overrides, $name) or $value;\n+      $value: elevation.get-box-shadow($level, $shadow-color);\n       --#{$prefix}-#{$name}: #{$value};\n     }\n   }\n }\n \n @mixin system-level-shape($theme: (), $overrides: (), $prefix: definition.$system-level-prefix) {\n-  & {\n+  @include sass-utils.current-selector-or-root {\n     @each $name, $value in m3.md-sys-shape-values() {\n       --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n     }\n@@ -290,7 +292,7 @@\n }\n \n @mixin system-level-state($theme: (), $overrides: (), $prefix: definition.$system-level-prefix) {\n-  & {\n+  @include sass-utils.current-selector-or-root {\n     @each $name, $value in m3.md-sys-state-values() {\n       --#{$prefix}-#{$name}: #{map.get($overrides, $name) or $value};\n     }\n",
+      "complete_original_paths": [
+        "src/material/core/tokens/_m3-system.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/bridges/_companion-overrides.scss",
+            "sha256": "3bd939280b1d80fd10f6c0ece8c434cfe2f0f369746cca7b2b3e9f8c153755ee",
+            "bytes": 35009
+          }
+        ],
+        "diff_sha256": "488ffb642ccc9195d7a6321f11badd1b2c63f96ac4a6c66c6055b1227f65c6c7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "All six changed M3 system emitters move CSS custom properties under the caller selector or the root. The historical add-on exposes M2 theming and finite companion overrides. A mixed application continues to use the current Material peer for its M3 emitter, which has no owned implementation or alias here."
+      },
+      "previous_ledger_entry": {
+        "sha": "21df04e78743ac961bdb8d8e309417a80842238b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/core): output tokens from theme under same selector (#31295)",
+        "files": [
+          "src/material/core/tokens/_m3-system.scss"
+        ],
+        "diff_sha256": "5bd10ce62c2dffd4bd3df2c170e02b5840fd48eea351d1b11cb6817c1e55bffd",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/21df04e78743ac961bdb8d8e309417a80842238b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/tokens/_m3-system.scss changes `@use '../style/sass-utils';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "377e66772ffff4843d20a1d2617857bddae322d4",
+      "subject": "refactor: remove unused typography function (#31355)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The two modern inspection files remove an unused compatibility helper for nested versioned M2 typography themes. The add-on has no historical export or caller for that helper. Its actual typography aliases and converter continue to support the retained 2014 and 2018 config shapes.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "899c3d95c92f83818e6edcb32e97f6567f45f9b23fb011c61095d7ffad2136a5",
+      "diff": "diff --git a/src/material/core/theming/_inspection.scss b/src/material/core/theming/_inspection.scss\nindex cd329f138bedf734a8cc7f5e6ffad1e144dd797b..107d7f58003867b592d52eb7ceae60492d59f372 100644\n--- a/src/material/core/theming/_inspection.scss\n+++ b/src/material/core/theming/_inspection.scss\n@@ -279,15 +279,3 @@ $_typography-properties: (font, font-family, line-height, font-size, letter-spac\n     @return $theme;\n   }\n }\n-\n-/// Gets a version of the theme with a modified typography config that preserves old behavior in\n-/// some components that previously used `private-typography-to-2014-config`.\n-/// Do not introduce new usages of this, it should be cleaned up and removed.\n-/// @deprecated\n-@function private-get-typography-back-compat-theme($theme) {\n-  @return if(\n-      get-theme-version($theme) == 0,\n-      m2-inspection.private-get-typography-back-compat-theme($theme),\n-      $theme\n-  );\n-}\ndiff --git a/src/material/core/theming/_m2-inspection.scss b/src/material/core/theming/_m2-inspection.scss\nindex f096009282ff85aa1e1a98e8f76cad2a5fdb4182..d333f5d754f801ae18c32d6661c578337d86e1c4 100644\n--- a/src/material/core/theming/_m2-inspection.scss\n+++ b/src/material/core/theming/_m2-inspection.scss\n@@ -235,36 +235,3 @@ $_typography-properties: (font, font-family, line-height, font-size, letter-spac\n   }\n   @return $theme;\n }\n-\n-/// Gets a version of the theme with a modified typography config that preserves old behavior in\n-/// some components that previously used `private-typography-to-2014-config`.\n-/// Do not introduce new usages of this, it should be cleaned up and removed.\n-/// @deprecated\n-@function private-get-typography-back-compat-theme($theme) {\n-  // It is possible for a user to pass a \"density theme\" that is just a number.\n-  @if meta.type-of($theme) != 'map' {\n-    @return $theme;\n-  }\n-  $internal: map.get($theme, $_internals, m2-config);\n-  $theme: map.remove($theme, $_internals);\n-  @if theme-has($theme, typography) {\n-    $typography-config: m2-theming.get-typography-config($theme);\n-    // gmat configs have both 2018 and 2014 keys.\n-    @if (not typography-versioning.private-typography-is-2014-config($typography-config)) or\n-        (not typography-versioning.private-typography-is-2018-config($typography-config)) {\n-      @return $theme;\n-    }\n-    $new-typography-config: typography-versioning.private-typography-to-2018-config(\n-        $typography-config, true);\n-    // subtitle-2 is mapped differently by `private-typography-to-2014-config`.\n-    $new-typography-config: map.set(\n-        $new-typography-config, subtitle-2, map.get($new-typography-config, body-1));\n-    $theme: if($theme == $typography-config, $new-typography-config,\n-      map.set($theme, typography, $new-typography-config));\n-  }\n-  @if $internal {\n-    $internal: private-get-typography-back-compat-theme($internal);\n-    $theme: map.set($theme, $_internals, m2-config, $internal);\n-  }\n-  @return $theme;\n-}\n",
+      "complete_original_paths": [
+        "src/material/core/theming/_inspection.scss",
+        "src/material/core/theming/_m2-inspection.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/typography/_typography.scss",
+            "sha256": "27cca06a97883c92871f2b9d7197b21800078fdc1b2d19b860a80f47f713c2d9",
+            "bytes": 23718
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+            "bytes": 4517
+          }
+        ],
+        "diff_sha256": "899c3d95c92f83818e6edcb32e97f6567f45f9b23fb011c61095d7ffad2136a5",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The two modern inspection files remove an unused compatibility helper for nested versioned M2 typography themes. The add-on has no historical export or caller for that helper. Its actual typography aliases and converter continue to support the retained 2014 and 2018 config shapes."
+      },
+      "previous_ledger_entry": {
+        "sha": "377e66772ffff4843d20a1d2617857bddae322d4",
+        "bucket": "needs-triage",
+        "subject": "refactor: remove unused typography function (#31355)",
+        "files": [
+          "src/material/core/theming/_inspection.scss",
+          "src/material/core/theming/_m2-inspection.scss"
+        ],
+        "diff_sha256": "4f4eb24dccdc46adac46cf0726e473d063c0b6fbe46831f9adf3119b7274faae",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/377e66772ffff4843d20a1d2617857bddae322d4.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/theming/_inspection.scss changes `@function private-get-typography-back-compat-theme($theme) {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "6ed6218c474bfe4578b17d2391d8677fe92671cc",
+      "subject": "fix(material/tabs): incorrect animation variable name (#32941)",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The change renames the modern MDC indicator CSS variable. The owned ink bar and tab body use the historical classes and their own transition rules. Their configuration does not read the MDC variable.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "59ea198c9a1961eb7feb67490689bd659dfb6cf53792953fba7e98a340bc28ef",
+      "diff": "diff --git a/src/material/tabs/_tabs-common.scss b/src/material/tabs/_tabs-common.scss\nindex 35a7ef99d7208268bb395dcdce7da7f783cb3a86..e3fc7a550ed24875ae6b0c0980888b05ee21a238 100644\n--- a/src/material/tabs/_tabs-common.scss\n+++ b/src/material/tabs/_tabs-common.scss\n@@ -60,7 +60,8 @@ $mat-tab-animation-duration: 500ms !default;\n   }\n \n   .mdc-tab-indicator__content {\n-    transition: var(--mat-tab-animation-duration, 250ms) transform cubic-bezier(0.4, 0, 0.2, 1);\n+    transition: var(--mat-tab-header-animation-duration, 250ms)\n+      transform cubic-bezier(0.4, 0, 0.2, 1);\n     transform-origin: left;\n     opacity: 0;\n   }\n",
+      "complete_original_paths": [
+        "src/material/tabs/_tabs-common.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-common.scss",
+            "sha256": "f1fc51b1fe10873b3c276f6273f562c4841d9c3d363a8a1a6b867ffbfb612157",
+            "bytes": 4582
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/ink-bar.ts",
+            "sha256": "a36663578ea357161c7678c591416c1cc43dd15dae9f9226bd94c9b37073902b",
+            "bytes": 2457
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.scss",
+            "sha256": "7fedca13e121d806da356e39836d1abb3353c62a3a54745790c9cdaa50e07d5a",
+            "bytes": 1554
+          }
+        ],
+        "diff_sha256": "59ea198c9a1961eb7feb67490689bd659dfb6cf53792953fba7e98a340bc28ef",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The change renames the modern MDC indicator CSS variable. The owned ink bar and tab body use the historical classes and their own transition rules. Their configuration does not read the MDC variable."
+      },
+      "previous_ledger_entry": {
+        "sha": "6ed6218c474bfe4578b17d2391d8677fe92671cc",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): incorrect animation variable name (#32941)",
+        "files": [
+          "src/material/tabs/_tabs-common.scss"
+        ],
+        "diff_sha256": "d732d6df30b818e20110b371697e785fed5d93b3ee434068e18cb65885bf0602",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6ed6218c474bfe4578b17d2391d8677fe92671cc.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tabs/_tabs-common.scss changes `transition: var(--mat-tab-animation-duration, 250ms) transform cubic-bezier(0.4, 0, 0.2, 1);`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+        }
+      }
+    },
+    {
+      "sha": "15d9ef55d3287b42a1a69029345451d5ed114c3b",
+      "subject": "fix(material/tabs): remove delay on touch devices (#31489)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern tab label opts into touch-action manipulation. The historical label and navigation markup retain their native touch behavior. The independent legacy pagination controls use their historical touch-action setting for press and hold. Changing the label rule would alter gestures on retained markup.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "9533b466753a0bc8b0980b2edf452c9aaf6b717e4109e376f0bf9fd534b76ee2",
+      "diff": "diff --git a/src/material/tabs/_tabs-common.scss b/src/material/tabs/_tabs-common.scss\nindex ed8f1c06247ec297cee3fe47ddd4aa3aca87de4a..7523f6010dfdcfde5af3f831ee0ca06fc6eb0a14 100644\n--- a/src/material/tabs/_tabs-common.scss\n+++ b/src/material/tabs/_tabs-common.scss\n@@ -21,6 +21,7 @@ $mat-tab-animation-duration: 500ms !default;\n     white-space: nowrap;\n     cursor: pointer;\n     z-index: 1;\n+    touch-action: manipulation;\n   }\n \n   .mdc-tab__content {\n",
+      "complete_original_paths": [
+        "src/material/tabs/_tabs-common.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/_tabs-common.scss",
+            "sha256": "f1fc51b1fe10873b3c276f6273f562c4841d9c3d363a8a1a6b867ffbfb612157",
+            "bytes": 4582
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.html",
+            "sha256": "c2357fd60f548fb15f4a347be322b6ec36279c5bcd5729124962f7fcf03d2161",
+            "bytes": 2476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-nav-bar/tab-nav-bar.html",
+            "sha256": "b1b76d778dfebc650343150afa0b82c200097c7b61a8d1a0059e4ac51b5d20c8",
+            "bytes": 1553
+          }
+        ],
+        "diff_sha256": "9533b466753a0bc8b0980b2edf452c9aaf6b717e4109e376f0bf9fd534b76ee2",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern tab label opts into touch-action manipulation. The historical label and navigation markup retain their native touch behavior. The independent legacy pagination controls use their historical touch-action setting for press and hold. Changing the label rule would alter gestures on retained markup."
+      },
+      "previous_ledger_entry": {
+        "sha": "15d9ef55d3287b42a1a69029345451d5ed114c3b",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): remove delay on touch devices (#31489)",
+        "files": [
+          "src/material/tabs/_tabs-common.scss"
+        ],
+        "diff_sha256": "13f2feedbdb313d0235829e3b05fb274797e477fb94c02897f3594769979d0ea",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/15d9ef55d3287b42a1a69029345451d5ed114c3b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tabs/_tabs-common.scss changes `touch-action: manipulation;`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+        }
+      }
+    },
+    {
+      "sha": "892c281d2e8689f62b2ad8aceb16d1fc901fe80f",
+      "subject": "fix(material/tabs): glitchy animation in rtl with lazy-loaded content (#31535)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The original change normally prevents a zero-height moving tab body with a one-pixel minimum. The owned legacy stylesheet applies that minimum to the animating child content and to the left and right translated child states. The animating path also makes the child visible while its transform runs.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "8a45bb8ae3205946c5bb4c665df15cc8c0c8ab9081199e474247d5adeb7e6bcb",
+      "diff": "diff --git a/src/material/tabs/tab-body.scss b/src/material/tabs/tab-body.scss\nindex 4a589ccc2ead46ea4377bab8270879e49b69f362..89db99c459766a26fbf522c52d7b9dbed78bae24 100644\n--- a/src/material/tabs/tab-body.scss\n+++ b/src/material/tabs/tab-body.scss\n@@ -35,6 +35,14 @@\n     visibility: visible;\n   }\n \n+  // Chrome appears to have a bug where the animation glitches in RTL if the element\n+  // has a height of 0px which can happen with lazy-loaded content or when it's off-screen.\n+  // See: https://github.com/angular/components/issues/31503. We can work around it by setting\n+  // a minimum height on it.\n+  .mat-tab-body-animating > & {\n+    min-height: 1px;\n+  }\n+\n   .mat-mdc-tab-group-dynamic-height & {\n     overflow: hidden;\n   }\n",
+      "complete_original_paths": [
+        "src/material/tabs/tab-body.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.scss",
+            "sha256": "7fedca13e121d806da356e39836d1abb3353c62a3a54745790c9cdaa50e07d5a",
+            "bytes": 1554
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.html",
+            "sha256": "c4d86c99bfeed0a10d6451e034ade808bfb52b4240471e1aef5ccd47e3f124f1",
+            "bytes": 652
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.ts",
+            "sha256": "bb9cbef0831ea50ebe4577e4bc50b5ea4d0e9b25f332aad6d872a7fdc5cec004",
+            "bytes": 3207
+          }
+        ],
+        "diff_sha256": "8a45bb8ae3205946c5bb4c665df15cc8c0c8ab9081199e474247d5adeb7e6bcb",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original change normally prevents a zero-height moving tab body with a one-pixel minimum. The owned legacy stylesheet applies that minimum to the animating child content and to the left and right translated child states. The animating path also makes the child visible while its transform runs."
+      },
+      "previous_ledger_entry": {
+        "sha": "892c281d2e8689f62b2ad8aceb16d1fc901fe80f",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/tabs): glitchy animation in rtl with lazy-loaded content (#31535)",
+        "files": [
+          "src/material/tabs/tab-body.scss"
+        ],
+        "diff_sha256": "2daa453f017930e961413454b9936b1ec576586ea879cf365454c0c9ac906a65",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/892c281d2e8689f62b2ad8aceb16d1fc901fe80f.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/tabs/tab-body.scss changes `.mat-tab-body-animating > & {`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+        }
+      }
+    },
+    {
+      "sha": "8cff9c5b2266dbcf4302d74db70d415d814e04e6",
+      "subject": "perf(material/checkbox): Use > combinator for hover selector (#32586)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The substantive change limits the modern checked native input hover selector to direct children of its MDC wrapper. The remaining changes format existing declarations. The retained Checkbox drives hover opacity through its historical inner container and persistent ripple in separate nested markup. Preserve that cascade for disabled, touch and keyboard states.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "da4afd3fac2a793d4d4e8743170e42a1f46ab6005ab9fad56c8176f575303ca7",
+      "diff": "diff --git a/src/material/checkbox/_checkbox-common.scss b/src/material/checkbox/_checkbox-common.scss\nindex ccf505216a886f17afca648778c1111e16018a06..79208ea3c9a9be255ca73c51a9acca3c88227649 100644\n--- a/src/material/checkbox/_checkbox-common.scss\n+++ b/src/material/checkbox/_checkbox-common.scss\n@@ -30,8 +30,11 @@ $_fallback-size: 40px;\n     cursor: pointer;\n     vertical-align: bottom;\n \n-    $layer-size: token-utils.slot(checkbox-state-layer-size,\n-        $fallbacks, $fallback: $_fallback-size);\n+    $layer-size: token-utils.slot(\n+      checkbox-state-layer-size,\n+      $fallbacks,\n+      $fallback: $_fallback-size\n+    );\n     padding: calc((#{$layer-size} - #{$_icon-size}) / 2);\n     margin: calc((#{$layer-size} - #{$layer-size}) / 2);\n \n@@ -49,8 +52,11 @@ $_fallback-size: 40px;\n       cursor: inherit;\n       z-index: 1;\n \n-      $layer-size: token-utils.slot(checkbox-state-layer-size,\n-          $fallbacks, $fallback: $_fallback-size);\n+      $layer-size: token-utils.slot(\n+        checkbox-state-layer-size,\n+        $fallbacks,\n+        $fallback: $_fallback-size\n+      );\n       $offset: calc((#{$layer-size} - #{$layer-size}) / 2);\n       width: $layer-size;\n       height: $layer-size;\n@@ -78,14 +84,18 @@ $_fallback-size: 40px;\n     background-color: transparent;\n     pointer-events: none;\n     will-change: background-color, border-color;\n-    transition: background-color $_transition-duration $_exit-curve,\n-                border-color $_transition-duration $_exit-curve;\n+    transition:\n+      background-color $_transition-duration $_exit-curve,\n+      border-color $_transition-duration $_exit-curve;\n \n     // Force browser to show background-color when using the print function\n     @include vendor-prefixes.color-adjust(exact);\n \n-    $layer-size: token-utils.slot(checkbox-state-layer-size,\n-        $fallbacks, $fallback: $_fallback-size);\n+    $layer-size: token-utils.slot(\n+      checkbox-state-layer-size,\n+      $fallbacks,\n+      $fallback: $_fallback-size\n+    );\n     $offset: calc((#{$layer-size} - #{$_icon-size}) / 2);\n \n     border-color: token-utils.slot(checkbox-unselected-icon-color, $fallbacks);\n@@ -122,7 +132,8 @@ $_fallback-size: 40px;\n   // stylelint-disable selector-combinator-space-before\n   .mdc-checkbox:hover > .mdc-checkbox__native-control:not(:checked) ~ .mdc-checkbox__background,\n   .mdc-checkbox:hover\n-    > .mdc-checkbox__native-control:not(:indeterminate) ~ .mdc-checkbox__background {\n+    > .mdc-checkbox__native-control:not(:indeterminate)\n+    ~ .mdc-checkbox__background {\n     border-color: token-utils.slot(checkbox-unselected-hover-icon-color, $fallbacks);\n     background-color: transparent;\n   }\n@@ -186,7 +197,8 @@ $_fallback-size: 40px;\n   }\n \n   .mdc-checkbox--disabled {\n-    &, &.mat-mdc-checkbox-disabled-interactive {\n+    &,\n+    &.mat-mdc-checkbox-disabled-interactive {\n       .mdc-checkbox__checkmark {\n         color: token-utils.slot(checkbox-disabled-selected-checkmark-color, $fallbacks);\n \n@@ -212,8 +224,9 @@ $_fallback-size: 40px;\n     border-width: math.div(math.floor($_mark-stroke-size), 2);\n     border-style: solid;\n     opacity: 0;\n-    transition: opacity $_transition-duration $_exit-curve,\n-                transform $_transition-duration $_exit-curve;\n+    transition:\n+      opacity $_transition-duration $_exit-curve,\n+      transform $_transition-duration $_exit-curve;\n \n     // Always apply the color since the element becomes `opacity: 0`\n     // when unchecked. This makes the animation look better.\n@@ -225,7 +238,8 @@ $_fallback-size: 40px;\n   }\n \n   .mdc-checkbox--disabled {\n-    &, &.mat-mdc-checkbox-disabled-interactive {\n+    &,\n+    &.mat-mdc-checkbox-disabled-interactive {\n       .mdc-checkbox__mixedmark {\n         border-color: token-utils.slot(checkbox-disabled-selected-checkmark-color, $fallbacks);\n \n@@ -248,8 +262,7 @@ $_fallback-size: 40px;\n \n   .mdc-checkbox--anim-unchecked-checked {\n     .mdc-checkbox__checkmark-path {\n-      animation: mdc-checkbox-unchecked-checked-checkmark-path\n-        $_transition-duration * 2 linear;\n+      animation: mdc-checkbox-unchecked-checked-checkmark-path $_transition-duration * 2 linear;\n       transition: none;\n     }\n   }\n@@ -282,30 +295,31 @@ $_fallback-size: 40px;\n \n   .mdc-checkbox--anim-indeterminate-checked {\n     .mdc-checkbox__checkmark {\n-      animation: mdc-checkbox-indeterminate-checked-checkmark\n-        $_indeterminate-change-duration linear;\n+      // stylelint-disable-next-line max-line-length\n+      animation: mdc-checkbox-indeterminate-checked-checkmark $_indeterminate-change-duration linear;\n       transition: none;\n     }\n \n     .mdc-checkbox__mixedmark {\n-      animation: mdc-checkbox-indeterminate-checked-mixedmark\n-        $_indeterminate-change-duration linear;\n+      // stylelint-disable-next-line max-line-length\n+      animation: mdc-checkbox-indeterminate-checked-mixedmark $_indeterminate-change-duration linear;\n       transition: none;\n     }\n   }\n \n   .mdc-checkbox--anim-indeterminate-unchecked {\n     .mdc-checkbox__mixedmark {\n-      animation: mdc-checkbox-indeterminate-unchecked-mixedmark\n-        $_indeterminate-change-duration * 0.6 linear;\n+      animation: mdc-checkbox-indeterminate-unchecked-mixedmark $_indeterminate-change-duration *\n+        0.6 linear;\n       transition: none;\n     }\n   }\n \n   .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background,\n   .mdc-checkbox__native-control:indeterminate ~ .mdc-checkbox__background {\n-    transition: border-color $_transition-duration $_enter-curve,\n-                background-color $_transition-duration $_enter-curve;\n+    transition:\n+      border-color $_transition-duration $_enter-curve,\n+      background-color $_transition-duration $_enter-curve;\n \n     > .mdc-checkbox__checkmark > .mdc-checkbox__checkmark-path {\n       stroke-dashoffset: 0;\n@@ -314,8 +328,9 @@ $_fallback-size: 40px;\n \n   .mdc-checkbox__native-control:checked ~ .mdc-checkbox__background {\n     > .mdc-checkbox__checkmark {\n-      transition: opacity $_transition-duration * 2 $_enter-curve,\n-                  transform $_transition-duration * 2 $_enter-curve;\n+      transition:\n+        opacity $_transition-duration * 2 $_enter-curve,\n+        transform $_transition-duration * 2 $_enter-curve;\n       opacity: 1;\n     }\n \n@@ -327,8 +342,9 @@ $_fallback-size: 40px;\n     > .mdc-checkbox__checkmark {\n       transform: rotate(45deg);\n       opacity: 0;\n-      transition: opacity $_transition-duration $_exit-curve,\n-                  transform $_transition-duration $_exit-curve;\n+      transition:\n+        opacity $_transition-duration $_exit-curve,\n+        transform $_transition-duration $_exit-curve;\n     }\n \n     > .mdc-checkbox__mixedmark {\n@@ -338,7 +354,8 @@ $_fallback-size: 40px;\n   }\n \n   @keyframes mdc-checkbox-unchecked-checked-checkmark-path {\n-    0%, 50% {\n+    0%,\n+    50% {\n       stroke-dashoffset: $_path-length;\n     }\n \n@@ -352,7 +369,8 @@ $_fallback-size: 40px;\n   }\n \n   @keyframes mdc-checkbox-unchecked-indeterminate-mixedmark {\n-    0%, 68.2% {\n+    0%,\n+    68.2% {\n       transform: scaleX(0);\n     }\n \n@@ -437,7 +455,8 @@ $_fallback-size: 40px;\n       opacity: 1;\n     }\n \n-    32.8%, 100% {\n+    32.8%,\n+    100% {\n       transform: scaleX(0);\n       opacity: 0;\n     }\n@@ -501,7 +520,7 @@ $_fallback-size: 40px;\n     }\n   }\n \n-  &:hover .mdc-checkbox__native-control:checked {\n+  &:hover > .mdc-checkbox__native-control:checked {\n     & + .mdc-checkbox__ripple {\n       opacity: token-utils.slot(checkbox-selected-hover-state-layer-opacity, $fallbacks);\n       background-color: token-utils.slot(checkbox-selected-hover-state-layer-color, $fallbacks);\n",
+      "complete_original_paths": [
+        "src/material/checkbox/_checkbox-common.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          }
+        ],
+        "diff_sha256": "da4afd3fac2a793d4d4e8743170e42a1f46ab6005ab9fad56c8176f575303ca7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The substantive change limits the modern checked native input hover selector to direct children of its MDC wrapper. The remaining changes format existing declarations. The retained Checkbox drives hover opacity through its historical inner container and persistent ripple in separate nested markup. Preserve that cascade for disabled, touch and keyboard states."
+      },
+      "previous_ledger_entry": {
+        "sha": "8cff9c5b2266dbcf4302d74db70d415d814e04e6",
+        "bucket": "needs-triage",
+        "subject": "perf(material/checkbox): Use > combinator for hover selector (#32586)",
+        "files": [
+          "src/material/checkbox/_checkbox-common.scss"
+        ],
+        "diff_sha256": "d00662d7e959ba9b533ef104490e16dd1c0b7a4c0c49e7fe41769d0d8a5a317e",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/8cff9c5b2266dbcf4302d74db70d415d814e04e6.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/checkbox/_checkbox-common.scss changes `$layer-size: token-utils.slot(checkbox-state-layer-size,`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "11834c6ff2f8ca046524a6703ec6ad6a4eb32daa",
+      "subject": "fix(material/autocomplete): empty autocomplete obscuring content (#32348)",
+      "status": "reviewed",
+      "final_disposition": "already-adapted",
+      "decision": "The modern change disables pointer events on the hidden panel and its overlay pane. The legacy panel retains its visibility CSS, and its trigger sets pointer-events none on an attached pane with no visible options. When options appear it restores the prior pane value and priority if the trigger still owns the suppression, leaving consumer changes in effect.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "62526c1b31c88f95fda281c6637dcf76b4dc340d3ed4d668456f4628e7307238",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete.scss b/src/material/autocomplete/autocomplete.scss\nindex b3d3be79f849d2f18fb68deea43e78923d45e048..d2ee490bfa0838dde7e2170851eef94ebed7e576 100644\n--- a/src/material/autocomplete/autocomplete.scss\n+++ b/src/material/autocomplete/autocomplete.scss\n@@ -43,11 +43,12 @@ div.mat-mdc-autocomplete-panel {\n   &.mat-mdc-autocomplete-visible {\n     visibility: visible;\n   }\n+}\n \n-  &.mat-mdc-autocomplete-hidden {\n-    visibility: hidden;\n-    pointer-events: none;\n-  }\n+div.mat-mdc-autocomplete-panel.mat-mdc-autocomplete-hidden,\n+.cdk-overlay-pane:has(> .mat-mdc-autocomplete-hidden) {\n+  visibility: hidden;\n+  pointer-events: none;\n }\n \n @keyframes _mat-autocomplete-enter {\n",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.scss",
+            "sha256": "9fbb5eb60784e41f97296c9fd958871dfa4cee3975f0c4bcd3cfe54f6ec6aae4",
+            "bytes": 1171
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.html",
+            "sha256": "8fae4afdffea376599d694a16698ee1a9502097cc9819ec2766a4a5d55b418ae",
+            "bytes": 325
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          }
+        ],
+        "diff_sha256": "62526c1b31c88f95fda281c6637dcf76b4dc340d3ed4d668456f4628e7307238",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern change disables pointer events on the hidden panel and its overlay pane. The legacy panel retains its visibility CSS, and its trigger sets pointer-events none on an attached pane with no visible options. When options appear it restores the prior pane value and priority if the trigger still owns the suppression, leaving consumer changes in effect."
+      },
+      "previous_ledger_entry": {
+        "sha": "11834c6ff2f8ca046524a6703ec6ad6a4eb32daa",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/autocomplete): empty autocomplete obscuring content (#32348)",
+        "files": [
+          "src/material/autocomplete/autocomplete.scss"
+        ],
+        "diff_sha256": "879dbd2f7d06ba3dc10db0d187e106cc88c4dc6b5f2492ccdbcf17ba735ae06e",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/11834c6ff2f8ca046524a6703ec6ad6a4eb32daa.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/autocomplete/autocomplete.scss changes `&.mat-mdc-autocomplete-hidden {`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "89bdf48443ff2c1064013feb7c90b96374afb8be",
+      "subject": "perf(material/table): Use text-align: start instead of descendent dir selector. (#32585)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern patch changes two MDC cell selectors to logical start alignment and removes their ancestor direction override. The owned native table styles target historical header cells and retain left and right rules with their original cascade. The separate flex table continues to use the historical padding and display rules.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "431ac53d021af86bc00a6508dddf82fb4f244620ab0a56656f4c8b1e65c7317c",
+      "diff": "diff --git a/src/material/table/table.scss b/src/material/table/table.scss\nindex 010bb7a2b037018c4f1329815d71bf4c7b076d77..a163bbf4812f1fdc1298af9550a907a82571ff64 100644\n--- a/src/material/table/table.scss\n+++ b/src/material/table/table.scss\n@@ -14,7 +14,10 @@ $fallbacks: m3-table.get-tokens();\n \n @mixin _cell-border {\n   border-bottom-color: token-utils.slot(\n-      table-row-item-outline-color, $fallbacks, rgba(0, 0, 0, 0.12));\n+    table-row-item-outline-color,\n+    $fallbacks,\n+    rgba(0, 0, 0, 0.12)\n+  );\n   border-bottom-width: token-utils.slot(table-row-item-outline-width, $fallbacks, 1px);\n   border-bottom-style: solid;\n }\n@@ -39,12 +42,8 @@ $fallbacks: m3-table.get-tokens();\n .mdc-data-table__cell {\n   box-sizing: border-box;\n   overflow: hidden;\n-  text-align: left;\n+  text-align: start;\n   text-overflow: ellipsis;\n-\n-  [dir='rtl'] & {\n-    text-align: right;\n-  }\n }\n \n .mdc-data-table__cell,\n@@ -87,7 +86,10 @@ $fallbacks: m3-table.get-tokens();\n   height: token-utils.slot(table-footer-container-height, $fallbacks, 52px);\n   color: token-utils.slot(table-row-item-label-text-color, $fallbacks, rgba(0, 0, 0, 0.87));\n   font-family: token-utils.slot(\n-      table-footer-supporting-text-font, $fallbacks, (Roboto, sans-serif));\n+    table-footer-supporting-text-font,\n+    $fallbacks,\n+    (Roboto, sans-serif)\n+  );\n   line-height: token-utils.slot(table-footer-supporting-text-line-height, $fallbacks);\n   font-size: token-utils.slot(table-footer-supporting-text-size, $fallbacks, 14px);\n   font-weight: token-utils.slot(table-footer-supporting-text-weight, $fallbacks);\n@@ -103,11 +105,7 @@ $fallbacks: m3-table.get-tokens();\n   text-overflow: ellipsis;\n   overflow: hidden;\n   outline: none;\n-  text-align: left;\n-\n-  [dir='rtl'] & {\n-    text-align: right;\n-  }\n+  text-align: start;\n \n   .mdc-data-table__row:last-child > & {\n     border-bottom: none;\n@@ -131,15 +129,22 @@ $fallbacks: m3-table.get-tokens();\n // MDC table rows are styled with a top border, whereas our legacy flex table styles rows with\n // a bottom border. Remove the bottom border style from the rows and let MDC display its top\n // border.\n-mat-row.mat-mdc-row, mat-header-row.mat-mdc-header-row, mat-footer-row.mat-mdc-footer-row {\n+mat-row.mat-mdc-row,\n+mat-header-row.mat-mdc-header-row,\n+mat-footer-row.mat-mdc-footer-row {\n   border-bottom: none;\n }\n \n // Cells need to inherit their background in order to overlap each other when sticky.\n // The background needs to be inherited from the table, tbody/tfoot, row, and cell.\n-.mat-mdc-table tbody, .mat-mdc-table tfoot, .mat-mdc-table thead,\n-.mat-mdc-cell, .mat-mdc-footer-cell,\n-.mat-mdc-header-row, .mat-mdc-row, .mat-mdc-footer-row,\n+.mat-mdc-table tbody,\n+.mat-mdc-table tfoot,\n+.mat-mdc-table thead,\n+.mat-mdc-cell,\n+.mat-mdc-footer-cell,\n+.mat-mdc-header-row,\n+.mat-mdc-row,\n+.mat-mdc-footer-row,\n .mat-mdc-table .mat-mdc-header-cell {\n   background: inherit;\n }\n",
+      "complete_original_paths": [
+        "src/material/table/table.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.scss",
+            "sha256": "b44bf2db4265779e8f39ce8f2a1a61d8d527da2343655ba32af4b84bf7061b76",
+            "bytes": 1499
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/table/_table-flex-styles.scss",
+            "sha256": "959938ccf97e710edbd3b604cc707a4f0d58f6d9226a0cef07c808373a9caf4d",
+            "bytes": 1507
+          }
+        ],
+        "diff_sha256": "431ac53d021af86bc00a6508dddf82fb4f244620ab0a56656f4c8b1e65c7317c",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern patch changes two MDC cell selectors to logical start alignment and removes their ancestor direction override. The owned native table styles target historical header cells and retain left and right rules with their original cascade. The separate flex table continues to use the historical padding and display rules."
+      },
+      "previous_ledger_entry": {
+        "sha": "89bdf48443ff2c1064013feb7c90b96374afb8be",
+        "bucket": "needs-triage",
+        "subject": "perf(material/table): Use text-align: start instead of descendent dir selector. (#32585)",
+        "files": [
+          "src/material/table/table.scss"
+        ],
+        "diff_sha256": "f14ba7e107f6904b819f4cdd806db6372f4e48ed22cc886ff9cc66ce8c0fed03",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/89bdf48443ff2c1064013feb7c90b96374afb8be.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/table/table.scss changes `table-row-item-outline-color, $fallbacks, rgba(0, 0, 0, 0.12));`. That line is not in the legacy sources. @angular/material/table is exercised by projects/ngx-material-legacy/legacy-table/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/table imported by projects/ngx-material-legacy/legacy-table/testing/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "5f12b26ab3abad9acb2a3d008100d06e0fb63ab5",
+      "subject": "fix(material/snack-bar): add max height for snack bar (#32000)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern simple Snack Bar makes its message scroll within half the viewport height. The owned legacy message uses the historical flex layout with overflow hidden and text overflow ellipsis, with a separate nonshrinking action. Keep the historical constrained-message behavior.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "d7e88a5e69d115319d7fccb1056cc9323174df232e425709bf3910ab741205ba",
+      "diff": "diff --git a/src/material/snack-bar/simple-snack-bar.scss b/src/material/snack-bar/simple-snack-bar.scss\nindex 4766bd5697f4d673e037356e38269fdae861355a..4ce7754b6ef66a4e9232e8e92e7c01ebdd92ed48 100644\n--- a/src/material/snack-bar/simple-snack-bar.scss\n+++ b/src/material/snack-bar/simple-snack-bar.scss\n@@ -2,4 +2,9 @@\n // wrapping layer to the mdc-snackbar__surface, it should also include flex display.\n .mat-mdc-simple-snack-bar {\n   display: flex;\n+\n+  .mat-mdc-snack-bar-label {\n+    max-height: 50vh;\n+    overflow: auto;\n+  }\n }\n",
+      "complete_original_paths": [
+        "src/material/snack-bar/simple-snack-bar.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.scss",
+            "sha256": "ba31af68b510f8979bb4592de579084bb691f6bda361e03dd052695264cba0a7",
+            "bytes": 894
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.html",
+            "sha256": "5a9ee10a904138baa615efc1de868b3fdd3cd8d1f134219f4b0adf3e90617079",
+            "bytes": 206
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.scss",
+            "sha256": "f87776ff2d2a32075eb2794b68cc2a8eb018ec7cedbe494dcdf4c0c586504dfc",
+            "bytes": 1539
+          }
+        ],
+        "diff_sha256": "d7e88a5e69d115319d7fccb1056cc9323174df232e425709bf3910ab741205ba",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern simple Snack Bar makes its message scroll within half the viewport height. The owned legacy message uses the historical flex layout with overflow hidden and text overflow ellipsis, with a separate nonshrinking action. Keep the historical constrained-message behavior."
+      },
+      "previous_ledger_entry": {
+        "sha": "5f12b26ab3abad9acb2a3d008100d06e0fb63ab5",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/snack-bar): add max height for snack bar (#32000)",
+        "files": [
+          "src/material/snack-bar/simple-snack-bar.scss"
+        ],
+        "diff_sha256": "dd70868dd4522017b36f4501a8c8cd02aefb092f7270cedcbe677d1f55111aae",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5f12b26ab3abad9acb2a3d008100d06e0fb63ab5.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/snack-bar/simple-snack-bar.scss changes `.mat-mdc-snack-bar-label {`. That line is not in the legacy sources. @angular/material/snack-bar is exercised by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/snack-bar imported by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts"
+        }
+      }
+    },
+    {
+      "sha": "febe2c6eec30bc71007bc0c4e4a1d7ec2089cbf4",
+      "subject": "fix(material/checkbox): allow touch target size to be customized",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The modern M2 and M3 maps introduce a CSS token for the separate 48 pixel MDC Checkbox hit target and apply it to that target. The owned legacy label, native input and inner container provide their historical interaction surface without that distinct presentation node. The modern token stays with the peer.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "a822db508edacd119b3c15bbc610afb57d7f59504f3f97043a51d223cdc949b9",
+      "diff": "diff --git a/src/material/checkbox/_m2-checkbox.scss b/src/material/checkbox/_m2-checkbox.scss\nindex 92091e704141e3bd7e4cf3728383629260bcf01e..18dd374d6f0de941266c91a5e8c82ff782f04aa0 100644\n--- a/src/material/checkbox/_m2-checkbox.scss\n+++ b/src/material/checkbox/_m2-checkbox.scss\n@@ -17,6 +17,7 @@\n       checkbox-unselected-hover-state-layer-opacity: map.get($system, hover-state-layer-opacity),\n       checkbox-unselected-pressed-state-layer-opacity:\n           map.get($system, pressed-state-layer-opacity),\n+      checkbox-touch-target-size: 48px,\n     ),\n     color: private-get-color-palette-color-tokens($theme, secondary),\n     typography: (\ndiff --git a/src/material/checkbox/_m3-checkbox.scss b/src/material/checkbox/_m3-checkbox.scss\nindex 9d5f4bbeb4527957be5e2b195a68774d2d3c4bd2..82a872148cf2f9116408be06f083aa8492470156 100644\n--- a/src/material/checkbox/_m3-checkbox.scss\n+++ b/src/material/checkbox/_m3-checkbox.scss\n@@ -20,6 +20,7 @@\n       checkbox-unselected-hover-state-layer-opacity: map.get($system, hover-state-layer-opacity),\n       checkbox-unselected-pressed-state-layer-opacity:\n           map.get($system, pressed-state-layer-opacity),\n+      checkbox-touch-target-size: 48px,\n     ),\n     color: (\n       checkbox-disabled-label-color: m3-utils.color-with-opacity(map.get($system, on-surface), 38%),\ndiff --git a/src/material/checkbox/checkbox.scss b/src/material/checkbox/checkbox.scss\nindex 220f823b21b1a402b50bc147482c24cf8919d205..a8f7a71056522b7553708014dfd4846cca1fb7e8 100644\n--- a/src/material/checkbox/checkbox.scss\n+++ b/src/material/checkbox/checkbox.scss\n@@ -85,8 +85,8 @@ $fallbacks: m3-checkbox.get-tokens();\n   position: absolute;\n   top: 50%;\n   left: 50%;\n-  height: 48px;\n-  width: 48px;\n+  height: token-utils.slot(checkbox-touch-target-size, $fallbacks);\n+  width: token-utils.slot(checkbox-touch-target-size, $fallbacks);\n   transform: translate(-50%, -50%);\n   display: token-utils.slot(checkbox-touch-target-display, $fallbacks);\n }\n",
+      "complete_original_paths": [
+        "src/material/checkbox/_m2-checkbox.scss",
+        "src/material/checkbox/_m3-checkbox.scss",
+        "src/material/checkbox/checkbox.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.html",
+            "sha256": "f630375b769dac8ba62c05c74d8f6abbb640bb9d6a9539ce01f220220f7b93b5",
+            "bytes": 2202
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/checkbox.scss",
+            "sha256": "5bb880767ff062ead6604140938cd5d23136a135494e817291a81b13fc20d7b1",
+            "bytes": 13687
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/_checkbox-theme.scss",
+            "sha256": "9eed531b2fd66dc8960f99efdbf3542b50581b5897e2c717473510ba136aeb7f",
+            "bytes": 4517
+          }
+        ],
+        "diff_sha256": "a822db508edacd119b3c15bbc610afb57d7f59504f3f97043a51d223cdc949b9",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern M2 and M3 maps introduce a CSS token for the separate 48 pixel MDC Checkbox hit target and apply it to that target. The owned legacy label, native input and inner container provide their historical interaction surface without that distinct presentation node. The modern token stays with the peer."
+      },
+      "previous_ledger_entry": {
+        "sha": "febe2c6eec30bc71007bc0c4e4a1d7ec2089cbf4",
+        "bucket": "behavior-semantic",
+        "subject": "fix(material/checkbox): allow touch target size to be customized",
+        "files": [
+          "src/material/checkbox/_m2-checkbox.scss",
+          "src/material/checkbox/_m3-checkbox.scss",
+          "src/material/checkbox/checkbox.scss"
+        ],
+        "diff_sha256": "d3d1017cbd01b7134162436e56bce283d9b2239d6f40296e237c65a76f20f2f1",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/febe2c6eec30bc71007bc0c4e4a1d7ec2089cbf4.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/checkbox/_m2-checkbox.scss changes `checkbox-touch-target-size: 48px,`. That line is not in the legacy sources. @angular/material/checkbox is exercised by projects/ngx-material-legacy/legacy-checkbox/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/checkbox imported by projects/ngx-material-legacy/legacy-checkbox/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "30e09d72659d386db6c42b10caebce0a7b8bfa3b",
+      "subject": "refactor(material/core): move classes out of core (#29811)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The patch moves modern application background and elevation classes into separate mixins and adds the includes to eight shipped peer themes. The add-on retains the historical core/theme division. Its legacy theme color mixin emits the background and all 25 elevation classes using the consumer M2 palette, and the structural core provides the shared layout and accessibility primitives.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "825aabe7ea23616620e2fa8335838136b66ef5c831ad16e169406d318bab1674",
+      "diff": "diff --git a/src/material/core/_core.scss b/src/material/core/_core.scss\nindex 34484bdac4c965b4f055418c2439d9f910ba4ca6..a60951c5156f1a86f93209d14562a3fd504f7c57 100644\n--- a/src/material/core/_core.scss\n+++ b/src/material/core/_core.scss\n@@ -6,6 +6,13 @@\n \n // Mixin that renders all of the core styles that are not theme-dependent.\n @mixin core() {\n+  @include cdk.a11y-visually-hidden();\n+  @include private.structural-styling();\n+}\n+\n+// Emits the mat-app-background CSS class. This predefined class sets the\n+// background color and text color of an element.\n+@mixin app-background() {\n   // TODO: Move ripple styles to be dynamically loaded instead of in core.\n   // This variable is used as a fallback for the ripple element's\n   // background color. However, if it isn't defined anywhere, then MSS\n@@ -14,9 +21,6 @@\n     --mat-app-on-surface: initial;\n   }\n \n-  @include cdk.a11y-visually-hidden();\n-  @include private.structural-styling();\n-\n   // Wrapper element that provides the theme background when the\n   // user's content isn't inside of a `mat-sidenav-container`.\n   @at-root {\n@@ -26,7 +30,17 @@\n         @include token-utils.create-token-slot(background-color, background-color, transparent);\n         @include token-utils.create-token-slot(color, text-color, inherit);\n       }\n+    }\n+  }\n+}\n \n+// Emits CSS classes for applying elevation. These classes follow the pattern\n+// mat-elevation-z#, where # is the elevation number you want, from 0 to 24.\n+// These predefined classes use the CSS box-shadow settings defined by the\n+// Material Design specification.\n+@mixin elevation-classes() {\n+  @at-root {\n+    @include token-utils.use-tokens(tokens-mat-app.$prefix, tokens-mat-app.get-token-slots()) {\n       // Provides external CSS classes for each elevation value. Each CSS class is formatted as\n       // `mat-elevation-z$z-value` where `$z-value` corresponds to the z-space to which the element\n       // is elevated.\n@@ -42,9 +56,3 @@\n     }\n   }\n }\n-\n-// Mixin that provides the .mat-app-background class.\n-@mixin app-background() {}\n-\n-// Mixin that provides the .mat-elevation-* classes.\n-@mixin elevation-classes() {}\ndiff --git a/src/material/core/theming/prebuilt/azure-blue.scss b/src/material/core/theming/prebuilt/azure-blue.scss\nindex d32fb2610f5edce1f643883309055171718ce041..679fe103d0c676b9fbd31018e14b2814b5b929d7 100644\n--- a/src/material/core/theming/prebuilt/azure-blue.scss\n+++ b/src/material/core/theming/prebuilt/azure-blue.scss\n@@ -6,6 +6,8 @@\n @use '../../typography/typography';\n \n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n $theme: definition.define-theme((\n   color: (\ndiff --git a/src/material/core/theming/prebuilt/cyan-orange.scss b/src/material/core/theming/prebuilt/cyan-orange.scss\nindex 69836aa4cf98dde13f58cbcf9dfe1a615510fd7d..3bb56e93d571b0e5a4dd983453b6286b5163d3d5 100644\n--- a/src/material/core/theming/prebuilt/cyan-orange.scss\n+++ b/src/material/core/theming/prebuilt/cyan-orange.scss\n@@ -6,6 +6,8 @@\n @use '../../typography/typography';\n \n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n $theme: definition.define-theme((\n   color: (\ndiff --git a/src/material/core/theming/prebuilt/deeppurple-amber.scss b/src/material/core/theming/prebuilt/deeppurple-amber.scss\nindex 27c69c101a0eec13951caa0ea8f1dcb81f12650d..d2b1b501ca2501a1ec1eb402edbab9165a7c5fae 100644\n--- a/src/material/core/theming/prebuilt/deeppurple-amber.scss\n+++ b/src/material/core/theming/prebuilt/deeppurple-amber.scss\n@@ -5,6 +5,8 @@\n \n // Include non-theme styles for core.\n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n // Define a theme.\n $primary: m2.define-palette(m2.$deep-purple-palette);\ndiff --git a/src/material/core/theming/prebuilt/indigo-pink.scss b/src/material/core/theming/prebuilt/indigo-pink.scss\nindex 1ce0fcfdd2e557a376eb32b2b882fb44650662e2..69befacb992afb67fe374e383cbfa8b596c55873 100644\n--- a/src/material/core/theming/prebuilt/indigo-pink.scss\n+++ b/src/material/core/theming/prebuilt/indigo-pink.scss\n@@ -6,6 +6,8 @@\n \n // Include non-theme styles for core.\n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n // Define a theme.\n $primary: m2.define-palette(m2.$indigo-palette);\ndiff --git a/src/material/core/theming/prebuilt/magenta-violet.scss b/src/material/core/theming/prebuilt/magenta-violet.scss\nindex 060ece5b8d659ef982d8d8a50f12234ba88dffc0..22535103829c0dac210614d0e4cbec3679db570e 100644\n--- a/src/material/core/theming/prebuilt/magenta-violet.scss\n+++ b/src/material/core/theming/prebuilt/magenta-violet.scss\n@@ -6,6 +6,8 @@\n @use '../../typography/typography';\n \n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n $theme: definition.define-theme((\n   color: (\ndiff --git a/src/material/core/theming/prebuilt/pink-bluegrey.scss b/src/material/core/theming/prebuilt/pink-bluegrey.scss\nindex 7e5b8bf81315352c534c151639542c8f12c77826..5872bd4d1e05b1d1fbcb6aaca1c35fbf7b92a2f2 100644\n--- a/src/material/core/theming/prebuilt/pink-bluegrey.scss\n+++ b/src/material/core/theming/prebuilt/pink-bluegrey.scss\n@@ -6,6 +6,8 @@\n \n // Include non-theme styles for core.\n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n // Define a theme.\n $primary: m2.define-palette(m2.$pink-palette, 700, 500, 900);\ndiff --git a/src/material/core/theming/prebuilt/purple-green.scss b/src/material/core/theming/prebuilt/purple-green.scss\nindex ee4212d4cd54df8f9a9b108bfabbdba5ad600a58..851155e161e468b4673810ec1c5e64748ed74d27 100644\n--- a/src/material/core/theming/prebuilt/purple-green.scss\n+++ b/src/material/core/theming/prebuilt/purple-green.scss\n@@ -6,6 +6,8 @@\n \n // Include non-theme styles for core.\n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n // Define a theme.\n $primary: m2.define-palette(m2.$purple-palette, 700, 500, 800);\ndiff --git a/src/material/core/theming/prebuilt/rose-red.scss b/src/material/core/theming/prebuilt/rose-red.scss\nindex b9904a21702cfedb623f81357e40f55238f92d5c..22efa203137a32c069d1814253738ba27beb23a4 100644\n--- a/src/material/core/theming/prebuilt/rose-red.scss\n+++ b/src/material/core/theming/prebuilt/rose-red.scss\n@@ -6,6 +6,8 @@\n @use '../../typography/typography';\n \n @include core.core();\n+@include core.app-background();\n+@include core.elevation-classes();\n \n $theme: definition.define-theme((\n   color: (\n",
+      "complete_original_paths": [
+        "src/material/core/_core.scss",
+        "src/material/core/theming/prebuilt/azure-blue.scss",
+        "src/material/core/theming/prebuilt/cyan-orange.scss",
+        "src/material/core/theming/prebuilt/deeppurple-amber.scss",
+        "src/material/core/theming/prebuilt/indigo-pink.scss",
+        "src/material/core/theming/prebuilt/magenta-violet.scss",
+        "src/material/core/theming/prebuilt/pink-bluegrey.scss",
+        "src/material/core/theming/prebuilt/purple-green.scss",
+        "src/material/core/theming/prebuilt/rose-red.scss"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core.scss",
+            "sha256": "c11152b04025be0d7436919a489b384d38d2a0a76b6e966d053b990aef944272",
+            "bytes": 689
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "825aabe7ea23616620e2fa8335838136b66ef5c831ad16e169406d318bab1674",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The patch moves modern application background and elevation classes into separate mixins and adds the includes to eight shipped peer themes. The add-on retains the historical core/theme division. Its legacy theme color mixin emits the background and all 25 elevation classes using the consumer M2 palette, and the structural core provides the shared layout and accessibility primitives."
+      },
+      "previous_ledger_entry": {
+        "sha": "30e09d72659d386db6c42b10caebce0a7b8bfa3b",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/core): move classes out of core (#29811)",
+        "files": [
+          "src/material/core/_core.scss",
+          "src/material/core/theming/prebuilt/azure-blue.scss",
+          "src/material/core/theming/prebuilt/cyan-orange.scss",
+          "src/material/core/theming/prebuilt/deeppurple-amber.scss",
+          "src/material/core/theming/prebuilt/indigo-pink.scss",
+          "src/material/core/theming/prebuilt/magenta-violet.scss",
+          "src/material/core/theming/prebuilt/pink-bluegrey.scss",
+          "src/material/core/theming/prebuilt/purple-green.scss",
+          "src/material/core/theming/prebuilt/rose-red.scss"
+        ],
+        "diff_sha256": "3a6a4d192faef87b6ea922889130ab61dc0a4fea6dc0e563d64fc9664091f0bf",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/30e09d72659d386db6c42b10caebce0a7b8bfa3b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/_core.scss changes `@include cdk.a11y-visually-hidden();`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
