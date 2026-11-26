@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current owned component initialization and peer type boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "8127faba71345000e7ee23805f41d34ec88a23cb",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "341688f7e86169d5c59e81991af21564dc795aa3",
+      "subject": "refactor(material/autocomplete): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "Modern Autocomplete adds definite-assignment assertions and initializes several pending values and overlay references to null. The owned legacy trigger and panel preserve their initial fields and existing optional-subscription and option-selection sequencing. Apply the legacy owner\u2019s existing checks and keep its scalar state transitions.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "3a7083379de5b7d0b9c2989cefcd99ee466e6a44b0d4e20a4da01d06e13d7604",
+      "diff": "diff --git a/src/material/autocomplete/autocomplete-trigger.ts b/src/material/autocomplete/autocomplete-trigger.ts\nindex 57406381c01c7a280badb1469b8a2bdc80d418d1..a5bfdb0386f32c865664d04067d485c936777b27 100644\n--- a/src/material/autocomplete/autocomplete-trigger.ts\n+++ b/src/material/autocomplete/autocomplete-trigger.ts\n@@ -140,31 +140,31 @@ export class MatAutocompleteTrigger\n     {optional: true},\n   );\n \n-  private _overlayRef: OverlayRef | null;\n-  private _portal: TemplatePortal;\n+  private _overlayRef: OverlayRef | null = null;\n+  private _portal!: TemplatePortal;\n   private _componentDestroyed = false;\n   private _initialized = new Subject();\n-  private _keydownSubscription: Subscription | null;\n-  private _outsideClickSubscription: Subscription | null;\n+  private _keydownSubscription: Subscription | undefined;\n+  private _outsideClickSubscription: Subscription | undefined;\n   private _cleanupWindowBlur: (() => void) | undefined;\n \n   /** Old value of the native input. Used to work around issues with the `input` event on IE. */\n-  private _previousValue: string | number | null;\n+  private _previousValue: string | number | null = null;\n \n   /** Value of the input element when the panel was attached (even if there are no options). */\n-  private _valueOnAttach: string | number | null;\n+  private _valueOnAttach: string | number | null = null;\n \n   /** Value on the previous keydown event. */\n-  private _valueOnLastKeydown: string | null;\n+  private _valueOnLastKeydown: string | null = null;\n \n   /** Strategy that is used to position the panel. */\n-  private _positionStrategy: FlexibleConnectedPositionStrategy;\n+  private _positionStrategy!: FlexibleConnectedPositionStrategy;\n \n   /** Whether or not the label state is being overridden. */\n   private _manuallyFloatingLabel = false;\n \n   /** The subscription for closing actions (some are bound to document). */\n-  private _closingActionsSubscription: Subscription;\n+  private _closingActionsSubscription!: Subscription;\n \n   /** Subscription to viewport size changes. */\n   private _viewportSubscription = Subscription.EMPTY;\n@@ -187,7 +187,7 @@ export class MatAutocompleteTrigger\n    * Current option that we have auto-selected as the user is navigating,\n    * but which hasn't been propagated to the model value yet.\n    */\n-  private _pendingAutoselectedOption: MatOption | null;\n+  private _pendingAutoselectedOption: MatOption | null = null;\n \n   /** Stream of keyboard events that can close the panel. */\n   private readonly _closeKeyEventStream = new Subject<void>();\n@@ -213,7 +213,7 @@ export class MatAutocompleteTrigger\n   _onTouched = () => {};\n \n   /** The autocomplete panel to be attached to this trigger. */\n-  @Input('matAutocomplete') autocomplete: MatAutocomplete;\n+  @Input('matAutocomplete') autocomplete!: MatAutocomplete;\n \n   /**\n    * Position of the autocomplete panel relative to the trigger element. A position of `auto`\n@@ -228,7 +228,7 @@ export class MatAutocompleteTrigger\n    * Reference relative to which to position the autocomplete panel.\n    * Defaults to the autocomplete trigger element.\n    */\n-  @Input('matAutocompleteConnectedTo') connectedTo: MatAutocompleteOrigin;\n+  @Input('matAutocompleteConnectedTo') connectedTo!: MatAutocompleteOrigin;\n \n   /**\n    * `autocomplete` attribute to be set on the input element.\n@@ -241,7 +241,7 @@ export class MatAutocompleteTrigger\n    * act as a regular input and the user won't be able to open the panel.\n    */\n   @Input({alias: 'matAutocompleteDisabled', transform: booleanAttribute})\n-  autocompleteDisabled: boolean;\n+  autocompleteDisabled: boolean = false;\n \n   constructor(...args: unknown[]);\n   constructor() {}\n@@ -887,7 +887,7 @@ export class MatAutocompleteTrigger\n     } else {\n       this._keydownSubscription?.unsubscribe();\n       this._outsideClickSubscription?.unsubscribe();\n-      this._keydownSubscription = this._outsideClickSubscription = null;\n+      this._keydownSubscription = this._outsideClickSubscription = undefined;\n     }\n   }\n \ndiff --git a/src/material/autocomplete/autocomplete.spec.ts b/src/material/autocomplete/autocomplete.spec.ts\nindex bcec4225560720e76d9485a2178cc193de1c5c38..74ee062c7139835fd3889b04c5fb35a13c5c0efc 100644\n--- a/src/material/autocomplete/autocomplete.spec.ts\n+++ b/src/material/autocomplete/autocomplete.spec.ts\n@@ -4053,26 +4053,26 @@ const SIMPLE_AUTOCOMPLETE_TEMPLATE = `\n })\n class SimpleAutocomplete implements OnDestroy {\n   stateCtrl = new FormControl<{name: string; code: string} | string | null>(null);\n-  filteredStates: any[];\n-  valueSub: Subscription;\n+  filteredStates!: any[];\n+  valueSub!: Subscription;\n   floatLabel: FloatLabelType = 'auto';\n   position: 'auto' | 'above' | 'below' = 'auto';\n-  width: number;\n+  width!: number;\n   disableRipple = false;\n   autocompleteDisabled = false;\n   hasLabel = true;\n   requireSelection = false;\n-  ariaLabel: string;\n-  ariaLabelledby: string;\n+  ariaLabel!: string;\n+  ariaLabelledby!: string;\n   panelClass = 'class-one class-two';\n-  theme: ThemePalette;\n+  theme!: ThemePalette;\n   openedSpy = jasmine.createSpy('autocomplete opened spy');\n   closedSpy = jasmine.createSpy('autocomplete closed spy');\n \n-  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger: MatAutocompleteTrigger;\n-  @ViewChild(MatAutocomplete) panel: MatAutocomplete;\n-  @ViewChild(MatFormField) formField: MatFormField;\n-  @ViewChildren(MatOption) options: QueryList<MatOption>;\n+  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger!: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocomplete) panel!: MatAutocomplete;\n+  @ViewChild(MatFormField) formField!: MatFormField;\n+  @ViewChildren(MatOption) options!: QueryList<MatOption>;\n \n   states: {code: string; name: string; height?: number; disabled?: boolean}[] = [\n     {code: 'AL', name: 'Alabama'},\n@@ -4146,12 +4146,12 @@ class SimpleAutocompleteShadowDom extends SimpleAutocomplete {}\n })\n class NgIfAutocomplete {\n   optionCtrl = new FormControl('');\n-  filteredOptions: Observable<any>;\n+  filteredOptions!: Observable<any>;\n   isVisible = true;\n   options = ['One', 'Two', 'Three'];\n \n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  @ViewChildren(MatOption) matOptions: QueryList<MatOption>;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  @ViewChildren(MatOption) matOptions!: QueryList<MatOption>;\n \n   constructor() {\n     this.filteredOptions = this.optionCtrl.valueChanges.pipe(\n@@ -4183,7 +4183,7 @@ class NgIfAutocomplete {\n   imports: [MatAutocomplete, MatAutocompleteTrigger, MatOption, MatInputModule],\n })\n class AutocompleteWithoutForms {\n-  filteredStates: any[];\n+  filteredStates!: any[];\n   states = ['Alabama', 'California', 'Florida'];\n \n   constructor() {\n@@ -4213,11 +4213,11 @@ class AutocompleteWithoutForms {\n   imports: [MatAutocomplete, MatAutocompleteTrigger, MatOption, MatInputModule, FormsModule],\n })\n class AutocompleteWithNgModel {\n-  filteredStates: any[];\n-  selectedState: string;\n+  filteredStates!: any[];\n+  selectedState!: string;\n   states = ['New York', 'Washington', 'Oregon'];\n \n-  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger!: MatAutocompleteTrigger;\n \n   constructor() {\n     this.filteredStates = this.states.slice();\n@@ -4245,7 +4245,7 @@ class AutocompleteWithNgModel {\n   imports: [MatAutocomplete, MatAutocompleteTrigger, MatOption, MatInputModule, FormsModule],\n })\n class AutocompleteWithNumbers {\n-  selectedNumber: number;\n+  selectedNumber!: number;\n   numbers = [0, 1, 2];\n }\n \n@@ -4271,8 +4271,8 @@ class AutocompleteWithNumbers {\n   ],\n })\n class AutocompleteWithOnPushDelay implements OnInit {\n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  options: string[];\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  options!: string[];\n \n   ngOnInit() {\n     setTimeout(() => {\n@@ -4295,11 +4295,11 @@ class AutocompleteWithOnPushDelay implements OnInit {\n })\n class AutocompleteWithNativeInput {\n   optionCtrl = new FormControl('');\n-  filteredOptions: Observable<any>;\n+  filteredOptions!: Observable<any>;\n   options = ['En', 'To', 'Tre', 'Fire', 'Fem'];\n \n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  @ViewChildren(MatOption) matOptions: QueryList<MatOption>;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  @ViewChildren(MatOption) matOptions!: QueryList<MatOption>;\n \n   constructor() {\n     this.filteredOptions = this.optionCtrl.valueChanges.pipe(\n@@ -4318,7 +4318,7 @@ class AutocompleteWithNativeInput {\n   imports: [MatAutocompleteTrigger, ReactiveFormsModule],\n })\n class AutocompleteWithoutPanel {\n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n   control = new FormControl('');\n }\n \n@@ -4350,8 +4350,8 @@ class AutocompleteWithoutPanel {\n   ],\n })\n class AutocompleteWithGroups {\n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  selectedState: string;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  selectedState!: string;\n   stateGroups = [\n     {\n       title: 'One',\n@@ -4416,12 +4416,12 @@ class AutocompleteWithIndirectGroups extends AutocompleteWithGroups {}\n   imports: [MatAutocomplete, MatAutocompleteTrigger, MatOption, MatInputModule, FormsModule],\n })\n class AutocompleteWithSelectEvent {\n-  selectedState: string;\n+  selectedState!: string;\n   states = ['New York', 'Washington', 'Oregon'];\n   optionSelected = jasmine.createSpy('optionSelected callback');\n \n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  @ViewChild(MatAutocomplete) autocomplete: MatAutocomplete;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocomplete) autocomplete!: MatAutocomplete;\n }\n \n @Component({\n@@ -4450,7 +4450,7 @@ class PlainAutocompleteInputWithFormControl {\n   imports: [MatAutocomplete, MatAutocompleteTrigger, MatOption, MatInputModule, FormsModule],\n })\n class AutocompleteWithNumberInputAndNgModel {\n-  selectedValue: number;\n+  selectedValue!: number;\n   values = [1, 2, 3];\n }\n \n@@ -4490,11 +4490,11 @@ class AutocompleteWithNumberInputAndNgModel {\n   ],\n })\n class AutocompleteWithDifferentOrigin {\n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  @ViewChild(MatAutocompleteOrigin) alternateOrigin: MatAutocompleteOrigin;\n-  selectedValue: string;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocompleteOrigin) alternateOrigin!: MatAutocompleteOrigin;\n+  selectedValue!: string;\n   values = ['one', 'two', 'three'];\n-  connectedTo: MatAutocompleteOrigin;\n+  connectedTo!: MatAutocompleteOrigin;\n }\n \n @Component({\n@@ -4505,7 +4505,7 @@ class AutocompleteWithDifferentOrigin {\n   imports: [MatAutocomplete, MatAutocompleteTrigger, FormsModule],\n })\n class AutocompleteWithNativeAutocompleteAttribute {\n-  value: string;\n+  value!: string;\n }\n \n @Component({\n@@ -4532,9 +4532,9 @@ class AutocompleteWithActivatedEvent {\n   states = ['California', 'West Virginia', 'Florida'];\n   optionActivated = jasmine.createSpy('optionActivated callback');\n \n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  @ViewChild(MatAutocomplete) autocomplete: MatAutocomplete;\n-  @ViewChildren(MatOption) options: QueryList<MatOption>;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocomplete) autocomplete!: MatAutocomplete;\n+  @ViewChildren(MatOption) options!: QueryList<MatOption>;\n }\n \n @Component({\n@@ -4573,10 +4573,10 @@ class AutocompleteInsideAModal {\n \n   formControl = new FormControl();\n \n-  @ViewChild(MatAutocomplete) autocomplete: MatAutocomplete;\n-  @ViewChild(MatAutocompleteTrigger) trigger: MatAutocompleteTrigger;\n-  @ViewChildren(MatOption) options: QueryList<MatOption>;\n-  @ViewChild('modal') modal: ElementRef;\n+  @ViewChild(MatAutocomplete) autocomplete!: MatAutocomplete;\n+  @ViewChild(MatAutocompleteTrigger) trigger!: MatAutocompleteTrigger;\n+  @ViewChildren(MatOption) options!: QueryList<MatOption>;\n+  @ViewChild('modal') modal!: ElementRef;\n }\n \n @Component({\n@@ -4591,5 +4591,5 @@ class AutocompleteInsideAModal {\n   imports: [MatAutocomplete, MatAutocompleteTrigger, MatInputModule],\n })\n class AutocompleteWithoutOptions {\n-  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger!: MatAutocompleteTrigger;\n }\ndiff --git a/src/material/autocomplete/autocomplete.ts b/src/material/autocomplete/autocomplete.ts\nindex 82b5be53389e755df55a88af2eb82ce3c6368dad..44dec71748ae174022b9d1ae903553ce2f7d1a94 100644\n--- a/src/material/autocomplete/autocomplete.ts\n+++ b/src/material/autocomplete/autocomplete.ts\n@@ -119,7 +119,7 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n   private _activeOptionChanges = Subscription.EMPTY;\n \n   /** Manages active item in option list based on key events. */\n-  _keyManager: ActiveDescendantKeyManager<MatOption>;\n+  _keyManager!: ActiveDescendantKeyManager<MatOption>;\n \n   /** Whether the autocomplete panel should be visible, depending on option length. */\n   showPanel: boolean = false;\n@@ -131,7 +131,7 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n   _isOpen: boolean = false;\n \n   /** Latest trigger that opened the autocomplete. */\n-  _latestOpeningTrigger: unknown;\n+  _latestOpeningTrigger!: unknown;\n \n   /** @docs-private Sets the theme color of the panel. */\n   _setColor(value: ThemePalette) {\n@@ -139,29 +139,29 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n     this._changeDetectorRef.markForCheck();\n   }\n   /** @docs-private theme color of the panel */\n-  protected _color: ThemePalette;\n+  protected _color!: ThemePalette;\n \n   // The @ViewChild query for TemplateRef here needs to be static because some code paths\n   // lead to the overlay being created before change detection has finished for this component.\n   // Notably, another component may trigger `focus` on the autocomplete-trigger.\n \n   /** @docs-private */\n-  @ViewChild(TemplateRef, {static: true}) template: TemplateRef<any>;\n+  @ViewChild(TemplateRef, {static: true}) template!: TemplateRef<any>;\n \n   /** Element for the panel containing the autocomplete options. */\n-  @ViewChild('panel') panel: ElementRef;\n+  @ViewChild('panel') panel!: ElementRef;\n \n   /** Reference to all options within the autocomplete. */\n-  @ContentChildren(MatOption, {descendants: true}) options: QueryList<MatOption>;\n+  @ContentChildren(MatOption, {descendants: true}) options!: QueryList<MatOption>;\n \n   /** Reference to all option groups within the autocomplete. */\n-  @ContentChildren(MAT_OPTGROUP, {descendants: true}) optionGroups: QueryList<MatOptgroup>;\n+  @ContentChildren(MAT_OPTGROUP, {descendants: true}) optionGroups!: QueryList<MatOptgroup>;\n \n   /** Aria label of the autocomplete. */\n-  @Input('aria-label') ariaLabel: string;\n+  @Input('aria-label') ariaLabel!: string;\n \n   /** Input that can be used to specify the `aria-labelledby` attribute. */\n-  @Input('aria-labelledby') ariaLabelledby: string;\n+  @Input('aria-labelledby') ariaLabelledby!: string;\n \n   /** Function that maps an option's control value to its display value in the trigger. */\n   @Input() displayWith: ((value: any) => string) | null = null;\n@@ -187,10 +187,10 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n    * Specify the width of the autocomplete panel.  Can be any CSS sizing value, otherwise it will\n    * match the width of its host.\n    */\n-  @Input() panelWidth: string | number;\n+  @Input() panelWidth!: string | number;\n \n   /** Whether ripples are disabled within the autocomplete panel. */\n-  @Input({transform: booleanAttribute}) disableRipple: boolean;\n+  @Input({transform: booleanAttribute}) disableRipple: boolean = false;\n \n   /** Event that is emitted whenever an option from the list is selected. */\n   @Output() readonly optionSelected: EventEmitter<MatAutocompleteSelectedEvent> =\n@@ -215,7 +215,7 @@ export class MatAutocomplete implements AfterContentInit, OnDestroy {\n     this._classList = value;\n     this._elementRef.nativeElement.className = '';\n   }\n-  _classList: string | string[];\n+  _classList!: string | string[];\n \n   /** Whether checkmark indicator for single-selection options is hidden. */\n   @Input({transform: booleanAttribute})\ndiff --git a/src/material/autocomplete/autocomplete.zone.spec.ts b/src/material/autocomplete/autocomplete.zone.spec.ts\nindex 19f49ff6ff0cb02391b8e06dbb55f0095bae86e8..c7869029f113d2db48c36b35c09658120f383bd1 100644\n--- a/src/material/autocomplete/autocomplete.zone.spec.ts\n+++ b/src/material/autocomplete/autocomplete.zone.spec.ts\n@@ -119,26 +119,26 @@ describe('MatAutocomplete Zone.js integration', () => {\n })\n class SimpleAutocomplete implements OnDestroy {\n   stateCtrl = new FormControl<{name: string; code: string} | string | null>(null);\n-  filteredStates: any[];\n-  valueSub: Subscription;\n+  filteredStates!: any[];\n+  valueSub!: Subscription;\n   floatLabel: FloatLabelType = 'auto';\n   position: 'auto' | 'above' | 'below' = 'auto';\n-  width: number;\n+  width!: number;\n   disableRipple = false;\n   autocompleteDisabled = false;\n   hasLabel = true;\n   requireSelection = false;\n-  ariaLabel: string;\n-  ariaLabelledby: string;\n+  ariaLabel!: string;\n+  ariaLabelledby!: string;\n   panelClass = 'class-one class-two';\n-  theme: ThemePalette;\n+  theme!: ThemePalette;\n   openedSpy = jasmine.createSpy('autocomplete opened spy');\n   closedSpy = jasmine.createSpy('autocomplete closed spy');\n \n-  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger: MatAutocompleteTrigger;\n-  @ViewChild(MatAutocomplete) panel: MatAutocomplete;\n-  @ViewChild(MatFormField) formField: MatFormField;\n-  @ViewChildren(MatOption) options: QueryList<MatOption>;\n+  @ViewChild(MatAutocompleteTrigger, {static: true}) trigger!: MatAutocompleteTrigger;\n+  @ViewChild(MatAutocomplete) panel!: MatAutocomplete;\n+  @ViewChild(MatFormField) formField!: MatFormField;\n+  @ViewChildren(MatOption) options!: QueryList<MatOption>;\n \n   states: {code: string; name: string; height?: number; disabled?: boolean}[] = [\n     {code: 'AL', name: 'Alabama'},\n",
+      "complete_original_paths": [
+        "src/material/autocomplete/autocomplete-trigger.ts",
+        "src/material/autocomplete/autocomplete.spec.ts",
+        "src/material/autocomplete/autocomplete.ts",
+        "src/material/autocomplete/autocomplete.zone.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-trigger-base.ts",
+            "sha256": "70256b1e4303e423279729a0b6bb65a488fd7891c64087fa92d46dc0bc59289f",
+            "bytes": 43286
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/internal/autocomplete-base.ts",
+            "sha256": "e5be9250343342b6994e1b0308282ac0de71aceddcddb9e535c73607dd7fb319",
+            "bytes": 11316
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete-trigger.ts",
+            "sha256": "6b9c00dbf365e6b6ea9b2b65eb7e67911775322c78848b996d3590f8fded3d58",
+            "bytes": 1975
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-autocomplete/autocomplete.ts",
+            "sha256": "d82ab521b1dcc519af77a894adc679f66d34328eb5e257b40eb92b416a981e2b",
+            "bytes": 1596
+          }
+        ],
+        "diff_sha256": "3a7083379de5b7d0b9c2989cefcd99ee466e6a44b0d4e20a4da01d06e13d7604",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Modern Autocomplete adds definite-assignment assertions and initializes several pending values and overlay references to null. The owned legacy trigger and panel preserve their initial fields and existing optional-subscription and option-selection sequencing. Apply the legacy owner\u2019s existing checks and keep its scalar state transitions."
+      },
+      "previous_ledger_entry": {
+        "sha": "341688f7e86169d5c59e81991af21564dc795aa3",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/autocomplete): fix strict property initialization errors",
+        "files": [
+          "src/material/autocomplete/autocomplete-trigger.ts",
+          "src/material/autocomplete/autocomplete.spec.ts",
+          "src/material/autocomplete/autocomplete.ts",
+          "src/material/autocomplete/autocomplete.zone.spec.ts"
+        ],
+        "diff_sha256": "60f9bcc0d7f6ce4ca137c8e9355fcf55096604d28067dc37d5458a053581f005",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/341688f7e86169d5c59e81991af21564dc795aa3.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/autocomplete/autocomplete-trigger.ts changes `private _overlayRef: OverlayRef | null;`. That line is not in the legacy sources. @angular/material/autocomplete is exercised by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/autocomplete imported by projects/ngx-material-legacy/legacy-autocomplete/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "beba0261a1ca09969989ff27c25ffbaf8ef8862b",
+      "subject": "refactor(material/radio): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The upstream initialization sweep adds annotations to modern query and input declarations and initializes new status fields. The legacy group owns its explicit defaults and the button keeps historical fallback and coercion behavior. Preserve their label, required, disabled and checked state, including when the group supplies a value.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "5118e1c48c964879f21adcd7e230f4cc0faded4102e128642b242db8c76b0d4d",
+      "diff": "diff --git a/src/material/radio/radio.spec.ts b/src/material/radio/radio.spec.ts\nindex 9ebf1b353f65e99e08be41d68475ef3d92edd030..8c03a5e501475ecc998b7a801eac0930c3d5b573 100644\n--- a/src/material/radio/radio.spec.ts\n+++ b/src/material/radio/radio.spec.ts\n@@ -1070,14 +1070,14 @@ describe('MatRadioDefaultOverrides', () => {\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule],\n })\n class RadiosInsideRadioGroup {\n-  labelPos: 'before' | 'after';\n+  labelPos!: 'before' | 'after';\n   isFirstDisabled = false;\n   isGroupDisabled = false;\n   isGroupRequired = false;\n   isGroupDisabledInteractive = false;\n   groupValue: string | null = null;\n   disableRipple = false;\n-  color: ThemePalette;\n+  color!: ThemePalette;\n   isFirstShown = true;\n }\n \n@@ -1133,14 +1133,14 @@ class StandaloneRadioButtons {\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule],\n })\n class RadioGroupWithNgModel {\n-  modelValue: string;\n+  modelValue!: string;\n   groupName = 'radio-group';\n   options = [\n     {label: 'Vanilla', value: 'vanilla'},\n     {label: 'Chocolate', value: 'chocolate'},\n     {label: 'Strawberry', value: 'strawberry'},\n   ];\n-  lastEvent: MatRadioChange;\n+  lastEvent!: MatRadioChange;\n }\n \n @Component({\n@@ -1154,7 +1154,7 @@ class DisableableRadioButton {\n   disabled = false;\n   disabledInteractive = false;\n \n-  @ViewChild(MatRadioButton) matRadioButton: MatRadioButton;\n+  @ViewChild(MatRadioButton) matRadioButton!: MatRadioButton;\n }\n \n @Component({\n@@ -1167,7 +1167,7 @@ class DisableableRadioButton {\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule],\n })\n class RadioGroupWithFormControl {\n-  @ViewChild(MatRadioGroup) group: MatRadioGroup;\n+  @ViewChild(MatRadioGroup) group!: MatRadioGroup;\n   formControl = new FormControl('');\n }\n \n@@ -1176,7 +1176,7 @@ class RadioGroupWithFormControl {\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule],\n })\n class FocusableRadioButton {\n-  tabIndex: number;\n+  tabIndex!: number;\n   disabled = false;\n }\n \n@@ -1257,8 +1257,8 @@ class RadioButtonWithPredefinedAriaAttributes {}\n   imports: [MatRadioModule, FormsModule, ReactiveFormsModule],\n })\n class PreselectedRadioWithStaticValueAndNgIf {\n-  @ViewChild('preselectedGroup', {read: MatRadioGroup}) preselectedGroup: MatRadioGroup;\n-  @ViewChild('preselectedRadio', {read: MatRadioButton}) preselectedRadio: MatRadioButton;\n+  @ViewChild('preselectedGroup', {read: MatRadioGroup}) preselectedGroup!: MatRadioGroup;\n+  @ViewChild('preselectedRadio', {read: MatRadioButton}) preselectedRadio!: MatRadioButton;\n \n   controls = {\n     predecessor: new FormControl('predecessor'),\ndiff --git a/src/material/radio/radio.ts b/src/material/radio/radio.ts\nindex 5b81743aaaf1b06536216c85e06558a21ab6614d..b44a647c1ce3831f6bb7dc8edc306da977fb002f 100644\n--- a/src/material/radio/radio.ts\n+++ b/src/material/radio/radio.ts\n@@ -141,7 +141,7 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n   private _required: boolean = false;\n \n   /** Subscription to changes in amount of radio buttons. */\n-  private _buttonChanges: Subscription;\n+  private _buttonChanges!: Subscription;\n \n   /** The method to be called in order to update ngModel */\n   _controlValueAccessorChangeFn: (value: any) => void = () => {};\n@@ -161,7 +161,7 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n \n   /** Child radio buttons. */\n   @ContentChildren(forwardRef(() => MatRadioButton), {descendants: true})\n-  _radios: QueryList<MatRadioButton>;\n+  _radios!: QueryList<MatRadioButton>;\n \n   /**\n    * Theme color of the radio buttons in the group. This API is supported in M2\n@@ -170,7 +170,7 @@ export class MatRadioGroup implements AfterContentInit, OnDestroy, ControlValueA\n    * For information on applying color variants in M3, see\n    * https://material.angular.dev/guide/material-2-theming#optional-add-backwards-compatibility-styles-for-color-variants\n    */\n-  @Input() color: ThemePalette;\n+  @Input() color!: ThemePalette;\n \n   /** Name of the radio button group. All radio buttons inside this group will use this name. */\n   @Input()\n@@ -424,16 +424,16 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   @Input() id: string = this._uniqueId;\n \n   /** Analog to HTML 'name' attribute used to group radios for unique selection. */\n-  @Input() name: string;\n+  @Input() name!: string;\n \n   /** Used to set the 'aria-label' attribute on the underlying input element. */\n-  @Input('aria-label') ariaLabel: string;\n+  @Input('aria-label') ariaLabel!: string;\n \n   /** The 'aria-labelledby' attribute takes precedence as the element's text alternative. */\n-  @Input('aria-labelledby') ariaLabelledby: string;\n+  @Input('aria-labelledby') ariaLabelledby!: string;\n \n   /** The 'aria-describedby' attribute is read after the element's label and field type. */\n-  @Input('aria-describedby') ariaDescribedby: string;\n+  @Input('aria-describedby') ariaDescribedby!: string;\n \n   /** Whether ripples are disabled inside the radio button */\n   @Input({transform: booleanAttribute})\n@@ -497,7 +497,7 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   set labelPosition(value) {\n     this._labelPosition = value;\n   }\n-  private _labelPosition: 'before' | 'after';\n+  private _labelPosition: 'before' | 'after' | undefined;\n \n   /** Whether the radio button is disabled. */\n   @Input({transform: booleanAttribute})\n@@ -571,13 +571,13 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   }\n \n   /** Whether this radio is checked. */\n-  private _checked: boolean = false;\n+  private _checked = false;\n \n   /** Whether this radio is disabled. */\n-  private _disabled: boolean;\n+  private _disabled = false;\n \n   /** Whether this radio is required. */\n-  private _required: boolean;\n+  private _required = false;\n \n   /** Value assigned to this radio. */\n   private _value: any = null;\n@@ -589,11 +589,11 @@ export class MatRadioButton implements OnInit, AfterViewInit, DoCheck, OnDestroy\n   private _previousTabIndex: number | undefined;\n \n   /** The native `<input type=radio>` element */\n-  @ViewChild('input') _inputElement: ElementRef<HTMLInputElement>;\n+  @ViewChild('input') _inputElement!: ElementRef<HTMLInputElement>;\n \n   /** Trigger elements for the ripple events. */\n   @ViewChild('formField', {read: ElementRef, static: true})\n-  _rippleTrigger: ElementRef<HTMLElement>;\n+  _rippleTrigger!: ElementRef<HTMLElement>;\n \n   /** Whether animations are disabled. */\n   _noopAnimations = _animationsDisabled();\ndiff --git a/src/material/radio/testing/radio-harness.spec.ts b/src/material/radio/testing/radio-harness.spec.ts\nindex 6cd9818a25a2f67f8c904271bdb6fa85dcb7ea01..afcfba95b89eb4bd1e005aa1d4048538911917f9 100644\n--- a/src/material/radio/testing/radio-harness.spec.ts\n+++ b/src/material/radio/testing/radio-harness.spec.ts\n@@ -316,5 +316,5 @@ class MultipleRadioButtonsHarnessTest {\n   disabledInteractive = false;\n   secondGroupId = 'my-group-2';\n   thirdGroupName: string = 'third-group-name';\n-  thirdGroupButtonName: string;\n+  thirdGroupButtonName!: string;\n }\n",
+      "complete_original_paths": [
+        "src/material/radio/radio.spec.ts",
+        "src/material/radio/radio.ts",
+        "src/material/radio/testing/radio-harness.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/internal/radio-base.ts",
+            "sha256": "8cdd88d202dce54dcde31ac0f9bda0f3e73726b8b611cab4fbcf7cbf4375a147",
+            "bytes": 21822
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/radio.ts",
+            "sha256": "0b749baf2f25dcacad39803d51f809f2cca02ed4add03c3199513cdf60b9fb15",
+            "bytes": 3873
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-radio/public-api.ts",
+            "sha256": "c261135ebae4b5cf7e38a7a26ad31aa7b8fa43fb3134dcb0b2e2b121b9deeece",
+            "bytes": 858
+          }
+        ],
+        "diff_sha256": "5118e1c48c964879f21adcd7e230f4cc0faded4102e128642b242db8c76b0d4d",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream initialization sweep adds annotations to modern query and input declarations and initializes new status fields. The legacy group owns its explicit defaults and the button keeps historical fallback and coercion behavior. Preserve their label, required, disabled and checked state, including when the group supplies a value."
+      },
+      "previous_ledger_entry": {
+        "sha": "beba0261a1ca09969989ff27c25ffbaf8ef8862b",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/radio): fix strict property initialization errors",
+        "files": [
+          "src/material/radio/radio.spec.ts",
+          "src/material/radio/radio.ts",
+          "src/material/radio/testing/radio-harness.spec.ts"
+        ],
+        "diff_sha256": "cec3fa841516030fd45e395ac797aca263d566d7fc9726417151f68ed8997817",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/beba0261a1ca09969989ff27c25ffbaf8ef8862b.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/radio/radio.spec.ts changes `labelPos: 'before' | 'after';`. That line is not in the legacy sources. @angular/material/radio is exercised by projects/ngx-material-legacy/legacy-radio/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/radio imported by projects/ngx-material-legacy/legacy-radio/public-api.ts"
+        }
+      }
+    },
+    {
+      "sha": "800b8c4650a27acabfd3ea50aef5b6bed17b82f2",
+      "subject": "refactor(material/snack-bar): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original changes definite assignment in the modern container, ref and tests. Compiling every changed TypeScript file before and after with TypeScript 6.0.3 produced equal JavaScript. Legacy Snackbar continues to own its explicit animation and event lifetimes and its historical constructor and template contract.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "9cfabe98e7226d608d9208567be8f9574c71b5276ae0596bf28ac1a0f5ad44a6",
+      "diff": "diff --git a/src/material/snack-bar/snack-bar-container.ts b/src/material/snack-bar/snack-bar-container.ts\nindex 5aa873d9ab83b133bcc101172cee0e7cfab66719..15b11d8f0d31632a24a98d78718a52444328fb27 100644\n--- a/src/material/snack-bar/snack-bar-container.ts\n+++ b/src/material/snack-bar/snack-bar-container.ts\n@@ -81,13 +81,13 @@ export class MatSnackBarContainer extends BasePortalOutlet implements OnDestroy\n   private readonly _announceDelay: number = 150;\n \n   /** The timeout for announcing the snack bar's content. */\n-  private _announceTimeoutId: ReturnType<typeof setTimeout>;\n+  private _announceTimeoutId: ReturnType<typeof setTimeout> | undefined;\n \n   /** Whether the component has been destroyed. */\n   private _destroyed = false;\n \n   /** The portal outlet inside of this container into which the snack bar content will be loaded. */\n-  @ViewChild(CdkPortalOutlet, {static: true}) _portalOutlet: CdkPortalOutlet;\n+  @ViewChild(CdkPortalOutlet, {static: true}) _portalOutlet!: CdkPortalOutlet;\n \n   /** Subject for notifying that the snack bar has announced to screen readers. */\n   readonly _onAnnounce: Subject<void> = new Subject();\n@@ -109,7 +109,7 @@ export class MatSnackBarContainer extends BasePortalOutlet implements OnDestroy\n    * or template does not have it. This ensures that the appropriate structure, typography, and\n    * color is applied to the attached view.\n    */\n-  @ViewChild('label', {static: true}) _label: ElementRef;\n+  @ViewChild('label', {static: true}) _label!: ElementRef;\n \n   /**\n    * Role of the live region. This is only for Firefox as there is a known issue where Firefox +\ndiff --git a/src/material/snack-bar/snack-bar-ref.ts b/src/material/snack-bar/snack-bar-ref.ts\nindex b5eaad9ab629e47acc39338b8cbd41ecdae2d26d..0cbc819e87f9db92649eb96148ea12b66fd6fd41 100644\n--- a/src/material/snack-bar/snack-bar-ref.ts\n+++ b/src/material/snack-bar/snack-bar-ref.ts\n@@ -24,7 +24,7 @@ const MAX_TIMEOUT = Math.pow(2, 31) - 1;\n  */\n export class MatSnackBarRef<T> {\n   /** The instance of the component making up the content of the snack bar. */\n-  instance: T;\n+  instance!: T;\n \n   /**\n    * The instance of the component making up the content of the snack bar.\n@@ -45,7 +45,7 @@ export class MatSnackBarRef<T> {\n    * Timeout ID for the duration setTimeout call. Used to clear the timeout if the snackbar is\n    * dismissed before the duration passes.\n    */\n-  private _durationTimeoutId: ReturnType<typeof setTimeout>;\n+  private _durationTimeoutId: ReturnType<typeof setTimeout> | undefined;\n \n   /** Whether the snack bar was dismissed using the action button. */\n   private _dismissedByAction = false;\ndiff --git a/src/material/snack-bar/snack-bar.spec.ts b/src/material/snack-bar/snack-bar.spec.ts\nindex 809921926b4fff88825e1061dd0cf7e6f62b6579..9eca9d95978df20de1f584bd50532dc3a649bbe6 100644\n--- a/src/material/snack-bar/snack-bar.spec.ts\n+++ b/src/material/snack-bar/snack-bar.spec.ts\n@@ -979,7 +979,7 @@ class DirectiveWithViewContainer {\n   changeDetection: ChangeDetectionStrategy.OnPush,\n })\n class ComponentWithChildViewContainer {\n-  @ViewChild(DirectiveWithViewContainer) childWithViewContainer: DirectiveWithViewContainer;\n+  @ViewChild(DirectiveWithViewContainer) childWithViewContainer!: DirectiveWithViewContainer;\n \n   childComponentExists = signal(true);\n \n@@ -997,8 +997,8 @@ class ComponentWithChildViewContainer {\n   `,\n })\n class ComponentWithTemplateRef {\n-  @ViewChild(TemplateRef) templateRef: TemplateRef<any>;\n-  localValue: string;\n+  @ViewChild(TemplateRef) templateRef!: TemplateRef<any>;\n+  localValue!: string;\n }\n \n /** Simple component for testing ComponentPortal. */\ndiff --git a/src/material/snack-bar/snack-bar.zone.spec.ts b/src/material/snack-bar/snack-bar.zone.spec.ts\nindex 339ee200c7310048a91e6603a1a115d8827ddf77..8f652ada82e578e2cb579f05f8416f146d7a9113 100644\n--- a/src/material/snack-bar/snack-bar.zone.spec.ts\n+++ b/src/material/snack-bar/snack-bar.zone.spec.ts\n@@ -72,7 +72,7 @@ class DirectiveWithViewContainer {\n   changeDetection: ChangeDetectionStrategy.OnPush,\n })\n class ComponentWithChildViewContainer {\n-  @ViewChild(DirectiveWithViewContainer) childWithViewContainer: DirectiveWithViewContainer;\n+  @ViewChild(DirectiveWithViewContainer) childWithViewContainer!: DirectiveWithViewContainer;\n \n   childComponentExists = signal(true);\n \ndiff --git a/src/material/snack-bar/testing/snack-bar-harness.spec.ts b/src/material/snack-bar/testing/snack-bar-harness.spec.ts\nindex cb116f52c3b9d21b9fbf26ee3e659d9c63ed0cc6..f60723937fe69f606a92dce7a5bdc4a653515ad0 100644\n--- a/src/material/snack-bar/testing/snack-bar-harness.spec.ts\n+++ b/src/material/snack-bar/testing/snack-bar-harness.spec.ts\n@@ -176,8 +176,8 @@ describe('MatSnackBarHarness', () => {\n class SnackbarHarnessTest {\n   snackBar = inject(MatSnackBar);\n \n-  @ViewChild('custom') customTmpl: TemplateRef<any>;\n-  @ViewChild('customWithAction') customWithActionTmpl: TemplateRef<any>;\n+  @ViewChild('custom') customTmpl!: TemplateRef<any>;\n+  @ViewChild('customWithAction') customWithActionTmpl!: TemplateRef<any>;\n \n   openSimple(message: string, action = '', config?: MatSnackBarConfig) {\n     return this.snackBar.open(message, action, config);\n",
+      "complete_original_paths": [
+        "src/material/snack-bar/snack-bar-container.ts",
+        "src/material/snack-bar/snack-bar-ref.ts",
+        "src/material/snack-bar/snack-bar.spec.ts",
+        "src/material/snack-bar/snack-bar.zone.spec.ts",
+        "src/material/snack-bar/testing/snack-bar-harness.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-container-base.ts",
+            "sha256": "1b673f43bacbcf47ea0e504ff3f191d84289e7c7337b20b93e8b5b98e833eb08",
+            "bytes": 13945
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/internal/snack-bar-ref.ts",
+            "sha256": "de41a41cb3c2fdd192d3548f62206cf1da625603bb26f35b2479d5f9fe8236de",
+            "bytes": 4129
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-snack-bar/snack-bar-container.ts",
+            "sha256": "a35d7e06fb778203478236024a6137e34624f0ed7f10fabcc7ac3bd9aaf4a510",
+            "bytes": 4960
+          }
+        ],
+        "diff_sha256": "9cfabe98e7226d608d9208567be8f9574c71b5276ae0596bf28ac1a0f5ad44a6",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original changes definite assignment in the modern container, ref and tests. Compiling every changed TypeScript file before and after with TypeScript 6.0.3 produced equal JavaScript. Legacy Snackbar continues to own its explicit animation and event lifetimes and its historical constructor and template contract."
+      },
+      "previous_ledger_entry": {
+        "sha": "800b8c4650a27acabfd3ea50aef5b6bed17b82f2",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/snack-bar): fix strict property initialization errors",
+        "files": [
+          "src/material/snack-bar/snack-bar-container.ts",
+          "src/material/snack-bar/snack-bar-ref.ts",
+          "src/material/snack-bar/snack-bar.spec.ts",
+          "src/material/snack-bar/snack-bar.zone.spec.ts",
+          "src/material/snack-bar/testing/snack-bar-harness.spec.ts"
+        ],
+        "diff_sha256": "c1db273c3fa54e68a4600ed6a3e29fdd96c96b481de610e6e463163a9446eb79",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/800b8c4650a27acabfd3ea50aef5b6bed17b82f2.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/snack-bar/snack-bar-container.ts changes `private _announceTimeoutId: ReturnType<typeof setTimeout>;`. That line is not in the legacy sources. @angular/material/snack-bar is exercised by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/snack-bar imported by projects/ngx-material-legacy/legacy-snack-bar/simple-snack-bar.ts"
+        }
+      }
+    },
+    {
+      "sha": "9b139c189b43cc08c0ad63320dcb321e2d99bf3d",
+      "subject": "refactor(material/core): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The original mixes type-only initialization assertions with actual defaults for modern internal label position and Ripple state. The legacy package owns its Ripple renderer, error state, Option and Optgroup paths and a compatibility NativeDateAdapter. Preserve those source defaults and continue using the peer public date and forms contracts.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "bafca96410666efda6638b2f72d7c5b2b648aaeb5827295f24c9a9436c99f2b0",
+      "diff": "diff --git a/src/material/core/common-behaviors/error-state.ts b/src/material/core/common-behaviors/error-state.ts\nindex eefe1baec6decee961c4859e03d0c372cd7b1c79..e881a49f84498e97c02d08e3bc1a382d6bcb1f79 100644\n--- a/src/material/core/common-behaviors/error-state.ts\n+++ b/src/material/core/common-behaviors/error-state.ts\n@@ -22,7 +22,7 @@ export class _ErrorStateTracker {\n   errorState = false;\n \n   /** User-defined matcher for the error state. */\n-  matcher: ErrorStateMatcher;\n+  matcher!: ErrorStateMatcher;\n \n   constructor(\n     private _defaultMatcher: ErrorStateMatcher | null,\ndiff --git a/src/material/core/datetime/date-adapter.ts b/src/material/core/datetime/date-adapter.ts\nindex de4837c62083964c43dde78bfe4c0b3892ee5a94..8fb3d8207309ae64faa7f46810a7abbac631d0f3 100644\n--- a/src/material/core/datetime/date-adapter.ts\n+++ b/src/material/core/datetime/date-adapter.ts\n@@ -20,7 +20,7 @@ const NOT_IMPLEMENTED = 'Method not implemented';\n /** Adapts type `D` to be usable as a date by cdk-based components that work with dates. */\n export abstract class DateAdapter<D, L = any> {\n   /** The locale to use for all dates. */\n-  protected locale: L;\n+  protected locale!: L;\n   protected readonly _localeChanges = new Subject<void>();\n \n   /** A stream that emits when the locale changes. */\ndiff --git a/src/material/core/internal-form-field/internal-form-field.ts b/src/material/core/internal-form-field/internal-form-field.ts\nindex 72744db31924aafef3a5ab84d15b2f3725dc3ccb..c6e80478bff0060bdda41eb3451f5d7eff92ba23 100644\n--- a/src/material/core/internal-form-field/internal-form-field.ts\n+++ b/src/material/core/internal-form-field/internal-form-field.ts\n@@ -27,5 +27,5 @@ import {ChangeDetectionStrategy, Component, Input, ViewEncapsulation} from '@ang\n })\n export class _MatInternalFormField {\n   /** Position of the label relative to the content. */\n-  @Input({required: true}) labelPosition: 'before' | 'after';\n+  @Input({required: true}) labelPosition: 'before' | 'after' = 'after';\n }\ndiff --git a/src/material/core/option/optgroup.ts b/src/material/core/option/optgroup.ts\nindex 4e7b7fe154e6d02fbb4c732c89688a33b61bde9c..0609c04ea7d62eff41f55330899831ced0d83c5e 100644\n--- a/src/material/core/option/optgroup.ts\n+++ b/src/material/core/option/optgroup.ts\n@@ -65,7 +65,7 @@ export const MAT_OPTGROUP = new InjectionToken<MatOptgroup>('MatOptgroup');\n })\n export class MatOptgroup {\n   /** Label for the option group. */\n-  @Input() label: string;\n+  @Input() label!: string;\n \n   /** whether the option group is disabled. */\n   @Input({transform: booleanAttribute}) disabled: boolean = false;\ndiff --git a/src/material/core/option/option.ts b/src/material/core/option/option.ts\nindex f28e15291cb884776190feff725d6e1c749efb8b..e5c590345edc5359a2379cfcaaaa0c06fabd081f 100644\n--- a/src/material/core/option/option.ts\n+++ b/src/material/core/option/option.ts\n@@ -101,7 +101,7 @@ export class MatOption<T = any> implements FocusableOption, AfterViewChecked, On\n   }\n \n   /** The form value of the option. */\n-  @Input() value: T;\n+  @Input() value!: T;\n \n   /** The unique ID of the option. */\n   @Input() id: string = inject(_IdGenerator).getId('mat-option-');\ndiff --git a/src/material/core/ripple/ripple-renderer.ts b/src/material/core/ripple/ripple-renderer.ts\nindex 9342cbf18e0899bcb53d562bbdeee7b9fac24119..4c14b904df5b37813ca6ad63b41586fbb23e4ffc 100644\n--- a/src/material/core/ripple/ripple-renderer.ts\n+++ b/src/material/core/ripple/ripple-renderer.ts\n@@ -84,10 +84,10 @@ export class _MatRippleStylesLoader {}\n  */\n export class RippleRenderer implements EventListenerObject {\n   /** Element where the ripples are being added to. */\n-  private _containerElement: HTMLElement;\n+  private _containerElement!: HTMLElement;\n \n   /** Element which triggers the ripple elements on mouse events. */\n-  private _triggerElement: HTMLElement | null;\n+  private _triggerElement: HTMLElement | null = null;\n \n   /** Whether the pointer is currently down or not. */\n   private _isPointerDown = false;\n@@ -101,10 +101,10 @@ export class RippleRenderer implements EventListenerObject {\n   private _activeRipples = new Map<RippleRef, RippleEventListeners | null>();\n \n   /** Latest non-persistent ripple that was triggered. */\n-  private _mostRecentTransientRipple: RippleRef | null;\n+  private _mostRecentTransientRipple: RippleRef | null = null;\n \n   /** Time in milliseconds when the last touchstart event happened. */\n-  private _lastTouchStartEvent: number;\n+  private _lastTouchStartEvent!: number;\n \n   /** Whether pointer-up event listeners have been registered. */\n   private _pointerUpEventsRegistered = false;\n@@ -113,7 +113,7 @@ export class RippleRenderer implements EventListenerObject {\n    * Cached dimensions of the ripple container. Set when the first\n    * ripple is shown and cleared once no more ripples are visible.\n    */\n-  private _containerRect: DOMRect | null;\n+  private _containerRect: DOMRect | null = null;\n \n   private static _eventManager = new RippleEventManager();\n \ndiff --git a/src/material/core/ripple/ripple.spec.ts b/src/material/core/ripple/ripple.spec.ts\nindex 8c2f932f9088ca7dfe0318e06ceaf2e266f1ab8a..93f10abc287628b4fdc76d94c3705b53eab356bf 100644\n--- a/src/material/core/ripple/ripple.spec.ts\n+++ b/src/material/core/ripple/ripple.spec.ts\n@@ -828,7 +828,7 @@ describe('MatRipple', () => {\n   imports: [MatRippleModule],\n })\n class BasicRippleContainer {\n-  @ViewChild('ripple') ripple: MatRipple;\n+  @ViewChild('ripple') ripple!: MatRipple;\n }\n \n @Component({\n@@ -847,13 +847,13 @@ class BasicRippleContainer {\n   imports: [MatRippleModule],\n })\n class RippleContainerWithInputBindings {\n-  animationConfig: RippleAnimationConfig;\n-  trigger: HTMLElement;\n+  animationConfig!: RippleAnimationConfig;\n+  trigger!: HTMLElement;\n   centered = false;\n   disabled = false;\n   radius = 0;\n   color = '';\n-  @ViewChild(MatRipple) ripple: MatRipple;\n+  @ViewChild(MatRipple) ripple!: MatRipple;\n }\n \n @Component({\n@@ -867,7 +867,7 @@ class RippleContainerWithoutBindings {}\n   imports: [MatRippleModule],\n })\n class RippleContainerWithNgIf {\n-  @ViewChild(MatRipple) ripple: MatRipple;\n+  @ViewChild(MatRipple) ripple!: MatRipple;\n   isDestroyed = false;\n }\n \ndiff --git a/src/material/core/ripple/ripple.ts b/src/material/core/ripple/ripple.ts\nindex cbc742b05325c3128027e1ad583d3f0878aff4c8..de84c55063658d2be1f001006f80e8882a08150b 100644\n--- a/src/material/core/ripple/ripple.ts\n+++ b/src/material/core/ripple/ripple.ts\n@@ -68,16 +68,16 @@ export class MatRipple implements OnInit, OnDestroy, RippleTarget {\n   private _animationsDisabled = _animationsDisabled();\n \n   /** Custom color for all ripples. */\n-  @Input('matRippleColor') color: string;\n+  @Input('matRippleColor') color!: string;\n \n   /** Whether the ripples should be visible outside the component's bounds. */\n-  @Input('matRippleUnbounded') unbounded: boolean;\n+  @Input('matRippleUnbounded') unbounded: boolean = false;\n \n   /**\n    * Whether the ripple always originates from the center of the host element's bounds, rather\n    * than originating from the location of the click event.\n    */\n-  @Input('matRippleCentered') centered: boolean;\n+  @Input('matRippleCentered') centered: boolean = false;\n \n   /**\n    * If set, the radius in pixels of foreground ripples when fully expanded. If unset, the radius\n@@ -91,7 +91,7 @@ export class MatRipple implements OnInit, OnDestroy, RippleTarget {\n    * duration of the ripples. The animation durations will be overwritten if animations are\n    * disabled.\n    */\n-  @Input('matRippleAnimation') animation: RippleAnimationConfig;\n+  @Input('matRippleAnimation') animation!: RippleAnimationConfig;\n \n   /**\n    * Whether click events will not trigger the ripple. Ripples can be still launched manually\n@@ -122,7 +122,7 @@ export class MatRipple implements OnInit, OnDestroy, RippleTarget {\n     this._trigger = trigger;\n     this._setupTriggerEventsIfEnabled();\n   }\n-  private _trigger: HTMLElement;\n+  private _trigger!: HTMLElement;\n \n   /** Renderer for the ripple DOM manipulations. */\n   private _rippleRenderer: RippleRenderer;\ndiff --git a/src/material/core/ripple/ripple.zone.spec.ts b/src/material/core/ripple/ripple.zone.spec.ts\nindex d11696c4eaa732527a21142e33f53615b7232c60..97098fa4ab5ce30bbc5c0342562edd67dfdd0b7c 100644\n--- a/src/material/core/ripple/ripple.zone.spec.ts\n+++ b/src/material/core/ripple/ripple.zone.spec.ts\n@@ -49,5 +49,5 @@ describe('MatRipple Zone.js integration', () => {\n   imports: [MatRippleModule],\n })\n class BasicRippleContainer {\n-  @ViewChild('ripple') ripple: MatRipple;\n+  @ViewChild('ripple') ripple!: MatRipple;\n }\ndiff --git a/src/material/core/testing/option-harness.spec.ts b/src/material/core/testing/option-harness.spec.ts\nindex 9a7e8f6407a40cfd73343bb815af0539958b1e69..9abea6575a82cef51e5fce3ce4b09a6418d18ecd 100644\n--- a/src/material/core/testing/option-harness.spec.ts\n+++ b/src/material/core/testing/option-harness.spec.ts\n@@ -111,7 +111,7 @@ describe('MatOptionHarness', () => {\n   imports: [MatOptionModule],\n })\n class OptionHarnessTest implements MatOptionParentComponent {\n-  @ViewChildren(MatOption) options: QueryList<{setActiveStyles(): void}>;\n+  @ViewChildren(MatOption) options!: QueryList<{setActiveStyles(): void}>;\n   private readonly _multiple = signal(false);\n   get multiple() {\n     return this._multiple();\n",
+      "complete_original_paths": [
+        "src/material/core/common-behaviors/error-state.ts",
+        "src/material/core/datetime/date-adapter.ts",
+        "src/material/core/internal-form-field/internal-form-field.ts",
+        "src/material/core/option/optgroup.ts",
+        "src/material/core/option/option.ts",
+        "src/material/core/ripple/ripple-renderer.ts",
+        "src/material/core/ripple/ripple.spec.ts",
+        "src/material/core/ripple/ripple.ts",
+        "src/material/core/ripple/ripple.zone.spec.ts",
+        "src/material/core/testing/option-harness.spec.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/public-api.ts",
+            "sha256": "f78b50ea144140825dc7bcb175b533ddce2f33925ff24c929bdd31dcf339f5bd",
+            "bytes": 3497
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-renderer.ts",
+            "sha256": "e6cb6501bc303fbb2fa061fff272d9dce171216a7c58eb8fc6980c50b7c8c08b",
+            "bytes": 12100
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option-base.ts",
+            "sha256": "ec787fa20e331afb90856d2f413ca3551396f3f6954b30cc6de762a6864c931c",
+            "bytes": 8353
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/optgroup-base.ts",
+            "sha256": "e3a31d60c8ab4215bd4ee8db280fc1c3b1c2820444102664f70019f4b51f0519",
+            "bytes": 3622
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/datetime/native-date-adapter.ts",
+            "sha256": "b69f5c2bbc12deb6ff4c420252733f51742616e016b2a6193de066cf4eecade5",
+            "bytes": 8524
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-behaviors/error-state.ts",
+            "sha256": "f636a5d09ae9367fff294ae0e88e56a566ce72295c023b14901d0438e9d1e6c8",
+            "bytes": 2623
+          }
+        ],
+        "diff_sha256": "bafca96410666efda6638b2f72d7c5b2b648aaeb5827295f24c9a9436c99f2b0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original mixes type-only initialization assertions with actual defaults for modern internal label position and Ripple state. The legacy package owns its Ripple renderer, error state, Option and Optgroup paths and a compatibility NativeDateAdapter. Preserve those source defaults and continue using the peer public date and forms contracts."
+      },
+      "previous_ledger_entry": {
+        "sha": "9b139c189b43cc08c0ad63320dcb321e2d99bf3d",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/core): fix strict property initialization errors",
+        "files": [
+          "src/material/core/common-behaviors/error-state.ts",
+          "src/material/core/datetime/date-adapter.ts",
+          "src/material/core/internal-form-field/internal-form-field.ts",
+          "src/material/core/option/optgroup.ts",
+          "src/material/core/option/option.ts",
+          "src/material/core/ripple/ripple-renderer.ts",
+          "src/material/core/ripple/ripple.spec.ts",
+          "src/material/core/ripple/ripple.ts",
+          "src/material/core/ripple/ripple.zone.spec.ts",
+          "src/material/core/testing/option-harness.spec.ts"
+        ],
+        "diff_sha256": "0af0d7660d06adf8f1cecfd4f3ee46c3e385cbf3f3e0002c37595beecca4c9fe",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/9b139c189b43cc08c0ad63320dcb321e2d99bf3d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/core/common-behaviors/error-state.ts changes `matcher: ErrorStateMatcher;`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "ef63bc90c5fe9ec147a9c72f793e9efe65243acf",
+      "subject": "refactor(material/sort): fix strict property initialization errors",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The modern Sort and SortHeader production files have identical JavaScript output before and after the typing changes. The other hunks alter upstream tests. This package provides the historical Sass bridge and consumes the public Sort API, so the peer owns the runtime declarations and the historical Sort styling stays in its own layer.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "1e46fc935e0ff748f1fb76ed1247d09f7822c978529a30d3890ef3eeba7963ee",
+      "diff": "diff --git a/src/material/sort/sort-header.ts b/src/material/sort/sort-header.ts\nindex 0ca8f6b13d1bf8ef86c1df060885a4d179ecc12f..17c9d2b3d544bcd3771fa132ab91351e78b7a833 100644\n--- a/src/material/sort/sort-header.ts\n+++ b/src/material/sort/sort-header.ts\n@@ -113,19 +113,19 @@ export class MatSortHeader implements MatSortable, OnDestroy, OnInit, AfterViewI\n    * The element with role=\"button\" inside this component's view. We need this\n    * in order to apply a description with AriaDescriber.\n    */\n-  private _sortButton: HTMLElement;\n+  private _sortButton!: HTMLElement;\n \n   /**\n    * ID of this sort header. If used within the context of a CdkColumnDef, this will default to\n    * the column's name.\n    */\n-  @Input('mat-sort-header') id: string;\n+  @Input('mat-sort-header') id!: string;\n \n   /** Sets the position of the arrow that displays when sorted. */\n   @Input() arrowPosition: SortHeaderArrowPosition = 'after';\n \n   /** Overrides the sort start value of the containing MatSort for this MatSortable. */\n-  @Input() start: SortDirection;\n+  @Input() start!: SortDirection;\n \n   /** whether the sort header is disabled. */\n   @Input({transform: booleanAttribute})\n@@ -149,7 +149,7 @@ export class MatSortHeader implements MatSortable, OnDestroy, OnInit, AfterViewI\n \n   /** Overrides the disable clear value of the containing MatSort for this MatSortable. */\n   @Input({transform: booleanAttribute})\n-  disableClear: boolean;\n+  disableClear!: boolean;\n \n   constructor(...args: unknown[]);\n \ndiff --git a/src/material/sort/sort.spec.ts b/src/material/sort/sort.spec.ts\nindex a5a3e3e94fa5aae152591a0fbb512546ea7bdede..d972c5118e682da34f3f66d93ef4051c404be31b 100644\n--- a/src/material/sort/sort.spec.ts\n+++ b/src/material/sort/sort.spec.ts\n@@ -479,20 +479,20 @@ type SimpleMatSortAppColumnIds = 'defaultA' | 'defaultB' | 'overrideStart' | 'ov\n })\n class SimpleMatSortApp {\n   elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n-  latestSortEvent: Sort;\n-  active: string;\n+  latestSortEvent!: Sort;\n+  active!: string;\n   start: SortDirection = 'asc';\n   direction: SortDirection = '';\n-  disableClear: boolean;\n+  disableClear: boolean = false;\n   disabledColumnSort = false;\n   disableAllSort = false;\n   secondColumnDescription = 'Sort second column';\n \n-  @ViewChild(MatSort) matSort: MatSort;\n-  @ViewChild('defaultA') defaultA: MatSortHeader;\n-  @ViewChild('defaultB') defaultB: MatSortHeader;\n-  @ViewChild('overrideStart') overrideStart: MatSortHeader;\n-  @ViewChild('overrideDisableClear') overrideDisableClear: MatSortHeader;\n+  @ViewChild(MatSort) matSort!: MatSort;\n+  @ViewChild('defaultA') defaultA!: MatSortHeader;\n+  @ViewChild('defaultB') defaultB!: MatSortHeader;\n+  @ViewChild('overrideStart') overrideStart!: MatSortHeader;\n+  @ViewChild('overrideDisableClear') overrideDisableClear!: MatSortHeader;\n \n   sort(id: SimpleMatSortAppColumnIds) {\n     this.dispatchMouseEvent(id, 'click');\n@@ -536,7 +536,7 @@ class FakeDataSource extends DataSource<never> {\n   imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class CdkTableMatSortApp {\n-  @ViewChild(MatSort) matSort: MatSort;\n+  @ViewChild(MatSort) matSort!: MatSort;\n \n   dataSource = new FakeDataSource();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n@@ -567,7 +567,7 @@ class CdkTableMatSortApp {\n   imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatTableMatSortApp {\n-  @ViewChild(MatSort) matSort: MatSort;\n+  @ViewChild(MatSort) matSort!: MatSort;\n \n   dataSource = new FakeDataSource();\n   columnsToRender = ['column_a', 'column_b', 'column_c'];\n@@ -625,12 +625,12 @@ class MatSortableInvalidDirection {}\n })\n class MatSortWithoutExplicitInputs {\n   elementRef = inject<ElementRef<HTMLElement>>(ElementRef);\n-  latestSortEvent: Sort;\n-  active: string;\n+  latestSortEvent!: Sort;\n+  active!: string;\n   start: SortDirection = 'asc';\n \n-  @ViewChild(MatSort) matSort: MatSort;\n-  @ViewChild('defaultA') defaultA: MatSortHeader;\n+  @ViewChild(MatSort) matSort!: MatSort;\n+  @ViewChild('defaultA') defaultA!: MatSortHeader;\n \n   sort(id: SimpleMatSortAppColumnIds) {\n     this.dispatchMouseEvent(id, 'click');\n@@ -656,10 +656,10 @@ class MatSortWithoutExplicitInputs {\n   imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortWithArrowPosition {\n-  arrowPosition: 'before' | 'after';\n-  @ViewChild(MatSort) matSort: MatSort;\n-  @ViewChild('defaultA') defaultA: MatSortHeader;\n-  @ViewChild('defaultB') defaultB: MatSortHeader;\n+  arrowPosition!: 'before' | 'after';\n+  @ViewChild(MatSort) matSort!: MatSort;\n+  @ViewChild('defaultA') defaultA!: MatSortHeader;\n+  @ViewChild('defaultB') defaultB!: MatSortHeader;\n }\n \n @Component({\n@@ -676,7 +676,7 @@ class MatSortWithArrowPosition {\n   imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortWithoutInputs {\n-  @ViewChild(MatSort) matSort: MatSort;\n-  @ViewChild('defaultA') defaultA: MatSortHeader;\n-  @ViewChild('defaultB') defaultB: MatSortHeader;\n+  @ViewChild(MatSort) matSort!: MatSort;\n+  @ViewChild('defaultA') defaultA!: MatSortHeader;\n+  @ViewChild('defaultB') defaultB!: MatSortHeader;\n }\ndiff --git a/src/material/sort/sort.ts b/src/material/sort/sort.ts\nindex b29325dbb65fb34aaa4e9fef3d47e6564a6d7d9e..2044fd5c8427845b42c99d0cf17c8a34bbaed401 100644\n--- a/src/material/sort/sort.ts\n+++ b/src/material/sort/sort.ts\n@@ -82,7 +82,7 @@ export class MatSort implements OnChanges, OnDestroy, OnInit {\n   readonly _stateChanges = new Subject<void>();\n \n   /** The id of the most recently sorted MatSortable. */\n-  @Input('matSortActive') active: string;\n+  @Input('matSortActive') active!: string;\n \n   /**\n    * The direction to set when an MatSortable is initially sorted.\n@@ -113,7 +113,7 @@ export class MatSort implements OnChanges, OnDestroy, OnInit {\n    * May be overridden by the MatSortable's disable clear input.\n    */\n   @Input({alias: 'matSortDisableClear', transform: booleanAttribute})\n-  disableClear: boolean;\n+  disableClear!: boolean;\n \n   /** Whether the sortable is disabled. */\n   @Input({alias: 'matSortDisabled', transform: booleanAttribute})\n",
+      "complete_original_paths": [
+        "src/material/sort/sort-header.ts",
+        "src/material/sort/sort.spec.ts",
+        "src/material/sort/sort.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "1e46fc935e0ff748f1fb76ed1247d09f7822c978529a30d3890ef3eeba7963ee",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern Sort and SortHeader production files have identical JavaScript output before and after the typing changes. The other hunks alter upstream tests. This package provides the historical Sass bridge and consumes the public Sort API, so the peer owns the runtime declarations and the historical Sort styling stays in its own layer."
+      },
+      "previous_ledger_entry": {
+        "sha": "ef63bc90c5fe9ec147a9c72f793e9efe65243acf",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(material/sort): fix strict property initialization errors",
+        "files": [
+          "src/material/sort/sort-header.ts",
+          "src/material/sort/sort.spec.ts",
+          "src/material/sort/sort.ts"
+        ],
+        "diff_sha256": "2ddc7cc1384289d9b199ec0b649a89d7dd4db49535983debe6b03d5e047b0ea4",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ef63bc90c5fe9ec147a9c72f793e9efe65243acf.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/sort/sort-header.ts changes `private _sortButton: HTMLElement;`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
