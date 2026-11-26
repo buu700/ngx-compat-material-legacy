@@ -26,7 +26,8 @@ function matchesPosition(rect, x, y) {
 
 function usesPopover(observation) {
   return observation.configured === true && observation.attached === true &&
-    observation.connected === true && observation.popoverOpen === true;
+    observation.connected === true && observation.popoverOpen === true && observation.detached === true &&
+    observation.reattached.attached === true && observation.reattached.popoverOpen === true;
 }
 
 function hasExactInsets(observation) {
@@ -43,10 +44,13 @@ const contracts = {
         observed.disabled.configured === false && observed.disabled.popoverOpen === false &&
         [observed.default, observed.explicit, observed.disabled].every(value =>
           value.inContainer && matchesPosition(value.rect, (viewport.width - 72) / 2, (viewport.height - 36) / 2)) &&
-        usesPopover(observed.inline) && observed.inline.afterOrigin && hasExactInsets(observed.inline) &&
+        usesPopover(observed.inline) && observed.inline.afterOrigin &&
+        observed.inline.reattached.afterOrigin && hasExactInsets(observed.inline) &&
         matchesPosition(observed.inline.rect, origin.x, origin.y + origin.height) &&
         observed.detached.attached && observed.detached.inDetachedParent &&
-        !observed.detached.connected && !observed.detached.popoverOpen && legacySelect.popoverOpen;
+        !observed.detached.connected && !observed.detached.popoverOpen &&
+        observed.detached.reattached.inDetachedParent && !observed.detached.reattached.connected &&
+        legacySelect.popoverOpen;
     },
     changed: ({placement}) => placement.observed.default.configured === false &&
       placement.observed.default.inContainer && !placement.observed.default.popoverOpen &&
@@ -55,7 +59,8 @@ const contracts = {
   '93bdd110363e8f004fbf095f459374627837f19c': {
     fault: 'placement-point',
     baseline: ({placement}) => usesPopover(placement.observed.point) &&
-      placement.observed.point.inContainer && hasExactInsets(placement.observed.point) &&
+      placement.observed.point.inContainer && placement.observed.point.reattached.inContainer &&
+      hasExactInsets(placement.observed.point) &&
       matchesPosition(placement.observed.point.rect, placement.point.x, placement.point.y),
     changed: ({placement}) => usesPopover(placement.observed.point) &&
       placement.observed.point.inParent && !placement.observed.point.inContainer,
@@ -63,7 +68,8 @@ const contracts = {
   'a3b985fd85cb25c594871a2a579673a7b00c3128': {
     fault: 'placement-parent',
     baseline: ({placement}) => usesPopover(placement.observed.parent) &&
-      placement.observed.parent.inParent && !placement.observed.parent.afterOrigin &&
+      placement.observed.parent.inParent && placement.observed.parent.reattached.inParent &&
+      !placement.observed.parent.afterOrigin &&
       placement.declarative.opened && placement.declarative.inParent && !placement.declarative.inContainer &&
       matchesPosition(placement.observed.parent.rect, placement.origin.x, placement.origin.y + placement.origin.height),
     changed: ({placement}) => usesPopover(placement.observed.parent) && placement.observed.parent.inContainer &&

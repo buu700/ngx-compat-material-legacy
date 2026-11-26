@@ -113,7 +113,7 @@ async function observePlacement(fixture) {
       overlay.attach(new ComponentPortal(OverlayContent));
       await paint();
       const {hostElement, overlayElement} = overlay;
-      observed[name] = {
+      const readPlacement = () => ({
         configured: overlay.getConfig().usePopover,
         attached: overlay.hasAttached(),
         connected: hostElement.isConnected,
@@ -127,7 +127,15 @@ async function observePlacement(fixture) {
         left: hostElement.style.left,
         right: hostElement.style.right,
         bottom: hostElement.style.bottom,
-      };
+      });
+      const before = readPlacement();
+      overlay.detach();
+      const detached = !overlay.hasAttached();
+      // Remove the empty host to exercise the peer's re-insertion path deterministically.
+      hostElement.remove();
+      overlay.attach(new ComponentPortal(OverlayContent));
+      await paint();
+      observed[name] = {...before, detached, reattached:readPlacement()};
     } finally {
       overlay.dispose();
     }
