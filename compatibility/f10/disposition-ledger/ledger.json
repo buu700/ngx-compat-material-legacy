@@ -26312,16 +26312,23 @@
       "sha": "199e8d833e5d0fd8850d662a808f4bc3e474129d",
       "bucket": "behavior-semantic",
       "subject": "refactor(cdk/a11y): convert to standalone",
-      "final_disposition": "inherited",
-      "reason": "The patch sets standalone true on CdkMonitorFocus, CdkTrapFocus, and CdkAriaLive and imports those directives into A11yModule. Those classes are not defined in this package. The standalone flags were not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The CDK switches CdkAriaLive, CdkTrapFocus and CdkMonitorFocus to standalone declarations and preserves the A11yModule exports. Legacy Core, Tooltip and Tabs import the public module, while legacy Dialog uses its public FocusTrapFactory. The legacy package declares none of the three peer directives.",
+      "read_note_disposition": "owned-retained",
       "files": [
         "src/cdk/a11y/a11y-module.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.spec.ts",
         "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.spec.ts",
         "src/cdk/a11y/focus-trap/focus-trap.ts",
-        "src/cdk/a11y/live-announcer/live-announcer.ts"
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts",
+        "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/199e8d833e5d0fd8850d662a808f4bc3e474129d.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26335,10 +26342,44 @@
           "a11y"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "batch_id": "main-current-standalone-and-outline-boundaries-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+            "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+            "bytes": 1075
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          }
+        ],
+        "diff_sha256": "b233ef75d11066d2c5344681c9e8ba905c57a2d94d671a49de082ffba0dc2611",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK switches CdkAriaLive, CdkTrapFocus and CdkMonitorFocus to standalone declarations and preserves the A11yModule exports. Legacy Core, Tooltip and Tabs import the public module, while legacy Dialog uses its public FocusTrapFactory. The legacy package declares none of the three peer directives."
+      }
     },
     {
       "sha": "acc24ee97543f55acd0756414ae7b3f31006355f",
@@ -135648,18 +135689,47 @@
         "tools/public_api_guard/material/divider.md"
       ],
       "diff_sha256": "e30392d67372f52c9d7a0243d78577e3e32219884a5ef773eed50d7c3e7daeaa",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5fccb18a63c698e789c94cf4ee0ea48af9158a1d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json",
+      "batch_id": "main-current-standalone-and-outline-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/divider/divider-module.ts changes `imports: [MatCommonModule],`. That line is not in the legacy sources. @angular/material/divider is exercised by projects/ngx-material-legacy/legacy-list/list-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "MatDivider becomes standalone inside its public peer module. MatLegacyListModule retains the MatDividerModule import without declaring or wrapping peer Divider. The legacy Sass facade only styles the companion divider for Material 2.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/divider imported by projects/ngx-material-legacy/legacy-list/list-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-module.ts",
+            "sha256": "572b01d580e4a9c12c72278bbe11d111faafbd6a5534c1fafec0cd77a9ab5208",
+            "bytes": 1679
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "00b56550d5eaaeee220512133434f7fb1dbc14ef202e24fe0a3ffd838b91c495",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "MatDivider becomes standalone inside its public peer module. MatLegacyListModule retains the MatDividerModule import without declaring or wrapping peer Divider. The legacy Sass facade only styles the companion divider for Material 2."
       }
     },
     {
@@ -135719,18 +135789,52 @@
         "tools/public_api_guard/material/icon.md"
       ],
       "diff_sha256": "885f3e062173a2824a90a97b1589f1c7ff6af3a06f85ad532feb5dbb72470e7a",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ac17a9cb908746e61e8f7310626da3c517764c37.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json",
+      "batch_id": "main-current-standalone-and-outline-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/icon/icon-module.ts changes `imports: [MatCommonModule],`. That line is not in the legacy sources. @angular/material/icon is exercised by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "MatIcon moves from declarations to imports within the upstream NgModule and remains available through that module. The legacy root exports Icon styles and no Icon declaration. The packed consumer continues to exercise the public peer module and registry.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/icon imported by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/icon/_icon-theme.scss",
+            "sha256": "300eeb984267971f75889443333e5907bccdd9e715c99ab530d2617991c34bc7",
+            "bytes": 1922
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ],
+        "diff_sha256": "84649efcdf7e66c836c162a5275d8579abcaad6d4f4c52e60eb557ab3ba74cdd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "MatIcon moves from declarations to imports within the upstream NgModule and remains available through that module. The legacy root exports Icon styles and no Icon declaration. The packed consumer continues to exercise the public peer module and registry."
       }
     },
     {
@@ -136475,18 +136579,47 @@
         "tools/public_api_guard/material/sort.md"
       ],
       "diff_sha256": "90c7012817d736d974866fa9ddfdf57a110fc120bd1ae36c42dfdcd36ddd4d1f",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/85a577c9319118f71d5762b958063bedd1f4c23c.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json",
+      "batch_id": "main-current-standalone-and-outline-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/sort/sort-header.ts changes `standalone: true,`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream MatSort and MatSortHeader are standalone and are still exported by the peer MatSortModule. The legacy Table data source consumes the public MatSort contract and defines no Sort directives. The Sass bridge remains independent of the peer module declarations.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "c2fe6503067fdb11a6022cd3b87ea7c288c514a6518382222a96b9e691c01d15",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream MatSort and MatSortHeader are standalone and are still exported by the peer MatSortModule. The legacy Table data source consumes the public MatSort contract and defines no Sort directives. The Sass bridge remains independent of the peer module declarations."
       }
     },
     {
@@ -140783,18 +140916,52 @@
         "src/material/form-field/form-field.ts"
       ],
       "diff_sha256": "b581be3f4483ed1578e0a46b76d677f0c53b82455c1e20caa61729018b93c9e0",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6c9678e6902f13a841511df671efc724720cca1e.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-standalone-and-outline-boundaries-source-v1.json",
+      "batch_id": "main-current-standalone-and-outline-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/form-field/_mdc-text-field-structure.scss changes `$min-value: 'calc(100% - max(12px, #{token-utils.slot(outlined-container-shape)}) * 2)';`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern MDC form field scopes a custom property to its notch element. Legacy FormField builds its own start, gap and end outline segments and measures the gap from its label and prefixes. Its outlines and four appearance variants retain their legacy code. The modern companion form field keeps its separate peer-owned outline.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-outline-theme.scss",
+            "sha256": "8c54240a46f3222cb9279cf7909fe9547d49c25d6c1788ff04ed2b5c44dd81d6",
+            "bytes": 6750
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss",
+            "sha256": "5bdb28f2eeb29e4decc288cfb53d95dd6aa77dcc4bde1265f10adf2bae951bf5",
+            "bytes": 5183
+          }
+        ],
+        "diff_sha256": "517425a9073d69a5d3bf2d87a1af399b2b189d2cf616ef197047a86f6ac83163",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern MDC form field scopes a custom property to its notch element. Legacy FormField builds its own start, gap and end outline segments and measures the gap from its label and prefixes. Its outlines and four appearance variants retain their legacy code. The modern companion form field keeps its separate peer-owned outline."
       }
     },
     {

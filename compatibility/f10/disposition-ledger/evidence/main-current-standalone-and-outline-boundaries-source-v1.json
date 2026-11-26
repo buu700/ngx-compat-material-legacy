@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "line": "main",
+  "role": "current peer standalone declarations and legacy outline boundaries",
+  "status": "reviewed",
+  "source_checkpoint": "b08c08077386b7aac150f506a7b8dd534d68e3a5",
+  "review_count": 5,
+  "reviews": [
+    {
+      "sha": "199e8d833e5d0fd8850d662a808f4bc3e474129d",
+      "subject": "refactor(cdk/a11y): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The CDK switches CdkAriaLive, CdkTrapFocus and CdkMonitorFocus to standalone declarations and preserves the A11yModule exports. Legacy Core, Tooltip and Tabs import the public module, while legacy Dialog uses its public FocusTrapFactory. The legacy package declares none of the three peer directives.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "b233ef75d11066d2c5344681c9e8ba905c57a2d94d671a49de082ffba0dc2611",
+      "diff": "diff --git a/src/cdk/a11y/a11y-module.ts b/src/cdk/a11y/a11y-module.ts\nindex b83eacd7f1f3d0d6d0e528817ff4abf54382f3a9..58e478bc97796f8fe17f0cd23b81480cbef1bd8e 100644\n--- a/src/cdk/a11y/a11y-module.ts\n+++ b/src/cdk/a11y/a11y-module.ts\n@@ -14,8 +14,7 @@ import {HighContrastModeDetector} from './high-contrast-mode/high-contrast-mode-\n import {CdkAriaLive} from './live-announcer/live-announcer';\n \n @NgModule({\n-  imports: [ObserversModule],\n-  declarations: [CdkAriaLive, CdkTrapFocus, CdkMonitorFocus],\n+  imports: [ObserversModule, CdkAriaLive, CdkTrapFocus, CdkMonitorFocus],\n   exports: [CdkAriaLive, CdkTrapFocus, CdkMonitorFocus],\n })\n export class A11yModule {\ndiff --git a/src/cdk/a11y/aria-describer/aria-describer.spec.ts b/src/cdk/a11y/aria-describer/aria-describer.spec.ts\nindex 28f70523ba6a3f82b746aa36b849e338be4546c4..7991f830b4238a270dcf5467b2aa80f7a5b41d8e 100644\n--- a/src/cdk/a11y/aria-describer/aria-describer.spec.ts\n+++ b/src/cdk/a11y/aria-describer/aria-describer.spec.ts\n@@ -10,8 +10,7 @@ describe('AriaDescriber', () => {\n \n   function createFixture(providers: Provider[] = []) {\n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [TestApp],\n+      imports: [A11yModule, TestApp],\n       providers: [AriaDescriber, ...providers],\n     }).compileComponents();\n \n@@ -401,6 +400,8 @@ function expectMessage(el: Element, message: string) {\n     <div id=\"description-with-existing-id\">Hello</div>\n     <div description-without-id>Hey</div>\n   `,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class TestApp {\n   @ViewChild('element1') _element1: ElementRef<HTMLElement>;\ndiff --git a/src/cdk/a11y/focus-monitor/focus-monitor.spec.ts b/src/cdk/a11y/focus-monitor/focus-monitor.spec.ts\nindex b1472a5809f521f42bf1972416445591b814b9b2..f1d6e387d9f997453ca7d970b3cda340f3d9e5e7 100644\n--- a/src/cdk/a11y/focus-monitor/focus-monitor.spec.ts\n+++ b/src/cdk/a11y/focus-monitor/focus-monitor.spec.ts\n@@ -32,15 +32,13 @@ describe('FocusMonitor', () => {\n     fakeActiveElement = null;\n \n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [PlainButton],\n+      imports: [A11yModule, PlainButton],\n       providers: [\n         {\n           provide: DOCUMENT,\n           useFactory: () => {\n             // We have to stub out the `document` in order to be able to fake `activeElement`.\n             const fakeDocument = {body: document.body};\n-\n             [\n               'createElement',\n               'dispatchEvent',\n@@ -54,11 +52,9 @@ describe('FocusMonitor', () => {\n                 return (document as any)[method].apply(document, arguments);\n               };\n             });\n-\n             Object.defineProperty(fakeDocument, 'activeElement', {\n               get: () => fakeActiveElement || document.activeElement,\n             });\n-\n             return fakeDocument;\n           },\n         },\n@@ -473,8 +469,7 @@ describe('FocusMonitor with \"eventual\" detection', () => {\n \n   beforeEach(() => {\n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [PlainButton],\n+      imports: [A11yModule, PlainButton],\n       providers: [\n         {\n           provide: FOCUS_MONITOR_DEFAULT_OPTIONS,\n@@ -511,8 +506,8 @@ describe('FocusMonitor with \"eventual\" detection', () => {\n describe('cdkMonitorFocus', () => {\n   beforeEach(() => {\n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [\n+      imports: [\n+        A11yModule,\n         ButtonWithFocusClasses,\n         ComplexComponentWithMonitorElementFocus,\n         ComplexComponentWithMonitorSubtreeFocus,\n@@ -830,8 +825,7 @@ describe('FocusMonitor observable stream', () => {\n   beforeEach(() => {\n     fakePlatform = {isBrowser: true} as Platform;\n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [PlainButton],\n+      imports: [A11yModule, PlainButton],\n       providers: [{provide: Platform, useValue: fakePlatform}],\n     }).compileComponents();\n   });\n@@ -880,8 +874,7 @@ describe('FocusMonitor input label detection', () => {\n \n   beforeEach(() => {\n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [CheckboxWithLabel],\n+      imports: [A11yModule, CheckboxWithLabel],\n     }).compileComponents();\n   });\n \n@@ -919,11 +912,15 @@ describe('FocusMonitor input label detection', () => {\n \n @Component({\n   template: `<div class=\"parent\"><button>focus me!</button></div>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class PlainButton {}\n \n @Component({\n   template: `<button cdkMonitorElementFocus (cdkFocusChange)=\"focusChanged($event)\"></button>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class ButtonWithFocusClasses {\n   focusChanged(_origin: FocusOrigin) {}\n@@ -931,21 +928,29 @@ class ButtonWithFocusClasses {\n \n @Component({\n   template: `<div tabindex=\"0\" cdkMonitorElementFocus><button></button></div>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class ComplexComponentWithMonitorElementFocus {}\n \n @Component({\n   template: `<div tabindex=\"0\" cdkMonitorSubtreeFocus><button></button></div>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class ComplexComponentWithMonitorSubtreeFocus {}\n \n @Component({\n   template: `<div cdkMonitorSubtreeFocus><button cdkMonitorElementFocus></button></div>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class ComplexComponentWithMonitorSubtreeFocusAndMonitorElementFocus {}\n \n @Component({\n   template: `<ng-container cdkMonitorElementFocus></ng-container>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class FocusMonitorOnCommentNode {}\n \n@@ -954,11 +959,15 @@ class FocusMonitorOnCommentNode {}\n     <label for=\"test-checkbox\">Check me</label>\n     <input id=\"test-checkbox\" type=\"checkbox\">\n   `,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class CheckboxWithLabel {}\n \n @Component({\n   template: `<button cdkMonitorElementFocus #exportedDir=\"cdkMonitorFocus\"></button>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class ExportedFocusMonitor {\n   @ViewChild('exportedDir') exportedDirRef: CdkMonitorFocus;\ndiff --git a/src/cdk/a11y/focus-monitor/focus-monitor.ts b/src/cdk/a11y/focus-monitor/focus-monitor.ts\nindex 1c5b5706b71ae4da1866aab28479e834d0df095f..b22dbc458e5532088fd93c1e79be7401361c8c2d 100644\n--- a/src/cdk/a11y/focus-monitor/focus-monitor.ts\n+++ b/src/cdk/a11y/focus-monitor/focus-monitor.ts\n@@ -616,6 +616,7 @@ export class FocusMonitor implements OnDestroy {\n @Directive({\n   selector: '[cdkMonitorElementFocus], [cdkMonitorSubtreeFocus]',\n   exportAs: 'cdkMonitorFocus',\n+  standalone: true,\n })\n export class CdkMonitorFocus implements AfterViewInit, OnDestroy {\n   private _monitorSubscription: Subscription;\ndiff --git a/src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts b/src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts\nindex 87dbfe35542dd403e9fa2391882f714901410ad7..b695deacaacaeb5b154307e4dc9a0c5304bcd808 100644\n--- a/src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts\n+++ b/src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts\n@@ -93,8 +93,7 @@ function createComponent<T>(\n   providers: Provider[] = [],\n ): ComponentFixture<T> {\n   TestBed.configureTestingModule({\n-    imports: [A11yModule],\n-    declarations: [componentType],\n+    imports: [A11yModule, componentType],\n     providers: providers,\n   }).compileComponents();\n \n@@ -107,7 +106,8 @@ function createComponent<T>(\n       <input>\n       <button>SAVE</button>\n     </div>\n-    `,\n+  `,\n+  standalone: true,\n })\n class SimpleFocusTrap implements AfterViewInit {\n   @ViewChild('focusTrapElement') focusTrapElement!: ElementRef;\ndiff --git a/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts b/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts\nindex 8959530e935cfe5f5f2a0a9ee6f3a4cbed682198..5f28cf5ab768d98f3706435e77d11f83bde73fa8 100644\n--- a/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts\n+++ b/src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts\n@@ -60,8 +60,7 @@ function createComponent<T>(\n   providers: Provider[] = [],\n ): ComponentFixture<T> {\n   TestBed.configureTestingModule({\n-    imports: [A11yModule],\n-    declarations: [componentType],\n+    imports: [A11yModule, componentType],\n     providers: providers,\n   }).compileComponents();\n \n@@ -75,7 +74,8 @@ function createComponent<T>(\n       <input #firstFocusable>\n       <button #secondFocusable>SAVE</button>\n     </div>\n-    `,\n+  `,\n+  standalone: true,\n })\n class SimpleFocusTrap implements AfterViewInit {\n   @ViewChild('focusTrapElement') focusTrapElement!: ElementRef<HTMLElement>;\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap.spec.ts b/src/cdk/a11y/focus-trap/focus-trap.spec.ts\nindex 6038356b930a7f52d011af1613ffae32eb5ded7a..c92b80e77685e783cc718650b24209f7a9d67ab7 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.spec.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.spec.ts\n@@ -14,8 +14,9 @@ import {By} from '@angular/platform-browser';\n describe('FocusTrap', () => {\n   beforeEach(waitForAsync(() => {\n     TestBed.configureTestingModule({\n-      imports: [A11yModule, PortalModule],\n-      declarations: [\n+      imports: [\n+        A11yModule,\n+        PortalModule,\n         FocusTrapWithBindings,\n         SimpleFocusTrap,\n         FocusTrapTargets,\n@@ -332,6 +333,8 @@ function getActiveElement() {\n       <button>SAVE</button>\n     </div>\n     `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class SimpleFocusTrap {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n@@ -347,7 +350,11 @@ const AUTO_FOCUS_TEMPLATE = `\n   }\n `;\n \n-@Component({template: AUTO_FOCUS_TEMPLATE})\n+@Component({\n+  template: AUTO_FOCUS_TEMPLATE,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n+})\n class FocusTrapWithAutoCapture {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n   showTrappedRegion = false;\n@@ -357,6 +364,8 @@ class FocusTrapWithAutoCapture {\n @Component({\n   template: AUTO_FOCUS_TEMPLATE,\n   encapsulation: ViewEncapsulation.ShadowDom,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapWithAutoCaptureInShadowDom extends FocusTrapWithAutoCapture {}\n \n@@ -369,6 +378,8 @@ class FocusTrapWithAutoCaptureInShadowDom extends FocusTrapWithAutoCapture {}\n       </div>\n     }\n   `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapWithBindings {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n@@ -388,6 +399,8 @@ class FocusTrapWithBindings {\n       <input>\n     </div>\n     `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapTargets {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n@@ -399,6 +412,8 @@ class FocusTrapTargets {\n       <div cdkFocusInitial></div>\n     </div>\n     `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapUnfocusableTarget {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n@@ -412,6 +427,8 @@ class FocusTrapUnfocusableTarget {\n       </svg>\n     </div>\n     `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapWithSvg {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n@@ -423,6 +440,8 @@ class FocusTrapWithSvg {\n       <p>Hello</p>\n     </div>\n     `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapWithoutFocusableElements {\n   @ViewChild(CdkTrapFocus) focusTrapDirective: CdkTrapFocus;\n@@ -440,6 +459,8 @@ class FocusTrapWithoutFocusableElements {\n     </div>\n   </ng-template>\n   `,\n+  standalone: true,\n+  imports: [A11yModule, PortalModule],\n })\n class FocusTrapInsidePortal {\n   @ViewChild('template') template: TemplateRef<any>;\ndiff --git a/src/cdk/a11y/focus-trap/focus-trap.ts b/src/cdk/a11y/focus-trap/focus-trap.ts\nindex 9578898e925919b8777e2d0089545e99df692b7d..09e570b164d2fd4a801ca6309b0199002cd01470 100644\n--- a/src/cdk/a11y/focus-trap/focus-trap.ts\n+++ b/src/cdk/a11y/focus-trap/focus-trap.ts\n@@ -404,6 +404,7 @@ export class FocusTrapFactory {\n @Directive({\n   selector: '[cdkTrapFocus]',\n   exportAs: 'cdkTrapFocus',\n+  standalone: true,\n })\n export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoCheck {\n   /** Underlying FocusTrap instance. */\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.spec.ts b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\nindex 03fa51d0c496042559c2ab9f0ab441a90314ad60..60fb25a0e97371548eb4ecc515035d2f08648160 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.spec.ts\n@@ -21,8 +21,7 @@ describe('LiveAnnouncer', () => {\n   describe('with default element', () => {\n     beforeEach(() =>\n       TestBed.configureTestingModule({\n-        imports: [A11yModule],\n-        declarations: [TestApp, TestModal],\n+        imports: [A11yModule, TestApp, TestModal],\n       }),\n     );\n \n@@ -129,7 +128,6 @@ describe('LiveAnnouncer', () => {\n \n       TestBed.resetTestingModule().configureTestingModule({\n         imports: [A11yModule],\n-        declarations: [TestApp],\n       });\n \n       const extraElement = document.createElement('div');\n@@ -226,8 +224,7 @@ describe('LiveAnnouncer', () => {\n       customLiveElement = document.createElement('div');\n \n       return TestBed.configureTestingModule({\n-        imports: [A11yModule],\n-        declarations: [TestApp],\n+        imports: [A11yModule, TestApp],\n         providers: [{provide: LIVE_ANNOUNCER_ELEMENT_TOKEN, useValue: customLiveElement}],\n       });\n     });\n@@ -250,8 +247,7 @@ describe('LiveAnnouncer', () => {\n   describe('with a default options', () => {\n     beforeEach(() => {\n       return TestBed.configureTestingModule({\n-        imports: [A11yModule],\n-        declarations: [TestApp],\n+        imports: [A11yModule, TestApp],\n         providers: [\n           {\n             provide: LIVE_ANNOUNCER_DEFAULT_OPTIONS,\n@@ -299,15 +295,13 @@ describe('CdkAriaLive', () => {\n \n   beforeEach(fakeAsync(() => {\n     TestBed.configureTestingModule({\n-      imports: [A11yModule],\n-      declarations: [DivWithCdkAriaLive],\n+      imports: [A11yModule, DivWithCdkAriaLive],\n       providers: [\n         {\n           provide: MutationObserverFactory,\n           useValue: {\n             create: (callback: Function) => {\n               mutationCallbacks.push(callback);\n-\n               return {\n                 observe: () => {},\n                 disconnect: () => {},\n@@ -395,7 +389,11 @@ function getLiveElement(): Element {\n   return document.body.querySelector('.cdk-live-announcer-element')!;\n }\n \n-@Component({template: `<button (click)=\"announceText('Test')\">Announce</button>`})\n+@Component({\n+  template: `<button (click)=\"announceText('Test')\">Announce</button>`,\n+  standalone: true,\n+  imports: [A11yModule],\n+})\n class TestApp {\n   constructor(public live: LiveAnnouncer) {}\n \n@@ -404,7 +402,12 @@ class TestApp {\n   }\n }\n \n-@Component({template: '', host: {'[attr.aria-owns]': 'ariaOwns', 'aria-modal': 'true'}})\n+@Component({\n+  template: '',\n+  host: {'[attr.aria-owns]': 'ariaOwns', 'aria-modal': 'true'},\n+  standalone: true,\n+  imports: [A11yModule],\n+})\n class TestModal {\n   ariaOwns: string | null = null;\n }\n@@ -414,6 +417,8 @@ class TestModal {\n     <div\n       [cdkAriaLive]=\"politeness ? politeness : null\"\n       [cdkAriaLiveDuration]=\"duration\">{{content}}</div>`,\n+  standalone: true,\n+  imports: [A11yModule],\n })\n class DivWithCdkAriaLive {\n   politeness = 'polite';\ndiff --git a/src/cdk/a11y/live-announcer/live-announcer.ts b/src/cdk/a11y/live-announcer/live-announcer.ts\nindex 08cf51f750aa6baba116c589a1652618b539e46e..1dc5ac20dd93d829ca56e366b7b2afce14b261ff 100644\n--- a/src/cdk/a11y/live-announcer/live-announcer.ts\n+++ b/src/cdk/a11y/live-announcer/live-announcer.ts\n@@ -220,6 +220,7 @@ export class LiveAnnouncer implements OnDestroy {\n @Directive({\n   selector: '[cdkAriaLive]',\n   exportAs: 'cdkAriaLive',\n+  standalone: true,\n })\n export class CdkAriaLive implements OnDestroy {\n   /** The aria-live politeness level to use when announcing messages. */\ndiff --git a/tools/public_api_guard/cdk/a11y.md b/tools/public_api_guard/cdk/a11y.md\nindex 27e889542dcee61c60282aa8bc4948a9cc8abe5e..b7e6a0677b3cbf22ff11c1e7f8a601547a0192ac 100644\n--- a/tools/public_api_guard/cdk/a11y.md\n+++ b/tools/public_api_guard/cdk/a11y.md\n@@ -11,7 +11,7 @@ import { DoCheck } from '@angular/core';\n import { ElementRef } from '@angular/core';\n import { EventEmitter } from '@angular/core';\n import * as i0 from '@angular/core';\n-import * as i4 from '@angular/cdk/observers';\n+import * as i1 from '@angular/cdk/observers';\n import { InjectionToken } from '@angular/core';\n import { NgZone } from '@angular/core';\n import { Observable } from 'rxjs';\n@@ -30,7 +30,7 @@ export class A11yModule {\n     // (undocumented)\n     static \u0275inj: i0.\u0275\u0275InjectorDeclaration<A11yModule>;\n     // (undocumented)\n-    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<A11yModule, [typeof i1.CdkAriaLive, typeof i2.CdkTrapFocus, typeof i3.CdkMonitorFocus], [typeof i4.ObserversModule], [typeof i1.CdkAriaLive, typeof i2.CdkTrapFocus, typeof i3.CdkMonitorFocus]>;\n+    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<A11yModule, never, [typeof i1.ObserversModule, typeof i2.CdkAriaLive, typeof i3.CdkTrapFocus, typeof i4.CdkMonitorFocus], [typeof i2.CdkAriaLive, typeof i3.CdkTrapFocus, typeof i4.CdkMonitorFocus]>;\n }\n \n // @public (undocumented)\n@@ -75,7 +75,7 @@ export class CdkAriaLive implements OnDestroy {\n     get politeness(): AriaLivePoliteness;\n     set politeness(value: AriaLivePoliteness);\n     // (undocumented)\n-    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkAriaLive, \"[cdkAriaLive]\", [\"cdkAriaLive\"], { \"politeness\": { \"alias\": \"cdkAriaLive\"; \"required\": false; }; \"duration\": { \"alias\": \"cdkAriaLiveDuration\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkAriaLive, \"[cdkAriaLive]\", [\"cdkAriaLive\"], { \"politeness\": { \"alias\": \"cdkAriaLive\"; \"required\": false; }; \"duration\": { \"alias\": \"cdkAriaLiveDuration\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<CdkAriaLive, never>;\n }\n@@ -92,7 +92,7 @@ export class CdkMonitorFocus implements AfterViewInit, OnDestroy {\n     // (undocumented)\n     ngOnDestroy(): void;\n     // (undocumented)\n-    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkMonitorFocus, \"[cdkMonitorElementFocus], [cdkMonitorSubtreeFocus]\", [\"cdkMonitorFocus\"], {}, { \"cdkFocusChange\": \"cdkFocusChange\"; }, never, never, false, never>;\n+    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkMonitorFocus, \"[cdkMonitorElementFocus], [cdkMonitorSubtreeFocus]\", [\"cdkMonitorFocus\"], {}, { \"cdkFocusChange\": \"cdkFocusChange\"; }, never, never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<CdkMonitorFocus, never>;\n }\n@@ -118,7 +118,7 @@ export class CdkTrapFocus implements OnDestroy, AfterContentInit, OnChanges, DoC\n     // (undocumented)\n     ngOnDestroy(): void;\n     // (undocumented)\n-    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkTrapFocus, \"[cdkTrapFocus]\", [\"cdkTrapFocus\"], { \"enabled\": { \"alias\": \"cdkTrapFocus\"; \"required\": false; }; \"autoCapture\": { \"alias\": \"cdkTrapFocusAutoCapture\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<CdkTrapFocus, \"[cdkTrapFocus]\", [\"cdkTrapFocus\"], { \"enabled\": { \"alias\": \"cdkTrapFocus\"; \"required\": false; }; \"autoCapture\": { \"alias\": \"cdkTrapFocusAutoCapture\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<CdkTrapFocus, never>;\n }\n",
+      "complete_original_paths": [
+        "src/cdk/a11y/a11y-module.ts",
+        "src/cdk/a11y/aria-describer/aria-describer.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.spec.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/focus-trap/configurable-focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/event-listener-inert-strategy.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.spec.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.spec.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts",
+        "tools/public_api_guard/cdk/a11y.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/internal/common-module.ts",
+            "sha256": "8f8d7dbcf89c151f6bb953f8a0e803b2d64cdb07fbcedfa460415c7f5c22afe6",
+            "bytes": 4603
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tooltip/tooltip-module.ts",
+            "sha256": "de30e03aaa0232ee272345c4f451a3b852051b1a0314a553ecb5358c9594e8e9",
+            "bytes": 1075
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tabs-module.ts",
+            "sha256": "0dd1b5ac024b0b9fefb81f1a3db8c89c7397ee01b04d6d7f6f5b81909ce7f906",
+            "bytes": 1900
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-dialog/dialog-container.ts",
+            "sha256": "a2223c0bb364c1738d10eb40e2d776c00b6ef2375a673c164d18d6528debe3df",
+            "bytes": 10390
+          }
+        ],
+        "diff_sha256": "b233ef75d11066d2c5344681c9e8ba905c57a2d94d671a49de082ffba0dc2611",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The CDK switches CdkAriaLive, CdkTrapFocus and CdkMonitorFocus to standalone declarations and preserves the A11yModule exports. Legacy Core, Tooltip and Tabs import the public module, while legacy Dialog uses its public FocusTrapFactory. The legacy package declares none of the three peer directives."
+      },
+      "previous_ledger_entry": {
+        "sha": "199e8d833e5d0fd8850d662a808f4bc3e474129d",
+        "bucket": "behavior-semantic",
+        "subject": "refactor(cdk/a11y): convert to standalone",
+        "final_disposition": "inherited",
+        "reason": "The patch sets standalone true on CdkMonitorFocus, CdkTrapFocus, and CdkAriaLive and imports those directives into A11yModule. Those classes are not defined in this package. The standalone flags were not copied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+        "read_note_disposition": "not-owned",
+        "files": [
+          "src/cdk/a11y/a11y-module.ts",
+          "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+          "src/cdk/a11y/focus-trap/focus-trap.ts",
+          "src/cdk/a11y/live-announcer/live-announcer.ts"
+        ],
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/199e8d833e5d0fd8850d662a808f4bc3e474129d.json",
+        "peer_floor": {
+          "package": "@angular/cdk",
+          "advertised_range": "^22.1.7",
+          "installed_version": "22.1.7",
+          "contains_fix_tag": "v22.1.7",
+          "sha_is_ancestor_of_tag": true,
+          "cdk_modules": [
+            "a11y"
+          ],
+          "owned_import_intersection": [
+            "a11y"
+          ]
+        },
+        "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+        "recorded_at_utc": "2026-10-01T16:49:17Z",
+        "g11_claim": "not-passed",
+        "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      }
+    },
+    {
+      "sha": "ac17a9cb908746e61e8f7310626da3c517764c37",
+      "subject": "refactor(material/icon): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "MatIcon moves from declarations to imports within the upstream NgModule and remains available through that module. The legacy root exports Icon styles and no Icon declaration. The packed consumer continues to exercise the public peer module and registry.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "84649efcdf7e66c836c162a5275d8579abcaad6d4f4c52e60eb557ab3ba74cdd",
+      "diff": "diff --git a/src/material/icon/icon-module.ts b/src/material/icon/icon-module.ts\nindex 0f7a6361616fc975a6e8c7a25a6bb8245fdb4046..83b73bdf9321db7326e8f4c15ad54de8d3347484 100644\n--- a/src/material/icon/icon-module.ts\n+++ b/src/material/icon/icon-module.ts\n@@ -11,8 +11,7 @@ import {MatCommonModule} from '@angular/material/core';\n import {MatIcon} from './icon';\n \n @NgModule({\n-  imports: [MatCommonModule],\n+  imports: [MatCommonModule, MatIcon],\n   exports: [MatIcon, MatCommonModule],\n-  declarations: [MatIcon],\n })\n export class MatIconModule {}\ndiff --git a/src/material/icon/icon.spec.ts b/src/material/icon/icon.spec.ts\nindex 2a02df303cf99c01275ab7d4b3bad4e4b20414b1..b30a3058acbfcd4364ceb7b93c1554eacecb1db2 100644\n--- a/src/material/icon/icon.spec.ts\n+++ b/src/material/icon/icon.spec.ts\n@@ -9,7 +9,7 @@ import {Component, ErrorHandler, Provider, Type, ViewChild} from '@angular/core'\n import {MAT_ICON_DEFAULT_OPTIONS, MAT_ICON_LOCATION, MatIconModule} from './index';\n import {MatIconRegistry, getMatIconNoHttpProviderError} from './icon-registry';\n import {FAKE_SVGS} from './fake-svgs';\n-import {wrappedErrorMessage} from '../../cdk/testing/private';\n+import {wrappedErrorMessage} from '@angular/cdk/testing/private';\n import {MatIcon} from './icon';\n \n /** Returns the CSS classes assigned to an element as a sorted array. */\n@@ -44,8 +44,7 @@ function verifyPathChildElement(element: Element, attributeValue: string): void\n /** Creates a test component fixture. */\n function createComponent<T>(component: Type<T>, providers: Provider[] = []) {\n   TestBed.configureTestingModule({\n-    imports: [MatIconModule],\n-    declarations: [component],\n+    imports: [MatIconModule, component],\n     providers: [...providers],\n   });\n \n@@ -65,8 +64,9 @@ describe('MatIcon', () => {\n     errorHandler = jasmine.createSpyObj('errorHandler', ['handleError']);\n \n     TestBed.configureTestingModule({\n-      imports: [HttpClientTestingModule, MatIconModule],\n-      declarations: [\n+      imports: [\n+        HttpClientTestingModule,\n+        MatIconModule,\n         IconWithColor,\n         IconWithLigature,\n         IconWithLigatureByAttribute,\n@@ -1297,6 +1297,13 @@ describe('MatIcon without HttpClientModule', () => {\n   let iconRegistry: MatIconRegistry;\n   let sanitizer: DomSanitizer;\n \n+  @Component({\n+    template: `<mat-icon [svgIcon]=\"iconName\"></mat-icon>`,\n+  })\n+  class IconFromSvgName {\n+    iconName: string | undefined = '';\n+  }\n+\n   beforeEach(waitForAsync(() => {\n     TestBed.configureTestingModule({\n       imports: [MatIconModule],\n@@ -1390,58 +1397,102 @@ describe('MatIcon with default options', () => {\n   }));\n });\n \n-@Component({template: `<mat-icon>{{iconName}}</mat-icon>`})\n+@Component({\n+  template: `<mat-icon>{{iconName}}</mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithLigature {\n   iconName = '';\n }\n \n-@Component({template: `<mat-icon [fontIcon]=\"iconName\"></mat-icon>`})\n+@Component({\n+  template: `<mat-icon [fontIcon]=\"iconName\"></mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithLigatureByAttribute {\n   iconName = '';\n }\n \n-@Component({template: `<mat-icon [color]=\"iconColor\">{{iconName}}</mat-icon>`})\n+@Component({\n+  template: `<mat-icon [color]=\"iconColor\">{{iconName}}</mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithColor {\n   iconName = '';\n   iconColor = 'primary';\n }\n \n-@Component({template: `<mat-icon [fontSet]=\"fontSet\" [fontIcon]=\"fontIcon\"></mat-icon>`})\n+@Component({\n+  template: `<mat-icon [fontSet]=\"fontSet\" [fontIcon]=\"fontIcon\"></mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithCustomFontCss {\n   fontSet = '';\n   fontIcon = '';\n }\n \n-@Component({template: `<mat-icon [svgIcon]=\"iconName\"></mat-icon>`})\n+@Component({\n+  template: `<mat-icon [svgIcon]=\"iconName\"></mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconFromSvgName {\n   iconName: string | undefined = '';\n }\n \n-@Component({template: '<mat-icon aria-hidden=\"false\">face</mat-icon>'})\n+@Component({\n+  template: '<mat-icon aria-hidden=\"false\">face</mat-icon>',\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithAriaHiddenFalse {}\n \n-@Component({template: `@if (showIcon) {<mat-icon [svgIcon]=\"iconName\">{{iconName}}</mat-icon>}`})\n+@Component({\n+  template: `@if (showIcon) {<mat-icon [svgIcon]=\"iconName\">{{iconName}}</mat-icon>}`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithBindingAndNgIf {\n   iconName = 'fluffy';\n   showIcon = true;\n }\n \n-@Component({template: `<mat-icon [inline]=\"inline\">{{iconName}}</mat-icon>`})\n+@Component({\n+  template: `<mat-icon [inline]=\"inline\">{{iconName}}</mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class InlineIcon {\n   inline = false;\n }\n \n-@Component({template: `<mat-icon [svgIcon]=\"iconName\"><div>Hello</div></mat-icon>`})\n+@Component({\n+  template: `<mat-icon [svgIcon]=\"iconName\"><div>Hello</div></mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class SvgIconWithUserContent {\n   iconName: string | undefined = '';\n }\n \n-@Component({template: '<mat-icon [svgIcon]=\"iconName\">house</mat-icon>'})\n+@Component({\n+  template: '<mat-icon [svgIcon]=\"iconName\">house</mat-icon>',\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class IconWithLigatureAndSvgBinding {\n   iconName: string | undefined;\n }\n \n-@Component({template: `<mat-icon></mat-icon>`})\n+@Component({\n+  template: `<mat-icon></mat-icon>`,\n+  standalone: true,\n+  imports: [HttpClientTestingModule, MatIconModule],\n+})\n class BlankIcon {\n   @ViewChild(MatIcon) icon: MatIcon;\n }\ndiff --git a/src/material/icon/icon.ts b/src/material/icon/icon.ts\nindex 5f902d8575eb5edd38b7b2ebe8cc1946984e6901..c3329e8c51c0f46bbf45af9a4eb59733a638eff4 100644\n--- a/src/material/icon/icon.ts\n+++ b/src/material/icon/icon.ts\n@@ -145,6 +145,7 @@ const funcIriPattern = /^url\\(['\"]?#(.*?)['\"]?\\)$/;\n   },\n   encapsulation: ViewEncapsulation.None,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n+  standalone: true,\n })\n export class MatIcon implements OnInit, AfterViewChecked, OnDestroy {\n   private _defaultColor: ThemePalette;\ndiff --git a/src/material/icon/testing/icon-harness.spec.ts b/src/material/icon/testing/icon-harness.spec.ts\nindex 79f52e4ac9f0eb273e0011f3c81d467758d20502..33b698321f3e969c966d8e3c2b18b3367a07a941 100644\n--- a/src/material/icon/testing/icon-harness.spec.ts\n+++ b/src/material/icon/testing/icon-harness.spec.ts\n@@ -13,8 +13,7 @@ describe('MatIconHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatIconModule],\n-      declarations: [IconHarnessTest],\n+      imports: [MatIconModule, IconHarnessTest],\n     }).compileComponents();\n \n     const registry = TestBed.inject(MatIconRegistry);\n@@ -115,5 +114,7 @@ describe('MatIconHarness', () => {\n     <mat-icon>ligature_icon_with_additional_content <span class=\"fake-badge\">Hello</span></mat-icon>\n     <mat-icon><span>ligature_icon_with_indirect_name</span></mat-icon>\n   `,\n+  standalone: true,\n+  imports: [MatIconModule],\n })\n class IconHarnessTest {}\ndiff --git a/tools/public_api_guard/material/icon.md b/tools/public_api_guard/material/icon.md\nindex 852be653a642b64c91c97d8faed3a8c910302a15..a80cb3aae9a349db488166ae3f8371655aa83baa 100644\n--- a/tools/public_api_guard/material/icon.md\n+++ b/tools/public_api_guard/material/icon.md\n@@ -10,7 +10,7 @@ import { ElementRef } from '@angular/core';\n import { ErrorHandler } from '@angular/core';\n import { HttpClient } from '@angular/common/http';\n import * as i0 from '@angular/core';\n-import * as i2 from '@angular/material/core';\n+import * as i1 from '@angular/material/core';\n import { InjectionToken } from '@angular/core';\n import { Observable } from 'rxjs';\n import { OnDestroy } from '@angular/core';\n@@ -89,7 +89,7 @@ export class MatIcon implements OnInit, AfterViewChecked, OnDestroy {\n     // (undocumented)\n     _usingFontIcon(): boolean;\n     // (undocumented)\n-    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatIcon, \"mat-icon\", [\"matIcon\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"inline\": { \"alias\": \"inline\"; \"required\": false; }; \"svgIcon\": { \"alias\": \"svgIcon\"; \"required\": false; }; \"fontSet\": { \"alias\": \"fontSet\"; \"required\": false; }; \"fontIcon\": { \"alias\": \"fontIcon\"; \"required\": false; }; }, {}, never, [\"*\"], false, never>;\n+    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatIcon, \"mat-icon\", [\"matIcon\"], { \"color\": { \"alias\": \"color\"; \"required\": false; }; \"inline\": { \"alias\": \"inline\"; \"required\": false; }; \"svgIcon\": { \"alias\": \"svgIcon\"; \"required\": false; }; \"fontSet\": { \"alias\": \"fontSet\"; \"required\": false; }; \"fontIcon\": { \"alias\": \"fontIcon\"; \"required\": false; }; }, {}, never, [\"*\"], true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatIcon, [null, null, { attribute: \"aria-hidden\"; }, null, null, { optional: true; }]>;\n }\n@@ -113,7 +113,7 @@ export class MatIconModule {\n     // (undocumented)\n     static \u0275inj: i0.\u0275\u0275InjectorDeclaration<MatIconModule>;\n     // (undocumented)\n-    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<MatIconModule, [typeof i1.MatIcon], [typeof i2.MatCommonModule], [typeof i1.MatIcon, typeof i2.MatCommonModule]>;\n+    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<MatIconModule, never, [typeof i1.MatCommonModule, typeof i2.MatIcon], [typeof i2.MatIcon, typeof i1.MatCommonModule]>;\n }\n \n // @public\n",
+      "complete_original_paths": [
+        "src/material/icon/icon-module.ts",
+        "src/material/icon/icon.spec.ts",
+        "src/material/icon/icon.ts",
+        "src/material/icon/testing/icon-harness.spec.ts",
+        "tools/public_api_guard/material/icon.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/icon/_icon-theme.scss",
+            "sha256": "300eeb984267971f75889443333e5907bccdd9e715c99ab530d2617991c34bc7",
+            "bytes": 1922
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ],
+        "diff_sha256": "84649efcdf7e66c836c162a5275d8579abcaad6d4f4c52e60eb557ab3ba74cdd",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "MatIcon moves from declarations to imports within the upstream NgModule and remains available through that module. The legacy root exports Icon styles and no Icon declaration. The packed consumer continues to exercise the public peer module and registry."
+      },
+      "previous_ledger_entry": {
+        "sha": "ac17a9cb908746e61e8f7310626da3c517764c37",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/icon): convert to standalone",
+        "files": [
+          "src/material/icon/icon-module.ts",
+          "src/material/icon/icon.spec.ts",
+          "src/material/icon/icon.ts",
+          "src/material/icon/testing/icon-harness.spec.ts",
+          "tools/public_api_guard/material/icon.md"
+        ],
+        "diff_sha256": "885f3e062173a2824a90a97b1589f1c7ff6af3a06f85ad532feb5dbb72470e7a",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/ac17a9cb908746e61e8f7310626da3c517764c37.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/icon/icon-module.ts changes `imports: [MatCommonModule],`. That line is not in the legacy sources. @angular/material/icon is exercised by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/icon imported by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts"
+        }
+      }
+    },
+    {
+      "sha": "5fccb18a63c698e789c94cf4ee0ea48af9158a1d",
+      "subject": "refactor(material/divider): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "MatDivider becomes standalone inside its public peer module. MatLegacyListModule retains the MatDividerModule import without declaring or wrapping peer Divider. The legacy Sass facade only styles the companion divider for Material 2.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "00b56550d5eaaeee220512133434f7fb1dbc14ef202e24fe0a3ffd838b91c495",
+      "diff": "diff --git a/src/material/divider/divider-module.ts b/src/material/divider/divider-module.ts\nindex 9d81f299e625574a77524706118995c4311cf7a7..7f674074a03184002fd1e4c8b07bab440868b09e 100644\n--- a/src/material/divider/divider-module.ts\n+++ b/src/material/divider/divider-module.ts\n@@ -11,8 +11,7 @@ import {MatCommonModule} from '@angular/material/core';\n import {MatDivider} from './divider';\n \n @NgModule({\n-  imports: [MatCommonModule],\n+  imports: [MatCommonModule, MatDivider],\n   exports: [MatDivider, MatCommonModule],\n-  declarations: [MatDivider],\n })\n export class MatDividerModule {}\ndiff --git a/src/material/divider/divider.spec.ts b/src/material/divider/divider.spec.ts\nindex dc0d5fa4e3f4fb133c9f0acf51a6e2569539516e..5351ee13b3181a639fef98519af7b6d7f7165e50 100644\n--- a/src/material/divider/divider.spec.ts\n+++ b/src/material/divider/divider.spec.ts\n@@ -8,8 +8,7 @@ describe('MatDivider', () => {\n \n   beforeEach(fakeAsync(() => {\n     TestBed.configureTestingModule({\n-      imports: [MatDividerModule],\n-      declarations: [MatDividerTestComponent],\n+      imports: [MatDividerModule, MatDividerTestComponent],\n     });\n \n     TestBed.compileComponents();\n@@ -65,6 +64,8 @@ describe('MatDivider', () => {\n \n @Component({\n   template: `<mat-divider [vertical]=\"vertical\" [inset]=\"inset\"></mat-divider>`,\n+  standalone: true,\n+  imports: [MatDividerModule],\n })\n class MatDividerTestComponent {\n   vertical: boolean;\ndiff --git a/src/material/divider/divider.ts b/src/material/divider/divider.ts\nindex c791d16ea2ec19e1c795cad7494e50b7aa0ffb7f..eb6428e50717d07fc91d2e2bcdbd4194fe0de18a 100644\n--- a/src/material/divider/divider.ts\n+++ b/src/material/divider/divider.ts\n@@ -23,6 +23,7 @@ import {BooleanInput, coerceBooleanProperty} from '@angular/cdk/coercion';\n   styleUrls: ['divider.css'],\n   encapsulation: ViewEncapsulation.None,\n   changeDetection: ChangeDetectionStrategy.OnPush,\n+  standalone: true,\n })\n export class MatDivider {\n   /** Whether the divider is vertically aligned. */\ndiff --git a/src/material/divider/testing/divider-harness.spec.ts b/src/material/divider/testing/divider-harness.spec.ts\nindex 784f1fc891d27bd138948c81272184ea40afa575..dd5462e7a7331e12916d577431e4d86005e624ec 100644\n--- a/src/material/divider/testing/divider-harness.spec.ts\n+++ b/src/material/divider/testing/divider-harness.spec.ts\n@@ -11,8 +11,7 @@ describe('MatLegacyButtonHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatDividerModule],\n-      declarations: [DividerHarnessTest],\n+      imports: [MatDividerModule, DividerHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(DividerHarnessTest);\n@@ -43,5 +42,7 @@ describe('MatLegacyButtonHarness', () => {\n     <mat-divider></mat-divider>\n     <mat-divider inset vertical></mat-divider>\n   `,\n+  standalone: true,\n+  imports: [MatDividerModule],\n })\n class DividerHarnessTest {}\ndiff --git a/tools/public_api_guard/material/divider.md b/tools/public_api_guard/material/divider.md\nindex 6176cca3ab7cc8f90ca16ebba999e96a3ab5273c..72f2be2976b10d681ae4790ca317e4d6e923769c 100644\n--- a/tools/public_api_guard/material/divider.md\n+++ b/tools/public_api_guard/material/divider.md\n@@ -6,7 +6,7 @@\n \n import { BooleanInput } from '@angular/cdk/coercion';\n import * as i0 from '@angular/core';\n-import * as i2 from '@angular/material/core';\n+import * as i1 from '@angular/material/core';\n \n // @public (undocumented)\n export class MatDivider {\n@@ -15,7 +15,7 @@ export class MatDivider {\n     get vertical(): boolean;\n     set vertical(value: BooleanInput);\n     // (undocumented)\n-    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatDivider, \"mat-divider\", never, { \"vertical\": { \"alias\": \"vertical\"; \"required\": false; }; \"inset\": { \"alias\": \"inset\"; \"required\": false; }; }, {}, never, never, false, never>;\n+    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatDivider, \"mat-divider\", never, { \"vertical\": { \"alias\": \"vertical\"; \"required\": false; }; \"inset\": { \"alias\": \"inset\"; \"required\": false; }; }, {}, never, never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatDivider, never>;\n }\n@@ -27,7 +27,7 @@ export class MatDividerModule {\n     // (undocumented)\n     static \u0275inj: i0.\u0275\u0275InjectorDeclaration<MatDividerModule>;\n     // (undocumented)\n-    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<MatDividerModule, [typeof i1.MatDivider], [typeof i2.MatCommonModule], [typeof i1.MatDivider, typeof i2.MatCommonModule]>;\n+    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<MatDividerModule, never, [typeof i1.MatCommonModule, typeof i2.MatDivider], [typeof i2.MatDivider, typeof i1.MatCommonModule]>;\n }\n \n // (No @packageDocumentation comment for this package)\n",
+      "complete_original_paths": [
+        "src/material/divider/divider-module.ts",
+        "src/material/divider/divider.spec.ts",
+        "src/material/divider/divider.ts",
+        "src/material/divider/testing/divider-harness.spec.ts",
+        "tools/public_api_guard/material/divider.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/divider/_divider-theme.scss",
+            "sha256": "15a6239799cd29263ad2e336205bbebe4d31c9997464aa041483e0856e420361",
+            "bytes": 2087
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-list/list-module.ts",
+            "sha256": "572b01d580e4a9c12c72278bbe11d111faafbd6a5534c1fafec0cd77a9ab5208",
+            "bytes": 1679
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "00b56550d5eaaeee220512133434f7fb1dbc14ef202e24fe0a3ffd838b91c495",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "MatDivider becomes standalone inside its public peer module. MatLegacyListModule retains the MatDividerModule import without declaring or wrapping peer Divider. The legacy Sass facade only styles the companion divider for Material 2."
+      },
+      "previous_ledger_entry": {
+        "sha": "5fccb18a63c698e789c94cf4ee0ea48af9158a1d",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/divider): convert to standalone",
+        "files": [
+          "src/material/divider/divider-module.ts",
+          "src/material/divider/divider.spec.ts",
+          "src/material/divider/divider.ts",
+          "src/material/divider/testing/divider-harness.spec.ts",
+          "tools/public_api_guard/material/divider.md"
+        ],
+        "diff_sha256": "e30392d67372f52c9d7a0243d78577e3e32219884a5ef773eed50d7c3e7daeaa",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/5fccb18a63c698e789c94cf4ee0ea48af9158a1d.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/divider/divider-module.ts changes `imports: [MatCommonModule],`. That line is not in the legacy sources. @angular/material/divider is exercised by projects/ngx-material-legacy/legacy-list/list-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/divider imported by projects/ngx-material-legacy/legacy-list/list-module.ts"
+        }
+      }
+    },
+    {
+      "sha": "85a577c9319118f71d5762b958063bedd1f4c23c",
+      "subject": "refactor(material/sort): convert to standalone",
+      "status": "reviewed",
+      "final_disposition": "not-applicable",
+      "decision": "The upstream MatSort and MatSortHeader are standalone and are still exported by the peer MatSortModule. The legacy Table data source consumes the public MatSort contract and defines no Sort directives. The Sass bridge remains independent of the peer module declarations.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "c2fe6503067fdb11a6022cd3b87ea7c288c514a6518382222a96b9e691c01d15",
+      "diff": "diff --git a/src/material/sort/sort-header.ts b/src/material/sort/sort-header.ts\nindex d5dcbcb5e3a63d744174812e72f0bd54453b1bc3..db521315de9eb2c332e9b35e8788af0ca61e8f11 100644\n--- a/src/material/sort/sort-header.ts\n+++ b/src/material/sort/sort-header.ts\n@@ -93,6 +93,7 @@ interface MatSortHeaderColumnDef {\n     matSortAnimations.arrowPosition,\n     matSortAnimations.allowChildren,\n   ],\n+  standalone: true,\n })\n export class MatSortHeader implements MatSortable, OnDestroy, OnInit, AfterViewInit {\n   private _rerenderSubscription: Subscription;\ndiff --git a/src/material/sort/sort-module.ts b/src/material/sort/sort-module.ts\nindex bd5092ab57b257b4588ea0d875d6b1b62b6812fd..6045990976374bad66c9311e1ad306d558624e66 100644\n--- a/src/material/sort/sort-module.ts\n+++ b/src/material/sort/sort-module.ts\n@@ -13,9 +13,8 @@ import {MAT_SORT_HEADER_INTL_PROVIDER} from './sort-header-intl';\n import {MatCommonModule} from '@angular/material/core';\n \n @NgModule({\n-  imports: [MatCommonModule],\n+  imports: [MatCommonModule, MatSort, MatSortHeader],\n   exports: [MatSort, MatSortHeader],\n-  declarations: [MatSort, MatSortHeader],\n   providers: [MAT_SORT_HEADER_INTL_PROVIDER],\n })\n export class MatSortModule {}\ndiff --git a/src/material/sort/sort.spec.ts b/src/material/sort/sort.spec.ts\nindex b7070123f0062de09a06b7d5d4f8755dad2cc511..15397a301b65579b6e21dacf36c3dbae2a6b1ec6 100644\n--- a/src/material/sort/sort.spec.ts\n+++ b/src/material/sort/sort.spec.ts\n@@ -5,7 +5,7 @@ import {\n   createMouseEvent,\n   dispatchMouseEvent,\n   wrappedErrorMessage,\n-} from '../../cdk/testing/private';\n+} from '@angular/cdk/testing/private';\n import {Component, ElementRef, ViewChild} from '@angular/core';\n import {waitForAsync, ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';\n import {NoopAnimationsModule} from '@angular/platform-browser/animations';\n@@ -35,8 +35,11 @@ describe('MatSort', () => {\n \n     beforeEach(waitForAsync(() => {\n       TestBed.configureTestingModule({\n-        imports: [MatSortModule, MatTableModule, CdkTableModule, NoopAnimationsModule],\n-        declarations: [\n+        imports: [\n+          MatSortModule,\n+          MatTableModule,\n+          CdkTableModule,\n+          NoopAnimationsModule,\n           SimpleMatSortApp,\n           CdkTableMatSortApp,\n           MatTableMatSortApp,\n@@ -507,8 +510,13 @@ describe('MatSort', () => {\n \n     beforeEach(waitForAsync(() => {\n       TestBed.configureTestingModule({\n-        imports: [MatSortModule, MatTableModule, CdkTableModule, NoopAnimationsModule],\n-        declarations: [MatSortWithoutExplicitInputs],\n+        imports: [\n+          MatSortModule,\n+          MatTableModule,\n+          CdkTableModule,\n+          NoopAnimationsModule,\n+          MatSortWithoutExplicitInputs,\n+        ],\n         providers: [\n           {\n             provide: MAT_SORT_DEFAULT_OPTIONS,\n@@ -541,8 +549,13 @@ describe('MatSort', () => {\n \n     beforeEach(waitForAsync(() => {\n       TestBed.configureTestingModule({\n-        imports: [MatSortModule, MatTableModule, CdkTableModule, NoopAnimationsModule],\n-        declarations: [MatSortWithoutInputs],\n+        imports: [\n+          MatSortModule,\n+          MatTableModule,\n+          CdkTableModule,\n+          NoopAnimationsModule,\n+          MatSortWithoutInputs,\n+        ],\n         providers: [\n           {\n             provide: MAT_SORT_DEFAULT_OPTIONS,\n@@ -648,6 +661,8 @@ type SimpleMatSortAppColumnIds = 'defaultA' | 'defaultB' | 'overrideStart' | 'ov\n       </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class SimpleMatSortApp {\n   latestSortEvent: Sort;\n@@ -728,6 +743,8 @@ class FakeDataSource extends DataSource<any> {\n       <cdk-row *cdkRowDef=\"let row; columns: columnsToRender\"></cdk-row>\n     </cdk-table>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class CdkTableMatSortApp {\n   @ViewChild(MatSort) matSort: MatSort;\n@@ -758,6 +775,8 @@ class CdkTableMatSortApp {\n       <mat-row *matRowDef=\"let row; columns: columnsToRender\"></mat-row>\n     </mat-table>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatTableMatSortApp {\n   @ViewChild(MatSort) matSort: MatSort;\n@@ -768,6 +787,8 @@ class MatTableMatSortApp {\n \n @Component({\n   template: `<div mat-sort-header=\"a\"> A </div>`,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortHeaderMissingMatSortApp {}\n \n@@ -778,6 +799,8 @@ class MatSortHeaderMissingMatSortApp {}\n       <div mat-sort-header=\"duplicateId\"> A </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortDuplicateMatSortableIdsApp {}\n \n@@ -787,6 +810,8 @@ class MatSortDuplicateMatSortableIdsApp {}\n       <div mat-sort-header> A </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortableMissingIdApp {}\n \n@@ -796,6 +821,8 @@ class MatSortableMissingIdApp {}\n       <div mat-sort-header=\"a\"> A </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortableInvalidDirection {}\n \n@@ -810,6 +837,8 @@ class MatSortableInvalidDirection {}\n       </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortWithoutExplicitInputs {\n   latestSortEvent: Sort;\n@@ -843,6 +872,8 @@ class MatSortWithoutExplicitInputs {\n       </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortWithArrowPosition {\n   arrowPosition?: 'before' | 'after';\n@@ -862,6 +893,8 @@ class MatSortWithArrowPosition {\n       </div>\n     </div>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule, MatTableModule, CdkTableModule],\n })\n class MatSortWithoutInputs {\n   @ViewChild(MatSort) matSort: MatSort;\ndiff --git a/src/material/sort/sort.ts b/src/material/sort/sort.ts\nindex 310f25b9d33a8de5f8f54ff3af84a509ee235a7d..75b97f7067f367ddf724d627e6383cbeb130fb1e 100644\n--- a/src/material/sort/sort.ts\n+++ b/src/material/sort/sort.ts\n@@ -76,6 +76,7 @@ const _MatSortBase = mixinInitialized(class {});\n   host: {\n     'class': 'mat-sort',\n   },\n+  standalone: true,\n })\n export class MatSort extends _MatSortBase implements HasInitialized, OnChanges, OnDestroy, OnInit {\n   /** Collection of all registered sortables that this directive manages. */\ndiff --git a/src/material/sort/testing/sort-harness.spec.ts b/src/material/sort/testing/sort-harness.spec.ts\nindex 017765e65758b2b034a0fcbce8cef7c6d305027b..3994d13469b91848ac5e5e4fe763feed5d3d9b34 100644\n--- a/src/material/sort/testing/sort-harness.spec.ts\n+++ b/src/material/sort/testing/sort-harness.spec.ts\n@@ -12,8 +12,7 @@ describe('MatSortHarness', () => {\n \n   beforeEach(async () => {\n     await TestBed.configureTestingModule({\n-      imports: [MatSortModule, NoopAnimationsModule],\n-      declarations: [SortHarnessTest],\n+      imports: [MatSortModule, NoopAnimationsModule, SortHarnessTest],\n     }).compileComponents();\n \n     fixture = TestBed.createComponent(SortHarnessTest);\n@@ -138,6 +137,8 @@ describe('MatSortHarness', () => {\n       }\n     </table>\n   `,\n+  standalone: true,\n+  imports: [MatSortModule],\n })\n class SortHarnessTest {\n   disableThirdHeader = false;\ndiff --git a/tools/public_api_guard/material/sort.md b/tools/public_api_guard/material/sort.md\nindex 69cac94228c80d7863809c4dd9f4078d5d03e01e..b63acfbd56f5f32bbccd83fbca51ae062dfe0b97 100644\n--- a/tools/public_api_guard/material/sort.md\n+++ b/tools/public_api_guard/material/sort.md\n@@ -13,7 +13,7 @@ import { EventEmitter } from '@angular/core';\n import { FocusMonitor } from '@angular/cdk/a11y';\n import { HasInitialized } from '@angular/material/core';\n import * as i0 from '@angular/core';\n-import * as i3 from '@angular/material/core';\n+import * as i1 from '@angular/material/core';\n import { InjectionToken } from '@angular/core';\n import { OnChanges } from '@angular/core';\n import { OnDestroy } from '@angular/core';\n@@ -72,7 +72,7 @@ export class MatSort extends _MatSortBase implements HasInitialized, OnChanges,\n     start: SortDirection;\n     readonly _stateChanges: Subject<void>;\n     // (undocumented)\n-    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatSort, \"[matSort]\", [\"matSort\"], { \"active\": { \"alias\": \"matSortActive\"; \"required\": false; }; \"start\": { \"alias\": \"matSortStart\"; \"required\": false; }; \"direction\": { \"alias\": \"matSortDirection\"; \"required\": false; }; \"disableClear\": { \"alias\": \"matSortDisableClear\"; \"required\": false; }; \"disabled\": { \"alias\": \"matSortDisabled\"; \"required\": false; }; }, { \"sortChange\": \"matSortChange\"; }, never, never, false, never>;\n+    static \u0275dir: i0.\u0275\u0275DirectiveDeclaration<MatSort, \"[matSort]\", [\"matSort\"], { \"active\": { \"alias\": \"matSortActive\"; \"required\": false; }; \"start\": { \"alias\": \"matSortStart\"; \"required\": false; }; \"direction\": { \"alias\": \"matSortDirection\"; \"required\": false; }; \"disableClear\": { \"alias\": \"matSortDisableClear\"; \"required\": false; }; \"disabled\": { \"alias\": \"matSortDisabled\"; \"required\": false; }; }, { \"sortChange\": \"matSortChange\"; }, never, never, true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatSort, [{ optional: true; }]>;\n }\n@@ -148,7 +148,7 @@ export class MatSortHeader implements MatSortable, OnDestroy, OnInit, AfterViewI\n     _updateArrowDirection(): void;\n     _viewState: ArrowViewStateTransition;\n     // (undocumented)\n-    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatSortHeader, \"[mat-sort-header]\", [\"matSortHeader\"], { \"id\": { \"alias\": \"mat-sort-header\"; \"required\": false; }; \"arrowPosition\": { \"alias\": \"arrowPosition\"; \"required\": false; }; \"start\": { \"alias\": \"start\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"sortActionDescription\": { \"alias\": \"sortActionDescription\"; \"required\": false; }; \"disableClear\": { \"alias\": \"disableClear\"; \"required\": false; }; }, {}, never, [\"*\"], false, never>;\n+    static \u0275cmp: i0.\u0275\u0275ComponentDeclaration<MatSortHeader, \"[mat-sort-header]\", [\"matSortHeader\"], { \"id\": { \"alias\": \"mat-sort-header\"; \"required\": false; }; \"arrowPosition\": { \"alias\": \"arrowPosition\"; \"required\": false; }; \"start\": { \"alias\": \"start\"; \"required\": false; }; \"disabled\": { \"alias\": \"disabled\"; \"required\": false; }; \"sortActionDescription\": { \"alias\": \"sortActionDescription\"; \"required\": false; }; \"disableClear\": { \"alias\": \"disableClear\"; \"required\": false; }; }, {}, never, [\"*\"], true, never>;\n     // (undocumented)\n     static \u0275fac: i0.\u0275\u0275FactoryDeclaration<MatSortHeader, [null, null, { optional: true; }, { optional: true; }, null, null, { optional: true; }, { optional: true; }]>;\n }\n@@ -169,7 +169,7 @@ export class MatSortModule {\n     // (undocumented)\n     static \u0275inj: i0.\u0275\u0275InjectorDeclaration<MatSortModule>;\n     // (undocumented)\n-    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<MatSortModule, [typeof i1.MatSort, typeof i2.MatSortHeader], [typeof i3.MatCommonModule], [typeof i1.MatSort, typeof i2.MatSortHeader]>;\n+    static \u0275mod: i0.\u0275\u0275NgModuleDeclaration<MatSortModule, never, [typeof i1.MatCommonModule, typeof i2.MatSort, typeof i3.MatSortHeader], [typeof i2.MatSort, typeof i3.MatSortHeader]>;\n }\n \n // @public\n",
+      "complete_original_paths": [
+        "src/material/sort/sort-header.ts",
+        "src/material/sort/sort-module.ts",
+        "src/material/sort/sort.spec.ts",
+        "src/material/sort/sort.ts",
+        "src/material/sort/testing/sort-harness.spec.ts",
+        "tools/public_api_guard/material/sort.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/sort/_sort-theme.scss",
+            "sha256": "e94e25372f4e17bfa41069cfdb59176da580f1ee92dc6e825b2559d264fd9bd7",
+            "bytes": 2982
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts",
+            "sha256": "1099ece9faa43b45a176249ffa9aef4def1f91caa3849ade6b4735d6cd1f1374",
+            "bytes": 16475
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          }
+        ],
+        "diff_sha256": "c2fe6503067fdb11a6022cd3b87ea7c288c514a6518382222a96b9e691c01d15",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream MatSort and MatSortHeader are standalone and are still exported by the peer MatSortModule. The legacy Table data source consumes the public MatSort contract and defines no Sort directives. The Sass bridge remains independent of the peer module declarations."
+      },
+      "previous_ledger_entry": {
+        "sha": "85a577c9319118f71d5762b958063bedd1f4c23c",
+        "bucket": "needs-triage",
+        "subject": "refactor(material/sort): convert to standalone",
+        "files": [
+          "src/material/sort/sort-header.ts",
+          "src/material/sort/sort-module.ts",
+          "src/material/sort/sort.spec.ts",
+          "src/material/sort/sort.ts",
+          "src/material/sort/testing/sort-harness.spec.ts",
+          "tools/public_api_guard/material/sort.md"
+        ],
+        "diff_sha256": "90c7012817d736d974866fa9ddfdf57a110fc120bd1ae36c42dfdcd36ddd4d1f",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/85a577c9319118f71d5762b958063bedd1f4c23c.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/sort/sort-header.ts changes `standalone: true,`. That line is not in the legacy sources. @angular/material/sort is exercised by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/sort imported by projects/ngx-material-legacy/legacy-table/internal/table-data-source-base.ts"
+        }
+      }
+    },
+    {
+      "sha": "6c9678e6902f13a841511df671efc724720cca1e",
+      "subject": "perf(material/form-field): set notch outline variable only on relevant element (#30955)",
+      "status": "reviewed",
+      "final_disposition": "do-not-adopt",
+      "decision": "The modern MDC form field scopes a custom property to its notch element. Legacy FormField builds its own start, gap and end outline segments and measures the gap from its label and prefixes. Its outlines and four appearance variants retain their legacy code. The modern companion form field keeps its separate peer-owned outline.",
+      "affected_branches": [
+        "main"
+      ],
+      "diff_sha256": "517425a9073d69a5d3bf2d87a1af399b2b189d2cf616ef197047a86f6ac83163",
+      "diff": "diff --git a/src/material/form-field/_mdc-text-field-structure.scss b/src/material/form-field/_mdc-text-field-structure.scss\nindex d053a08fb59bafe4ff08a40ce032c0e22ccd2b28..181e99a45d4ce9466e2dd42d83f62ffeb42b8cc4 100644\n--- a/src/material/form-field/_mdc-text-field-structure.scss\n+++ b/src/material/form-field/_mdc-text-field-structure.scss\n@@ -458,15 +458,16 @@ $token-slots: m2-form-field.get-token-slots();\n     }\n \n     .mdc-notched-outline__notch {\n+      $min-value: 'calc(100% - max(12px, #{token-utils.slot(outlined-container-shape)}) * 2)';\n       flex: 0 0 auto;\n       width: auto;\n \n       .mdc-text-field--outlined .mdc-notched-outline & {\n-        $shape-var: token-utils.slot(outlined-container-shape);\n-        max-width: min(\n-          var(--mat-form-field-notch-max-width, 100%),\n-          calc(100% - max(12px, #{$shape-var}) * 2)\n-        );\n+        max-width: min(var(--mat-form-field-notch-max-width, 100%), #{$min-value});\n+      }\n+\n+      .mdc-text-field--outlined .mdc-notched-outline--notched & {\n+        max-width: min(100%, #{$min-value});\n       }\n \n       .mdc-text-field--outlined .mdc-notched-outline--notched & {\n@@ -481,7 +482,6 @@ $token-slots: m2-form-field.get-token-slots();\n         padding-left: 0;\n         padding-right: 8px;\n         border-top: none;\n-        --mat-form-field-notch-max-width: 100%;\n       }\n \n       [dir='rtl'] .mdc-notched-outline--notched & {\ndiff --git a/src/material/form-field/directives/notched-outline.ts b/src/material/form-field/directives/notched-outline.ts\nindex 6400a2ae6b70c8b7700b4cd37a68b18f1e2e9412..54a00675322cf6de1a5a3dfcb695d6b8c9968668 100644\n--- a/src/material/form-field/directives/notched-outline.ts\n+++ b/src/material/form-field/directives/notched-outline.ts\n@@ -43,15 +43,14 @@ export class MatFormFieldNotchedOutline implements AfterViewInit {\n   /** Whether the notch should be opened. */\n   @Input('matFormFieldNotchedOutlineOpen') open: boolean = false;\n \n-  @ViewChild('notch') _notch: ElementRef;\n-\n-  constructor(...args: unknown[]);\n-  constructor() {}\n+  @ViewChild('notch') _notch: ElementRef<HTMLElement>;\n \n   ngAfterViewInit(): void {\n-    const label = this._elementRef.nativeElement.querySelector<HTMLElement>('.mdc-floating-label');\n+    const element = this._elementRef.nativeElement;\n+    const label = element.querySelector<HTMLElement>('.mdc-floating-label');\n+\n     if (label) {\n-      this._elementRef.nativeElement.classList.add('mdc-notched-outline--upgraded');\n+      element.classList.add('mdc-notched-outline--upgraded');\n \n       if (typeof requestAnimationFrame === 'function') {\n         label.style.transitionDuration = '0s';\n@@ -60,19 +59,29 @@ export class MatFormFieldNotchedOutline implements AfterViewInit {\n         });\n       }\n     } else {\n-      this._elementRef.nativeElement.classList.add('mdc-notched-outline--no-label');\n+      element.classList.add('mdc-notched-outline--no-label');\n     }\n   }\n \n   _setNotchWidth(labelWidth: number) {\n+    const notch = this._notch.nativeElement;\n+\n     if (!this.open || !labelWidth) {\n-      this._notch.nativeElement.style.width = '';\n+      notch.style.width = '';\n     } else {\n       const NOTCH_ELEMENT_PADDING = 8;\n       const NOTCH_ELEMENT_BORDER = 1;\n-      this._notch.nativeElement.style.width = `calc(${labelWidth}px * var(--mat-mdc-form-field-floating-label-scale, 0.75) + ${\n+      notch.style.width = `calc(${labelWidth}px * var(--mat-mdc-form-field-floating-label-scale, 0.75) + ${\n         NOTCH_ELEMENT_PADDING + NOTCH_ELEMENT_BORDER\n       }px)`;\n     }\n   }\n+\n+  _setMaxWidth(prefixAndSuffixWidth: number) {\n+    // Set this only on the notch to avoid style recalculations in other parts of the form field.\n+    this._notch.nativeElement.style.setProperty(\n+      '--mat-form-field-notch-max-width',\n+      `calc(100% - ${prefixAndSuffixWidth}px)`,\n+    );\n+  }\n }\ndiff --git a/src/material/form-field/form-field.ts b/src/material/form-field/form-field.ts\nindex bed240595668070a4290f6f73c5c579cbfb6e833..11149b975fa887fc4068fca7e5226bd44dae7b02 100644\n--- a/src/material/form-field/form-field.ts\n+++ b/src/material/form-field/form-field.ts\n@@ -794,10 +794,8 @@ export class MatFormField\n       textPrefixContainerWidth +\n       iconSuffixContainerWidth +\n       textSuffixContainerWidth;\n-    this._elementRef.nativeElement.style.setProperty(\n-      '--mat-form-field-notch-max-width',\n-      `calc(100% - ${prefixAndSuffixWidth}px)`,\n-    );\n+\n+    this._notchedOutline?._setMaxWidth(prefixAndSuffixWidth);\n   }\n \n   /** Checks whether the form field is attached to the DOM. */\n",
+      "complete_original_paths": [
+        "src/material/form-field/_mdc-text-field-structure.scss",
+        "src/material/form-field/directives/notched-outline.ts",
+        "src/material/form-field/form-field.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.ts",
+            "sha256": "27aa373c991cf4391e63d19eef460d633864c4dca58f9192f85b34fbdfb5f2ce",
+            "bytes": 30094
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-form-field/form-field.html",
+            "sha256": "8fc999dc41481665212bd9279c7f4eadd3d27f444bf090cc3c2de73c7153f0af",
+            "bytes": 4072
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-form-field/_form-field-outline-theme.scss",
+            "sha256": "8c54240a46f3222cb9279cf7909fe9547d49c25d6c1788ff04ed2b5c44dd81d6",
+            "bytes": 6750
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/form-field/_form-field-theme.scss",
+            "sha256": "5bdb28f2eeb29e4decc288cfb53d95dd6aa77dcc4bde1265f10adf2bae951bf5",
+            "bytes": 5183
+          }
+        ],
+        "diff_sha256": "517425a9073d69a5d3bf2d87a1af399b2b189d2cf616ef197047a86f6ac83163",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern MDC form field scopes a custom property to its notch element. Legacy FormField builds its own start, gap and end outline segments and measures the gap from its label and prefixes. Its outlines and four appearance variants retain their legacy code. The modern companion form field keeps its separate peer-owned outline."
+      },
+      "previous_ledger_entry": {
+        "sha": "6c9678e6902f13a841511df671efc724720cca1e",
+        "bucket": "needs-triage",
+        "subject": "perf(material/form-field): set notch outline variable only on relevant element (#30955)",
+        "files": [
+          "src/material/form-field/_mdc-text-field-structure.scss",
+          "src/material/form-field/directives/notched-outline.ts",
+          "src/material/form-field/form-field.ts"
+        ],
+        "diff_sha256": "b581be3f4483ed1578e0a46b76d677f0c53b82455c1e20caa61729018b93c9e0",
+        "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/6c9678e6902f13a841511df671efc724720cca1e.json",
+        "batch_id": "unread-seed-content-review-2026-10-02",
+        "recorded_at_utc": "2026-10-02T18:49:16Z",
+        "g11_claim": "not-passed",
+        "final_disposition": "inherited",
+        "read_note_disposition": "inherited",
+        "reason": "The diff in src/material/form-field/_mdc-text-field-structure.scss changes `$min-value: 'calc(100% - max(12px, #{token-utils.slot(outlined-container-shape)}) * 2)';`. That line is not in the legacy sources. @angular/material/form-field is exercised by projects/ngx-material-legacy/legacy-form-field/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+        "peer_floor": {
+          "package": "@angular/material",
+          "installed": "22.1.7",
+          "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
+          "delegation": "@angular/material/form-field imported by projects/ngx-material-legacy/legacy-form-field/public-api.ts"
+        }
+      }
+    }
+  ],
+  "runtime_admission_granted": false,
+  "g11_claim": "not-passed"
+}
