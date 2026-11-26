@@ -20982,7 +20982,7 @@
         "src/cdk/a11y/focus-trap/focus-trap.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26966,7 +26966,7 @@
         "src/cdk/a11y/focus-trap/focus-trap.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -42380,7 +42380,7 @@
         "src/material/dialog/dialog.spec.ts",
         "tslint.json"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -42481,7 +42481,7 @@
         "tools/public_api_guard/cdk/a11y.md",
         "tslint.json"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -42534,7 +42534,7 @@
         "src/material/dialog/dialog-container.ts",
         "src/material/dialog/dialog.spec.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -42659,7 +42659,7 @@
         "src/cdk/a11y/focus-trap/focus-trap.ts",
         "tools/public_api_guard/cdk/a11y.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -193717,22 +193717,47 @@
         "src/cdk/a11y/focus-trap/focus-trap.spec.ts",
         "src/cdk/a11y/focus-trap/focus-trap.ts"
       ],
-      "diff_sha256": "d880dd36a7d360ada21d38dd797063d894b052b8cbb442f8abb65cc7e0b6c4a1",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/f3e6276c969f33e527b616ef8bf7b0404685721d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "diff_sha256": "a22f905ac6d747a1caa6f8d580d5e02928ba7987a0edc0115d0029c830e66137",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
+      "batch_id": "main-focus-traps-current-v3",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "not-applicable",
+      "final_disposition": "inherited",
       "read_note_disposition": "not-owned",
-      "reason": "The diff in src/cdk/a11y/focus-trap/focus-trap.spec.ts changes `let fixture: ComponentFixture<SimpleFocusTrap>;`. The commit is on the v22.2.0 research head and is not an ancestor of installed peer v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249). This package does not ship that file and does not treat the research head as the runtime baseline.",
+      "reason": "The same focus-trap patch is backported to CDK 22.1.7 and is present on the original 22.3.0 line. Both anchor handlers focus a programmatically focusable root when no child can take focus, and leave focus on the anchor when the root cannot be focused. The packed legacy Dialog delegates its trap to this public CDK implementation. Require both anchor directions, the unfocusable control, and legacy focus restoration and cleanup in Zone.js and zoneless Chromium.",
       "individual_proof": {
-        "diff_sha256": "85f42147147c8a90cea1fe2a3672c8d938ab5e9e2a6687dcf11d40c514e74b49",
-        "review_depth": "individual-semantic",
+        "proof_kind": "main-focus-traps-native",
+        "diff_sha256": "a22f905ac6d747a1caa6f8d580d5e02928ba7987a0edc0115d0029c830e66137",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch f3e6276c969f33e527b616ef8bf7b0404685721d (fix(cdk/a11y): move focus to root if there are no focusable elements in focus trap (#33654)). It touches 3 paths: goldens/cdk/a11y/index.api.md, src/cdk/a11y/focus-trap/focus-trap.spec.ts, src/cdk/a11y/focus-trap/focus-trap.ts. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays not-applicable. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The same focus-trap patch is backported to CDK 22.1.7 and is present on the original 22.3.0 line. Both anchor handlers focus a programmatically focusable root when no child can take focus, and leave focus on the anchor when the root cannot be focused. The packed legacy Dialog delegates its trap to this public CDK implementation. Require both anchor directions, the unfocusable control, and legacy focus restoration and cleanup in Zone.js and zoneless Chromium.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_a11y-module-chunk.mjs",
+          "sha256": "fdac8c799d3adab5f92370a80c37eaa1f11dad9861142b6564aa32b67f2481a4"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "focus-traps-native/empty-trap-root-fallback"
+        }
+      },
+      "peer_floor": {
+        "package": "@angular/cdk",
+        "advertised_range": "^22.1.7",
+        "installed_version": "22.1.7",
+        "contains_fix_tag": "v22.1.7",
+        "sha_is_ancestor_of_tag": false,
+        "equivalent_backport_sha": "0074c836f2b0dbb8cf7c143d8d8393628fa43857",
+        "stable_patch_id": "ad72453172dcb3b5d9a06adaffc5dbbd95f1633f",
+        "cdk_modules": [
+          "a11y"
+        ],
+        "owned_import_intersection": [
+          "a11y"
+        ]
       }
     },
     {

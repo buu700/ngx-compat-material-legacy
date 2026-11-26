@@ -620,6 +620,7 @@ FOCUS_TRAPS_SHAS = frozenset({
     "e7312037f75dad5482b06868542ec2a715c116fc",
     "5f7680f76f0c6c5d81f4159fb1d103e8801f2b94",
     "d2253b9768e3d6c6e4bf2a1890dc43d6a8fff3d5",
+    "f3e6276c969f33e527b616ef8bf7b0404685721d",
 })
 
 
@@ -628,7 +629,7 @@ def validate_focus_traps_outputs(snapshot, root, run_path, run, report, binding,
         snapshot, root, run_path, run, report, binding, invocation, library,
         label="Focus traps", stage="focus-traps", proof_kind="main-focus-traps-native",
         subject_shas=FOCUS_TRAPS_SHAS, checker="scripts/upstream-focus-traps-evidence.mjs",
-        review_path="compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v2.json",
+        review_path="compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json",
         staged_count=6, case_passed=lambda case: case.get("passed") is True,
     )
 

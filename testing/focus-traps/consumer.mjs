@@ -47,6 +47,9 @@ Component({
   template: `<button id="cdk-first">First</button><button id="cdk-last">Last</button>`,
 })(CdkDialogContent);
 
+class EmptyDialogContent {}
+Component({template: '<p>Empty focus trap content</p>'})(EmptyDialogContent);
+
 class InertDialogContent {}
 Component({
   template: `<section inert><button id="inert-first">Skipped first</button></section>
@@ -80,6 +83,8 @@ Component({
     }
     <section id="factory-trap"><button id="factory-first">First</button><button id="factory-last">Last</button></section>
     <section id="configurable-trap"><button id="configurable-first">First</button><button id="configurable-last">Last</button></section>
+    <section id="empty-focusable-trap" tabindex="-1"><p>Focusable root</p></section>
+    <section id="empty-unfocusable-trap"><p>Unfocusable root</p></section>
     @if (capture()) {
       <section id="directive-trap" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
         <button id="capture-first">First</button><button id="capture-last">Last</button>
@@ -158,6 +163,29 @@ async function run() {
   const factory = await observeFactory('factory', host.factory);
   const configurable = await observeFactory('configurable', host.configurable);
 
+  function focusTrapAnchors(root) {
+    const sentinels = [root.previousElementSibling, root.nextElementSibling];
+    const focused = sentinels.map(anchor => {
+      if (!anchor?.classList.contains('cdk-focus-trap-anchor')) return 'missing';
+      anchor.focus();
+      if (document.activeElement === root) return 'root';
+      return document.activeElement === anchor ? 'anchor' : 'other';
+    });
+    return {sentinels, focused};
+  }
+
+  function observeEmptyTrap(name) {
+    find('trigger').focus();
+    const root = find(name);
+    const trap = host.factory.create(root);
+    const {sentinels, focused} = focusTrapAnchors(root);
+    trap.destroy();
+    return {focused, removed: sentinels.every(anchor => !anchor.isConnected)};
+  }
+
+  const emptyFocusable = observeEmptyTrap('empty-focusable-trap');
+  const emptyUnfocusable = observeEmptyTrap('empty-unfocusable-trap');
+
   find('trigger').focus();
   host.capture.set(true);
   await settle();
@@ -177,6 +205,25 @@ async function run() {
       clearTimeout(timer);
     }
   }
+  find('trigger').focus();
+  const empty = zone.run(() => host.dialog.open(EmptyDialogContent,
+    {id: 'empty-legacy-dialog', autoFocus: 'first-tabbable', restoreFocus: true}));
+  const emptyOpened = new Promise(resolve => empty.afterOpened().subscribe(resolve));
+  await settle();
+  await bounded(emptyOpened, 'Empty Legacy Dialog did not emit afterOpened');
+  const emptyPanel = find('empty-legacy-dialog');
+  const {sentinels, focused} = focusTrapAnchors(emptyPanel);
+  const emptyClosed = new Promise(resolve => empty.afterClosed().subscribe(resolve));
+  zone.run(() => empty.close());
+  await settle();
+  await bounded(emptyClosed, 'Empty Legacy Dialog did not emit afterClosed');
+  const emptyDialog = {
+    focused,
+    panelRemoved: !emptyPanel.isConnected,
+    anchorsRemoved: sentinels.every(anchor => !anchor.isConnected),
+    restored: active(),
+  };
+
   const nativeFocus = () => ({
     active: active(),
     checked: ['native-alpha', 'native-beta'].map(id => find(id).querySelector('input').checked),
@@ -245,7 +292,7 @@ async function run() {
   return {
     id, mode, activeZone: zone.run(() => NgZone.isInAngularZone()),
     staticInputs, inputs,
-    factory, configurable, directive, removedDirective,
+    factory, configurable, directive, removedDirective, emptyFocusable, emptyUnfocusable, emptyDialog,
     nativeAfterOpened, nativeSettled, nativeRestored, cdkOpened, cdkRestored,
     dialogAfterTestBedStable, dialogAfterOpened,
   };

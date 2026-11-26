@@ -37,6 +37,11 @@ export function verifyFocusTrapReadiness(observations, nonce) {
     assert.equal(facts.configurable.outside, 'configurable-first');
     assert.deepEqual(facts.directive, {active: 'capture-first', anchors: 2});
     assert.deepEqual(facts.removedDirective, {active: 'trigger', anchors: 0});
+    assert.deepEqual(facts.emptyFocusable, {focused: ['root', 'root'], removed: true});
+    assert.deepEqual(facts.emptyUnfocusable, {focused: ['anchor', 'anchor'], removed: true});
+    assert.deepEqual(facts.emptyDialog, {
+      focused: ['root', 'root'], panelRemoved: true, anchorsRemoved: true, restored: 'trigger',
+    });
 
     assert.deepEqual(facts.cdkOpened, {active: 'cdk-first', anchors: 2});
     assert.deepEqual(facts.cdkRestored, {active: 'trigger', anchors: 0});
@@ -58,6 +63,7 @@ export function verifyFocusTrapReadiness(observations, nonce) {
     'factory-readiness-and-inert-lifecycle',
     'directive-capture-and-restore',
     'directive-boolean-input-transforms',
+    'empty-trap-root-fallback',
     'cdk-dialog-autofocus-and-close',
     'native-material-dialog-focus-with-motion-disabled',
     'legacy-dialog-radio-focus-wrap-and-close',
@@ -71,6 +77,9 @@ export function verifyFocusTrapControls(observations, nonce) {
     ['lost-inertness', facts => facts.configurable.outside = 'trigger'],
     ['unrestored-directive', facts => facts.removedDirective.active = 'capture-first'],
     ['uncoerced-false-input', facts => facts.inputs.find(row => row.value === 'string-false').autoCapture = 'false'],
+    ['lost-empty-root-fallback', facts => facts.emptyFocusable.focused[0] = 'anchor'],
+    ['unexpected-unfocusable-root-fallback', facts => facts.emptyUnfocusable.focused[1] = 'root'],
+    ['lost-legacy-empty-dialog-root-fallback', facts => facts.emptyDialog.focused[1] = 'anchor'],
     ['missing-cdk-anchors', facts => facts.cdkOpened.anchors = 0],
     ['unfocused-native-selection', facts => facts.nativeSettled.active = 'trigger'],
     ['wrong-legacy-focus', facts => facts.dialogAfterOpened.active = 'radio-alpha'],
