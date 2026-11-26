@@ -579,6 +579,8 @@ class CurrentSassToolReferences:
                 sha256='7f51a2cd7ccd1ef4fa8424071fd261acd1f9e3d876d21570980ef28c3b203ec8', bytes=1528)
             current_small_typed_and_style_ref = dict(path='compatibility/rc/main-current-small-typed-and-style-ledger-source-v1.json',
                 sha256='8687a29f81fbffdab576e94c955d35e7373bfb386e6fc23dcdb90836fd5c20fa', bytes=1548)
+            current_form_descriptions_and_modal_ref = dict(path='compatibility/rc/main-current-form-descriptions-and-modal-ledger-source-v1.json',
+                sha256='cd859d8d285cff673434e8b23fbcb24652d63869f63585e66617ef3626d44d86', bytes=1572)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1516,6 +1518,7 @@ class CurrentSassToolReferences:
                 (current_forms_portal_select_ref,'main current forms portal and Select source review',[['compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_retained_aria_ref,'main current retained accessibility source review',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_small_typed_and_style_ref,'main current enum tab slider and hidden style source review',[['compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_form_descriptions_and_modal_ref,'main current external form descriptions and modal source review',[['compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1527,6 +1530,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json',

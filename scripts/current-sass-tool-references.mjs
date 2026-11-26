@@ -508,6 +508,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'7f51a2cd7ccd1ef4fa8424071fd261acd1f9e3d876d21570980ef28c3b203ec8',bytes:1528};
   const currentSmallTypedAndStyleRef={path:'compatibility/rc/main-current-small-typed-and-style-ledger-source-v1.json',
    sha256:'8687a29f81fbffdab576e94c955d35e7373bfb386e6fc23dcdb90836fd5c20fa',bytes:1548};
+  const currentFormDescriptionsAndModalRef={path:'compatibility/rc/main-current-form-descriptions-and-modal-ledger-source-v1.json',
+   sha256:'cd859d8d285cff673434e8b23fbcb24652d63869f63585e66617ef3626d44d86',bytes:1572};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1436,6 +1438,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentFormsPortalSelectRef,'main current forms portal and Select source review',[['compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentRetainedAriaRef,'main current retained accessibility source review',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentSmallTypedAndStyleRef,'main current enum tab slider and hidden style source review',[['compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentFormDescriptionsAndModalRef,'main current external form descriptions and modal source review',[['compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1447,6 +1450,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json',
