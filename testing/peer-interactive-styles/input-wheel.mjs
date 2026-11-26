@@ -20,10 +20,8 @@ export async function observeNumberInputWheel({evaluate, send}) {
     throw Error('Number input observation did not settle: ' + expression);
   }
 
-  async function wheelListenerCount(id) {
-    const {result} = await send('Runtime.evaluate', {
-      expression:`document.querySelector(${selector(id)})`,
-    });
+  async function countWheelListeners(expression) {
+    const {result} = await send('Runtime.evaluate', {expression});
     assert.ok(result.objectId);
     try {
       const {listeners} = await send('DOMDebugger.getEventListeners', {objectId:result.objectId});
@@ -38,15 +36,16 @@ export async function observeNumberInputWheel({evaluate, send}) {
     await evaluate(`window.styleFixture.wheelType(${JSON.stringify(type)}); true`);
     for (const id of inputs) {
       await waitFor(`document.querySelector(${selector(id)}).type === ${JSON.stringify(type)}`);
-      listenerCounts[id].push(await wheelListenerCount(id));
+      listenerCounts[id].push(await countWheelListeners(`document.querySelector(${selector(id)})`));
     }
   }
+  const globalWheelListeners = await countWheelListeners('window') + await countWheelListeners('document');
   await evaluate(`
     window.numberWheelEvents = [];
-    document.addEventListener('wheel', event => {
+    document.addEventListener('input', event => {
       const target = event.target.id;
       if (target.startsWith('wheel-')) {
-        window.numberWheelEvents.push({target, trusted:event.isTrusted, defaultPrevented:event.defaultPrevented});
+        window.numberWheelEvents.push({target, trusted:event.isTrusted, kind:event.type});
       }
     });
     true
@@ -77,19 +76,24 @@ export async function observeNumberInputWheel({evaluate, send}) {
   const wheels = {};
   for (const id of inputs) wheels[id] = await exerciseWheel(id, 11);
   await evaluate(`
-    window.cancelNumberWheel = event => event.preventDefault();
+    window.cancelNumberWheel = event => {
+      event.preventDefault();
+      window.numberWheelEvents.push({target:event.target.id, trusted:event.isTrusted, kind:event.type,
+        defaultPrevented:event.defaultPrevented});
+    };
     document.querySelector('#wheel-legacy').addEventListener('wheel', window.cancelNumberWheel, {passive:false});
     true
   `);
-  const controlListenerCount = await wheelListenerCount('legacy');
+  const legacyInput = `document.querySelector(${selector('legacy')})`;
+  const controlListenerCount = await countWheelListeners(legacyInput);
   const canceledWheel = await exerciseWheel('legacy', 10);
   await evaluate(`
     document.querySelector('#wheel-legacy').removeEventListener('wheel', window.cancelNumberWheel);
     true
   `);
-  assert.equal(await wheelListenerCount('legacy'), 0);
+  assert.equal(await countWheelListeners(legacyInput), 0);
   await evaluate('window.styleFixture.removeWheelInputs(); true');
   await waitFor(`document.querySelectorAll('input[id^="wheel-"]').length === 0`);
-  const baseline = {listenerCounts, wheels, removed:true};
+  const baseline = {listenerCounts, globalWheelListeners, wheels, removed:true};
   return {baseline, negative:{...baseline, controlListenerCount, wheels:{...wheels, legacy:canceledWheel}}};
 }
