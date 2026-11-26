@@ -632,6 +632,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'5ad492c4ee66638898cc7abc6fe74824e008b016a521d253e39dd6783a06f3dc',bytes:2928};
   const currentInheritedFixtureInventoryRef={path:'compatibility/rc/main-current-inherited-fixture-inventory-owner-v1.json',
    sha256:'b89fe1810c91c936a972f2dce223a2056ffcab7d95c3d032f1d15753b16004ea',bytes:1239};
+  const currentSourceReaderPreflightRef={path:'compatibility/rc/main-source-reader-preflight-source-v1.json',
+   sha256:'51d40624ac1f05e461cf1ee6d5e6645917b3ef7b9ed5fa2f5aad03e52992faba',bytes:1873};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1623,8 +1625,11 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentAuditProofBindingsRef,'main exact audit proof registry and source bindings',[['compatibility/f10/disposition-ledger/evidence/main-current-audit-proof-bindings-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/window-table-ssr-inherited-scope-main-v2.json','scripts/upstream-individual-evidence-scope.mjs','scripts/upstream-window-ssr-evidence.mjs']]],
    [currentInheritedFixtureInventoryRef,'main inventory owner for current Input and Datepicker fixtures',
     [['scripts/current-inventory-source-subject.mjs']]],
+   [currentSourceReaderPreflightRef,'main source reader preflight',
+    [['scripts/browser-reference-source.mjs', 'scripts/source-reader-preflight.mjs', 'tests/checker_reference_source_probe.mjs']]],
   ];
   const additions=new Set([
+   'scripts/source-reader-preflight.mjs',
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-spec-scope-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-bootstrap-current-fixture-source-v1.json',
