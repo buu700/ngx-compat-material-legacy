@@ -547,6 +547,8 @@ class CurrentSassToolReferences:
                 sha256='22a4049e29263e30e4d6686ad4d5c7e002c93281d02bf94d5b8e717f8fa6f2ae', bytes=1581)
             current_mixed_fixture_boundary_ref = dict(path='compatibility/rc/main-current-retained-mixed-fixture-ledger-source-v1.json',
                 sha256='e6d3399b5dbc3d334b0fb91e670a2c411ff0fcef57940fea676f2f4e7af5fd3e', bytes=1568)
+            current_historical_fixture_v2_ref = dict(path='compatibility/rc/main-current-historical-fixture-v2-ledger-source.json',
+                sha256='ca3c6040c58f981e4ce936f2fad2fdc65427696eaa151b0c85954a65d129c7f7', bytes=1563)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1468,6 +1470,7 @@ class CurrentSassToolReferences:
                 (current_navigation_scheduler_ref,'main current retained navigation fixture scheduler source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-navigation-scheduler-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_peer_async_boundary_ref,'main current mixed peer fixture and overlay boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-async-and-overlay-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_mixed_fixture_boundary_ref,'main current retained mixed component fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-mixed-fixture-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_historical_fixture_v2_ref,'main current historical fixture semantics and case roster reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-decisions-v2.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1479,6 +1482,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-decisions-v2.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-retained-mixed-fixture-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-peer-async-and-overlay-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-example-boundaries-v1.json',
