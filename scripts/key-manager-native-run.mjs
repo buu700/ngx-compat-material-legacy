@@ -178,7 +178,6 @@ const {browser, observations} = await withChromium(dist, async ({send, evaluate,
     const afterEnter = {...await tabState(), selectedIndex: await evaluate('window.keyManagerFixture.tabSelection()')};
     const listbox = {};
     for (const strategy of ['roving', 'descendant']) {
-      const defaultFocus = strategy === 'roving' ? 'roving-first' : 'descendant';
       const configure = (index, disabled) => evaluate(
         'window.keyManagerFixture.configureListbox(' + index + ',' + disabled + ')');
       const state = () => evaluate(`(() => {
@@ -192,7 +191,7 @@ const {browser, observations} = await withChromium(dist, async ({send, evaluate,
         };
       })()`);
       await configure(2, false);
-      await evaluate('document.getElementById(' + JSON.stringify(defaultFocus) + ').focus()');
+      await evaluate('document.getElementById(' + JSON.stringify(strategy) + ').focus()');
       await evaluate('window.keyManagerFixture.settle()');
       const initial = await state();
       await key('ArrowDown', 40);
