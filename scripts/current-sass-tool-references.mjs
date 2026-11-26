@@ -590,6 +590,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'563df0a4c2d108b08ecf5dfafa404592d9b98d98200d98befd5978bc4ddbef83',bytes:1579};
   const currentPeerServiceProviderRef={path:'compatibility/rc/main-current-peer-service-provider-ledger-source-v1.json',
    sha256:'7797f59a794fc7e6e685b8c6965034af308e4d3a3282e4fc5688888168b7a638',bytes:1559};
+  const currentTypedHarnessAndTabBoundariesRef={path:'compatibility/rc/main-current-typed-harness-and-tab-boundaries-ledger-source-v1.json',
+   sha256:'87bda8a08a4a058a608eaa053bdc733ff2029d61e598b0dde3a6bbcdc0a464bd',bytes:1581};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1559,6 +1561,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentTableStickyRenderPhaseRef,'main Table sticky render ordering and teardown',[['testing/table-sticky-layout/assertions.mjs','testing/table-sticky-layout/consumer.mjs'],['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-table-sticky-layout-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v24.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentDatepickerAndMotionBoundariesRef,'main-current-datepicker-and-motion-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentPeerServiceProviderRef,'main-current-peer-service-provider-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentTypedHarnessAndTabBoundariesRef,'main-current-typed-harness-and-tab-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1570,6 +1573,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-typed-harness-and-tab-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-peer-service-provider-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-datepicker-and-motion-boundaries-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-assembly-source-v1.json',
