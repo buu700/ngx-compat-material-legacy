@@ -26968,12 +26968,13 @@
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/overlay): fix overlay margin in isBoundedByLeftViewportEdge ('left-ward') mode (#28233)",
       "final_disposition": "inherited",
-      "reason": "The patch doubles the viewport margin when the overlay is bounded by the left edge. The package does not define FlexibleConnectedPositionStrategy. The margin change was not added. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
+      "reason": "Current CDK keeps the flexible bounding box aligned with the right edge of its origin at a scalar viewport margin. The packed fixture opens the native portal in LTR and RTL with the matching logical anchor and measures the same physical inset and panel geometry. The old extra-margin position is rejected.",
       "read_note_disposition": "not-owned",
       "files": [
+        "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -26987,10 +26988,30 @@
           "overlay"
         ]
       },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
-      "recorded_at_utc": "2026-10-01T16:49:17Z",
+      "batch_id": "main-current-overlay-viewport-edge-margins",
+      "recorded_at_utc": "2026-11-26T07:19:58+00:00",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "diff_sha256": "2426413de52db23ad8795c4df5164434c0e8954af1db927db729daf752418f3e",
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "2426413de52db23ad8795c4df5164434c0e8954af1db927db729daf752418f3e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Current CDK keeps the flexible bounding box aligned with the right edge of its origin at a scalar viewport margin. The packed fixture opens the native portal in LTR and RTL with the matching logical anchor and measures the same physical inset and panel geometry. The old extra-margin position is rejected.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/8f60b62c9482c1e0044a0da57edf31bf29609e6c"
+        }
+      }
     },
     {
       "sha": "7ec1e48ccc40b4075d607f8b0e54fc31a27bd601",
@@ -48147,7 +48168,7 @@
         "src/cdk/overlay/overlay-container.ts",
         "src/cdk/overlay/overlay-structure.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60170,7 +60191,7 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60406,7 +60427,7 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -167322,19 +167343,38 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.spec.ts",
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
-      "diff_sha256": "2187bb49179800548e4b6fa56f3d59951a799b18dcc5456c8a2e90ad20e699cc",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/82cd076bfb3084e258f8e20af6cac570349822ce.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "c8275bb6ce9c1fa76d900a8cc0eb9254849cb0b1f1159279aa192f11943ed9b8",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
+      "batch_id": "main-current-overlay-viewport-edge-margins",
+      "recorded_at_utc": "2026-11-26T07:19:58+00:00",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/overlay-directives.ts changes `@Input('cdkConnectedOverlayViewportMargin') viewportMargin: number = 0;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "Current CDK handles scalar margins and individual optional logical edges. The packed fixture measures top and start, omitted top, bottom and end, and changing the declarative values on reopen. A scalar-only control misplaces independently configured start and top coordinates and is rejected.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "c8275bb6ce9c1fa76d900a8cc0eb9254849cb0b1f1159279aa192f11943ed9b8",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "Current CDK handles scalar margins and individual optional logical edges. The packed fixture measures top and start, omitted top, bottom and end, and changing the declarative values on reopen. A scalar-only control misplaces independently configured start and top coordinates and is rejected.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/82cd076bfb3084e258f8e20af6cac570349822ce"
+        }
       }
     },
     {
@@ -173158,7 +173198,7 @@
         "src/cdk/overlay/position/position-strategy.ts"
       ],
       "diff_sha256": "e17e7f56be15db1b8a17c3b6930e9b37f0444633467431c2ca6edaeaee078971",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-ownership",
       "recorded_at_utc": "2026-11-26T06:33:35+00:00",
       "g11_claim": "not-passed",
@@ -173200,7 +173240,7 @@
         "src/cdk/overlay/overlay-directives.ts"
       ],
       "diff_sha256": "d837c31bb37a9a0914d6d7c48adb6ef5cd6c9b31398888612f62fb5e24ed4c32",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-ownership",
       "recorded_at_utc": "2026-11-26T06:33:36+00:00",
       "g11_claim": "not-passed",
@@ -173279,7 +173319,7 @@
         "src/cdk/overlay/position/position-strategy.ts"
       ],
       "diff_sha256": "2206cfae752a6109eb0d7b1e6a8e76be78ec5c5d6e4ef7143ee3c3dc126b2d6b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-ownership",
       "recorded_at_utc": "2026-11-26T06:33:36+00:00",
       "g11_claim": "not-passed",
@@ -173714,7 +173754,7 @@
         "src/cdk/overlay/_index.scss"
       ],
       "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -173779,7 +173819,7 @@
         "src/cdk/overlay/_index.scss"
       ],
       "diff_sha256": "77865b653e186c549c455eea2fcecab7b07b90dda13955628046bba09f83b9ac",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-resets",
       "recorded_at_utc": "2026-11-26T06:08:34+00:00",
       "g11_claim": "not-passed",
@@ -173825,7 +173865,7 @@
         "src/cdk/overlay/position/position-strategy.ts"
       ],
       "diff_sha256": "cb203482d90a67f4b7cbcbafcdd5f415b3218e49b8192095eca996bebaf25275",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-ownership",
       "recorded_at_utc": "2026-11-26T06:33:36+00:00",
       "g11_claim": "not-passed",
@@ -173994,7 +174034,7 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
       "diff_sha256": "09fd9143755bf3798ab0526350df28ed00cf57e23a94f90908a55d2cfc7719d8",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-placement",
       "recorded_at_utc": "2026-11-26T06:20:48+00:00",
       "g11_claim": "not-passed",
@@ -174305,7 +174345,7 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
       "diff_sha256": "08144627623bc021c7e37d30ff2070cbf5e57a4a34178e2a6471f91ca1044468",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-placement",
       "recorded_at_utc": "2026-11-26T06:20:48+00:00",
       "g11_claim": "not-passed",
@@ -174352,7 +174392,7 @@
         "src/cdk/overlay/position/position-strategy.ts"
       ],
       "diff_sha256": "ba234f68f3668ad0865db3955ec317f43f46ab2a766a7b2826bb4606173740c9",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-placement",
       "recorded_at_utc": "2026-11-26T06:20:48+00:00",
       "g11_claim": "not-passed",
@@ -174395,7 +174435,7 @@
         "src/cdk/overlay/position/flexible-connected-position-strategy.ts"
       ],
       "diff_sha256": "e91e016a3a9284e8a5285dc5f8cd2358f603e04cb6f4d8205e0736bd0a277044",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-direct-insertion",
       "recorded_at_utc": "2026-11-26T06:41:49+00:00",
       "g11_claim": "not-passed",
@@ -182888,7 +182928,7 @@
         "src/cdk/overlay/overlay.ts"
       ],
       "diff_sha256": "db4df66b9190108d98a140f5d7e5bb430e13cff24ebec7923398ff6f77fe5d10",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v5.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v6.json",
       "batch_id": "main-current-overlay-popover-direct-insertion",
       "recorded_at_utc": "2026-11-26T06:41:50+00:00",
       "g11_claim": "not-passed",
