@@ -19,7 +19,56 @@ const alteredPopoverStyle = {
 const popoversMatch = (row, style) => [row.direct[1].before.popover, row.legacySelect.popover]
   .every(observed => isDeepStrictEqual(observed, style));
 
+function matchesPosition(rect, x, y) {
+  return Math.abs(rect.x - x) <= 1 && Math.abs(rect.y - y) <= 1 &&
+    rect.width === 72 && rect.height === 36;
+}
+
+function usesPopover(observation) {
+  return observation.configured === true && observation.attached === true &&
+    observation.connected === true && observation.popoverOpen === true;
+}
+
+function hasExactInsets(observation) {
+  return observation.top === '0px' && observation.left === '0px' &&
+    observation.right === 'auto' && observation.bottom === 'auto';
+}
+
 const contracts = {
+  'df5180434327dd7a0b468f9eab467600e2222cac': {
+    fault: 'placement-default',
+    baseline: ({placement, legacySelect}) => {
+      const {observed, viewport, origin} = placement;
+      return usesPopover(observed.default) && usesPopover(observed.explicit) &&
+        observed.disabled.configured === false && observed.disabled.popoverOpen === false &&
+        [observed.default, observed.explicit, observed.disabled].every(value =>
+          value.inContainer && matchesPosition(value.rect, (viewport.width - 72) / 2, (viewport.height - 36) / 2)) &&
+        usesPopover(observed.inline) && observed.inline.afterOrigin && hasExactInsets(observed.inline) &&
+        matchesPosition(observed.inline.rect, origin.x, origin.y + origin.height) &&
+        observed.detached.attached && observed.detached.inDetachedParent &&
+        !observed.detached.connected && !observed.detached.popoverOpen && legacySelect.popoverOpen;
+    },
+    changed: ({placement}) => placement.observed.default.configured === false &&
+      placement.observed.default.inContainer && !placement.observed.default.popoverOpen &&
+      usesPopover(placement.observed.explicit),
+  },
+  '93bdd110363e8f004fbf095f459374627837f19c': {
+    fault: 'placement-point',
+    baseline: ({placement}) => usesPopover(placement.observed.point) &&
+      placement.observed.point.inContainer && hasExactInsets(placement.observed.point) &&
+      matchesPosition(placement.observed.point.rect, placement.point.x, placement.point.y),
+    changed: ({placement}) => usesPopover(placement.observed.point) &&
+      placement.observed.point.inParent && !placement.observed.point.inContainer,
+  },
+  'a3b985fd85cb25c594871a2a579673a7b00c3128': {
+    fault: 'placement-parent',
+    baseline: ({placement}) => usesPopover(placement.observed.parent) &&
+      placement.observed.parent.inParent && !placement.observed.parent.afterOrigin &&
+      placement.declarative.opened && placement.declarative.inParent && !placement.declarative.inContainer &&
+      matchesPosition(placement.observed.parent.rect, placement.origin.x, placement.origin.y + placement.origin.height),
+    changed: ({placement}) => usesPopover(placement.observed.parent) && placement.observed.parent.inContainer &&
+      placement.declarative.opened && placement.declarative.inContainer && !placement.declarative.inParent,
+  },
   '560878a231373dca51ecac07f913503ee3e860aa': {
     fault: 'flat-layer',
     baseline: row => row.direct.every(item => item.selectors.length === 6 &&

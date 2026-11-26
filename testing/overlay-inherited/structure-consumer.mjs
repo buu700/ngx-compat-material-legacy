@@ -11,7 +11,7 @@ import {
   Component, ViewChild, inject, provideZoneChangeDetection, provideZonelessChangeDetection,
 } from '@angular/core';
 import {getTestBed, TestBed} from '@angular/core/testing';
-import {Overlay} from '@angular/cdk/overlay';
+import {CdkConnectedOverlay, CdkOverlayOrigin, Overlay} from '@angular/cdk/overlay';
 import {ComponentPortal} from '@angular/cdk/portal';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
 import {BrowserTestingModule, platformBrowserTesting} from '@angular/platform-browser/testing';
@@ -22,11 +22,23 @@ Component({selector: 'overlay-content', template: 'CDK Overlay'})(OverlayContent
 
 class Host {
   overlay = inject(Overlay);
+  showPlacement = false;
+  useGlobalPlacement = fault === 'placement-parent';
 }
 ViewChild(MatLegacySelect)(Host.prototype, 'select');
 Component({
-  imports: [MatLegacySelectModule],
-  template: '<mat-select aria-label="Legacy select"><mat-option value="one">One</mat-option></mat-select>',
+  imports: [MatLegacySelectModule, CdkConnectedOverlay, CdkOverlayOrigin],
+  template: `
+    <mat-select aria-label="Legacy select"><mat-option value="one">One</mat-option></mat-select>
+    <button type="button" cdkOverlayOrigin #origin="cdkOverlayOrigin" id="placement-anchor"
+      style="position:fixed;left:120px;top:140px;width:80px;height:25px">Placement origin</button>
+    <section #parent id="placement-parent" style="position:fixed;left:24px;top:28px"></section>
+    <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin"
+      [cdkConnectedOverlayOpen]="showPlacement"
+      [cdkConnectedOverlayUsePopover]="useGlobalPlacement ? 'global' : {type:'parent', element:parent}">
+      <span id="declarative-placement">Declarative placement</span>
+    </ng-template>
+  `,
 })(Host);
 
 const parameters = new URLSearchParams(location.search);
@@ -66,6 +78,80 @@ function flattenLayers(rules) {
 }
 
 const paint = () => new Promise(resolve => requestAnimationFrame(resolve));
+
+function measureRect(element) {
+  const {x,y,width,height} = element.getBoundingClientRect();
+  return {x,y,width,height};
+}
+
+async function observePlacement(fixture) {
+  const host = fixture.componentInstance;
+  const origin = fixture.nativeElement.querySelector('#placement-anchor');
+  const parent = fixture.nativeElement.querySelector('#placement-parent');
+  const detachedParent = document.createElement('section');
+  const position = host.overlay.position();
+  const global = () => position.global().centerHorizontally().centerVertically();
+  const point = {x:252,y:180};
+  const parentPlacement = {type:'parent', element:parent};
+  const connected = (anchor, location) => position.flexibleConnectedTo(anchor)
+    .withPopoverLocation(location)
+    .withFlexibleDimensions(false)
+    .withPositions([{originX:'start', originY:'bottom', overlayX:'start', overlayY:'top'}]);
+  const cases = [
+    ['default', global(), fault === 'placement-default' ? {usePopover:false} : {}],
+    ['explicit', global(), {usePopover:true}],
+    ['disabled', global(), {usePopover:false}],
+    ['inline', connected(origin, 'inline'), {}],
+    ['point', connected(point, fault === 'placement-point' ? parentPlacement : 'inline'), {}],
+    ['parent', connected(origin, host.useGlobalPlacement ? 'global' : parentPlacement), {}],
+    ['detached', connected(origin, {type:'parent', element:detachedParent}), {}],
+  ];
+  const observed = {};
+  for (const [name, positionStrategy, config] of cases) {
+    const overlay = host.overlay.create({positionStrategy, width:72, height:36, ...config});
+    try {
+      overlay.attach(new ComponentPortal(OverlayContent));
+      await paint();
+      const {hostElement, overlayElement} = overlay;
+      observed[name] = {
+        configured: overlay.getConfig().usePopover,
+        attached: overlay.hasAttached(),
+        connected: hostElement.isConnected,
+        popoverOpen: hostElement.matches(':popover-open'),
+        inContainer: Boolean(hostElement.closest(containerSelector)),
+        afterOrigin: origin.nextElementSibling === hostElement,
+        inParent: hostElement.parentElement === parent,
+        inDetachedParent: hostElement.parentElement === detachedParent,
+        rect: measureRect(overlayElement),
+        top: hostElement.style.top,
+        left: hostElement.style.left,
+        right: hostElement.style.right,
+        bottom: hostElement.style.bottom,
+      };
+    } finally {
+      overlay.dispose();
+    }
+  }
+
+  host.showPlacement = true;
+  fixture.detectChanges();
+  await fixture.whenStable();
+  await paint();
+  const node = fixture.nativeElement.ownerDocument.getElementById('declarative-placement');
+  const declarativeHost = node?.closest('.cdk-overlay-popover');
+  const declarative = {
+    opened: declarativeHost?.matches(':popover-open') ?? false,
+    inParent: declarativeHost?.parentElement === parent,
+    inContainer: Boolean(declarativeHost?.closest(containerSelector)),
+  };
+  host.showPlacement = false;
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return {
+    observed, declarative, point, origin: measureRect(origin),
+    viewport:{width:innerWidth,height:innerHeight},
+  };
+}
 
 async function observe() {
   getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
@@ -140,6 +226,7 @@ async function observe() {
     const backdrop = outer?.querySelector('.cdk-overlay-transparent-backdrop');
     return {
       id, mode, fault, direct,
+      placement: await observePlacement(fixture),
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       legacySelect: {
         panel: Boolean(panel),
