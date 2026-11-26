@@ -571,6 +571,8 @@ class CurrentSassToolReferences:
                 sha256='ed2313496f44da28f9203e74aa52dbadc624026452034eaba9fef163015699af', bytes=1581)
             current_select_packed_modal_ref = dict(path='compatibility/rc/main-current-select-packed-modal-ledger-source-v1.json',
                 sha256='252db3ad2edd661f54fd8d5923bddb6ea40e97de83e0fa68bd020655edf14f59', bytes=1549)
+            current_window_table_ssr_ref = dict(path='compatibility/rc/main-current-window-table-ssr-ledger-source-v1.json',
+                sha256='4fde8d66c3611f4eb6a7acae0ba7725df09d480d50f44106e1b232c95e152cad', bytes=2616)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1504,6 +1506,7 @@ class CurrentSassToolReferences:
                 (current_owned_package_boundary_v2_ref,'main current owned component and package boundary source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-owned-package-boundaries-v2.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_dialog_select_overlay_ref,'main current Dialog Select and Overlay source scope reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_select_packed_modal_ref,'main current packed Select modal ownership source review',[['compatibility/f10/disposition-ledger/evidence/main-current-select-packed-modal-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_window_table_ssr_ref,'main current packed window Table SSR source review',[['compatibility/f10/disposition-ledger/evidence/main-current-window-table-ssr-source-v1.json','compatibility/f10/disposition-ledger/ledger.json','compatibility/rc/window-table-ssr-inherited-scope-main.json','scripts/upstream-window-ssr-evidence.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1515,6 +1518,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-window-table-ssr-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-select-packed-modal-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-dialog-select-overlay-source-boundaries-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-owned-package-boundaries-v2.json',
