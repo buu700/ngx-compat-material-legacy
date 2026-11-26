@@ -12,7 +12,7 @@ import {readCheckerOwnerMember} from '../scripts/checker-owner-source.mjs';
 import {inventoryRcAcceptanceSourceSuccessor} from '../scripts/inventory-rc-acceptance-source-successor.mjs';
 const root = process.cwd();
 const path = 'scripts/rc_acceptance.py';
-const packetPaths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28].map(version =>
+const packetPaths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29].map(version =>
   'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v' + version + '.json');
 const read = path => readCheckerOwnerMember(root, path);
 const [original, previous, ...successors] = packetPaths.map(path => JSON.parse(read(path)));
