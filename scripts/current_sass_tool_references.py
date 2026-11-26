@@ -627,6 +627,8 @@ class CurrentSassToolReferences:
                 sha256='cd0c40ae7d6818c6d63be4fbb9679aac53616f7702e078043cbb0a9f9ccff5c5', bytes=1558)
             current_radio_sort_inventory_owner_ref = dict(path='compatibility/rc/main-current-radio-after-sort-inventory-owner-v1.json',
                 sha256='43c6e5e44bf906d6720ba4eeae6af5456e19581707357a983c0dfefa76e44b3c', bytes=1491)
+            current_number_input_wheel_ref = dict(path='compatibility/rc/main-current-number-input-wheel-coordinator-source-v1.json',
+                sha256='80bd6cd2901e45980a0866f61387ed34f13d091953cf345d462ec2357811a3c9', bytes=7981)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1588,6 +1590,7 @@ class CurrentSassToolReferences:
                 (current_chip_lifecycle_native_ref,'main-current-chip-lifecycle-native-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_legacy_module_boundaries_ref,'main-current-legacy-module-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_radio_sort_inventory_owner_ref,'main current Radio roster inventory owner after Sort guidance',[['compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json','scripts/current-inventory-source-subject.mjs']]),
+                (current_number_input_wheel_ref,'main current native number-input wheel sources',[['scripts/peer-interactive-style-native-run.mjs','testing/peer-interactive-styles/consumer.ts','testing/peer-interactive-styles/contracts.mjs','testing/peer-interactive-styles/input-wheel.mjs','testing/peer-interactive-styles/observe.mjs'],['testing/peer-interactive-styles/contracts.mjs','testing/peer-interactive-styles/input-wheel.mjs'],['compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v3.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-peer-interactive-style-evidence.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v19.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1613,6 +1616,9 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-m2-system-token-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-style-and-token-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-components-and-theme-boundaries-source-v1.json',
+                'testing/peer-interactive-styles/input-wheel.mjs',
+                'compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v3.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v19.json',
                 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v4.json',
                 'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v17.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-ripple-tabs-and-form-field-geometry-source-v1.json',
