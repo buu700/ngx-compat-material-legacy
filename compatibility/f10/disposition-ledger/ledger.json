@@ -138072,18 +138072,52 @@
         "tools/public_api_guard/material/timepicker.md"
       ],
       "diff_sha256": "754e7d72093ba13d5a3a4f334864a7de6553223b1e074b6a05ce477f5d86468d",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2646e088510f00ca2ae885d42acae9c7fcd8656e.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/timepicker/timepicker-demo.scss changes `.demo-row {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original adds a modern timepicker package, component, input, toggle, demo, token sets and their density registration. The legacy export map and owned theme aggregation have no timepicker entry point. The current peer makes its component available to consumers independently of the Material 16 migration surface.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+            "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+            "bytes": 3938
+          },
+          {
+            "path": "compatibility/rc/matrices/library-exports.json",
+            "sha256": "f63246c293f1bd589e7c5e2bee6e9a4ebb995d86dca11697863bccc6ec7d122f",
+            "bytes": 1592
+          }
+        ],
+        "diff_sha256": "813acb4a9bfb928be6bec2321b7a8c812d2b7206b3ab917252d7fb6a37457c90",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds a modern timepicker package, component, input, toggle, demo, token sets and their density registration. The legacy export map and owned theme aggregation have no timepicker entry point. The current peer makes its component available to consumers independently of the Material 16 migration surface."
       }
     },
     {
@@ -139642,23 +139676,58 @@
         "src/material/core/tokens/m3/_index.scss",
         "src/material/core/tokens/m3/definitions/_index.scss",
         "src/material/core/tokens/m3/definitions/_md-comp-filled-tonal-button.scss",
+        "src/material/core/tokens/m3/definitions/unused/_md-comp-filled-tonal-button.scss",
         "src/material/core/tokens/m3/mat/_tonal-button.scss",
         "tools/public_api_guard/material/button-testing.md",
         "tools/public_api_guard/material/button.md"
       ],
       "diff_sha256": "4a26e59f96c24e949ac6544946595c6d3d6b0b5a150f52c6444f016438e17456",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/fb81ab4f234498acd5b9925087bb712a7db039f6.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/button/button-demo.ts changes `appearances: MatButtonAppearance[] = ['text', 'elevated', 'outlined', 'filled'];`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream feature adds the tonal modern button variant and associated input, selectors, tokens, high-contrast rules, examples and assertions. The owned legacy button and anchor still distinguish their historical variants by their established attribute selectors and owned M2 styles. Keep their finite selector and theming surface.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.ts",
+            "sha256": "ea16775994ad396442d6c3a62cc7b0eba2c08bc51e999e56597c666b81a49964",
+            "bytes": 6858
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/button.scss",
+            "sha256": "9e25ef35b4bbdbeca4c6514a25b50aeb4658cf33fe2a9a3683537c5bb5baaa02",
+            "bytes": 6546
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/_button-theme.scss",
+            "sha256": "716bdf63d9ec0f9087a6e0064cb7f10261ad8426f59fe4a08e226c9ad5c225aa",
+            "bytes": 7639
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-button/public-api.ts",
+            "sha256": "ac43d56bb4e5481edc4f4488fc7729d52fdac244ed1e98514abecf65217cd169",
+            "bytes": 317
+          }
+        ],
+        "diff_sha256": "b847054aee6ce162268651d460fa1895addb033589479ca143163286bf8c7c07",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream feature adds the tonal modern button variant and associated input, selectors, tokens, high-contrast rules, examples and assertions. The owned legacy button and anchor still distinguish their historical variants by their established attribute selectors and owned M2 styles. Keep their finite selector and theming surface."
       }
     },
     {
@@ -140656,18 +140725,52 @@
         "src/material/card/card.ts"
       ],
       "diff_sha256": "052d32302e081dd994846816fe615b52390c997bcddccbe358b6ec88ce6c2263",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/663585a1c4f539b946d12bc0d014c97f02d940d0.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/card/card-demo.scss changes `mat-radio-group {`. That line is not in the legacy sources. @angular/material/card is exercised by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern card adds the filled appearance value, default-option and style coverage that relies on MDC selectors. The owned legacy card has the historical selector and card style surface without that modern appearance input. Preserve the legacy class and projected content behavior when both packages are installed.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/card imported by projects/ngx-material-legacy/legacy-card/testing/card-harness.spec.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/card.ts",
+            "sha256": "258d12086d1bd119c120182f7cdad01888405ad2fddd027333761657a04f6214",
+            "bytes": 5440
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/card.scss",
+            "sha256": "418edaffc1bbf45372b948ae5c5845c9cc1e1bd4c1f997276d3ea254dc39ef24",
+            "bytes": 5960
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-card/public-api.ts",
+            "sha256": "fbac5b639299be4e5f50fad108597972860c0193a6c79edd2091c15241319d46",
+            "bytes": 606
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-card/_card-theme.scss",
+            "sha256": "d42a67062c2687ad7d21e9d31b2ab2548e7c2ace4c28494a685cbb1f9e05524c",
+            "bytes": 2518
+          }
+        ],
+        "diff_sha256": "88b8589e2b804f1afc1efcbfc657dcc1e7dca9eb1f8ff8c890a832e87401b493",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern card adds the filled appearance value, default-option and style coverage that relies on MDC selectors. The owned legacy card has the historical selector and card style surface without that modern appearance input. Preserve the legacy class and projected content behavior when both packages are installed."
       }
     },
     {
@@ -140771,18 +140874,52 @@
         "tools/extract-tokens/extract-tokens.ts"
       ],
       "diff_sha256": "6b5eb0bd2c2f25aeb1c798b6172615df0789f256084a0b6ac41d38a61278a04b",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/936d179dfde98503510c4405610c06ec4291013b.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/badge/_badge-theme.scss changes `@use 'sass:color';`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream patch moves Badge component token resolution out of the modern M3 theme payload into its component and theme helpers. The finite legacy badge theme still emits and consumes its owned M2 mat-badge slots through the retained token utilities. Preserve that slot provider and leave current M3 token resolution to the peer.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/badge/_badge-theme.scss",
+            "sha256": "76705198d80e371b44cc6ad518d21a568dc36adfb9baadba47ce30f4a182f433",
+            "bytes": 8403
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/tokens/m2/mat/_badge.scss",
+            "sha256": "f36353543fdab19d0b5654563c40cf29308a4b7f3bdbf10d555d0ad6549e4cda",
+            "bytes": 3061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+            "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+            "bytes": 3938
+          }
+        ],
+        "diff_sha256": "dcf6e68bfec137e233afff555d3e2388e3470dbfdffef049468f031f7002580b",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch moves Badge component token resolution out of the modern M3 theme payload into its component and theme helpers. The finite legacy badge theme still emits and consumes its owned M2 mat-badge slots through the retained token utilities. Preserve that slot provider and leave current M3 token resolution to the peer."
       }
     },
     {
@@ -160163,18 +160300,52 @@
         "src/material/core/tokens/_classes.scss"
       ],
       "diff_sha256": "04bd2bf4be1bac00b054428b1e65b0fdb7730b44e3b625f00478aa346e962bde",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/31562a4b8f2700d43c53f2c170f14d4b28a7ac53.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/dev-app/system-classes-demo/system-classes-demo.scss changes `grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The complete change separates text and background classes in the current Material system-class emitter and updates the upstream demo. The legacy Sass facade has no system-classes forwarding and its owned core theme emits the Material 16 background and elevation selectors. Current Material supplies these separate modern utility classes.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core-theme.scss",
+            "sha256": "cc4b4bec96a081d0e60d30985e0d821e007d531d764055a572e7ad4e7b62e8cf",
+            "bytes": 3454
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core-theme.scss",
+            "sha256": "e62c14f065ad25e7b18a8e6ee8ccbb01d4d8d2186c9feb26035b6e3d2bbc45ff",
+            "bytes": 2621
+          }
+        ],
+        "diff_sha256": "c951d228280d9135df8cc98aae36d6ed3615c4018e90e2aa4db05e7de4b7f34e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The complete change separates text and background classes in the current Material system-class emitter and updates the upstream demo. The legacy Sass facade has no system-classes forwarding and its owned core theme emits the Material 16 background and elevation selectors. Current Material supplies these separate modern utility classes."
       }
     },
     {
@@ -160350,18 +160521,52 @@
         "src/material/core/tokens/m3/_md-sys-typescale.scss"
       ],
       "diff_sha256": "f7709db06ab083f5d70d2fe45955ecfc72f09549e65ec1eaf0e87e7bfe2592de",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/7a17fe950dd69505d0cea705445aff14312a0212.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/core/tokens/m2/_md-sys-color-internal.scss changes `@function values-dark($palettes) {`. That line is not in the legacy sources. @angular/material/core is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The upstream patch splits private current Material system-color values into internal M2/M3 modules, merges them back into the current resolver, and updates the corresponding Bazel inputs. The add-on keeps its historical M2 palette and component token ownership. Neither the legacy facade nor its theme entry points take a direct dependency on those private peer modules.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/core imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_theming.scss",
+            "sha256": "54d065537ee74a0def763b52f37cdabd792b4a29820b02d135d7daf4b05c06e6",
+            "bytes": 24061
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_palette.scss",
+            "sha256": "86fcb97f4fe3c1c005edc4840c48ebe7a677d35fa558988db62fb268b0aef300",
+            "bytes": 17386
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/core/theming/_all-theme.scss",
+            "sha256": "460048a52813ec9de04cb90e20a067e03f013b6ee533e9f35174ef2d3512bf7e",
+            "bytes": 3938
+          }
+        ],
+        "diff_sha256": "7936f62d2b2d70c62a50f58c31701ed5e389372267c84079b406067a2d577521",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The upstream patch splits private current Material system-color values into internal M2/M3 modules, merges them back into the current resolver, and updates the corresponding Bazel inputs. The add-on keeps its historical M2 palette and component token ownership. Neither the legacy facade nor its theme entry points take a direct dependency on those private peer modules."
       }
     },
     {
@@ -191352,18 +191557,52 @@
         "src/material/slide-toggle/slide-toggle.ts"
       ],
       "diff_sha256": "84ce6009386b1605b6ff1506eb2ab98999e2c04c687a6233cc8fd0c9b49eabb4",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/73939a835b49f9603cc8026eb373dbef5e9cb96a.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/components-examples/material/slide-toggle/slide-toggle-full-width/slide-toggle-full-width-example.ts changes `@Component({`. That line is not in the legacy sources. @angular/material/slide-toggle is exercised by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original adds the public fullWidth input, modern host layout and example wiring. Legacy Slide Toggle owns the historical label, switch ordering, width and projection rules and exposes the original module-based API. Keep that layout and leave the optional modern variant on current Material.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/slide-toggle imported by projects/ngx-material-legacy/legacy-slide-toggle/testing/public-api.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.ts",
+            "sha256": "f1c46a44a217caf01fe995fc49e1ec7dc1966b1963d45b7234ba7bcbb431314a",
+            "bytes": 5827
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.scss",
+            "sha256": "265d77ab1edc213deb0bc64307bed30ef1cce761efa09faeaf826bc3b73c5b18",
+            "bytes": 6572
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/slide-toggle.html",
+            "sha256": "aa441ced1917ab6b29a83948533f85c8ceb62c373866460d56e59cfca5a2fabd",
+            "bytes": 1596
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slide-toggle/public-api.ts",
+            "sha256": "b6c96f9c4fdfc31b72ee8a4b652d5b2fdab84337a3ad7e79e2cd82ac1da221af",
+            "bytes": 929
+          }
+        ],
+        "diff_sha256": "bbb64c926e6fba5c3257c4f90b734839ff466c1aca5fe00e3e79ec678c98743e",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds the public fullWidth input, modern host layout and example wiring. Legacy Slide Toggle owns the historical label, switch ordering, width and projection rules and exposes the original module-based API. Keep that layout and leave the optional modern variant on current Material."
       }
     },
     {
@@ -196532,18 +196771,52 @@
         "src/material/tabs/tab-nav-bar/tab-nav-bar.ts"
       ],
       "diff_sha256": "a4d2d4434d81f3d6e93b87398f9fc3eb31cd8e706d3c26ea2351da1c0f302cd5",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/58a78073fd88007a914e1f19d78d37fb2bff4eaa.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-companion-widget-boundaries-source-v1.json",
+      "batch_id": "main-current-companion-widget-boundaries-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/tabs/paginated-tab-header.ts changes `export function normalizeDuration(value: string | number): string {`. That line is not in the legacy sources. @angular/material/tabs is exercised by projects/ngx-material-legacy/legacy-tabs/tab-label.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
+      "final_disposition": "do-not-adopt",
+      "read_note_disposition": "owned-retained",
+      "reason": "The modern group and navigation share a validator that normalizes numeric durations, permits units and empties unrecognized values. Legacy Tabs still uses the historical scalar setter, CSS duration flow and its owned navigation and animation routes. Substituting the modern validator would also change the legacy setter\u2019s observable value for existing bindings.",
       "peer_floor": {
         "package": "@angular/material",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/material/tabs imported by projects/ngx-material-legacy/legacy-tabs/tab-label.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+            "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+            "bytes": 18419
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.ts",
+            "sha256": "7ed0657a77371df891557fef7df4b2e9d5276ff121983eb6fd6918fb10015f82",
+            "bytes": 2212
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-nav-bar-base.ts",
+            "sha256": "008255ffdda75f44728754803a78fb032f8491acb1c7976f64d7a15f97d65295",
+            "bytes": 10136
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-body.scss",
+            "sha256": "7fedca13e121d806da356e39836d1abb3353c62a3a54745790c9cdaa50e07d5a",
+            "bytes": 1554
+          }
+        ],
+        "diff_sha256": "1549c74595889147249033aa3887bfa8e8268f22c986fb073ed8cbf2082db3d0",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The modern group and navigation share a validator that normalizes numeric durations, permits units and empties unrecognized values. Legacy Tabs still uses the historical scalar setter, CSS duration flow and its owned navigation and animation routes. Substituting the modern validator would also change the legacy setter\u2019s observable value for existing bindings."
       }
     },
     {
