@@ -623,6 +623,8 @@ class CurrentSassToolReferences:
                 sha256='3e2ea5ccf43405b39cab03041277c071446c01e42efaa014d467b555e0fa0e7b', bytes=8599)
             current_chip_lifecycle_native_ref = dict(path='compatibility/rc/main-current-chip-lifecycle-native-ledger-source-v1.json',
                 sha256='9d273946a1040d470186b8b882ffdff434aa5e5db669b1f068ebb1d7a27563da', bytes=1540)
+            current_legacy_module_boundaries_ref = dict(path='compatibility/rc/main-current-legacy-module-boundaries-ledger-source-v1.json',
+                sha256='cd0c40ae7d6818c6d63be4fbb9679aac53616f7702e078043cbb0a9f9ccff5c5', bytes=1558)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1582,6 +1584,7 @@ class CurrentSassToolReferences:
                 (current_sass_token_migration_ref,'main-current-sass-token-migration-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_sort_focus_radio_ref,'main current packed Sort focus and frozen Radio sources',[['scripts/peer-interactive-style-native-run.mjs','testing/peer-interactive-styles/consumer.ts','testing/peer-interactive-styles/contracts.mjs','testing/peer-interactive-styles/observe.mjs','testing/peer-interactive-styles/theme.scss'],['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json'],['compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-peer-interactive-style-evidence.mjs','testing/peer-interactive-styles/contracts.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v18.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_chip_lifecycle_native_ref,'main-current-chip-lifecycle-native-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_legacy_module_boundaries_ref,'main-current-legacy-module-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1593,6 +1596,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json',
                 'compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json',
