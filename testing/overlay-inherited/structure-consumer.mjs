@@ -85,6 +85,72 @@ function measureRect(element) {
   return {x,y,width,height};
 }
 
+async function observeDirectInsertion(fixture, origin) {
+  const frame = document.createElement('iframe');
+  document.body.append(frame);
+  const foreignDocument = frame.contentDocument;
+  const foreignOrigin = foreignDocument.createElement('button');
+  foreignDocument.body.append(foreignOrigin);
+  const siblingStrategy = () => fixture.componentInstance.overlay.position().global()
+    .centerHorizontally().centerVertically();
+  const local = siblingStrategy();
+  local.getPopoverInsertionPoint = () => origin;
+  const foreign = siblingStrategy();
+  const foreignElement = fault === 'placement-cross-realm-element' && !(foreignOrigin instanceof Element)
+    ? null : foreignOrigin;
+  foreign.getPopoverInsertionPoint = () => foreignElement;
+  const container = document.querySelector(containerSelector);
+  const observer = new MutationObserver(() => {});
+  const observations = {};
+  try {
+    for (const [name, strategy, anchor] of [
+      ['local', local, origin],
+      ['foreign', foreign, foreignOrigin],
+    ]) {
+      observer.observe(container, {childList:true});
+      const overlay = fixture.componentInstance.overlay.create({positionStrategy: strategy, usePopover:true});
+      try {
+        const {hostElement} = overlay;
+        if (name === 'local' && fault === 'placement-transient-container') {
+          container.appendChild(hostElement);
+          origin.after(hostElement);
+        }
+        const containerAdditions = observer.takeRecords().flatMap(record => [...record.addedNodes]);
+        observer.disconnect();
+        const read = () => ({
+          afterOrigin: anchor.nextElementSibling === hostElement,
+          inOriginDocument: hostElement.ownerDocument === anchor.ownerDocument,
+          popoverOpen: hostElement.matches(':popover-open'),
+          inContainer: container.contains(hostElement),
+        });
+        overlay.attach(new ComponentPortal(OverlayContent));
+        await paint();
+        const before = read();
+        overlay.detach();
+        fixture.changeDetectorRef.markForCheck();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        await paint();
+        const detached = !overlay.hasAttached() && hostElement.parentNode === null;
+        overlay.attach(new ComponentPortal(OverlayContent));
+        await paint();
+        observations[name] = {
+          before, detached, reattached:read(), visitedContainer:containerAdditions.includes(hostElement),
+        };
+      } finally {
+        overlay.dispose();
+      }
+    }
+    return {
+      distinctRealm: !(foreignOrigin instanceof Element) && foreignOrigin.nodeType === 1,
+      ...observations,
+    };
+  } finally {
+    observer.disconnect();
+    frame.remove();
+  }
+}
+
 async function observePlacement(fixture) {
   const host = fixture.componentInstance;
   const origin = fixture.nativeElement.querySelector('#placement-anchor');
@@ -168,6 +234,7 @@ async function observePlacement(fixture) {
   await fixture.whenStable();
   return {
     observed, declarative, point, origin: measureRect(origin),
+    insertion: await observeDirectInsertion(fixture, origin),
     viewport:{width:innerWidth,height:innerHeight},
   };
 }

@@ -35,7 +35,27 @@ function hasExactInsets(observation) {
     observation.right === 'auto' && observation.bottom === 'auto';
 }
 
+function wasInsertedAsSibling(observation) {
+  return observation.detached && [observation.before, observation.reattached].every(value =>
+    value.afterOrigin && value.inOriginDocument && value.popoverOpen && !value.inContainer);
+}
+
 const contracts = {
+  'c63d7353b0cc4d328fabd358e1f2568fc7c34486': {
+    fault: 'placement-cross-realm-element',
+    baseline: ({placement:{insertion}}) => insertion.distinctRealm &&
+      wasInsertedAsSibling(insertion.local) && wasInsertedAsSibling(insertion.foreign),
+    changed: ({placement:{insertion}}) => insertion.distinctRealm &&
+      wasInsertedAsSibling(insertion.local) && insertion.foreign.before.inContainer &&
+      insertion.foreign.reattached.inContainer && !insertion.foreign.before.inOriginDocument,
+  },
+  '02542de3b8798bd91a5eb5ae7b353df6849ba9d3': {
+    fault: 'placement-transient-container',
+    baseline: ({placement:{insertion}}) => wasInsertedAsSibling(insertion.local) &&
+      !insertion.local.visitedContainer,
+    changed: ({placement:{insertion}}) => wasInsertedAsSibling(insertion.local) &&
+      insertion.local.visitedContainer,
+  },
   '1fb58e94615143f9e6758f79d51c9a8dcb9d7726': {
     fault: 'placement-service-opt-out',
     baseline: ({placement}) => usesPopover(placement.observed.explicit) &&
