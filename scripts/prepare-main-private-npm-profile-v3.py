@@ -110,8 +110,8 @@ def run(a):
   row['commits']=history
  support={r['path'] for r in previous['support_files'] if r['path'] in tree}
  support.update({'compatibility/rc/typeahead-runner/historical-specs.json','testing/legacy-runner/historical-inventory.json','testing/legacy-runner/historical-specs.json'})
- # The Collections producer reads this TypeScript fixture by its repository path.
- support.add('testing/peer-collections/consumer.ts')
+ # These native producers read their fixtures by repository path.
+ support.update({'testing/peer-collections/consumer.ts','testing/input-inherited/consumer.mjs'})
  groups=[]
  excluded_references=[]
  for directory in ROOTS:
