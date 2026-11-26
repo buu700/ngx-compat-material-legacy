@@ -625,6 +625,8 @@ class CurrentSassToolReferences:
                 sha256='9d273946a1040d470186b8b882ffdff434aa5e5db669b1f068ebb1d7a27563da', bytes=1540)
             current_legacy_module_boundaries_ref = dict(path='compatibility/rc/main-current-legacy-module-boundaries-ledger-source-v1.json',
                 sha256='cd0c40ae7d6818c6d63be4fbb9679aac53616f7702e078043cbb0a9f9ccff5c5', bytes=1558)
+            current_radio_sort_inventory_owner_ref = dict(path='compatibility/rc/main-current-radio-after-sort-inventory-owner-v1.json',
+                sha256='43c6e5e44bf906d6720ba4eeae6af5456e19581707357a983c0dfefa76e44b3c', bytes=1491)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1585,6 +1587,7 @@ class CurrentSassToolReferences:
                 (current_sort_focus_radio_ref,'main current packed Sort focus and frozen Radio sources',[['scripts/peer-interactive-style-native-run.mjs','testing/peer-interactive-styles/consumer.ts','testing/peer-interactive-styles/contracts.mjs','testing/peer-interactive-styles/observe.mjs','testing/peer-interactive-styles/theme.scss'],['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json'],['compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-peer-interactive-style-evidence.mjs','testing/peer-interactive-styles/contracts.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v18.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_chip_lifecycle_native_ref,'main-current-chip-lifecycle-native-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_legacy_module_boundaries_ref,'main-current-legacy-module-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_radio_sort_inventory_owner_ref,'main current Radio roster inventory owner after Sort guidance',[['compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json','scripts/current-inventory-source-subject.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1597,6 +1600,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json',
+                'compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json',
                 'compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json',
@@ -3435,6 +3439,23 @@ class CurrentSassToolReferences:
             assert [len(step['rows']) for step in modal_steps] == [59, 19]
             assert all(step['evidence'] == step['support'] and len(step['support']) == 1 for step in modal_steps)
             final_steps.extend(modal_steps)
+            radio_sort_roster_ref = dict(path='compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json',
+                sha256='a35463f3d785ba5ea143f4d8fdd9ab3018102d1aba2cf98979323e5ae91533fb', bytes=23151)
+            radio_sort_roster = json.loads(self._member(radio_sort_roster_ref))
+            assert radio_sort_roster['schema_version'] == 1 and radio_sort_roster['line'] == 'main'
+            assert radio_sort_roster['role'] == 'main current Radio frozen roster after Sort guidance'
+            assert radio_sort_roster['source_scope_only'] is True
+            assert radio_sort_roster['artifact_or_audit_admission_granted'] is False
+            assert radio_sort_roster['previous'] == modal_roster_ref
+            radio_sort_step = radio_sort_roster['transition']
+            assert radio_sort_step['source_commit'] == 'a82711ad7dd878345c005d35f59bb4a5a2250502'
+            assert radio_sort_step['before'] == modal_steps[-1]['after']
+            assert len(radio_sort_step['rows']) == 19
+            assert all(row['key'][0] == 'legacy-radio/internal/radio-base.ts' for row in radio_sort_step['rows'])
+            assert radio_sort_step['support'] == radio_sort_step['evidence']
+            assert [ref['path'] for ref in radio_sort_step['support']] == [
+                'compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json']
+            final_steps.append(radio_sort_step)
             assert frozen_history == [step['source_commit'] for step in [*frozen_steps, *final_steps]]
             previous_after = roster_step['after']
             for step in [*frozen_steps, *final_steps]:
@@ -3447,7 +3468,7 @@ class CurrentSassToolReferences:
                 _matches(images[step_parent, roster_path], step['before'])
                 _matches(images[step_commit, roster_path], step['after'])
                 previous_after = step['after']
-            assert previous_after == modal_steps[-1]['after']
+            assert previous_after == radio_sort_step['after']
             retained_bidi_commit = retained_bidi_step['source_commit']
             assert [row['key'] for row in retained_bidi_step['rows']] == [
                 ['legacy-core/internal/common-module.ts', '@angular/cdk/bidi', 'BidiModule'],
@@ -3477,7 +3498,7 @@ class CurrentSassToolReferences:
                             del normalized['source_review_history']
                     assert normalized == old
                 evidence = retained_bidi['evidence'] if step is retained_bidi_step else step['evidence']
-                if step in frozen_roster_steps or step in (authored_step, inert_roster_step, *modal_steps):
+                if step in frozen_roster_steps or step in (authored_step, inert_roster_step, *modal_steps, radio_sort_step):
                     refs = [*step['support'], *evidence]
                 else:
                     refs = [*step['support'], evidence]

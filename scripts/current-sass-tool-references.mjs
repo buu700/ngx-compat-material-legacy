@@ -554,6 +554,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'9d273946a1040d470186b8b882ffdff434aa5e5db669b1f068ebb1d7a27563da',bytes:1540};
   const currentLegacyModuleBoundariesRef={path:'compatibility/rc/main-current-legacy-module-boundaries-ledger-source-v1.json',
    sha256:'cd0c40ae7d6818c6d63be4fbb9679aac53616f7702e078043cbb0a9f9ccff5c5',bytes:1558};
+  const currentRadioSortInventoryOwnerRef={path:'compatibility/rc/main-current-radio-after-sort-inventory-owner-v1.json',
+   sha256:'43c6e5e44bf906d6720ba4eeae6af5456e19581707357a983c0dfefa76e44b3c',bytes:1491};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1505,6 +1507,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentSortFocusRadioRef,'main current packed Sort focus and frozen Radio sources',[['scripts/peer-interactive-style-native-run.mjs','testing/peer-interactive-styles/consumer.ts','testing/peer-interactive-styles/contracts.mjs','testing/peer-interactive-styles/observe.mjs','testing/peer-interactive-styles/theme.scss'],['compatibility/f10/authored-dependency-dispositions.json','compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json'],['compatibility/f10/disposition-ledger/evidence/main-peer-interactive-styles-current-v2.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-peer-interactive-style-evidence.mjs','testing/peer-interactive-styles/contracts.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v18.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]],
    [currentChipLifecycleNativeRef,'main-current-chip-lifecycle-native-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentLegacyModuleBoundariesRef,'main-current-legacy-module-boundaries-ledger-source-v1',[['compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentRadioSortInventoryOwnerRef,'main current Radio roster inventory owner after Sort guidance',[['compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json','scripts/current-inventory-source-subject.mjs']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1517,6 +1520,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-legacy-module-boundaries-source-v1.json',
+   'compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-chip-lifecycle-native-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-sass-token-migration-source-v1.json',
    'compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json',
