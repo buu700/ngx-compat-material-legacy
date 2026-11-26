@@ -581,6 +581,8 @@ class CurrentSassToolReferences:
                 sha256='8687a29f81fbffdab576e94c955d35e7373bfb386e6fc23dcdb90836fd5c20fa', bytes=1548)
             current_form_descriptions_and_modal_ref = dict(path='compatibility/rc/main-current-form-descriptions-and-modal-ledger-source-v1.json',
                 sha256='cd859d8d285cff673434e8b23fbcb24652d63869f63585e66617ef3626d44d86', bytes=1572)
+            current_empty_focus_root_ref = dict(path='compatibility/rc/main-empty-focus-root-coordinator-source-v1.json',
+                sha256='a0d23c15c1eaf235f3826df59da97406cef2766c691d7e3cccd4859d31c442dd', bytes=5129)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1519,6 +1521,7 @@ class CurrentSassToolReferences:
                 (current_retained_aria_ref,'main current retained accessibility source review',[['compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_small_typed_and_style_ref,'main current enum tab slider and hidden style source review',[['compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_form_descriptions_and_modal_ref,'main current external form descriptions and modal source review',[['compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_empty_focus_root_ref,'main empty focus-trap root browser and acceptance source review',[['compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-focus-traps-evidence.mjs','testing/focus-traps/assertions.mjs','testing/focus-traps/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v15.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1531,6 +1534,8 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-form-descriptions-and-modal-source-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-focus-traps-current-v3.json',
+                'compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v15.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-retained-aria-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-forms-portal-select-boundaries-v1.json',
