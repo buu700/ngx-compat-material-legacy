@@ -1,11 +1,12 @@
 /** @license Copyright Google LLC All Rights Reserved. Copyright (c) 2026 Ryan Lester. MIT. */
 import 'zone.js';
-import {ApplicationRef, ChangeDetectorRef, Component, createComponent, EnvironmentInjector, ErrorHandler, inject, NgModule, provideZoneChangeDetection, provideZonelessChangeDetection, ViewChild} from '@angular/core';
+import {ApplicationRef, ChangeDetectorRef, Component, createComponent, EnvironmentInjector, ErrorHandler, getDebugNode, inject, NgModule, NgZone, provideZoneChangeDetection, provideZonelessChangeDetection, ViewChild} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {platformBrowserDynamic} from '@angular/platform-browser-dynamic';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {DateAdapter} from '@angular/material/core';
-import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerModule, MatDateRangePicker} from '@angular/material/datepicker';
+import {MatCalendar, MatCalendarCellClassFunction, MatDatepicker, MatDatepickerIntl, MatDatepickerModule, MatDateRangePicker} from '@angular/material/datepicker';
+import {MatTooltip} from '@angular/material/tooltip';
 import {MatLegacyNativeDateModule, LegacyNativeDateAdapter} from '@ngx-compat/material-legacy/legacy-core';
 import {MatLegacyFormFieldModule} from '@ngx-compat/material-legacy/legacy-form-field';
 import {MatLegacyInputModule} from '@ngx-compat/material-legacy/legacy-input';
@@ -39,6 +40,11 @@ class Lab {
  filter:((date:Date)=>boolean)|null|undefined=undefined;
  inputFilter:((date:Date|null)=>boolean)|null|undefined=undefined;
  cdr=inject(ChangeDetectorRef);adapter=inject(DateAdapter);env=inject(EnvironmentInjector);app=inject(ApplicationRef);
+ datepickerIntl=inject(MatDatepickerIntl);
+ zone=inject(NgZone);
+ headerTooltip(button: HTMLElement) {
+   return getDebugNode(button)?.injector.get(MatTooltip, null) ?? null;
+ }
  update(){this.cdr.detectChanges();}
  setClass(v:string|string[]|Set<string>|Record<string,any>){this.dateClass=()=>v;this.update();this.calendar.updateTodaysDate();this.update();}
  setFilter(v:'null'|'undefined'|'function'|'functionEnd'){this.filter=v==='null'?null:v==='undefined'?undefined:(d:Date)=>d.getDate()!==(v==='functionEnd'?16:15);this.inputFilter=v==='null'?null:v==='undefined'?undefined:(d:Date|null)=>!!d&&d.getDate()!==(v==='functionEnd'?16:15);this.update();}
