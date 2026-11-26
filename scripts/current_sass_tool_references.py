@@ -593,6 +593,8 @@ class CurrentSassToolReferences:
                 sha256='d96a1407a4284ba7743c66b1c35d0c6c0c58ca5b459b60401be3a9582d769f1c', bytes=5219)
             current_table_virtual_scroll_ref = dict(path='compatibility/rc/main-current-table-virtual-scroll-ledger-source-v1.json',
                 sha256='8d57eeb396f874065f215ae00553d8c67200ba35c6d21b15d48aa0aed102680a', bytes=1547)
+            current_table_viewport_opt_out_ref = dict(path='compatibility/rc/main-current-table-viewport-opt-out-ledger-source-v1.json',
+                sha256='897d78050b3a6e7b9e89c8d78865e3beb3db754f49dae6d01aab99ed6e54ad08', bytes=1554)
             current_runtime_reviews = [
                 'compatibility/f10/disposition-ledger/evidence/main-current-' + name + '-v1.json'
                 for name in ('owned-style-behavior-v2-collections-checker',
@@ -1537,6 +1539,7 @@ class CurrentSassToolReferences:
                 (current_panel_offset_and_input_ref,'main current panel offset and input search source review',[['compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
                 (current_sticky_render_measurement_ref,'main scheduled sticky Table browser and acceptance source review',[['compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json','compatibility/f10/disposition-ledger/ledger.json','scripts/rc_acceptance.py','scripts/upstream-table-sticky-layout-evidence.mjs','testing/table-sticky-layout/assertions.mjs','testing/table-sticky-layout/consumer.mjs'],['compatibility/rc/parent-inventory-rc-acceptance-finite-successor-v16.json','scripts/inventory-rc-acceptance-source-successor.mjs','tests/inventory_rc_acceptance_successor_probe.mjs']]),
                 (current_table_virtual_scroll_ref,'main current legacy Table virtual-scroll source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-scroll-scope-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
+                (current_table_viewport_opt_out_ref,'main current legacy Table viewport opt-out source review',[['compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json','compatibility/f10/disposition-ledger/ledger.json']]),
             )
             additions = {
                 'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1548,6 +1551,7 @@ class CurrentSassToolReferences:
                 'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+                'compatibility/f10/disposition-ledger/evidence/main-current-table-viewport-opt-out-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-table-virtual-scroll-scope-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-current-panel-offset-and-input-search-source-v1.json',
                 'compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v3.json',
