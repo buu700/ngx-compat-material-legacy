@@ -130,9 +130,11 @@ async function observePlacement(fixture) {
       });
       const before = readPlacement();
       overlay.detach();
-      const detached = !overlay.hasAttached();
-      // Remove the empty host to exercise the peer's re-insertion path deterministically.
-      hostElement.remove();
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await paint();
+      const detached = !overlay.hasAttached() && hostElement.parentElement === null;
       overlay.attach(new ComponentPortal(OverlayContent));
       await paint();
       observed[name] = {...before, detached, reattached:readPlacement()};
