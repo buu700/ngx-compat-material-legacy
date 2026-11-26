@@ -8265,30 +8265,94 @@
       "sha": "8a5302a5f942144a83d8b0336262e7559f0eef6f",
       "bucket": "behavior-semantic",
       "subject": "refactor: use enum instead of const enum (#28052)",
-      "final_disposition": "already-adapted",
-      "reason": "Owned LegacyRippleState is already export enum. Package has no const enum declarations; peer-reexported enums follow the installed Material/CDK.",
-      "read_note_disposition": "already-present",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/8a5302a5f942144a83d8b0336262e7559f0eef6f.json",
+      "final_disposition": "do-not-adopt",
+      "reason": "The complete upstream patch changes const enums across CDK and Material, updates its build lint rule and declarations, and includes two constructor formatting changes. The add-on owns the Checkbox transition enum and intentionally preserves the Material 16 const declaration, alias, and numeric state mapping. Owned Ripple already uses a regular enum. CDK and the delegated Material components and harnesses provide their own declarations.",
+      "read_note_disposition": "not-needed",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json",
       "source_check": "legacy-core/ripple/ripple-ref.ts export enum LegacyRippleState; no const enum in package",
       "files": [
+        "src/cdk-experimental/popover-edit/edit-event-dispatcher.ts",
+        "src/cdk-experimental/popover-edit/focus-escape-notifier.ts",
+        "src/cdk/a11y/focus-monitor/focus-monitor.ts",
+        "src/cdk/a11y/high-contrast-mode/high-contrast-mode-detector.ts",
+        "src/cdk/collections/view-repeater.ts",
+        "src/cdk/drag-drop/drop-list-ref.ts",
+        "src/cdk/menu/menu-stack.ts",
+        "src/cdk/platform/features/scrolling.ts",
+        "src/cdk/schematics/update-tool/target-version.ts",
+        "src/material/card/testing/card-harness.ts",
         "src/material/checkbox/checkbox.ts",
         "src/material/core/ripple/ripple-ref.ts",
+        "src/material/datepicker/testing/calendar-harness.ts",
         "src/material/dialog/dialog-ref.ts",
-        "src/cdk/a11y/focus-monitor/focus-monitor.ts"
+        "src/material/dialog/testing/dialog-harness.ts",
+        "src/material/expansion/testing/expansion-harness.ts",
+        "src/material/grid-list/testing/grid-tile-harness.ts",
+        "src/material/icon/testing/icon-harness-filters.ts",
+        "src/material/list/testing/list-item-harness-base.ts",
+        "src/material/schematics/ng-generate/mdc-migration/rules/components/slider/slider-template.ts",
+        "src/material/slider/slider-interface.ts",
+        "src/material/slider/slider.e2e.spec.ts",
+        "src/material/slider/testing/slider-harness-filters.ts",
+        "src/material/stepper/testing/step-harness-filters.ts",
+        "src/material/toolbar/testing/toolbar-harness.ts",
+        "tools/public_api_guard/cdk/a11y.md",
+        "tools/public_api_guard/cdk/collections.md",
+        "tools/public_api_guard/cdk/menu.md",
+        "tools/public_api_guard/cdk/platform.md",
+        "tools/public_api_guard/material/card-testing.md",
+        "tools/public_api_guard/material/checkbox.md",
+        "tools/public_api_guard/material/core.md",
+        "tools/public_api_guard/material/datepicker-testing.md",
+        "tools/public_api_guard/material/dialog-testing.md",
+        "tools/public_api_guard/material/dialog.md",
+        "tools/public_api_guard/material/expansion-testing.md",
+        "tools/public_api_guard/material/grid-list-testing.md",
+        "tools/public_api_guard/material/icon-testing.md",
+        "tools/public_api_guard/material/list-testing.md",
+        "tools/public_api_guard/material/slider-testing.md",
+        "tools/public_api_guard/material/stepper-testing.md",
+        "tools/public_api_guard/material/toolbar-testing.md",
+        "tools/tslint-rules/preferConstEnumRule.ts",
+        "tools/tslint-rules/preferPlainEnumRule.ts",
+        "tslint.json"
       ],
-      "batch_id": "security-already-present-2026-10-01-b",
+      "batch_id": "main-current-small-typed-and-style-source-v1",
       "recorded_at_utc": "2026-10-01T16:30:02Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/owned-transition-state.ts",
+            "sha256": "ffa33cd647c3cede4b576c6fdc77bc4177a2fdfca0e28f67d96301e95965607a",
+            "bytes": 739
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/public-api.ts",
+            "sha256": "ee7d7028843ce1ea3da51a5253501a2fe7304d6ea51cfde777c97d9eb69b823b",
+            "bytes": 1269
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-checkbox/internal/checkbox-base.ts",
+            "sha256": "e4e3aaa653750e7d9ce901e76c3ee0b9fe3f242439bbf0850ad1594503dd1437",
+            "bytes": 16642
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/ripple/ripple-ref.ts",
+            "sha256": "4821492afe8b8f13782032fee0e16886fe002d8c79f33bc1332fd4813d91edd2",
+            "bytes": 1391
+          }
+        ],
         "diff_sha256": "0dc033d32b29ee675dcbb3c6410bec70839a1ec03599a3fb24875181837d7374",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch 8a5302a5f942144a83d8b0336262e7559f0eef6f (refactor: use enum instead of const enum (#28052)), patch sha256 0dc033d32b29ee675dcbb3c6410bec70839a1ec03599a3fb24875181837d7374. Owned counterparts are plain enums: LegacyRippleState in projects/ngx-material-legacy/legacy-core/ripple/ripple-ref.ts and MatDialogSection in projects/ngx-material-legacy/legacy-dialog/testing/dialog-harness-base.ts. projects/ngx-material-legacy contains no const enum. legacy-checkbox and legacy-dialog/dialog-ref.ts import TransitionCheckState and MatDialogState from the peer packages instead of declaring const enums. This proof does not hash installed CDK focus-monitor bytes and does not close inherited rows. Disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-core/ripple/ripple-ref.ts"
+        "decision": "The complete upstream patch changes const enums across CDK and Material, updates its build lint rule and declarations, and includes two constructor formatting changes. The add-on owns the Checkbox transition enum and intentionally preserves the Material 16 const declaration, alias, and numeric state mapping. Owned Ripple already uses a regular enum. CDK and the delegated Material components and harnesses provide their own declarations."
       }
     },
     {
@@ -18554,25 +18618,46 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/slider): aria-valuetext host binding should be onPush compatible (#29042)",
       "final_disposition": "irrelevant",
-      "reason": "The patch stores the slider value text in a signal so the aria-valuetext host binding updates under OnPush. The package does not define MatSliderThumb. The signal was not added.",
+      "reason": "The complete patch changes the modern projected MatSliderThumb state type and text host binding to a writable signal, with updates from the modern slider and its API golden. The owned legacy slider is a single slider host with its public valueText override and displayValue fallback. Its value mutation paths mark the view for check, and retained cases cover default, override and clearing.",
       "read_note_disposition": "not-owned",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/ce87e555789fbeccf6a6feae3e494cf2cf5af68e.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json",
       "files": [
         "src/material/slider/slider-input.ts",
-        "src/material/slider/slider.ts"
+        "src/material/slider/slider-interface.ts",
+        "src/material/slider/slider.ts",
+        "tools/public_api_guard/material/slider.md"
       ],
-      "batch_id": "docs-build-already-present-not-owned-2026-10-01-c",
+      "batch_id": "main-current-small-typed-and-style-source-v1",
       "recorded_at_utc": "2026-10-01T16:46:41Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.ts",
+            "sha256": "584d648acc358a46e0ceaf2ffd48d528eedd9536eb3e6ab7c3b30b485ae70aad",
+            "bytes": 36289
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/public-api.ts",
+            "sha256": "0413c9725cd1da05e4ba33db37d53cf8e722a511aa116fc20e23fc1b5dda64e5",
+            "bytes": 357
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-slider/slider.spec.ts",
+            "sha256": "034c2e3ec36a20574137ddc379bb22a8318739b1474c6ccc581d11473bf02407",
+            "bytes": 64223
+          }
+        ],
         "diff_sha256": "38e9ce6d7560c47594c9db48daac91cb072a234a5fcf4ff88480cca6b2144360",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch ce87e555789fbeccf6a6feae3e494cf2cf5af68e (fix(material/slider): aria-valuetext host binding should be onPush compatible (#29042)). It touches 4 paths: src/material/slider/slider-input.ts, src/material/slider/slider-interface.ts, src/material/slider/slider.ts, tools/public_api_guard/material/slider.md. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays irrelevant. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The complete patch changes the modern projected MatSliderThumb state type and text host binding to a writable signal, with updates from the modern slider and its API golden. The owned legacy slider is a single slider host with its public valueText override and displayValue fallback. Its value mutation paths mark the view for check, and retained cases cover default, override and clearing."
       }
     },
     {
@@ -65754,26 +65839,55 @@
       "bucket": "behavior-semantic",
       "subject": "refactor(multiple): remove visually hidden styles from core (#29812)",
       "final_disposition": "not-applicable",
-      "reason": "The patch empties the core mixin by removing cdk.a11y-visually-hidden() and loads those styles through a private CDK style loader. Owned core still includes cdk.a11y-visually-hidden() (styles/core/_core.scss and styles/legacy-core/_core.scss). That include was not removed. Upstream change is not applicable: owned legacy surface intentionally retains the pre-change contract (historical NgModule/legacy tree), verified against current owned sources.",
+      "reason": "The original patch replaces the upstream Sass core emission with runtime private style-loader calls across peer components. Both maintained legacy core Sass entry paths still emit the public visually hidden mixin, which styles the owned legacy Option group text. Retain that published Sass contract and let the peer supply styles for its own Datepicker, Badge and Stepper implementations.",
       "read_note_disposition": "owned-retained",
       "files": [
+        "src/cdk/a11y/BUILD.bazel",
+        "src/cdk/a11y/aria-describer/aria-describer.ts",
+        "src/cdk/a11y/focus-trap/focus-trap.ts",
+        "src/cdk/a11y/live-announcer/live-announcer.ts",
+        "src/material/badge/badge.ts",
+        "src/material/chips/chip.ts",
         "src/material/core/_core.scss",
-        "src/cdk/a11y"
+        "src/material/core/option/option.ts",
+        "src/material/datepicker/calendar.ts",
+        "src/material/datepicker/datepicker-base.ts",
+        "src/material/datepicker/month-view.ts",
+        "src/material/stepper/step-header.ts"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/57d9a2fa2d574dd79be3b1595768825c958265c9.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json",
       "source_check": "Owned core still emits historical structural styles (visually-hidden refs=2, strong-focus=3, mat-mdc-focus=2).",
-      "batch_id": "owned-retain-not-applied-2026-10-01-g",
+      "batch_id": "main-current-small-typed-and-style-source-v1",
       "recorded_at_utc": "2026-10-01T17:00:24Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/styles/core/_core.scss",
+            "sha256": "c5142f46aeb68a2235bf8ed9358388b9b7594d082d4dee2bd44363202273b870",
+            "bytes": 524
+          },
+          {
+            "path": "projects/ngx-material-legacy/styles/legacy-core/_core.scss",
+            "sha256": "c11152b04025be0d7436919a489b384d38d2a0a76b6e966d053b990aef944272",
+            "bytes": 689
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-core/option/option.html",
+            "sha256": "3fcdf934481ed432bbb7555ba58f58cdd6295dc682925a2d0ebfe852468d279d",
+            "bytes": 555
+          }
+        ],
         "diff_sha256": "e3ca4626f0fee9e92fc22afa28bda88f6ac69f14dbbd61fd0b1f15d4abb52509",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch 57d9a2fa2d574dd79be3b1595768825c958265c9 (refactor(multiple): remove visually hidden styles from core (#29812)). It touches 12 paths: src/cdk/a11y/BUILD.bazel, src/cdk/a11y/aria-describer/aria-describer.ts, src/cdk/a11y/focus-trap/focus-trap.ts, src/cdk/a11y/live-announcer/live-announcer.ts, src/material/badge/badge.ts, src/material/chips/chip.ts and 6 more. No path is under src/material/legacy- or projects/ngx-material-legacy. Final disposition stays not-applicable. This is a per-commit read of that patch, not a batch close and not security clearance.",
-        "proof_kind": "diff-read"
+        "decision": "The original patch replaces the upstream Sass core emission with runtime private style-loader calls across peer components. Both maintained legacy core Sass entry paths still emit the public visually hidden mixin, which styles the owned legacy Option group text. Retain that published Sass contract and let the peer supply styles for its own Datepicker, Badge and Stepper implementations."
       }
     },
     {
@@ -67315,30 +67429,60 @@
       "bucket": "behavior-semantic",
       "subject": "fix(material/tabs): allow for tablist aria-label and aria-labelledby to be set (#29562)",
       "final_disposition": "already-adapted",
-      "reason": "Added aria-label/aria-labelledby inputs on tab group and paginated header; wired onto role=tablist.",
+      "reason": "The retained Tabs group forwards both accessible-name inputs to its paginated header. The header defines the aliases and binds their values to the inner role=tablist, removing the attributes for empty values. The original tests and declaration changes describe the same group-to-header wiring.",
       "read_note_disposition": "owned-retained",
       "files": [
+        "src/material/tabs/tab-group.html",
+        "src/material/tabs/tab-group.spec.ts",
         "src/material/tabs/tab-group.ts",
-        "src/material/tabs/tab-header.ts",
         "src/material/tabs/tab-header.html",
-        "src/material/tabs/tab-group.html"
+        "src/material/tabs/tab-header.ts",
+        "tools/public_api_guard/material/tabs.md"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/1968cc4e0ffeec12e7067318fc2391fcf5b59dfc.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-small-typed-and-style-source-v1.json",
       "source_check": "tab-group-base + paginated-tab-header + tab-header.html aria bindings",
-      "batch_id": "product-adapt-a11y-overlay-2026-10-01-i",
+      "batch_id": "main-current-small-typed-and-style-source-v1",
       "recorded_at_utc": "2026-10-01T17:10:57Z",
       "g11_claim": "not-passed",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
       "product_adaptation": true,
       "individual_proof": {
+        "proof_kind": "individual-contextual-source-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_members": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-group.html",
+            "sha256": "c2357fd60f548fb15f4a347be322b6ec36279c5bcd5729124962f7fcf03d2161",
+            "bytes": 2476
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/tab-group-base.ts",
+            "sha256": "7943cc105951aade5bcae9fb8763cbac0e9413b9ea739d381b6aea30831d3ab6",
+            "bytes": 18419
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/internal/paginated-tab-header.ts",
+            "sha256": "e117a32b9e5a70780e143504cc0e7cae34442cdebe111ccdfc05253e90721667",
+            "bytes": 27321
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.html",
+            "sha256": "abbaad86d831c8ae251568f492214b50452f25da32f6a06a9350ff84bccf85cc",
+            "bytes": 1668
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-tabs/tab-header.ts",
+            "sha256": "552b26686c0ae1bfc41345c45507e6b7d040f4d1983daa94888b13c0d2423d88",
+            "bytes": 2768
+          }
+        ],
         "diff_sha256": "fbc95ac1071135709c2fde7e82f8a63befd425ec819cf1909affcc5b205ff7d2",
-        "review_depth": "individual-semantic",
+        "review_depth": "individual-compatibility",
         "affected_branches": [
           "main"
         ],
-        "decision": "Read upstream patch 1968cc4e0ffeec12e7067318fc2391fcf5b59dfc (fix(material/tabs): allow for tablist aria-label and aria-labelledby to be set (#29562)). Owned tab-header.html binds aria-label and aria-labelledby, which is the tablist labelling the upstream tab header template added. Compared that owned file with the patch bytes sha256 fbc95ac1071135709c2fde7e82f8a63befd425ec819cf1909affcc5b205ff7d2. Final disposition stays already-adapted. This is one commit, not a batch, and not an import-path claim.",
-        "proof_kind": "diff-read",
-        "owned_file": "projects/ngx-material-legacy/legacy-tabs/tab-header.html"
+        "decision": "The retained Tabs group forwards both accessible-name inputs to its paginated header. The header defines the aliases and binds their values to the inner role=tablist, removing the attributes for empty values. The original tests and declaration changes describe the same group-to-header wiring."
       }
     },
     {
