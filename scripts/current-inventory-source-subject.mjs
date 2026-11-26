@@ -897,6 +897,25 @@ export function currentInventorySourceSubject({root,read=p=>readEvidenceMember(r
   peerEvidence.push(...step.support);
   peerRoleTransitions.push(step);
  }
+ const radioSortRosterRef={path:'compatibility/rc/main-current-radio-after-sort-frozen-roster-v1.json',sha256:'a35463f3d785ba5ea143f4d8fdd9ab3018102d1aba2cf98979323e5ae91533fb',bytes:23151};
+ const radioSortRosterRaw=physical(radioSortRosterRef.path);
+ check(radioSortRosterRaw,radioSortRosterRef);
+ const radioSortRoster=JSON.parse(radioSortRosterRaw);
+ assert.equal(radioSortRoster.schema_version,1);
+ assert.equal(radioSortRoster.line,'main');
+ assert.equal(radioSortRoster.role,'main current Radio frozen roster after Sort guidance');
+ assert.equal(radioSortRoster.source_scope_only,true);
+ assert.equal(radioSortRoster.artifact_or_audit_admission_granted,false);
+ assert.deepEqual(radioSortRoster.previous,selectModalRosterRef);
+ const radioSortStep=radioSortRoster.transition;
+ assert.equal(radioSortStep.source_commit,'a82711ad7dd878345c005d35f59bb4a5a2250502');
+ assert.deepEqual(radioSortStep.before,selectModalTransitions.at(-1).after);
+ assert.equal(radioSortStep.rows.length,19);
+ assert.ok(radioSortStep.rows.every(row=>row.key[0]==='legacy-radio/internal/radio-base.ts'));
+ assert.deepEqual(radioSortStep.support,radioSortStep.evidence);
+ assert.deepEqual(radioSortStep.support.map(ref=>ref.path),['compatibility/f10/authored-use-reviews/radio-after-sort-readme-source-v1.json']);
+ peerEvidence.push(radioSortRosterRef,...radioSortStep.support);
+ peerRoleTransitions.push(radioSortStep);
  assert.deepEqual(git(['log', '--format=%H', '--reverse', f9.base_commit + '..HEAD', '--',
    frozen38.after.path]).toString().trim().split('\n'),
    [...F9_COMMITS, selectTransition.source_commit, ...reviewedCommits, retainedBidi.roster.source_commit,
