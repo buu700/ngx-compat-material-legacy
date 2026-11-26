@@ -60431,30 +60431,68 @@
       "sha": "0f48b04dd340461811f974d112c05374a5fb1a4a",
       "bucket": "behavior-semantic",
       "subject": "fix(cdk/table): move out unused style scheduler (#30963)",
-      "final_disposition": "inherited",
-      "reason": "The patch moves the CDK table coalesced style scheduler into experimental column resize and stops providing it from the table. This package does not define CdkTable or that scheduler. That move was not applied. Inherited via installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7); upstream SHA is an ancestor of v22.1.7.",
-      "read_note_disposition": "not-owned",
+      "final_disposition": "not-applicable",
+      "reason": "The original moves the coalesced scheduler out of the ordinary CDK Table into the experimental column resize package and routes the current Table through public render hooks. Legacy does not use that scheduler or ship experimental resize. The separate sticky-render qualification checks the current peer read and write phases used by legacy tables.",
+      "read_note_disposition": "owned-retained",
       "files": [
-        "src/cdk/table/table.ts"
+        "goldens/cdk/table/index.api.md",
+        "src/cdk-experimental/column-resize/coalesced-style-scheduler.ts",
+        "src/cdk-experimental/column-resize/column-resize-directives/constants.ts",
+        "src/cdk-experimental/column-resize/overlay-handle.ts",
+        "src/cdk-experimental/column-resize/public-api.ts",
+        "src/cdk-experimental/column-resize/resizable.ts",
+        "src/cdk-experimental/column-resize/resize-strategy.ts",
+        "src/cdk/table/coalesced-style-scheduler.ts",
+        "src/cdk/table/public-api.ts",
+        "src/cdk/table/sticky-styler.ts",
+        "src/cdk/table/table.ts",
+        "src/dev-app/column-resize/column-resize-home.html",
+        "src/material-experimental/column-resize/column-resize-directives/common.ts",
+        "src/material-experimental/column-resize/overlay-handle.ts",
+        "src/material-experimental/column-resize/resizable-directives/default-enabled-resizable.ts",
+        "src/material-experimental/column-resize/resizable-directives/resizable.ts",
+        "src/material-experimental/column-resize/resize-strategy.ts",
+        "src/material/table/table.ts"
       ],
-      "evidence_report": "compatibility/rc/reports/behavior-semantic-one-diff.json",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "advertised_range": "^22.1.7",
-        "installed_version": "22.1.7",
-        "contains_fix_tag": "v22.1.7",
-        "sha_is_ancestor_of_tag": true,
-        "cdk_modules": [
-          "table"
-        ],
-        "owned_import_intersection": [
-          "table"
-        ]
-      },
-      "batch_id": "cdk-inherited-not-owned-retain-2026-10-01-d",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json",
+      "batch_id": "main-current-table-scheduler-and-icon-source-v1",
       "recorded_at_utc": "2026-10-01T16:49:17Z",
       "g11_claim": "not-passed",
-      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1"
+      "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
+            "sha256": "303b15bd32c13a945c298e2a22f67e4a86f65e8bac07ffee161be136746fbb22",
+            "bytes": 142898
+          }
+        ],
+        "diff_sha256": "a671cb164b952a5c7ee495c69190a63555fc3285d2d77e618cdb56489f25280f",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original moves the coalesced scheduler out of the ordinary CDK Table into the experimental column resize package and routes the current Table through public render hooks. Legacy does not use that scheduler or ship experimental resize. The separate sticky-render qualification checks the current peer read and write phases used by legacy tables."
+      }
     },
     {
       "sha": "e4a1f54d80f8cf2ea05cd7153b798eb5e6c2bd03",
@@ -113976,17 +114014,52 @@
       "sha": "a7d6ca1557fe796399f2cde4acc4c583edbbd2e8",
       "bucket": "needs-triage",
       "subject": "refactor(cdk/table): avoid circular dependency workaround",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=d436fdeb2a41960d359d0842e95ca891bb56d6fd8c0c53cce89fb28049949b99, bytes=7265). Changed paths: src/cdk/table/sticky-position-listener.ts, src/cdk/table/sticky-styler.ts, src/cdk/table/table-virtual-scroll.ts, src/cdk/table/table.ts. CDK-only change. Legacy surfaces that consume CDK import the installed peer @angular/cdk@22.1.7 (advertised floor ^22.1.7) and do not reimplement the CDK module. Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "do-not-adopt",
+      "reason": "The original removes a temporary positioning listener proxy from the former CDK virtual-scroll directive. That directive was later folded into the peer table. The legacy window policy still excludes auto-virtualization and keeps the public positioning listener token with its explicit default. The current fixtures qualify consumer listener updates on normal tables.",
+      "batch_id": "main-current-table-scheduler-and-icon-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json",
+      "files": [
+        "src/cdk/table/sticky-position-listener.ts",
+        "src/cdk/table/sticky-styler.ts",
+        "src/cdk/table/table-virtual-scroll.ts",
+        "src/cdk/table/table.ts"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/internal/table-construction-context.ts",
+            "sha256": "9edd40a3915297b0ad36f6cc812649979c7a00bf8e40eabfc363aecdf6ea6771",
+            "bytes": 1816
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
+            "sha256": "303b15bd32c13a945c298e2a22f67e4a86f65e8bac07ffee161be136746fbb22",
+            "bytes": 142898
+          }
+        ],
+        "diff_sha256": "af266285b3a34093c9734d1effcd66565e023450487cd59cf105de733c75ead7",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original removes a temporary positioning listener proxy from the former CDK virtual-scroll directive. That directive was later folded into the peer table. The legacy window policy still excludes auto-virtualization and keeps the public positioning listener token with its explicit default. The current fixtures qualify consumer listener updates on normal tables."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/a7d6ca1557fe796399f2cde4acc4c583edbbd2e8.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "c6ef58ef7f995f6ff6e67019c7f1efbfe74bc055",
@@ -135136,17 +135209,54 @@
       "sha": "81cb5acc8b2545b5674362a6f4c0b1768136dd66",
       "bucket": "needs-triage",
       "subject": "perf(cdk/table): Use afterRender hooks (#28354)",
-      "final_disposition": "inherited",
-      "reason": "Inspected upstream patch content (sha256=845a969d6eeddc5930f67e0df3116f111174e56c25218b7be188af07e762123b, bytes=15102). Changed paths: src/cdk-experimental/column-resize/resize-strategy.ts, src/cdk-experimental/table-scroll-container/table-scroll-container.ts, src/cdk/table/coalesced-style-scheduler.ts, src/cdk/table/sticky-styler.ts, src/cdk/table/table.ts, tools/public_api_guard/cdk/table.md. CDK-only runtime change (specs elsewhere may mention Material). Legacy consumes peer @angular/cdk@22.1.7 (floor ^22.1.7). Inherited via peer. Delegation: @angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts. Fail-closed: not deferred=pass; g11_claim remains not-passed.",
-      "batch_id": "needs-triage-surface-m3-nonshipped-cdk-2026-10-01",
+      "final_disposition": "do-not-adopt",
+      "reason": "The original transitional scheduler adds afterRender staging to sticky styles, experimental column sizing and experimental scroll containers. The peer later moves normal sticky scheduling into its active styler. Legacy uses the current normal Table route and owns no experimental resize or scroll-container scheduler.",
+      "batch_id": "main-current-table-scheduler-and-icon-source-v1",
       "cursor_preserved": "5db4fcf95b0cf835720003cfd73b2c154bb38aa1",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json",
+      "files": [
+        "src/cdk-experimental/column-resize/resize-strategy.ts",
+        "src/cdk-experimental/table-scroll-container/table-scroll-container.ts",
+        "src/cdk/table/coalesced-style-scheduler.ts",
+        "src/cdk/table/sticky-styler.ts",
+        "src/cdk/table/table.ts",
+        "tools/public_api_guard/cdk/table.md"
+      ],
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table-module.ts",
+            "sha256": "435daec2cf8013ea58b59f5542d8e4b89ca3ea1c03d587e867a04bf6f29186e3",
+            "bytes": 1911
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
+            "sha256": "303b15bd32c13a945c298e2a22f67e4a86f65e8bac07ffee161be136746fbb22",
+            "bytes": 142898
+          }
+        ],
+        "diff_sha256": "8b3c123f81aba08ec4d7eb18c013645d214ee7f5162e114777c30a0f5f01aec3",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original transitional scheduler adds afterRender staging to sticky styles, experimental column sizing and experimental scroll containers. The peer later moves normal sticky scheduling into its active styler. Legacy uses the current normal Table route and owns no experimental resize or scroll-container scheduler."
       },
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/81cb5acc8b2545b5674362a6f4c0b1768136dd66.json"
+      "read_note_disposition": "owned-retained"
     },
     {
       "sha": "4648f6b1afdb6c708b039e233b394ca38999431b",
@@ -180927,18 +181037,56 @@
         "src/cdk/table/text-column.ts"
       ],
       "diff_sha256": "f0042446e036bebcd651881f31f5d3b8bada9066922868c82c07f5787fd09778",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/4cb1d683272768e1c05eda5eb8488a635ff57d2e.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json",
+      "batch_id": "main-current-table-scheduler-and-icon-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/table/cell.ts changes `protected _name: string;`. That line is not in the legacy sources. @angular/cdk/table is exercised by projects/ngx-material-legacy/legacy-table/table.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/cdk",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/cdk/table imported by projects/ngx-material-legacy/legacy-table/table.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The TypeScript comparison shows unchanged output for four originally changed files and actual null initializers for three internal CDK Table values. The legacy component retains its constructor and outlet hooks and reads current row initialization through the peer. The focused native Table checks cover early empty rows, later data and destruction.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.ts",
+            "sha256": "d77414235c1e07af3b210b8cce6dc1e0cae39d0fe749720f9ba37d982df90a4f",
+            "bytes": 3818
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/cell.ts",
+            "sha256": "28359f7f5b9f4145e809340e8b0b441507d7c08323cea13cde6dea86b3dd1dbb",
+            "bytes": 6510
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/row.ts",
+            "sha256": "b57c2be6361b4caf802e9e13759f3bdebab413cd0a903f37ebf6e6443cf4f37d",
+            "bytes": 6940
+          },
+          {
+            "path": "projects/ngx-material-legacy/legacy-table/table.spec.ts",
+            "sha256": "a6d1f377085d4a05c2283e80f123fe1068beeec8f720310f30d4f149403c1424",
+            "bytes": 53676
+          },
+          {
+            "path": "compatibility/rc/table-public-module-sources/cdk-22.1.7-table.mjs",
+            "sha256": "2bdeb437714a07914ccb8d2f749fd75d72b63da1ab4cc0c069f64e714c2a6ad4",
+            "bytes": 77604
+          },
+          {
+            "path": "compatibility/f10/disposition-ledger/evidence/main-table-sticky-layout-current-v5.json",
+            "sha256": "303b15bd32c13a945c298e2a22f67e4a86f65e8bac07ffee161be136746fbb22",
+            "bytes": 142898
+          }
+        ],
+        "diff_sha256": "00d714e710beab084dbcef0cd6924962658caa91abfb627855122a9336ac1110",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The TypeScript comparison shows unchanged output for four originally changed files and actual null initializers for three internal CDK Table values. The legacy component retains its constructor and outlet hooks and reads current row initialization through the peer. The focused native Table checks cover early empty rows, later data and destruction."
       }
     },
     {
@@ -181576,18 +181724,46 @@
         "src/material/icon/icon.ts"
       ],
       "diff_sha256": "8ed472664f4298857fcb0639939c1ad9c33d9723449a5a7c44934089c3aee602",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/bf814b32fd2e715208b2859d43052e220e2c7a75.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-current-table-scheduler-and-icon-source-v1.json",
+      "batch_id": "main-current-table-scheduler-and-icon-source-v1",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
-      "final_disposition": "inherited",
-      "read_note_disposition": "inherited",
-      "reason": "The diff in src/material/icon/icon-registry.ts changes `svgElement: SVGElement | null;`. That line is not in the legacy sources. @angular/material/icon is exercised by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/material@22.1.7 supplies the change.",
-      "peer_floor": {
-        "package": "@angular/material",
-        "installed": "22.1.7",
-        "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
-        "delegation": "@angular/material/icon imported by projects/ngx-material-legacy/legacy-chips/testing/shared.spec.ts"
+      "final_disposition": "not-applicable",
+      "read_note_disposition": "owned-retained",
+      "reason": "The original adds assertion annotations and real null defaults in the peer Icon and IconRegistry. The compatibility facade provides the companion Icon theme and owns no registry or SVG initialization. The packed consumer imports the public peer module and registry.",
+      "individual_proof": {
+        "proof_kind": "whole-hunk-owned-and-package-boundary-review",
+        "source_conclusion_only": true,
+        "execution_claim": "not-claimed",
+        "source_evidence_scope": "current",
+        "source_evidence": [
+          {
+            "path": "projects/ngx-material-legacy/styles/icon/_icon-theme.scss",
+            "sha256": "300eeb984267971f75889443333e5907bccdd9e715c99ab530d2617991c34bc7",
+            "bytes": 1922
+          },
+          {
+            "path": "projects/ngx-material-legacy/_index.scss",
+            "sha256": "c43e47e6572d11e4d044577829c61c8329ca9b5f2417dbb44bb72c77c5443cc2",
+            "bytes": 14151
+          },
+          {
+            "path": "projects/ngx-material-legacy/package.json",
+            "sha256": "ba8ba4b6094c4b57b5a0bb322deb1fd01c43421690cbd4e686297d0550096c2c",
+            "bytes": 1391
+          },
+          {
+            "path": "scripts/packed-consumer-aot-smoke.mjs",
+            "sha256": "e298cc09a4cdf9899449a54bf2a9fe0e169ed8735fa3d872b978be38f6d93ea0",
+            "bytes": 133599
+          }
+        ],
+        "diff_sha256": "32049c8875c38620c75bd0e40ff09f693af5964553d76e2e2240c5f35f1da822",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The original adds assertion annotations and real null defaults in the peer Icon and IconRegistry. The compatibility facade provides the companion Icon theme and owns no registry or SVG initialization. The packed consumer imports the public peer module and registry."
       }
     },
     {
