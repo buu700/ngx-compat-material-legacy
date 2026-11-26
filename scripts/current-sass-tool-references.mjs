@@ -482,6 +482,8 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    sha256:'15d1018c7a56e6ac1cc277c9c41f7621b13b11ae4402c300540bab37c5a4eeb0',bytes:1581};
   const currentInputChipTooltipAccordionRef={path:'compatibility/rc/main-current-input-chip-tooltip-accordion-ledger-source-v1.json',
    sha256:'f2215c9d487c625f6dbba9c6f3b209b3a2976b960d65a21b4500bb6eb7969a68',bytes:1605};
+  const currentContentObserverAuditReaderRef={path:'compatibility/rc/main-current-content-observer-audit-reader-ledger-source-v1.json',
+   sha256:'263634dc84d1559c9e766a1bb312b2e6388aaf55e2b26c65f79e33d14e9e4631',bytes:1562};
   const currentRuntimeReviews=[
    'owned-style-behavior-v2-collections-checker','registered-runtime-bindings-v1-collections-checker',
    'registered-runtime-bindings-v2-collections-checker','registered-runtime-bindings-v2-collections-progress-csp',
@@ -1397,6 +1399,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    [currentHistoricalFixtureV2Ref,'main current historical fixture semantics and case roster reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-decisions-v2.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentAutocompleteSelectFixtureRef,'main current Autocomplete and Select fixture source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-and-select-fixture-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
    [currentInputChipTooltipAccordionRef,'main current retained input, chip, tooltip, slider and Accordion source reviews',[['compatibility/f10/disposition-ledger/evidence/main-current-input-chip-tooltip-and-accordion-boundaries-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
+   [currentContentObserverAuditReaderRef,'main current Content Observer audit reader source review',[['compatibility/f10/disposition-ledger/evidence/main-current-content-observer-sort-checker-v1.json','compatibility/f10/disposition-ledger/ledger.json']]],
   ];
   const additions=new Set([
    'compatibility/rc/main-current-live-audit-select-guard-v1.json',
@@ -1408,6 +1411,7 @@ function constructToolSubject({root=process.cwd(),read:initialRead}={},prebound,
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-runtime-roster-v4.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-cdk-viewport-native-boundary-source-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-sort-focused-disable-rc0-v1.json',
+   'compatibility/f10/disposition-ledger/evidence/main-current-content-observer-sort-checker-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-input-chip-tooltip-and-accordion-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-autocomplete-and-select-fixture-boundaries-v1.json',
    'compatibility/f10/disposition-ledger/evidence/main-current-historical-fixture-decisions-v2.json',
