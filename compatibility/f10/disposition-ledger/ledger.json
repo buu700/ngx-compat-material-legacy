@@ -48058,7 +48058,7 @@
         "src/cdk/overlay/overlay-container.ts",
         "src/cdk/overlay/overlay-structure.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60006,7 +60006,7 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -60242,7 +60242,7 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v2.json",
       "peer_floor": {
         "package": "@angular/cdk",
         "advertised_range": "^22.1.7",
@@ -172353,7 +172353,7 @@
         "src/cdk/overlay/_index.scss"
       ],
       "diff_sha256": "508e3a3f402b1c1b6d4d2f45e67758d42e6ae13ffb4e4c241f8884a813bd7ad6",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v1.json",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v2.json",
       "batch_id": "unread-seed-content-review-2026-10-02",
       "recorded_at_utc": "2026-10-02T18:49:16Z",
       "g11_claim": "not-passed",
@@ -172417,19 +172417,38 @@
       "files": [
         "src/cdk/overlay/_index.scss"
       ],
-      "diff_sha256": "faa2f5c12665b0cdc015a6535c88c0dbceb3dd282b00da9b12da2497a6de1811",
-      "evidence_report": "compatibility/f10/disposition-ledger/evidence/mechanical/2297547355419ca04c4c090102ebff0f9d3db51d.json",
-      "batch_id": "unread-seed-content-review-2026-10-02",
-      "recorded_at_utc": "2026-10-02T18:49:16Z",
+      "diff_sha256": "77865b653e186c549c455eea2fcecab7b07b90dda13955628046bba09f83b9ac",
+      "evidence_report": "compatibility/f10/disposition-ledger/evidence/main-overlay-structure-current-v2.json",
+      "batch_id": "main-current-overlay-popover-resets",
+      "recorded_at_utc": "2026-11-26T06:08:34+00:00",
       "g11_claim": "not-passed",
       "final_disposition": "inherited",
       "read_note_disposition": "inherited",
-      "reason": "The diff in src/cdk/overlay/_index.scss changes `color: inherit;`. That line is not in the legacy sources. @angular/cdk/overlay is exercised by projects/ngx-material-legacy/legacy-menu/menu-module.ts. The commit is an ancestor of v22.1.7 (e950f29dcfbda93c13bff0d1a632465364488249), so installed peer @angular/cdk@22.1.7 supplies the change.",
+      "reason": "The peer retains the popover white-space and text-decoration resets. A later upstream change restores inherited color and removes the line-height reset, which is the behavior of both tested current peers. An actual CDK overlay and the packed legacy Select observe all four properties under author styles, and a scoped CSS control changes all four.",
       "peer_floor": {
         "package": "@angular/cdk",
         "installed": "22.1.7",
         "peer_commit": "e950f29dcfbda93c13bff0d1a632465364488249",
         "delegation": "@angular/cdk/overlay imported by projects/ngx-material-legacy/legacy-menu/menu-module.ts"
+      },
+      "individual_proof": {
+        "proof_kind": "main-overlay-structural-native",
+        "diff_sha256": "77865b653e186c549c455eea2fcecab7b07b90dda13955628046bba09f83b9ac",
+        "review_depth": "individual-compatibility",
+        "affected_branches": [
+          "main"
+        ],
+        "decision": "The peer retains the popover white-space and text-decoration resets. A later upstream change restores inherited color and removes the line-height reset, which is the behavior of both tested current peers. An actual CDK overlay and the packed legacy Select observe all four properties under author styles, and a scoped CSS control changes all four.",
+        "installed_member": {
+          "package": "@angular/cdk",
+          "version": "22.1.7",
+          "path": "fesm2022/_overlay-module-chunk.mjs",
+          "sha256": "19811e7834a48d0a7358b5489487d8c025e51d0efe2f14c7881a0d91be736c8b"
+        },
+        "reachable_behavior": {
+          "kind": "executed-delegation",
+          "id": "overlay-structure-native/2297547355419ca04c4c090102ebff0f9d3db51d"
+        }
       }
     },
     {
